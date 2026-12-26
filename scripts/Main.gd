@@ -14,6 +14,14 @@ var opening_layer:Control
 var opening_index=-1
 var opening_epoch=0
 var opening_motion:Tween
+var field_stage=-1
+var field_actor:Sprite2D
+var opening_clock:Sprite2D
+var field_signal:Node2D
+var field_lines:Array=[]
+var field_text:Label
+var field_next:Button
+var field_text_motion:Tween
 const OPENING=[
 	{"art":"bureau","tag":"DIRECTORATE CHARTER / 01","line":"Reality is a provisional agreement. Some things do not agree.","duration":5.4},
 	{"art":"motel","tag":"FIELD RECORD / STILLWATER","line":"A place can remember someone who was never there. A record can precede an event.","duration":6.0},
@@ -58,7 +66,7 @@ func _ready():
 	music=AudioStreamPlayer.new();music.name="MusicDirector";add_child(music);music.volume_db=-9;music.finished.connect(func():if music_key=="victory":refresh_music())
 	manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/soundtrack-manifest.json"))
 	show_title()
-func clear(node:Node):
+func clear(node):
 	if is_instance_valid(node):
 		node.queue_free()
 func texture(key:String)->Texture2D:
@@ -77,6 +85,7 @@ func image(parent:Control,im:Texture2D,p:Vector2,s:Vector2,cover=false)->Texture
 	var node=TextureRect.new();node.texture=im;node.position=p;node.size=s;node.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;node.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED;node.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;node.mouse_filter=Control.MOUSE_FILTER_IGNORE;parent.add_child(node);return node
 func show_title():
 	cancel_opening();running=false;modal=false;clear(world);clear(hud);clear(layer);clear(battle_layer);clear(title_layer)
+	world=null;hud=null;layer=null;battle_layer=null;title_layer=null;loc=null;hint=null;log_line=null;action_button=null
 	title_layer=Control.new();title_layer.name="TitleScreen";title_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(title_layer)
 	image(title_layer,load("res://assets/title.png"),Vector2.ZERO,Vector2(480,288),true)
 	rect(title_layer,Vector2(13,142),Vector2(181,132),Color("#101b24e8"))
@@ -88,9 +97,16 @@ func show_title():
 	title_layer.add_child(label("NATIVE EDITION  /  DEVELOPMENT",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	play_music("title")
 func cancel_opening():
-	opening_epoch+=1;opening_index=-1
+	opening_epoch+=1;opening_index=-1;field_stage=-1
+	if is_instance_valid(camera):camera.zoom=Vector2(2,2)
+	held=Vector2i.ZERO
 	if opening_motion and opening_motion.is_valid():opening_motion.kill()
+	if field_text_motion and field_text_motion.is_valid():field_text_motion.kill()
+	field_text=null;field_next=null
 	clear(opening_layer);opening_layer=null
+	if is_instance_valid(field_actor):clear(field_actor);field_actor=null
+	if is_instance_valid(field_signal):clear(field_signal);field_signal=null
+	if is_instance_valid(opening_clock):opening_clock.modulate=Color.WHITE;opening_clock=null
 func begin_opening():
 	if opening_index>=0:return
 	clear(title_layer);title_layer=null;running=false;state.new_case()
@@ -119,13 +135,110 @@ func render_opening():
 	if epoch==opening_epoch and opening_index>=0:advance_opening()
 func advance_opening():
 	if opening_index<0:return
-	if opening_index+1>=OPENING.size():finish_opening();return
+	if field_stage>=0:
+		if field_stage+1>=field_lines.size():finish_opening();return
+		field_stage+=1;render_field_stage();return
+	if opening_index+1>=OPENING.size():begin_field_prologue();return
 	opening_index+=1;render_opening()
+# Stage presentation against the actual playable reception scene. Never commit
+# cinematic movement, item discoveries, registration or quests to State.
+func begin_field_prologue():
+	opening_epoch+=1
+	if opening_motion and opening_motion.is_valid():opening_motion.kill()
+	clear(opening_layer);opening_layer=null
+	opening_index=OPENING.size();field_stage=0
+	field_lines=JSON.parse_string(FileAccess.get_file_as_string("res://data/prologue.json"))
+	load_map()
+	play_music("hq")
+	player.position=foot(Vector2i(1,8))
+	set_opening_frame("right",0)
+	var objects=world.get_node("Objects")
+	field_actor=Sprite2D.new();field_actor.name="PrologueRhea";field_actor.texture=texture("map-rhea")
+	field_actor.scale=Vector2.ONE*(38.0/field_actor.texture.get_height());field_actor.offset=Vector2(0,-field_actor.texture.get_height()/2.0)
+	field_actor.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;objects.add_child(field_actor);field_actor.position=foot(Vector2i(17,7));field_actor.hide()
+	opening_clock=objects.get_node("Point_story-punchclock")
+	field_signal=Node2D.new();field_signal.name="PrologueSignal";field_signal.position=opening_clock.position+Vector2(0,-19);objects.add_child(field_signal)
+	var ring=Line2D.new();ring.width=1.35;ring.default_color=Color("#f6ac91")
+	var points=PackedVector2Array()
+	for j in range(33):points.append(Vector2(cos(float(j)*TAU/32),sin(float(j)*TAU/32))*15.0)
+	ring.points=points;field_signal.add_child(ring);field_signal.hide()
+	camera.position=Vector2(196,160);camera.zoom=Vector2(2.5,2.5)
+	render_field_stage()
+func set_opening_frame(dir:String,frame:int):
+	if not is_instance_valid(player):return
+	player.texture=texture("agent-walk-"+dir+"-"+str(frame));player.scale=Vector2.ONE*(39.0/player.texture.get_height());player.offset=Vector2(0,-player.texture.get_height()/2.0)
+func field_next_label()->String:
+	return "TAKE CONTROL" if field_stage==field_lines.size()-1 else "NEXT  ·  "+str(field_stage+1)+"/"+str(field_lines.size())
+func opening_next():
+	if field_stage>=0 and is_instance_valid(field_text) and field_text.visible_ratio<1.0:
+		if field_text_motion and field_text_motion.is_valid():field_text_motion.kill()
+		field_text.visible_ratio=1.0
+		if is_instance_valid(field_next):field_next.text=field_next_label()
+		return
+	advance_opening()
+func render_field_stage():
+	if field_stage<0:return
+	opening_epoch+=1
+	if opening_motion and opening_motion.is_valid():opening_motion.kill()
+	if field_text_motion and field_text_motion.is_valid():field_text_motion.kill()
+	clear(opening_layer)
+	opening_layer=Control.new();opening_layer.name="ScriptedOpening";opening_layer.size=Vector2(480,288);opening_layer.clip_contents=true;screen.add_child(opening_layer)
+	var line=field_lines[field_stage]
+	rect(opening_layer,Vector2.ZERO,Vector2(480,21),Color("#101b24ed"))
+	opening_layer.add_child(label(line.section,Vector2(12,4),Vector2(460,15),10,GOLD))
+	rect(opening_layer,Vector2(0,205),Vector2(480,83),Color("#111b24f5"));rect(opening_layer,Vector2(10,208),Vector2(460,1),GOLD)
+	image(opening_layer,texture(line.portrait),Vector2(10,216),Vector2(48,60))
+	opening_layer.add_child(label(line.speaker,Vector2(68,215),Vector2(396,18),12,GOLD))
+	field_text=label(line.text,Vector2(68,232),Vector2(397,34),12,PAPER);field_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;field_text.visible_ratio=0.0;opening_layer.add_child(field_text)
+	opening_layer.add_child(button("SKIP",Vector2(12,267),Vector2(48,17),finish_opening))
+	field_next=button("REVEAL TEXT",Vector2(347,267),Vector2(121,17),opening_next);opening_layer.add_child(field_next)
+	field_text_motion=create_tween()
+	field_text_motion.tween_property(field_text,"visible_ratio",1.0,maxf(.4,float(line.text.length())/56.0))
+	field_text_motion.tween_callback(func():if is_instance_valid(field_next):field_next.text=field_next_label())
+	opening_motion=create_tween().set_parallel(true)
+	var target=Vector2(196,155)
+	var duration=1.0
+	match field_stage:
+		0:
+			var start=foot(Vector2i(1,8));var end=foot(state.position())
+			player.position=start
+			opening_motion.tween_method(func(t:float):player.position=start.lerp(end,t);set_opening_frame("right",int(t*16.0)%4),0.0,1.0,1.45)
+			target=Vector2(201,171);duration=1.45
+		1:
+			player.position=foot(state.position());set_opening_frame("up",0)
+			field_actor.show()
+			var start=foot(Vector2i(17,7));var end=foot(Vector2i(10,7))
+			field_actor.position=start
+			opening_motion.tween_method(func(t:float):field_actor.position=start.lerp(end,t)+Vector2(0,-abs(sin(t*PI*15))*2.5),0.0,1.0,1.65)
+			target=Vector2(277,171);duration=1.65
+		2:
+			player.position=foot(state.position());set_opening_frame("right",0)
+			field_actor.show();field_actor.position=foot(Vector2i(10,7))
+			field_signal.show();field_signal.scale=Vector2(.72,.72)
+			opening_clock.modulate=Color("#ffb4a5")
+			opening_motion.tween_property(field_signal,"scale",Vector2(1.35,1.35),.9).set_trans(Tween.TRANS_SINE)
+			opening_motion.tween_property(field_signal,"modulate",Color(1,1,1,.18),.9).set_trans(Tween.TRANS_SINE)
+			opening_motion.tween_property(opening_clock,"modulate",Color.WHITE,.95)
+			target=Vector2(302,174);duration=.72
+		3:
+			player.position=foot(state.position());set_opening_frame("up",0)
+			field_signal.hide();opening_clock.modulate=Color.WHITE
+			var start=foot(Vector2i(10,7));var end=foot(Vector2i(18,6))
+			field_actor.show();field_actor.position=start
+			opening_motion.tween_method(func(t:float):field_actor.position=start.lerp(end,t)+Vector2(0,-abs(sin(t*PI*17))*2.0);field_actor.modulate.a=clampf((1.0-t)*5.0,0.0,1.0),0.0,1.0,1.6)
+			target=Vector2(225,161);duration=1.6
+	opening_motion.tween_property(camera,"position",target,duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	opening_motion.tween_property(camera,"zoom",Vector2(2.5,2.5),.6).set_trans(Tween.TRANS_SINE)
+	var epoch=opening_epoch
+	await opening_motion.finished
+	if epoch==opening_epoch and field_stage>=0:
+		if field_stage==0:set_opening_frame("up",0)
+		if field_stage==3:field_actor.hide()
 func finish_opening():
 	if opening_index<0:return
 	cancel_opening();start_case()
 func start_case():
-	cancel_opening();clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;shown_map="";queue.clear();build_hud();load_map();refresh_music();state.save_case()
+	cancel_opening();clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
 	if state.g.battle!=null:show_battle()
 func build_hud():
 	clear(hud);hud=Control.new();hud.name="HUD";hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);hud.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(hud)
@@ -250,7 +363,7 @@ func _process(delta):
 	else:d=held
 	if d!=Vector2i.ZERO:do_step(d)
 func do_step(d:Vector2i):
-	if busy or modal:return
+	if not running or busy or modal:return
 	var prev=state.position();var prev_map=state.g.map;var prev_progress=int(state.g.annexProgress)
 	if not state.step(d.x,d.y):queue.clear();wanted_point={};set_player_frame(0);return
 	if prev_map!=state.g.map:queue.clear();wanted_point={};load_map();state.save_case();return
@@ -267,7 +380,7 @@ func _unhandled_input(event:InputEvent):
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN);return
 		if opening_index>=0:
 			if event.physical_keycode==KEY_ESCAPE:finish_opening()
-			elif event.physical_keycode in [KEY_ENTER,KEY_SPACE,KEY_E]:advance_opening()
+			elif event.physical_keycode in [KEY_ENTER,KEY_SPACE,KEY_E]:opening_next()
 			return
 		if not running:return
 		if modal:
@@ -279,6 +392,10 @@ func _unhandled_input(event:InputEvent):
 		elif event.physical_keycode==KEY_P:show_party()
 		elif event.physical_keycode in [KEY_E,KEY_SPACE,KEY_ENTER]:use_near()
 	if event is InputEventJoypadButton and event.pressed:
+		if opening_index>=0:
+			if event.button_index==JOY_BUTTON_A:opening_next()
+			elif event.button_index==JOY_BUTTON_START:finish_opening()
+			return
 		match event.button_index:
 			JOY_BUTTON_DPAD_LEFT:held=Vector2i.LEFT
 			JOY_BUTTON_DPAD_RIGHT:held=Vector2i.RIGHT
