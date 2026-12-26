@@ -1,9 +1,9 @@
 # AWEntities: IRREGULAR
 
-An original anomaly-collection role-playing game from GreenKappa Labs, developed in Godot 4.8.
+Original anomaly-collection RPG by GreenKappa Labs. Native Godot 4.8 development source, preview 0.2.
 
-This is the source-development repository. Private game content, unreleased artwork, recorded soundtrack masters/derivatives, and ROM inputs are deliberately excluded. Public access to source does not constitute a license to redistribute the studio's game or assets.
+This source repository deliberately excludes private game data, unreleased artwork, recordings and ROM inputs. No redistribution license is granted. To run, obtain the founder-provided private 0.2 source ZIP and run `python production/import_private_content.py PATH_TO_PRIVATE_ZIP`, then open project.godot in Godot 4.8 and import. The complete private source ZIP may also be opened directly. No external downloads are automated.
 
-The standalone native preview and full editable private project are distributed separately for founder review. Native development is proceeding incrementally from the verified browser prototype; Windows hardware and visual acceptance remain separate gates.
+Use the Godot 4.8 release templates for export. Run the native tests in tests/ locally after importing content. Windows hardware/visual acceptance remains outstanding.
 
 Strange ideas. Serious systems.

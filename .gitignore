@@ -1,0 +1,16 @@
+.godot/
+assets/
+data/
+scenes/Map_*.tscn
+scenes/Terrain.tres
+build/
+*.pck
+*.exe
+*.x86_64
+*.rom
+*.gba
+*.zip
+*.ogg
+*.wav
+*.mp3
+*.import
