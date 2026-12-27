@@ -1,0 +1,34 @@
+{
+  "id": "FC-00-14",
+  "title": "Emergency Contact",
+  "map": "road",
+  "contact": "rhea-field",
+  "object": "rhea-form",
+  "contactX": 4,
+  "contactY": 7,
+  "objectX": 30,
+  "objectY": 8,
+  "offer": [
+    "Remember the emergency contact line? Personnel returned one of my forms. They said somebody completed it for me.",
+    "The carbon copy fell out of the field pouch at the receiver turnout, east of the county sign. Would you bring it to me?",
+    "Please don't file it before I've seen it. I want to know what I wrote, not what the Directorate thinks I wrote."
+  ],
+  "objectText": "A carbon copy of a personnel form, still warm under the wet leaves. The signature reads Rhea; the recipient of the emergency call is E. Ward. On the reverse: If the line comes back empty, somebody will know I tried.",
+  "waiting": "The old receiver turnout is past the county sign. Please bring the copy back here if you find it.",
+  "decisionPrompt": "RHEA: E. Ward. I remember her handwriting, but not her face. She taught me how to hear the difference between a voice and a thing imitating it. Her name went missing from my records. You found it. Can we keep the original together? We can also file a sealed copy if I authorize it.",
+  "responses": {
+    "private": [
+      "I think I need to keep this for a while. Not all evidence belongs to the people who wrote the filing rules.",
+      "Thank you for bringing back the name. Today someone remembered that she was here."
+    ],
+    "sealed": [
+      "Yes. With the original in my hands, I can authorize a sealed copy. It stays restricted until we can establish what happened.",
+      "I spent a long time thinking I had nobody to call. Maybe I was never as alone as the paperwork said."
+    ]
+  },
+  "objectAsset": "decor-folded-form",
+  "objectAssetProvenance": {
+    "type": "first-party original authored vector",
+    "sha256": "0df1476bb26c49fb00dcba01cd4b2bd4bbe089f9b90da031a40fb2e3d6c22eaf"
+  }
+}

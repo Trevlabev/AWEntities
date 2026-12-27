@@ -59,6 +59,21 @@
       "file": "assets/cinematic/arrival.webp",
       "sha256": "2a3cd95c1ed81ae7b7dee97ac552fb895dc8f01770dc94d8d8fb83edca79947f",
       "source": "first-party generated original cinematic art, guided by existing motel visual direction"
+    },
+    {
+      "shot": "attendance",
+      "file": "assets/cinematic/attendance.webp",
+      "sha256": "b31afa4df0ab6c6218da296bc0d793002bc2adf9dcbea4f08a24e5c575072972",
+      "source": "First-party original generated cinematic illustration; private full-resolution master retained",
+      "masterSHA256": "9cbd3c32199d91cfccc14e3f9b1ea244598c006ab149648f2cb9794c3ec46c82",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "use": [
+        "opening still",
+        "unconnected telephone observation"
+      ]
     }
   ],
   "source_atlas_sha256": [

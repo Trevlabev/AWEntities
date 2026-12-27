@@ -1,0 +1,11 @@
+{
+ "eastern-span":{
+  "id":"eastern-span","map":"road","point":"traversal-eastern-span","pointX":24,"pointY":12,
+  "title":"The Bridge That Was","cells":[[25,13],[25,14],[25,15]],
+  "affinities":["Patterned","Astral","Threshold"],
+  "artifact":"clock",
+  "description":"A wooden span is reflected in the water, although nothing crosses it above the surface. Three pieces of the bridge remain aligned below the current.",
+  "partnerExplanation":"A compatible partner can stabilize the reflected span. Your partner remains unharmed; the bridge remains until the investigation ends.",
+  "artifactExplanation":"The Chronal Index identifies a stable moment before the bridge vanished. Reconcile the surviving reflection with that moment."
+ }
+}

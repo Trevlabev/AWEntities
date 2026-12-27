@@ -1,9 +1,58 @@
 [
-  {"art":"bureau.png","tag":"DIRECTORATE / ORIENTATION FILE","line":"Reality is a provisional agreement. Some things do not agree. We were created to investigate the things that refuse it.","duration":6.4,"zoom":1.05},
-  {"art":"motel.png","tag":"STILLWATER COUNTY / TWELVE PINES","line":"Three guests checked into a roadside motel. By morning, the guest register no longer agreed with their relatives.","duration":7.1,"zoom":1.08},
-  {"art":"call.webp","tag":"RECEIVED TRANSMISSION / VOICE UNVERIFIED","line":"CALLER: Mara? Please tell her we are all right. The other two are asleep. I can hear something in the hall pretending to be my voice.","duration":7.8,"zoom":1.075},
-  {"art":"registry.webp","tag":"INCIDENT 00–13 / RECORD DISCREPANCY","line":"The clerk reported thirteen keys. There were twelve rooms. The hotline kept the message, but the names vanished from the transcript.","duration":7.2,"zoom":1.065},
-  {"art":"dispatch.webp","tag":"CENTRAL DIRECTORATE / FOR INTERNAL USE","line":"The Directorate calls it a hostile spatial irregularity. For now, that is a hypothesis. Someone still needs to answer the telephone.","duration":7.2,"zoom":1.07},
-  {"art":"arrival.webp","tag":"RECRUIT APPOINTMENT / PROVISIONAL","line":"Your first day. Behind these doors, all the ordinary rules still look familiar. You are about to discover which ones matter.","duration":6.9,"zoom":1.045},
-  {"art":"bureau.png","tag":"EPISODE ZERO / ORIENTATION","line":"You have one assignment: understand the impossible without forgetting the people inside it.","duration":5.5,"zoom":1.10}
+  {
+    "art": "bureau.png",
+    "tag": "DIRECTORATE / ORIENTATION FILE",
+    "line": "Reality is a provisional agreement. Some things do not agree. We were created to investigate the things that refuse it.",
+    "duration": 6.4,
+    "zoom": 1.05
+  },
+  {
+    "art": "motel.png",
+    "tag": "STILLWATER COUNTY / TWELVE PINES",
+    "line": "Three guests checked into a roadside motel. By morning, the guest register no longer agreed with their relatives.",
+    "duration": 7.1,
+    "zoom": 1.08
+  },
+  {
+    "art": "call.webp",
+    "tag": "RECEIVED TRANSMISSION / VOICE UNVERIFIED",
+    "line": "CALLER: Mara? Please tell her we are all right. The other two are asleep. I can hear something in the hall pretending to be my voice.",
+    "duration": 7.8,
+    "zoom": 1.075
+  },
+  {
+    "art": "registry.webp",
+    "tag": "INCIDENT 00–13 / RECORD DISCREPANCY",
+    "line": "The clerk reported thirteen keys. There were twelve rooms. The hotline kept the message, but the names vanished from the transcript.",
+    "duration": 7.2,
+    "zoom": 1.065
+  },
+  {
+    "art": "attendance.webp",
+    "tag": "PERSONNEL / MISSING ATTENDANCE",
+    "line": "One employee failed to go home. The telephone rang, but nobody could remember who had answered.",
+    "duration": 6.5,
+    "zoom": 1.06
+  },
+  {
+    "art": "dispatch.webp",
+    "tag": "CENTRAL DIRECTORATE / FOR INTERNAL USE",
+    "line": "The Directorate calls it a hostile spatial irregularity. For now, that is a hypothesis. Someone still needs to answer the telephone.",
+    "duration": 7.2,
+    "zoom": 1.07
+  },
+  {
+    "art": "arrival.webp",
+    "tag": "RECRUIT APPOINTMENT / PROVISIONAL",
+    "line": "Your first day. Behind these doors, all the ordinary rules still look familiar. You are about to discover which ones matter.",
+    "duration": 6.9,
+    "zoom": 1.045
+  },
+  {
+    "art": "bureau.png",
+    "tag": "EPISODE ZERO / ORIENTATION",
+    "line": "You have one assignment: understand the impossible without forgetting the people inside it.",
+    "duration": 5.5,
+    "zoom": 1.1
+  }
 ]

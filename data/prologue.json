@@ -44,6 +44,27 @@
   {
     "speaker": "AGENT RHEA",
     "portrait": "map-rhea",
+    "section": "AGENT RHEA / PROVISIONAL PERSONNEL FILE",
+    "action": "rhea_close",
+    "text": "I used to believe the job was to become somebody the Bureau could rely on. That is a very lonely way to be alive."
+  },
+  {
+    "speaker": "PERSONNEL OFFICER",
+    "portrait": "map-officer",
+    "section": "RECEPTION / MISSING ATTENDANCE",
+    "action": "officer",
+    "text": "The clock, the mail, the attendance sheet. One employee is missing from all three."
+  },
+  {
+    "speaker": "AGENT RHEA",
+    "portrait": "map-rhea",
+    "section": "FIELD EVALUATION / UNOFFICIAL ADVICE",
+    "action": "rhea_close",
+    "text": "Promise me one thing: if you find someone behind a door, ask their name before you reach for an Anchor."
+  },
+  {
+    "speaker": "AGENT RHEA",
+    "portrait": "map-rhea",
     "section": "COMPATIBILITY LAB / STANDBY",
     "action": "rhea_exit",
     "text": "I'll be at the compatibility lab. Don't worry about beating me; trust your partner."

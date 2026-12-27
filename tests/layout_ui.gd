@@ -43,7 +43,7 @@ func run():
 	buttons_ok(m.layer,"field terminal")
 	m.close_panel();m.state.visit("lab");m.state.g.x=10;m.state.g.y=5;m.load_map()
 	m.handle(m.state.interact("starter4"));await process_frame
-	image_box(m.layer,Vector2(68,64),"starter portrait")
+	image_box(m.layer,Vector2(158,158),"starter portrait");buttons_ok(m.layer,"compatibility dossier")
 	var bind=m.layer.get_children().filter(func(n):return n is Button and n.text=="BIND PARTNER")[0];bind.pressed.emit();await process_frame
 	m.state.g.x=10;m.state.g.y=8;m.load_map();m.handle(m.state.interact("training"));await process_frame;await process_frame
 	image_box(m.battle_layer,Vector2(480,288),"battle background")

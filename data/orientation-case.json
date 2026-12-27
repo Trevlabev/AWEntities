@@ -1,0 +1,31 @@
+{
+  "id": "00-00",
+  "title": "The Missing Attendance",
+  "required": [
+    "story-punchclock",
+    "story-quality-misdirected-mail",
+    "call"
+  ],
+  "prompt": "The clock, mail and phone disagree about one employee. Vale asks how to preserve their record.",
+  "choices": {
+    "restricted": {
+      "label": "Seal the employee's identity",
+      "description": "Keep the evidence private; protect their name.",
+      "response": [
+        "I used to think a redaction meant someone was being erased. Sometimes it is the only way we can leave them some privacy.",
+        "I will file the attendance record under restricted access. I will keep a copy for the person it belongs to, should they find their way back."
+      ],
+      "dispatch": "Vale forwarded your restricted attendance record. This motel assignment has a similar discrepancy. The names matter, Recruit; nobody needs to be made a spectacle."
+    },
+    "witness": {
+      "label": "Keep a witness record",
+      "description": "Keep testimony without declaring them dead.",
+      "response": [
+        "My report used to say 'one missing'. You are right. A missing name is not the same thing as a dead person.",
+        "We will mark the attendance record unresolved, and the witness will be allowed to speak for themselves if they return. Thank you."
+      ],
+      "dispatch": "Vale tells me you kept the attendance record unresolved. At Twelve Pines we have three people and no reliable place to find them. Carry that same patience into the field."
+    }
+  },
+  "waiting": "Nobody has answered for the missing employee. The clock, misdirected mail and the telephone are worth examining. Return if you can make sense of the records."
+}

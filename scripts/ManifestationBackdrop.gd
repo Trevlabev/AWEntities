@@ -12,7 +12,7 @@ func settle():
 func _process(delta:float):
 	if not done:seconds+=delta;queue_redraw()
 func _draw():
-	var center=Vector2(size.x*.5,136)
+	var center=Vector2(size.x*.5,size.y*.5+13.5)
 	var progress=clampf(seconds/reveal_at,0.0,1.0)
 	var alpha=.18+.5*progress
 	if done:alpha=.18

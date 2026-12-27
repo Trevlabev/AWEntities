@@ -17,7 +17,7 @@ func run():
 		check(v>=n,"scripted page "+str(i+1)+" includes every wrapped line ("+str(v)+"/"+str(n)+")")
 		m.advance_opening()
 		await process_frame
-	check(m.running,"all nine dialogue pages hand off to real controls")
+	check(m.running,"all expanded scripted dialogue pages hand off to real controls")
 	for player in m.find_children("*","AudioStreamPlayer",true,false):player.stop()
 	await create_timer(.6).timeout
 	m.queue_free();await process_frame;quit(1 if failures else 0)

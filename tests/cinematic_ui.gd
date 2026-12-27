@@ -16,7 +16,7 @@ func run():
 	art=m.opening_layer.get_children().filter(func(n):return n is TextureRect)[0]
 	check(m.opening_index==1 and art.texture.resource_path.ends_with("motel.png"),"new native cinematic shot")
 	m.advance_opening();await process_frame
-	check(m.opening_index==2 and m.opening_shots.size()==7,"third subtitle shot and expanded seven-shot opening")
+	check(m.opening_index==2 and m.opening_shots.size()==8,"third subtitle shot and expanded eight-shot opening")
 	m.finish_opening();await process_frame
 	check(m.running and m.opening_index==-1 and m.state.g.map=="reception","skip transfers to actual playable case")
 	check(m.world.get_node("Ground").tile_set.tile_size==Vector2i(48,48) and m.world.get_node("Ground").scale==Vector2(.5,.5),"48px real terrain cells preserve 24-unit movement")
