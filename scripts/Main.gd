@@ -1,5 +1,8 @@
 extends Node2D
+const BureauFrame=preload("res://scripts/BureauFrame.gd")
 const State=preload("res://scripts/State.gd")
+const ManifestationBackdrop=preload("res://scripts/ManifestationBackdrop.gd")
+const ManifestationSeal=preload("res://scripts/ManifestationSeal.gd")
 const MusicPolicy=preload("res://scripts/MusicPolicy.gd")
 const LivingAtmosphere=preload("res://scripts/LivingAtmosphere.gd")
 const CreatureMotionShader=preload("res://scripts/CreatureMotion.gdshader")
@@ -32,10 +35,7 @@ var field_lines:Array=[]
 var field_text:Label
 var field_next:Button
 var field_text_motion:Tween
-const OPENING=[
-	{"art":"bureau","tag":"DIRECTORATE CHARTER / 01","line":"Reality is a provisional agreement. Some things do not agree.","duration":5.4},
-	{"art":"motel","tag":"FIELD RECORD / STILLWATER","line":"A place can remember someone who was never there. A record can precede an event.","duration":6.0},
-	{"art":"bureau","tag":"EPISODE 0 / ORIENTATION","line":"Your assignment: understand the impossible. Report to Personnel & Training.","duration":5.6}]
+var opening_shots:Array
 var battle_layer:Control
 var battle_controls:Control
 var battle_menu_mode="commands"
@@ -54,6 +54,7 @@ var music_fade:Tween
 var music_context=""
 var music_prelude=false
 var music_one_shot=""
+var manifestation_tween:Tween
 var available_music:Array=[]
 var music_volume_db=-9.0
 var master_volume_db=0.0
@@ -95,6 +96,7 @@ var walk_frame=0
 var walk_idle_time=0.0
 var walk_active=false
 var held=Vector2i.ZERO
+var stick=Vector2i.ZERO
 var muted=false
 var battle_animating=false
 var enemy_view:TextureRect
@@ -129,7 +131,7 @@ func texture(key:String)->Texture2D:
 	return load("res://assets/sprites/map-console.png")
 # Configure minimum-size-affecting properties before assigning authored
 # rectangles. Godot never shrinks a Control just because its minimum shrinks.
-func style(bg:Color,border:Color=Color("#506463"),radius=2)->StyleBoxFlat:
+func style(bg:Color,border:Color=Color("#506463"),radius=0)->StyleBoxFlat:
 	var st=StyleBoxFlat.new();st.bg_color=bg;st.border_color=border;st.set_border_width_all(1);st.set_corner_radius_all(radius)
 	st.content_margin_left=4;st.content_margin_right=4;st.content_margin_top=1;st.content_margin_bottom=1
 	return st
@@ -154,6 +156,8 @@ func button(text:String,pos:Vector2,size_in:Vector2,cb:Callable)->Button:
 	# intended rect then; Containers still own their children’s layout.
 	b.ready.connect(func():if not b.get_parent() is Container:b.set_deferred("size",size_in))
 	return b
+func bureau_surface(parent:Control,p:Vector2=Vector2(12,10),size_in:Vector2=Vector2(456,268),accent:Color=Color("#b45142"),header:float=35.0)->Control:
+	var frame=BureauFrame.new();frame.configure(accent,header);frame.position=p;frame.size=size_in;parent.add_child(frame);return frame
 func rect(parent:Control,p:Vector2,s:Vector2,color:Color)->ColorRect:
 	var c=ColorRect.new();c.color=color;c.mouse_filter=Control.MOUSE_FILTER_IGNORE;parent.add_child(c);c.position=p;c.size=s;return c
 func image(parent:Control,im:Texture2D,p:Vector2,s:Vector2,cover=false)->TextureRect:
@@ -176,12 +180,12 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	resume.disabled=not FileAccess.file_exists(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("QUIT",Vector2(23,223),Vector2(161,23),func():get_tree().quit()))
-	title_layer.add_child(label("NATIVE EDITION  /  0.10 ALPHA",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("NATIVE EDITION  /  0.11 ALPHA",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	play_music("title")
 func cancel_opening():
 	opening_epoch+=1;opening_index=-1;field_stage=-1
 	if is_instance_valid(camera):camera.zoom=Vector2(2,2)
-	held=Vector2i.ZERO
+	held=Vector2i.ZERO;stick=Vector2i.ZERO
 	if opening_motion and opening_motion.is_valid():opening_motion.kill()
 	if field_text_motion and field_text_motion.is_valid():field_text_motion.kill()
 	field_text=null;field_next=null
@@ -192,6 +196,7 @@ func cancel_opening():
 func begin_opening():
 	if opening_index>=0:return
 	clear(title_layer);title_layer=null;running=false;state.new_case()
+	opening_shots=JSON.parse_string(FileAccess.get_file_as_string("res://data/opening.json"))
 	opening_index=0;render_opening()
 func render_opening():
 	if opening_index<0:return
@@ -199,19 +204,20 @@ func render_opening():
 	var epoch=opening_epoch
 	if opening_motion and opening_motion.is_valid():opening_motion.kill()
 	clear(opening_layer);opening_layer=Control.new();opening_layer.name="OpeningCinematic";opening_layer.size=Vector2(480,288);opening_layer.clip_contents=true;screen.add_child(opening_layer)
-	var shot=OPENING[opening_index]
-	var frame=image(opening_layer,load("res://assets/cinematic/"+shot.art+".png"),Vector2.ZERO,Vector2(480,288),true)
+	var shot=opening_shots[opening_index]
+	var frame=image(opening_layer,load("res://assets/cinematic/"+shot.art),Vector2.ZERO,Vector2(480,288),true)
 	frame.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	frame.pivot_offset=Vector2(240,144)
-	rect(opening_layer,Vector2(0,0),Vector2(480,20),Color("#10171ccc"))
+	rect(opening_layer,Vector2(0,0),Vector2(480,22),Color("#10171cdd"))
+	opening_layer.add_child(label("AW / FILE "+str(opening_index+1).pad_zeros(2),Vector2(397,4),Vector2(76,12),9,GOLD))
 	rect(opening_layer,Vector2(0,202),Vector2(480,86),Color("#111b24f5"))
 	rect(opening_layer,Vector2(13,209),Vector2(454,1),GOLD)
-	opening_layer.add_child(label(shot.tag,Vector2(13,18),Vector2(448,17),11,GOLD))
-	var subtitle=label(shot.line,Vector2(15,216),Vector2(450,41),14,PAPER);subtitle.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;opening_layer.add_child(subtitle)
-	opening_layer.add_child(button("NEXT  /  "+str(opening_index+1)+"/3",Vector2(15,263),Vector2(114,20),advance_opening))
+	opening_layer.add_child(label(shot.tag,Vector2(13,4),Vector2(375,14),10,GOLD))
+	var subtitle=label(shot.line,Vector2(15,216),Vector2(450,43),12,PAPER);subtitle.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;opening_layer.add_child(subtitle)
+	opening_layer.add_child(button("NEXT  /  "+str(opening_index+1)+"/"+str(opening_shots.size()),Vector2(15,263),Vector2(114,20),advance_opening))
 	opening_layer.add_child(button("SKIP INTRO",Vector2(355,263),Vector2(110,20),finish_opening))
 	opening_motion=create_tween().set_parallel(true)
-	opening_motion.tween_property(frame,"scale",Vector2(1.065,1.065),shot.duration).set_trans(Tween.TRANS_SINE)
+	opening_motion.tween_property(frame,"scale",Vector2.ONE*float(shot.get("zoom",1.065)),shot.duration).set_trans(Tween.TRANS_SINE)
 	opening_motion.tween_property(frame,"modulate",Color.WHITE,.65).from(Color("#b6b6b6"))
 	await get_tree().create_timer(shot.duration).timeout
 	if epoch==opening_epoch and opening_index>=0:advance_opening()
@@ -220,7 +226,7 @@ func advance_opening():
 	if field_stage>=0:
 		if field_stage+1>=field_lines.size():finish_opening();return
 		field_stage+=1;render_field_stage();return
-	if opening_index+1>=OPENING.size():begin_field_prologue();return
+	if opening_index+1>=opening_shots.size():begin_field_prologue();return
 	opening_index+=1;render_opening()
 # Stage presentation against the actual playable reception scene. Never commit
 # cinematic movement, item discoveries, registration or quests to State.
@@ -228,7 +234,7 @@ func begin_field_prologue():
 	opening_epoch+=1
 	if opening_motion and opening_motion.is_valid():opening_motion.kill()
 	clear(opening_layer);opening_layer=null
-	opening_index=OPENING.size();field_stage=0
+	opening_index=opening_shots.size();field_stage=0
 	field_lines=JSON.parse_string(FileAccess.get_file_as_string("res://data/prologue.json"))
 	load_map()
 	play_music("hq")
@@ -268,10 +274,16 @@ func render_field_stage():
 	var line=field_lines[field_stage]
 	rect(opening_layer,Vector2.ZERO,Vector2(480,21),Color("#101b24ed"))
 	opening_layer.add_child(label(line.section,Vector2(12,4),Vector2(460,15),10,GOLD))
-	rect(opening_layer,Vector2(0,205),Vector2(480,83),Color("#111b24f5"));rect(opening_layer,Vector2(10,208),Vector2(460,1),GOLD)
-	image(opening_layer,texture(line.portrait),Vector2(10,216),Vector2(48,60))
-	opening_layer.add_child(label(line.speaker,Vector2(68,215),Vector2(396,18),12,GOLD))
-	field_text=label(line.text,Vector2(68,232),Vector2(397,34),12,PAPER);field_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;field_text.visible_ratio=0.0;opening_layer.add_child(field_text)
+	rect(opening_layer,Vector2(0,185),Vector2(480,103),Color("#111b24f5"));rect(opening_layer,Vector2(10,188),Vector2(460,1),GOLD)
+	var role=str(line.portrait).trim_prefix("map-");var face=speaker_portrait(role)
+	if face!=null:
+		var portrait=image(opening_layer,face,Vector2(8,172),Vector2(107,95),true);portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		opening_motion=create_tween();opening_motion.tween_property(portrait,"modulate:a",1.0,.32).from(.25)
+	else:image(opening_layer,texture(line.portrait),Vector2(10,216),Vector2(48,60))
+	var actor_icon=image(opening_layer,texture(line.portrait),Vector2(96,251),Vector2(20,25));actor_icon.name="AnimatedSpeakerSprite"
+	var sprite_motion=create_tween();sprite_motion.tween_property(actor_icon,"position:y",248.0,.4).set_trans(Tween.TRANS_SINE);sprite_motion.tween_property(actor_icon,"position:y",251.0,.4).set_trans(Tween.TRANS_SINE)
+	opening_layer.add_child(label(line.speaker,Vector2(124,192),Vector2(340,18),12,GOLD))
+	field_text=label(line.text,Vector2(124,212),Vector2(342,53),11,PAPER);field_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;field_text.visible_ratio=0.0;opening_layer.add_child(field_text)
 	opening_layer.add_child(button("SKIP",Vector2(12,267),Vector2(48,17),finish_opening))
 	field_next=button("REVEAL TEXT",Vector2(347,267),Vector2(121,17),opening_next);opening_layer.add_child(field_next)
 	field_text_motion=create_tween()
@@ -280,20 +292,20 @@ func render_field_stage():
 	opening_motion=create_tween().set_parallel(true)
 	var target=Vector2(196,155)
 	var duration=1.0
-	match field_stage:
-		0:
+	match str(line.get("action","arrival")):
+		"arrival":
 			var start=foot(Vector2i(1,8));var end=foot(state.position())
 			player.position=start
 			opening_motion.tween_method(func(t:float):player.position=start.lerp(end,t);set_opening_frame("right",int(t*16.0)%4),0.0,1.0,1.45)
 			target=Vector2(201,171);duration=1.45
-		1:
+		"rhea_entry":
 			player.position=foot(state.position());set_opening_frame("up",0)
 			field_actor.show()
 			var start=foot(Vector2i(17,7));var end=foot(Vector2i(10,7))
 			field_actor.position=start
 			opening_motion.tween_method(func(t:float):field_actor.position=start.lerp(end,t)+Vector2(0,-abs(sin(t*PI*15))*2.5),0.0,1.0,1.65)
 			target=Vector2(277,171);duration=1.65
-		2:
+		"clock":
 			player.position=foot(state.position());set_opening_frame("right",0)
 			field_actor.show();field_actor.position=foot(Vector2i(10,7))
 			field_signal.show();field_signal.scale=Vector2(.72,.72)
@@ -302,20 +314,26 @@ func render_field_stage():
 			opening_motion.tween_property(field_signal,"modulate",Color(1,1,1,.18),.9).set_trans(Tween.TRANS_SINE)
 			opening_motion.tween_property(opening_clock,"modulate",Color.WHITE,.95)
 			target=Vector2(302,174);duration=.72
-		3:
+		"rhea_exit":
 			player.position=foot(state.position());set_opening_frame("up",0)
 			field_signal.hide();opening_clock.modulate=Color.WHITE
 			var start=foot(Vector2i(10,7));var end=foot(Vector2i(18,6))
 			field_actor.show();field_actor.position=start
 			opening_motion.tween_method(func(t:float):field_actor.position=start.lerp(end,t)+Vector2(0,-abs(sin(t*PI*17))*2.0);field_actor.modulate.a=clampf((1.0-t)*5.0,0.0,1.0),0.0,1.0,1.6)
 			target=Vector2(225,161);duration=1.6
+		"rhea_close":
+			player.position=foot(state.position());field_actor.show();field_actor.position=foot(Vector2i(10,7));target=Vector2(245,170);duration=.85
+		"officer":
+			field_signal.hide();opening_clock.modulate=Color.WHITE;target=Vector2(197,155);duration=.85
+		"handoff":
+			field_actor.hide();target=Vector2(220,161);duration=.7
 	opening_motion.tween_property(camera,"position",target,duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	opening_motion.tween_property(camera,"zoom",Vector2(2.5,2.5),.6).set_trans(Tween.TRANS_SINE)
 	var epoch=opening_epoch
 	await opening_motion.finished
 	if epoch==opening_epoch and field_stage>=0:
 		if field_stage==0:set_opening_frame("up",0)
-		if field_stage==3:field_actor.hide()
+		if str(line.get("action"))=="rhea_exit":field_actor.hide()
 func finish_opening():
 	if opening_index<0:return
 	cancel_opening();start_case()
@@ -582,17 +600,22 @@ func _process(delta):
 		if walk_idle_time>=.085:set_player_frame(0);walk_active=false
 	next_step=maxf(0,next_step-delta)
 	if next_step>0:return
+	var d=field_direction()
+	if d!=Vector2i.ZERO:
+		queue.clear();wanted_point={};do_step(d);return
 	if not queue.is_empty():
 		var v:Vector2i=queue.pop_front();do_step(v);return
 	if not wanted_point.is_empty():
 		var id=wanted_point.id;wanted_point={};handle(state.interact(id));return
-	var d=Vector2i.ZERO
-	if Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A):d=Vector2i.LEFT
-	elif Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D):d=Vector2i.RIGHT
-	elif Input.is_physical_key_pressed(KEY_UP) or Input.is_physical_key_pressed(KEY_W):d=Vector2i.UP
-	elif Input.is_physical_key_pressed(KEY_DOWN) or Input.is_physical_key_pressed(KEY_S):d=Vector2i.DOWN
-	else:d=held
-	if d!=Vector2i.ZERO:do_step(d)
+func field_direction()->Vector2i:
+	if Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A):return Vector2i.LEFT
+	if Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D):return Vector2i.RIGHT
+	if Input.is_physical_key_pressed(KEY_UP) or Input.is_physical_key_pressed(KEY_W):return Vector2i.UP
+	if Input.is_physical_key_pressed(KEY_DOWN) or Input.is_physical_key_pressed(KEY_S):return Vector2i.DOWN
+	return held if held!=Vector2i.ZERO else stick
+func analog_direction(x:float,y:float)->Vector2i:
+	if maxf(absf(x),absf(y))<.35:return Vector2i.ZERO
+	return Vector2i(signi(int(signf(x))),0) if absf(x)>=absf(y) else Vector2i(0,signi(int(signf(y))))
 func do_step(d:Vector2i):
 	if not running or busy or modal:return
 	var prev=state.position();var prev_map=state.g.map;var prev_progress=int(state.g.annexProgress)
@@ -604,19 +627,20 @@ func do_step(d:Vector2i):
 	movement_dirty=true;movement_unwritten+=1;movement_idle=0.0
 	busy=true;next_step=0.0;walk_idle_time=0.0;walk_active=true;walk_frame=1 if walk_frame==3 else 3;set_player_frame(walk_frame)
 	var old=player.position;motion=create_tween().set_parallel(true)
-	motion.tween_property(player,"position",foot(state.position()),.135)
+	var step_time=.098 if Input.is_physical_key_pressed(KEY_SHIFT) else .135
+	motion.tween_property(player,"position",foot(state.position()),step_time)
 	motion.tween_method(func(progress:float):
 		if is_instance_valid(player):
 			set_player_frame(walk_frame if progress<.66 else 2)
-	,.0,1.0,.135)
+	,.0,1.0,step_time)
 	if partner.visible:
 		set_partner()
 		var companion_target=old+Vector2(-d.y,d.x)*5.0
-		motion.tween_property(partner,"position",companion_target,.135).set_trans(Tween.TRANS_SINE)
+		motion.tween_property(partner,"position",companion_target,step_time).set_trans(Tween.TRANS_SINE)
 		var base:Vector2=partner.offset
 		motion.tween_method(func(t:float):
 			if is_instance_valid(partner):partner.offset=base+Vector2(0,-sin(t*PI)*1.9/maxf(.01,partner.scale.y))
-		,0.0,1.0,.135)
+		,0.0,1.0,step_time)
 	await motion.finished
 	busy=false;refresh_hud()
 	if int(state.g.annexProgress)!=prev_progress or movement_unwritten>=8:flush_movement()
@@ -640,6 +664,7 @@ func _unhandled_input(event:InputEvent):
 						if (is_instance_valid(battle_controls) and battle_controls.is_ancestor_of(focused)) or (is_instance_valid(layer) and layer.is_ancestor_of(focused)):focused.pressed.emit()
 				return
 			if event.physical_keycode in [KEY_ENTER,KEY_SPACE,KEY_E] and panel_done.is_valid():advance_page()
+			elif event.physical_keycode==KEY_E:activate_focused_control()
 			elif event.physical_keycode==KEY_ESCAPE and state.g.battle==null:close_panel()
 			return
 		if event.physical_keycode==KEY_ESCAPE:show_menu()
@@ -648,10 +673,22 @@ func _unhandled_input(event:InputEvent):
 		elif event.physical_keycode==KEY_I:show_kit()
 		elif event.physical_keycode==KEY_M:show_audio_settings()
 		elif event.physical_keycode in [KEY_E,KEY_SPACE,KEY_ENTER]:use_near()
+	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y]:
+		stick=analog_direction(Input.get_joy_axis(event.device,JOY_AXIS_LEFT_X),Input.get_joy_axis(event.device,JOY_AXIS_LEFT_Y))
 	if event is InputEventJoypadButton and event.pressed:
 		if opening_index>=0:
 			if event.button_index==JOY_BUTTON_A:opening_next()
 			elif event.button_index==JOY_BUTTON_START:finish_opening()
+			return
+		if modal:
+			if event.button_index==JOY_BUTTON_A:
+				if not battle_animating:activate_focused_control()
+			elif event.button_index==JOY_BUTTON_B:
+				if state.g.battle!=null:
+					if not battle_animating:
+						if is_instance_valid(layer):clear(layer);layer=null
+						render_battle_controls()
+				else:close_panel()
 			return
 		match event.button_index:
 			JOY_BUTTON_DPAD_LEFT:held=Vector2i.LEFT
@@ -678,6 +715,9 @@ func handle(r:Dictionary):
 		if music_one_shot=="return":music_one_shot=""
 		refresh_music()
 	match r.kind:
+		"rivalRematch":
+			show_panel("AGENT RHEA / FOLLOW-UP EVALUATION",r.message,[["BEGIN REMATCH",func():
+				if state.begin_rival_rematch():state.save_case();show_battle()],["NOT YET",close_panel]],"map-rhea")
 		"starter":
 			show_panel(data_name(r.entity),str(r.message),[["BIND PARTNER",func():state.choose(r.entity);state.save_case();close_panel();load_map()],["NOT YET",close_panel]],r.entity+"-front")
 		"battle":
@@ -695,11 +735,19 @@ func handle(r:Dictionary):
 		_:
 			if not r.get("pages",[]).is_empty():show_pages(r.pages,close_panel)
 			elif r.has("observation"):
-				if r.get("correlation",false):
+				if r.has("artifact"):
+					show_panel(r.observation.title,str(r.message),[["OPEN RITUAL",func():show_artifact_ritual(str(r.artifact))],["CONTINUE",close_panel]],r.observation.asset)
+				elif r.get("correlation",false):
 					show_panel(r.observation.title,str(r.message),[["OPEN CASE 00-09",func():correlation_selected="";show_correlation()],["CONTINUE",close_panel]],r.observation.asset)
 					var open=layer.get_children().filter(func(n):return n is Button and n.text=="OPEN CASE 00-09")
 					if not open.is_empty():open[0].name="OpenCorrelation"
 				else:show_panel(r.observation.title,str(r.message),[["CONTINUE",close_panel]],r.observation.asset)
+			elif r.has("theory"):
+				show_panel("FIELD RECORD",str(r.message),[["OPEN CASE BOARD",func():show_case_theory(str(r.theory))],["CONTINUE",close_panel]])
+			elif r.has("artifact_use"):
+				show_panel("ALTERED ITEM / RESONANCE AVAILABLE",str(r.message),[["CONSULT INDEX",func():
+					var result=state.use_artifact(str(r.artifact_use))
+					if result.ok:state.save_case();show_panel("CHRONAL INDEX / TRACE FILED",result.message+" +8 CR.",[["CONTINUE",close_panel]])],["CONTINUE",close_panel]])
 			else:show_panel("FIELD RECORD",str(r.get("message","")),[["CONTINUE",close_panel]])
 	refresh_hud()
 func turn_dial(id:String,assist:bool):
@@ -790,7 +838,20 @@ func show_correlation(feedback:String=""):
 	focus.call_deferred("grab_focus")
 func data_name(id:String)->String:return state.data.entities[id].name
 func new_layer()->Control:
-	clear(layer);layer=Control.new();layer.name="Dialogue";layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(layer);return layer
+	clear(layer);layer=Control.new();layer.name="Dialogue";layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(layer);held=Vector2i.ZERO;stick=Vector2i.ZERO;call_deferred("focus_layer",layer);return layer
+func focus_layer(panel:Control):
+	if not is_instance_valid(panel) or panel!=layer:return
+	var buttons=panel.find_children("*","Button",true,false)
+	for node in buttons:
+		if node.get_meta("preferred_focus",false) and node.visible and not node.disabled:node.grab_focus();return
+	for node in buttons:
+		if node.visible and not node.disabled:node.grab_focus();return
+func activate_focused_control()->bool:
+	var focused=get_viewport().gui_get_focus_owner()
+	if not focused is Button or focused.disabled:return false
+	if (is_instance_valid(layer) and layer.is_ancestor_of(focused)) or (is_instance_valid(battle_controls) and battle_controls.is_ancestor_of(focused)):
+		focused.pressed.emit();return true
+	return false
 func show_panel(title:String,body:String,buttons:Array,asset=""):
 	modal=true;queue.clear();wanted_point={};new_layer()
 	var width=384 if not asset.is_empty() else 460
@@ -806,6 +867,22 @@ func show_panel(title:String,body:String,buttons:Array,asset=""):
 		var w=460.0/buttons.size();layer.add_child(button(buttons[i][0],Vector2(10+i*w,262),Vector2(w-4,22),buttons[i][1]))
 func show_pages(pages:Array,done:Callable):
 	page_queue=pages.duplicate(true);panel_done=done;advance_page()
+func speaker_portrait(role:String)->Texture2D:
+	var path="res://assets/cinematic/portraits/"+role+".webp"
+	return load(path) if ResourceLoader.exists(path) else null
+func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
+	modal=true;queue.clear();wanted_point={};new_layer()
+	layer.name="BureauSpeakerDialogue"
+	rect(layer,Vector2(6,142),Vector2(468,140),Color("#111e27f7"));rect(layer,Vector2(6,142),Vector2(468,2),GOLD)
+	rect(layer,Vector2(16,132),Vector2(125,125),Color("#10242b"))
+	var portrait=image(layer,face,Vector2(16,132),Vector2(125,125),true);portrait.name="ConversationPortrait";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var icon=image(layer,texture("map-"+role),Vector2(120,230),Vector2(18,29));icon.name="SpeakerSprite"
+	layer.add_child(label(str(p.speaker).to_upper(),Vector2(153,152),Vector2(306,20),14,GOLD))
+	rect(layer,Vector2(153,174),Vector2(302,1),Color("#6b8179"))
+	var sc=ScrollContainer.new();sc.position=Vector2(153,178);sc.size=Vector2(304,74);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var t=Label.new();t.text=str(p.text);t.custom_minimum_size.x=292;t.add_theme_font_size_override("font_size",12);t.add_theme_color_override("font_color",PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(t)
+	layer.add_child(button("CONTINUE",Vector2(10,262),Vector2(456,22),advance_page))
+	var motion_card=create_tween().set_parallel(true);motion_card.tween_property(portrait,"modulate:a",1.0,.45).from(.32);motion_card.tween_property(icon,"position:y",226.0,.38).set_trans(Tween.TRANS_SINE)
 func advance_page():
 	if page_queue.is_empty():
 		if panel_done.is_valid():panel_done.call()
@@ -815,27 +892,42 @@ func advance_page():
 	var role=str(p.get("role",""))
 	var portrait="map-"+role
 	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
-	show_panel(p.speaker,p.text,[["CONTINUE",advance_page]],portrait)
+	var face=speaker_portrait(role)
+	if face!=null:show_speaker_page(p,role,face)
+	else:show_panel(p.speaker,p.text,[["CONTINUE",advance_page]],portrait)
 func close_panel():
 	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable();clear_music_context();refresh_hud()
 func show_menu():
 	if not running or state.g.battle!=null:return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldTerminal"
-	rect(layer,Vector2(12,10),Vector2(456,268),Color("#132129fa"));rect(layer,Vector2(12,10),Vector2(456,2),GOLD)
-	layer.add_child(label("FIELD TERMINAL  /  "+state.g.name.to_upper(),Vector2(22,18),Vector2(320,24),16,GOLD))
-	layer.add_child(button("AUDIO",Vector2(365,18),Vector2(93,23),show_audio_settings))
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),37)
+	layer.add_child(label("DIRECTORATE   /   OPERATIONS",Vector2(23,15),Vector2(305,13),9,Color("#cbb78c")))
+	layer.add_child(label("FIELD TERMINAL  /  "+state.g.name.to_upper(),Vector2(23,27),Vector2(310,19),14,PAPER))
+	layer.add_child(button("AUDIO",Vector2(365,20),Vector2(93,23),show_audio_settings))
 	var q=state.main_assignment()
-	rect(layer,Vector2(22,46),Vector2(436,72),Color("#21353b"))
-	layer.add_child(label("EPISODE 0  ·  "+str(q.done)+"/"+str(q.total)+" MILESTONES",Vector2(30,52),Vector2(410,15),10,GOLD))
-	layer.add_child(label(q.title.to_upper(),Vector2(30,68),Vector2(415,20),14,PAPER))
-	layer.add_child(label(q.location+"  /  "+str(int(state.g.credits))+" CR",Vector2(30,91),Vector2(410,18),11,PAPER))
-	var commands=[["CASE FILE",show_journal,"dossier"],["PARTY",show_party,"party"],["FIELD KIT",show_kit,"bind"],["SAVE",func():var saved=state.save_case();show_panel("FIELD TERMINAL","Case saved." if saved else "Save failed. Your current case remains open.",[["RETURN",show_menu]]),"dossier"],["TITLE",func():state.save_case();show_title(),"withdraw"],["RETURN",close_panel,""]]
+	rect(layer,Vector2(23,56),Vector2(226,177),Color("#203338"))
+	rect(layer,Vector2(23,56),Vector2(226,3),Color("#b45142"))
+	layer.add_child(label("OPEN ASSIGNMENT   /   EPISODE ZERO",Vector2(32,64),Vector2(208,14),9,GOLD))
+	var title=label(str(q.title).to_upper(),Vector2(32,80),Vector2(208,35),16,PAPER);title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(title)
+	var body=label(q.description,Vector2(32,117),Vector2(207,40),11,PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(body)
+	rect(layer,Vector2(32,164),Vector2(208,1),Color("#647a72"))
+	layer.add_child(label(str(q.location).to_upper(),Vector2(32,168),Vector2(207,17),10,GOLD))
+	for i in range(int(q.total)):
+		rect(layer,Vector2(32+i*18,192),Vector2(15,5),Color("#c1ab7f") if i<int(q.done) else Color("#435956"))
+	layer.add_child(label(str(q.done)+"/"+str(q.total)+" MILESTONES    /    "+str(int(state.g.credits))+" CR",Vector2(32,203),Vector2(209,19),10,PAPER))
+	var commands=[["CASE FILE","dossier",show_journal],["PARTY","party",show_party],["FIELD KIT","bind",show_kit],["ALTERED ITEMS","protocol",show_artifacts],["SAVE","dossier",save_from_terminal],["TITLE","withdraw",return_to_title]]
 	for i in range(commands.size()):
-		var cmd=commands[i];var c=button(cmd[0],Vector2(22+(i%2)*220,129+floor(i/2.0)*44),Vector2(214,38),cmd[1]);decorate_command(c,cmd[2]);layer.add_child(c)
+		var cmd=commands[i];var c=button(cmd[0],Vector2(264,55+i*29),Vector2(194,26),cmd[2]);decorate_command(c,cmd[1],Color("#b7cdb6"));c.set_meta("preferred_focus",i==0);layer.add_child(c)
+	layer.add_child(button("RETURN TO FIELD",Vector2(23,244),Vector2(435,23),close_panel))
+func save_from_terminal():
+	var saved=state.save_case()
+	show_panel("FIELD TERMINAL","Case saved." if saved else "Save failed. Your current case remains open.",[["RETURN",show_menu]])
+func return_to_title():
+	state.save_case();show_title()
 func show_audio_settings():
 	if not running or state.g.battle!=null:return
 	modal=true;new_layer();layer.name="AudioSettings"
-	rect(layer,Vector2(18,14),Vector2(444,260),Color("#132129fa"))
+	bureau_surface(layer,Vector2(18,14),Vector2(444,260),Color("#b2a173"),33)
 	layer.add_child(label("AUDIO  /  RESONANCE",Vector2(28,22),Vector2(420,24),16,GOLD))
 	layer.add_child(label("MASTER LEVEL",Vector2(28,53),Vector2(420,18),12,PAPER))
 	var master=HSlider.new();master.min_value=-36;master.max_value=0;master.step=1;master.value=master_volume_db;master.position=Vector2(28,73);master.size=Vector2(420,22);master.value_changed.connect(set_master_volume);layer.add_child(master)
@@ -848,8 +940,9 @@ func show_audio_settings():
 func show_kit():
 	if not running or state.g.battle!=null:return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldKit"
-	rect(layer,Vector2(12,10),Vector2(456,268),Color("#132129fa"));rect(layer,Vector2(12,10),Vector2(456,2),GOLD)
-	layer.add_child(label("FIELD KIT   /   "+str(int(state.g.credits))+" CR",Vector2(22,18),Vector2(430,23),15,GOLD))
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),34)
+	layer.add_child(label("FIELD KIT   /   "+str(int(state.g.credits))+" CR",Vector2(22,18),Vector2(310,23),15,GOLD))
+	layer.add_child(button("ALTERED ITEMS",Vector2(340,18),Vector2(118,23),show_artifacts))
 	var party_size=state.g.party.size()
 	kit_target=clampi(kit_target,0,maxi(0,party_size-1))
 	var target="No compatibility partner" if party_size==0 else data_name(state.g.party[kit_target].id)+"   "+str(int(state.g.party[kit_target].hp))+"/"+str(int(state.g.party[kit_target].maxHp))+" HP"
@@ -869,9 +962,53 @@ func show_kit():
 	layer.add_child(label("Requisition available here." if state.can_requisition() else "Visit a recovery or requisition station to buy supplies.",Vector2(22,224),Vector2(430,15),10,GOLD))
 	layer.add_child(button("BACK TO TERMINAL",Vector2(22,244),Vector2(214,24),show_menu))
 	layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
+func show_artifacts():
+	if not running or state.g.battle!=null:return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlteredItems"
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),34)
+	layer.add_child(label("DIRECTORATE / ALTERED ITEM RELATIONS",Vector2(22,18),Vector2(436,22),14,GOLD))
+	var item=state.artifact_details("clock");var record=item.record
+	if item.discovered:
+		rect(layer,Vector2(22,50),Vector2(436,173),Color("#21353b"))
+		var clock=image(layer,texture(item.asset),Vector2(26,59),Vector2(104,105));clock.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		layer.add_child(label(item.designation,Vector2(141,55),Vector2(304,18),11,GOLD))
+		layer.add_child(label(item.name.to_upper() if record.bound else "UNRESOLVED RELATION",Vector2(141,75),Vector2(304,18),13,PAPER))
+		var t=label(item.description if record.bound else "Investigate the clock's two records at Reception after training.",Vector2(141,96),Vector2(304,45),10,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
+		var f=label(item.trace if record.traced else item.field_hint if record.bound else str(record.step)+"/3 ritual stages",Vector2(141,145),Vector2(304,40),10,PAPER);f.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(f)
+		var c=button("TRACE FILED" if record.traced else "CONSULT INDEX" if record.bound else "OPEN RITUAL",Vector2(141,191),Vector2(304,24),func():
+			if record.bound:
+				var r=state.use_artifact(item.id)
+				if r.ok:state.save_case();show_panel("CHRONAL INDEX / TRACE FILED",r.message+"  +8 CR.",[["ALTERED ITEMS",show_artifacts]])
+			else:show_artifact_ritual(item.id))
+		c.disabled=record.traced or (not item.can_use if record.bound else not item.can_ritual);layer.add_child(c)
+	else:
+		var t=label("NO ALTERED ITEMS OBSERVED. These are inanimate anomalies. Examine unusual objects to uncover their relationships; combat Anchors do not bind them.",Vector2(24,74),Vector2(430,100),13,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
+	layer.add_child(button("FIELD KIT",Vector2(22,244),Vector2(214,24),show_kit));layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
+func show_artifact_ritual(id:String,feedback:String=""):
+	var d=state.artifact_details(id)
+	if d.is_empty() or not d.can_ritual:show_artifacts();return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlteredItemRitual"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),31)
+	layer.add_child(label("RELATION PROCEDURE  /  "+d.designation,Vector2(18,18),Vector2(442,18),12,GOLD))
+	layer.add_child(label(str(d.record.step+1)+"/"+str(d.steps.size())+"  ·  INVESTIGATE / ALIGN / ATTEST",Vector2(18,40),Vector2(442,17),10,PAPER))
+	var shape=ManifestationBackdrop.new();shape.position=Vector2(-65,-50);shape.size=Vector2(305,205);shape.configure("Patterned",2.0);layer.add_child(shape)
+	var target=image(layer,texture(d.asset),Vector2(22,64),Vector2(137,137));target.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var stage=d.steps[int(d.record.step)]
+	var prompt=label(stage.prompt,Vector2(178,65),Vector2(275,47),12,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
+	for i in range(stage.choices.size()):
+		var choice=i
+		var c=button(stage.choices[i],Vector2(177,116+i*32),Vector2(280,28),func():
+			var r=state.ritual_choice(id,choice)
+			if not r.ok:return
+			if r.advanced:state.save_case()
+			if r.get("bound",false):show_panel("RELATION ESTABLISHED",r.message+"  +10 CR.",[["ALTERED ITEMS",show_artifacts]],d.asset)
+			else:show_artifact_ritual(id,r.message))
+		layer.add_child(c)
+	var t=label(feedback,Vector2(22,219),Vector2(436,30),10,GOLD);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
+	layer.add_child(button("LEAVE RITUAL",Vector2(22,252),Vector2(436,22),close_panel))
 func show_party():
 	if not running or state.g.battle!=null:return
-	modal=true;new_layer();layer.name="PartyRoster";rect(layer,Vector2(18,14),Vector2(444,260),Color("#132129fa"))
+	modal=true;new_layer();layer.name="PartyRoster";bureau_surface(layer,Vector2(18,14),Vector2(444,260),Color("#b2a173"),33)
 	layer.add_child(label("PARTY / FIELD LEAD",Vector2(28,20),Vector2(290,20),15,GOLD))
 	var reserve=button("RESERVE  "+str(state.g.reserve.size()),Vector2(331,20),Vector2(121,22),show_reserve)
 	layer.add_child(reserve)
@@ -893,7 +1030,7 @@ func show_partner_details(index:int,in_reserve:bool):
 	if index<0 or index>=roster.size():return
 	var u=roster[index];var e=state.data.entities[u.id]
 	modal=true;new_layer();layer.name="PartnerProfile"
-	rect(layer,Vector2(12,10),Vector2(456,268),Color("#132129fa"));rect(layer,Vector2(12,10),Vector2(456,2),GOLD)
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),34)
 	layer.add_child(label(data_name(u.id).to_upper()+"  /  "+str(u.id),Vector2(22,17),Vector2(430,23),16,GOLD))
 	rect(layer,Vector2(22,45),Vector2(150,152),Color("#20353a"))
 	var art=image(layer,texture(u.id+"-front"),Vector2(28,49),Vector2(138,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -901,10 +1038,21 @@ func show_partner_details(index:int,in_reserve:bool):
 	layer.add_child(label("LV "+str(int(u.level))+"     HP "+str(int(u.hp))+"/"+str(int(u.maxHp)),Vector2(22,201),Vector2(151,18),12,PAPER))
 	hp_bar(layer,Vector2(22,222),Vector2(150,7),u.hp,u.maxHp)
 	layer.add_child(label("XP "+str(int(u.xp))+"/14",Vector2(22,232),Vector2(151,15),10,PAPER))
-	layer.add_child(label("TECHNIQUES  /  POWER & RESERVES",Vector2(184,46),Vector2(274,18),11,GOLD))
-	var sc=ScrollContainer.new();sc.position=Vector2(184,68);sc.size=Vector2(274,179);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var st=state.partner_stats(u);var ability=state.data.abilities[u.id]
+	layer.add_child(label(ability.name.to_upper(),Vector2(184,44),Vector2(274,16),12,GOLD))
+	var description=label(ability.description,Vector2(184,60),Vector2(274,24),10,PAPER);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(description)
+	layer.add_child(label("ATK %d   DEF %d   SP %d   RES %d   SPD %d"%[st.atk,st.def,st.sp,st.res,st.spd],Vector2(184,85),Vector2(274,15),10,PAPER))
+	var form=state.manifestation_details(index,in_reserve)
+	if not form.next.is_empty():
+		var text="MANIFEST "+data_name(form.next).to_upper() if form.ready else "NEXT FORM  /  LV "+str(form.minimum)
+		var evolve=button(text,Vector2(184,102),Vector2(274,22),func():confirm_manifestation(index,in_reserve));evolve.disabled=not form.ready;layer.add_child(evolve)
+	layer.add_child(label("TECHNIQUES  /  POWER & RESERVES",Vector2(184,128),Vector2(274,14),10,GOLD))
+	var sc=ScrollContainer.new();sc.position=Vector2(184,144);sc.size=Vector2(274,102);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=256;list.add_theme_constant_override("separation",5);sc.add_child(list)
+	var ordered=State.Progression.unlocked(state.data,u).filter(func(n):return u.moves.has(n));ordered.reverse()
 	for name in u.moves:
+		if not ordered.has(name):ordered.append(name)
+	for name in ordered:
 		var move=state.data.moves[name];var pp=int(u.pp.get(name,move.get("pp",99)))
 		var row=PanelContainer.new();row.custom_minimum_size=Vector2(256,38);row.add_theme_stylebox_override("panel",style(Color("#20353a"),Color("#496b68")));list.add_child(row)
 		var contents=VBoxContainer.new();contents.add_theme_constant_override("separation",2);row.add_child(contents)
@@ -912,9 +1060,55 @@ func show_partner_details(index:int,in_reserve:bool):
 		var sub=Label.new();sub.text=str(move.get("type","Procedure"))+"   ·   "+(str(int(move.get("power",0)))+" POWER" if int(move.get("power",0))>0 else str(move.get("effect","Support")).capitalize());sub.add_theme_font_size_override("font_size",10);sub.add_theme_color_override("font_color",PAPER);contents.add_child(sub)
 	layer.add_child(button("BACK",Vector2(22,252),Vector2(214 if in_reserve else 436,22),show_reserve if in_reserve else show_party))
 	if in_reserve:layer.add_child(button("MOVE TO PARTY",Vector2(244,252),Vector2(214,22),func():reserve_selected=index;show_exchange()))
+func confirm_manifestation(index:int,in_reserve:bool):
+	var d=state.manifestation_details(index,in_reserve)
+	if not d.ready:show_partner_details(index,in_reserve);return
+	show_panel("PARTNER MANIFESTATION","Manifest as "+data_name(d.next)+"? Your partner retains its level, experience, techniques, PP reserves and current injuries. This physical transformation is permanent.",[["CANCEL",func():show_partner_details(index,in_reserve)],["MANIFEST",func():
+		var result=state.manifest_partner(index,in_reserve)
+		if not result.ok:show_partner_details(index,in_reserve);return
+		state.save_case();set_partner()
+		show_manifestation(result,index,in_reserve)]],d.next+"-icon")
+func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
+	modal=true;new_layer();layer.name="ManifestationPresentation"
+	var panel=layer
+	rect(panel,Vector2.ZERO,Vector2(480,288),Color("#0c1c24"));rect(panel,Vector2(14,14),Vector2(452,2),GOLD)
+	panel.add_child(label("RESONANCE EVENT  /  MANIFESTATION",Vector2(24,23),Vector2(440,23),14,GOLD))
+	var effect=ManifestationBackdrop.new();effect.name="ManifestationField";effect.size=Vector2(480,245);panel.add_child(effect)
+	var before=image(panel,texture(result.from+"-front"),Vector2(35,50),Vector2(175,175));before.name="PreviousForm";before.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var after=image(panel,texture(result.to+"-front"),Vector2(151,44),Vector2(178,178));after.name="ManifestedForm";after.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;after.modulate.a=0.0
+	panel.add_child(label(data_name(result.from).to_upper(),Vector2(35,218),Vector2(175,17),12,PAPER))
+	var caption=label("RESONANCE COHERING",Vector2(270,218),Vector2(175,17),12,GOLD);panel.add_child(caption)
+	var mark=ManifestationSeal.new();mark.position=Vector2(212,100);mark.size=Vector2(56,56);panel.add_child(mark)
+	var learned=label("",Vector2(25,238),Vector2(430,16),11,PAPER);panel.add_child(learned)
+	var go=button("SKIP REVEAL",Vector2(25,259),Vector2(430,23),func():pass);panel.add_child(go)
+	go.pressed.disconnect(go.get_signal_connection_list("pressed")[0].callable)
+	var callback=complete_manifestation.bind(panel,before,after,caption,mark,learned,go,result,index,in_reserve)
+	go.pressed.connect(callback)
+	# Reveal aligns with the measured asset onset; skipping never alters state.
+	var reveal_at=4.08
+	for row in manifest:
+		if row.get("key")=="manifestation":reveal_at=clampf(float(row.get("marker",{}).get("revealSec",4.08)),.1,8.0)
+	var affinity=str(state.data.entities[result.to].affinities[0])
+	mark.configure(affinity,reveal_at);effect.configure(affinity,reveal_at)
+	play_one_shot("manifestation")
+	manifestation_tween=create_tween().set_parallel(true)
+	manifestation_tween.tween_property(before,"position",Vector2(151,44),reveal_at*.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	manifestation_tween.tween_property(before,"modulate",Color("#eef9ff"),reveal_at*.65)
+	manifestation_tween.tween_property(before,"modulate:a",0.0,.45).set_delay(maxf(.05,reveal_at-.35))
+	manifestation_tween.tween_property(after,"modulate:a",1.0,.35).set_delay(reveal_at)
+	manifestation_tween.tween_property(after,"position",Vector2(270,50),.65).set_delay(reveal_at+.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	manifestation_tween.chain().tween_callback(callback)
+func complete_manifestation(panel:Control,before:TextureRect,after:TextureRect,caption:Label,mark:Control,learned:Label,go:Button,result:Dictionary,index:int,in_reserve:bool):
+	if not is_instance_valid(panel) or panel!=layer or go.text=="PROFILE":return
+	if is_instance_valid(manifestation_tween):manifestation_tween.kill()
+	manifestation_tween=null
+	if not go.get_signal_connection_list("pressed").is_empty():go.pressed.disconnect(go.get_signal_connection_list("pressed")[0].callable)
+	before.position=Vector2(35,50);before.modulate=Color("#8ca1a8");after.position=Vector2(270,50);after.modulate=Color.WHITE;caption.text=data_name(result.to).to_upper();mark.finish();panel.get_node("ManifestationField").settle()
+	learned.text="NEW TECHNIQUE: "+", ".join(result.learned) if not result.learned.is_empty() else "PARTNER RECORD UPDATED"
+	go.text="PROFILE";go.pressed.connect(func():show_partner_details(index,in_reserve),CONNECT_ONE_SHOT)
 func show_reserve():
 	if not running or state.g.battle!=null:return
-	modal=true;new_layer();layer.name="ReserveRoster";rect(layer,Vector2(18,14),Vector2(444,260),Color("#132129fa"))
+	modal=true;new_layer();layer.name="ReserveRoster";bureau_surface(layer,Vector2(18,14),Vector2(444,260),Color("#b2a173"),33)
 	layer.add_child(label("RESERVE / "+str(state.g.reserve.size())+" PARTNERS",Vector2(28,20),Vector2(420,20),15,GOLD))
 	var sc=ScrollContainer.new();sc.position=Vector2(28,49);sc.size=Vector2(424,182);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=406;list.add_theme_constant_override("separation",6);sc.add_child(list)
@@ -926,7 +1120,7 @@ func show_reserve():
 	layer.add_child(button("BACK TO PARTY",Vector2(28,239),Vector2(424,26),show_party))
 func show_exchange():
 	if reserve_selected<0 or reserve_selected>=state.g.reserve.size():show_reserve();return
-	modal=true;new_layer();layer.name="ReserveExchange";rect(layer,Vector2(18,14),Vector2(444,260),Color("#132129fa"))
+	modal=true;new_layer();layer.name="ReserveExchange";bureau_surface(layer,Vector2(18,14),Vector2(444,260),Color("#b2a173"),33)
 	layer.add_child(label("MOVE "+data_name(state.g.reserve[reserve_selected].id).to_upper()+" TO PARTY",Vector2(28,20),Vector2(420,22),15,GOLD))
 	for i in range(mini(6,state.g.party.size()+1)):
 		var index=i
@@ -955,11 +1149,35 @@ func dossier_line(parent:VBoxContainer,heading:String,body:String,asset:String="
 	var text_box=VBoxContainer.new();text_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;text_box.add_theme_constant_override("separation",3);row.add_child(text_box)
 	var head=Label.new();head.text=heading;head.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;head.add_theme_font_size_override("font_size",12);head.add_theme_color_override("font_color",GOLD);text_box.add_child(head)
 	var text=Label.new();text.text=body;text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;text.add_theme_font_size_override("font_size",11);text.add_theme_color_override("font_color",PAPER);text_box.add_child(text)
+func show_case_theory(id:String):
+	if not running or state.g.battle!=null:return
+	var d=state.case_theory_details(id)
+	if d.is_empty():return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="CaseTheoryBoard"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),31)
+	layer.add_child(label("CASE "+id+"  /  "+str(d.title).to_upper(),Vector2(20,18),Vector2(440,22),15,GOLD))
+	layer.add_child(label("EVIDENCE  /  "+str(d.found)+"/"+str(d.required.size()),Vector2(20,44),Vector2(204,15),10,GOLD))
+	layer.add_child(label("PROVISIONAL UNDERSTANDING",Vector2(248,44),Vector2(212,15),10,GOLD))
+	var y=64
+	for e in d.evidence:
+		rect(layer,Vector2(20,y),Vector2(204,55),Color("#23383b") if e.available else Color("#192a30"))
+		layer.add_child(label(str(e.label)+( " / FILED" if e.available else " / MISSING"),Vector2(26,y+4),Vector2(192,15),10,GOLD))
+		var t=label(str(e.summary),Vector2(26,y+20),Vector2(192,32),9,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t);y+=61
+	y=64
+	for c in d.conclusions:
+		var choice=str(c.id)
+		var control=button(("FILED / " if d.record.get("conclusion","")==choice else "")+str(c.label),Vector2(248,y),Vector2(210,24),func():
+			if state.submit_case_theory(id,choice):state.save_case();show_case_theory(id))
+		control.disabled=not d.can_submit;control.tooltip_text=c.description;decorate_command(control,"dossier",GOLD,d.record.get("conclusion","")==choice);layer.add_child(control)
+		var t=label(str(c.description) if d.ready else "Await all three independent records.",Vector2(250,y+25),Vector2(207,33),9,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t);y+=61
+	layer.add_child(button("BACK TO CASE FILE",Vector2(20,253),Vector2(204,22),show_journal))
+	layer.add_child(button("RETURN TO FIELD",Vector2(248,253),Vector2(210,22),close_panel))
 func show_journal(mode:String="assignments"):
 	if not running or state.g.battle!=null:return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldDossier"
-	rect(layer,Vector2(12,10),Vector2(456,268),Color("#132129fa"));rect(layer,Vector2(12,10),Vector2(456,2),GOLD)
-	layer.add_child(label("DIRECTORATE  /  FIELD DOSSIER",Vector2(22,17),Vector2(430,22),15,GOLD))
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),34)
+	layer.add_child(label("DIRECTORATE  /  FIELD DOSSIER",Vector2(22,17),Vector2(306,22),15,GOLD))
+	if state.flag("deployed"):layer.add_child(button("CASE BOARD",Vector2(342,17),Vector2(116,23),func():show_case_theory("00-13")))
 	var tabs=Control.new();tabs.name="JournalTabs";tabs.position=Vector2(22,44);tabs.size=Vector2(436,23);layer.add_child(tabs)
 	var modes=[["assignments","Assignments","ASSIGNMENTS"],["observations","Observations","OBSERVATIONS  "+str(state.g.observations.size())],["entities","Entities","ENTITY RECORDS  "+str(state.g.research.size())]]
 	for i in range(modes.size()):
@@ -1116,7 +1334,10 @@ func build_battle():
 	enemy_view.pivot_offset=enemy_view.size*.5;ally_view.pivot_offset=ally_view.size*.5
 	configure_creature_pose(enemy_view,str(e.id));configure_creature_pose(ally_view,str(p.id))
 	battle_art(battle_layer,"incident-header",Vector2.ZERO,Vector2(480,24))
-	battle_layer.add_child(label("FIELD ENCOUNTER  /  "+str(b.field).to_upper(),Vector2(12,4),Vector2(362,15),10,GOLD))
+	var header="FIELD ENCOUNTER  /  "+str(b.field).to_upper()
+	if int(b.get("phase_cap",1))>1:header="BENEDICTION  /  PHASE "+str(b.get("phase",1))+"/"+str(b.phase_cap)
+	elif int(b.get("opponent_count",1))>1:header="RIVAL EVALUATION  /  PARTNER "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
+	battle_layer.add_child(label(header,Vector2(12,4),Vector2(362,15),10,GOLD))
 	battle_layer.add_child(label("ROUND "+str(int(b.turn)+1),Vector2(400,3),Vector2(76,15),10,PAPER))
 	battle_art(battle_layer,"enemy-telemetry",Vector2(6,28),Vector2(220,65))
 	battle_layer.add_child(label(data_name(e.id).to_upper()+"  ·  LV "+str(int(e.level)),Vector2(17,31),Vector2(199,22),15,Color("#f2dcc3")))
@@ -1130,6 +1351,15 @@ func build_battle():
 	battle_layer.add_child(label(data_name(p.id).to_upper()+"  ·  LV "+str(int(p.level)),Vector2(269,126),Vector2(197,20),14,Color("#d9edce")))
 	battle_ally_hp=hp_bar(battle_layer,Vector2(269,147),Vector2(197,8),p.hp,p.maxHp)
 	battle_ally_health=label(str(int(p.hp))+"/"+str(int(p.maxHp))+" HP   ·   "+str(int(p.xp))+" XP",Vector2(269,157),Vector2(196,12),9);battle_layer.add_child(battle_ally_health)
+	var status=state.encounter_status();var labels=[]
+	var descriptions={"guard":"BRACED","suppression":"SUPPRESS","fear":"FEAR","mark":"MARK","player_suppression":"ALLY SUPPRESSED","player_fear":"ALLY FEAR","player_mark":"ALLY MARKED","enemy_guard":"ENEMY GUARDED"}
+	if State.Rules.modern(b):
+		for k in descriptions:
+			if int(status.get(k,0))>0:labels.append(descriptions[k]+" "+str(status[k]))
+		if not labels.is_empty():
+			rect(battle_layer,Vector2(6,173),Vector2(468,13),Color("#152c33de"))
+			var condition=label("CONDITIONS  /  "+"  ·  ".join(labels),Vector2(11,174),Vector2(458,11),8,GOLD);condition.name="EncounterConditions";battle_layer.add_child(condition)
+
 	battle_effects=Node2D.new();battle_effects.name="BattleEffects";battle_effects.z_index=4;battle_layer.add_child(battle_effects)
 	render_battle_controls(battle_menu_mode)
 func hp_bar(parent:Control,p:Vector2,s:Vector2,h:float,maxhp:float)->ColorRect:
@@ -1140,14 +1370,14 @@ func battle_button(text:String,p:Vector2,s:Vector2,cb:Callable)->Button:
 func set_battle_detail(text:String):
 	if is_instance_valid(battle_detail):battle_detail.text=text
 func move_hint(d:Dictionary)->String:
-	var effects={"observe":"Research + observation","sync":"Synchronize resonance","field":"Scan environment","guard":"Brace and appease","suppress":"Suppress / interrupt a surge","mark":"Mark for follow-up","fear":"Reduce enemy response","repeat":"Establish recursion"}
+	var effects={"observe":"Research + observation","sync":"Synchronize resonance","field":"Scan environment","guard":"Brace for next hit; appease","suppress":"Suppress response for two turns; interrupt a surge","mark":"Mark for next damaging technique","fear":"Weaken two responses","repeat":"Establish recursion","drain":"Restore HP from damage","pierce":"Bypass part of defense"}
 	if d.power>0:return "%s · %s PWR · ×%s affinity · %s projected damage%s"%[d.type,d.power,snappedf(d.effectiveness,.01),d.damage,(" · "+effects.get(d.effect,"")) if effects.has(d.effect) else ""]
 	return effects.get(d.effect,"Support procedure")+" · resolves one enemy turn"
 func battle_move_button(name:String,index:int,protocol=false):
 	var d=state.move_details(name);if d.is_empty():return
 	var short={"Observe":"Observe · research","Reconcile":"Reconcile · sync","Scan Field":"Scan Field · trace","Guard":"Guard · brace"}
 	var txt=short.get(name,name) if protocol else name+"  ·  "+d.type+"  ·  "+str(d.pp)+"/"+str(d.max_pp)
-	var c=battle_button(txt,Vector2(9+(index%2)*234,229+floor(index/2.0)*25),Vector2(228,22),func():battle_use("move",name))
+	var c=battle_button(txt,Vector2(9+(index%2)*234,226+floor(index/2.0)*20),Vector2(228,19),func():battle_use("move",name))
 	decorate_command(c,"protocol" if protocol else "technique",affinity_tint(d.type));c.set_meta("move_id",name);c.disabled=not d.allowed;c.tooltip_text=move_hint(d)
 	c.mouse_entered.connect(func():set_battle_detail(move_hint(d)));c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
 func render_battle_controls(mode:String="commands"):
@@ -1191,7 +1421,7 @@ func render_battle_controls(mode:String="commands"):
 		battle_controls.add_child(label("TECHNIQUES" if mode=="techniques" else "CONTAINMENT PROCEDURES",Vector2(12,194),Vector2(320,16),11,GOLD))
 		battle_button("BACK",Vector2(403,191),Vector2(68,20),func():render_battle_controls())
 		battle_detail=label(move_hint(state.move_details(names[0])) if not names.is_empty() else "No techniques available",Vector2(12,212),Vector2(458,14),10,PAPER);battle_controls.add_child(battle_detail)
-		for i in range(mini(4,names.size())):battle_move_button(names[i],i,mode=="protocol")
+		for i in range(mini(6,names.size())):battle_move_button(names[i],i,mode=="protocol")
 		return
 	if mode=="dossier":
 		var e=state.data.entities[b.enemy.id];var d=state.bind_details("Standard")
@@ -1362,6 +1592,13 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
 		ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(ally_before-committed_ally)+" HP",enemy_type);ally_view.modulate=Color.WHITE
 		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) else committed_ally,p.maxHp,197)
+	if r.get("opponent_changed",false):
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"PARTNER WITHDRAWN","Resonance")
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"NEW PARTNER INCOMING","Resonance")
+	if r.get("phase_shift",false):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e5a46b"),"CARRIER INVERSION","Memetic")
+	if r.get("enemy_healed",0)>0 and state.g.battle!=null:
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b7e3ba"),"+"+str(r.enemy_healed)+" HP","Mold")
+		await animate_health(battle_enemy_hp,battle_enemy_health,state.g.battle.enemy.hp,state.g.battle.enemy.maxHp,198)
 	if state.g.battle!=null and state.g.battle.charging:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#ffd6a0"),"GATHER RESONANCE","Resonance")
 	battle_animating=false;battle_menu_mode="commands"
 	if state.g.battle==null:
@@ -1378,6 +1615,7 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 		if result.get("won",false):
 			report+="\n+"+str(result.get("xp",0))+" XP  /  +"+str(result.get("credits",0))+" CR"
 			if result.get("level_after",0)>result.get("level_before",0):report+="  /  LEVEL "+str(result.level_after)
+			if not result.get("learned",[]).is_empty():report+="\nNew technique: "+", ".join(result.learned)
 		show_panel(title,report,[["CONTINUE",close_panel]])
 func show_containment_report(id:String,result:Dictionary={}):
 	modal=true;new_layer();rect(layer,Vector2.ZERO,Vector2(480,288),Color("#09141cea"))
@@ -1389,5 +1627,6 @@ func show_containment_report(id:String,result:Dictionary={}):
 	layer.add_child(label(" / ".join(state.data.entities[id].affinities),Vector2(225,101),Vector2(220,17),11,PAPER))
 	var in_party=state.g.party.any(func(p):return p.id==id)
 	layer.add_child(label("RECORD UPDATED  /  "+("PARTY" if in_party else "RESERVE"),Vector2(225,128),Vector2(220,21),12,Color("#a6e5c8")))
-	var msg=label(state.last_message+"\n+"+str(result.get("xp",0))+" XP / +"+str(result.get("credits",0))+" CR",Vector2(225,153),Vector2(216,55),11,PAPER);msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(msg)
+	var growth_note="\nLearned "+", ".join(result.get("learned",[])) if not result.get("learned",[]).is_empty() else ""
+	var msg=label(state.last_message+"\n+"+str(result.get("xp",0))+" XP / +"+str(result.get("credits",0))+" CR"+growth_note,Vector2(225,153),Vector2(216,55),11,PAPER);msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(msg)
 	var c=button("CONTINUE",Vector2(225,222),Vector2(220,30),close_panel);decorate_command(c,"dossier",Color("#d9d4a0"),true);layer.add_child(c)

@@ -1,0 +1,67 @@
+extends RefCounted
+# Deterministic, read-only combat rules. State alone commits health, PP, timers,
+# evidence, inventory, turns, and encounter resolution.
+const Growth=preload("res://scripts/EntityProgression.gd")
+const STATUSES={"guard":0,"suppression":0,"fear":0,"mark":0,"player_suppression":0,"player_fear":0,"player_mark":0,"enemy_guard":0}
+const SPECIALS={"AWE-001":"Shared Signal","AWE-002":"Feedback Loop","AWE-003":"Feedback Loop","AWE-004":"Pattern Lock","AWE-005":"Resonant Lattice","AWE-006":"Resonant Lattice","AWE-007":"Aperture","AWE-008":"Impossible Angle","AWE-009":"Impossible Angle","AWE-010":"Chromatic Sweep","AWE-013":"Hyphal Touch","AWE-022":"Hinge Lock","AWE-028":"Umbra Bite","AWE-037":"Dead Air","AWE-061":"Object Shift","AWE-063":"Dead Air","AWE-064":"Dead Air","AWE-109":"Aperture","AWE-110":"Impossible Angle","AWE-125":"Quiet Ruin","AWE-129":"Doorway Slip"}
+static func effect(data:Dictionary,p:Dictionary)->String:return data.abilities[p.id].effect
+static func effectiveness(data:Dictionary,ty:String,ids:Array)->float:
+	var i=data.affinity.types.find(ty);var r=1.0
+	if i<0:return r
+	for t in ids:
+		var j=data.affinity.types.find(t)
+		if j>=0:r*=float(data.affinity.values[i][j])
+	return r
+static func field_effect(field:String,ty:String)->float:
+	var boosts={"Broadcast Interference":"Memetic","Harmonic Chamber":"Patterned","Threshold Intersection":"Threshold","Encroaching Darkness":"Darkness","Mycelial Network":"Mold","Containment Breach":"Entropy","Astral Plane":"Astral"}
+	return 1.15 if boosts.get(field,"")==ty else 1.0
+static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,field:String,calibration=false)->Dictionary:
+	var a=data.entities[att.id];var d=data.entities[def.id];var ty=m.get("type",a.affinities[0]);var mult=effectiveness(data,ty,d.affinities)
+	var ap=Growth.stats(data,att,calibration);var dp=Growth.stats(data,def,calibration)
+	var attack=ap.sp if m.get("kind")=="special" else ap.atk;var defense=dp.res if m.get("kind")=="special" else dp.def
+	var scale=1.0
+	if effect(data,att)=="low" and att.hp<att.maxHp/2 and ty=="Art":scale*=1.2
+	if effect(data,att)=="threshold" and field=="Threshold Intersection" and ty=="Threshold":scale*=1.15
+	if effect(data,att)=="broadcast" and field=="Broadcast Interference" and ty=="Memetic":scale*=1.13
+	return {"amount":maxi(2,roundi((m.get("power",0)*.72+attack*.2-defense*(.03 if m.get("effect")=="pierce" else .09))*mult*field_effect(field,ty)*scale)),"mult":mult}
+static func modern(b:Dictionary)->bool:return not b.trainer or bool(b.get("modern",false))
+static func timer(b:Dictionary,id:String)->int:return int(b.get("status",{}).get(id,0))
+static func intent(data:Dictionary,b:Dictionary)->Dictionary:
+	var e=data.entities[b.enemy.id];var turn=int(b.turn);var cycle=turn%4
+	if modern(b):
+		match str(e.protocol):
+			"Suppression":cycle=(turn+2)%4
+			"Recursion":cycle=(turn+1)%4
+			"Appeasement":cycle=(turn+3)%4
+	var kind="surge" if b.charging else "charge" if cycle==2 else "test" if cycle==1 else "attack"
+	var name="Strike" if kind=="test" else str(data.primary.get(e.affinities[0],"Strike"))
+	if modern(b) and (kind=="surge" or (kind=="attack" and turn%3==0)):
+		var special=str(SPECIALS.get(b.enemy.id,""))
+		if data.moves.has(special) and int(b.enemy.pp.get(special,data.moves[special].get("pp",10)))>0:name=special
+	if kind!="charge" and modern(b) and int(b.enemy.pp.get(name,data.moves[name].get("pp",99)))<=0:name="Strike"
+	var title={"surge":"CHARGED SURGE · Guard or Disrupt","charge":"GATHER RESONANCE · opening","test":"TESTING STRIKE","attack":"AFFINITY ATTACK"}[kind]
+	if modern(b) and kind in ["attack","surge"] and kind!="charge":title=("SURGE · " if kind=="surge" else "ATTACK · ")+name.to_upper()
+	return {"kind":kind,"move":name if kind!="charge" else "","caption":title}
+static func player_multiplier(data:Dictionary,p:Dictionary,b:Dictionary,name:String,m:Dictionary)->float:
+	var mult=1.2 if b.last==name and effect(data,p)=="repeat" else 1.0
+	if not modern(b):return mult*(1.1 if b.marked or m.get("effect","")=="mark" else 1.0)
+	if timer(b,"mark")>0:mult*=1.18
+	if timer(b,"enemy_guard")>0:mult*=.62
+	if timer(b,"player_suppression")>0:mult*=.85
+	if timer(b,"player_fear")>0:mult*=.8
+	return mult
+static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,name:String,kind:String)->Dictionary:
+	var en=data.entities[b.enemy.id];var hit=damage(data,b.enemy,p,data.moves[name],b.field,b.kind=="training")
+	var surge=kind=="surge";var factor=1.7 if surge else .75 if kind=="test" else 1.0
+	var brace=timer(b,"guard")>0 if modern(b) else b.guard
+	var suppress=timer(b,"suppression")>0 if modern(b) else b.suppressed
+	var fear=timer(b,"fear")>0 if modern(b) else b.feared
+	var first=effect(data,p)=="first" and (not b.get("first_hits",[]).has(active) if modern(b) else b.turn==0)
+	var shield=(.45 if effect(data,p)=="guard" else .55) if brace else 1.0
+	var speed=Growth.stats(data,p,b.kind=="training").spd
+	var enemy_speed=Growth.stats(data,b.enemy,b.kind=="training").spd
+	var mult=shield*(.72 if suppress else 1.0)*(.8 if fear else 1.0)*(.8 if first else 1.0)*(.8 if effect(data,p)=="resist" and hit.mult>1 else 1.0)*(.85 if surge and speed>=enemy_speed+3 else 1.0)
+	if modern(b) and timer(b,"player_mark")>0:mult*=1.18
+	var amount=maxi(2,roundi(hit.amount*.62*factor*mult))
+	if b.get("item_brace",false):amount=maxi(1,roundi(amount*.5))
+	return {"amount":amount,"mult":hit.mult,"first":first}

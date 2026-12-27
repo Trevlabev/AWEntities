@@ -1,0 +1,114 @@
+{
+  "mainStages": [
+    {
+      "flag": "register",
+      "title": "Reporting in",
+      "location": "Reception",
+      "description": "Register with Personnel."
+    },
+    {
+      "flag": "orientation",
+      "title": "Orientation",
+      "location": "Personnel & Training",
+      "description": "Attend Instructor Vale’s briefing."
+    },
+    {
+      "flag": "starter",
+      "title": "Compatibility",
+      "location": "Compatibility Lab",
+      "description": "Choose your first partner."
+    },
+    {
+      "flag": "training",
+      "title": "Field training",
+      "location": "Compatibility Lab",
+      "description": "Complete the training encounter."
+    },
+    {
+      "flag": "rival",
+      "title": "Field evaluation",
+      "location": "Compatibility Lab",
+      "description": "Challenge Agent Rhea."
+    },
+    {
+      "flag": "deployed",
+      "title": "Case 00-13",
+      "location": "Field Operations",
+      "description": "Speak with the case officer."
+    },
+    {
+      "flag": "roomAccess",
+      "title": "Twelve Pines investigation",
+      "location": "Twelve Pines Motel",
+      "description": "Collect three independent records to locate the missing guests."
+    },
+    {
+      "flag": "spoke",
+      "title": "The missing occupants",
+      "location": "Room Thirteen",
+      "description": "Speak to the occupant before approaching the interference."
+    },
+    {
+      "flag": "boss",
+      "title": "Broadcast interference",
+      "location": "Room Thirteen",
+      "description": "Resolve the Benediction encounter."
+    },
+    {
+      "flag": "resolved",
+      "title": "A place of safety",
+      "location": "Room Thirteen",
+      "description": "Choose how to protect the room."
+    },
+    {
+      "flag": "certification",
+      "title": "Field report",
+      "location": "Field Operations",
+      "description": "File the report with the certification officer."
+    }
+  ],
+  "cases": {
+    "00-13": {
+      "title": "The Missing Room",
+      "required": [
+        "clerk",
+        "register",
+        "broadcast"
+      ],
+      "evidence": [
+        {
+          "id": "clerk",
+          "label": "MARA’S TESTIMONY",
+          "summary": "The guests requested a safe place before key thirteen appeared."
+        },
+        {
+          "id": "register",
+          "label": "GUEST REGISTER",
+          "summary": "Names are preserved on the reverse: Safe. Do not retrieve."
+        },
+        {
+          "id": "broadcast",
+          "label": "RECORDED SIGNAL",
+          "summary": "A signal copied their voices. The unknown door appeared after the broadcast."
+        }
+      ],
+      "conclusions": [
+        {
+          "id": "protective",
+          "label": "PROTECTIVE THRESHOLD",
+          "description": "The room may shelter them. The signal is a separate threat."
+        },
+        {
+          "id": "hostile",
+          "label": "POTENTIAL HOSTILE ENTITY",
+          "description": "The room may be dangerous. Ask the witnesses before acting."
+        },
+        {
+          "id": "uncertain",
+          "label": "INSUFFICIENT CERTAINTY",
+          "description": "The records are incomplete. Hear the occupants first."
+        }
+      ]
+    }
+  }
+}

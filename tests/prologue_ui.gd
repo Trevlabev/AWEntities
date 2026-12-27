@@ -7,7 +7,8 @@ func _initialize():call_deferred("run")
 func run():
 	var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
 	m.begin_opening();await process_frame
-	m.advance_opening();m.advance_opening();m.advance_opening();await process_frame
+	for i in range(m.opening_shots.size()):m.advance_opening()
+	await process_frame
 	check(not m.running and is_instance_valid(m.world) and m.shown_map=="reception","opening enters actual reception map before gameplay")
 	if not is_instance_valid(m.world) or m.running:
 		m.queue_free();await process_frame;quit(1);return
@@ -32,11 +33,14 @@ func run():
 	check(is_instance_valid(m.world.get_node_or_null("Objects/PrologueSignal")),"clock anomaly staged at canonical prop")
 	m.advance_opening();await process_frame
 	check(m.state.g==initial_state,"cutscene never changes canonical game state")
-	m.advance_opening();await process_frame
+	while m.field_stage>=0:m.advance_opening()
+	await process_frame
 	check(m.running and m.state.position()==Vector2i(5,8) and m.camera.zoom==Vector2(2,2),"clean control handoff at canonical starting tile")
 	check(not is_instance_valid(m.world.get_node_or_null("Objects/PrologueRhea")),"temporary actors do not persist")
 	check(not m.state.flag("register") and m.state.g.observations.is_empty(),"registration and clue remain playable")
-	m.show_title();await process_frame;m.begin_opening();m.advance_opening();m.advance_opening();m.advance_opening();await process_frame
+	m.show_title();await process_frame;m.begin_opening()
+	for i in range(m.opening_shots.size()):m.advance_opening()
+	await process_frame
 	m.finish_opening();await process_frame
 	check(m.running and m.state.position()==Vector2i(5,8),"skip in mid-animation restores same initial gameplay")
 	await create_timer(1.2).timeout

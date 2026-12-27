@@ -1,0 +1,69 @@
+{
+  "assets": [
+    {
+      "role": "rhea",
+      "file": "assets/cinematic/portraits/rhea.webp",
+      "sha256": "b68d0947ee2b7177d4eefb2f77d2d8c894e295b3b5187a1e06a9d59e3bb4b4a6",
+      "source": "first-party generated portrait atlas based on existing approved role sprites"
+    },
+    {
+      "role": "vale",
+      "file": "assets/cinematic/portraits/vale.webp",
+      "sha256": "37108eb2d858f0c2680221ece49b41a7a8729f23e1fc732c8957b47df81f52f2",
+      "source": "first-party generated portrait atlas based on existing approved role sprites"
+    },
+    {
+      "role": "mara",
+      "file": "assets/cinematic/portraits/mara.webp",
+      "sha256": "580488076ea8da43d78f54ff6aea376188616d7662b978bcf62e5fde55159b3a",
+      "source": "first-party generated portrait atlas based on existing approved role sprites"
+    },
+    {
+      "role": "officer",
+      "file": "assets/cinematic/portraits/officer.webp",
+      "sha256": "8635c2d7e5e0b582e57ba30dcf7446e30d395047f71e8b4e2d4fcd696bb81a02",
+      "source": "first-party generated portrait atlas based on existing approved role sprites"
+    },
+    {
+      "role": "occupant",
+      "file": "assets/cinematic/portraits/occupant.webp",
+      "sha256": "a0c6f080658e326d8147fade12a6b43810fd88716772e1c5b5b74d3d7824b9b2",
+      "source": "first-party generated portrait atlas based on existing approved role sprites"
+    },
+    {
+      "role": "benediction",
+      "file": "assets/cinematic/portraits/benediction.webp",
+      "sha256": "278eeb24de72c0e7b550f65274e54b7a08a0d6c37d32a79bc90bf9135717c800",
+      "source": "first-party generated portrait atlas based on existing approved role sprites"
+    },
+    {
+      "shot": "call",
+      "file": "assets/cinematic/call.webp",
+      "sha256": "0122a1377f3fcb163363ed9bfd6129d91113a023caf8831ae517e0c01db4455a",
+      "source": "first-party generated original cinematic art, guided by existing motel visual direction"
+    },
+    {
+      "shot": "registry",
+      "file": "assets/cinematic/registry.webp",
+      "sha256": "c1394ad1d3e84c927fc65cbe13029b06927e0dc0d2d45b00243cdb5efd0bc59f",
+      "source": "first-party generated original cinematic art, guided by existing motel visual direction"
+    },
+    {
+      "shot": "dispatch",
+      "file": "assets/cinematic/dispatch.webp",
+      "sha256": "05313077757b4ba1155021badd6b9c0bb21f6c0b82438643c1621441e18ca754",
+      "source": "first-party generated original cinematic art, guided by existing motel visual direction"
+    },
+    {
+      "shot": "arrival",
+      "file": "assets/cinematic/arrival.webp",
+      "sha256": "2a3cd95c1ed81ae7b7dee97ac552fb895dc8f01770dc94d8d8fb83edca79947f",
+      "source": "first-party generated original cinematic art, guided by existing motel visual direction"
+    }
+  ],
+  "source_atlas_sha256": [
+    "d1028aa8a5837c7254f6789ee6e4e836abb83a4455cfec94815b856d19f3f953",
+    "66c174bb78dee8cbf9372e3ff3e9fc141274f1d5f5a070fbda68fffbe3a8de91"
+  ],
+  "original_masters_preserved": true
+}

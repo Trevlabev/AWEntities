@@ -1,0 +1,65 @@
+[
+  {
+    "speaker": "PERSONNEL OFFICER",
+    "portrait": "map-officer",
+    "section": "DIRECTORATE / RECEPTION",
+    "action": "arrival",
+    "text": "Recruit? Follow the floor markings. An employee walked through an unlisted door this morning."
+  },
+  {
+    "speaker": "AGENT RHEA",
+    "portrait": "map-rhea",
+    "section": "PERSONNEL & TRAINING",
+    "action": "rhea_entry",
+    "text": "New badge? I’m Rhea. If they call this the safest building in the world, don't believe it."
+  },
+  {
+    "speaker": "AGENT RHEA",
+    "portrait": "map-rhea",
+    "section": "RECEPTION / MINOR IRREGULARITY",
+    "action": "clock",
+    "text": "Listen. The punch clock stopped just after ten. It still ticks. Things remember us."
+  },
+  {
+    "speaker": "PERSONNEL OFFICER",
+    "portrait": "map-officer",
+    "section": "PROVISIONAL REGISTRATION",
+    "action": "officer",
+    "text": "If someone disappears, their name is the last thing our records can keep from disappearing."
+  },
+  {
+    "speaker": "AGENT RHEA",
+    "portrait": "map-rhea",
+    "section": "AGENT RHEA / FIELD EVALUATION",
+    "action": "rhea_close",
+    "text": "They asked me who to call if I went missing. I wrote nobody."
+  },
+  {
+    "speaker": "AGENT RHEA",
+    "portrait": "map-rhea",
+    "section": "AGENT RHEA / A PERSONAL RECORD",
+    "action": "rhea_close",
+    "text": "Then I saw the empty line on somebody else’s form. I wanted to write my own name there."
+  },
+  {
+    "speaker": "AGENT RHEA",
+    "portrait": "map-rhea",
+    "section": "COMPATIBILITY LAB / STANDBY",
+    "action": "rhea_exit",
+    "text": "I'll be at the compatibility lab. Don't worry about beating me; trust your partner."
+  },
+  {
+    "speaker": "PERSONNEL OFFICER",
+    "portrait": "map-officer",
+    "section": "FIELD AUTHORIZATION / FIRST ASSIGNMENT",
+    "action": "handoff",
+    "text": "Register here, then follow the east passage to Personnel & Training."
+  },
+  {
+    "speaker": "PERSONNEL OFFICER",
+    "portrait": "map-officer",
+    "section": "ORIENTATION / CONTROL AUTHORIZED",
+    "action": "handoff",
+    "text": "If your badge prints a different name, bring it back. Welcome, Recruit."
+  }
+]

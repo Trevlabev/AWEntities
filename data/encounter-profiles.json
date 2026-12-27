@@ -1,0 +1,4 @@
+{
+ "rival_rematch":{"name":"Rhea / Field Debrief","level":7,"hp":29,"second":"AWE-037","modern":true,"xpPerAdditional":4,"creditPerAdditional":5},
+ "boss":{"name":"Benediction / Carrier Interference","phaseAt":0.5,"phase2Label":"Signal Inversion","modernPhase":2}
+}

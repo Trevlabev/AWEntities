@@ -1,0 +1,31 @@
+extends SceneTree
+const State=preload("res://scripts/State.gd")
+var failures=0
+func check(ok:bool,msg:String):
+	if ok:print("PASS "+msg)
+	else:failures+=1;push_error("FAIL "+msg)
+func _initialize():call_deferred("run")
+func run():
+	var s=State.new();s.choose("AWE-004")
+	var d=s.case_theory_details("00-13")
+	check(d.found==0 and not d.ready and not d.can_submit and d.evidence.all(func(e):return not e.available and e.summary=="Record not yet acquired."),"unknown evidence stays concealed")
+	check(not s.submit_case_theory("00-13","protective") and not s.submit_case_theory("bad","protective"),"invalid or premature hypothesis cannot commit")
+	s.g.flags.deployed=true;s.evidence("clerk")
+	check(s.case_theory_details("00-13").found==1 and not s.case_theory_details("00-13").ready,"partial case projects only observed evidence")
+	s.evidence("register");s.evidence("broadcast")
+	check(s.flag("roomAccess") and s.case_theory_details("00-13").ready,"authored evidence dependencies preserve threshold gate")
+	check(s.submit_case_theory("00-13","hostile") and s.g.caseTheories["00-13"].revision==1,"first provisional hypothesis recorded")
+	check(s.submit_case_theory("00-13","hostile") and s.g.caseTheories["00-13"].revision==1,"identical submission not duplicated")
+	check(s.submit_case_theory("00-13","protective") and s.g.caseTheories["00-13"].revision==2,"revision preserves evolving interpretation")
+	s.visit("thirteen");var pt=s.map_data().points.filter(func(p):return p.id=="occupant")[0];s.g.x=int(pt.x)-1;s.g.y=int(pt.y)
+	var r=s.interact("occupant")
+	check(s.flag("spoke") and r.pages[0].text.contains("protecting us") and r.pages.size()==3,"actual Noor dialogue responds to filed hypothesis")
+	s.g.flags.boss=true;check(s.resolve("protect"),"same canonical resolution remains available")
+	check(not s.submit_case_theory("00-13","hostile"),"completed case cannot rewrite provisional record")
+	s.visit("operations");pt=s.map_data().points.filter(func(p):return p.id=="certify")[0];s.g.x=int(pt.x)-1;s.g.y=int(pt.y)
+	r=s.interact("certify")
+	check(s.g.completed and r.pages[0].text.contains("protective threshold") and r.pages.size()==3,"actual certification recognizes investigation")
+	var path="user://resonance-case-"+str(Time.get_ticks_usec())+".json"
+	check(s.save_case(path),"save narrative case")
+	var loaded=State.new();check(loaded.load_case(path) and loaded.g.caseTheories["00-13"].conclusion=="protective" and loaded.g.caseTheories["00-13"].revision==2 and loaded.g.completed,"restore case decision and revision")
+	print("CASE THEORY FAILURES ",failures);quit(1 if failures else 0)

@@ -16,12 +16,12 @@ func run():
 	art=m.opening_layer.get_children().filter(func(n):return n is TextureRect)[0]
 	check(m.opening_index==1 and art.texture.resource_path.ends_with("motel.png"),"new native cinematic shot")
 	m.advance_opening();await process_frame
-	check(m.opening_index==2,"third subtitle shot")
+	check(m.opening_index==2 and m.opening_shots.size()==7,"third subtitle shot and expanded seven-shot opening")
 	m.finish_opening();await process_frame
 	check(m.running and m.opening_index==-1 and m.state.g.map=="reception","skip transfers to actual playable case")
 	check(m.world.get_node("Ground").tile_set.tile_size==Vector2i(48,48) and m.world.get_node("Ground").scale==Vector2(.5,.5),"48px real terrain cells preserve 24-unit movement")
 	check(m.player.texture.get_size()==Vector2(128,192),"high-res recruitment atlas")
 	check(load("res://assets/sprites/AWE-001-front.png").get_size()==Vector2(256,256),"high-resolution battle asset")
 	m.state.visit("orientation");m.load_map();m.show_pages([{"speaker":"INSTRUCTOR VALE","role":"vale","text":"Welcome to the Directorate."}],m.close_panel);await process_frame
-	check(m.layer.get_children().filter(func(n):return n is TextureRect and n.texture.resource_path.ends_with("map-vale.png")).size()==1,"actual speaker portrait presentation")
+	check(m.layer.get_children().filter(func(n):return n is TextureRect and n.texture.resource_path.ends_with("map-vale.png")).size()==1 and m.layer.get_node_or_null("ConversationPortrait")!=null,"actual speaker sprite and high-detail conversation portrait presentation")
 	m.queue_free();await process_frame;quit(1 if failures else 0)

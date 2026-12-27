@@ -1,6 +1,12 @@
 extends RefCounted
 # Native state authority. All presentation consumes committed state.
+const Cases=preload("res://scripts/CaseRules.gd")
+const Artifacts=preload("res://scripts/ArtifactRituals.gd")
+const Rules=preload("res://scripts/BattleRules.gd")
+const Progression=preload("res://scripts/EntityProgression.gd")
 var data: Dictionary
+var case_definitions:Dictionary
+var encounter_profiles:Dictionary
 var g: Dictionary
 var last_message = ""
 const SAVE_PATH = "user://native-case-v1.json"
@@ -31,10 +37,17 @@ const INITIAL_SUPPLIES={"salve":2,"cell":1,"buffer":1}
 const ANCHOR_AFFINITY = {"Standard":[],"Harmonic":["Patterned"],"Isolation":["Memetic"],"Dimensional":["Astral","Threshold"],"Material":["Art","Mold","Altered"]}
 func _init():
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
+	case_definitions=JSON.parse_string(FileAccess.get_file_as_string("res://data/case-definitions.json"))
+	encounter_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/encounter-profiles.json"))
 	new_case()
 func new_case():
 	g = data.initial.duplicate(true)
 	g.supplies=INITIAL_SUPPLIES.duplicate(true)
+	g.progressionSchema=1
+	g.battleSchema=1
+	g.encounterSchema=1
+	g.rituals={}
+	g.caseTheories={}
 	g.fieldCorrelation={"links":{},"filed":false}
 	g.witnessCase={"offered":false,"choice":null,"reported":false}
 	last_message = "Report to Personnel & Training."
@@ -111,7 +124,24 @@ func route(target: Vector2i) -> Dictionary:
 		var v:Vector2i=seen[goal];steps.push_front(v);goal-=v
 	return {"steps":steps,"point":target_point}
 func unit(id: String,level=5) -> Dictionary:
-	var u=data.units[id].duplicate(true);u.level=level;return u
+	var u=data.units[id].duplicate(true);u.level=level
+	Progression.reconcile(data,u)
+	return u
+func partner_stats(u:Dictionary)->Dictionary:
+	return Progression.stats(data,u)
+func manifestation_details(index:int,in_reserve=false)->Dictionary:
+	var roster=g.reserve if in_reserve else g.party
+	if index<0 or index>=roster.size():return {"ready":false,"next":"","minimum":0}
+	var d=Progression.manifestation(data,roster[index]);d.ready=d.ready and g.battle==null
+	return d
+func manifest_partner(index:int,in_reserve=false)->Dictionary:
+	if not manifestation_details(index,in_reserve).ready:return {"ok":false}
+	var roster=g.reserve if in_reserve else g.party;var p=roster[index]
+	var m=Progression.manifested(data,p)
+	if m.is_empty():return {"ok":false}
+	p.merge(m.unit,true);learn(p.id,1,true)
+	note(data.entities[m.from].name+" manifested as "+data.entities[m.to].name+".")
+	return {"ok":true,"from":m.from,"to":m.to,"learned":m.learned}
 func learn(id: String,amount=0,bound=false):
 	var r=g.research.get(id,{"seen":true,"bound":false,"level":0,"proof":{}})
 	r.seen=true;r.bound=r.bound or bound;r.level=clampi(int(r.level)+amount,0,5);g.research[id]=r
@@ -187,25 +217,20 @@ func requisition(id:String)->bool:
 	if g.credits<d.cost or int(g.supplies[id])>=99:return false
 	g.credits-=d.cost;g.supplies[id]+=1;note(d.name+" requisitioned.")
 	return true
-func main_assignment()->Dictionary:
-	var stages=[
-		["register","Reporting in","Reception","Register with Personnel."],
-		["orientation","Orientation","Personnel & Training","Attend Instructor Vale’s briefing."],
-		["starter","Compatibility","Compatibility Lab","Choose your first partner."],
-		["training","Field training","Compatibility Lab","Complete the training encounter."],
-		["rival","Field evaluation","Compatibility Lab","Challenge Agent Rhea."],
-		["deployed","Case 00-13","Field Operations","Speak with the case officer."],
-		["roomAccess","Twelve Pines investigation","Twelve Pines Motel","Collect three independent records to locate the missing guests."],
-		["spoke","The missing occupants","Room Thirteen","Speak to the occupant before approaching the interference."],
-		["boss","Broadcast interference","Room Thirteen","Resolve the Benediction encounter."],
-		["resolved","A place of safety","Room Thirteen","Choose how to protect the room."],
-		["certification","Field report","Field Operations","File the report with the certification officer."]
-	]
-	for i in range(stages.size()):
-		var a=stages[i]
-		if not flag(a[0]):
-			return {"title":a[1],"location":a[2],"description":a[3],"done":i,"total":stages.size()}
-	return {"title":"Orientation complete","location":"Field Operations","description":"Certification awarded. Outstanding field files remain available.","done":stages.size(),"total":stages.size()}
+func main_assignment()->Dictionary:return Cases.main_assignment(case_definitions,g.flags)
+func case_theory_details(id:String)->Dictionary:
+	if not case_definitions.cases.has(id):return {}
+	var d=Cases.project(case_definitions.cases[id],g.evidence,g.caseTheories.get(id,{}))
+	d.can_submit=d.ready and g.battle==null and not flag("resolved")
+	return d
+func submit_case_theory(id:String,conclusion:String)->bool:
+	var d=case_theory_details(id)
+	if d.is_empty() or not d.can_submit or not d.conclusions.any(func(c):return c.id==conclusion):return false
+	var existing=g.caseTheories.get(id,{})
+	if existing.get("conclusion","")==conclusion:return true
+	g.caseTheories[id]={"conclusion":conclusion,"revision":mini(9999,int(existing.get("revision",0))+1)}
+	note("Provisional understanding filed: "+d.conclusions.filter(func(c):return c.id==conclusion)[0].label+".")
+	return true
 func quest_details(id:String)->Dictionary:
 	if not data.cases.has(id):return {}
 	var q=data.cases[id];var status=quest_status(id);var location=""
@@ -226,7 +251,38 @@ func dialogue(id: String) -> Dictionary:
 	return {"kind":"dialogue","message":r.get("message",""),"pages":r.get("pages",[])}
 func evidence(id: String):
 	if not g.evidence.has(id):g.evidence.append(id)
-	if g.evidence.has("clerk") and g.evidence.has("register") and g.evidence.has("broadcast"):g.flags.roomAccess=true
+	if Cases.ready(case_definitions.cases["00-13"],g.evidence):g.flags.roomAccess=true
+func artifact_details(id:String)->Dictionary:
+	if not Artifacts.ITEMS.has(id):return {}
+	var d=Artifacts.ITEMS[id].duplicate(true);var record=g.rituals.get(id,Artifacts.fresh())
+	d.record=record.duplicate(true)
+	d.discovered=g.observations.has(d.point)
+	d.can_ritual=g.battle==null and flag("training") and g.map==d.map and nearby(d.point) and d.discovered and not record.bound
+	d.can_use=g.battle==null and flag("deployed") and record.bound and not record.traced and g.map==d.target_map and nearby(d.target_point) and flag(d.target_flag)
+	return d
+func ritual_choice(id:String,choice:int)->Dictionary:
+	var d=artifact_details(id)
+	if d.is_empty() or not d.can_ritual:return {"ok":false}
+	var r=g.rituals.get(id,Artifacts.fresh());var stage=d.steps[int(r.step)]
+	if choice<0 or choice>=stage.choices.size():return {"ok":false}
+	if choice!=int(stage.correct):return {"ok":true,"advanced":false,"message":"The relation remains unstable. Reconsider the evidence before proceeding."}
+	r.step=int(r.step)+1
+	if r.step==d.steps.size():
+		r.bound=true
+		g.credits+=10
+	g.rituals[id]=r
+	note(stage.feedback)
+	return {"ok":true,"advanced":true,"bound":r.bound,"message":stage.feedback}
+func use_artifact(id:String)->Dictionary:
+	var d=artifact_details(id)
+	if d.is_empty() or not d.can_use:return {"ok":false}
+	var r=g.rituals[id]
+	r.traced=true
+	g.credits+=8
+	learn("AWE-037",1)
+	g.research["AWE-037"].proof.temporal_trace=true
+	note(d.trace)
+	return {"ok":true,"message":d.trace}
 func interact(id: String) -> Dictionary:
 	if g.battle!=null:return {}
 	var p:Dictionary={}
@@ -239,6 +295,9 @@ func interact(id: String) -> Dictionary:
 		var o=data.environmentStories[id]
 		var r=note(o.text);r.observation={"title":o.title,"asset":o.asset,"first":first}
 		if id==CORRELATION_TERMINAL:r.correlation=true;r.music_cue="revelation"
+		for artifact_id in Artifacts.ITEMS:
+			var info=artifact_details(artifact_id)
+			if info.point==id and info.can_ritual:r.artifact=artifact_id
 		return r
 	match id:
 		"astral-entry":
@@ -271,9 +330,16 @@ func interact(id: String) -> Dictionary:
 		"rival":
 			if not flag("training"):return note("RHEA: Training first.")
 			if flag("rival"):
+				if flag("certification") and not flag("rivalRematch"):
+					return {"kind":"rivalRematch","message":"RHEA: You came back. I heard what happened at Twelve Pines. I'd like another evaluation, this time with both my partners. You can decline; it won't change your certification."}
+				if flag("rivalRematch"):
+					return witness_pages("AGENT RHEA","rhea",["When I asked whether you'd come back, I wasn't talking about the evaluation. I'm glad that you're still here."])
 				var r=witness_pages("AGENT RHEA","rhea",["They keep score because it makes the uncertainty look smaller. You did well, but the real field has no judges.", "Field Operations is through the east door. If the official explanation stops making sense, trust what you actually see."])
 				r.music_cue="rival_theme";return r
-			begin_battle(data.starters[(data.starters.find(g.party[0].id)+1)%3],"rival","Standard Environment",true)
+			var lineage=Progression.family(data,str(g.party[0].id))
+			var starter_id=g.party[0].id if lineage.is_empty() else lineage.forms[0]
+			g.rivalPartner=data.starters[(data.starters.find(starter_id)+1)%3]
+			begin_battle(g.rivalPartner,"rival","Standard Environment",true)
 			var r=witness_pages("AGENT RHEA","rhea",["I've been watching the compatibility tests. They measure how closely a thing responds to commands, not why it responds.", "Let's try something different. Don't just tell your partner to win. Find out what it can do."])
 			r.kind="battle";r.music_cue="rival_theme";return r
 		"deploy":g.flags.deployed=true;recover();return dialogue(id)
@@ -287,11 +353,20 @@ func interact(id: String) -> Dictionary:
 			return mara_witness_dialogue()
 		"registerClue":evidence("register");return dialogue(id)
 		"broadcastClue":evidence("broadcast");return dialogue(id)
-		"doorClue":return note("The doorway resolves into a genuine threshold." if flag("roomAccess") else "An unnumbered doorway flickers. Three evidence records are needed to stabilize it.")
+		"doorClue":
+			var r=note("The doorway resolves into a genuine threshold." if flag("roomAccess") else "An unnumbered doorway flickers. Three evidence records are needed to stabilize it.")
+			if flag("roomAccess"):r.theory="00-13"
+			return r
 		"occupant":
 			var known=flag("spoke")
 			g.flags.spoke=true
-			if not known:return dialogue(id)
+			if not known:
+				var r=dialogue(id)
+				var theory=g.caseTheories.get("00-13",{}).get("conclusion","")
+				if theory=="protective":r.pages[0].text="You think this room might be protecting us? Thank you for asking first. "+r.pages[0].text
+				elif theory=="hostile":r.pages[0].text="You came looking for something dangerous. I understand. Please listen before you make that decision. "+r.pages[0].text
+				elif theory=="uncertain":r.pages[0].text="I'm glad you came with questions instead of orders. "+r.pages[0].text
+				return r
 			if witness_status().found==3 and g.evidence.has("clerk"):
 				if g.witnessCase.choice!=null:
 					return witness_pages("NOOR","occupant",["Mara has our thanks. You carried our words without taking away our choice."])
@@ -315,7 +390,13 @@ func interact(id: String) -> Dictionary:
 			g.completed=true;g.flags.certification=true
 			var decision_line="You recommended protected sanctuary. This department has agreed not to reopen the room." if g.decision=="protect" else "You recommended voluntary monitoring. Access will require the occupants’ continued consent."
 			var witness_line="Your additional witness record is sealed. Mara has been informed." if g.witnessCase.reported else "The occupants’ identities remain restricted."
-			var r=witness_pages("CASE OFFICER","officer",["I expected a containment report. Instead, you found a place protecting people from something we had mistaken for a message.", decision_line+" "+witness_line, "CERTIFICATION 01 • JUNIOR FIELD AGENT. The next assignment is not yet available. INCIDENT AXIOM remains classified."])
+			var initial_theory=g.caseTheories.get("00-13",{}).get("conclusion","")
+			var opening="I expected a containment report. Instead, you found a place protecting people from something we had mistaken for a message."
+			match initial_theory:
+				"protective":opening="You identified a protective threshold before entering. You listened to the witnesses instead of treating the room as evidence to be seized. That is a good field report."
+				"hostile":opening="Your initial report suspected a hostile threshold. You changed your understanding when the witnesses spoke. Do not underestimate how difficult that can be."
+				"uncertain":opening="You refused to make uncertainty into an order. You listened, gathered evidence and resolved the threat. There is a difference between doubt and indecision."
+			var r=witness_pages("CASE OFFICER","officer",[opening,decision_line+" "+witness_line,"CERTIFICATION 01 • JUNIOR FIELD AGENT. The next assignment is not yet available. INCIDENT AXIOM remains classified."])
 			r.music_cue="ending";return r
 		"mile-zero":
 			if flag("mileFiled"):return note("Mile Zero remains filed.")
@@ -326,7 +407,9 @@ func interact(id: String) -> Dictionary:
 		"mile-receiver","mile-culvert","mile-survey":
 			if not flag("mileAccepted"):return note("A survey marker. Read the field log at Access Road first.")
 			var key={"mile-receiver":"mileReceiver","mile-culvert":"mileCulvert","mile-survey":"mileSurvey"}[id]
-			g.flags[key]=true;return note({"mile-receiver":"RECEIVER / Station 06 transmitted a survey marker before installation.","mile-culvert":"MONUMENT / The original survey carved MILE 00.","mile-survey":"STATION / The missing mile was removed from the official map."}[id])
+			g.flags[key]=true;var r=note({"mile-receiver":"RECEIVER / Station 06 transmitted a survey marker before installation.","mile-culvert":"MONUMENT / The original survey carved MILE 00.","mile-survey":"STATION / The missing mile was removed from the official map."}[id])
+			if id=="mile-receiver" and artifact_details("clock").can_use:r.artifact_use="clock"
+			return r
 	if id.begins_with("starter"):
 		if not g.party.is_empty():return note("Your compatibility assignment is already established.")
 		return {"kind":"starter","entity":p.entity,"message":data.entities[p.entity].concept}
@@ -572,28 +655,63 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	var e=unit(id,7 if kind=="boss" else 5 if kind=="rival" else 4)
 	if kind=="boss":e.hp=48;e.maxHp=48
 	elif kind=="rival":e.hp=29;e.maxHp=29
-	g.battle={"enemy":e,"trainer":trainer,"kind":kind,"field":field,"turn":0,"observed":false,"synced":false,"suppressed":false,"guard":false,"scanned":false,"repeat":false,"last":"","marked":false,"feared":false,"charging":false}
+	g.battle={"enemy":e,"trainer":trainer,"kind":kind,"field":field,"turn":0,"observed":false,"synced":false,"suppressed":false,"guard":false,"scanned":false,"repeat":false,"last":"","marked":false,"feared":false,"charging":false,"status":Rules.STATUSES.duplicate(true), "first_hits":[],"enemy_queue":[],"opponent_count":1,"opponent_index":0,"defeated":[],"phase":1,"phase_cap":2 if kind=="boss" else 1,"modern":false}
 	note("Encounter: "+data.entities[id].name)
 	return true
-func effectiveness(ty: String,ids:Array)->float:
-	var i=data.affinity.types.find(ty);var r=1.0
-	if i<0:return r
-	for t in ids:
-		var j=data.affinity.types.find(t)
-		if j>=0:r*=float(data.affinity.values[i][j])
-	return r
-func effect(p:Dictionary)->String:return data.abilities[p.id].effect
-func field_effect(field: String,ty: String)->float:
-	var boosts={"Broadcast Interference":"Memetic","Harmonic Chamber":"Patterned","Threshold Intersection":"Threshold","Encroaching Darkness":"Darkness","Mycelial Network":"Mold","Containment Breach":"Entropy","Astral Plane":"Astral"}
-	return 1.15 if boosts.get(field,"")==ty else 1.0
+func begin_rival_rematch()->bool:
+	if g.battle!=null or not flag("certification") or not flag("rival") or flag("rivalRematch") or g.map!="lab" or not nearby("rival"):return false
+	var first=str(g.get("rivalPartner",data.starters[0]))
+	if not data.starters.has(first):first=data.starters[0]
+	var family=Progression.family(data,first)
+	if not family.is_empty():first=family.forms[1]
+	var profile=encounter_profiles.rival_rematch
+	if not begin_battle(first,"rival_rematch","Standard Environment",true):return false
+	var e=unit(first,int(profile.level));e.hp=int(profile.hp);e.maxHp=int(profile.hp)
+	var second=unit(str(profile.second),int(profile.level));second.hp=int(profile.hp);second.maxHp=int(profile.hp)
+	var b=g.battle;b.enemy=e;b.enemy_queue=[second];b.opponent_count=2;b.opponent_index=0;b.modern=true
+	return true
+func advance_opponent(b:Dictionary)->Dictionary:
+	if b.enemy_queue.is_empty():return victory(false)
+	var prior=str(b.enemy.id);b.defeated.append(prior)
+	b.enemy=b.enemy_queue.pop_front();b.opponent_index+=1;b.turn+=1
+	for k in ["observed","synced","suppressed","guard","scanned","repeat","marked","feared","charging"]:b[k]=false
+	for k in ["guard","suppression","fear","mark","enemy_guard"]:b.status[k]=0
+	b.last="";learn(str(b.enemy.id))
+	note("Rhea withdraws "+data.entities[prior].name+" and sends "+data.entities[b.enemy.id].name+".")
+	return {"ok":true,"opponent_changed":true,"enemy_action":"switch","previous":prior,"next":b.enemy.id}
+func shift_boss_phase(b:Dictionary)->Dictionary:
+	b.phase=2;b.charging=true;b.modern=true;b.turn+=1
+	# The threshold response is an opening rather than an unavoidable hit.
+	note("Carrier inversion. The signal is trying to reconstruct itself. Disrupt the announced surge.")
+	return {"ok":true,"phase_shift":true,"enemy_action":"phase_shift","phase":2}
+func effectiveness(ty:String,ids:Array)->float:return Rules.effectiveness(data,ty,ids)
+func effect(p:Dictionary)->String:return Rules.effect(data,p)
+func field_effect(field:String,ty:String)->float:return Rules.field_effect(field,ty)
 func damage(att:Dictionary,def:Dictionary,m:Dictionary,field:String)->Dictionary:
-	var a=data.entities[att.id];var d=data.entities[def.id];var ty=m.get("type",a.affinities[0]);var mult=effectiveness(ty,d.affinities)
-	var attack=a.sp if m.get("kind")=="special" else a.atk;var defense=d.res if m.get("kind")=="special" else d.def
-	var scale=1.0
-	if effect(att)=="low" and att.hp<att.maxHp/2 and ty=="Art":scale*=1.2
-	if effect(att)=="threshold" and field=="Threshold Intersection" and ty=="Threshold":scale*=1.15
-	if effect(att)=="broadcast" and field=="Broadcast Interference" and ty=="Memetic":scale*=1.13
-	return {"amount":maxi(2,roundi((m.get("power",0)*.72+attack*.2-defense*(.03 if m.get("effect")=="pierce" else .09))*mult*field_effect(field,ty)*scale)),"mult":mult}
+	return Rules.damage(data,att,def,m,field,g.battle!=null and g.battle.kind=="training")
+func encounter_status()->Dictionary:
+	return {} if g.battle==null else g.battle.get("status",{}).duplicate(true)
+func prepare_turn(b:Dictionary,power:int=0):
+	if not Rules.modern(b):return
+	for k in ["player_suppression","player_fear"]:b.status[k]=maxi(0,int(b.status[k])-1)
+	if power>0:
+		b.status.mark=0;b.status.enemy_guard=0
+func age_enemy_status(b:Dictionary,damage_dealt=false):
+	if not Rules.modern(b):return
+	for k in ["suppression","fear"]:b.status[k]=maxi(0,int(b.status[k])-1)
+	if damage_dealt:b.status.guard=0;b.status.player_mark=0
+func commit_enemy_effect(b:Dictionary,name:String,amount:int)->int:
+	if not Rules.modern(b):return 0
+	var ef=data.moves[name].get("effect","")
+	match ef:
+		"mark":b.status.player_mark=1
+		"fear":b.status.player_fear=2
+		"suppress":b.status.player_suppression=2
+		"guard":b.status.enemy_guard=1
+		"drain":
+			var restored=mini(int(b.enemy.maxHp-b.enemy.hp),maxi(1,roundi(amount*.4)))
+			b.enemy.hp+=restored;return restored
+	return 0
 func protocol_ready()->bool:
 	var b=g.battle
 	match data.entities[b.enemy.id].protocol:
@@ -614,7 +732,7 @@ func bind_chance(anchor:String)->float:
 	for a in e.affinities:match_aff=match_aff or ANCHOR_AFFINITY[anchor].has(a)
 	var ratio=float(b.enemy.hp)/b.enemy.maxHp
 	var h=1+.3*ratio if e.protocol=="Appeasement" else 1+1.5*(1-ratio)
-	return clampf((.18 if int(e.index)==125 else .26)*h*(1.3 if b.suppressed else 1.0)*(2.0 if ready else 1.25)*(1.5 if match_aff else 1.0)*(1+.1*int(g.research.get(e.id,{}).get("level",0))),0,.98)
+	return clampf((.18 if int(e.index)==125 else .26)*h*(1.3 if (Rules.timer(b,"suppression")>0 if Rules.modern(b) else b.suppressed) else 1.0)*(2.0 if ready else 1.25)*(1.5 if match_aff else 1.0)*(1+.1*int(g.research.get(e.id,{}).get("level",0))),0,.98)
 # Read-only presentation contracts; action() remains the only turn authority.
 func move_details(name:String)->Dictionary:
 	if g.battle==null or not data.moves.has(name):return {}
@@ -626,7 +744,7 @@ func move_details(name:String)->Dictionary:
 	if int(m.get("power",0))>0:hit=damage(p,b.enemy,m,b.field)
 	var amount=0
 	if int(m.get("power",0))>0:
-		amount=maxi(1,roundi(hit.amount*(1.2 if b.last==name and effect(p)=="repeat" else 1.0)*(1.1 if b.marked or m.get("effect","")=="mark" else 1.0)))
+		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)))
 	return {"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
 func bind_details(anchor:String)->Dictionary:
 	if g.battle==null or not ANCHOR_AFFINITY.has(anchor):return {}
@@ -635,50 +753,42 @@ func bind_details(anchor:String)->Dictionary:
 	var chance=bind_chance(anchor);var quantity=int(g.anchors.get(anchor,0))
 	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":e.protocol,"hint":e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
 func enemy_intent()->Dictionary:
-	if g.battle==null:return {}
-	var b=g.battle;var enemy=data.entities[b.enemy.id];var turn=int(b.turn)
-	if b.charging:return {"kind":"surge","caption":"CHARGED SURGE · Guard or Disrupt"}
-	# Formal training/rival patterns remain fixed to preserve calibration.
-	# Wild patterns reflect their established containment protocol.
-	var cycle=turn%4
-	if not b.trainer:
-		match str(enemy.protocol):
-			"Suppression":cycle=(turn+2)%4
-			"Recursion":cycle=(turn+1)%4
-			"Appeasement":cycle=(turn+3)%4
-	if cycle==2:return {"kind":"charge","caption":"GATHER RESONANCE · opening"}
-	if cycle==1:return {"kind":"test","caption":"TESTING STRIKE"}
-	return {"kind":"attack","caption":"AFFINITY ATTACK"}
+	return {} if g.battle==null else Rules.intent(data,g.battle)
 func forecast()->String:
 	return str(enemy_intent().get("caption",""))
 func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
-	var level_before=int(p.level);var experience=5 if bound else 8
-	p.xp+=experience
-	while p.xp>=14 and p.level<20:p.xp-=14;p.level+=1;p.maxHp+=2;p.hp=mini(int(p.maxHp),int(p.hp)+2)
+	var additional=mini(5,int(b.get("opponent_index",0)))
+	var experience=(5 if bound else 8)+additional*4
+	var credit_reward=(5 if bound else 10)+additional*5
+	var growth=Progression.award(data,p,experience);p.merge(growth.unit,true)
+	var level_before=int(growth.level_before)
 	if ["training","rival","boss"].has(b.kind):g.flags[b.kind]=true
-	g.credits+=5 if bound else 10;g.battle=null
+	if b.kind=="rival_rematch":g.flags.rivalRematch=true
+	g.credits+=credit_reward;g.battle=null
 	note("Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
-	return {"ok":true,"won":true,"bound":bound,"xp":experience,"credits":5 if bound else 10,"level_before":level_before,"level_after":int(p.level)}
+	return {"ok":true,"won":true,"bound":bound,"xp":experience,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned}
 func enemy_turn(msg:String,interrupted=false)->Dictionary:
-	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=data.entities[enemy.id];var name=data.primary.get(en.affinities[0],"Strike")
-	var intent=enemy_intent().kind
-	if b.charging and interrupted:b.charging=false;b.turn+=1;note(msg+" · Carrier surge interrupted!");return {"ok":true,"enemy_action":"interrupted"}
-	if intent=="charge":b.charging=true;b.turn+=1;note(msg+" · "+en.name+" gathers resonance.");return {"ok":true,"enemy_action":"charge"}
-	var surge=intent=="surge";var factor=1.7 if surge else .75 if intent=="test" else 1.0
-	if intent=="test":name="Strike"
-	var hit=damage(enemy,p,data.moves[name],b.field)
-	var amount=maxi(2,roundi(hit.amount*.62*factor*(.45 if effect(p)=="guard" else .55 if b.guard else 1.0)*(.72 if b.suppressed else 1.0)*(.8 if b.feared else 1.0)*(.8 if effect(p)=="first" and b.turn==0 else 1.0)*(.8 if effect(p)=="resist" and hit.mult>1 else 1.0)*(.85 if surge and data.entities[p.id].spd>=en.spd+3 else 1.0)))
-	# Guard ability reduction applies only while guarding.
-	if effect(p)=="guard" and not b.guard:amount=maxi(2,roundi(hit.amount*.62*factor*(.72 if b.suppressed else 1.0)*(.8 if b.feared else 1.0)*(.85 if surge and data.entities[p.id].spd>=en.spd+3 else 1.0)))
-	if b.get("item_brace",false):amount=maxi(1,roundi(amount*.5));b.item_brace=false
-	var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
+	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=data.entities[enemy.id]
+	var plan=enemy_intent();var intent=plan.kind;var name=plan.move
+	if b.charging and interrupted:
+		b.charging=false;b.turn+=1;age_enemy_status(b);note(msg+" · Carrier surge interrupted!");return {"ok":true,"enemy_action":"interrupted"}
+	if intent=="charge":
+		b.charging=true;b.turn+=1;age_enemy_status(b);note(msg+" · "+en.name+" gathers resonance.");return {"ok":true,"enemy_action":"charge"}
+	var h=Rules.enemy_damage(data,b,p,int(g.active),name,intent)
+	var amount=int(h.amount);var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
+	if not b.first_hits.has(int(g.active)):b.first_hits.append(int(g.active))
+	if Rules.modern(b):
+		if enemy.pp.has(name) or data.moves[name].has("pp"):enemy.pp[name]=maxi(0,int(enemy.pp.get(name,data.moves[name].get("pp",99)))-1)
+		age_enemy_status(b,true)
+	if b.get("item_brace",false):b.item_brace=false
+	var actual=before-int(p.hp);var healed=commit_enemy_effect(b,name,actual)
 	if p.hp>0 and effect(p)=="regen":p.hp=mini(int(p.maxHp),int(p.hp)+1)
-	note(msg+" · "+en.name+" uses "+name+" for "+str(before-p.hp)+" damage.")
-	var present={"ok":true,"enemy_action":"attack","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":before-int(p.hp)}
+	note(msg+" · "+en.name+" uses "+name+" for "+str(actual)+" damage."+((" Restored "+str(healed)+" HP.") if healed>0 else ""))
+	var present={"ok":true,"enemy_action":"attack","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":actual,"enemy_healed":healed}
 	if p.hp==0:
 		for i in range(g.party.size()):
-			if g.party[i].hp>0:g.active=i;b.guard=false;b.observed=false;return present
+			if g.party[i].hp>0:g.active=i;b.status.guard=0;b.guard=false;b.observed=false;return present
 		g.battle=null;visit("lab");g.x=5;g.y=8;recover();note("Field recovery: returned to laboratory.");present.lost=true;return present
 	return present
 func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
@@ -691,11 +801,11 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	if kind=="switch":
 		var i=int(arg)
 		if i<0 or i>=g.party.size() or i==g.active or g.party[i].hp<=0:return {"ok":false}
-		g.active=i;b.guard=false;b.observed=false;return enemy_turn("Partner switched")
+		prepare_turn(b);g.active=i;b.guard=false;b.status.guard=0;b.observed=false;return enemy_turn("Partner switched")
 	if kind=="item":
 		var r=consume_supply(arg,int(g.active))
 		if not r.ok:return r
-		var healed=int(r.healed)
+		var healed=int(r.healed);prepare_turn(b)
 		var response=enemy_turn(r.name+" used"+(" · +%s HP"%healed if healed>0 else ""))
 		response.item_name=r.name;response.item_healed=healed
 		return response
@@ -708,7 +818,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 			if g.party.size()<6:g.party.append(u)
 			else:g.reserve.append(u)
 			learn(e.id,1,true);return victory(true)
-		learn(e.id,1);return enemy_turn("Anchor rejected. Research advanced")
+		learn(e.id,1);prepare_turn(b);return enemy_turn("Anchor rejected. Research advanced")
 	if kind!="move" or not data.moves.has(arg) or (not p.moves.has(arg) and not ["Observe","Reconcile","Scan Field","Guard"].has(arg)):return {"ok":false}
 	var m=data.moves[arg];var utility=["Observe","Reconcile","Scan Field"].has(arg)
 	if not utility:
@@ -717,20 +827,23 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		p.pp[arg]-=1
 	var repeated=b.last==arg;var ef=m.get("effect","")
 	var amount=int(move_details(arg).damage)
+	prepare_turn(b,int(m.get("power",0)))
 	if repeated:b.repeat=true;learn(e.id);g.research[e.id].proof.repeat=true
 	b.last=arg
 	match ef:
 		"observe":b.observed=true;learn(e.id,1)
 		"sync":b.synced=true
-		"suppress":b.suppressed=true
-		"guard":b.guard=true
+		"suppress":b.suppressed=true;b.status.suppression=2
+		"guard":b.guard=true;b.status.guard=1
 		"field":b.scanned=true;learn(e.id,1)
-		"mark":b.marked=true
-		"fear":b.feared=true
+		"mark":b.marked=true;b.status.mark=1
+		"fear":b.feared=true;b.status.fear=2
 		"repeat":b.repeat=true
 	if ef in ["observe","sync","suppress","guard","field","repeat","mark","fear"]:learn(e.id);g.research[e.id].proof[ef]=true
 	var before=int(b.enemy.hp);b.enemy.hp=maxi(0,before-amount)
-	if b.enemy.hp==0:learn(e.id,1);return victory(false)
+	if ef=="drain":p.hp=mini(int(p.maxHp),int(p.hp)+maxi(1,roundi((before-b.enemy.hp)*.4)))
+	if b.enemy.hp==0:learn(e.id,1);return advance_opponent(b)
+	if b.kind=="boss" and int(b.get("phase",1))==1 and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt):return shift_boss_phase(b)
 	return enemy_turn(arg+(" · "+str(before-b.enemy.hp)+" damage" if amount>0 else ""),ef=="suppress")
 func save_case(path=SAVE_PATH)->bool:
 	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
@@ -743,6 +856,16 @@ func save_case(path=SAVE_PATH)->bool:
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("witnessCase") and not FileAccess.file_exists(path+".pre-guest-rooms"):
 			if DirAccess.copy_absolute(to,to+".pre-guest-rooms")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("encounterSchema") and not FileAccess.file_exists(path+".pre-encounter-parties"):
+			if DirAccess.copy_absolute(to,to+".pre-encounter-parties")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("caseTheories") and not FileAccess.file_exists(path+".pre-case-theories"):
+			if DirAccess.copy_absolute(to,to+".pre-case-theories")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("rituals") and not FileAccess.file_exists(path+".pre-artifacts"):
+			if DirAccess.copy_absolute(to,to+".pre-artifacts")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("battleSchema") and not FileAccess.file_exists(path+".pre-battle-rules"):
+			if DirAccess.copy_absolute(to,to+".pre-battle-rules")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("progressionSchema") and not FileAccess.file_exists(path+".pre-resonance"):
+			if DirAccess.copy_absolute(to,to+".pre-resonance")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("supplies") and not FileAccess.file_exists(path+".pre-field-kit"):
 			if DirAccess.copy_absolute(to,to+".pre-field-kit")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and existing.case.get("flags") is Dictionary and not existing.case.flags.get("astralAccess",false) and flag("astralAccess") and not FileAccess.file_exists(path+".pre-astral"):
@@ -785,4 +908,66 @@ func load_case(path=SAVE_PATH)->bool:
 			if float(a.phases[i])!=int(a.phases[i]) or int(a.phases[i])<0 or int(a.phases[i])>2:return false
 			if int(a.phases[i])==int(data.relayTarget[i]):match_count+=1
 		if a.solved!=(match_count==3) or (a.claimed and not a.solved):return false
+	if not c.get("reserve") is Array:return false
+	for u in c.party+c.reserve:
+		if not u is Dictionary or not data.units.has(u.get("id")) or not u.get("moves") is Array or not u.get("pp") is Dictionary:return false
+		for k in ["level","hp","maxHp","xp"]:
+			var value=u.get(k)
+			if not (value is int or value is float) or value!=int(value) or value<0:return false
+			u[k]=int(value)
+		if u.level<1 or u.level>Progression.MAX_LEVEL or u.maxHp<1 or u.hp>u.maxHp:return false
+		for name in u.moves:
+			if not data.moves.has(name):return false
+		for name in u.pp:
+			var value=u.pp[name]
+			if not data.moves.has(name) or not (value is int or value is float) or value!=int(value) or value<0 or value>int(data.moves[name].get("pp",99)):return false
+			u.pp[name]=int(value)
+		Progression.reconcile(data,u)
+	c.progressionSchema=1
+	if c.battle!=null:
+		var b=c.battle
+		if not b is Dictionary or not b.get("enemy") is Dictionary or not data.entities.has(b.enemy.get("id")):return false
+		if not b.has("status"):
+			b.status=Rules.STATUSES.duplicate(true)
+			b.status.guard=1 if b.get("guard",false) else 0
+			b.status.suppression=1 if b.get("suppressed",false) else 0
+			b.status.fear=1 if b.get("feared",false) else 0
+			b.status.mark=1 if b.get("marked",false) else 0
+		if not b.status is Dictionary or b.status.size()!=Rules.STATUSES.size():return false
+		for k in Rules.STATUSES:
+			var value=b.status.get(k)
+			if not (value is int or value is float) or value!=int(value) or value<0 or value>2:return false
+			b.status[k]=int(value)
+		if not b.has("first_hits"):b.first_hits=[int(c.active)] if int(b.get("turn",0))>0 else []
+		if not b.first_hits is Array:return false
+		if not b.has("enemy_queue"):b.enemy_queue=[];b.opponent_count=1;b.opponent_index=0;b.defeated=[]
+		if not b.get("enemy_queue") is Array or not b.get("defeated") is Array:return false
+		var count=b.get("opponent_count");var index=b.get("opponent_index")
+		if not (count is int or count is float) or not (index is int or index is float) or count!=int(count) or index!=int(index) or count<1 or count>6 or index<0 or index>=count:return false
+		if b.enemy_queue.size()+int(index)+1!=int(count) or b.defeated.size()!=int(index):return false
+		for u in b.enemy_queue:
+			if not u is Dictionary or not data.units.has(u.get("id")) or not u.get("moves") is Array or not u.get("pp") is Dictionary:return false
+			if not (u.get("hp") is int or u.get("hp") is float) or not (u.get("maxHp") is int or u.get("maxHp") is float) or u.hp<=0 or u.hp>u.maxHp:return false
+		for id in b.defeated:
+			if not data.units.has(id):return false
+		b.opponent_count=int(count);b.opponent_index=int(index)
+		if not b.has("phase"):b.phase=1;b.phase_cap=2 if b.kind=="boss" else 1
+		if not (b.phase is int or b.phase is float) or not (b.phase_cap is int or b.phase_cap is float) or b.phase!=int(b.phase) or b.phase_cap!=int(b.phase_cap):return false
+		if int(b.phase)<1 or int(b.phase)>int(b.phase_cap) or int(b.phase_cap)!=(2 if b.kind=="boss" else 1):return false
+		b.phase=int(b.phase);b.phase_cap=int(b.phase_cap)
+		b.modern=b.kind=="rival_rematch" or (b.kind=="boss" and b.phase==2)
+	c.battleSchema=1;c.encounterSchema=1
+	if not c.has("rituals"):c.rituals={}
+	if not c.rituals is Dictionary:return false
+	for id in c.rituals:
+		if not Artifacts.ITEMS.has(id):return false
+		var d=Artifacts.ITEMS[id];var record=c.rituals[id]
+		if not Artifacts.valid(record,d) or not c.flags.get("training",false) or not c.observations.has(d.point):return false
+		if record.traced and (not c.flags.get("deployed",false) or not c.flags.get(d.target_flag,false)):return false
+		record.step=int(record.step)
+	if not c.has("caseTheories"):c.caseTheories={}
+	if not c.caseTheories is Dictionary:return false
+	for id in c.caseTheories:
+		if not case_definitions.cases.has(id) or not Cases.valid_record(case_definitions.cases[id],c.caseTheories[id],c.evidence):return false
+		c.caseTheories[id].revision=int(c.caseTheories[id].revision)
 	g=c;last_message="Case restored.";return true

@@ -30,13 +30,14 @@ func run():
 	m.begin_opening();await process_frame;await process_frame
 	image_box(m.opening_layer,Vector2(480,288),"cinematic")
 	buttons_ok(m.opening_layer,"cinematic")
-	m.advance_opening();m.advance_opening();m.advance_opening();await process_frame;await process_frame
-	image_box(m.opening_layer,Vector2(48,60),"prologue portrait")
+	for i in range(m.opening_shots.size()):m.advance_opening()
+	await process_frame;await process_frame
+	image_box(m.opening_layer,Vector2(107,95),"prologue high-detail portrait")
 	buttons_ok(m.opening_layer,"prologue")
-	check(m.field_text.size.x<=397.1,"prologue dialogue wraps within reserved width")
+	check(m.field_text.size.x<=342.1,"prologue dialogue wraps within reserved width")
 	m.finish_opening();await process_frame
 	m.state.visit("orientation");m.load_map();m.show_pages([{"speaker":"INSTRUCTOR VALE","role":"vale","text":"Welcome to the Directorate. Please report unusual phenomena and remain clear of the stairways."}],m.close_panel);await process_frame;await process_frame
-	image_box(m.layer,Vector2(68,64),"dialogue portrait")
+	image_box(m.layer,Vector2(125,125),"dialogue high-detail portrait")
 	buttons_ok(m.layer,"dialogue")
 	m.close_panel();m.show_menu();await process_frame;await process_frame
 	buttons_ok(m.layer,"field terminal")
