@@ -1,9 +1,13 @@
 # AWEntities: IRREGULAR
 
-Original anomaly-collection RPG by GreenKappa Labs. Native Godot 4.8 development source, preview 0.6.
+Original anomaly-collection RPG by GreenKappa Labs. Native Godot 4.8, Episode 0: Orientation, public alpha 0.6.
 
-This source repository deliberately excludes private game data, unreleased artwork, recordings and ROM inputs. No redistribution license is granted. To run, obtain the founder-provided private 0.6 source ZIP and run `python production/import_private_content.py PATH_TO_PRIVATE_ZIP`, then open project.godot in Godot 4.8 and import. The complete private source ZIP may also be opened directly. No external downloads are automated.
+## Downloads
 
-Preview 0.6 integrates 24 original alpha-bearing encounter sprites, including physical anchor artifacts and all fifteen affinities plus neutral, broadcast and resonance. The existing State owner remains the mechanical authority. Use matching Godot 4.8 release templates. Windows visual and hardware acceptance remains outstanding.
+- [Windows Setup and full editable Godot project](https://github.com/Trevlabev/AWEntities/releases/tag/v0.6.0-alpha)
+- The complete editable project release contains authorized runtime artwork, soundtrack, data and native scenes. Original ROMs and private production masters are excluded.
+- GitHub Pages uses the static export in `docs/`.
+
+The Windows installer is unsigned; Windows installation and visual acceptance remain outstanding. The existing State owner retains gameplay authority. No redistribution license beyond the founder-authorized preview is asserted.
 
 Strange ideas. Serious systems.
