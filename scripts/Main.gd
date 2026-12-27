@@ -62,7 +62,7 @@ func _ready():
 	get_viewport().canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	camera=Camera2D.new();camera.name="FieldCamera";add_child(camera);camera.enabled=true;camera.zoom=Vector2(2,2)
 	ui=CanvasLayer.new();ui.name="Interface";add_child(ui)
-	screen=Control.new();screen.size=Vector2(480,288);screen.scale=Vector2(2,2);screen.mouse_filter=Control.MOUSE_FILTER_IGNORE;ui.add_child(screen)
+	screen=Control.new();screen.size=Vector2(480,288);screen.scale=Vector2(2,2);screen.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;screen.mouse_filter=Control.MOUSE_FILTER_IGNORE;ui.add_child(screen)
 	music=AudioStreamPlayer.new();music.name="MusicDirector";add_child(music);music.volume_db=-9;music.finished.connect(func():if music_key=="victory":refresh_music())
 	manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/soundtrack-manifest.json"))
 	show_title()
@@ -73,21 +73,49 @@ func texture(key:String)->Texture2D:
 	for path in ["res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
 		if ResourceLoader.exists(path):return load(path)
 	return load("res://assets/sprites/map-console.png")
+# Configure minimum-size-affecting properties before assigning authored
+# rectangles. Godot never shrinks a Control just because its minimum shrinks.
 func style(bg:Color,border:Color=Color("#506463"),radius=2)->StyleBoxFlat:
-	var s=StyleBoxFlat.new();s.bg_color=bg;s.border_color=border;s.set_border_width_all(1);s.set_corner_radius_all(radius);return s
+	var st=StyleBoxFlat.new();st.bg_color=bg;st.border_color=border;st.set_border_width_all(1);st.set_corner_radius_all(radius)
+	st.content_margin_left=4;st.content_margin_right=4;st.content_margin_top=1;st.content_margin_bottom=1
+	return st
 func label(text:String,pos:Vector2,size_in:Vector2,font_size=12,color=PAPER)->Label:
-	var l=Label.new();l.text=text;l.position=pos;l.size=size_in;l.add_theme_font_size_override("font_size",font_size);l.add_theme_color_override("font_color",color);l.mouse_filter=Control.MOUSE_FILTER_IGNORE;return l
+	var l=Label.new()
+	l.add_theme_font_size_override("font_size",mini(font_size,maxi(8,floori(size_in.y*.72))));l.add_theme_color_override("font_color",color)
+	l.clip_text=true;l.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	l.text=text;l.position=pos;l.size=size_in
+	l.ready.connect(func():if not l.get_parent() is Container:l.set_deferred("size",size_in))
+	return l
 func button(text:String,pos:Vector2,size_in:Vector2,cb:Callable)->Button:
-	var b=Button.new();b.text=text;b.position=pos;b.size=size_in;b.add_theme_font_size_override("font_size",11);b.add_theme_color_override("font_color",PAPER);b.add_theme_stylebox_override("normal",style(Color("#293b43")));b.add_theme_stylebox_override("hover",style(Color("#47615c"),GOLD));b.add_theme_stylebox_override("pressed",style(RED,GOLD));b.disabled=false;b.pressed.connect(cb);return b
+	var b=Button.new()
+	b.add_theme_font_size_override("font_size",mini(11,maxi(9,floori((size_in.y-2)*.70))))
+	b.add_theme_color_override("font_color",PAPER);b.add_theme_color_override("font_hover_color",PAPER);b.add_theme_color_override("font_pressed_color",PAPER);b.add_theme_color_override("font_disabled_color",Color("#87928f"))
+	b.add_theme_stylebox_override("normal",style(Color("#293b43")))
+	b.add_theme_stylebox_override("hover",style(Color("#47615c"),GOLD));b.add_theme_stylebox_override("pressed",style(RED,GOLD));b.add_theme_stylebox_override("disabled",style(Color("#18262c"),Color("#3b4b4c")))
+	var focus=style(Color.TRANSPARENT,GOLD);focus.draw_center=false;b.add_theme_stylebox_override("focus",focus)
+	b.clip_text=true;b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.text=text;b.tooltip_text=text;b.disabled=false;b.pressed.connect(cb)
+	b.position=pos;b.size=size_in
+	# Theme minimum sizes settle once the widget enters the tree. Reapply the
+	# intended rect then; Containers still own their children’s layout.
+	b.ready.connect(func():if not b.get_parent() is Container:b.set_deferred("size",size_in))
+	return b
 func rect(parent:Control,p:Vector2,s:Vector2,color:Color)->ColorRect:
-	var c=ColorRect.new();c.position=p;c.size=s;c.color=color;c.mouse_filter=Control.MOUSE_FILTER_IGNORE;parent.add_child(c);return c
+	var c=ColorRect.new();c.color=color;c.mouse_filter=Control.MOUSE_FILTER_IGNORE;parent.add_child(c);c.position=p;c.size=s;return c
 func image(parent:Control,im:Texture2D,p:Vector2,s:Vector2,cover=false)->TextureRect:
-	var node=TextureRect.new();node.texture=im;node.position=p;node.size=s;node.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;node.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED;node.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;node.mouse_filter=Control.MOUSE_FILTER_IGNORE;parent.add_child(node);return node
+	var node=TextureRect.new()
+	node.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	node.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	node.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;node.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	node.texture=im;parent.add_child(node);node.position=p;node.size=s
+	return node
 func show_title():
 	cancel_opening();running=false;modal=false;clear(world);clear(hud);clear(layer);clear(battle_layer);clear(title_layer)
 	world=null;hud=null;layer=null;battle_layer=null;title_layer=null;loc=null;hint=null;log_line=null;action_button=null
 	title_layer=Control.new();title_layer.name="TitleScreen";title_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(title_layer)
-	image(title_layer,load("res://assets/title.png"),Vector2.ZERO,Vector2(480,288),true)
+	rect(title_layer,Vector2.ZERO,Vector2(480,288),Color("#100f1c"))
+	var title_art=image(title_layer,load("res://assets/title.png"),Vector2.ZERO,Vector2(480,288))
+	title_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	rect(title_layer,Vector2(13,142),Vector2(181,132),Color("#101b24e8"))
 	title_layer.add_child(label("EPISODE 0 / ORIENTATION",Vector2(23,148),Vector2(165,14),10,GOLD))
 	title_layer.add_child(button("BEGIN ORIENTATION",Vector2(23,165),Vector2(161,23),begin_opening))
@@ -481,7 +509,7 @@ func show_party():
 	var list=VBoxContainer.new();list.custom_minimum_size.x=406;list.add_theme_constant_override("separation",6);sc.add_child(list)
 	for i in range(state.g.party.size()):
 		var u=state.g.party[i];var row=HBoxContainer.new();row.custom_minimum_size.y=40;list.add_child(row)
-		var im=TextureRect.new();im.texture=texture(u.id+"-icon");im.custom_minimum_size=Vector2(36,36);im.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;im.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;im.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;row.add_child(im)
+		var im=TextureRect.new();im.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;im.texture=texture(u.id+"-icon");im.custom_minimum_size=Vector2(36,36);im.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;im.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;row.add_child(im)
 		var t=Label.new();t.text=data_name(u.id)+" · LV "+str(int(u.level))+" · HP "+str(int(u.hp))+"/"+str(int(u.maxHp));t.size_flags_horizontal=Control.SIZE_EXPAND_FILL;t.add_theme_font_size_override("font_size",11);row.add_child(t)
 		var index=i
 		var b=button("FIELD LEAD" if i==0 else "SET LEAD",Vector2.ZERO,Vector2(102,30),func():
@@ -510,7 +538,7 @@ func show_journal():
 	for id in state.g.observations:
 		var o=state.data.environmentStories[id]
 		var row=HBoxContainer.new();v.add_child(row)
-		var im=TextureRect.new();im.texture=texture(o.asset);im.custom_minimum_size=Vector2(40,40);im.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;im.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;im.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;row.add_child(im)
+		var im=TextureRect.new();im.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;im.texture=texture(o.asset);im.custom_minimum_size=Vector2(40,40);im.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;im.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;row.add_child(im)
 		var t=Label.new();t.text=o.title+" / "+o.text;t.size_flags_horizontal=Control.SIZE_EXPAND_FILL;t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;t.add_theme_font_size_override("font_size",11);row.add_child(t)
 	for id in state.data.cases:
 		var status=state.quest_status(id)
