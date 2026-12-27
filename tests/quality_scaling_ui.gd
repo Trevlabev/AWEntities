@@ -13,7 +13,7 @@ func run():
 		m.load_map();await process_frame
 		check(m.world.get_node("Ground") is TileMapLayer,id+" editor-native ground intact")
 		var floor=m.world.get_node_or_null("ContinuousFloor")
-		check((floor is Sprite2D and floor.texture.get_size()==Vector2(960,576)) if id not in ["road","clearing"] else floor==null,id+" continuous interior material or original outdoor terrain")
+		check((floor is Sprite2D and floor.texture.get_size()==(Vector2(1440,960) if id=="astral" else Vector2(960,576))) if id not in ["road","clearing"] else floor==null,id+" continuous interior material or original outdoor terrain")
 		var decor=m.world.get_node_or_null("FloorDetails/ArtDirection")
 		check(decor!=null,id+" authored scene dressing")
 		if decor:
@@ -30,7 +30,7 @@ func run():
 			await create_timer(.2).timeout
 			check(sample.position!=initial,id+" actual atmospheric motion")
 			check(m.state.g==before,id+" atmosphere does not change canonical state")
-	check(designs.size()==18,"18 unique environmental profiles")
+	check(designs.size()==19,"19 unique environmental profiles")
 	m.state.new_case();m.state.choose("AWE-004");m.state.visit("road");m.state.g.x=2;m.state.g.y=6;m.load_map();await process_frame
 	check(m.partner.visible and m.partner.texture.resource_path.ends_with("AWE-004-front.png"),"visible companion uses actual creature artwork instead of an icon")
 	var battle_ids=["relay","reservoir","annex","thirteen"]

@@ -15,7 +15,7 @@ func run():
 	var command=m.battle_controls.get_node_or_null("command-deck")
 	check(command is TextureRect and command.size==Vector2(480,100),"authored command deck")
 	var buttons=m.battle_controls.get_children().filter(func(n):return n is Button)
-	check(buttons.size()==6 and buttons.all(func(n):return n.icon!=null),"six real commands have dedicated glyphs")
+	check(buttons.size()==7 and buttons.all(func(n):return n.icon!=null),"seven real commands have dedicated glyphs")
 	check(m.battle_controls.get_children().any(func(n):return n is ScrollContainer),"operations log supports actual scroll")
 	m.render_battle_controls("bind");await process_frame;await process_frame
 	check(m.battle_controls.get_node_or_null("containment-deck") is TextureRect and m.battle_controls.get_node_or_null("containment-reticle") is TextureRect,"distinct native containment instrument and centered reticle")

@@ -1,12 +1,14 @@
 extends Node2D
 const State=preload("res://scripts/State.gd")
+const MusicPolicy=preload("res://scripts/MusicPolicy.gd")
 const LivingAtmosphere=preload("res://scripts/LivingAtmosphere.gd")
 const CreatureMotionShader=preload("res://scripts/CreatureMotion.gdshader")
 # Individual semantic appendage-start coordinates in each alpha-bounded source.
 const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
 	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
-	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32]
+	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32],
+	"AWE-109":[3,.55],"AWE-110":[3,.43]
 }
 var state=State.new()
 var world:Node2D
@@ -38,6 +40,8 @@ var battle_layer:Control
 var battle_controls:Control
 var battle_menu_mode="commands"
 var selected_anchor="Standard"
+var kit_target=0
+var reserve_selected=-1
 var battle_detail:Label
 var battle_enemy_hp:ColorRect
 var battle_ally_hp:ColorRect
@@ -45,6 +49,17 @@ var battle_enemy_health:Label
 var battle_ally_health:Label
 var battle_effects:Node2D
 var music:AudioStreamPlayer
+var spare_music:AudioStreamPlayer
+var music_fade:Tween
+var music_context=""
+var music_prelude=false
+var music_one_shot=""
+var available_music:Array=[]
+var music_volume_db=-9.0
+var master_volume_db=0.0
+var audio_suspended=false
+var music_context_done=false
+const AUDIO_SETTINGS="user://audio-settings.cfg"
 var manifest:Array
 var music_key=""
 var music_positions={}
@@ -93,8 +108,16 @@ func _ready():
 	camera=Camera2D.new();camera.name="FieldCamera";add_child(camera);camera.enabled=true;camera.zoom=Vector2(2,2)
 	ui=CanvasLayer.new();ui.name="Interface";add_child(ui)
 	screen=Control.new();screen.size=Vector2(480,288);screen.scale=Vector2(2,2);screen.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;screen.mouse_filter=Control.MOUSE_FILTER_IGNORE;ui.add_child(screen)
-	music=AudioStreamPlayer.new();music.name="MusicDirector";add_child(music);music.volume_db=-9;music.finished.connect(func():if music_key=="victory":refresh_music())
+	music=AudioStreamPlayer.new();music.name="MusicDirector";add_child(music)
+	spare_music=AudioStreamPlayer.new();spare_music.name="MusicTransition";add_child(spare_music)
+	var initial=music;var alternate=spare_music
+	initial.finished.connect(func():music_finished(initial))
+	alternate.finished.connect(func():music_finished(alternate))
+	load_audio_preferences()
 	manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/soundtrack-manifest.json"))
+	for row in manifest:
+		var key=str(row.get("key",""))
+		if not key.is_empty() and ResourceLoader.exists("res://assets/music/"+key+".ogg"):available_music.append(key)
 	art_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/world-art-direction.json"))
 	show_title()
 func clear(node):
@@ -141,7 +164,7 @@ func image(parent:Control,im:Texture2D,p:Vector2,s:Vector2,cover=false)->Texture
 	node.texture=im;parent.add_child(node);node.position=p;node.size=s
 	return node
 func show_title():
-	cancel_opening();running=false;modal=false;clear(world);clear(hud);clear(layer);clear(battle_layer);clear(title_layer)
+	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;running=false;modal=false;clear(world);clear(hud);clear(layer);clear(battle_layer);clear(title_layer)
 	world=null;hud=null;layer=null;battle_layer=null;title_layer=null;loc=null;hint=null;log_line=null;action_button=null;party_button=null
 	title_layer=Control.new();title_layer.name="TitleScreen";title_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(title_layer)
 	rect(title_layer,Vector2.ZERO,Vector2(480,288),Color("#100f1c"))
@@ -153,7 +176,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	resume.disabled=not FileAccess.file_exists(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("QUIT",Vector2(23,223),Vector2(161,23),func():get_tree().quit()))
-	title_layer.add_child(label("NATIVE EDITION  /  0.9 ALPHA",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("NATIVE EDITION  /  0.10 ALPHA",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	play_music("title")
 func cancel_opening():
 	opening_epoch+=1;opening_index=-1;field_stage=-1
@@ -297,7 +320,7 @@ func finish_opening():
 	if opening_index<0:return
 	cancel_opening();start_case()
 func start_case():
-	cancel_opening();clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;movement_dirty=false;movement_unwritten=0;movement_idle=0.0;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
+	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;movement_dirty=false;movement_unwritten=0;movement_idle=0.0;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
 	if state.g.battle!=null:show_battle()
 func build_hud():
 	clear(hud);hud=Control.new();hud.name="HUD";hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);hud.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(hud)
@@ -376,11 +399,18 @@ func refresh_field_objects():
 		if n is Polygon2D and n.name=="Marker_clerk" and witness.choice!=null:n.color=Color("#81b8a4") if witness.reported else Color("#8fe4ca")
 		if n.has_meta("portal"):
 			var d=n.get_meta("portal")
-			if d.has("gate"):n.texture=texture("map-open" if state.flag(d.gate) else "map-locked")
+			if d.has("gate"):n.texture=texture("astral-monolith" if d.to=="astral" and state.flag(d.gate) else "map-open" if state.flag(d.gate) else "map-locked")
 		if n.has_meta("portal_label"):
 			var d=n.get_meta("portal_label")
 			if d.to=="thirteen":n.text="ROOM XIII" if state.flag("roomAccess") else "UNNUMBERED"
 			if d.to=="annex":n.text="ANNEX" if state.flag("annexAccess") else "SEALED"
+			if d.to=="astral":n.text="ASTRAL PLANE" if state.flag("astralAccess") else "UNASSIGNED"
+			if state.g.map=="astral" and d.to=="archive":
+				n.text="RETURN"
+				n.set_deferred("position",Vector2(d.x*24+28,d.y*24-12))
+				n.set_deferred("size",Vector2(55,14))
+				n.clip_text=true;n.z_index=2
+				n.add_theme_stylebox_override("normal",style(Color("#26373cf5"),Color("#b6a16c"),0))
 		if n.has_meta("annex_shutter"):n.texture=texture("annex-shutter-open" if state.flag("annexSolved") else "annex-shutter-closed")
 		if n.has_meta("relay_phase"):
 			var i=int(n.get_meta("relay_phase"))
@@ -424,6 +454,10 @@ func refresh_hud():
 	if m.map=="operations" and state.flag("deployed"):objective="Head east to Stillwater."
 	if m.map=="thirteen" and state.flag("boss"):objective="Resolve the Room Anchor."
 	if m.map=="annex":objective=state.annex_objective()
+	if m.map=="archive" and state.flag("astralAccess"):objective="Unassigned threshold is north. Optional: Astral expedition."
+	if m.map=="astral":
+		var count=int(state.flag("astralWest"))+int(state.flag("astralEast"))
+		objective="Filed • return south." if state.flag("astralFiled") else "Astral expedition • "+str(count)+"/2 plinths. "+("Approach the north geometry." if count==2 else "Explore west and east.")
 	if m.map=="relay" and state.relay_status().state!="unread":objective="ARRAY 06 / "+state.phase_text()
 	hint.text=objective
 	log_line.text=str(int(m.credits))+" CR"+(" · NOT SAVED" if movement_dirty and movement_unwritten>=8 else "")
@@ -431,25 +465,84 @@ func refresh_hud():
 	var p=state.adjacent_point();action_button.visible=not p.is_empty() and not modal and state.g.battle==null
 	if not p.is_empty():
 		action_button.text="E · "+str(p.label);action_button.tooltip_text=str(p.label)
+func load_audio_preferences():
+	var cfg=ConfigFile.new()
+	if cfg.load(AUDIO_SETTINGS)==OK:
+		muted=bool(cfg.get_value("audio","muted",false));music_volume_db=clampf(float(cfg.get_value("audio","music_db",-9.0)),-36.0,0.0)
+		master_volume_db=clampf(float(cfg.get_value("audio","master_db",0.0)),-36.0,0.0)
+	AudioServer.set_bus_volume_db(0,master_volume_db)
+func save_audio_preferences():
+	var cfg=ConfigFile.new();cfg.set_value("audio","muted",muted);cfg.set_value("audio","music_db",music_volume_db);cfg.set_value("audio","master_db",master_volume_db);cfg.save(AUDIO_SETTINGS)
+func set_music_volume(db:float):
+	music_volume_db=clampf(db,-36.0,0.0)
+	if music_fade and music_fade.is_valid():music_fade.kill()
+	spare_music.stop();music.volume_db=music_volume_db if not muted else -80.0;save_audio_preferences()
+func set_master_volume(db:float):
+	master_volume_db=clampf(db,-36.0,0.0);AudioServer.set_bus_volume_db(0,master_volume_db);save_audio_preferences()
+func _notification(what):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		audio_suspended=true
+		if is_instance_valid(music):music.stream_paused=true
+		if is_instance_valid(spare_music):spare_music.stream_paused=true
+	elif what==NOTIFICATION_APPLICATION_FOCUS_IN:
+		audio_suspended=false
+		if is_instance_valid(music):music.stream_paused=false
+		if is_instance_valid(spare_music):spare_music.stream_paused=false
+func toggle_music():
+	muted=not muted
+	if music_fade and music_fade.is_valid():music_fade.kill()
+	spare_music.stop();music.volume_db=-80.0 if muted else music_volume_db
+	save_audio_preferences()
+func music_finished(player_in:AudioStreamPlayer):
+	if player_in!=music or music_one_shot.is_empty() or music_key!=music_one_shot:return
+	music_one_shot=""
+	if music_context=="ending":music_context_done=true
+	music_key="";refresh_music()
 func refresh_music():
-	if not running:play_music("title");return
-	if state.g.battle!=null:
-		play_music("boss" if state.g.battle.kind=="boss" else "agent" if state.g.battle.trainer else "wild")
-	else:play_music("hq" if state.g.map in ["reception","orientation","lab","operations"] else "restricted")
+	if not music_one_shot.is_empty() and (music.playing or music_key==music_one_shot):return
+	var ctx="" if music_context_done else music_context
+	var chosen=MusicPolicy.resolve(running,str(state.g.map),state.g.flags,not state.g.party.is_empty(),state.g.battle,ctx,music_prelude)
+	play_music(chosen)
 func play_music(key:String):
-	if key==music_key:return
-	if music.playing and music_key not in ["victory","manifestation"]:music_positions[music_key]=music.get_playback_position()
-	music_key=key;music.stop();music_loop_start=0.0;music_loop_end=0.0
-	var p="res://assets/music/"+key+".ogg"
-	if not ResourceLoader.exists(p):return
+	var chosen=MusicPolicy.available(key,available_music)
+	if chosen.is_empty():return # preserve current valid stream, never stop for missing assets
+	if chosen==music_key and music.playing:return
+	if music_fade and music_fade.is_valid():music_fade.kill()
+	spare_music.stop()
+	var p="res://assets/music/"+chosen+".ogg"
 	var stream=load(p)
+	if stream==null:return
+	var old=music
+	if old.playing and not MusicPolicy.ONE_SHOTS.has(music_key):
+		music_positions[music_key]=old.get_playback_position()
+	music_key=chosen;music_loop_end=0.0;music_loop_start=0.0
 	if stream is AudioStreamOggVorbis:
-		stream=stream.duplicate();stream.loop=key not in ["victory","manifestation"]
+		stream=stream.duplicate();stream.loop=not MusicPolicy.ONE_SHOTS.has(chosen)
 		for row in manifest:
-			if row.get("key")==key and row.get("loop") is Dictionary and row.loop.get("enabled",false):
+			if row.get("key")==chosen and row.get("loop") is Dictionary and row.loop.get("enabled",false):
 				music_loop_start=float(row.loop.startSec);music_loop_end=float(row.loop.endSec);stream.loop_offset=music_loop_start;break
+	music=spare_music;spare_music=old
 	music.stream=stream
-	if not muted:music.play(float(music_positions.get(key,0.0)))
+	var position=0.0 if MusicPolicy.ONE_SHOTS.has(chosen) else float(music_positions.get(chosen,0.0))
+	if music_loop_end>0.0 and position>=music_loop_end:position=music_loop_start
+	var fades=old.playing and not muted
+	music.volume_db=-48.0 if fades else (-80.0 if muted else music_volume_db)
+	music.play(position)
+	music.stream_paused=audio_suspended
+	if fades:
+		var duration=.18 if state.g.battle!=null or MusicPolicy.ONE_SHOTS.has(chosen) else .45
+		music_fade=create_tween().set_parallel(true)
+		music_fade.tween_property(old,"volume_db",-48.0,duration)
+		music_fade.tween_property(music,"volume_db",music_volume_db,duration)
+		music_fade.chain().tween_callback(func():if old!=music:old.stop())
+	else:old.stop()
+func play_one_shot(key:String):
+	if not available_music.has(key):return
+	music_one_shot=key;play_music(key)
+func clear_music_context():
+	music_context="";music_prelude=false;music_context_done=false
+	if music_one_shot in ["ending","return"]:music_one_shot=""
+	refresh_music()
 func flush_movement():
 	if state.save_case():
 		movement_dirty=false;movement_unwritten=0;movement_idle=0.0
@@ -504,7 +597,10 @@ func do_step(d:Vector2i):
 	if not running or busy or modal:return
 	var prev=state.position();var prev_map=state.g.map;var prev_progress=int(state.g.annexProgress)
 	if not state.step(d.x,d.y):queue.clear();wanted_point={};set_player_frame(0);return
-	if prev_map!=state.g.map:queue.clear();wanted_point={};load_map();movement_dirty=true;flush_movement();return
+	if prev_map!=state.g.map:
+		queue.clear();wanted_point={};music_context="";music_prelude=false;music_context_done=false;music_one_shot=""
+		if prev_map=="astral" and state.g.map!="astral" and available_music.has("return"):play_one_shot("return")
+		load_map();movement_dirty=true;flush_movement();return
 	movement_dirty=true;movement_unwritten+=1;movement_idle=0.0
 	busy=true;next_step=0.0;walk_idle_time=0.0;walk_active=true;walk_frame=1 if walk_frame==3 else 3;set_player_frame(walk_frame)
 	var old=player.position;motion=create_tween().set_parallel(true)
@@ -549,6 +645,8 @@ func _unhandled_input(event:InputEvent):
 		if event.physical_keycode==KEY_ESCAPE:show_menu()
 		elif event.physical_keycode==KEY_J:show_journal()
 		elif event.physical_keycode==KEY_P:show_party()
+		elif event.physical_keycode==KEY_I:show_kit()
+		elif event.physical_keycode==KEY_M:show_audio_settings()
 		elif event.physical_keycode in [KEY_E,KEY_SPACE,KEY_ENTER]:use_near()
 	if event is InputEventJoypadButton and event.pressed:
 		if opening_index>=0:
@@ -573,6 +671,12 @@ func use_near():
 func handle(r:Dictionary):
 	if r.is_empty():return
 	state.save_case()
+	music_context=str(r.get("music_cue",""));music_context_done=false;music_prelude=r.kind=="battle" and music_context=="rival_theme"
+	if music_context=="ending":play_one_shot("ending")
+	elif not music_context.is_empty():
+		# Any actual new narrative cue may interrupt a brief return transition.
+		if music_one_shot=="return":music_one_shot=""
+		refresh_music()
 	match r.kind:
 		"starter":
 			show_panel(data_name(r.entity),str(r.message),[["BIND PARTNER",func():state.choose(r.entity);state.save_case();close_panel();load_map()],["NOT YET",close_panel]],r.entity+"-front")
@@ -713,26 +817,124 @@ func advance_page():
 	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
 	show_panel(p.speaker,p.text,[["CONTINUE",advance_page]],portrait)
 func close_panel():
-	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable();refresh_hud()
+	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable();clear_music_context();refresh_hud()
 func show_menu():
 	if not running or state.g.battle!=null:return
-	show_panel("FIELD TERMINAL","Save the native case, review records, or return to the title.",[["SAVE",func():state.save_case();show_panel("FIELD TERMINAL","Native case saved.",[["RETURN",close_panel]])],["CASE FILE",show_journal],["PARTY",show_party],["TITLE",func():state.save_case();show_title()],["RETURN",close_panel]])
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldTerminal"
+	rect(layer,Vector2(12,10),Vector2(456,268),Color("#132129fa"));rect(layer,Vector2(12,10),Vector2(456,2),GOLD)
+	layer.add_child(label("FIELD TERMINAL  /  "+state.g.name.to_upper(),Vector2(22,18),Vector2(320,24),16,GOLD))
+	layer.add_child(button("AUDIO",Vector2(365,18),Vector2(93,23),show_audio_settings))
+	var q=state.main_assignment()
+	rect(layer,Vector2(22,46),Vector2(436,72),Color("#21353b"))
+	layer.add_child(label("EPISODE 0  ·  "+str(q.done)+"/"+str(q.total)+" MILESTONES",Vector2(30,52),Vector2(410,15),10,GOLD))
+	layer.add_child(label(q.title.to_upper(),Vector2(30,68),Vector2(415,20),14,PAPER))
+	layer.add_child(label(q.location+"  /  "+str(int(state.g.credits))+" CR",Vector2(30,91),Vector2(410,18),11,PAPER))
+	var commands=[["CASE FILE",show_journal,"dossier"],["PARTY",show_party,"party"],["FIELD KIT",show_kit,"bind"],["SAVE",func():var saved=state.save_case();show_panel("FIELD TERMINAL","Case saved." if saved else "Save failed. Your current case remains open.",[["RETURN",show_menu]]),"dossier"],["TITLE",func():state.save_case();show_title(),"withdraw"],["RETURN",close_panel,""]]
+	for i in range(commands.size()):
+		var cmd=commands[i];var c=button(cmd[0],Vector2(22+(i%2)*220,129+floor(i/2.0)*44),Vector2(214,38),cmd[1]);decorate_command(c,cmd[2]);layer.add_child(c)
+func show_audio_settings():
+	if not running or state.g.battle!=null:return
+	modal=true;new_layer();layer.name="AudioSettings"
+	rect(layer,Vector2(18,14),Vector2(444,260),Color("#132129fa"))
+	layer.add_child(label("AUDIO  /  RESONANCE",Vector2(28,22),Vector2(420,24),16,GOLD))
+	layer.add_child(label("MASTER LEVEL",Vector2(28,53),Vector2(420,18),12,PAPER))
+	var master=HSlider.new();master.min_value=-36;master.max_value=0;master.step=1;master.value=master_volume_db;master.position=Vector2(28,73);master.size=Vector2(420,22);master.value_changed.connect(set_master_volume);layer.add_child(master)
+	layer.add_child(label("MUSIC LEVEL",Vector2(28,102),Vector2(420,18),12,PAPER))
+	var slider=HSlider.new();slider.min_value=-36;slider.max_value=0;slider.step=1;slider.value=music_volume_db;slider.position=Vector2(28,122);slider.size=Vector2(420,22);slider.value_changed.connect(set_music_volume);layer.add_child(slider)
+	layer.add_child(button("MUSIC MUTED" if muted else "MUSIC ON",Vector2(28,155),Vector2(420,32),func():toggle_music();show_audio_settings()))
+	layer.add_child(label("Current cue: "+music_key.replace("_"," ").capitalize(),Vector2(28,198),Vector2(420,18),11,GOLD))
+	layer.add_child(button("BACK TO TERMINAL",Vector2(28,230),Vector2(205,28),show_menu))
+	layer.add_child(button("RETURN TO FIELD",Vector2(243,230),Vector2(205,28),close_panel))
+func show_kit():
+	if not running or state.g.battle!=null:return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldKit"
+	rect(layer,Vector2(12,10),Vector2(456,268),Color("#132129fa"));rect(layer,Vector2(12,10),Vector2(456,2),GOLD)
+	layer.add_child(label("FIELD KIT   /   "+str(int(state.g.credits))+" CR",Vector2(22,18),Vector2(430,23),15,GOLD))
+	var party_size=state.g.party.size()
+	kit_target=clampi(kit_target,0,maxi(0,party_size-1))
+	var target="No compatibility partner" if party_size==0 else data_name(state.g.party[kit_target].id)+"   "+str(int(state.g.party[kit_target].hp))+"/"+str(int(state.g.party[kit_target].maxHp))+" HP"
+	layer.add_child(label(target,Vector2(22,44),Vector2(340,18),11,PAPER))
+	if party_size>1:layer.add_child(button("NEXT PARTNER",Vector2(349,43),Vector2(109,20),func():kit_target=(kit_target+1)%party_size;show_kit()))
+	var i=0
+	for id in State.SUPPLIES:
+		var d=state.supply_details(id,kit_target);var y=69+i*51
+		rect(layer,Vector2(22,y),Vector2(436,47),Color("#21353b"));image(layer,texture(d.asset),Vector2(27,y+3),Vector2(36,40))
+		layer.add_child(label(d.name+"   ×"+str(d.quantity),Vector2(70,y+3),Vector2(221,18),12,GOLD))
+		layer.add_child(label(d.description,Vector2(70,y+21),Vector2(254,22),10,PAPER))
+		var use=button("USE",Vector2(331,y+4),Vector2(60,36),func():if state.use_supply(id,kit_target).ok:state.save_case();show_kit())
+		use.disabled=not d.usable;use.tooltip_text=d.reason if not d.usable else d.description;use.set_meta("supply_id",id);layer.add_child(use)
+		var buy=button("BUY "+str(d.cost),Vector2(395,y+4),Vector2(59,36),func():if state.requisition(id):state.save_case();show_kit())
+		buy.disabled=not state.can_requisition() or state.g.credits<d.cost or d.quantity>=99;buy.set_meta("requisition_id",id);buy.tooltip_text="Requisition for "+str(d.cost)+" CR at a supply station.";layer.add_child(buy)
+		i+=1
+	layer.add_child(label("Requisition available here." if state.can_requisition() else "Visit a recovery or requisition station to buy supplies.",Vector2(22,224),Vector2(430,15),10,GOLD))
+	layer.add_child(button("BACK TO TERMINAL",Vector2(22,244),Vector2(214,24),show_menu))
+	layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
 func show_party():
 	if not running or state.g.battle!=null:return
-	modal=true;new_layer();rect(layer,Vector2(18,14),Vector2(444,260),Color("#132129fa"))
-	layer.add_child(label("PARTY / FIELD LEAD",Vector2(28,20),Vector2(420,20),15,GOLD))
+	modal=true;new_layer();layer.name="PartyRoster";rect(layer,Vector2(18,14),Vector2(444,260),Color("#132129fa"))
+	layer.add_child(label("PARTY / FIELD LEAD",Vector2(28,20),Vector2(290,20),15,GOLD))
+	var reserve=button("RESERVE  "+str(state.g.reserve.size()),Vector2(331,20),Vector2(121,22),show_reserve)
+	layer.add_child(reserve)
 	var sc=ScrollContainer.new();sc.position=Vector2(28,49);sc.size=Vector2(424,182);layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=406;list.add_theme_constant_override("separation",6);sc.add_child(list)
 	for i in range(state.g.party.size()):
 		var u=state.g.party[i];var row=HBoxContainer.new();row.custom_minimum_size.y=40;list.add_child(row)
 		var im=TextureRect.new();im.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;im.texture=texture(u.id+"-icon");im.custom_minimum_size=Vector2(36,36);im.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;im.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;row.add_child(im)
-		var t=Label.new();t.text=data_name(u.id)+" · LV "+str(int(u.level))+" · HP "+str(int(u.hp))+"/"+str(int(u.maxHp));t.size_flags_horizontal=Control.SIZE_EXPAND_FILL;t.add_theme_font_size_override("font_size",11);row.add_child(t)
+		var t=Label.new();t.text=data_name(u.id)+" · LV "+str(int(u.level))+" · HP "+str(int(u.hp))+"/"+str(int(u.maxHp))+"\n"+" / ".join(state.data.entities[u.id].affinities)+" · "+str(int(u.xp))+" XP";t.size_flags_horizontal=Control.SIZE_EXPAND_FILL;t.add_theme_font_size_override("font_size",11);row.add_child(t)
 		var index=i
-		var b=button("FIELD LEAD" if i==0 else "SET LEAD",Vector2.ZERO,Vector2(102,30),func():
+		var inspect=button("DETAILS",Vector2.ZERO,Vector2(70,30),func():show_partner_details(index,false));inspect.custom_minimum_size=Vector2(69,30);row.add_child(inspect)
+		var b=button("FIELD LEAD" if i==0 else "SET LEAD",Vector2.ZERO,Vector2(89,30),func():
 			if state.set_field_lead(index):
 				state.save_case();set_partner();show_party())
-		b.custom_minimum_size=Vector2(102,30);b.disabled=i==0 or u.hp<=0;row.add_child(b)
+		b.custom_minimum_size=Vector2(89,30);b.disabled=i==0 or u.hp<=0;row.add_child(b)
 	layer.add_child(button("RETURN",Vector2(28,239),Vector2(424,26),close_panel))
+func show_partner_details(index:int,in_reserve:bool):
+	var roster=state.g.reserve if in_reserve else state.g.party
+	if index<0 or index>=roster.size():return
+	var u=roster[index];var e=state.data.entities[u.id]
+	modal=true;new_layer();layer.name="PartnerProfile"
+	rect(layer,Vector2(12,10),Vector2(456,268),Color("#132129fa"));rect(layer,Vector2(12,10),Vector2(456,2),GOLD)
+	layer.add_child(label(data_name(u.id).to_upper()+"  /  "+str(u.id),Vector2(22,17),Vector2(430,23),16,GOLD))
+	rect(layer,Vector2(22,45),Vector2(150,152),Color("#20353a"))
+	var art=image(layer,texture(u.id+"-front"),Vector2(28,49),Vector2(138,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	layer.add_child(label(" / ".join(e.affinities),Vector2(29,177),Vector2(138,16),11,GOLD))
+	layer.add_child(label("LV "+str(int(u.level))+"     HP "+str(int(u.hp))+"/"+str(int(u.maxHp)),Vector2(22,201),Vector2(151,18),12,PAPER))
+	hp_bar(layer,Vector2(22,222),Vector2(150,7),u.hp,u.maxHp)
+	layer.add_child(label("XP "+str(int(u.xp))+"/14",Vector2(22,232),Vector2(151,15),10,PAPER))
+	layer.add_child(label("TECHNIQUES  /  POWER & RESERVES",Vector2(184,46),Vector2(274,18),11,GOLD))
+	var sc=ScrollContainer.new();sc.position=Vector2(184,68);sc.size=Vector2(274,179);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=256;list.add_theme_constant_override("separation",5);sc.add_child(list)
+	for name in u.moves:
+		var move=state.data.moves[name];var pp=int(u.pp.get(name,move.get("pp",99)))
+		var row=PanelContainer.new();row.custom_minimum_size=Vector2(256,38);row.add_theme_stylebox_override("panel",style(Color("#20353a"),Color("#496b68")));list.add_child(row)
+		var contents=VBoxContainer.new();contents.add_theme_constant_override("separation",2);row.add_child(contents)
+		var heading=Label.new();heading.text=name+"    "+str(pp)+"/"+str(int(move.get("pp",99)))+" PP";heading.add_theme_font_size_override("font_size",12);heading.add_theme_color_override("font_color",GOLD);contents.add_child(heading)
+		var sub=Label.new();sub.text=str(move.get("type","Procedure"))+"   ·   "+(str(int(move.get("power",0)))+" POWER" if int(move.get("power",0))>0 else str(move.get("effect","Support")).capitalize());sub.add_theme_font_size_override("font_size",10);sub.add_theme_color_override("font_color",PAPER);contents.add_child(sub)
+	layer.add_child(button("BACK",Vector2(22,252),Vector2(214 if in_reserve else 436,22),show_reserve if in_reserve else show_party))
+	if in_reserve:layer.add_child(button("MOVE TO PARTY",Vector2(244,252),Vector2(214,22),func():reserve_selected=index;show_exchange()))
+func show_reserve():
+	if not running or state.g.battle!=null:return
+	modal=true;new_layer();layer.name="ReserveRoster";rect(layer,Vector2(18,14),Vector2(444,260),Color("#132129fa"))
+	layer.add_child(label("RESERVE / "+str(state.g.reserve.size())+" PARTNERS",Vector2(28,20),Vector2(420,20),15,GOLD))
+	var sc=ScrollContainer.new();sc.position=Vector2(28,49);sc.size=Vector2(424,182);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=406;list.add_theme_constant_override("separation",6);sc.add_child(list)
+	if state.g.reserve.is_empty():dossier_line(list,"NO RESERVE PARTNERS","Additional entities join the reserve when all six party slots are occupied.")
+	for i in range(state.g.reserve.size()):
+		var u=state.g.reserve[i];var index=i
+		var b=button(data_name(u.id)+"  ·  LV "+str(int(u.level))+"  ·  HP "+str(int(u.hp))+"/"+str(int(u.maxHp)),Vector2.ZERO,Vector2(400,32),func():show_partner_details(index,true))
+		b.custom_minimum_size=Vector2(400,32);b.icon=texture(u.id+"-icon");b.expand_icon=true;b.add_theme_constant_override("icon_max_width",24);list.add_child(b)
+	layer.add_child(button("BACK TO PARTY",Vector2(28,239),Vector2(424,26),show_party))
+func show_exchange():
+	if reserve_selected<0 or reserve_selected>=state.g.reserve.size():show_reserve();return
+	modal=true;new_layer();layer.name="ReserveExchange";rect(layer,Vector2(18,14),Vector2(444,260),Color("#132129fa"))
+	layer.add_child(label("MOVE "+data_name(state.g.reserve[reserve_selected].id).to_upper()+" TO PARTY",Vector2(28,20),Vector2(420,22),15,GOLD))
+	for i in range(mini(6,state.g.party.size()+1)):
+		var index=i
+		var label_text="ADD TO EMPTY SLOT" if i==state.g.party.size() else "EXCHANGE WITH "+data_name(state.g.party[i].id).to_upper()
+		var b=button(label_text,Vector2(28,46+30*i),Vector2(424,26),func():
+			if state.exchange_partner(reserve_selected,index):state.save_case();set_partner();show_party())
+		b.disabled=i==0 and state.g.reserve[reserve_selected].hp<=0 and not state.g.party.is_empty();layer.add_child(b)
+	layer.add_child(button("CANCEL",Vector2(28,239),Vector2(424,26),show_reserve))
 func show_battle_switch():
 	if state.g.battle==null or battle_animating:return
 	if is_instance_valid(battle_controls):battle_controls.hide()
@@ -779,15 +981,24 @@ func show_journal(mode:String="assignments"):
 "+str(e.get("hint",""))
 			dossier_line(list,e.name.to_upper()+"  /  "+id,details,id+"-front","Entity_"+id)
 	else:
-		dossier_line(list,"CURRENT ASSIGNMENT",hint.text if is_instance_valid(hint) else state.map_data().objective)
+		var main=state.main_assignment()
+		dossier_line(list,"EPISODE 0 / "+str(main.done)+"/"+str(main.total)+" · "+main.title.to_upper(),main.location+"\n"+main.description)
+		if state.flag("deployed") and not state.flag("roomAccess"):dossier_line(list,"CASE 00-13 · "+str(state.g.evidence.size())+"/3 RECORDS","Speak with Mara, inspect the room register, and investigate the guest corridor recording.")
 		for id in state.data.caseEvidence:
 			dossier_line(list,id.to_upper(),state.data.caseEvidence[id] if state.g.evidence.has(id) else "Awaiting evidence.")
 		for id in state.data.cases:
 			var status=state.quest_status(id)
-			if status=="unassigned":continue
-			var q=state.data.cases[id];dossier_line(list,q.name.to_upper()+" · "+status.to_upper(),q.brief)
+			var q=state.data.cases[id];var details=state.quest_details(id)
+			if status=="unassigned":
+				if not details.location.is_empty():dossier_line(list,"NEW FIELD FILE / "+details.location,"Speak with the local case contact to accept this investigation.")
+				continue
+			var progress=" / ".join(details.requirements)
+			dossier_line(list,q.name.to_upper()+" · "+status.to_upper(),details.location+"\n"+q.brief+"\n"+progress+"\nReward: "+str(details.reward)+" CR / 2 "+details.anchor+" anchors.")
 		if state.relay_status().state!="unread":dossier_line(list,"ARRAY 06 · "+state.relay_status().state.to_upper(),state.phase_text())
 		if state.flag("annexAccess"):dossier_line(list,"UNFILED ROOM",state.annex_objective())
+		if state.flag("astralAccess"):
+			var count=int(state.flag("astralWest"))+int(state.flag("astralEast"))
+			dossier_line(list,"THE UNASSIGNED GEOMETRY · "+("CLOSED" if state.flag("astralFiled") else str(count)+"/2 PLINTHS"),"Case 00-10 / Astral Plane. Return via the Unwritten Archive." if state.flag("astralFiled") else "Enter the north threshold of the Unwritten Archive; record both plinths before approaching the geometry. Reward: 40 CR and two Dimensional Anchors.","astral-transcript")
 		var witness=state.witness_status()
 		if state.g.evidence.has("clerk") or witness.found>0:
 			var message="Inspect Rooms 04, 08 and 12 off the guest corridor."
@@ -884,7 +1095,7 @@ func actor_gesture(view:TextureRect,kind:String,direction:float):
 	await t.finished
 	view.position=home;set_creature_drive(view,0.0,direction)
 func show_battle():
-	clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true;refresh_music();battle_menu_mode="commands";selected_anchor="Standard";build_battle()
+	clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true;music_context="";music_prelude=false;music_context_done=false;music_one_shot="";refresh_music();battle_menu_mode="commands";selected_anchor="Standard";build_battle()
 func build_battle():
 	clear(battle_layer);battle_layer=Control.new();battle_layer.name="NativeBattle";battle_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);battle_layer.clip_contents=true;screen.add_child(battle_layer)
 	battle_controls=null
@@ -951,14 +1162,28 @@ func render_battle_controls(mode:String="commands"):
 	if mode=="commands":
 		battle_controls.add_child(label("OPERATIONS LOG",Vector2(11,194),Vector2(170,15),10,GOLD))
 		rect(battle_controls,Vector2(11,212),Vector2(176,1),Color("#6c8b80"))
-		var sc=ScrollContainer.new();sc.position=Vector2(10,218);sc.size=Vector2(177,62);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;battle_controls.add_child(sc)
+		var sc=ScrollContainer.new();sc.position=Vector2(10,218);sc.size=Vector2(177,40);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;battle_controls.add_child(sc)
 		battle_detail=Label.new();battle_detail.text=title;battle_detail.custom_minimum_size.x=167;battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_detail.add_theme_font_size_override("font_size",11);battle_detail.add_theme_color_override("font_color",PAPER);sc.add_child(battle_detail)
+		var kit=battle_button("FIELD KIT",Vector2(10,259),Vector2(177,22),func():render_battle_controls("items"))
+		decorate_command(kit,"bind",GOLD)
 		var choices=[["TECHNIQUES","technique",func():render_battle_controls("techniques")],["PROTOCOL","protocol",func():render_battle_controls("protocol")],["BIND","bind",func():render_battle_controls("bind")],["PARTY","party",show_battle_switch],["DOSSIER","dossier",func():render_battle_controls("dossier")],["WITHDRAW","withdraw",func():battle_use("retreat","")]]
 		for i in range(choices.size()):
 			var c=battle_button(choices[i][0],Vector2(198+(i%2)*137,196+floor(i/2.0)*29),Vector2(132,25),choices[i][2])
 			decorate_command(c,choices[i][1],Color("#dfc080") if choices[i][1]=="bind" else Color("#9fcab5"))
 			if choices[i][0] in ["BIND","WITHDRAW"]:c.disabled=b.trainer
 			if choices[i][0]=="PARTY":c.disabled=state.g.party.size()<2
+		return
+	if mode=="items":
+		battle_controls.add_child(label("FIELD KIT  /  USING AN ITEM SPENDS A TURN",Vector2(10,194),Vector2(388,19),11,GOLD))
+		battle_button("BACK",Vector2(403,192),Vector2(68,20),func():render_battle_controls())
+		var i=0
+		for id in State.SUPPLIES:
+			var d=state.supply_details(id,int(state.g.active));var x=8+i*156
+			var c=battle_button(d.name+" ×"+str(d.quantity),Vector2(x,218),Vector2(151,30),func():battle_use("item",id))
+			c.set_meta("supply_id",id);c.disabled=not d.usable;c.icon=texture(d.asset);c.expand_icon=true;c.add_theme_constant_override("icon_max_width",19);c.tooltip_text=d.description if d.usable else d.reason
+			c.mouse_entered.connect(func():set_battle_detail(d.description if d.usable else d.reason));c.focus_entered.connect(func():set_battle_detail(d.description if d.usable else d.reason))
+			i+=1
+		battle_detail=label("Choose a supply. The active partner uses it immediately.",Vector2(10,255),Vector2(460,25),10,PAPER);battle_controls.add_child(battle_detail)
 		return
 	if mode=="techniques" or mode=="protocol":
 		var names=state.g.party[int(state.g.active)].moves.duplicate() if mode=="techniques" else ["Observe","Reconcile","Scan Field","Guard"]
@@ -1120,6 +1345,12 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			var effect_art={"observe":"Memetic","sync":"Resonance","field":"Broadcast","guard":"Altered"}.get(str(visual.get("effect","")),"Neutral")
 			await actor_gesture(ally_view,"focus",1.0)
 			await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper(),effect_art)
+	elif kind=="item":
+		var healed=int(r.get("item_healed",0))
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#a4dfbc"),str(r.get("item_name","SUPPLY")).to_upper(),"Resonance")
+		if healed>0:
+			ally_before+=healed
+			await animate_health(battle_ally_hp,battle_ally_health,ally_before,p.maxHp,197)
 	elif kind=="switch":
 		ally_view.texture=battle_actor_texture(p.id+"-back");configure_creature_pose(ally_view,str(p.id))
 		if is_instance_valid(battle_ally_hp):battle_ally_hp.size.x=197*ally_before/maxf(1,p.maxHp)
@@ -1135,15 +1366,20 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	battle_animating=false;battle_menu_mode="commands"
 	if state.g.battle==null:
 		finish_battle(r,enemy_id,kind)
-		if r.get("won",false) and not r.get("bound",false):play_music("victory")
+		if r.get("won",false) and not r.get("bound",false):play_one_shot("victory")
 	else:build_battle()
 func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 	clear(battle_layer);battle_layer=null;battle_controls=null;modal=false;if shown_map!=state.g.map:load_map()
 	set_partner();refresh_music()
 	var title="RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
-	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id)
-	else:show_panel(title,state.last_message,[["CONTINUE",close_panel]])
-func show_containment_report(id:String):
+	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)
+	else:
+		var report=state.last_message
+		if result.get("won",false):
+			report+="\n+"+str(result.get("xp",0))+" XP  /  +"+str(result.get("credits",0))+" CR"
+			if result.get("level_after",0)>result.get("level_before",0):report+="  /  LEVEL "+str(result.level_after)
+		show_panel(title,report,[["CONTINUE",close_panel]])
+func show_containment_report(id:String,result:Dictionary={}):
 	modal=true;new_layer();rect(layer,Vector2.ZERO,Vector2(480,288),Color("#09141cea"))
 	battle_art(layer,"result-plate",Vector2(13,21),Vector2(454,246))
 	battle_art(layer,"containment-reticle",Vector2(31,53),Vector2(178,178))
@@ -1153,5 +1389,5 @@ func show_containment_report(id:String):
 	layer.add_child(label(" / ".join(state.data.entities[id].affinities),Vector2(225,101),Vector2(220,17),11,PAPER))
 	var in_party=state.g.party.any(func(p):return p.id==id)
 	layer.add_child(label("RECORD UPDATED  /  "+("PARTY" if in_party else "RESERVE"),Vector2(225,128),Vector2(220,21),12,Color("#a6e5c8")))
-	var msg=label(state.last_message,Vector2(225,153),Vector2(216,55),11,PAPER);msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(msg)
+	var msg=label(state.last_message+"\n+"+str(result.get("xp",0))+" XP / +"+str(result.get("credits",0))+" CR",Vector2(225,153),Vector2(216,55),11,PAPER);msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(msg)
 	var c=button("CONTINUE",Vector2(225,222),Vector2(220,30),close_panel);decorate_command(c,"dossier",Color("#d9d4a0"),true);layer.add_child(c)

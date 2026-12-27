@@ -21,12 +21,20 @@ const CORRELATION_HINTS={
 	"signal":"Relay Station 6",
 	"record":"Unwritten Archive"
 }
+# Cosmetic assets mirror this finite, state-owned field equipment catalog.
+const SUPPLIES={
+	"salve":{"name":"Stabilizing Salve","cost":8,"description":"Restore up to 12 HP to a conscious partner.","asset":"supply-salve"},
+	"cell":{"name":"Resonance Cell","cost":12,"description":"Restore up to 5 PP to each depleted technique.","asset":"supply-cell"},
+	"buffer":{"name":"Damping Patch","cost":10,"description":"Brace for the next enemy response. Battle only.","asset":"supply-buffer"}
+}
+const INITIAL_SUPPLIES={"salve":2,"cell":1,"buffer":1}
 const ANCHOR_AFFINITY = {"Standard":[],"Harmonic":["Patterned"],"Isolation":["Memetic"],"Dimensional":["Astral","Threshold"],"Material":["Art","Mold","Altered"]}
 func _init():
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
 	new_case()
 func new_case():
 	g = data.initial.duplicate(true)
+	g.supplies=INITIAL_SUPPLIES.duplicate(true)
 	g.fieldCorrelation={"links":{},"filed":false}
 	g.witnessCase={"offered":false,"choice":null,"reported":false}
 	last_message = "Report to Personnel & Training."
@@ -116,9 +124,101 @@ func set_field_lead(index:int)->bool:
 	var selected=g.party.pop_at(index);g.party.push_front(selected);g.active=0
 	note(data.entities[selected.id].name+" is now your field lead.")
 	return true
+func exchange_partner(reserve_index:int,party_index:int)->bool:
+	if g.battle!=null or reserve_index<0 or reserve_index>=g.reserve.size():return false
+	if party_index<0 or party_index>g.party.size() or party_index>=6:return false
+	var chosen=g.reserve[reserve_index]
+	if party_index==g.party.size():
+		if g.party.size()>=6:return false
+		g.party.append(g.reserve.pop_at(reserve_index))
+	else:
+		# Do not strand the active field lead or leave a party unable to fight.
+		if party_index==0 and chosen.hp<=0:return false
+		var old=g.party[party_index];g.party[party_index]=chosen;g.reserve[reserve_index]=old
+	note(data.entities[chosen.id].name+" joined the active party.")
+	return true
 func recover():
 	for p in g.party+g.reserve:p.hp=p.maxHp;p.pp={}
 	for k in g.anchors:g.anchors[k]=maxi(int(g.anchors[k]),5 if k=="Standard" else 1)
+func supply_details(id:String,index:int)->Dictionary:
+	if not SUPPLIES.has(id):return {}
+	var d=SUPPLIES[id].duplicate(true)
+	d.id=id;d.quantity=int(g.supplies.get(id,0));d.usable=false;d.reason="No partner selected."
+	if index<0 or index>=g.party.size():return d
+	var p=g.party[index]
+	if d.quantity<=0:d.reason="Out of stock.";return d
+	if g.battle!=null and index!=int(g.active):d.reason="Only the active partner may use an item during an encounter.";return d
+	if p.hp<=0:d.reason="Requires a conscious partner.";return d
+	match id:
+		"salve":d.usable=p.hp<p.maxHp;d.reason="At full health." if not d.usable else ""
+		"cell":
+			for name in p.moves:
+				var maximum=int(data.moves[name].get("pp",99))
+				if int(p.pp.get(name,maximum))<maximum:d.usable=true
+			d.reason="Techniques are fully charged." if not d.usable else ""
+		"buffer":
+			d.usable=g.battle!=null and not g.battle.get("item_brace",false)
+			d.reason="Already braced." if g.battle!=null else "Available only in an encounter."
+	return d
+func consume_supply(id:String,index:int)->Dictionary:
+	var d=supply_details(id,index)
+	if d.is_empty() or not d.usable:return {"ok":false}
+	var p=g.party[index];var healed=0
+	match id:
+		"salve":
+			healed=mini(12,int(p.maxHp-p.hp));p.hp+=healed
+		"cell":
+			for name in p.moves:
+				var maximum=int(data.moves[name].get("pp",99));var current=int(p.pp.get(name,maximum))
+				if current<maximum:p.pp[name]=mini(maximum,current+5)
+		"buffer":g.battle.item_brace=true
+	g.supplies[id]-=1
+	return {"ok":true,"name":d.name,"healed":healed}
+func use_supply(id:String,index:int)->Dictionary:
+	if g.battle!=null:return {"ok":false}
+	var r=consume_supply(id,index)
+	if r.ok:note(r.name+" used on "+data.entities[g.party[index].id].name+".")
+	return r
+func can_requisition()->bool:
+	return g.battle==null and flag("orientation") and g.map in ["operations","lab","motel","relay"] and nearby("heal")
+func requisition(id:String)->bool:
+	if not SUPPLIES.has(id) or not can_requisition():return false
+	var d=SUPPLIES[id]
+	if g.credits<d.cost or int(g.supplies[id])>=99:return false
+	g.credits-=d.cost;g.supplies[id]+=1;note(d.name+" requisitioned.")
+	return true
+func main_assignment()->Dictionary:
+	var stages=[
+		["register","Reporting in","Reception","Register with Personnel."],
+		["orientation","Orientation","Personnel & Training","Attend Instructor Vale’s briefing."],
+		["starter","Compatibility","Compatibility Lab","Choose your first partner."],
+		["training","Field training","Compatibility Lab","Complete the training encounter."],
+		["rival","Field evaluation","Compatibility Lab","Challenge Agent Rhea."],
+		["deployed","Case 00-13","Field Operations","Speak with the case officer."],
+		["roomAccess","Twelve Pines investigation","Twelve Pines Motel","Collect three independent records to locate the missing guests."],
+		["spoke","The missing occupants","Room Thirteen","Speak to the occupant before approaching the interference."],
+		["boss","Broadcast interference","Room Thirteen","Resolve the Benediction encounter."],
+		["resolved","A place of safety","Room Thirteen","Choose how to protect the room."],
+		["certification","Field report","Field Operations","File the report with the certification officer."]
+	]
+	for i in range(stages.size()):
+		var a=stages[i]
+		if not flag(a[0]):
+			return {"title":a[1],"location":a[2],"description":a[3],"done":i,"total":stages.size()}
+	return {"title":"Orientation complete","location":"Field Operations","description":"Certification awarded. Outstanding field files remain available.","done":stages.size(),"total":stages.size()}
+func quest_details(id:String)->Dictionary:
+	if not data.cases.has(id):return {}
+	var q=data.cases[id];var status=quest_status(id);var location=""
+	for map_id in g.visited:
+		var m=data.maps[map_id]
+		if m.points.any(func(v):return v.id=="quest-"+id):location=str(m.name);break
+	var r=g.research.get(q.entity,{})
+	var requirements=[]
+	if q.get("bound",false):requirements.append("Binding: "+("established" if r.get("bound",false) else "pending"))
+	else:requirements.append("Research: %s/%s"%[mini(int(r.get("level",0)),int(q.get("level",0))),int(q.get("level",0))])
+	var proof=case_proof(id)
+	if not proof.is_empty():requirements.append(proof.capitalize()+": "+("recorded" if r.get("proof",{}).get(proof,false) else "pending"))
+	return {"status":status,"location":location,"requirements":requirements,"reward":q.reward,"anchor":q.anchor}
 func dialogue(id: String) -> Dictionary:
 	var r=data.dialogue.get(g.map+":"+id,{}).duplicate(true)
 	if r.is_empty():return note("No irregularity detected.")
@@ -138,23 +238,48 @@ func interact(id: String) -> Dictionary:
 		if first:g.observations.append(id)
 		var o=data.environmentStories[id]
 		var r=note(o.text);r.observation={"title":o.title,"asset":o.asset,"first":first}
-		if id==CORRELATION_TERMINAL:r.correlation=true
+		if id==CORRELATION_TERMINAL:r.correlation=true;r.music_cue="revelation"
 		return r
 	match id:
+		"astral-entry":
+			if not flag("deployed"):return note("The object does not respond before clearance.")
+			if flag("astralAccess"):return note("The unassigned threshold remains stable. Cross the doorway to the north.")
+			g.flags.astralAccess=true
+			return witness_pages("FIELD TRANSCRIPT","phone",["YOU ARE / ARE NOT THE OBSERVER.", "A second direction has appeared on the paper. Walk north through the unassigned threshold. Record the geometry, then return. There is no instruction to take ownership."])
+		"astral-west","astral-east":
+			if not flag("astralAccess"):return note("The relationship has not been established.")
+			var key="astralWest" if id=="astral-west" else "astralEast"
+			g.flags[key]=true
+			var r=note("OBSERVATION / The plinth responds only when you look away. It retains a record of your presence." if id=="astral-west" else "RESONANCE / Two signals converge without becoming identical. A stable relation does not require control.")
+			if id=="astral-west":r.music_cue="unobservable"
+			return r
+		"astral-terminus":
+			if flag("astralFiled"):return note("The geometry remains unassigned. The return threshold is south.")
+			if not flag("astralWest") or not flag("astralEast"):return note("Two incomplete records orbit the structure. Visit the west observation and east resonance plinths.")
+			g.flags.astralFiled=true;g.credits+=40;g.anchors.Dimensional+=2
+			var r=witness_pages("UNASSIGNED GEOMETRY","",["YOU HAVE MEASURED / NOT CONFINED THIS PLACE.", "Return through the south threshold. No names were recorded; the relation is sufficient.", "FIELD FILE 00-10 / THE UNASSIGNED GEOMETRY. +40 CR and two Dimensional Anchors."])
+			r.music_cue="intelligence";return r
 		"register":g.flags.register=true;return dialogue(id)
 		"briefing":
 			if not flag("register"):return note("Registration is required. Return to reception.")
 			g.flags.orientation=true;return dialogue(id)
 		"training":
 			if g.party.is_empty():return note("Select a compatibility partner first.")
-			if flag("training"):return dialogue(id)
+			if flag("training"):
+				return witness_pages("INSTRUCTOR VALE","vale",["That was not a test of aggression. It was a test of your ability to stop.", "Rhea is waiting. She has been asking whether the Directorate teaches judgment, or merely obedience. Give her an answer."])
 			begin_battle("AWE-010","training","Harmonic Chamber",true);return {"kind":"battle"}
 		"rival":
 			if not flag("training"):return note("RHEA: Training first.")
-			if flag("rival"):return note("RHEA: You did well. Field Operations is through the east door.")
-			begin_battle(data.starters[(data.starters.find(g.party[0].id)+1)%3],"rival","Standard Environment",true);return {"kind":"battle"}
+			if flag("rival"):
+				var r=witness_pages("AGENT RHEA","rhea",["They keep score because it makes the uncertainty look smaller. You did well, but the real field has no judges.", "Field Operations is through the east door. If the official explanation stops making sense, trust what you actually see."])
+				r.music_cue="rival_theme";return r
+			begin_battle(data.starters[(data.starters.find(g.party[0].id)+1)%3],"rival","Standard Environment",true)
+			var r=witness_pages("AGENT RHEA","rhea",["I've been watching the compatibility tests. They measure how closely a thing responds to commands, not why it responds.", "Let's try something different. Don't just tell your partner to win. Find out what it can do."])
+			r.kind="battle";r.music_cue="rival_theme";return r
 		"deploy":g.flags.deployed=true;recover();return dialogue(id)
-		"heal","annexRecovery":recover();return note("Recovery complete. Anchors replenished to field minimum.")
+		"heal","annexRecovery":
+			recover();var r=note("Recovery complete. Anchors replenished to field minimum.")
+			r.music_cue="stability";return r
 		"clerk":
 			var known=g.evidence.has("clerk")
 			evidence("clerk")
@@ -186,7 +311,12 @@ func interact(id: String) -> Dictionary:
 			return {"kind":"resolve","message":"Room Thirteen offers a stable connection. Choose protected sanctuary or voluntary monitoring."}
 		"certify":
 			if not flag("resolved"):return note("Certification pending field resolution.")
-			g.completed=true;g.flags.certification=true;return note("CERTIFICATION 01 • JUNIOR FIELD AGENT. Your report is accepted. INCIDENT AXIOM remains classified.")
+			if flag("certification"):return note("CERTIFICATION 01 • JUNIOR FIELD AGENT. Your record remains on file.")
+			g.completed=true;g.flags.certification=true
+			var decision_line="You recommended protected sanctuary. This department has agreed not to reopen the room." if g.decision=="protect" else "You recommended voluntary monitoring. Access will require the occupants’ continued consent."
+			var witness_line="Your additional witness record is sealed. Mara has been informed." if g.witnessCase.reported else "The occupants’ identities remain restricted."
+			var r=witness_pages("CASE OFFICER","officer",["I expected a containment report. Instead, you found a place protecting people from something we had mistaken for a message.", decision_line+" "+witness_line, "CERTIFICATION 01 • JUNIOR FIELD AGENT. The next assignment is not yet available. INCIDENT AXIOM remains classified."])
+			r.music_cue="ending";return r
 		"mile-zero":
 			if flag("mileFiled"):return note("Mile Zero remains filed.")
 			if not flag("mileAccepted"):g.flags.mileAccepted=true;return note("FIELD FILE 00-06 / MILE ZERO. Inspect the receiver east, monument across the bridge, and the lost forestry station at Logging Cut.")
@@ -203,7 +333,7 @@ func interact(id: String) -> Dictionary:
 	if id.begins_with("wild"):
 		if g.party.is_empty():return note("You need a partner before entering containment.")
 		var a=data.entities[p.entity].affinities
-		var field="Threshold Intersection" if g.map=="thirteen" or a.has("Threshold") else "Broadcast Interference" if a.has("Memetic") else "Mycelial Network" if a.has("Mold") else "Encroaching Darkness" if a.has("Darkness") else "Standard Environment"
+		var field="Astral Plane" if g.map=="astral" else "Threshold Intersection" if g.map=="thirteen" or a.has("Threshold") else "Broadcast Interference" if a.has("Memetic") else "Mycelial Network" if a.has("Mold") else "Encroaching Darkness" if a.has("Darkness") else "Standard Environment"
 		begin_battle(p.entity,"wild",field,false);return {"kind":"battle"}
 	if id.begins_with("quest-"):return quest_interaction(id.trim_prefix("quest-"))
 	if id.begins_with("relay-"):return relay_interaction(id)
@@ -222,6 +352,16 @@ func quest_status(id:String)->String:
 	var ready=bool(r.get("bound",false)) if q.get("bound",false) else int(r.get("level",0))>=int(q.get("level",0))
 	var proof=case_proof(id)
 	return "ready" if ready and (proof.is_empty() or r.get("proof",{}).get(proof,false)) else "active"
+const CASE_VOICE={
+	"deadAir":["FORESTRY TECH","That radio has no battery. Every evening it calls my name using somebody else's voice.","The signal is recorded. I can finally stop writing down the names."],
+	"tomorrow":["NIGHT MANAGER","Every time it rings, someone apologizes for a mistake they haven't made.","The calls can remain unanswered now. Thank you for listening."],
+	"goodIntentions":["FIELD CLERK","The missing log describes something standing between frightened guests and danger, never attacking.","Then let the record show that it approached you willingly."],
+	"unfinished":["MAINTENANCE","I kept trying to repair the hinge. Then I noticed it was breathing.","I'll stop trying to force it closed."],
+	"audience":["SERVICE TECH","Every channel shows the same empty chair. The applause makes it worse.","The audience is quiet. I think we can turn the television off."],
+	"carrier":["RELAY TECH","I inherited a transmitter with no message and a duty to keep it running.","Eleven years of silence, and finally a record that explains it."],
+	"waterline":["PUMP LOG","The colonies respond to footsteps above the water. I am no longer certain the pumps are broken.","Record the movement as behavior, not contamination."],
+	"unwritten":["ARCHIVIST","Some doors are missing from the plans. This one has three contradictory destinations.","A geometry record is enough. We don't need to bring the door back."]
+}
 func quest_interaction(id:String)->Dictionary:
 	if not data.cases.has(id):return note("Unknown field file.")
 	var q=data.cases[id];var status=quest_status(id)
@@ -229,9 +369,12 @@ func quest_interaction(id:String)->Dictionary:
 	if status=="ready":
 		if g.credits>100000000-int(q.reward) or g.anchors[q.anchor]>9998:return note("Make room for the requisition before filing this case.")
 		g.flags[id+"Complete"]=true;g.credits+=int(q.reward);g.anchors[q.anchor]+=2
-		return note(q.name+" — CASE CLOSED. Documentation accepted. +"+str(int(q.reward))+" CR / 2 "+q.anchor+" Anchors.")
+		var voice=CASE_VOICE.get(id,["FIELD OFFICER","","Documentation accepted."])
+		return note(str(voice[0])+": "+str(voice[2])+" CASE CLOSED / +"+str(int(q.reward))+" CR / 2 "+q.anchor+" Anchors.")
+	var accepted=flag(id+"Accepted")
 	g.flags[id+"Accepted"]=true
-	return note(q.name+" — "+q.brief)
+	var voice=CASE_VOICE.get(id,["FIELD OFFICER","",""])
+	return note(str(voice[0])+": "+(str(voice[1])+" " if not accepted else "")+q.brief)
 const RELAY_IDS=["relay-tuner-a","relay-tuner-b","relay-tuner-c"]
 func relay_assist()->String:
 	if g.party.is_empty() or g.party[0].hp<=0:return ""
@@ -441,7 +584,7 @@ func effectiveness(ty: String,ids:Array)->float:
 	return r
 func effect(p:Dictionary)->String:return data.abilities[p.id].effect
 func field_effect(field: String,ty: String)->float:
-	var boosts={"Broadcast Interference":"Memetic","Harmonic Chamber":"Patterned","Threshold Intersection":"Threshold","Encroaching Darkness":"Darkness","Mycelial Network":"Mold","Containment Breach":"Entropy"}
+	var boosts={"Broadcast Interference":"Memetic","Harmonic Chamber":"Patterned","Threshold Intersection":"Threshold","Encroaching Darkness":"Darkness","Mycelial Network":"Mold","Containment Breach":"Entropy","Astral Plane":"Astral"}
 	return 1.15 if boosts.get(field,"")==ty else 1.0
 func damage(att:Dictionary,def:Dictionary,m:Dictionary,field:String)->Dictionary:
 	var a=data.entities[att.id];var d=data.entities[def.id];var ty=m.get("type",a.affinities[0]);var mult=effectiveness(ty,d.affinities)
@@ -491,29 +634,44 @@ func bind_details(anchor:String)->Dictionary:
 	for a in e.affinities:match_aff=match_aff or ANCHOR_AFFINITY[anchor].has(a)
 	var chance=bind_chance(anchor);var quantity=int(g.anchors.get(anchor,0))
 	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":e.protocol,"hint":e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
+func enemy_intent()->Dictionary:
+	if g.battle==null:return {}
+	var b=g.battle;var enemy=data.entities[b.enemy.id];var turn=int(b.turn)
+	if b.charging:return {"kind":"surge","caption":"CHARGED SURGE · Guard or Disrupt"}
+	# Formal training/rival patterns remain fixed to preserve calibration.
+	# Wild patterns reflect their established containment protocol.
+	var cycle=turn%4
+	if not b.trainer:
+		match str(enemy.protocol):
+			"Suppression":cycle=(turn+2)%4
+			"Recursion":cycle=(turn+1)%4
+			"Appeasement":cycle=(turn+3)%4
+	if cycle==2:return {"kind":"charge","caption":"GATHER RESONANCE · opening"}
+	if cycle==1:return {"kind":"test","caption":"TESTING STRIKE"}
+	return {"kind":"attack","caption":"AFFINITY ATTACK"}
 func forecast()->String:
-	if g.battle==null:return ""
-	if g.battle.charging:return "CHARGED SURGE · Guard or Disrupt"
-	if int(g.battle.turn)%4==2:return "GATHER RESONANCE · opening"
-	return "TESTING STRIKE" if int(g.battle.turn)%4==1 else "AFFINITY ATTACK"
+	return str(enemy_intent().get("caption",""))
 func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
-	p.xp+=5 if bound else 8
+	var level_before=int(p.level);var experience=5 if bound else 8
+	p.xp+=experience
 	while p.xp>=14 and p.level<20:p.xp-=14;p.level+=1;p.maxHp+=2;p.hp=mini(int(p.maxHp),int(p.hp)+2)
 	if ["training","rival","boss"].has(b.kind):g.flags[b.kind]=true
 	g.credits+=5 if bound else 10;g.battle=null
 	note("Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
-	return {"ok":true,"won":true,"bound":bound}
+	return {"ok":true,"won":true,"bound":bound,"xp":experience,"credits":5 if bound else 10,"level_before":level_before,"level_after":int(p.level)}
 func enemy_turn(msg:String,interrupted=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=data.entities[enemy.id];var name=data.primary.get(en.affinities[0],"Strike")
+	var intent=enemy_intent().kind
 	if b.charging and interrupted:b.charging=false;b.turn+=1;note(msg+" · Carrier surge interrupted!");return {"ok":true,"enemy_action":"interrupted"}
-	if not b.charging and int(b.turn)%4==2:b.charging=true;b.turn+=1;note(msg+" · "+en.name+" gathers resonance.");return {"ok":true,"enemy_action":"charge"}
-	var surge=b.charging;var factor=1.7 if surge else .75 if int(b.turn)%4==1 else 1.0
-	if not surge and int(b.turn)%4==1:name="Strike"
+	if intent=="charge":b.charging=true;b.turn+=1;note(msg+" · "+en.name+" gathers resonance.");return {"ok":true,"enemy_action":"charge"}
+	var surge=intent=="surge";var factor=1.7 if surge else .75 if intent=="test" else 1.0
+	if intent=="test":name="Strike"
 	var hit=damage(enemy,p,data.moves[name],b.field)
 	var amount=maxi(2,roundi(hit.amount*.62*factor*(.45 if effect(p)=="guard" else .55 if b.guard else 1.0)*(.72 if b.suppressed else 1.0)*(.8 if b.feared else 1.0)*(.8 if effect(p)=="first" and b.turn==0 else 1.0)*(.8 if effect(p)=="resist" and hit.mult>1 else 1.0)*(.85 if surge and data.entities[p.id].spd>=en.spd+3 else 1.0)))
 	# Guard ability reduction applies only while guarding.
 	if effect(p)=="guard" and not b.guard:amount=maxi(2,roundi(hit.amount*.62*factor*(.72 if b.suppressed else 1.0)*(.8 if b.feared else 1.0)*(.85 if surge and data.entities[p.id].spd>=en.spd+3 else 1.0)))
+	if b.get("item_brace",false):amount=maxi(1,roundi(amount*.5));b.item_brace=false
 	var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
 	if p.hp>0 and effect(p)=="regen":p.hp=mini(int(p.maxHp),int(p.hp)+1)
 	note(msg+" · "+en.name+" uses "+name+" for "+str(before-p.hp)+" damage.")
@@ -534,6 +692,13 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		var i=int(arg)
 		if i<0 or i>=g.party.size() or i==g.active or g.party[i].hp<=0:return {"ok":false}
 		g.active=i;b.guard=false;b.observed=false;return enemy_turn("Partner switched")
+	if kind=="item":
+		var r=consume_supply(arg,int(g.active))
+		if not r.ok:return r
+		var healed=int(r.healed)
+		var response=enemy_turn(r.name+" used"+(" · +%s HP"%healed if healed>0 else ""))
+		response.item_name=r.name;response.item_healed=healed
+		return response
 	if kind=="bind":
 		var chance=bind_chance(arg)
 		if b.trainer or int(g.anchors.get(arg,0))<=0 or chance<=0:note("Protocol blocked: "+e.hint);return {"ok":false}
@@ -578,6 +743,10 @@ func save_case(path=SAVE_PATH)->bool:
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("witnessCase") and not FileAccess.file_exists(path+".pre-guest-rooms"):
 			if DirAccess.copy_absolute(to,to+".pre-guest-rooms")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("supplies") and not FileAccess.file_exists(path+".pre-field-kit"):
+			if DirAccess.copy_absolute(to,to+".pre-field-kit")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and existing.case.get("flags") is Dictionary and not existing.case.flags.get("astralAccess",false) and flag("astralAccess") and not FileAccess.file_exists(path+".pre-astral"):
+			if DirAccess.copy_absolute(to,to+".pre-astral")!=OK:return false
 		DirAccess.copy_absolute(to,to+".previous")
 	return DirAccess.rename_absolute(from,to)==OK
 func load_case(path=SAVE_PATH)->bool:
@@ -585,6 +754,12 @@ func load_case(path=SAVE_PATH)->bool:
 	var v=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not v is Dictionary or v.get("native_version")!=1 or not v.get("case") is Dictionary:return false
 	var c=v.case
+	if not c.has("supplies"):c.supplies=INITIAL_SUPPLIES.duplicate(true)
+	if not c.supplies is Dictionary or c.supplies.size()!=SUPPLIES.size():return false
+	for id in SUPPLIES:
+		var quantity=c.supplies.get(id)
+		if not (quantity is int or quantity is float) or quantity<0 or quantity>99 or quantity!=int(quantity):return false
+		c.supplies[id]=int(quantity)
 	if not c.has("annexProgress"):c.annexProgress=0
 	if not c.has("annexChoice"):c.annexChoice=null
 	if not c.has("relayArray"):c.relayArray=null
@@ -593,10 +768,13 @@ func load_case(path=SAVE_PATH)->bool:
 	if not data.maps.has(c.get("map")) or not c.get("party") is Array or not c.get("flags") is Dictionary:return false
 	var m=data.maps[c.map];var pos=Vector2i(int(c.get("x",-1)),int(c.get("y",-1)))
 	if pos.x<0 or pos.y<0 or pos.x>=m.width or pos.y>=m.height or not m.walk[pos.y*int(m.width)+pos.x]:return false
-	if not c.get("observations") is Array or not c.get("evidence") is Array:return false
+	if not c.get("observations") is Array or not c.get("evidence") is Array or not c.get("visited") is Array:return false
 	for id in c.observations:
 		if not data.environmentStories.has(id):return false
 	if not valid_correlation(c) or not valid_witness(c):return false
+	if (c.map=="astral" or c.visited.has("astral") or c.flags.get("astralWest",false) or c.flags.get("astralEast",false)) and not c.flags.get("astralAccess",false):return false
+	if c.flags.get("astralAccess",false) and not c.flags.get("deployed",false):return false
+	if c.flags.get("astralFiled",false) and (not c.flags.get("astralWest",false) or not c.flags.get("astralEast",false)):return false
 	var flags=c.flags;var progress=int(c.annexProgress)
 	if progress<0 or progress>3 or bool(flags.get("annexSolved",false))!=(progress==3) or (progress>0 and not flags.get("annexInscription",false)) or (flags.get("annexInscription",false) and not flags.get("annexAccess",false)) or (flags.get("annexWitness",false) and not flags.get("annexSolved",false)) or (flags.get("annexRecorded",false) and not ["file","protect"].has(c.annexChoice)):return false
 	if c.relayArray!=null:

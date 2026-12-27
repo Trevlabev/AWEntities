@@ -184,7 +184,9 @@ func _initialize():
 	var src=TileSetAtlasSource.new();src.texture=load("res://assets/terrain_atlas.png");src.texture_region_size=Vector2i(CELL*2,CELL*2)
 	for k in atlas_coords:src.create_tile(Vector2i(atlas_coords[k][0],atlas_coords[k][1]))
 	tileset.add_source(src,0);ResourceSaver.save(tileset,"res://scenes/Terrain.tres");tileset.take_over_path("res://scenes/Terrain.tres")
+	var only=OS.get_cmdline_user_args()
 	for id in data.maps:
+		if not only.is_empty() and not only.has(id):continue
 		var m=data.maps[id]
 		var root=Node2D.new();root.name="Map_"+id;root.set_meta("sector_id",id)
 		var floor=TileMapLayer.new();floor.name="Ground";floor.tile_set=tileset;floor.scale=Vector2(.5,.5);floor.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;attach(root,root,floor)
@@ -238,6 +240,7 @@ func _initialize():
 			var key="map-open"
 			if d.has("gate"):key="map-locked"
 			elif m.theme in ["motel","hall"]:key="map-wooddoor"
+			if id=="astral":key="astral-monolith"
 			var s=prop(root,objects,key,Vector2(d.x*CELL+12,d.y*CELL+24),Vector2(29,43),"Door_"+d.to)
 			s.set_meta("portal",d)
 			var caption=Label.new();caption.name="PortalLabel_"+str(d.to);caption.text="UNNUMBERED" if d.to=="thirteen" else str(data.maps[d.to].name).get_slice(" / ",str(data.maps[d.to].name).get_slice_count(" / ")-1).to_upper()
@@ -260,7 +263,7 @@ func _initialize():
 			var sprite=prop(root,objects,p.asset,feet,size,"Point_"+p.id)
 			if tabletop:sprite.offset.y-=19.0/maxf(.01,sprite.scale.y)
 			sprite.set_meta("point",p)
-			if p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-"):
+			if p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-") or str(p.id).begins_with("astral-"):
 				var mark=Polygon2D.new();mark.name="Marker_"+p.id;mark.position=feet-Vector2(0,46 if tabletop else 31 if str(p.id).begins_with("story-guest-") else 39);mark.polygon=PackedVector2Array([Vector2(0,-3),Vector2(3,0),Vector2(0,3),Vector2(-3,0)]);mark.color=Color("#c6b4e3") if p.kind=="wild" else Color("#a8d0c7") if str(p.id).begins_with("story-guest-") else Color("#d9c999");attach(root,objects,mark)
 			if p.kind=="pod":
 				insert_specimen(root,sprite,p)

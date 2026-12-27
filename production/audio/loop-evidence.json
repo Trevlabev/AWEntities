@@ -1,0 +1,162 @@
+[
+  {
+    "key": "starter",
+    "period": 2462400,
+    "cycles": 3,
+    "duration": 51.3,
+    "maxRepeatError": 0,
+    "seamMax": 0.00536719337105751,
+    "rms": [
+      0.09744230927172563,
+      0.09744230927172563,
+      0.09744230927172563
+    ],
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "passed": true
+  },
+  {
+    "key": "stability",
+    "period": 3244800,
+    "cycles": 3,
+    "duration": 67.6,
+    "maxRepeatError": 0,
+    "seamMax": 0.0013646893203258514,
+    "rms": [
+      0.10524694342259473,
+      0.10524694342259473,
+      0.10524694342259473
+    ],
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "passed": true
+  },
+  {
+    "key": "architecture",
+    "period": 3566400,
+    "cycles": 3,
+    "duration": 74.3,
+    "maxRepeatError": 0,
+    "seamMax": 0.006190463900566101,
+    "rms": [
+      0.11736019289745848,
+      0.11736019289745848,
+      0.11736019289745848
+    ],
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "passed": true
+  },
+  {
+    "key": "rival_theme",
+    "period": 3969600,
+    "cycles": 3,
+    "duration": 82.7,
+    "maxRepeatError": 0,
+    "seamMax": 0.005624234676361084,
+    "rms": [
+      0.12168464653010873,
+      0.12168464653010873,
+      0.12168464653010873
+    ],
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "passed": true
+  },
+  {
+    "key": "research",
+    "period": 3072000,
+    "cycles": 3,
+    "duration": 64,
+    "maxRepeatError": 0,
+    "seamMax": 0.002944082021713257,
+    "rms": [
+      0.10394865458011453,
+      0.10394865458011453,
+      0.10394865458011453
+    ],
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "passed": true
+  },
+  {
+    "key": "revelation",
+    "period": 3249600,
+    "cycles": 3,
+    "duration": 67.7,
+    "maxRepeatError": 0,
+    "seamMax": 0.003528088331222534,
+    "rms": [
+      0.10621263762813427,
+      0.10621263762813427,
+      0.10621263762813427
+    ],
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "passed": true
+  },
+  {
+    "key": "astral",
+    "period": 4440000,
+    "cycles": 3,
+    "duration": 92.5,
+    "maxRepeatError": 0,
+    "seamMax": 0.00893167033791542,
+    "rms": [
+      0.10903779986873915,
+      0.10903779986873915,
+      0.10903779986873915
+    ],
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "passed": true
+  },
+  {
+    "key": "intelligence",
+    "period": 8169600,
+    "cycles": 3,
+    "duration": 170.2,
+    "maxRepeatError": 0,
+    "seamMax": 0.00019760290160775185,
+    "rms": [
+      0.08550771374448532,
+      0.08550771374448532,
+      0.08550771374448532
+    ],
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "passed": true
+  },
+  {
+    "key": "astral_wild",
+    "period": 4608000,
+    "cycles": 3,
+    "duration": 96,
+    "maxRepeatError": 0,
+    "seamMax": 0.002792149782180786,
+    "rms": [
+      0.137616417981134,
+      0.137616417981134,
+      0.137616417981134
+    ],
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "passed": true
+  },
+  {
+    "key": "unobservable",
+    "period": 6748800,
+    "cycles": 3,
+    "duration": 140.6,
+    "maxRepeatError": 7.450580596923828e-9,
+    "seamMax": 0.0008038543164730072,
+    "rms": [
+      0.08666882144081949,
+      0.08666882144082143,
+      0.08666882144082241
+    ],
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "passed": true
+  }
+]
