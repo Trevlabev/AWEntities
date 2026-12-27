@@ -1,5 +1,6 @@
 extends Node2D
 const State=preload("res://scripts/State.gd")
+const LivingAtmosphere=preload("res://scripts/LivingAtmosphere.gd")
 var state=State.new()
 var world:Node2D
 var player:Sprite2D
@@ -47,6 +48,10 @@ var busy=false
 var shown_map=""
 var field_specimens:Array[Sprite2D]=[]
 var world_time=0.0
+var art_profiles:Dictionary={}
+var idle_field:Array=[]
+var field_sprite_bounds:Dictionary={}
+var battle_sprite_views:Dictionary={}
 var running=false
 var modal=false
 var next_step=0.0
@@ -59,7 +64,13 @@ var hint:Label
 var loc:Label
 var log_line:Label
 var action_button:Button
+var party_button:Button
+var movement_dirty=false
+var movement_idle=0.0
+var movement_unwritten=0
 var walk_frame=0
+var walk_idle_time=0.0
+var walk_active=false
 var held=Vector2i.ZERO
 var muted=false
 var battle_animating=false
@@ -76,12 +87,13 @@ func _ready():
 	screen=Control.new();screen.size=Vector2(480,288);screen.scale=Vector2(2,2);screen.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;screen.mouse_filter=Control.MOUSE_FILTER_IGNORE;ui.add_child(screen)
 	music=AudioStreamPlayer.new();music.name="MusicDirector";add_child(music);music.volume_db=-9;music.finished.connect(func():if music_key=="victory":refresh_music())
 	manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/soundtrack-manifest.json"))
+	art_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/world-art-direction.json"))
 	show_title()
 func clear(node):
 	if is_instance_valid(node):
 		node.queue_free()
 func texture(key:String)->Texture2D:
-	for path in ["res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
+	for path in ["res://assets/world/dressing/"+key+".png","res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
 		if ResourceLoader.exists(path):return load(path)
 	return load("res://assets/sprites/map-console.png")
 # Configure minimum-size-affecting properties before assigning authored
@@ -122,7 +134,7 @@ func image(parent:Control,im:Texture2D,p:Vector2,s:Vector2,cover=false)->Texture
 	return node
 func show_title():
 	cancel_opening();running=false;modal=false;clear(world);clear(hud);clear(layer);clear(battle_layer);clear(title_layer)
-	world=null;hud=null;layer=null;battle_layer=null;title_layer=null;loc=null;hint=null;log_line=null;action_button=null
+	world=null;hud=null;layer=null;battle_layer=null;title_layer=null;loc=null;hint=null;log_line=null;action_button=null;party_button=null
 	title_layer=Control.new();title_layer.name="TitleScreen";title_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(title_layer)
 	rect(title_layer,Vector2.ZERO,Vector2(480,288),Color("#100f1c"))
 	var title_art=image(title_layer,load("res://assets/title.png"),Vector2.ZERO,Vector2(480,288))
@@ -133,7 +145,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	resume.disabled=not FileAccess.file_exists(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("QUIT",Vector2(23,223),Vector2(161,23),func():get_tree().quit()))
-	title_layer.add_child(label("NATIVE EDITION  /  DEVELOPMENT",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("NATIVE EDITION  /  0.8 ALPHA",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	play_music("title")
 func cancel_opening():
 	opening_epoch+=1;opening_index=-1;field_stage=-1
@@ -277,7 +289,7 @@ func finish_opening():
 	if opening_index<0:return
 	cancel_opening();start_case()
 func start_case():
-	cancel_opening();clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
+	cancel_opening();clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;movement_dirty=false;movement_unwritten=0;movement_idle=0.0;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
 	if state.g.battle!=null:show_battle()
 func build_hud():
 	clear(hud);hud=Control.new();hud.name="HUD";hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);hud.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(hud)
@@ -285,25 +297,27 @@ func build_hud():
 	loc=label("",Vector2(7,2),Vector2(360,13),11,GOLD);hud.add_child(loc)
 	hint=label("",Vector2(7,15),Vector2(410,12),10,PAPER);hud.add_child(hint)
 	hud.add_child(button("MENU",Vector2(429,4),Vector2(44,19),show_menu))
-	log_line=label("",Vector2(7,268),Vector2(290,17),10,PAPER);hud.add_child(log_line)
-	action_button=button("E · INTERACT",Vector2(303,244),Vector2(170,31),func():use_near());action_button.visible=false;hud.add_child(action_button)
+	rect(hud,Vector2(0,258),Vector2(480,30),Color("#12232cf0"));rect(hud,Vector2(0,258),Vector2(480,1),Color("#778b80"))
+	var journal_button=button("CASE FILE  ·  J",Vector2(7,261),Vector2(96,23),show_journal);journal_button.name="CaseFileButton";hud.add_child(journal_button)
+	party_button=button("PARTY  ·  P",Vector2(108,261),Vector2(91,23),show_party);party_button.name="PartyButton";hud.add_child(party_button)
+	log_line=label("",Vector2(206,263),Vector2(91,19),10,GOLD);hud.add_child(log_line)
+	action_button=button("E · INTERACT",Vector2(301,261),Vector2(172,23),func():use_near());action_button.visible=false;hud.add_child(action_button)
 func load_map():
 	if is_instance_valid(world):remove_child(world);world.queue_free()
 	world=load("res://scenes/Map_"+state.g.map+".tscn").instantiate();add_child(world);move_child(world,0)
 	shown_map=state.g.map
+	walk_active=false;walk_idle_time=0.0;walk_frame=0
 	field_specimens.clear()
 	if field_stage<0:camera.zoom=Vector2(2,2)
-	var lights=Node2D.new();lights.name="AmbientLighting";world.add_child(lights);lights.z_index=3
-	var theme=state.map_data().theme
-	var tint=Color("#b09b67") if theme in ["motel","hall"] else Color("#629ca2") if theme in ["lab","hq"] else Color("#8c689d") if theme=="anomaly" else Color("#78967b")
-	var gradient=Gradient.new();gradient.offsets=PackedFloat32Array([0.0,.4,1.0]);gradient.colors=PackedColorArray([Color(tint.r,tint.g,tint.b,.13),Color(tint.r,tint.g,tint.b,.06),Color(0,0,0,0)])
-	var glow=GradientTexture2D.new();glow.gradient=gradient;glow.width=192;glow.height=192;glow.fill=GradientTexture2D.FILL_RADIAL;glow.fill_from=Vector2(.5,.5);glow.fill_to=Vector2(1,.5)
-	for v in [Vector2(85,84),Vector2(238,167),Vector2(391,95)]:
-		var pool=Sprite2D.new();pool.texture=glow;pool.position=v;pool.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;lights.add_child(pool)
+	idle_field.clear()
+	var m_data=state.map_data()
+	var atmosphere=LivingAtmosphere.new();atmosphere.configure(art_profiles.get(state.g.map,{}),Vector2(float(m_data.width)*24,float(m_data.height)*24));world.add_child(atmosphere)
 	var objects=world.get_node("Objects")
 	player=Sprite2D.new();player.name="Recruit";player.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;objects.add_child(player);player.position=foot(state.position());set_player_frame(0)
 	partner=Sprite2D.new();partner.name="Partner";partner.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;objects.add_child(partner);partner.position=player.position+Vector2(-12,3);set_partner()
 	for n in objects.get_children():
+		if n is Sprite2D and n.has_meta("point") and n.get_meta("point").kind=="wild":
+			idle_field.append({"node":n,"offset":n.offset,"phase":float(n.position.x)*.023})
 		if n.has_meta("portal"):
 			var d=n.get_meta("portal")
 			if d.has("gate") and state.flag(d.gate):n.texture=texture("map-open")
@@ -357,11 +371,22 @@ func refresh_field_objects():
 func foot(p:Vector2i)->Vector2:return Vector2(p.x*24+12,p.y*24+24)
 func set_player_frame(i:int):
 	if not is_instance_valid(player):return
-	player.texture=texture("agent-walk-"+str(state.g.dir)+"-"+str(i));player.scale=Vector2.ONE*(39.0/player.texture.get_height());player.offset=Vector2(0,-player.texture.get_height()/2.0)
+	var key="agent-walk-"+str(state.g.dir)+"-"+str(i)
+	if player.texture!=null and player.texture.resource_path.ends_with(key+".png"):return
+	player.texture=texture(key);player.scale=Vector2.ONE*(39.0/player.texture.get_height());player.offset=Vector2(0,-player.texture.get_height()/2.0)
 func set_partner():
 	if not is_instance_valid(partner):return
 	if state.g.party.is_empty():partner.hide();return
-	partner.show();partner.texture=texture(state.g.party[0].id+"-icon");partner.scale=Vector2.ONE*(18.0/maxf(partner.texture.get_width(),partner.texture.get_height()));partner.offset=Vector2(0,-partner.texture.get_height()/2.0)
+	partner.show()
+	var dir=str(state.g.dir)
+	partner.texture=texture(state.g.party[0].id+("-back" if dir=="up" else "-front"))
+	var key=partner.texture.resource_path
+	if not field_sprite_bounds.has(key):field_sprite_bounds[key]=partner.texture.get_image().get_used_rect()
+	var used:Rect2i=field_sprite_bounds[key]
+	if used.size.x<=0 or used.size.y<=0:return
+	partner.region_enabled=true;partner.region_rect=Rect2(used);partner.region_filter_clip_enabled=true
+	partner.scale=Vector2.ONE*minf(29.0/used.size.x,25.0/used.size.y);partner.offset=Vector2(0,-used.size.y/2.0)
+	partner.flip_h=dir=="left"
 func refresh_hud():
 	if not is_instance_valid(loc):return
 	refresh_field_objects()
@@ -375,7 +400,8 @@ func refresh_hud():
 	if m.map=="annex":objective=state.annex_objective()
 	if m.map=="relay" and state.relay_status().state!="unread":objective="ARRAY 06 / "+state.phase_text()
 	hint.text=objective
-	log_line.text="J · CASE FILE   ESC · MENU   "+str(m.credits)+" CR"
+	log_line.text=str(int(m.credits))+" CR"+(" · NOT SAVED" if movement_dirty and movement_unwritten>=8 else "")
+	if is_instance_valid(party_button):party_button.text="PARTY  "+str(m.party.size())+"/6" if not m.party.is_empty() else "PARTY  ·  P"
 	var p=state.adjacent_point();action_button.visible=not p.is_empty() and not modal and state.g.battle==null
 	if not p.is_empty():
 		action_button.text="E · "+str(p.label);action_button.tooltip_text=str(p.label)
@@ -398,11 +424,22 @@ func play_music(key:String):
 				music_loop_start=float(row.loop.startSec);music_loop_end=float(row.loop.endSec);stream.loop_offset=music_loop_start;break
 	music.stream=stream
 	if not muted:music.play(float(music_positions.get(key,0.0)))
+func flush_movement():
+	if state.save_case():
+		movement_dirty=false;movement_unwritten=0;movement_idle=0.0
+	else:movement_idle=0.0
 func _process(delta):
 	world_time+=delta
+	if running and movement_dirty and not busy:
+		movement_idle+=delta
+		if movement_idle>=.55:flush_movement()
 	if state.g.battle!=null and not battle_animating and is_instance_valid(enemy_view) and is_instance_valid(ally_view):
 		enemy_view.scale=Vector2.ONE*(1.0+sin(world_time*2.15)*.012)
 		ally_view.scale=Vector2.ONE*(1.0+sin(world_time*1.9+.8)*.009)
+	for row in idle_field:
+		if is_instance_valid(row.node):
+			var n:Sprite2D=row.node
+			n.offset=row.offset+Vector2(0,sin(world_time*2.1+float(row.phase))*1.05/maxf(.01,n.scale.y))
 	for specimen in field_specimens:
 		if is_instance_valid(specimen) and specimen.visible:specimen.position.y=float(specimen.get_meta("idle_y"))+sin(world_time*2.1+float(specimen.get_meta("idle_phase")))*3.0
 	if music.playing and music_loop_end>0 and music.get_playback_position()>=music_loop_end:music.seek(music_loop_start)
@@ -411,6 +448,9 @@ func _process(delta):
 	var m=state.map_data()
 	camera.position=camera.position.lerp(Vector2(clampf(player.position.x,240,maxf(240,float(m.width)*24-240)),clampf(player.position.y,144,maxf(144,float(m.height)*24-144))),minf(1,delta*12))
 	if busy:return
+	if walk_active:
+		walk_idle_time+=delta
+		if walk_idle_time>=.085:set_player_frame(0);walk_active=false
 	next_step=maxf(0,next_step-delta)
 	if next_step>0:return
 	if not queue.is_empty():
@@ -428,14 +468,26 @@ func do_step(d:Vector2i):
 	if not running or busy or modal:return
 	var prev=state.position();var prev_map=state.g.map;var prev_progress=int(state.g.annexProgress)
 	if not state.step(d.x,d.y):queue.clear();wanted_point={};set_player_frame(0);return
-	if prev_map!=state.g.map:queue.clear();wanted_point={};load_map();state.save_case();return
-	busy=true;next_step=.025;walk_frame=1 if walk_frame==3 else 3;set_player_frame(walk_frame)
+	if prev_map!=state.g.map:queue.clear();wanted_point={};load_map();movement_dirty=true;flush_movement();return
+	movement_dirty=true;movement_unwritten+=1;movement_idle=0.0
+	busy=true;next_step=0.0;walk_idle_time=0.0;walk_active=true;walk_frame=1 if walk_frame==3 else 3;set_player_frame(walk_frame)
 	var old=player.position;motion=create_tween().set_parallel(true)
-	motion.tween_property(player,"position",foot(state.position()),.10)
-	if partner.visible:motion.tween_property(partner,"position",old+Vector2(-5,3),.13)
+	motion.tween_property(player,"position",foot(state.position()),.135)
+	motion.tween_method(func(progress:float):
+		if is_instance_valid(player):
+			set_player_frame(walk_frame if progress<.66 else 2)
+	,.0,1.0,.135)
+	if partner.visible:
+		set_partner()
+		var companion_target=old+Vector2(-d.y,d.x)*5.0
+		motion.tween_property(partner,"position",companion_target,.135).set_trans(Tween.TRANS_SINE)
+		var base:Vector2=partner.offset
+		motion.tween_method(func(t:float):
+			if is_instance_valid(partner):partner.offset=base+Vector2(0,-sin(t*PI)*1.9/maxf(.01,partner.scale.y))
+		,0.0,1.0,.135)
 	await motion.finished
-	set_player_frame(0);busy=false;refresh_hud()
-	if int(state.g.annexProgress)!=prev_progress:state.save_case()
+	busy=false;refresh_hud()
+	if int(state.g.annexProgress)!=prev_progress or movement_unwritten>=8:flush_movement()
 func _unhandled_input(event:InputEvent):
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode==KEY_F11:
@@ -572,28 +624,50 @@ func show_battle_switch():
 		b.disabled=i==int(state.g.active) or u.hp<=0;layer.add_child(b)
 	layer.add_child(button("KEEP ACTIVE",Vector2(45,230),Vector2(390,21),func():clear(layer);layer=null;modal=true;if is_instance_valid(battle_controls):battle_controls.show()))
 	call_deferred("focus_battle_commands",layer)
-func show_journal():
+func dossier_line(parent:VBoxContainer,heading:String,body:String,asset:String="",row_name:String="Record"):
+	var panel=PanelContainer.new();panel.name=row_name.validate_node_name();panel.add_theme_stylebox_override("panel",style(Color("#1a2b32"),Color("#56716c"),1));parent.add_child(panel)
+	var row=HBoxContainer.new();row.add_theme_constant_override("separation",8);panel.add_child(row)
+	if not asset.is_empty():
+		var im=TextureRect.new();im.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;im.texture=texture(asset);im.custom_minimum_size=Vector2(49,49);im.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;im.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;row.add_child(im)
+	var text_box=VBoxContainer.new();text_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;text_box.add_theme_constant_override("separation",3);row.add_child(text_box)
+	var head=Label.new();head.text=heading;head.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;head.add_theme_font_size_override("font_size",12);head.add_theme_color_override("font_color",GOLD);text_box.add_child(head)
+	var text=Label.new();text.text=body;text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;text.add_theme_font_size_override("font_size",11);text.add_theme_color_override("font_color",PAPER);text_box.add_child(text)
+func show_journal(mode:String="assignments"):
 	if not running or state.g.battle!=null:return
-	modal=true;new_layer();rect(layer,Vector2(18,14),Vector2(444,260),Color("#132129fa"))
-	layer.add_child(label("FIELD DOSSIER",Vector2(28,20),Vector2(420,20),15,GOLD))
-	var sc=ScrollContainer.new();sc.position=Vector2(28,48);sc.size=Vector2(424,183);layer.add_child(sc)
-	var v=VBoxContainer.new();v.custom_minimum_size.x=406;sc.add_child(v)
-	for id in state.data.caseEvidence:
-		var t=Label.new();t.text=id.to_upper()+" · "+(state.data.caseEvidence[id] if state.g.evidence.has(id) else "AWAITING EVIDENCE");t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;t.add_theme_font_size_override("font_size",11);v.add_child(t)
-	for id in state.g.observations:
-		var o=state.data.environmentStories[id]
-		var row=HBoxContainer.new();v.add_child(row)
-		var im=TextureRect.new();im.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;im.texture=texture(o.asset);im.custom_minimum_size=Vector2(40,40);im.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;im.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;row.add_child(im)
-		var t=Label.new();t.text=o.title+" / "+o.text;t.size_flags_horizontal=Control.SIZE_EXPAND_FILL;t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;t.add_theme_font_size_override("font_size",11);row.add_child(t)
-	for id in state.data.cases:
-		var status=state.quest_status(id)
-		if status=="unassigned":continue
-		var q=state.data.cases[id];var t=Label.new();t.text=q.name+" · "+status.to_upper()+" / "+q.brief;t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;t.add_theme_font_size_override("font_size",11);v.add_child(t)
-	if state.relay_status().state!="unread":
-		var t=Label.new();t.text="ARRAY 06 · "+state.relay_status().state.to_upper()+" / "+state.phase_text();t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;v.add_child(t)
-	if state.flag("annexAccess"):
-		var t=Label.new();t.text="UNFILED ROOM · "+state.annex_objective();t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;v.add_child(t)
-	layer.add_child(button("RETURN",Vector2(28,239),Vector2(424,26),close_panel))
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldDossier"
+	rect(layer,Vector2(12,10),Vector2(456,268),Color("#132129fa"));rect(layer,Vector2(12,10),Vector2(456,2),GOLD)
+	layer.add_child(label("DIRECTORATE  /  FIELD DOSSIER",Vector2(22,17),Vector2(430,22),15,GOLD))
+	var tabs=Control.new();tabs.name="JournalTabs";tabs.position=Vector2(22,44);tabs.size=Vector2(436,23);layer.add_child(tabs)
+	var modes=[["assignments","Assignments","ASSIGNMENTS"],["observations","Observations","OBSERVATIONS  "+str(state.g.observations.size())],["entities","Entities","ENTITY RECORDS  "+str(state.g.research.size())]]
+	for i in range(modes.size()):
+		var entry=modes[i];var key=str(entry[0]);var tab=button(str(entry[2]),Vector2(i*146,0),Vector2(142,23),func():show_journal(key));tab.name=entry[1];decorate_command(tab,"dossier",GOLD,key==mode);tabs.add_child(tab)
+	var sc=ScrollContainer.new();sc.name="DossierScroll";sc.position=Vector2(22,75);sc.size=Vector2(436,159);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=418;list.add_theme_constant_override("separation",5);sc.add_child(list)
+	if mode=="observations":
+		if state.g.observations.is_empty():dossier_line(list,"NO OBSERVATIONS FILED","Examine unusual objects while exploring. Your discoveries appear here.")
+		for id in state.g.observations:
+			if not state.data.environmentStories.has(id):continue
+			var o=state.data.environmentStories[id];dossier_line(list,o.title.to_upper()+" · "+str(state.data.maps[o.map].name),o.text,o.asset,"Observation_"+id)
+	elif mode=="entities":
+		if state.g.research.is_empty():dossier_line(list,"NO ENTITY RECORDS","Meet your first compatibility partner to create a field record.")
+		for id in state.g.research:
+			var rec=state.g.research[id]
+			if not bool(rec.get("seen",false)) or not state.data.entities.has(id):continue
+			var e=state.data.entities[id]
+			var details=" / ".join(e.affinities)+" · RESEARCH "+str(int(rec.level))+"/5 · "+("BOUND" if rec.bound else "OBSERVED")+"
+"+str(e.get("hint",""))
+			dossier_line(list,e.name.to_upper()+"  /  "+id,details,id+"-front","Entity_"+id)
+	else:
+		dossier_line(list,"CURRENT ASSIGNMENT",hint.text if is_instance_valid(hint) else state.map_data().objective)
+		for id in state.data.caseEvidence:
+			dossier_line(list,id.to_upper(),state.data.caseEvidence[id] if state.g.evidence.has(id) else "Awaiting evidence.")
+		for id in state.data.cases:
+			var status=state.quest_status(id)
+			if status=="unassigned":continue
+			var q=state.data.cases[id];dossier_line(list,q.name.to_upper()+" · "+status.to_upper(),q.brief)
+		if state.relay_status().state!="unread":dossier_line(list,"ARRAY 06 · "+state.relay_status().state.to_upper(),state.phase_text())
+		if state.flag("annexAccess"):dossier_line(list,"UNFILED ROOM",state.annex_objective())
+	layer.add_child(button("RETURN TO FIELD",Vector2(22,242),Vector2(436,25),close_panel))
 # Original vector instrument panels, command glyphs, and containment reticle.
 func battle_art(parent:Control,key:String,p:Vector2,extent:Vector2)->TextureRect:
 	var n=image(parent,load("res://assets/ui/"+key+".svg"),p,extent)
@@ -610,6 +684,17 @@ func decorate_command(c:Button,key:String,tint:Color=Color("#b7cdb6"),active=fal
 	c.add_theme_color_override("font_color",Color("#e4e5d7"));c.add_theme_color_override("font_disabled_color",Color("#8b9790"))
 	if ResourceLoader.exists("res://assets/ui/icon-"+key+".svg"):
 		c.icon=load("res://assets/ui/icon-"+key+".svg");c.expand_icon=true;c.add_theme_constant_override("icon_max_width",13);c.alignment=HORIZONTAL_ALIGNMENT_LEFT
+# Use real alpha bounds so sparse square production canvases do not shrink
+# creatures into tiny floating thumbnails. Never crop opaque anatomy.
+func battle_actor_texture(key:String)->Texture2D:
+	if battle_sprite_views.has(key):return battle_sprite_views[key]
+	var atlas=texture(key)
+	var used=atlas.get_image().get_used_rect()
+	if used.size.x<=0 or used.size.y<=0:return atlas
+	var region=used.grow(3).intersection(Rect2i(Vector2i.ZERO,Vector2i(atlas.get_size())))
+	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
+	battle_sprite_views[key]=view
+	return view
 func show_battle():
 	clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true;refresh_music();battle_menu_mode="commands";selected_anchor="Standard";build_battle()
 func build_battle():
@@ -618,14 +703,17 @@ func build_battle():
 	var b=state.g.battle
 	if b==null:finish_battle();return
 	var p=state.g.party[int(state.g.active)];var e=b.enemy
-	var field_art=image(battle_layer,texture("battle-"+state.map_data().theme),Vector2.ZERO,Vector2(480,288),true);field_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var location_art=str(art_profiles.get(state.g.map,{}).get("battle",""))
+	var arena_path="res://assets/encounter/arenas/battle-"+location_art+".webp"
+	var arena=load(arena_path) if not location_art.is_empty() and ResourceLoader.exists(arena_path) else texture("battle-"+state.map_data().theme)
+	var field_art=image(battle_layer,arena,Vector2.ZERO,Vector2(480,288),true);field_art.name="LocationBattlefield";field_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	# Tangible contact shadows tie the actual creature sprites to the field.
-	for stand in [[Vector2(111,187),Vector2(83,14)],[Vector2(364,157),Vector2(76,12)]]:
+	for stand in [[Vector2(111,165),Vector2(56,9)],[Vector2(364,124),Vector2(51,8)]]:
 		var shadow=Polygon2D.new();shadow.position=stand[0];var points=PackedVector2Array()
 		for j in range(33):points.append(Vector2(cos(float(j)*TAU/32)*stand[1].x,sin(float(j)*TAU/32)*stand[1].y))
 		shadow.polygon=points;shadow.color=Color("#08141a75");battle_layer.add_child(shadow)
-	enemy_view=image(battle_layer,texture(e.id+"-front"),Vector2(279,30),Vector2(170,142))
-	ally_view=image(battle_layer,texture(p.id+"-back"),Vector2(22,69),Vector2(178,137))
+	enemy_view=image(battle_layer,battle_actor_texture(e.id+"-front"),Vector2(279,42),Vector2(170,82))
+	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(22,87),Vector2(178,84))
 	enemy_view.pivot_offset=enemy_view.size*.5;ally_view.pivot_offset=ally_view.size*.5
 	battle_art(battle_layer,"incident-header",Vector2.ZERO,Vector2(480,24))
 	battle_layer.add_child(label("FIELD ENCOUNTER  /  "+str(b.field).to_upper(),Vector2(12,4),Vector2(362,15),10,GOLD))
@@ -638,10 +726,10 @@ func build_battle():
 	# Intent is generated by the state authority rather than a visual guess.
 	rect(battle_layer,Vector2(238,25),Vector2(234,16),Color("#352e2ad9"))
 	battle_layer.add_child(label("INTENT  /  "+state.forecast(),Vector2(243,27),Vector2(225,13),9,GOLD))
-	battle_art(battle_layer,"ally-telemetry",Vector2(258,145),Vector2(216,51))
-	battle_layer.add_child(label(data_name(p.id).to_upper()+"  ·  LV "+str(int(p.level)),Vector2(269,148),Vector2(197,20),14,Color("#d9edce")))
-	battle_ally_hp=hp_bar(battle_layer,Vector2(269,169),Vector2(197,8),p.hp,p.maxHp)
-	battle_ally_health=label(str(int(p.hp))+"/"+str(int(p.maxHp))+" HP   ·   "+str(int(p.xp))+" XP",Vector2(269,180),Vector2(196,12),9);battle_layer.add_child(battle_ally_health)
+	battle_art(battle_layer,"ally-telemetry",Vector2(258,124),Vector2(216,47))
+	battle_layer.add_child(label(data_name(p.id).to_upper()+"  ·  LV "+str(int(p.level)),Vector2(269,126),Vector2(197,20),14,Color("#d9edce")))
+	battle_ally_hp=hp_bar(battle_layer,Vector2(269,147),Vector2(197,8),p.hp,p.maxHp)
+	battle_ally_health=label(str(int(p.hp))+"/"+str(int(p.maxHp))+" HP   ·   "+str(int(p.xp))+" XP",Vector2(269,157),Vector2(196,12),9);battle_layer.add_child(battle_ally_health)
 	battle_effects=Node2D.new();battle_effects.name="BattleEffects";battle_effects.z_index=4;battle_layer.add_child(battle_effects)
 	render_battle_controls(battle_menu_mode)
 func hp_bar(parent:Control,p:Vector2,s:Vector2,h:float,maxhp:float)->ColorRect:
@@ -703,7 +791,7 @@ Protocol: "+d.protocol+" · "+("READY" if d.ready else "NOT YET READY")+"
 		var d=state.bind_details(selected_anchor)
 		if d.is_empty():selected_anchor="Standard";d=state.bind_details(selected_anchor)
 		var status="TRAINER ENCOUNTER" if d.trainer else "PROTOCOL ALIGNED" if d.ready else "PROTOCOL BLOCKED" if d.hard_block else "PROTOCOL INCOMPLETE"
-		battle_art(battle_controls,"containment-reticle",Vector2(284,24),Vector2(160,160))
+		battle_art(battle_controls,"containment-reticle",Vector2(292,37),Vector2(144,94))
 		var selected_art=encounter_asset("anchor",selected_anchor)
 		if selected_art!=null:
 			var artifact_view=image(battle_controls,selected_art,Vector2(201,96),Vector2(72,72));artifact_view.name="SelectedAnchorArtifact";artifact_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -723,9 +811,9 @@ Protocol: "+d.protocol+" · "+("READY" if d.ready else "NOT YET READY")+"
 "+str(item.quantity)+"×  "+str(roundi(item.chance*100))+"%",Vector2(x,225),Vector2(90,34),func():selected_anchor=id;render_battle_controls("bind"))
 			decorate_command(c,id.to_lower(),Color("#a1e2c2") if item.compatible else Color("#baab80"),id==selected_anchor)
 			var artifact=encounter_asset("anchor",id)
-			if artifact!=null:c.icon=artifact;c.expand_icon=true;c.add_theme_constant_override("icon_max_width",24)
+			if artifact!=null:c.icon=artifact;c.expand_icon=true;c.add_theme_constant_override("icon_max_width",17)
 			c.set_meta("anchor_id",id);c.tooltip_text=("Affinity match · " if item.compatible else "No affinity bonus · ")+str(roundi(item.chance*100))+"% binding chance."
-			c.add_theme_font_size_override("font_size",10)
+			c.add_theme_font_size_override("font_size",9)
 		battle_button("BACK",Vector2(8,268),Vector2(78,17),func():render_battle_controls())
 		battle_controls.add_child(label(selected_anchor+" selected  ·  "+("affinity match" if d.compatible else "no affinity bonus"),Vector2(92,270),Vector2(218,14),9,PAPER))
 		var seal=battle_button("ATTEMPT  "+str(roundi(d.chance*100))+"%",Vector2(320,264),Vector2(150,22),func():battle_use("bind",selected_anchor));decorate_command(seal,"bind",Color("#d9c184"),true);seal.disabled=not d.can_attempt;seal.tooltip_text="Spend exactly one "+selected_anchor+" anchor." if d.can_attempt else "This procedure is not currently available."
@@ -757,7 +845,24 @@ func battle_fx(origin:Vector2,destination:Vector2,tint:Color,anchor=false,visual
 		var diamond=Polygon2D.new();diamond.polygon=PackedVector2Array([Vector2(0,-7),Vector2(6,0),Vector2(0,7),Vector2(-6,0)]);diamond.color=tint;fx.add_child(diamond)
 	var ring=Line2D.new();var points=PackedVector2Array();for j in range(25):points.append(Vector2(cos(float(j)*TAU/24),sin(float(j)*TAU/24))*9)
 	ring.points=points;ring.width=1.5;ring.default_color=tint;fx.add_child(ring)
-	var t=create_tween().set_parallel(true);t.tween_property(fx,"position",destination,.24).set_trans(Tween.TRANS_QUAD);t.tween_property(fx,"rotation",TAU*.75,.24)
+	# A trajectory is purely cosmetic, calculated from committed battle input.
+	# The selected physical anchor follows a gravity-like arc; technique arcs
+	# and particle trails vary by affinity rather than reusing one linear slide.
+	var trail=Line2D.new();trail.name="FlightTrail";trail.width=2.4 if anchor else 3.4;trail.default_color=Color(tint.r,tint.g,tint.b,.65);trail.antialiased=true;trail.z_index=-1;fx.add_child(trail)
+	var arc=34.0 if anchor else (17.0 if visual_id in ["Astral","Patterned","Dream","Telekinetic"] else 7.0)
+	var path_points:Array[Vector2]=[origin]
+	var t=create_tween().set_parallel(true)
+	t.tween_method(func(progress:float):
+		if not is_instance_valid(fx):return
+		var position_now=origin.lerp(destination,progress)+Vector2(0,-sin(progress*PI)*arc)
+		fx.position=position_now;path_points.append(position_now)
+		if path_points.size()>7:path_points.pop_front()
+		var local=PackedVector2Array()
+		for q in path_points:local.append(q-position_now)
+		trail.points=local
+		if is_instance_valid(asset):asset.rotation=progress*TAU*(1.25 if anchor else .55)
+		,.0,1.0,.24).set_trans(Tween.TRANS_LINEAR)
+	t.tween_property(ring,"scale",Vector2(.65,.65),.24)
 	await t.finished
 	return fx
 func battle_pulse(at:Vector2,tint:Color,caption:String,visual_id:String="Neutral"):
@@ -767,7 +872,16 @@ func battle_pulse(at:Vector2,tint:Color,caption:String,visual_id:String="Neutral
 	var ring=Line2D.new();var points=PackedVector2Array();for j in range(33):points.append(Vector2(cos(float(j)*TAU/32),sin(float(j)*TAU/32))*15)
 	ring.points=points;ring.width=2;ring.default_color=tint;fx.add_child(ring)
 	var msg=label(caption,Vector2(-86,-28),Vector2(172,18),10,tint);msg.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;fx.add_child(msg)
-	var t=create_tween().set_parallel(true);t.tween_property(ring,"scale",Vector2(2.4,2.4),.33);t.tween_property(ring,"modulate",Color(tint.r,tint.g,tint.b,0),.33);t.tween_property(msg,"position",Vector2(-86,-43),.33)
+	var shards=Node2D.new();shards.name="ImpactShards";fx.add_child(shards)
+	var t=create_tween().set_parallel(true)
+	var count=10 if visual_id in ["Patterned","Resonance","Astral"] else 7
+	for i in range(count):
+		var direction=Vector2.from_angle(float(i)*TAU/count+0.27)
+		var shard=Polygon2D.new();shard.color=tint;shard.polygon=PackedVector2Array([Vector2(0,-3),Vector2(1.4,0),Vector2(0,3),Vector2(-1.4,0)])
+		shard.rotation=direction.angle()+PI/2.0;shard.position=direction*10.0;shards.add_child(shard)
+		t.tween_property(shard,"position",direction*(28.0+float(i%3)*7.0),.33).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.tween_property(shard,"modulate:a",0.0,.33)
+	t.tween_property(ring,"scale",Vector2(2.4,2.4),.33);t.tween_property(ring,"modulate",Color(tint.r,tint.g,tint.b,0),.33);t.tween_property(msg,"position",Vector2(-86,-43),.33)
 	if graphic!=null:
 		t.tween_property(graphic,"scale",graphic.scale*2.1,.42);t.tween_property(graphic,"modulate:a",0.0,.42)
 	await t.finished
@@ -814,7 +928,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			var effect_art={"observe":"Memetic","sync":"Resonance","field":"Broadcast","guard":"Altered"}.get(str(visual.get("effect","")),"Neutral")
 			await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper(),effect_art)
 	elif kind=="switch":
-		ally_view.texture=texture(p.id+"-back")
+		ally_view.texture=battle_actor_texture(p.id+"-back")
 		if is_instance_valid(battle_ally_hp):battle_ally_hp.size.x=197*ally_before/maxf(1,p.maxHp)
 		if is_instance_valid(battle_ally_health):battle_ally_health.text=str(ally_before)+"/"+str(int(p.maxHp))+" HP"
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#b5e8cf"),"PARTNER SWITCH")

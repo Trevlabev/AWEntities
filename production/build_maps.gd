@@ -3,10 +3,11 @@ const CELL=24
 var data:Dictionary
 var atlas_coords:Dictionary
 var tileset:TileSet
+var profiles:Dictionary
 func attach(root:Node,parent:Node,node:Node):
 	parent.add_child(node);node.owner=root
 func texture(key:String)->Texture2D:
-	for f in ["res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
+	for f in ["res://assets/world/dressing/"+key+".png","res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
 		if ResourceLoader.exists(f):return load(f)
 	return load("res://assets/sprites/map-console.png")
 func prop(root:Node,parent:Node,key:String,foot:Vector2,size:Vector2,name_in:String="Prop")->Sprite2D:
@@ -28,6 +29,92 @@ func trace(root:Node,parent:Node,name_in:String,points:Array,tint:Color,width:fl
 func stencil(root:Node,parent:Node,name_in:String,text_in:String,pos:Vector2,extent:Vector2,color:Color,fs:int=8)->Label:
 	var l=Label.new();l.name=name_in;l.add_theme_font_size_override("font_size",fs);l.add_theme_color_override("font_color",color);l.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;l.clip_text=true;l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;l.mouse_filter=Control.MOUSE_FILTER_IGNORE;l.text=text_in
 	attach(root,parent,l);l.position=pos;l.size=extent;return l
+func art_direction(root:Node,deco:Node,m:Dictionary,id:String):
+	var spec=profiles[id]
+	var a=Node2D.new();a.name="ArtDirection";a.set_meta("art_profile",id);attach(root,deco,a)
+	var ink=Color(spec.ink)
+	# The authored floor changes are paint and texture, never collision.
+	for i in range(spec.zones.size()):
+		var z=spec.zones[i];var start=Vector2(z[1]*CELL+3,z[2]*CELL+3);var end=Vector2((z[1]+z[3])*CELL-3,(z[2]+z[4])*CELL-3)
+		var points=[start,Vector2(end.x,start.y),end,Vector2(start.x,end.y)]
+		floor_shape(root,a,"Zone_%02d"%i,points,Color(ink.r,ink.g,ink.b,.065))
+		var segment=minf(13.0,(end.x-start.x)/4.0)
+		for sx in [-1,1]:
+			for sy in [-1,1]:
+				var q=Vector2(start.x if sx==1 else end.x,start.y if sy==1 else end.y)
+				trace(root,a,"Mark_%d_%d_%d"%[i,sx,sy],[q+Vector2(segment*sx,0),q,q+Vector2(0,segment*sy)],Color(ink.r,ink.g,ink.b,.58),1.45)
+		if not str(z[0]).is_empty():
+			stencil(root,a,"Wayfinding_%02d"%i,str(z[0]),Vector2(start.x+3,start.y+4),Vector2(end.x-start.x-6,11),Color(ink.r,ink.g,ink.b,.72),7)
+	# Place genuine decorative hardware only on already blocked floor cells.
+	for i in range(spec.dressing.size()):
+		var item=spec.dressing[i];var x=int(item[1]);var y=int(item[2]);var size=float(item[3])
+		assert(x>=0 and y>=0 and x<int(m.width) and y<int(m.height) and not m.walk[y*int(m.width)+x])
+		var sprite=prop(root,a,str(item[0]),Vector2(x*CELL+12,y*CELL+23),Vector2(size,size),"Dressing_%02d"%i)
+		sprite.set_meta("decorative_cell",Vector2i(x,y));sprite.set_meta("decorative_only",true)
+	# Doorway and room lettering is meant as navigation context, not an
+	# interactable or a discovered fact. Large outdoor maps have no wall sign.
+	if not spec.walls.is_empty():
+		var cx=float(m.width)*CELL/2.0
+		floor_shape(root,a,"RoomInsignia",[Vector2(cx-91,45),Vector2(cx+91,45),Vector2(cx+91,58),Vector2(cx-91,58)],Color("#13232be0"))
+		stencil(root,a,"RoomDesignation",str(spec.label),Vector2(cx-88,46),Vector2(176,11),ink,8)
+
+# Natural understory uses only existing blocked cells. Deterministic spread
+# supplies sparse edge detail without inventing an interactable or a collision.
+func forest_understory(root:Node,objects:Node,m:Dictionary,id:String):
+	var group=Node2D.new();group.name="ForestUnderstory";group.y_sort_enabled=true;attach(root,objects,group)
+	var choices=["forest-fern-patch","forest-moss-boulder","forest-berry-shrub","forest-fungal-stump","forest-basalt-outcrop","forest-fallen-cedar","forest-survey-stake","forest-road-reflector","forest-cable-reel"]
+	var used={}
+	var occupied={}
+	for o in m.obstacles:
+		for y in range(int(o.y),int(o.y+o.h)):
+			for x in range(int(o.x),int(o.x+o.w)):occupied[Vector2i(x,y)]=true
+	for y in range(1,int(m.height)-1):
+		for x in range(1,int(m.width)-1):
+			var q=Vector2i(x,y)
+			if m.walk[y*int(m.width)+x] or occupied.has(q):continue
+			var tile=str(m.tiles[y*int(m.width)+x])
+			if "water" in tile or "wood" in tile:continue
+			var near_path=false
+			for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+				var n=q+d
+				if m.walk[n.y*int(m.width)+n.x]:near_path=true
+			if not near_path or (x*13+y*31+(0 if id=="road" else 17))%5>=3:continue
+			var separate=true
+			for p in m.points+m.doors:
+				if absi(x-int(p.x))+absi(y-int(p.y))<=1:separate=false
+			if not separate:continue
+			var key=choices[(x*17+y*11)%choices.size()]
+			var extent=Vector2(31,31) if key not in ["forest-fallen-cedar","forest-basalt-outcrop"] else Vector2(42,30)
+			var sprite=prop(root,group,key,Vector2(x*CELL+9+(x*7+y*3)%7,y*CELL+21),extent,"Understory_%d_%d"%[x,y])
+			sprite.set_meta("decorative_cell",q);sprite.set_meta("decorative_only",true)
+			used[q]=true
+	# Dense boundary forest behind world props; all placements stay inside
+	# blocked land, away from exits (no expansion of the movement mask).
+	for y in range(1,int(m.height)-1):
+		for x in range(1,int(m.width)-1):
+			var q=Vector2i(x,y)
+			if group.get_child_count()>=32:break
+			if used.has(q) or occupied.has(q) or m.walk[y*int(m.width)+x]:continue
+			if "pine" not in str(m.tiles[y*int(m.width)+x]) or (x*11+y*7)%9!=0:continue
+			var separate=true
+			for p in m.points+m.doors:
+				if absi(x-int(p.x))+absi(y-int(p.y))<=2:separate=false
+			if not separate:continue
+			var sprite=prop(root,group,["forest-hemlock","forest-cedar","forest-dead-snag"][(x+y)%3],Vector2(x*CELL+12,y*CELL+23),Vector2(38,55),"Border_%d_%d"%[x,y])
+			sprite.set_meta("decorative_cell",q);sprite.set_meta("decorative_only",true)
+			used[q]=true
+
+	# Low vegetation is layered around the bases of existing trees, so the
+	# woodland feels lush even where the authored obstacle is a single grid row.
+	for o in m.obstacles:
+		if o.asset!="fir":continue
+		for j in range(int(o.w)):
+			if (j+int(o.x)+int(o.y))%2!=0:continue
+			var q=Vector2i(int(o.x)+j,int(o.y+o.h)-1)
+			if m.walk[q.y*int(m.width)+q.x] or used.has(q):continue
+			var sprite=prop(root,group,["forest-fern-patch","forest-berry-shrub","forest-fungal-stump"][(q.x+q.y)%3],Vector2(q.x*CELL+12,q.y*CELL+24),Vector2(30,19),"TreeBase_%d_%d"%[q.x,q.y])
+			sprite.set_meta("decorative_cell",q);sprite.set_meta("decorative_only",true);used[q]=true
+
 func compatibility_architecture(root:Node,deco:Node,m:Dictionary):
 	var a=Node2D.new();a.name="CompatibilityArchitecture";attach(root,deco,a)
 	# Dark polished service-wall apron, continuous trim, three bespoke bays.
@@ -90,6 +177,7 @@ func insert_specimen(root:Node,pod:Sprite2D,p:Dictionary):
 	var sensor=floor_shape(root,pod,"SpecimenSensor",[Vector2(-4,-37),Vector2(4,-37),Vector2(4,-31),Vector2(-4,-31)],Color("#a0e7ad"));sensor.set_meta("pod_sensor",p.entity)
 func _initialize():
 	data=JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
+	profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/world-art-direction.json"))
 	atlas_coords=JSON.parse_string(FileAccess.get_file_as_string("res://data/tiles.json"))
 	tileset=TileSet.new();tileset.tile_size=Vector2i(CELL*2,CELL*2)
 	var src=TileSetAtlasSource.new();src.texture=load("res://assets/terrain_atlas.png");src.texture_region_size=Vector2i(CELL*2,CELL*2)
@@ -103,16 +191,25 @@ func _initialize():
 			for x in range(int(m.width)):
 				var tile=m.tiles[y*int(m.width)+x];var xy=atlas_coords[tile]
 				floor.set_cell(Vector2i(x,y),0,Vector2i(xy[0],xy[1]))
+		# Keep the original native TileMapLayer and exact collision mask.
+		# A high-resolution continuous indoor material avoids a repetitive
+		# checkerboard while leaving outdoor tile transitions untouched.
+		var material=str(profiles[id].get("floor",""))
+		if not material.is_empty():
+			var plate=Sprite2D.new();plate.name="ContinuousFloor";plate.texture=load("res://assets/world/dressing/floor-"+material+".webp");plate.centered=false
+			plate.scale=Vector2(float(m.width)*CELL/plate.texture.get_width(),float(m.height)*CELL/plate.texture.get_height());plate.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;attach(root,root,plate)
+		if id in ["road","clearing"]:
+			var terrain=Sprite2D.new();terrain.name="OutdoorTerrain";terrain.texture=load("res://assets/world/dressing/outdoor-"+id+".webp");terrain.centered=false;terrain.scale=Vector2(.5,.5);terrain.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;attach(root,root,terrain)
 		var deco=Node2D.new();deco.name="FloorDetails";attach(root,root,deco)
 		if id=="lab":compatibility_architecture(root,deco,m)
-		if m.theme!="forest":
-			var wall="wall-motel" if m.theme in ["motel","hall","anomaly"] else "wall-observation" if m.theme=="lab" else "wall-window"
-			for j in range(8):prop(root,deco,"wall-column" if j in [2,5] else wall,Vector2(j*60+30,45),Vector2(60,46),"Wall_%d"%j)
+		if not profiles[id].walls.is_empty():
+			for j in range(profiles[id].walls.size()):prop(root,deco,profiles[id].walls[j],Vector2(j*60+30,45),Vector2(60,46),"Wall_%d"%j)
 			if id=="motel":
 				rug(root,deco,Rect2(44,129,109,51),"material-motel-rug");rug(root,deco,Rect2(180,118,249,66),"material-motel-rug")
 			elif id=="hall":rug(root,deco,Rect2(28,127,424,59),"material-motel-rug")
 			elif id=="thirteen":
 				rug(root,deco,Rect2(45,174,103,70),"material-ornamental-rug");rug(root,deco,Rect2(190,124,135,69),"material-ornamental-rug");rug(root,deco,Rect2(362,173,88,60),"material-ornamental-rug")
+		art_direction(root,deco,m,id)
 		# Native world collision layer derived from the exact same reference mask.
 		var blocked=StaticBody2D.new();blocked.name="CollisionFromReference";attach(root,root,blocked)
 		for y in range(int(m.height)):
@@ -125,9 +222,10 @@ func _initialize():
 			var o=m.obstacles[i];var foot=Vector2((o.x+o.w/2.0)*CELL,(o.y+o.h)*CELL)
 			if m.theme=="forest" and o.asset=="fir":
 				for j in range(int(o.w)):
-					var key=["fir","pine","evergreen"][(i+j)%3];prop(root,objects,key,Vector2((o.x+j+.5)*CELL,foot.y),Vector2(45,57+maxf(0,o.h-1)*12),"Tree_%d_%d"%[i,j])
+					var key=["forest-hemlock","pine","forest-cedar","forest-dead-snag","evergreen"][(i+j)%5];prop(root,objects,key,Vector2((o.x+j+.5)*CELL,foot.y),Vector2(52,67+maxf(0,o.h-1)*12),"Tree_%d_%d"%[i,j])
 			else:
 				prop(root,objects,o.asset,foot,Vector2(o.w*CELL+5,maxf(34,o.h*CELL+24)),"Obstacle_%d"%i)
+		if id in ["road","clearing"]:forest_understory(root,objects,m,id)
 		for d in m.doors:
 			var key="map-open"
 			if d.has("gate"):key="map-locked"
