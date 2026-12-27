@@ -1,3 +1,3 @@
-# AWEntities Web
+# AWEntities: IRREGULAR — 0.20 Alpha browser candidate
 
-Static non-threaded Godot 4.8 export for GitHub Pages. No external backend. Published web binaries are chunked within GitHub upload limits and reconstructed by the same-origin loader.
+The static split loader reconstructs the exact native Godot game pack and WebAssembly runtime. Source and release qualification are in the main repository release record.
