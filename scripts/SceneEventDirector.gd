@@ -70,6 +70,20 @@ func play(action:String):
 				else:
 					Poses.set_world_pose(actor,role,"concern" if action=="noor_concern" else "talk");focus(actor.position+Vector2(13,18),2.22)
 					if action=="noor_concern":motion.tween_property(light,"color",Color("#9fa6bf"),.65)
+		"rhea_carrier","rhea_anchor":
+			var actor=ensure_rhea();var obj=objects.get_node_or_null("Point_benediction" if action=="rhea_carrier" else "Point_resolve") as Node2D
+			if is_instance_valid(obj):actor.position=obj.position+Vector2(-28,22)
+			Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(18,8),2.3)
+			motion.tween_property(light,"color",Color("#c8b6a4") if action=="rhea_carrier" else Color("#e0ddd0"),.65)
+		"carrier_signal":
+			var obj=objects.get_node_or_null("Point_benediction") as Node2D
+			if is_instance_valid(obj):focus(obj.position+Vector2(0,12),2.65)
+			motion.tween_property(light,"color",Color("#9b8b9f"),.45)
+		"rhea_closing":
+			var actor=objects.get_node_or_null("Point_rhea-closing") as Sprite2D
+			if is_instance_valid(actor):
+				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
+				Poses.set_world_pose(actor,"rhea","talk");focus(actor.position+Vector2(-14,10),2.3)
 		"rhea_dispatch":
 			var actor=ensure_rhea();var desk=objects.get_node_or_null("Point_deploy") as Node2D
 			if is_instance_valid(desk):actor.position=desk.position+Vector2(38,22)

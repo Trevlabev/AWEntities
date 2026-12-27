@@ -1,0 +1,100 @@
+{
+  "opening": [
+    {
+      "speaker": "AGENT RHEA",
+      "role": "rhea",
+      "pose": "concern",
+      "sceneAction": "rhea_carrier",
+      "text": "The radio's transmitting again. Look at the table: the same arrangement, the same cups. It's not just replaying the room."
+    },
+    {
+      "speaker": "AGENT RHEA",
+      "role": "rhea",
+      "pose": "concern",
+      "sceneAction": "carrier_signal",
+      "text": "It's trying to keep them. That doesn't mean it knows what keeping them safe actually means."
+    },
+    {
+      "speaker": "FIELD TRANSCRIPT",
+      "role": "",
+      "asset": "motel-radio",
+      "text": "Channel Zero has attached itself to Benediction's transmitter. Distinguish the carrier from the shelter. The carrier repeats the witnesses' final intentions."
+    }
+  ],
+  "findings": [
+    {
+      "id": "attachment",
+      "title": "04 / SELECTIVE RESTORATION",
+      "summary": "An unsent postcard returned while other belongings remained displaced.",
+      "next": "Inspect Inez’s postcard and packed case; leave and return."
+    },
+    {
+      "id": "recording",
+      "title": "08 / RETAINED INTENTION",
+      "summary": "The unplugged receiver repeated Cal’s message rather than the chosen stimulus.",
+      "next": "Compare Cal’s tape with the disconnected television."
+    },
+    {
+      "id": "antechamber",
+      "title": "12 / SHARED REFUGE",
+      "summary": "The guests intended to leave together when ready.",
+      "next": "Compare Noor’s bird and the three places, then enter the revealed alcove."
+    }
+  ],
+  "options": [
+    {
+      "id": "secure",
+      "label": "SECURE CONTAINMENT",
+      "summary": "Isolate the carrier; protect the shelter pending a safety review.",
+      "outcome": "External carrier isolated. The sanctuary remains sealed against involuntary entry.",
+      "witness": "We can sleep tonight. Tomorrow we can discuss whether to leave, on our terms. Thank you for keeping the signal outside.",
+      "report": "You isolated the external carrier and preserved the guests’ access to sanctuary. The Directorate owes them an independent safety review."
+    },
+    {
+      "id": "monitor",
+      "label": "INFORMED STABILIZATION",
+      "summary": "Voluntary monitoring with continued consent. Two Dimensional Anchors.",
+      "outcome": "Voluntary observation protocol accepted. Two Dimensional Anchors issued.",
+      "witness": "I'll keep a record, but if the room repeats my words, check with me first. Tomorrow I want to decide what happens next.",
+      "report": "You recommended voluntary monitoring. Access will require the occupants’ continued consent."
+    },
+    {
+      "id": "protect",
+      "label": "COOPERATIVE SANCTUARY",
+      "summary": "Let guests direct their refuge. Establishes a safe recovery point.",
+      "outcome": "Room Thirteen is protected. Sanctuary recovery is available.",
+      "witness": "For the first time I can imagine tomorrow without being afraid the room will disappear. I think we can ask it to let us go when we're ready.",
+      "report": "You recommended protected sanctuary. This department has agreed not to reopen the room without invitation."
+    }
+  ],
+  "closing": [
+    {
+      "speaker": "AGENT RHEA",
+      "role": "rhea",
+      "pose": "talk",
+      "sceneAction": "rhea_closing",
+      "text": "I checked the original briefing. It was wrong. Not the part about someone being in danger. The part that assumed we already knew why."
+    },
+    {
+      "speaker": "AGENT RHEA",
+      "role": "rhea",
+      "pose": "concern",
+      "sceneAction": "rhea_closing",
+      "text": "I still think we were right to be careful. But I don't think I understood what we were being careful with."
+    }
+  ],
+  "responses": {
+    "wrong": {
+      "label": "IT WASN'T COMPLETELY WRONG",
+      "reply": "No. That's the unsettling part. We can be right about a risk and wrong about the people living with it."
+    },
+    "figured": {
+      "label": "WE FIGURED IT OUT",
+      "reply": "We did. Not quite what they meant by an evaluation, was it?"
+    },
+    "sent": {
+      "label": "MAYBE THAT'S WHY THEY SENT US",
+      "reply": "Maybe. I hope someone there remembers the distinction."
+    }
+  }
+}

@@ -7,8 +7,12 @@ func _initialize():call_deferred("run")
 func run():
 	var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
 	check(m.screen.size==Vector2(480,288) and m.screen.scale==Vector2(2,2) and m.camera.zoom==Vector2(2,2),"960x576 native canvas and logical coordinates")
-	var begin=m.title_layer.get_children().filter(func(n):return n is Button and n.text=="BEGIN ORIENTATION")[0]
+	var begin=m.title_layer.get_children().filter(func(n):return n is Button and n.text=="NEW INVESTIGATION")[0]
 	begin.pressed.emit();await process_frame
+	if m.modal:
+		var confirm=m.layer.find_children("*","Button",true,false).filter(func(b):return b.text=="BEGIN NEW")
+		check(confirm.size()==1,"saved-record replacement requires explicit confirmation")
+		if confirm.size()==1:confirm[0].pressed.emit();await process_frame
 	check(m.opening_index==0 and not m.running and m.opening_layer.name=="OpeningCinematic","actual title action begins cinematic")
 	var art=m.opening_layer.get_children().filter(func(n):return n is TextureRect)[0]
 	check(art.texture.get_width()>=1600 and art.texture.get_height()>=900,"original high-resolution Bureau cinema art")

@@ -37,3 +37,10 @@ actual browser interaction and restoration; this is not full 0.20 qualification.
 
 No unreleased master artwork, founder directives, private archives or ROM inputs
 are committed.
+
+## 0.20 Alpha — Definitive Edition candidate
+The development source now integrates the complete structured episode journey,
+three evidence-led resolution paths, final Rhea scene, local survey, portable
+records, classified registry, evolving property atmosphere, articulated family
+manifestation presentation and Astral interval traversal. The public 0.12
+browser/installer remains unchanged until final 0.20 packaging and publication.

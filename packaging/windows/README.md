@@ -1,3 +1,1 @@
-# Native Windows installer
-
-Build via NSIS 3.11 from the matching 0.6 exported AWEntities.exe, AWEntities.pck, Godot license/notice files, and approved installer icon. The per-user installer preserves Godot user data and removes only its own installed files on uninstall. This alpha is unsigned and physical installation is not yet qualified.
+Build the installer with NSIS. In the packaging directory place verified matching Godot 4.8 Windows runtime AWEntities.exe, the exact exported AWEntities.pck, GODOT-LICENSE.txt, and GODOT-COPYRIGHT.txt. Run makensis AWEntities.nsi. The build is unsigned; user-data save records are not removed by uninstall. Independently extract the package and verify its payload hashes before promotion.

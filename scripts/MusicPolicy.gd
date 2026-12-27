@@ -14,7 +14,7 @@ static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
 		"archive":return "research"
 		"annex":return "architecture"
 		"astral":return "astral"
-		"thirteen":return "stability" if flags.get("sanctuaryRecovery",false) else "architecture"
+		"thirteen":return "stability" if flags.get("resolved",false) or flags.get("sanctuaryRecovery",false) else "architecture"
 		_:return "restricted"
 static func resolve(running:bool,map_id:String,flags:Dictionary,has_partner:bool,battle,context:String="",prelude:bool=false)->String:
 	if not running:return "title"

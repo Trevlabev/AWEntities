@@ -25,10 +25,13 @@ static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,fi
 	if effect(data,att)=="threshold" and field=="Threshold Intersection" and ty=="Threshold":scale*=1.15
 	if effect(data,att)=="broadcast" and field=="Broadcast Interference" and ty=="Memetic":scale*=1.13
 	return {"amount":maxi(2,roundi((m.get("power",0)*.72+attack*.2-defense*(.03 if m.get("effect")=="pierce" else .09))*mult*field_effect(field,ty)*scale)),"mult":mult}
-static func modern(b:Dictionary)->bool:return not b.trainer or bool(b.get("modern",false)) or Difficulty.advanced(b)
+static func modern(b:Dictionary)->bool:return not b.trainer or b.get("kind","")=="boss" or bool(b.get("modern",false)) or Difficulty.advanced(b)
 static func timer(b:Dictionary,id:String)->int:return int(b.get("status",{}).get(id,0))
 static func intent(data:Dictionary,b:Dictionary)->Dictionary:
 	var e=data.entities[b.enemy.id];var turn=int(b.turn);var cycle=turn%4
+	if b.kind=="boss" and not b.charging:
+		if int(b.phase)==1 and turn%3==1:return {"kind":"ward","move":"","caption":"PRESERVATION / WARD · Suppress or pierce"}
+		if int(b.phase)==2 and turn%3==0 and int(b.enemy.hp)<int(b.enemy.maxHp)-8:return {"kind":"recover","move":"","caption":"RESTORE PRIOR STATE · Suppress the carrier"}
 	var tactical=Difficulty.intent(data,b)
 	if not tactical.is_empty():
 		if tactical.kind in ["attack","surge","pounce"]:

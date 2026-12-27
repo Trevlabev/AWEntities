@@ -20,6 +20,7 @@ static func valid(definitions:Dictionary,records:Variant,data:Dictionary,rituals
 	for id in records:
 		if not definitions.has(id) or not flags.get("deployed",false):return false
 		var r=records[id];var d=definitions[id]
+		if d.has("required_flag") and not flags.get(d.required_flag,false):return false
 		if not r is Dictionary or r.size()!=2:return false
 		if r.get("method")=="artifact":
 			if r.get("partner")!="" or not rituals.get(d.artifact,{}).get("traced",false):return false
