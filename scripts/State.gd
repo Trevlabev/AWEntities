@@ -72,7 +72,7 @@ func _init():
 func new_case():
 	g = data.initial.duplicate(true)
 	g.supplies=INITIAL_SUPPLIES.duplicate(true)
-	g.progressionSchema=1
+	g.progressionSchema=2
 	g.battleSchema=1
 	g.encounterSchema=1
 	g.rituals={}
@@ -1141,6 +1141,10 @@ func victory(bound=false)->Dictionary:
 	g.credits+=credit_reward;g.battle=null
 	note("Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
 	return {"ok":true,"won":true,"bound":bound,"xp":experience,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned}
+func break_technique_chain(b:Dictionary):
+	# This is consecutive active-partner history, not accumulated research.
+	# A different entity or an intervening non-technique action ends the chain.
+	b.last="";b.recent_repeat=false
 func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=data.entities[enemy.id]
 	var plan=committed_plan if not committed_plan.is_empty() else enemy_intent();var intent=plan.kind;var name=plan.move
@@ -1172,7 +1176,7 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	var present={"ok":true,"enemy_action":"attack","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":actual,"enemy_healed":healed}
 	if p.hp==0:
 		for i in range(g.party.size()):
-			if g.party[i].hp>0:g.active=i;b.status.guard=0;b.guard=false;b.observed=false;return present
+			if g.party[i].hp>0:g.active=i;b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b);return present
 		g.battle=null;visit("lab");g.x=5;g.y=8;recover();note("Field recovery: returned to laboratory.");present.lost=true;return present
 	return present
 func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
@@ -1192,11 +1196,11 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	if kind=="switch":
 		var i=int(arg)
 		if i<0 or i>=g.party.size() or i==g.active or g.party[i].hp<=0:return {"ok":false}
-		prepare_turn(b);g.active=i;b.guard=false;b.status.guard=0;b.observed=false;b.recent_repeat=false;return enemy_turn("Partner switched",false,announced)
+		prepare_turn(b);g.active=i;b.guard=false;b.status.guard=0;b.observed=false;break_technique_chain(b);return enemy_turn("Partner switched",false,announced)
 	if kind=="item":
 		var r=consume_supply(arg,int(g.active))
 		if not r.ok:return r
-		var healed=int(r.healed);prepare_turn(b);b.recent_repeat=false
+		var healed=int(r.healed);prepare_turn(b);break_technique_chain(b)
 		var response=enemy_turn(r.name+" used"+(" · +%s HP"%healed if healed>0 else ""),false,announced)
 		response.item_name=r.name;response.item_healed=healed
 		return response
@@ -1209,8 +1213,11 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 			var destination="party" if g.party.size()<6 else "reserve"
 			if destination=="party":g.party.append(u)
 			else:g.reserve.append(u)
-			learn(e.id,1,true);var result=victory(true);result.bound_destination=destination;return result
-		learn(e.id,1);prepare_turn(b);b.recent_repeat=false;return enemy_turn("Anchor rejected. Research advanced",false,announced)
+			learn(e.id,1,true);var result=victory(true);result.bound_destination=destination
+			var signature=Progression.signature(data,str(u.id))
+			result.bound_signature=signature if u.moves.has(signature) else ""
+			return result
+		learn(e.id,1);prepare_turn(b);break_technique_chain(b);return enemy_turn("Anchor rejected. Research advanced",false,announced)
 	if kind!="move" or not data.moves.has(arg) or (not p.moves.has(arg) and not ["Observe","Reconcile","Scan Field","Guard"].has(arg)):return {"ok":false}
 	var m=data.moves[arg];var utility=["Observe","Reconcile","Scan Field"].has(arg)
 	if not utility:
@@ -1233,12 +1240,17 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		"repeat":b.repeat=true
 	if ef in ["observe","sync","suppress","guard","field","repeat","mark","fear"]:learn(e.id);g.research[e.id].proof[ef]=true
 	var before=int(b.enemy.hp);b.enemy.hp=maxi(0,before-amount)
-	if ef=="drain":p.hp=mini(int(p.maxHp),int(p.hp)+maxi(1,roundi((before-b.enemy.hp)*.4)))
+	var healed=0
+	if ef=="drain":
+		var prior_hp=int(p.hp)
+		p.hp=mini(int(p.maxHp),prior_hp+maxi(1,roundi((before-b.enemy.hp)*.4)))
+		healed=int(p.hp)-prior_hp
+	var hp_after_player=int(p.hp)
 	var after=int(b.enemy.hp);var response:Dictionary
 	if b.enemy.hp==0:learn(e.id,1);response=advance_opponent(b)
 	elif b.kind=="boss" and int(b.get("phase",1))==1 and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt):response=shift_boss_phase(b)
 	else:response=enemy_turn(arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef=="suppress",announced)
-	response.player_damage=before-after;response.enemy_hp_after_player=after;return response
+	response.player_damage=before-after;response.enemy_hp_after_player=after;response.player_healed=healed;response.player_hp_after_player=hp_after_player;return response
 func portable_record()->PackedByteArray:
 	return JSON.stringify({"native_version":1,"case":g}).to_utf8_buffer()
 func stage_portable_record(bytes:PackedByteArray)->Dictionary:
@@ -1305,6 +1317,8 @@ func save_case(path=SAVE_PATH)->bool:
 			if DirAccess.copy_absolute(to,to+".pre-battle-rules")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("progressionSchema") and not FileAccess.file_exists(path+".pre-resonance"):
 			if DirAccess.copy_absolute(to,to+".pre-resonance")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and int(existing.case.get("progressionSchema",0))<2 and not FileAccess.file_exists(path+".pre-partner-signatures"):
+			if DirAccess.copy_absolute(to,to+".pre-partner-signatures")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("supplies") and not FileAccess.file_exists(path+".pre-field-kit"):
 			if DirAccess.copy_absolute(to,to+".pre-field-kit")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and existing.case.get("flags") is Dictionary and not existing.case.flags.get("astralAccess",false) and flag("astralAccess") and not FileAccess.file_exists(path+".pre-astral"):
@@ -1386,7 +1400,7 @@ func load_case(path=SAVE_PATH)->bool:
 			if not data.moves.has(name) or not (value is int or value is float) or value!=int(value) or value<0 or value>int(data.moves[name].get("pp",99)):return false
 			u.pp[name]=int(value)
 		Progression.reconcile(data,u)
-	c.progressionSchema=1
+	c.progressionSchema=2
 	if c.battle!=null:
 		var b=c.battle
 		if not b is Dictionary or not b.get("enemy") is Dictionary or not data.entities.has(b.enemy.get("id")):return false

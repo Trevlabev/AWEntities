@@ -4,7 +4,6 @@ extends RefCounted
 const Difficulty=preload("res://scripts/DifficultyRules.gd")
 const Growth=preload("res://scripts/EntityProgression.gd")
 const STATUSES={"guard":0,"suppression":0,"fear":0,"mark":0,"player_suppression":0,"player_fear":0,"player_mark":0,"enemy_guard":0}
-const SPECIALS={"AWE-001":"Shared Signal","AWE-002":"Feedback Loop","AWE-003":"Feedback Loop","AWE-004":"Pattern Lock","AWE-005":"Resonant Lattice","AWE-006":"Resonant Lattice","AWE-007":"Aperture","AWE-008":"Impossible Angle","AWE-009":"Impossible Angle","AWE-010":"Chromatic Sweep","AWE-013":"Hyphal Touch","AWE-022":"Hinge Lock","AWE-028":"Umbra Bite","AWE-037":"Dead Air","AWE-061":"Object Shift","AWE-063":"Dead Air","AWE-064":"Dead Air","AWE-109":"Aperture","AWE-110":"Impossible Angle","AWE-125":"Quiet Ruin","AWE-129":"Doorway Slip"}
 static func effect(data:Dictionary,p:Dictionary)->String:return data.abilities[p.id].effect
 static func effectiveness(data:Dictionary,ty:String,ids:Array)->float:
 	var i=data.affinity.types.find(ty);var r=1.0
@@ -35,7 +34,7 @@ static func intent(data:Dictionary,b:Dictionary)->Dictionary:
 	var tactical=Difficulty.intent(data,b)
 	if not tactical.is_empty():
 		if tactical.kind in ["attack","surge","pounce"]:
-			var specific=str(SPECIALS.get(b.enemy.id,""))
+			var specific=Growth.signature(data,str(b.enemy.id))
 			if (tactical.kind=="surge" or turn%3==0) and data.moves.has(specific) and int(b.enemy.pp.get(specific,data.moves[specific].get("pp",10)))>0:tactical.move=specific
 			if int(b.enemy.pp.get(tactical.move,data.moves[tactical.move].get("pp",99)))<=0:tactical.move="Strike"
 			tactical.caption=tactical.kind.to_upper()+" / "+str(tactical.move).to_upper()
@@ -48,7 +47,7 @@ static func intent(data:Dictionary,b:Dictionary)->Dictionary:
 	var kind="surge" if b.charging else "charge" if cycle==2 else "test" if cycle==1 else "attack"
 	var name="Strike" if kind=="test" else str(data.primary.get(e.affinities[0],"Strike"))
 	if modern(b) and (kind=="surge" or (kind=="attack" and turn%3==0)):
-		var special=str(SPECIALS.get(b.enemy.id,""))
+		var special=Growth.signature(data,str(b.enemy.id))
 		if data.moves.has(special) and int(b.enemy.pp.get(special,data.moves[special].get("pp",10)))>0:name=special
 	if kind!="charge" and modern(b) and int(b.enemy.pp.get(name,data.moves[name].get("pp",99)))<=0:name="Strike"
 	var title={"surge":"CHARGED SURGE · Guard or Disrupt","charge":"GATHER RESONANCE · opening","test":"TESTING STRIKE","attack":"AFFINITY ATTACK"}[kind]

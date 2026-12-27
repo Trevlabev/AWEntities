@@ -1,3 +1,1 @@
-# AWEntities: IRREGULAR — 0.20 Alpha browser candidate
-
-The static split loader reconstructs the exact native Godot game pack and WebAssembly runtime. Source and release qualification are in the main repository release record.
+AWEntities: IRREGULAR 0.20.1 Alpha / Project Convergence. Content-addressed Godot 4.8 runtime from the independently qualified 0.20.1 editable project. Public alpha, not certified production. Historical 0.20 and 0.12 payloads remain for rollback.

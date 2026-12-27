@@ -212,7 +212,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.20 ALPHA  /  CONVERGENCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.20.1 ALPHA  /  CONVERGENCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -832,20 +832,42 @@ func toggle_music():
 	if music_fade and music_fade.is_valid():music_fade.kill()
 	spare_music.stop();music.volume_db=-80.0 if muted else music_volume_db
 	save_audio_preferences()
+# Godot reports playing=false for a stream paused by application focus.
+# Treat that current stream as active until focus resumes it.
+func current_music_active()->bool:
+	return music.playing or (audio_suspended and music.stream_paused and music.stream!=null)
+func settle_music_one_shot():
+	var completed=music_one_shot
+	music_one_shot=""
+	if completed=="ending" and music_context=="ending":music_context_done=true
+	if music_key==completed:music_key=""
 func music_finished(player_in:AudioStreamPlayer):
 	if player_in!=music or music_one_shot.is_empty() or music_key!=music_one_shot:return
-	music_one_shot=""
-	if music_context=="ending":music_context_done=true
-	music_key="";refresh_music()
+	settle_music_one_shot();refresh_music()
 func refresh_music():
-	if not music_one_shot.is_empty() and (music.playing or music_key==music_one_shot):return
+	if not music_one_shot.is_empty():
+		if music_key==music_one_shot and current_music_active():return
+		# A failed/stopped player may never emit finished. Do not latch
+		# silence or leave another valid regional cue blocked indefinitely.
+		settle_music_one_shot()
 	var ctx="" if music_context_done else music_context
 	var chosen=MusicPolicy.resolve(running,str(state.g.map),state.g.flags,not state.g.party.is_empty(),state.g.battle,ctx,music_prelude)
 	play_music(chosen)
-func play_music(key:String):
+func play_music(key:String,restart_event:bool=false):
 	var chosen=MusicPolicy.available(key,available_music)
 	if chosen.is_empty():return # preserve current valid stream, never stop for missing assets
-	if chosen==music_key and music.playing:return
+	if chosen==music_key:
+		if restart_event and MusicPolicy.ONE_SHOTS.has(chosen):
+			# A second committed manifestation is a distinct musical
+			# event even when the first cue has not finished. Restart the
+			# same player at zero; do not crossfade two copies or lose
+			# the suspended regional cue's saved position.
+			if music_fade and music_fade.is_valid():music_fade.kill()
+			spare_music.stop();music.stop();music.stream_paused=false
+			music.volume_db=-80.0 if muted else music_volume_db
+			music.play(0.0);music.stream_paused=audio_suspended
+			return
+		if current_music_active():return
 	if music_fade and music_fade.is_valid():music_fade.kill()
 	spare_music.stop()
 	var p="res://assets/music/"+chosen+".ogg"
@@ -876,8 +898,8 @@ func play_music(key:String):
 		music_fade.chain().tween_callback(func():if old!=music:old.stop())
 	else:old.stop()
 func play_one_shot(key:String):
-	if not available_music.has(key):return
-	music_one_shot=key;play_music(key)
+	if not MusicPolicy.ONE_SHOTS.has(key) or not available_music.has(key):return
+	music_one_shot=key;play_music(key,true)
 func clear_music_context():
 	music_context="";music_prelude=false;music_context_done=false
 	if music_one_shot in ["ending","return"]:music_one_shot=""
@@ -2315,7 +2337,7 @@ func affinity_tint(affinity:String)->Color:
 	return Color(palette.get(affinity,"#e1d4b4"))
 func begin_signature(move:String,origin:Vector2,target:Vector2,tint:Color)->Node2D:
 	if not SignatureTechnique.TECHNIQUES.has(move):return null
-	var fx=SignatureTechnique.new();fx.configure(move,origin,target,tint);battle_effects.add_child(fx);return fx
+	var fx=SignatureTechnique.new();fx.configure(move,origin,target,tint,reduced_scene_motion);battle_effects.add_child(fx);return fx
 func finish_signature(fx:Node2D):
 	while is_instance_valid(fx) and not fx.settled:await get_tree().process_frame
 	clear(fx)
@@ -2442,14 +2464,19 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		if is_instance_valid(battle_ally_hp):battle_ally_hp.size.x=197*ally_before/maxf(1,p.maxHp)
 		if is_instance_valid(battle_ally_health):battle_ally_health.text=str(ally_before)+"/"+str(int(p.maxHp))+" HP"
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#b5e8cf"),"PARTNER SWITCH")
-	if not r.get("bound",false) and (committed_ally<ally_before or r.get("lost",false)):
+	if int(r.get("player_healed",0))>0:
+		ally_before=int(r.player_hp_after_player)
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#a4dfbc"),"+"+str(r.player_healed)+" HP","Mold")
+		await animate_health(battle_ally_hp,battle_ally_health,ally_before,p.maxHp,197)
+	var incoming_damage=int(r.get("enemy_damage",maxi(0,ally_before-committed_ally)))
+	if not r.get("bound",false) and (incoming_damage>0 or r.get("lost",false)):
 		var enemy_type=str(r.get("enemy_type","Neutral"))
 		var signature=begin_signature(str(r.get("enemy_move","")),enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type))
 		await actor_gesture(enemy_view,"strike",-1.0)
 		if signature!=null:await finish_signature(signature)
 		else:
 			var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
-		ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(ally_before-committed_ally)+" HP",enemy_type);ally_view.modulate=Color.WHITE
+		ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
 		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) else committed_ally,p.maxHp,197)
 	if r.get("opponent_changed",false):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"PARTNER WITHDRAWN","Resonance")
@@ -2490,5 +2517,9 @@ func show_containment_report(id:String,result:Dictionary={}):
 	var in_party=str(result.get("bound_destination",""))=="party" if result.has("bound_destination") else state.g.party.any(func(p):return p.id==id)
 	layer.add_child(label("RECORD UPDATED  /  "+("PARTY" if in_party else "RESERVE"),Vector2(225,128),Vector2(220,21),12,Color("#a6e5c8")))
 	var growth_note="\nLearned "+", ".join(result.get("learned",[])) if not result.get("learned",[]).is_empty() else ""
-	var msg=label(state.last_message+"\n+"+str(result.get("xp",0))+" XP / +"+str(result.get("credits",0))+" CR"+growth_note,Vector2(225,153),Vector2(216,55),11,PAPER);msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(msg)
+	var signature=str(result.get("bound_signature",""))
+	var report_y=153 if signature.is_empty() else 172
+	if not signature.is_empty():
+		var feature=label("SIGNATURE / "+signature.to_upper(),Vector2(225,151),Vector2(216,18),10,GOLD);feature.name="BoundSignature";layer.add_child(feature)
+	var msg=label(state.last_message+"\n+"+str(result.get("xp",0))+" XP / +"+str(result.get("credits",0))+" CR"+growth_note,Vector2(225,report_y),Vector2(216,214-report_y),10 if not signature.is_empty() else 11,PAPER);msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(msg)
 	var c=button("CONTINUE",Vector2(225,222),Vector2(220,30),close_panel);decorate_command(c,"dossier",Color("#d9d4a0"),true);layer.add_child(c)

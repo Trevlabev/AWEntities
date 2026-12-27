@@ -2,11 +2,17 @@ extends RefCounted
 # Pure progression calculations. State owns all durable unit mutations.
 const MAX_LEVEL=20
 const XP_STEP=14
+# Existing phenomenon-specific encounter techniques are also the learnable
+# identities of bound partners. Starter family thresholds remain separate.
+const SIGNATURES={"AWE-001":"Shared Signal","AWE-002":"Feedback Loop","AWE-003":"Feedback Loop","AWE-004":"Pattern Lock","AWE-005":"Resonant Lattice","AWE-006":"Resonant Lattice","AWE-007":"Aperture","AWE-008":"Impossible Angle","AWE-009":"Impossible Angle","AWE-010":"Chromatic Sweep","AWE-013":"Hyphal Touch","AWE-022":"Hinge Lock","AWE-028":"Umbra Bite","AWE-037":"Dead Air","AWE-061":"Object Shift","AWE-063":"Dead Air","AWE-064":"Dead Air","AWE-109":"Aperture","AWE-110":"Impossible Angle","AWE-125":"Quiet Ruin","AWE-129":"Doorway Slip"}
 const FAMILIES={
 	"FAM-001":{"first":"Shared Signal","second":"Feedback Loop","growth":{"atk":1,"def":1,"sp":3,"res":1,"spd":2},"forms":["AWE-001","AWE-002","AWE-003"]},
 	"FAM-002":{"first":"Pattern Lock","second":"Resonant Lattice","growth":{"atk":1,"def":2,"sp":1,"res":3,"spd":1},"forms":["AWE-004","AWE-005","AWE-006"]},
 	"FAM-003":{"first":"Aperture","second":"Impossible Angle","growth":{"atk":2,"def":1,"sp":2,"res":2,"spd":1},"forms":["AWE-007","AWE-008","AWE-009"]}
 }
+static func signature(data:Dictionary,id:String)->String:
+	var name=str(SIGNATURES.get(id,""))
+	return name if data.moves.has(name) else ""
 static func family(data:Dictionary,id:String)->Dictionary:
 	return FAMILIES.get(data.entities[id].family,{})
 static func stats(data:Dictionary,unit:Dictionary,calibration=false)->Dictionary:
@@ -20,7 +26,10 @@ static func stats(data:Dictionary,unit:Dictionary,calibration=false)->Dictionary
 	return out
 static func unlocked(data:Dictionary,unit:Dictionary)->Array:
 	var e=data.entities[unit.id];var f=family(data,unit.id);var out=[]
-	if f.is_empty():return out
+	if f.is_empty():
+		var name=signature(data,str(unit.id))
+		if not name.is_empty():out.append(name)
+		return out
 	if int(unit.level)>=6:out.append(f.first)
 	if int(unit.level)>=8 and int(e.stage)>=1:out.append(f.second)
 	return out
