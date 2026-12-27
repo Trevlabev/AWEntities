@@ -594,6 +594,22 @@ func show_journal():
 	if state.flag("annexAccess"):
 		var t=Label.new();t.text="UNFILED ROOM · "+state.annex_objective();t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;v.add_child(t)
 	layer.add_child(button("RETURN",Vector2(28,239),Vector2(424,26),close_panel))
+# Original vector instrument panels, command glyphs, and containment reticle.
+func battle_art(parent:Control,key:String,p:Vector2,extent:Vector2)->TextureRect:
+	var n=image(parent,load("res://assets/ui/"+key+".svg"),p,extent)
+	n.name=key.validate_node_name();n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;return n
+func instrument_style(tint:Color,active=false,disabled=false)->StyleBoxFlat:
+	var st=style(Color("#283d37") if active else Color("#1a2b30") if not disabled else Color("#151e23"),tint if active else Color("#55726e") if not disabled else Color("#3b4b4d"),0)
+	st.border_width_left=3;st.border_width_bottom=2;st.content_margin_left=5;st.content_margin_right=3;st.content_margin_top=1;st.content_margin_bottom=1
+	return st
+func decorate_command(c:Button,key:String,tint:Color=Color("#b7cdb6"),active=false):
+	c.add_theme_stylebox_override("normal",instrument_style(tint,active))
+	c.add_theme_stylebox_override("hover",instrument_style(tint,true))
+	c.add_theme_stylebox_override("pressed",instrument_style(Color("#e6c48d"),true))
+	c.add_theme_stylebox_override("disabled",instrument_style(tint,false,true))
+	c.add_theme_color_override("font_color",Color("#e4e5d7"));c.add_theme_color_override("font_disabled_color",Color("#8b9790"))
+	if ResourceLoader.exists("res://assets/ui/icon-"+key+".svg"):
+		c.icon=load("res://assets/ui/icon-"+key+".svg");c.expand_icon=true;c.add_theme_constant_override("icon_max_width",13);c.alignment=HORIZONTAL_ALIGNMENT_LEFT
 func show_battle():
 	clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true;refresh_music();battle_menu_mode="commands";selected_anchor="Standard";build_battle()
 func build_battle():
@@ -604,35 +620,35 @@ func build_battle():
 	var p=state.g.party[int(state.g.active)];var e=b.enemy
 	var field_art=image(battle_layer,texture("battle-"+state.map_data().theme),Vector2.ZERO,Vector2(480,288),true);field_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	# Tangible contact shadows tie the actual creature sprites to the field.
-	for stand in [[Vector2(102,190),Vector2(61,12)],[Vector2(372,155),Vector2(62,12)]]:
+	for stand in [[Vector2(111,187),Vector2(83,14)],[Vector2(364,157),Vector2(76,12)]]:
 		var shadow=Polygon2D.new();shadow.position=stand[0];var points=PackedVector2Array()
 		for j in range(33):points.append(Vector2(cos(float(j)*TAU/32)*stand[1].x,sin(float(j)*TAU/32)*stand[1].y))
 		shadow.polygon=points;shadow.color=Color("#08141a75");battle_layer.add_child(shadow)
-	enemy_view=image(battle_layer,texture(e.id+"-front"),Vector2(310,37),Vector2(126,122))
-	ally_view=image(battle_layer,texture(p.id+"-back"),Vector2(41,85),Vector2(125,113))
+	enemy_view=image(battle_layer,texture(e.id+"-front"),Vector2(279,30),Vector2(170,142))
+	ally_view=image(battle_layer,texture(p.id+"-back"),Vector2(22,69),Vector2(178,137))
 	enemy_view.pivot_offset=enemy_view.size*.5;ally_view.pivot_offset=ally_view.size*.5
-	rect(battle_layer,Vector2.ZERO,Vector2(480,22),Color("#101b24f2"));rect(battle_layer,Vector2(0,21),Vector2(480,1),GOLD)
-	battle_layer.add_child(label("FIELD  /  "+str(b.field).to_upper(),Vector2(8,3),Vector2(318,15),10,GOLD))
+	battle_art(battle_layer,"incident-header",Vector2.ZERO,Vector2(480,24))
+	battle_layer.add_child(label("FIELD ENCOUNTER  /  "+str(b.field).to_upper(),Vector2(12,4),Vector2(362,15),10,GOLD))
 	battle_layer.add_child(label("ROUND "+str(int(b.turn)+1),Vector2(400,3),Vector2(76,15),10,PAPER))
-	rect(battle_layer,Vector2(7,27),Vector2(215,59),Color("#14232bed"));rect(battle_layer,Vector2(7,27),Vector2(2,59),RED)
-	battle_layer.add_child(label(data_name(e.id).to_upper()+"  ·  LV "+str(int(e.level)),Vector2(14,29),Vector2(203,17),12,GOLD))
-	battle_layer.add_child(label(" / ".join(state.data.entities[e.id].affinities)+"  ·  "+state.data.entities[e.id].protocol,Vector2(14,46),Vector2(203,13),9,PAPER))
-	battle_enemy_hp=hp_bar(battle_layer,Vector2(14,61),Vector2(198,7),e.hp,e.maxHp)
-	battle_enemy_health=label(str(int(e.hp))+"/"+str(int(e.maxHp))+" HP",Vector2(14,70),Vector2(198,13),9);battle_layer.add_child(battle_enemy_health)
+	battle_art(battle_layer,"enemy-telemetry",Vector2(6,28),Vector2(220,65))
+	battle_layer.add_child(label(data_name(e.id).to_upper()+"  ·  LV "+str(int(e.level)),Vector2(17,31),Vector2(199,22),15,Color("#f2dcc3")))
+	battle_layer.add_child(label(" / ".join(state.data.entities[e.id].affinities)+"  ·  "+state.data.entities[e.id].protocol,Vector2(17,52),Vector2(199,13),9,Color("#d3b4a7")))
+	battle_enemy_hp=hp_bar(battle_layer,Vector2(17,68),Vector2(198,7),e.hp,e.maxHp)
+	battle_enemy_health=label(str(int(e.hp))+"/"+str(int(e.maxHp))+" HP",Vector2(17,77),Vector2(198,13),9);battle_layer.add_child(battle_enemy_health)
 	# Intent is generated by the state authority rather than a visual guess.
-	rect(battle_layer,Vector2(228,27),Vector2(244,17),Color("#352e2acd"))
-	battle_layer.add_child(label("INTENT  /  "+state.forecast(),Vector2(234,29),Vector2(232,13),9,GOLD))
-	rect(battle_layer,Vector2(261,151),Vector2(212,43),Color("#12232ce8"));rect(battle_layer,Vector2(261,151),Vector2(2,43),Color("#a8e7b0"))
-	battle_layer.add_child(label(data_name(p.id).to_upper()+"  ·  LV "+str(int(p.level)),Vector2(268,153),Vector2(198,17),12,GOLD))
-	battle_ally_hp=hp_bar(battle_layer,Vector2(268,171),Vector2(197,8),p.hp,p.maxHp)
-	battle_ally_health=label(str(int(p.hp))+"/"+str(int(p.maxHp))+" HP   ·   "+str(int(p.xp))+" XP",Vector2(268,181),Vector2(196,12),9);battle_layer.add_child(battle_ally_health)
+	rect(battle_layer,Vector2(238,25),Vector2(234,16),Color("#352e2ad9"))
+	battle_layer.add_child(label("INTENT  /  "+state.forecast(),Vector2(243,27),Vector2(225,13),9,GOLD))
+	battle_art(battle_layer,"ally-telemetry",Vector2(258,145),Vector2(216,51))
+	battle_layer.add_child(label(data_name(p.id).to_upper()+"  ·  LV "+str(int(p.level)),Vector2(269,148),Vector2(197,20),14,Color("#d9edce")))
+	battle_ally_hp=hp_bar(battle_layer,Vector2(269,169),Vector2(197,8),p.hp,p.maxHp)
+	battle_ally_health=label(str(int(p.hp))+"/"+str(int(p.maxHp))+" HP   ·   "+str(int(p.xp))+" XP",Vector2(269,180),Vector2(196,12),9);battle_layer.add_child(battle_ally_health)
 	battle_effects=Node2D.new();battle_effects.name="BattleEffects";battle_effects.z_index=4;battle_layer.add_child(battle_effects)
 	render_battle_controls(battle_menu_mode)
 func hp_bar(parent:Control,p:Vector2,s:Vector2,h:float,maxhp:float)->ColorRect:
 	rect(parent,p,s,Color("#35444a"))
 	return rect(parent,p,Vector2(s.x*h/maxf(1,maxhp),s.y),Color("#a1c397") if h/maxf(1,maxhp)>.3 else RED)
 func battle_button(text:String,p:Vector2,s:Vector2,cb:Callable)->Button:
-	var c=button(text,p,s,cb);battle_controls.add_child(c);return c
+	var c=button(text,p,s,cb);decorate_command(c,"");battle_controls.add_child(c);return c
 func set_battle_detail(text:String):
 	if is_instance_valid(battle_detail):battle_detail.text=text
 func move_hint(d:Dictionary)->String:
@@ -644,7 +660,7 @@ func battle_move_button(name:String,index:int,protocol=false):
 	var short={"Observe":"Observe · research","Reconcile":"Reconcile · sync","Scan Field":"Scan Field · trace","Guard":"Guard · brace"}
 	var txt=short.get(name,name) if protocol else name+"  ·  "+d.type+"  ·  "+str(d.pp)+"/"+str(d.max_pp)
 	var c=battle_button(txt,Vector2(9+(index%2)*234,229+floor(index/2.0)*25),Vector2(228,22),func():battle_use("move",name))
-	c.set_meta("move_id",name);c.disabled=not d.allowed;c.tooltip_text=move_hint(d)
+	decorate_command(c,"protocol" if protocol else "technique",affinity_tint(d.type));c.set_meta("move_id",name);c.disabled=not d.allowed;c.tooltip_text=move_hint(d)
 	c.mouse_entered.connect(func():set_battle_detail(move_hint(d)));c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
 func render_battle_controls(mode:String="commands"):
 	if state.g.battle==null or battle_animating:return
@@ -652,23 +668,27 @@ func render_battle_controls(mode:String="commands"):
 	clear(battle_controls);battle_controls=Control.new();battle_controls.name="BattleCommands";battle_controls.size=Vector2(480,288);battle_controls.mouse_filter=Control.MOUSE_FILTER_IGNORE;battle_layer.add_child(battle_controls)
 	call_deferred("focus_battle_commands",battle_controls)
 	var b=state.g.battle
-	var panel_y=189.0 if mode=="bind" else 199.0
-	rect(battle_controls,Vector2(0,panel_y),Vector2(480,288-panel_y),Color("#111e27fa"));rect(battle_controls,Vector2(0,panel_y),Vector2(480,2),GOLD)
+	var panel_y=172.0 if mode=="bind" else 188.0
+	battle_art(battle_controls,"containment-deck" if mode=="bind" else "command-deck",Vector2(0,panel_y),Vector2(480,288-panel_y))
 	var title=state.last_message
 	if mode=="commands":
-		battle_detail=label(title,Vector2(10,204),Vector2(459,24),10,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
-		var choices=[["TECHNIQUES",func():render_battle_controls("techniques")],["PROTOCOL",func():render_battle_controls("protocol")],["BIND",func():render_battle_controls("bind")],["PARTY",show_battle_switch],["DOSSIER",func():render_battle_controls("dossier")],["WITHDRAW",func():battle_use("retreat","")]]
+		battle_controls.add_child(label("OPERATIONS LOG",Vector2(11,194),Vector2(170,15),10,GOLD))
+		rect(battle_controls,Vector2(11,212),Vector2(176,1),Color("#6c8b80"))
+		var sc=ScrollContainer.new();sc.position=Vector2(10,218);sc.size=Vector2(177,62);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;battle_controls.add_child(sc)
+		battle_detail=Label.new();battle_detail.text=title;battle_detail.custom_minimum_size.x=167;battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_detail.add_theme_font_size_override("font_size",11);battle_detail.add_theme_color_override("font_color",PAPER);sc.add_child(battle_detail)
+		var choices=[["TECHNIQUES","technique",func():render_battle_controls("techniques")],["PROTOCOL","protocol",func():render_battle_controls("protocol")],["BIND","bind",func():render_battle_controls("bind")],["PARTY","party",show_battle_switch],["DOSSIER","dossier",func():render_battle_controls("dossier")],["WITHDRAW","withdraw",func():battle_use("retreat","")]]
 		for i in range(choices.size()):
-			var c=battle_button(choices[i][0],Vector2(8+(i%3)*157,230+floor(i/3.0)*25),Vector2(150,22),choices[i][1])
+			var c=battle_button(choices[i][0],Vector2(198+(i%2)*137,196+floor(i/2.0)*29),Vector2(132,25),choices[i][2])
+			decorate_command(c,choices[i][1],Color("#dfc080") if choices[i][1]=="bind" else Color("#9fcab5"))
 			if choices[i][0] in ["BIND","WITHDRAW"]:c.disabled=b.trainer
 			if choices[i][0]=="PARTY":c.disabled=state.g.party.size()<2
 		return
 	if mode=="techniques" or mode=="protocol":
 		var names=state.g.party[int(state.g.active)].moves.duplicate() if mode=="techniques" else ["Observe","Reconcile","Scan Field","Guard"]
 		if mode=="techniques":names=names.filter(func(n):return n!="Guard")
-		battle_controls.add_child(label("TECHNIQUES" if mode=="techniques" else "CONTAINMENT PROCEDURES",Vector2(9,203),Vector2(320,14),10,GOLD))
-		battle_button("BACK",Vector2(403,202),Vector2(68,20),func():render_battle_controls())
-		battle_detail=label(move_hint(state.move_details(names[0])) if not names.is_empty() else "No techniques available",Vector2(9,217),Vector2(393,12),9,PAPER);battle_controls.add_child(battle_detail)
+		battle_controls.add_child(label("TECHNIQUES" if mode=="techniques" else "CONTAINMENT PROCEDURES",Vector2(12,194),Vector2(320,16),11,GOLD))
+		battle_button("BACK",Vector2(403,191),Vector2(68,20),func():render_battle_controls())
+		battle_detail=label(move_hint(state.move_details(names[0])) if not names.is_empty() else "No techniques available",Vector2(12,212),Vector2(458,14),10,PAPER);battle_controls.add_child(battle_detail)
 		for i in range(mini(4,names.size())):battle_move_button(names[i],i,mode=="protocol")
 		return
 	if mode=="dossier":
@@ -683,18 +703,23 @@ Protocol: "+d.protocol+" · "+("READY" if d.ready else "NOT YET READY")+"
 		var d=state.bind_details(selected_anchor)
 		if d.is_empty():selected_anchor="Standard";d=state.bind_details(selected_anchor)
 		var status="TRAINER ENCOUNTER" if d.trainer else "PROTOCOL ALIGNED" if d.ready else "PROTOCOL BLOCKED" if d.hard_block else "PROTOCOL INCOMPLETE"
-		battle_controls.add_child(label("CONTAINMENT  /  "+d.protocol.to_upper()+"  ·  "+status,Vector2(9,193),Vector2(460,15),10,GOLD if d.ready else PAPER))
-		battle_detail=label(d.hint,Vector2(9,208),Vector2(462,14),9,PAPER);battle_controls.add_child(battle_detail)
+		battle_art(battle_controls,"containment-reticle",Vector2(284,24),Vector2(160,160))
+		battle_controls.add_child(label("RESONANCE ANALYSIS  /  "+d.protocol.to_upper(),Vector2(12,177),Vector2(304,18),12,GOLD))
+		battle_controls.add_child(label(status,Vector2(12,195),Vector2(304,13),9,Color("#a6e5c8") if d.ready else Color("#ebbc91")))
+		battle_controls.add_child(label(str(roundi(d.chance*100))+"%",Vector2(365,176),Vector2(102,34),24,Color("#b8edd0") if d.can_attempt else RED))
+		battle_detail=label(d.hint,Vector2(12,209),Vector2(456,14),9,PAPER);battle_controls.add_child(battle_detail)
 		var anchors=["Standard","Harmonic","Isolation","Dimensional","Material"]
 		for i in range(anchors.size()):
 			var id=anchors[i];var item=state.bind_details(id)
-			var c=battle_button(id+"  "+str(item.quantity)+"×  "+str(roundi(item.chance*100))+"%",Vector2(8+(i%3)*157,223+floor(i/3.0)*24),Vector2(150,21),func():selected_anchor=id;render_battle_controls("bind"))
-			c.set_meta("anchor_id",id)
-			c.tooltip_text=("Affinity match · " if item.compatible else "No affinity bonus · ")+str(roundi(item.chance*100))+"% binding chance."
-			if id==selected_anchor:c.add_theme_stylebox_override("normal",style(Color("#3d5b50"),GOLD))
-		battle_button("BACK",Vector2(8,270),Vector2(78,17),func():render_battle_controls())
+			var x=8+i*94
+			var c=battle_button(id+"
+"+str(item.quantity)+"×  "+str(roundi(item.chance*100))+"%",Vector2(x,225),Vector2(90,34),func():selected_anchor=id;render_battle_controls("bind"))
+			decorate_command(c,id.to_lower(),Color("#a1e2c2") if item.compatible else Color("#baab80"),id==selected_anchor)
+			c.set_meta("anchor_id",id);c.tooltip_text=("Affinity match · " if item.compatible else "No affinity bonus · ")+str(roundi(item.chance*100))+"% binding chance."
+			c.add_theme_font_size_override("font_size",10)
+		battle_button("BACK",Vector2(8,268),Vector2(78,17),func():render_battle_controls())
 		battle_controls.add_child(label(selected_anchor+" selected  ·  "+("affinity match" if d.compatible else "no affinity bonus"),Vector2(92,270),Vector2(218,14),9,PAPER))
-		var seal=battle_button("ATTEMPT  "+str(roundi(d.chance*100))+"%",Vector2(320,266),Vector2(150,21),func():battle_use("bind",selected_anchor));seal.disabled=not d.can_attempt;seal.tooltip_text="Spend exactly one "+selected_anchor+" anchor." if d.can_attempt else "This procedure is not currently available."
+		var seal=battle_button("ATTEMPT  "+str(roundi(d.chance*100))+"%",Vector2(320,264),Vector2(150,22),func():battle_use("bind",selected_anchor));decorate_command(seal,"bind",Color("#d9c184"),true);seal.disabled=not d.can_attempt;seal.tooltip_text="Spend exactly one "+selected_anchor+" anchor." if d.can_attempt else "This procedure is not currently available."
 func focus_battle_commands(panel):
 	if not is_instance_valid(panel) or battle_animating:return
 	var first:Button
@@ -782,4 +807,17 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 	clear(battle_layer);battle_layer=null;battle_controls=null;modal=false;if shown_map!=state.g.map:load_map()
 	set_partner();refresh_music()
 	var title="RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
-	show_panel(title,state.last_message,[["CONTINUE",close_panel]],enemy_id+"-front" if result.get("bound",false) and not enemy_id.is_empty() else "")
+	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id)
+	else:show_panel(title,state.last_message,[["CONTINUE",close_panel]])
+func show_containment_report(id:String):
+	modal=true;new_layer();rect(layer,Vector2.ZERO,Vector2(480,288),Color("#09141cea"))
+	battle_art(layer,"result-plate",Vector2(13,21),Vector2(454,246))
+	battle_art(layer,"containment-reticle",Vector2(31,53),Vector2(178,178))
+	var creature=image(layer,texture(id+"-front"),Vector2(44,62),Vector2(152,152));creature.name="ConfirmedSpecimen"
+	layer.add_child(label("RESONANCE ESTABLISHED",Vector2(225,41),Vector2(230,28),18,Color("#c8efd0")))
+	layer.add_child(label(id+" / "+data_name(id).to_upper(),Vector2(225,73),Vector2(221,24),15,GOLD))
+	layer.add_child(label(" / ".join(state.data.entities[id].affinities),Vector2(225,101),Vector2(220,17),11,PAPER))
+	var in_party=state.g.party.any(func(p):return p.id==id)
+	layer.add_child(label("RECORD UPDATED  /  "+("PARTY" if in_party else "RESERVE"),Vector2(225,128),Vector2(220,21),12,Color("#a6e5c8")))
+	var msg=label(state.last_message,Vector2(225,153),Vector2(216,55),11,PAPER);msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(msg)
+	var c=button("CONTINUE",Vector2(225,222),Vector2(220,30),close_panel);decorate_command(c,"dossier",Color("#d9d4a0"),true);layer.add_child(c)
