@@ -357,6 +357,25 @@ func bind_chance(anchor:String)->float:
 	var ratio=float(b.enemy.hp)/b.enemy.maxHp
 	var h=1+.3*ratio if e.protocol=="Appeasement" else 1+1.5*(1-ratio)
 	return clampf((.18 if int(e.index)==125 else .26)*h*(1.3 if b.suppressed else 1.0)*(2.0 if ready else 1.25)*(1.5 if match_aff else 1.0)*(1+.1*int(g.research.get(e.id,{}).get("level",0))),0,.98)
+# Read-only presentation contracts; action() remains the only turn authority.
+func move_details(name:String)->Dictionary:
+	if g.battle==null or not data.moves.has(name):return {}
+	var b=g.battle;var p=g.party[int(g.active)];var m=data.moves[name]
+	var is_utility=name in ["Observe","Reconcile","Scan Field"]
+	var pp=int(p.pp.get(name,m.get("pp",99)))
+	var allowed=(p.moves.has(name) or name in ["Observe","Reconcile","Scan Field","Guard"]) and (pp>0 or is_utility)
+	var hit={"amount":0,"mult":1.0}
+	if int(m.get("power",0))>0:hit=damage(p,b.enemy,m,b.field)
+	var amount=0
+	if int(m.get("power",0))>0:
+		amount=maxi(1,roundi(hit.amount*(1.2 if b.last==name and effect(p)=="repeat" else 1.0)*(1.1 if b.marked or m.get("effect","")=="mark" else 1.0)))
+	return {"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
+func bind_details(anchor:String)->Dictionary:
+	if g.battle==null or not ANCHOR_AFFINITY.has(anchor):return {}
+	var b=g.battle;var e=data.entities[b.enemy.id];var match_aff=false
+	for a in e.affinities:match_aff=match_aff or ANCHOR_AFFINITY[anchor].has(a)
+	var chance=bind_chance(anchor);var quantity=int(g.anchors.get(anchor,0))
+	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":e.protocol,"hint":e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
 func forecast()->String:
 	if g.battle==null:return ""
 	if g.battle.charging:return "CHARGED SURGE · Guard or Disrupt"
@@ -416,10 +435,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		if p.pp[arg]<=0:note("Technique exhausted.");return {"ok":false}
 		p.pp[arg]-=1
 	var repeated=b.last==arg;var ef=m.get("effect","")
-	var amount=0
-	if m.get("power",0)>0:
-		var hit=damage(p,b.enemy,m,b.field)
-		amount=maxi(1,roundi(hit.amount*(1.2 if repeated and effect(p)=="repeat" else 1.0)*(1.1 if b.marked or ef=="mark" else 1.0)))
+	var amount=int(move_details(arg).damage)
 	if repeated:b.repeat=true;learn(e.id);g.research[e.id].proof.repeat=true
 	b.last=arg
 	match ef:

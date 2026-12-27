@@ -6,7 +6,7 @@ func check(ok:bool,msg:String):
 func _initialize():call_deferred("run")
 func buttons_ok(container:Control, context:String):
 	var buttons=container.get_children().filter(func(n):return n is Button)
-	var valid=true
+	var valid=not buttons.is_empty()
 	for i in range(buttons.size()):
 		var r=buttons[i].get_rect()
 		if not Rect2(Vector2.ZERO,Vector2(480,288)).encloses(r):
@@ -47,9 +47,13 @@ func run():
 	m.state.g.x=10;m.state.g.y=8;m.load_map();m.handle(m.state.interact("training"));await process_frame;await process_frame
 	image_box(m.battle_layer,Vector2(480,288),"battle background")
 	check(m.enemy_view.size==Vector2(126,122) and m.ally_view.size==Vector2(125,113),"battle sprites fit their authored boxes")
-	buttons_ok(m.battle_layer,"battle")
+	buttons_ok(m.battle_controls,"battle command panel")
+	m.render_battle_controls("techniques");await process_frame;await process_frame;buttons_ok(m.battle_controls,"technique selection")
+	m.render_battle_controls("protocol");await process_frame;await process_frame;buttons_ok(m.battle_controls,"protocol procedures")
+	m.render_battle_controls("dossier");await process_frame;await process_frame;buttons_ok(m.battle_controls,"battle dossier")
 	m.state.g.battle=null;m.state.g.party.append(m.state.unit("AWE-007"));m.state.begin_battle("AWE-001","wild","Native QA",false);m.show_battle();await process_frame;await process_frame
-	buttons_ok(m.battle_layer,"wild battle with switch, bind and withdrawal")
+	buttons_ok(m.battle_controls,"wild battle with switch, bind and withdrawal")
+	m.render_battle_controls("bind");await process_frame;await process_frame;buttons_ok(m.battle_controls,"all anchor choices and bind confirmation")
 	m.show_battle_switch();await process_frame;await process_frame
 	buttons_ok(m.layer,"battle switch")
 	m.state.g.battle=null;m.clear(m.battle_layer);m.battle_layer=null;m.close_panel();m.show_party();await process_frame;await process_frame

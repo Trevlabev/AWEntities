@@ -20,7 +20,8 @@ func run():
 	var btn=main.layer.get_children().filter(func(n):return n is Button and n.text=="BIND PARTNER")[0];btn.pressed.emit();await process_frame
 	check(main.state.g.party[0].id=="AWE-004" and main.partner.visible,"actual native starter button updates companion")
 	main.state.g.x=10;main.state.g.y=8;main.load_map();main.handle(main.state.interact("training"));await process_frame
-	check(is_instance_valid(main.battle_layer) and main.battle_layer.get_children().filter(func(n):return n is Button and n.text=="Tessellate").size()==1,"actual native battle control")
+	var techniques=main.battle_controls.get_children().filter(func(n):return n is Button and n.text=="TECHNIQUES")[0];techniques.pressed.emit();await process_frame
+	check(is_instance_valid(main.battle_layer) and main.battle_controls.get_children().filter(func(n):return n is Button and n.has_meta("move_id") and n.get_meta("move_id")=="Tessellate").size()==1,"actual native battle technique accessible from command menu")
 	var hp=main.state.g.battle.enemy.hp;await main.battle_use("move","Tessellate");await process_frame
 	check(main.state.g.battle!=null and main.state.g.battle.enemy.hp<hp and not main.battle_animating,"battle control commits damage and animation")
 	main.queue_free();await process_frame;quit(0 if test_ok else 1)
