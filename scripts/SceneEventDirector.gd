@@ -1,0 +1,118 @@
+extends Node2D
+# Presentation-only actor blocking, light and camera. State supplies authored
+# event beats and independently commits all facts and gameplay consequences.
+const Poses=preload("res://scripts/ActorPoseLibrary.gd")
+var camera:Camera2D
+var objects:Node
+var rhea:Sprite2D
+var vale:Sprite2D
+var saved_vale:Dictionary={}
+var field_actor:Sprite2D
+var field_original:Dictionary={}
+var light:CanvasModulate
+var motion:Tween
+var running=false
+var reduce_motion=false
+func configure(owner_camera:Camera2D,object_root:Node,reduced:bool=false):
+	reduce_motion=reduced
+	name="SceneEventDirector";camera=owner_camera;objects=object_root
+	vale=objects.get_node_or_null("Point_briefing") as Sprite2D
+	if is_instance_valid(vale):saved_vale={"texture":vale.texture,"scale":vale.scale,"offset":vale.offset}
+	light=CanvasModulate.new();light.name="SceneLight";light.color=Color.WHITE;add_child(light)
+func foot(x:float,y:float)->Vector2:return Vector2(x*24+12,y*24+24)
+func ensure_rhea()->Sprite2D:
+	if is_instance_valid(rhea):return rhea
+	rhea=Sprite2D.new();rhea.name="CinematicRhea";rhea.z_index=7;add_child(rhea)
+	Poses.set_world_pose(rhea,"rhea","idle");rhea.position=foot(17.5,6)
+	return rhea
+func focus(target:Vector2,zoom:float):
+	if reduce_motion:return
+	motion.tween_property(camera,"position",target,.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	motion.tween_property(camera,"zoom",Vector2.ONE*zoom,.42).set_trans(Tween.TRANS_SINE)
+func play(action:String):
+	if not is_instance_valid(camera) or not is_instance_valid(objects):return
+	running=true
+	if motion and motion.is_valid():motion.kill()
+	motion=create_tween().set_parallel(true)
+	var phone=objects.get_node_or_null("Point_call") as Node2D
+	match action:
+		"rhea_midpoint":
+			var actor=objects.get_node_or_null("Point_rhea-midpoint") as Sprite2D
+			if is_instance_valid(actor):
+				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
+				Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(-11,13),2.3)
+		"lab_overview":
+			focus(foot(9.5,5),2.06)
+		"lab_memetic","lab_patterned","lab_astral":
+			var target_name={"lab_memetic":"starter1","lab_patterned":"starter4","lab_astral":"starter7"}[action]
+			var pod=objects.get_node_or_null("Point_"+target_name) as Sprite2D
+			if is_instance_valid(pod):focus(pod.position+Vector2(0,18),2.75)
+		"lab_rhea":
+			var actor=objects.get_node_or_null("Point_rival") as Sprite2D
+			if is_instance_valid(actor):
+				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
+				Poses.set_world_pose(actor,"rhea","talk");focus(actor.position+Vector2(-14,-7),2.3)
+		"mara_desk","mara_key","noor_first","noor_concern":
+			var is_mara=action.begins_with("mara")
+			var actor=objects.get_node_or_null("Point_clerk" if is_mara else "Point_occupant") as Sprite2D
+			if is_instance_valid(actor):
+				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
+				var role="mara" if is_mara else "occupant"
+				if action=="mara_key":
+					var start=actor.position;var end=field_original.position+Vector2(26,10)
+					motion.tween_method(func(t:float):
+						if is_instance_valid(actor):
+							actor.position=start.lerp(end,t);Poses.set_world_pose(actor,role,"step" if int(t*7)%2==0 else "idle")
+						,0.0,1.0,.85)
+					motion.chain().tween_callback(func():if is_instance_valid(actor):Poses.set_world_pose(actor,role,"concern"))
+					motion.tween_property(light,"color",Color("#b9a18f"),.7)
+					focus(end+Vector2(0,15),2.30)
+				else:
+					Poses.set_world_pose(actor,role,"concern" if action=="noor_concern" else "talk");focus(actor.position+Vector2(13,18),2.22)
+					if action=="noor_concern":motion.tween_property(light,"color",Color("#9fa6bf"),.65)
+		"rhea_dispatch":
+			var actor=ensure_rhea();var desk=objects.get_node_or_null("Point_deploy") as Node2D
+			if is_instance_valid(desk):actor.position=desk.position+Vector2(38,22)
+			Poses.set_world_pose(actor,"rhea","talk");focus(actor.position+Vector2(-12,12),2.22)
+		"rhea_recording":
+			var actor=ensure_rhea();var tape=objects.get_node_or_null("Point_story-guest-eight-tape") as Node2D
+			if is_instance_valid(tape):actor.position=tape.position+Vector2(18,24)
+			Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(12,18),2.24)
+		"rhea_guest":
+			var actor=ensure_rhea();var card=objects.get_node_or_null("Point_story-guest-four-card") as Node2D
+			if is_instance_valid(card):actor.position=card.position+Vector2(-18,24)
+			Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(12,18),2.25)
+		"vale_briefing":
+			if is_instance_valid(vale):Poses.set_world_pose(vale,"vale","talk");focus(vale.position+Vector2(0,21),2.26)
+		"phone_ring":
+			if is_instance_valid(vale):Poses.set_world_pose(vale,"vale","concern")
+			motion.tween_property(light,"color",Color("#7792aa"),.24).from(Color("#f2eee1"))
+			if is_instance_valid(phone):focus(phone.position+Vector2(0,18),2.35)
+		"vale_concern":
+			if is_instance_valid(vale):Poses.set_world_pose(vale,"vale","concern");focus(vale.position+Vector2(12,22),2.26)
+			motion.tween_property(light,"color",Color("#a2b1bd"),.55)
+		"rhea_enter":
+			var actor=ensure_rhea();var origin=foot(17.5,6)
+			var end=foot(12,6);actor.position=origin
+			motion.tween_method(func(p:float):
+				if is_instance_valid(actor):
+					actor.position=origin.lerp(end,p);Poses.set_world_pose(actor,"rhea","step" if int(p*9)%2==0 else "idle")
+			,0.0,1.0,1.3).set_trans(Tween.TRANS_LINEAR)
+			focus(foot(13,6),2.30)
+			motion.chain().tween_callback(func():if is_instance_valid(actor):Poses.set_world_pose(actor,"rhea","concern"))
+		"rhea_concern":
+			var actor=ensure_rhea();actor.position=foot(12,6);Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(-9,5),2.3)
+		"vale_relief":
+			if is_instance_valid(vale):Poses.set_world_pose(vale,"vale","talk");focus(vale.position+Vector2(15,23),2.23)
+			motion.tween_property(light,"color",Color.WHITE,.6)
+func reset():
+	if motion and motion.is_valid():motion.kill()
+	if is_instance_valid(vale) and not saved_vale.is_empty():
+		vale.texture=saved_vale.texture;vale.scale=saved_vale.scale;vale.offset=saved_vale.offset
+	if is_instance_valid(field_actor) and not field_original.is_empty():
+		field_actor.texture=field_original.texture;field_actor.scale=field_original.scale;field_actor.offset=field_original.offset;field_actor.position=field_original.position
+	if is_instance_valid(rhea):rhea.queue_free()
+	if is_instance_valid(light):light.color=Color.WHITE
+	if is_instance_valid(camera):camera.zoom=Vector2(2,2);camera.reset_smoothing()
+	running=false
+	queue_free()

@@ -10,10 +10,12 @@ func run():
 	s.g.flags.register=true
 	s.visit("orientation");s.g.x=10;s.g.y=5
 	var first=s.interact("briefing")
-	check(s.flag("orientation") and first.pages.size()==5,"original briefing stays intact")
+	check(not s.flag("orientation") and first.pages.size()==8,"expanded briefing begins physical response")
 	s.g.x=14;s.g.y=5
 	var call=s.interact("call")
 	check(call.has("observation") and s.g.observations.has("call"),"telephone can be investigated as durable evidence")
+	check(s.choose_orientation_response("ground").ok,"physical response selected")
+	s.g.x=4;s.g.y=5;s.interact("story-notice");s.g.x=10;s.g.y=5;s.interact("briefing")
 	s.visit("reception");s.g.x=13;s.g.y=7;s.interact("story-punchclock")
 	s.g.x=2;s.g.y=5;s.interact("story-quality-misdirected-mail")
 	s.visit("orientation");s.g.x=10;s.g.y=5

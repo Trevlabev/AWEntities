@@ -1,6 +1,7 @@
 extends RefCounted
 # Deterministic, read-only combat rules. State alone commits health, PP, timers,
 # evidence, inventory, turns, and encounter resolution.
+const Difficulty=preload("res://scripts/DifficultyRules.gd")
 const Growth=preload("res://scripts/EntityProgression.gd")
 const STATUSES={"guard":0,"suppression":0,"fear":0,"mark":0,"player_suppression":0,"player_fear":0,"player_mark":0,"enemy_guard":0}
 const SPECIALS={"AWE-001":"Shared Signal","AWE-002":"Feedback Loop","AWE-003":"Feedback Loop","AWE-004":"Pattern Lock","AWE-005":"Resonant Lattice","AWE-006":"Resonant Lattice","AWE-007":"Aperture","AWE-008":"Impossible Angle","AWE-009":"Impossible Angle","AWE-010":"Chromatic Sweep","AWE-013":"Hyphal Touch","AWE-022":"Hinge Lock","AWE-028":"Umbra Bite","AWE-037":"Dead Air","AWE-061":"Object Shift","AWE-063":"Dead Air","AWE-064":"Dead Air","AWE-109":"Aperture","AWE-110":"Impossible Angle","AWE-125":"Quiet Ruin","AWE-129":"Doorway Slip"}
@@ -24,10 +25,18 @@ static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,fi
 	if effect(data,att)=="threshold" and field=="Threshold Intersection" and ty=="Threshold":scale*=1.15
 	if effect(data,att)=="broadcast" and field=="Broadcast Interference" and ty=="Memetic":scale*=1.13
 	return {"amount":maxi(2,roundi((m.get("power",0)*.72+attack*.2-defense*(.03 if m.get("effect")=="pierce" else .09))*mult*field_effect(field,ty)*scale)),"mult":mult}
-static func modern(b:Dictionary)->bool:return not b.trainer or bool(b.get("modern",false))
+static func modern(b:Dictionary)->bool:return not b.trainer or bool(b.get("modern",false)) or Difficulty.advanced(b)
 static func timer(b:Dictionary,id:String)->int:return int(b.get("status",{}).get(id,0))
 static func intent(data:Dictionary,b:Dictionary)->Dictionary:
 	var e=data.entities[b.enemy.id];var turn=int(b.turn);var cycle=turn%4
+	var tactical=Difficulty.intent(data,b)
+	if not tactical.is_empty():
+		if tactical.kind in ["attack","surge","pounce"]:
+			var specific=str(SPECIALS.get(b.enemy.id,""))
+			if (tactical.kind=="surge" or turn%3==0) and data.moves.has(specific) and int(b.enemy.pp.get(specific,data.moves[specific].get("pp",10)))>0:tactical.move=specific
+			if int(b.enemy.pp.get(tactical.move,data.moves[tactical.move].get("pp",99)))<=0:tactical.move="Strike"
+			tactical.caption=tactical.kind.to_upper()+" / "+str(tactical.move).to_upper()
+		return tactical
 	if modern(b):
 		match str(e.protocol):
 			"Suppression":cycle=(turn+2)%4
@@ -46,13 +55,13 @@ static func player_multiplier(data:Dictionary,p:Dictionary,b:Dictionary,name:Str
 	var mult=1.2 if b.last==name and effect(data,p)=="repeat" else 1.0
 	if not modern(b):return mult*(1.1 if b.marked or m.get("effect","")=="mark" else 1.0)
 	if timer(b,"mark")>0:mult*=1.18
-	if timer(b,"enemy_guard")>0:mult*=.62
+	if timer(b,"enemy_guard")>0 and not (Difficulty.advanced(b) and m.get("effect","") in ["suppress","pierce"]):mult*=.62
 	if timer(b,"player_suppression")>0:mult*=.85
 	if timer(b,"player_fear")>0:mult*=.8
 	return mult
 static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,name:String,kind:String)->Dictionary:
 	var en=data.entities[b.enemy.id];var hit=damage(data,b.enemy,p,data.moves[name],b.field,b.kind=="training")
-	var surge=kind=="surge";var factor=1.7 if surge else .75 if kind=="test" else 1.0
+	var surge=kind=="surge";var factor=1.7 if surge else .75 if kind=="test" else 1.3 if kind=="pounce" else 1.0
 	var brace=timer(b,"guard")>0 if modern(b) else b.guard
 	var suppress=timer(b,"suppression")>0 if modern(b) else b.suppressed
 	var fear=timer(b,"fear")>0 if modern(b) else b.feared
@@ -62,6 +71,6 @@ static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,na
 	var enemy_speed=Growth.stats(data,b.enemy,b.kind=="training").spd
 	var mult=shield*(.72 if suppress else 1.0)*(.8 if fear else 1.0)*(.8 if first else 1.0)*(.8 if effect(data,p)=="resist" and hit.mult>1 else 1.0)*(.85 if surge and speed>=enemy_speed+3 else 1.0)
 	if modern(b) and timer(b,"player_mark")>0:mult*=1.18
-	var amount=maxi(2,roundi(hit.amount*.62*factor*mult))
+	var amount=maxi(2,roundi(hit.amount*.62*factor*mult*Difficulty.incoming_scale(b)))
 	if b.get("item_brace",false):amount=maxi(1,roundi(amount*.5))
 	return {"amount":amount,"mult":hit.mult,"first":first}

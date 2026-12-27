@@ -14,6 +14,8 @@ func run():
 	m.close_panel();m.state.g.x=14;m.state.g.y=5
 	m.handle(m.state.interact("call"));await process_frame
 	check(not signal_display.visible,"investigated telephone ceases attention signal")
+	var choice=m.layer.find_children("*","Button",true,false).filter(func(n):return n.text=="COUNT THE ROOM")[0];choice.pressed.emit();await process_frame
+	m.state.g.x=4;m.state.g.y=5;m.state.interact("story-notice");m.state.g.x=10;m.state.g.y=5;m.state.interact("briefing")
 	m.close_panel();m.state.visit("reception");m.state.g.x=13;m.state.g.y=7;m.state.interact("story-punchclock");m.state.g.x=2;m.state.g.y=5;m.state.interact("story-quality-misdirected-mail")
 	m.state.visit("orientation");m.state.g.x=10;m.state.g.y=5;m.load_map();m.handle(m.state.interact("briefing"));await process_frame
 	check(m.layer.name=="AttendanceCase","actual in-engine optional opening case layout")

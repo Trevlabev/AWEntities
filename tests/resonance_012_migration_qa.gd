@@ -3,7 +3,7 @@ const State=preload("res://scripts/State.gd")
 func _initialize():call_deferred("run")
 func run():
 	var old=State.new();old.choose("AWE-004");old.g.flags.register=true
-	for key in ["orientationDebrief","traversal","rheaCase"]:old.g.erase(key)
+	for key in ["orientationDebrief","traversal","rheaCase","orientationEvent"]:old.g.erase(key)
 	var path="user://legacy-011-"+str(Time.get_ticks_usec())+".json"
 	var original=JSON.stringify({"native_version":1,"case":old.g})
 	var f=FileAccess.open(path,FileAccess.WRITE);f.store_string(original);f.close()

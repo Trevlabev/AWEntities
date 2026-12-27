@@ -1,9 +1,9 @@
 extends Control
 # Original Directorate instrument frame. All glyphs are drawn locally.
 # No active interaction or gameplay data is owned here.
-const EDGE=Color("#60756e")
-const BRASS=Color("#c9af7f")
-const SIGNAL=Color("#b45142")
+const EDGE=Color("#454b50")
+const BRASS=Color("#a5adb3")
+const SIGNAL=Color("#b3262d")
 var accent=SIGNAL
 var heading_height=35.0
 func configure(color:Color,h:float=35.0):
@@ -11,9 +11,9 @@ func configure(color:Color,h:float=35.0):
 func _draw():
 	var w=size.x;var h=size.y
 	var border=Rect2(Vector2.ZERO,size)
-	draw_rect(border,Color("#101c24f9"))
+	draw_rect(border,Color("#151719f9"))
 	draw_rect(border,Color(EDGE,.75),false,1)
-	draw_rect(Rect2(0,0,w,heading_height),Color("#19292d"))
+	draw_rect(Rect2(0,0,w,heading_height),Color("#25292d"))
 	draw_rect(Rect2(0,0,4,heading_height),accent)
 	draw_line(Vector2(0,heading_height),Vector2(w,heading_height),Color(EDGE,.8),1)
 	draw_line(Vector2(9,h-6),Vector2(w-9,h-6),Color(EDGE,.38),1)

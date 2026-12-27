@@ -1,0 +1,8 @@
+[
+ {"speaker":"INSTRUCTOR VALE","role":"vale","pose":"talk","sceneAction":"lab_overview","text":"Welcome to Applied Phenomena. Nothing in this room has been cleared because it is harmless. Each enclosure was designed around what its occupant actually does."},
+ {"speaker":"INSTRUCTOR VALE","role":"vale","pose":"talk","sceneAction":"lab_memetic","text":"Whisplet answers a voice before imitating it. We removed every recorded voice from this chamber. It still calls for someone."},
+ {"speaker":"INSTRUCTOR VALE","role":"vale","pose":"talk","sceneAction":"lab_patterned","text":"Motif repeats the shapes it observes. If you stand still, it settles. It does not want a command. It wants a pattern it understands."},
+ {"speaker":"INSTRUCTOR VALE","role":"vale","pose":"concern","sceneAction":"lab_astral","text":"Facet appears in two places at once. We stopped measuring which one is real. That was the first useful decision we made."},
+ {"speaker":"AGENT RHEA","role":"rhea","pose":"talk","sceneAction":"lab_rhea","text":"See the way they're waiting? Maybe we're being assessed, not the other way around."},
+ {"speaker":"INSTRUCTOR VALE","role":"vale","pose":"talk","sceneAction":"lab_overview","text":"Observe each chamber. Choose the relationship you can take responsibility for, not the one you think you can control."}
+]

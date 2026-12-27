@@ -1,0 +1,26 @@
+{
+  "bind-field": {
+    "sha256": "fe47d5cf0a03e1b690ab78a40aa1a5decae947fbb27d4b094ad688c95d643ed4",
+    "duration": 0.76,
+    "rate": 22050,
+    "origin": "First-party deterministic synthesized non-musical relay and resonance effects"
+  },
+  "bind-accepted": {
+    "sha256": "17aa08539100ef660d09483de579e554dc37ff053ab0dcd3f303010604d30bb6",
+    "duration": 1.06,
+    "rate": 22050,
+    "origin": "First-party deterministic synthesized non-musical relay and resonance effects"
+  },
+  "bind-rejected": {
+    "sha256": "761327aa9030d08467c89ad783740415f56b7a26efb075939ec3696f4eb00b9f",
+    "duration": 0.66,
+    "rate": 22050,
+    "origin": "First-party deterministic synthesized non-musical relay and resonance effects"
+  },
+  "phone-ring": {
+    "sha256": "8c4e305448a29833f387469d6975d38fca6943c291906579747702d45fa1a204",
+    "duration": 1.45,
+    "rate": 22050,
+    "origin": "First-party deterministic non-musical mechanical telephone sound"
+  }
+}

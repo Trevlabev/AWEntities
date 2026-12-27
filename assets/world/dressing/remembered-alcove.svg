@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="192" viewBox="0 0 96 48">
+ <defs>
+  <linearGradient id="wood" x2="1" y2="0"><stop stop-color="#40302b"/><stop offset=".45" stop-color="#695143"/><stop offset="1" stop-color="#342a28"/></linearGradient>
+  <linearGradient id="recess" x2="0" y2="1"><stop stop-color="#202527"/><stop offset=".65" stop-color="#4a4940"/><stop offset="1" stop-color="#76694f"/></linearGradient>
+  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#605c49"/><stop offset="1" stop-color="#aea07b"/></linearGradient>
+  <pattern id="grain" width="11" height="5" patternUnits="userSpaceOnUse"><path d="M.3 1H7 M3 3.5H10.6" stroke="#a48a68" opacity=".25" stroke-width=".35"/></pattern>
+  <pattern id="planks" width="12" height="9" patternUnits="userSpaceOnUse"><rect width="12" height="9" fill="url(#floor)"/><path d="M0 0H12 M0 0V9" stroke="#463c32" stroke-width=".55" opacity=".5"/><path d="M1 3H9 M4 6H11" stroke="#e0cba3" stroke-width=".35" opacity=".22"/></pattern>
+ </defs>
+ <path d="M0 2H96V48H0Z" fill="#39302d"/>
+ <path d="M22 5H76V46H22Z" fill="url(#recess)" stroke="#272326" stroke-width="1"/>
+ <path d="M23 27H75V48H23Z" fill="url(#planks)"/>
+ <path d="M25 8L34 14V28L25 34Z" fill="#77705b" opacity=".43"/>
+ <path d="M74 8L65 14V28L74 34Z" fill="#2b2926" opacity=".46"/>
+ <path d="M3 3H22V47H3Z M76 3H93V47H76Z" fill="url(#wood)" stroke="#2c2523" stroke-width=".7"/>
+ <path d="M4.5 5H20.5V45.5H4.5Z M78 5H91.5V45.5H78Z" fill="url(#grain)" stroke="#a07d5a" stroke-opacity=".45" stroke-width=".65"/>
+ <path d="M0 0H96V6H0Z" fill="#634c3e" stroke="#372a26" stroke-width=".8"/>
+ <path d="M0 1.2H96 M1 4.5H95" stroke="#bfa080" opacity=".55" stroke-width=".6"/>
+ <path d="M21 5V47 M76 5V47" stroke="#bb9f75" stroke-width="1.2"/>
+ <path d="M23 47H75" stroke="#c0a780" stroke-width="1.5"/>
+ <path d="M50 38L76 38L75 44L51 44Z" fill="#312723" opacity=".58"/>
+ <path d="M49 32H72L75 36H48Z" fill="#78513d" stroke="#3f3029" stroke-width=".7"/>
+ <path d="M48 36H75V40H48Z" fill="#4e3c32"/>
+ <path d="M50 39V46 M73 39V46" stroke="#3a2a25" stroke-width="1.8"/>
+ <path d="M50 33H72" stroke="#bca07d" stroke-width=".6"/>
+ <path d="M54 32H68V36H54Z" fill="#aaa282" opacity=".55"/>
+ <path d="M11 18H17 M80 18H86" stroke="#b39a73" stroke-width=".7"/>
+ <path d="M8 20L15 21 M82 24L90 24" stroke="#2b2520" opacity=".45" stroke-width=".7"/>
+ </svg>

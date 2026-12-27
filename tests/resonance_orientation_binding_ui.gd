@@ -12,6 +12,8 @@ func run():
 	check(m.layer.find_child("StarterCombatProfile",true,false)!=null,"actual starter profile previews real stats and technique")
 	var bind=m.layer.get_children().filter(func(n):return n is Button and n.text=="BIND PARTNER")[0]
 	bind.pressed.emit();await process_frame
+	check(m.bond_animating and m.screen.find_child("PartnerBondScene",true,false)!=null,"actual selected partner performs native in-world arrival")
+	while m.bond_animating:await create_timer(.1).timeout
 	check(m.state.g.party.size()==1 and m.partner.visible,"selected partner committed once and follows recruit")
 	check(m.hint.text.contains("training") or m.hint.text.contains("Training"),"HUD directs new recruit to training")
 	m.state.visit("road");m.state.begin_battle("AWE-001","wild","Standard Environment",false);m.load_map();m.show_battle();await process_frame

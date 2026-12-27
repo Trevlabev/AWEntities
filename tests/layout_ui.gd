@@ -45,6 +45,7 @@ func run():
 	m.handle(m.state.interact("starter4"));await process_frame
 	image_box(m.layer,Vector2(158,158),"starter portrait");buttons_ok(m.layer,"compatibility dossier")
 	var bind=m.layer.get_children().filter(func(n):return n is Button and n.text=="BIND PARTNER")[0];bind.pressed.emit();await process_frame
+	while m.bond_animating:await create_timer(.1).timeout
 	m.state.g.x=10;m.state.g.y=8;m.load_map();m.handle(m.state.interact("training"));await process_frame;await process_frame
 	image_box(m.battle_layer,Vector2(480,288),"battle background")
 	check(m.enemy_view.size==Vector2(170,82) and m.ally_view.size==Vector2(178,76) and m.enemy_view.position.y+m.enemy_view.size.y<=124 and m.ally_view.position.y+m.ally_view.size.y<=172 and m.ally_view.position.y>=m.battle_layer.get_node("enemy-telemetry").position.y+m.battle_layer.get_node("enemy-telemetry").size.y,"battle sprites fit revised boxes without clipping the ally crest")

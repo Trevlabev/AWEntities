@@ -1,0 +1,11 @@
+{
+ "map":"guest12","bird":"story-guest-twelve-bird","meal":"story-guest-twelve-meal","memory":"guest12-memory","threshold":[14,3],
+ "prompt":"Noor's paper bird names three guests who chose the room together. The breakfast has two places saved. The desk's reflection looks like an open doorway. How will you acknowledge the people on the other side?",
+ "refusal":"The paper bird trembles. Noor explicitly asked that no names be called over a speaker. The doorway remains shut. You can leave or acknowledge their choice without announcing them.",
+ "open":"You leave three places undisturbed. Your partner draws close; the desk recedes into a small alcove. Approach the newly revealed threshold.",
+ "memoryPages":[
+  {"speaker":"FIELD TRANSCRIPT","role":"","asset":"guest-bird","text":"Behind the desk is a table for three. A fresh crease runs across a fourth sheet of paper: 'When we're ready, we'll ask Mara to come with us.'"},
+  {"speaker":"NOOR / RETAINED NOTE","role":"","asset":"guest-bird","text":"Inez has stopped asking about the bus. Cal has stopped apologizing. I don't know if that means they're safe. I'm frightened that the room thinks being still is the same thing as being well."},
+  {"speaker":"FIELD TRANSCRIPT","role":"","asset":"guest-bird","text":"Finding: the guests chose a refuge together. They also expected to leave it. Any present agreement must come from them, not from the objects they left behind."}
+ ]
+}

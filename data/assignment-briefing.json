@@ -1,0 +1,10 @@
+{
+ "title":"CASE 00-13 / INITIAL FIELD ASSIGNMENT",
+ "pages":[
+  {"speaker":"CASE OFFICER","role":"officer","text":"Twelve Pines Motel, Stillwater County. Three guests are unaccounted for. Twelve rooms appear on the register, but the clerk reports thirteen keys."},
+  {"speaker":"CASE OFFICER","role":"officer","text":"Preliminary classification: hostile spatial irregularity. Reported hazards include contradictory room geometry and unexpected transmissions. No mechanism has been established."},
+  {"speaker":"CASE OFFICER","role":"officer","text":"Agent Rhea will investigate the perimeter. You will interview the clerk, compare the register with independent physical evidence, and establish a working hypothesis. Prioritize witness safety."},
+  {"speaker":"AGENT RHEA","role":"rhea","pose":"talk","sceneAction":"rhea_dispatch","text":"I'll meet you on the access road. I've packed spare anchors. If somebody tells you something impossible, don't ask them to prove it before you ask whether they're all right."},
+  {"speaker":"CASE OFFICER","role":"officer","text":"The requisition counter has checked your field kit. Keep your bound partner close. Report anything the classification does not explain. Departure is through the east passage."}
+ ]
+}

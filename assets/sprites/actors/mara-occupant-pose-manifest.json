@@ -1,0 +1,142 @@
+{
+  "masterSHA256": "890810505dac7632f7f2b48536ea00aca0a7f68d604e1259dad47d361df32db7",
+  "provenance": "Original first-party pose production matching existing mara, occupant character sprites; private master retained. Technical normalization only.",
+  "frames": [
+    {
+      "role": "mara",
+      "pose": "idle",
+      "file": "assets/sprites/actors/mara-idle.png",
+      "sha256": "a0d8e10124973ae18d901db42d54f9d2efd2f9e6c8ef9a2579cf77d7bb12f3b0",
+      "cell": [
+        151,
+        17,
+        326,
+        420
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "mara",
+      "pose": "talk",
+      "file": "assets/sprites/actors/mara-talk.png",
+      "sha256": "d1fd379333845d872fabf596a53a6a7bd0c31e2cd3a08355beaeb9f3e622daa9",
+      "cell": [
+        139,
+        17,
+        368,
+        420
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "mara",
+      "pose": "step",
+      "file": "assets/sprites/actors/mara-step.png",
+      "sha256": "90ed0c6080d06e4e6fd91ba9dc3b61703df99acb3beaeb1411b45a5ea5897d5d",
+      "cell": [
+        114,
+        18,
+        308,
+        424
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "mara",
+      "pose": "concern",
+      "file": "assets/sprites/actors/mara-concern.png",
+      "sha256": "7afdd983dcdcd31fdd6104e3afcc435a8ceae37a62f2fa34e12b2855db41a631",
+      "cell": [
+        115,
+        20,
+        291,
+        421
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "occupant",
+      "pose": "idle",
+      "file": "assets/sprites/actors/occupant-idle.png",
+      "sha256": "9fabd8bd202e0434abe4508e3587f473359cfbecc306d6748f8c1f726dc38be8",
+      "cell": [
+        151,
+        12,
+        326,
+        421
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "occupant",
+      "pose": "talk",
+      "file": "assets/sprites/actors/occupant-talk.png",
+      "sha256": "c0c4386500d015bdc3adb3829f134e0a47b15123e7c736ef9b2a98e3e77acd28",
+      "cell": [
+        132,
+        11,
+        346,
+        426
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "occupant",
+      "pose": "step",
+      "file": "assets/sprites/actors/occupant-step.png",
+      "sha256": "26aa0761d8f86eb76520874f4f597f64200e6f72a3fbca5acf8fb818ea6cc5f1",
+      "cell": [
+        104,
+        13,
+        303,
+        423
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "occupant",
+      "pose": "concern",
+      "file": "assets/sprites/actors/occupant-concern.png",
+      "sha256": "94b77582f2ac67b4f084dc58cee471cb274030da1877cb7f48e60616a887d531",
+      "cell": [
+        114,
+        14,
+        293,
+        426
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    }
+  ]
+}

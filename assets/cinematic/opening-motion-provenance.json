@@ -1,0 +1,13 @@
+{
+  "firstParty": true,
+  "source": "Original generated street and two vehicle masters; preserved privately.",
+  "masterSHA256": {
+    "street-master.png": "c15897ec4a867e3f17ad542925eeed6cc40f4b9afe611a595b59524c88256b09",
+    "traffic-master.png": "c2b9453fbe87678cc476c02cb76a704fa80a5f629b8c8ee06c769714ca7ee019"
+  },
+  "runtime": {
+    "street.webp": "d60dbbe5d2949ea211fdb2cc42f3f659dc8b841a6bb212c611cd3a87bafa05da",
+    "traffic-east.png": "57a63782e7fbcea8e99588be39f47094c97898eaf48fbb4d559630f791da6026",
+    "traffic-west.png": "1ff4fa6b332fef52c4c47b77ba003bf721d04d7dfb719dc6ff4f49939fba34ca"
+  }
+}

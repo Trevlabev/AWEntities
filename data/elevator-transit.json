@@ -1,0 +1,18 @@
+{
+  "phone": {
+    "label": "HANDSET",
+    "text": "The cable disappears into the wall. A voice comes through before you lift the receiver: 'Please state how many persons are in the car.' The line goes silent."
+  },
+  "plate": {
+    "label": "NOTICE",
+    "text": "The last instruction is scratched in by hand. If an unlisted floor is displayed, remain in the car until the next verified stop."
+  },
+  "badge": {
+    "label": "BADGE",
+    "text": "Your photograph is correct. Your name is correct. The date of issue is tomorrow."
+  },
+  "reflection": {
+    "label": "MIRROR",
+    "text": "The mirror is empty for a moment after you step in front of it. When your reflection moves, it is looking directly at you."
+  }
+}

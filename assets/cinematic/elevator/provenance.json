@@ -1,0 +1,9 @@
+{
+  "sourceSHA256": "477bb6aaa57e3e1c77bbcc62bc4692eaa446b57c8440843fe8cc79ffa393e4a0",
+  "source": "First-party original generated elevator master, retained privately; exact crop and resize.",
+  "assets": {
+    "right.webp": "441fae1793ee00de520f6443bde7f026e4eedfc3a3f50121d3de4ca313060ae5",
+    "cab.webp": "b48c0b9f9d60bec7697749c5095ec859642fc656016ece31a2fafd63c2068f81",
+    "left.webp": "dd4b50b8300c287e32dab8f2158346a62239c41ff5b96e8ebe087e57856ab1db"
+  }
+}

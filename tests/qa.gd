@@ -39,8 +39,8 @@ func _initialize():
 		for row in f.states:
 			s.action("move",row.action)
 			check(int(s.g.party[0].hp)==int(row.ally) and (s.g.battle.enemy.hp if s.g.battle!=null else null)==row.enemy and (s.g.battle.turn if s.g.battle!=null else null)==row.turn and s.g.credits==row.credits and s.flag("training")==row.training,"reference turn "+f.starter+" "+row.action)
-	s.new_case();check(visit(s,"register").kind=="dialogue" and s.flag("register"),"register")
-	go(s,Vector2i(18,6));check(s.g.map=="orientation","native scene portal");visit(s,"briefing");go(s,Vector2i(18,6));check(s.g.map=="lab","orientation gate")
+	s.new_case();check(visit(s,"register").kind=="registration" and s.register_recruit("Recruit").ok and s.flag("register"),"actual signed register")
+	go(s,Vector2i(18,6));check(s.g.map=="orientation" and s.elevator_in_transit(),"native scene portal");check(s.complete_elevator(),"actual elevator arrival");visit(s,"briefing");visit(s,"call");check(s.choose_orientation_response("ground").ok,"actual orientation response");visit(s,"story-notice");visit(s,"briefing");go(s,Vector2i(18,6));check(s.g.map=="lab" and s.lab_intro_pending(),"orientation gate");check(s.complete_lab_intro(),"actual lab reveal")
 	visit(s,"starter4");check(s.choose("AWE-004"),"native partner selection");visit(s,"training");fight(s);check(s.flag("training"),"training flag")
 	visit(s,"heal");visit(s,"rival");fight(s);check(s.flag("rival"),"rival flag");go(s,Vector2i(18,6));visit(s,"deploy");go(s,Vector2i(18,6));check(s.g.map=="road","field deployment")
 	check(not s.valid_cell(Vector2i(4,14),s.map_data()) and s.valid_cell(Vector2i(12,14),s.map_data()),"actual creek/bridge collision")

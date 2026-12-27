@@ -18,3 +18,22 @@ Canonical gameplay and UI source is maintained here/supplemented by the tagged c
 Existing native saves migrate. Keep the byte-exact pre-rhea-case and pre-traversal backups alongside other historical backups for rollback.
 
 No original ROMs or private production masters are distributed. RESONANCE — GreenKappa Labs. Strange ideas. Serious systems.
+
+## Project Convergence — development source (not a released build)
+
+Main now contains the ongoing Definitive Edition development increment: interactive
+orientation, elevator transit, lab reveal, partner contact, first field briefing,
+three distinct Twelve Pines environmental investigations, Rhea's midpoint decision,
+and Bureau typography, dialogue, and display controls. New authored runtime
+derivatives and all changed source paths are committed here.
+
+The public browser and Windows release remain 0.12 Alpha until the consolidated
+Definitive Edition passes its release qualification. For the complete editable
+development project, extract the 0.12 tagged editable Godot project, then overlay
+the source files and assets from this repository (exclude `docs/`, the unchanged
+public Pages artifact). This preserves the original runtime assets, licenses and
+soundtrack. The three guest investigations have been tested through native state and
+actual browser interaction and restoration; this is not full 0.20 qualification.
+
+No unreleased master artwork, founder directives, private archives or ROM inputs
+are committed.

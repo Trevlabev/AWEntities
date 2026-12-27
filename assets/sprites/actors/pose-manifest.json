@@ -1,0 +1,142 @@
+{
+  "masterSHA256": "1d511c65d82f33611f44e0b142b037542737cd791074b0402b745ff7ae83c489",
+  "provenance": "Original first-party pose production based on existing Rhea/Vale role sprite assets; private master retained. Technical normalization only.",
+  "frames": [
+    {
+      "role": "rhea",
+      "pose": "idle",
+      "file": "assets/sprites/actors/rhea-idle.png",
+      "sha256": "c32df19389e6a10a59d01a675feefd3d6f04d87424e55f33799f6a518c048aba",
+      "cell": [
+        136,
+        13,
+        316,
+        425
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "rhea",
+      "pose": "talk",
+      "file": "assets/sprites/actors/rhea-talk.png",
+      "sha256": "f7b305eeb4522ff3e816482fab995e68983dcc5199fd5be6794156948d1a6a35",
+      "cell": [
+        90,
+        13,
+        319,
+        425
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "rhea",
+      "pose": "step",
+      "file": "assets/sprites/actors/rhea-step.png",
+      "sha256": "bbe62d065a090d5b19364032e6e590b5edcb96dc12bf169c4f8a477b4f145c36",
+      "cell": [
+        132,
+        13,
+        333,
+        433
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "rhea",
+      "pose": "concern",
+      "file": "assets/sprites/actors/rhea-concern.png",
+      "sha256": "fedaaffb9a0a9c1aad23dd1f20df9a9af8959a0bdbf4873c6f48d7f2962843b8",
+      "cell": [
+        116,
+        13,
+        346,
+        425
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "vale",
+      "pose": "idle",
+      "file": "assets/sprites/actors/vale-idle.png",
+      "sha256": "14e9d7b5c240fc12aa0a64c5e1a4760bb29c4e5747f00f701a47cfba41e0f54a",
+      "cell": [
+        140,
+        7,
+        307,
+        425
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "vale",
+      "pose": "talk",
+      "file": "assets/sprites/actors/vale-talk.png",
+      "sha256": "fa4ea763fd3d4ff171f2b731cef50ed9ec8131bfe41a8a9a7d50900f092bfa8a",
+      "cell": [
+        90,
+        8,
+        307,
+        425
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "vale",
+      "pose": "step",
+      "file": "assets/sprites/actors/vale-step.png",
+      "sha256": "af6eaa1a753680e9516618a3a96fbc7acfb580fb466a56bc4faaffdd05642553",
+      "cell": [
+        128,
+        9,
+        317,
+        427
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    },
+    {
+      "role": "vale",
+      "pose": "concern",
+      "file": "assets/sprites/actors/vale-concern.png",
+      "sha256": "08c6f3b36fb12914db820aeab8fcd9fd70c188e7105774d6416c4689bc48bd34",
+      "cell": [
+        148,
+        7,
+        292,
+        425
+      ],
+      "baseline": 192,
+      "canvas": [
+        144,
+        200
+      ]
+    }
+  ]
+}

@@ -18,6 +18,7 @@ func run():
 	main.state.visit("lab");main.state.g.x=10;main.state.g.y=5;main.load_map()
 	main.handle(main.state.interact("starter4"));await process_frame
 	var btn=main.layer.get_children().filter(func(n):return n is Button and n.text=="BIND PARTNER")[0];btn.pressed.emit();await process_frame
+	while main.bond_animating:await create_timer(.1).timeout
 	check(main.state.g.party[0].id=="AWE-004" and main.partner.visible,"actual native starter button updates companion")
 	main.state.g.x=10;main.state.g.y=8;main.load_map();main.handle(main.state.interact("training"));await process_frame
 	var techniques=main.battle_controls.get_children().filter(func(n):return n is Button and n.text=="TECHNIQUES")[0];techniques.pressed.emit();await process_frame
