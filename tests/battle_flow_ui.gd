@@ -62,6 +62,11 @@ func run():
 	attempt.pressed.emit()
 	await process_frame
 	check(m.state.g.anchors.Standard==before_ui-1,"double press of actual attempt consumes exactly one anchor")
-	await create_timer(3.6).timeout
-	check(not m.battle_animating,"actual event completes presentation and unlocks input")
+	# A random accepted/rejected binding follows different choreography.
+	# Await the actual animation lifecycle, bounded by a firm timeout.
+	var timeout=5.5
+	while m.battle_animating and timeout>0.0:
+		await create_timer(.1).timeout
+		timeout-=.1
+	check(not m.battle_animating,"actual event completes presentation and unlocks input within 5.5 seconds")
 	m.queue_free();await process_frame;quit(1 if failures else 0)

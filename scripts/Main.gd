@@ -1,6 +1,13 @@
 extends Node2D
 const State=preload("res://scripts/State.gd")
 const LivingAtmosphere=preload("res://scripts/LivingAtmosphere.gd")
+const CreatureMotionShader=preload("res://scripts/CreatureMotion.gdshader")
+# Individual semantic appendage-start coordinates in each alpha-bounded source.
+const ENTITY_MOTION_PROFILES={
+	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
+	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
+	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32]
+}
 var state=State.new()
 var world:Node2D
 var player:Sprite2D
@@ -60,6 +67,7 @@ var wanted_point:Dictionary={}
 var page_queue:Array=[]
 var panel_done:Callable
 var current_panel:Control
+var correlation_selected=""
 var hint:Label
 var loc:Label
 var log_line:Label
@@ -93,7 +101,7 @@ func clear(node):
 	if is_instance_valid(node):
 		node.queue_free()
 func texture(key:String)->Texture2D:
-	for path in ["res://assets/world/dressing/"+key+".png","res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
+	for path in ["res://assets/world/dressing/"+key+".svg","res://assets/world/dressing/"+key+".png","res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
 		if ResourceLoader.exists(path):return load(path)
 	return load("res://assets/sprites/map-console.png")
 # Configure minimum-size-affecting properties before assigning authored
@@ -145,7 +153,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	resume.disabled=not FileAccess.file_exists(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("QUIT",Vector2(23,223),Vector2(161,23),func():get_tree().quit()))
-	title_layer.add_child(label("NATIVE EDITION  /  0.8 ALPHA",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("NATIVE EDITION  /  0.9 ALPHA",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	play_music("title")
 func cancel_opening():
 	opening_epoch+=1;opening_index=-1;field_stage=-1
@@ -318,12 +326,23 @@ func load_map():
 	for n in objects.get_children():
 		if n is Sprite2D and n.has_meta("point") and n.get_meta("point").kind=="wild":
 			idle_field.append({"node":n,"offset":n.offset,"phase":float(n.position.x)*.023})
+			configure_creature_pose(n,str(n.get_meta("point").get("entity","")))
 		if n.has_meta("portal"):
 			var d=n.get_meta("portal")
 			if d.has("gate") and state.flag(d.gate):n.texture=texture("map-open")
 		if n.has_meta("portal_label"):
 			var d=n.get_meta("portal_label")
 			if d.to=="thirteen" and state.flag("roomAccess"):n.text="ROOM XIII"
+			if state.g.map=="hall" and (str(d.to).begins_with("guest") or d.to=="service"):
+				n.clip_text=true
+				n.set_deferred("position",Vector2(d.x*24-18,d.y*24-14))
+				n.z_index=2
+				n.add_theme_stylebox_override("normal",style(Color("#14222cf5"),Color("#9e9073"),0))
+				n.set_deferred("size",Vector2(60,15))
+			if str(state.g.map).begins_with("guest"):
+				n.clip_text=true
+				n.set_deferred("position",Vector2(d.x*24-96,d.y*24+3))
+				n.set_deferred("size",Vector2(84,15))
 		# A pod is removed only when its starter was actually bound. Research is
 	# persistent, so switching party lead or returning to the lab is harmless.
 	for n in objects.find_children("*","Sprite2D",true,false):
@@ -331,6 +350,7 @@ func load_map():
 			var bound=bool(state.g.research.get(n.get_meta("specimen"),{}).get("bound",false))
 			n.visible=not bound
 			field_specimens.append(n)
+			configure_creature_pose(n,str(n.get_meta("specimen")))
 	for n in objects.find_children("*","Polygon2D",true,false):
 		if n.has_meta("pod_sensor"):
 			n.color=Color("#748486") if state.g.research.get(n.get_meta("pod_sensor"),{}).get("bound",false) else Color("#a0e7ad")
@@ -348,7 +368,12 @@ func refresh_field_objects():
 	if not is_instance_valid(world):return
 	var objects=world.get_node("Objects")
 	var relay=state.relay_status()
+	var witness=state.witness_status()
 	for n in objects.get_children():
+		if n is Polygon2D and str(n.name).begins_with("Marker_story-guest-"):
+			n.visible=not state.g.observations.has(str(n.name).trim_prefix("Marker_"))
+		if n is Polygon2D and n.name=="Marker_occupant" and witness.found==3 and witness.choice==null:n.color=Color("#8fe4ca")
+		if n is Polygon2D and n.name=="Marker_clerk" and witness.choice!=null:n.color=Color("#81b8a4") if witness.reported else Color("#8fe4ca")
 		if n.has_meta("portal"):
 			var d=n.get_meta("portal")
 			if d.has("gate"):n.texture=texture("map-open" if state.flag(d.gate) else "map-locked")
@@ -387,6 +412,7 @@ func set_partner():
 	partner.region_enabled=true;partner.region_rect=Rect2(used);partner.region_filter_clip_enabled=true
 	partner.scale=Vector2.ONE*minf(29.0/used.size.x,25.0/used.size.y);partner.offset=Vector2(0,-used.size.y/2.0)
 	partner.flip_h=dir=="left"
+	configure_creature_pose(partner,str(state.g.party[0].id))
 func refresh_hud():
 	if not is_instance_valid(loc):return
 	refresh_field_objects()
@@ -433,15 +459,25 @@ func _process(delta):
 	if running and movement_dirty and not busy:
 		movement_idle+=delta
 		if movement_idle>=.55:flush_movement()
-	if state.g.battle!=null and not battle_animating and is_instance_valid(enemy_view) and is_instance_valid(ally_view):
-		enemy_view.scale=Vector2.ONE*(1.0+sin(world_time*2.15)*.012)
-		ally_view.scale=Vector2.ONE*(1.0+sin(world_time*1.9+.8)*.009)
+	if is_instance_valid(enemy_view) and is_instance_valid(ally_view):
+		if battle_animating:
+			# Preserve live internal motion throughout the committed animation.
+			set_creature_phase(enemy_view,world_time);set_creature_phase(ally_view,world_time+.8)
+		elif state.g.battle!=null:
+			animate_creature_idle(enemy_view,world_time, bool(state.g.battle.charging))
+			animate_creature_idle(ally_view,world_time+.8,false)
 	for row in idle_field:
 		if is_instance_valid(row.node):
 			var n:Sprite2D=row.node
 			n.offset=row.offset+Vector2(0,sin(world_time*2.1+float(row.phase))*1.05/maxf(.01,n.scale.y))
+			set_creature_phase(n,world_time+float(row.phase))
 	for specimen in field_specimens:
-		if is_instance_valid(specimen) and specimen.visible:specimen.position.y=float(specimen.get_meta("idle_y"))+sin(world_time*2.1+float(specimen.get_meta("idle_phase")))*3.0
+		if is_instance_valid(specimen) and specimen.visible:
+			specimen.position.y=float(specimen.get_meta("idle_y"))+sin(world_time*2.1+float(specimen.get_meta("idle_phase")))*3.0
+			set_creature_phase(specimen,world_time+float(specimen.get_meta("idle_phase")))
+	if is_instance_valid(partner) and partner.visible:
+		set_creature_phase(partner,world_time*1.25 if walk_active else world_time)
+		set_creature_drive(partner,.35 if walk_active else 0.0,-1.0 if state.g.dir=="left" else 1.0)
 	if music.playing and music_loop_end>0 and music.get_playback_position()>=music_loop_end:music.seek(music_loop_start)
 	if not running or modal or state.g.battle!=null:return
 	if not is_instance_valid(player):return
@@ -548,29 +584,114 @@ func handle(r:Dictionary):
 			if not state.relay_assist().is_empty():choices.append(["PARTNER ISOLATE",func():turn_dial(r.id,true)])
 			choices.append(["RETURN",close_panel])
 			show_panel("ARRAY 06 / PHASE",r.message,choices)
+		"witnessChoice":
+			show_panel("NOOR / A MESSAGE FOR MARA",r.message,[["PRIVATE MESSAGE",func():choose_witness("private")],["ANONYMOUS NOTE",func():choose_witness("anonymous")],["RETURN",close_panel]],"map-occupant")
 		"annexChoice":show_panel("WITNESS RECORD",r.message,[["FILE ANONYMOUSLY",func():choose_annex("file")],["SEAL FOR WITNESSES",func():choose_annex("protect")],["RETURN",close_panel]],"annex-record")
 		"resolve":show_panel("ROOM THIRTEEN",r.message,[["PROTECT SANCTUARY",func():state.resolve("protect");state.save_case();close_panel();load_map()],["VOLUNTARY MONITORING",func():state.resolve("monitor");state.save_case();close_panel();load_map()]])
 		_:
 			if not r.get("pages",[]).is_empty():show_pages(r.pages,close_panel)
-			elif r.has("observation"):show_panel(r.observation.title,str(r.message),[["CONTINUE",close_panel]],r.observation.asset)
+			elif r.has("observation"):
+				if r.get("correlation",false):
+					show_panel(r.observation.title,str(r.message),[["OPEN CASE 00-09",func():correlation_selected="";show_correlation()],["CONTINUE",close_panel]],r.observation.asset)
+					var open=layer.get_children().filter(func(n):return n is Button and n.text=="OPEN CASE 00-09")
+					if not open.is_empty():open[0].name="OpenCorrelation"
+				else:show_panel(r.observation.title,str(r.message),[["CONTINUE",close_panel]],r.observation.asset)
 			else:show_panel("FIELD RECORD",str(r.get("message","")),[["CONTINUE",close_panel]])
 	refresh_hud()
 func turn_dial(id:String,assist:bool):
 	if state.tune_relay(id,assist):
 		state.save_case();refresh_field_objects()
 		show_panel("ARRAY 06 / "+state.relay_status().state.to_upper(),state.last_message,[["CONTINUE",close_panel]])
+func choose_witness(choice:String):
+	if state.choose_witness(choice):
+		state.save_case();refresh_field_objects()
+		show_panel("NOOR / MESSAGE AUTHORIZED",state.last_message,[["CONTINUE",close_panel]],"map-occupant")
 func choose_annex(choice:String):
 	if state.resolve_annex(choice):
 		state.save_case();refresh_field_objects()
 		show_panel("WITNESS RECORD / CLOSED",state.last_message,[["CONTINUE",close_panel]],"annex-record")
+func show_correlation(feedback:String=""):
+	if not state.nearby(State.CORRELATION_TERMINAL) or state.g.map!="archive" or not state.correlation_status().started:
+		close_panel();return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="CorrelationBoard"
+	var status=state.correlation_status()
+	rect(layer,Vector2(6,6),Vector2(468,276),Color("#101b20fc"));rect(layer,Vector2(6,6),Vector2(468,2),GOLD)
+	layer.add_child(label("CASE 00-09   /   ABSENCE IS NOT REMOVAL",Vector2(16,12),Vector2(445,22),15,GOLD))
+	layer.add_child(label("DIRECTORATE  •  FIELD CORRELATION     "+str(status.found)+"/3 RECORDS",Vector2(16,35),Vector2(447,16),11))
+	layer.add_child(label("RECOVERED EVIDENCE",Vector2(16,56),Vector2(200,15),10,GOLD))
+	layer.add_child(label("SUPPORTED FINDINGS",Vector2(247,56),Vector2(217,15),10,GOLD))
+	var order=["record","instrument","signal"]
+	var claims=["instrument","signal","record"]
+	var channel_colors=[Color("#9ab5a4"),Color("#bda175"),Color("#83a8b5")]
+	# Actual links are visible as a trace between the two evidence columns.
+	for i in range(order.size()):
+		var id:String=State.CORRELATION_SOURCES[order[i]]
+		for j in range(claims.size()):
+			if status.links.get(claims[j],"")!=id:continue
+			var wire=Line2D.new();wire.width=1.4;wire.antialiased=true;wire.default_color=channel_colors[i]
+			var y1=91+i*39;var y2=91+j*39
+			wire.points=PackedVector2Array([Vector2(218,y1),Vector2(225+i*4,y1),Vector2(231+i*4,y2),Vector2(246,y2)])
+			layer.add_child(wire)
+	var names={"instrument":"Flooded equipment","signal":"Carrier memo","record":"Personnel drawer"}
+	for i in range(order.size()):
+		var key:String=order[i];var id:String=State.CORRELATION_SOURCES[key];var found=state.g.observations.has(id)
+		var y=74+i*39
+		rect(layer,Vector2(16,y),Vector2(202,35),Color("#25363a") if found else Color("#1b292e"))
+		if found:image(layer,texture(state.data.environmentStories[id].asset),Vector2(18,y+2),Vector2(34,31))
+		else:layer.add_child(label("?",Vector2(29,y+6),Vector2(20,26),15,Color("#88928f")))
+		var b=button(names[key].to_upper() if found else "RECORD NOT FOUND",Vector2(54,y+1),Vector2(162,20),func():correlation_selected=id;show_correlation())
+		b.name="Evidence_"+id;b.disabled=not found
+		decorate_command(b,"dossier",GOLD,correlation_selected==id);layer.add_child(b)
+		var used=status.links.values().has(id)
+		var tag="RECOVERED" if found else "At "+State.CORRELATION_HINTS[key]
+		if used:
+			for j in range(claims.size()):
+				if status.links.get(claims[j],"")==id:tag="LINKED  /  0"+str(j+1)
+		layer.add_child(label(tag,Vector2(56,y+21),Vector2(158,13),9,channel_colors[i] if used else Color("#a6b5a6") if found else Color("#869491")))
+		var claim:String=claims[i]
+		rect(layer,Vector2(246,y),Vector2(218,35),Color("#233238"))
+		layer.add_child(label(State.CORRELATION_QUESTIONS[claim],Vector2(249,y+1),Vector2(212,15),10))
+		var attached:String=status.links.get(claim,"")
+		var attached_name="UNLINKED"
+		for k in State.CORRELATION_SOURCES:
+			if State.CORRELATION_SOURCES[k]==attached:attached_name=names[k].to_upper()
+		var slot=button(attached_name,Vector2(248,y+15),Vector2(214,19),func():
+			if state.link_correlation(claim,correlation_selected):
+				state.save_case();correlation_selected="";show_correlation())
+		slot.name="Claim_"+claim;slot.disabled=correlation_selected.is_empty() or status.filed
+		decorate_command(slot,"dossier",GOLD,not attached.is_empty());layer.add_child(slot)
+	var detail="Select a recovered record, then the finding it supports. Visit the indicated locations for missing records."
+	if status.filed:detail="FILE CLOSED • Three traces corroborate an unresolved absence. No person or entity is presumed responsible. Requisition awarded: 30 CR and one Isolation Anchor."
+	elif not feedback.is_empty():detail=feedback
+	elif not correlation_selected.is_empty() and state.g.observations.has(correlation_selected):detail=state.data.environmentStories[correlation_selected].text
+	var sc=ScrollContainer.new();sc.position=Vector2(16,195);sc.size=Vector2(448,50);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var l=Label.new();l.text=detail;l.custom_minimum_size.x=430;l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;l.add_theme_font_size_override("font_size",11);l.add_theme_color_override("font_color",PAPER);sc.add_child(l)
+	var reset=button("CLEAR LINKS",Vector2(16,251),Vector2(119,24),func():
+		if state.clear_correlation():state.save_case();correlation_selected="";show_correlation())
+	reset.disabled=status.filed or status.links.is_empty();layer.add_child(reset)
+	var file=button("CASE FILED" if status.filed else "FILE FINDINGS",Vector2(139,251),Vector2(199,24),func():
+		if state.file_correlation():
+			state.save_case();correlation_selected="";show_correlation(state.last_message)
+		else:show_correlation(state.last_message))
+	file.name="FileCorrelation";file.disabled=status.filed or status.links.size()!=3;decorate_command(file,"dossier",GOLD,not file.disabled);layer.add_child(file)
+	var back=button("RETURN",Vector2(342,251),Vector2(122,24),close_panel);layer.add_child(back)
+	var focus:Button=back
+	if not status.filed:
+		if not correlation_selected.is_empty():focus=layer.find_child("Claim_instrument",true,false)
+		elif not file.disabled:focus=file
+		else:
+			for id in State.CORRELATION_SOURCES.values():
+				var item=layer.find_child("Evidence_"+id,true,false)
+				if item is Button and not item.disabled and not status.links.values().has(id):focus=item;break
+	focus.call_deferred("grab_focus")
 func data_name(id:String)->String:return state.data.entities[id].name
 func new_layer()->Control:
 	clear(layer);layer=Control.new();layer.name="Dialogue";layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(layer);return layer
 func show_panel(title:String,body:String,buttons:Array,asset=""):
 	modal=true;queue.clear();wanted_point={};new_layer()
 	var width=384 if not asset.is_empty() else 460
-	var rows=maxi(1,ceili(float(body.length())/(52.0 if not asset.is_empty() else 66.0)))
-	var h=clampf(62+rows*16,104,200);var top=288-h
+	var rows=maxi(1,ceili(float(body.length())/(46.0 if not asset.is_empty() else 60.0)))
+	var h=clampf(72+rows*16,112,208);var top=288-h
 	rect(layer,Vector2(0,top),Vector2(480,h),Color("#14222cf7"));rect(layer,Vector2(0,top),Vector2(480,2),GOLD)
 	layer.add_child(label(title.to_upper(),Vector2(9,top+5),Vector2(450,20),14,GOLD))
 	var start=Vector2(10,top+27)
@@ -667,6 +788,15 @@ func show_journal(mode:String="assignments"):
 			var q=state.data.cases[id];dossier_line(list,q.name.to_upper()+" · "+status.to_upper(),q.brief)
 		if state.relay_status().state!="unread":dossier_line(list,"ARRAY 06 · "+state.relay_status().state.to_upper(),state.phase_text())
 		if state.flag("annexAccess"):dossier_line(list,"UNFILED ROOM",state.annex_objective())
+		var witness=state.witness_status()
+		if state.g.evidence.has("clerk") or witness.found>0:
+			var message="Inspect Rooms 04, 08 and 12 off the guest corridor."
+			if witness.found==3:message="Speak to the occupant in Room Thirteen and ask their permission."
+			if witness.choice!=null:message="Return to Mara with the "+("private message." if witness.choice=="private" else "anonymous note.")
+			if witness.reported:message="Mara received the guests’ authorized message. Their privacy remains protected."
+			dossier_line(list,"THREE ROOMS, ONE SHELTER / "+("CLOSED" if witness.reported else str(witness.found)+"/3 RECORDS"),message,"guest-bird")
+		var correlation=state.correlation_status()
+		if correlation.started:dossier_line(list,"ABSENCE IS NOT REMOVAL  /  "+("CLOSED" if correlation.filed else str(correlation.found)+"/3 RECORDS"),"Compare the independent traces at the Archive retention box." if not correlation.filed else "Three independent traces corroborate an unresolved absence.")
 	layer.add_child(button("RETURN TO FIELD",Vector2(22,242),Vector2(436,25),close_panel))
 # Original vector instrument panels, command glyphs, and containment reticle.
 func battle_art(parent:Control,key:String,p:Vector2,extent:Vector2)->TextureRect:
@@ -691,10 +821,68 @@ func battle_actor_texture(key:String)->Texture2D:
 	var atlas=texture(key)
 	var used=atlas.get_image().get_used_rect()
 	if used.size.x<=0 or used.size.y<=0:return atlas
-	var region=used.grow(3).intersection(Rect2i(Vector2i.ZERO,Vector2i(atlas.get_size())))
+	var region=used.grow(9).intersection(Rect2i(Vector2i.ZERO,Vector2i(atlas.get_size())))
 	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
 	battle_sprite_views[key]=view
 	return view
+func configure_creature_pose(node,id:String):
+	# Cache by actual source region, never by cached presentation state.
+	var profile=ENTITY_MOTION_PROFILES.get(id,[])
+	if profile.is_empty():
+		node.material=null
+		if node.has_meta("CreaturePoseKey"):node.remove_meta("CreaturePoseKey")
+		return
+	var tex:Texture2D=node.texture
+	if tex==null:return
+	var region=Rect2(Vector2.ZERO,tex.get_size())
+	var source_size=tex.get_size()
+	if tex is AtlasTexture:
+		region=tex.region;source_size=tex.atlas.get_size()
+	elif node is Sprite2D and node.region_enabled:region=node.region_rect
+	var source_path=tex.atlas.resource_path if tex is AtlasTexture else tex.resource_path
+	var key=id+":"+str(source_path)+":"+str(region)
+	if node.get_meta("CreaturePoseKey","")==key and node.material is ShaderMaterial:return
+	var mat=ShaderMaterial.new();mat.shader=CreatureMotionShader
+	mat.set_shader_parameter("uv_rect",Vector4(region.position.x/source_size.x,region.position.y/source_size.y,region.size.x/source_size.x,region.size.y/source_size.y))
+	mat.set_shader_parameter("family",profile[0]);mat.set_shader_parameter("appendage_start",profile[1])
+	mat.set_shader_parameter("phase",world_time);mat.set_shader_parameter("drive",0.0)
+	node.material=mat;node.set_meta("CreaturePoseKey",key)
+func set_creature_phase(node,phase:float):
+	if node.material is ShaderMaterial and node.material.shader==CreatureMotionShader:
+		node.material.set_shader_parameter("phase",phase)
+func set_creature_drive(node,drive:float,direction:float):
+	if node.material is ShaderMaterial and node.material.shader==CreatureMotionShader:
+		node.material.set_shader_parameter("drive",drive);node.material.set_shader_parameter("facing",direction)
+func animate_creature_idle(view:TextureRect,phase:float,charge:bool):
+	set_creature_phase(view,phase)
+	set_creature_drive(view,.42 if charge else 0.0,-1.0 if view==enemy_view else 1.0)
+	# The silhouette shifts very slightly, while the actual anatomy does the
+	# expressive work. Anchor contact and telemetry remain stable.
+	view.scale=Vector2.ONE*(1.0+sin(phase*2.0)*.009)
+func actor_gesture(view:TextureRect,kind:String,direction:float):
+	if not is_instance_valid(view):return
+	var home=view.position
+	var family=int(view.material.get_shader_parameter("family")) if view.material is ShaderMaterial else 0
+	var reach=18.0 if family==3 else 11.0 if family==2 else 15.0
+	var lift=minf(7.0 if family==3 else 3.0 if family==2 else 5.0,maxf(0.0,home.y-(93.0 if view==ally_view else 41.0)))
+	var t=create_tween()
+	if kind=="strike":
+		t.tween_property(view,"position",home+Vector2(-direction*5,2),.10).set_trans(Tween.TRANS_SINE)
+		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),0.0,-.6,.10)
+		t.tween_property(view,"position",home+Vector2(direction*reach,-lift),.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),-.6,1.0,.13)
+		t.tween_property(view,"position",home,.20).set_trans(Tween.TRANS_SINE)
+		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),1.0,0.0,.20)
+	elif kind=="recoil":
+		t.tween_property(view,"position",home+Vector2(direction*8,-minf(2.0,lift)),.07)
+		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),0.0,-.85,.07)
+		t.tween_property(view,"position",home,.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),-.85,0.0,.18)
+	else:
+		t.tween_method(func(v:float):set_creature_drive(view,v,direction),0.0,.7,.13)
+		t.tween_method(func(v:float):set_creature_drive(view,v,direction),.7,0.0,.20)
+	await t.finished
+	view.position=home;set_creature_drive(view,0.0,direction)
 func show_battle():
 	clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true;refresh_music();battle_menu_mode="commands";selected_anchor="Standard";build_battle()
 func build_battle():
@@ -708,13 +896,14 @@ func build_battle():
 	var arena=load(arena_path) if not location_art.is_empty() and ResourceLoader.exists(arena_path) else texture("battle-"+state.map_data().theme)
 	var field_art=image(battle_layer,arena,Vector2.ZERO,Vector2(480,288),true);field_art.name="LocationBattlefield";field_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	# Tangible contact shadows tie the actual creature sprites to the field.
-	for stand in [[Vector2(111,165),Vector2(56,9)],[Vector2(364,124),Vector2(51,8)]]:
+	for stand in [[Vector2(111,169),Vector2(56,9)],[Vector2(364,124),Vector2(51,8)]]:
 		var shadow=Polygon2D.new();shadow.position=stand[0];var points=PackedVector2Array()
 		for j in range(33):points.append(Vector2(cos(float(j)*TAU/32)*stand[1].x,sin(float(j)*TAU/32)*stand[1].y))
 		shadow.polygon=points;shadow.color=Color("#08141a75");battle_layer.add_child(shadow)
 	enemy_view=image(battle_layer,battle_actor_texture(e.id+"-front"),Vector2(279,42),Vector2(170,82))
-	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(22,87),Vector2(178,84))
+	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(22,94),Vector2(178,76))
 	enemy_view.pivot_offset=enemy_view.size*.5;ally_view.pivot_offset=ally_view.size*.5
+	configure_creature_pose(enemy_view,str(e.id));configure_creature_pose(ally_view,str(p.id))
 	battle_art(battle_layer,"incident-header",Vector2.ZERO,Vector2(480,24))
 	battle_layer.add_child(label("FIELD ENCOUNTER  /  "+str(b.field).to_upper(),Vector2(12,4),Vector2(362,15),10,GOLD))
 	battle_layer.add_child(label("ROUND "+str(int(b.turn)+1),Vector2(400,3),Vector2(76,15),10,PAPER))
@@ -900,6 +1089,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	# spend anything. Capture the committed result for its presentation.
 	battle_animating=true
 	enemy_view.scale=Vector2.ONE;ally_view.scale=Vector2.ONE
+	set_creature_drive(enemy_view,0.0,-1.0);set_creature_drive(ally_view,0.0,1.0)
 	for node in battle_layer.find_children("*","Button",true,false):node.disabled=true
 	var r=state.action(kind,arg,roll)
 	if not r.get("ok",false):
@@ -907,6 +1097,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	var committed_enemy=int(e.hp);var committed_ally=int(p.hp)
 	state.save_case()
 	if kind=="bind":
+		await actor_gesture(ally_view,"focus",1.0)
 		var launch=await battle_fx(ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,Color("#90e1d2"),true,arg);clear(launch)
 		for i in range(2):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#90e1d2"),"ANCHOR FIELD" if i==0 else "RESONANCE","Resonance")
 		if r.get("bound",false):
@@ -914,28 +1105,31 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			enemy_view.pivot_offset=enemy_view.size*.5
 			var dissolve=create_tween().set_parallel(true);dissolve.tween_property(enemy_view,"scale",Vector2(.2,.2),.36);dissolve.tween_property(enemy_view,"modulate",Color(1,1,1,0),.36);await dissolve.finished
 		else:
+			await actor_gesture(enemy_view,"recoil",1.0)
 			await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f4a295"),"ANCHOR REJECTED","Entropy")
 	elif kind=="move":
 		var visual=state.data.moves.get(arg,{})
 		if int(visual.get("power",0))>0:
-			var old=ally_view.position;var t=create_tween();t.tween_property(ally_view,"position",old+Vector2(13,-4),.12);t.tween_property(ally_view,"position",old,.15);await t.finished
+			await actor_gesture(ally_view,"strike",1.0)
 			var tint=affinity_tint(str(visual.get("type","Neutral")))
 			var hit=await battle_fx(ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,tint,false,str(visual.get("type","Neutral")));clear(hit)
 			if committed_enemy<enemy_before:
-				enemy_view.modulate=Color("#ffc7a8");await battle_pulse(enemy_view.position+enemy_view.size*.5,tint,"-"+str(enemy_before-committed_enemy)+" HP",str(visual.get("type","Neutral")));enemy_view.modulate=Color.WHITE
+				enemy_view.modulate=Color("#ffc7a8");await actor_gesture(enemy_view,"recoil",1.0);await battle_pulse(enemy_view.position+enemy_view.size*.5,tint,"-"+str(enemy_before-committed_enemy)+" HP",str(visual.get("type","Neutral")));enemy_view.modulate=Color.WHITE
 				await animate_health(battle_enemy_hp,battle_enemy_health,committed_enemy,e.maxHp,198)
 		else:
 			var effect_art={"observe":"Memetic","sync":"Resonance","field":"Broadcast","guard":"Altered"}.get(str(visual.get("effect","")),"Neutral")
+			await actor_gesture(ally_view,"focus",1.0)
 			await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper(),effect_art)
 	elif kind=="switch":
-		ally_view.texture=battle_actor_texture(p.id+"-back")
+		ally_view.texture=battle_actor_texture(p.id+"-back");configure_creature_pose(ally_view,str(p.id))
 		if is_instance_valid(battle_ally_hp):battle_ally_hp.size.x=197*ally_before/maxf(1,p.maxHp)
 		if is_instance_valid(battle_ally_health):battle_ally_health.text=str(ally_before)+"/"+str(int(p.maxHp))+" HP"
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#b5e8cf"),"PARTNER SWITCH")
 	if not r.get("bound",false) and (committed_ally<ally_before or r.get("lost",false)):
 		var enemy_type=str(r.get("enemy_type","Neutral"))
+		await actor_gesture(enemy_view,"strike",-1.0)
 		var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
-		ally_view.modulate=Color("#ffbfb4");await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(ally_before-committed_ally)+" HP",enemy_type);ally_view.modulate=Color.WHITE
+		ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(ally_before-committed_ally)+" HP",enemy_type);ally_view.modulate=Color.WHITE
 		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) else committed_ally,p.maxHp,197)
 	if state.g.battle!=null and state.g.battle.charging:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#ffd6a0"),"GATHER RESONANCE","Resonance")
 	battle_animating=false;battle_menu_mode="commands"

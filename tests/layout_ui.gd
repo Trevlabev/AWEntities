@@ -46,7 +46,7 @@ func run():
 	var bind=m.layer.get_children().filter(func(n):return n is Button and n.text=="BIND PARTNER")[0];bind.pressed.emit();await process_frame
 	m.state.g.x=10;m.state.g.y=8;m.load_map();m.handle(m.state.interact("training"));await process_frame;await process_frame
 	image_box(m.battle_layer,Vector2(480,288),"battle background")
-	check(m.enemy_view.size==Vector2(170,82) and m.ally_view.size==Vector2(178,84) and m.enemy_view.position.y+m.enemy_view.size.y<=124 and m.ally_view.position.y+m.ally_view.size.y<=172,"battle sprites fit their authored boxes")
+	check(m.enemy_view.size==Vector2(170,82) and m.ally_view.size==Vector2(178,76) and m.enemy_view.position.y+m.enemy_view.size.y<=124 and m.ally_view.position.y+m.ally_view.size.y<=172 and m.ally_view.position.y>=m.battle_layer.get_node("enemy-telemetry").position.y+m.battle_layer.get_node("enemy-telemetry").size.y,"battle sprites fit revised boxes without clipping the ally crest")
 	buttons_ok(m.battle_controls,"battle command panel")
 	m.render_battle_controls("techniques");await process_frame;await process_frame;buttons_ok(m.battle_controls,"technique selection")
 	m.render_battle_controls("protocol");await process_frame;await process_frame;buttons_ok(m.battle_controls,"protocol procedures")

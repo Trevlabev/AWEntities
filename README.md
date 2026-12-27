@@ -1,16 +1,18 @@
 # AWEntities: IRREGULAR
 
-Original anomaly-collection RPG by GreenKappa Labs. Native Godot 4.8, Episode 0: Orientation, public alpha 0.8 (Quality Scaling II).
+Original anomaly-collection RPG by GreenKappa Labs. Native Godot 4.8, Episode 0: Orientation, public alpha 0.9 (Twelve Pines).
 
 ## Play and downloads
 
 - [Play in your browser](https://trevlabev.github.io/AWEntities/)
-- [Windows Setup and editable Godot project](https://github.com/Trevlabev/AWEntities/releases/tag/v0.8.0-alpha)
+- [Windows Setup and full editable Godot project](https://github.com/Trevlabev/AWEntities/releases/tag/v0.9.0-alpha)
 
-Quality Scaling I + II include fifteen authored maps, richer outdoor terrain and forest dressing, smoother recruit/companion animation, revised Motif evolutionary family, environmental observations, and more readable animated combat and binding. Existing stored cases and canonical combat mechanics are preserved.
+Alpha 0.9 adds three connected guest rooms (18 maps total), six inspectable environmental records, four authored floor materials, an optional evidence-correlation investigation, an optional consent-driven witness quest, and procedural anatomy-specific animation for the nine starter-line entities. Combat, containment, party and save mechanics remain under the canonical state owner. The source archive contains the editable Godot project, including its authorized runtime assets and native scenes.
 
-The editable Godot project includes authorized runtime artwork, soundtrack, native scenes, scripts and game data. Original ROMs, private production masters and private source references are excluded. The soundtrack is credited to RESONANCE — GreenKappa Labs. No separate redistribution license beyond the founder-authorized preview is asserted.
+Existing native saves open in 0.9. Before the first overwrite of an older save, the app preserves its original bytes as `native-case-v1.json.pre-guest-rooms`. Keep that backup if you downgrade: 0.8 does not know the new room and observation IDs.
 
-The Windows installer is unsigned; physical Windows installation and final human creative acceptance remain outstanding. The browser preview remains an alpha.
+Original ROMs, private production masters and private source references are excluded. Runtime music is credited to RESONANCE — GreenKappa Labs; no separate redistribution license beyond the founder-authorized preview is asserted.
+
+The Windows installer is unsigned; physical Windows installation and final human creative acceptance remain outstanding. This is an alpha, not a finished release.
 
 Strange ideas. Serious systems.

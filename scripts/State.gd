@@ -4,12 +4,31 @@ var data: Dictionary
 var g: Dictionary
 var last_message = ""
 const SAVE_PATH = "user://native-case-v1.json"
+const WITNESS_RECORDS=["story-guest-four-card","story-guest-eight-tape","story-guest-twelve-bird"]
+const CORRELATION_TERMINAL="story-quality-retention-box"
+const CORRELATION_SOURCES={
+	"instrument":"story-quality-flooded-equipment",
+	"signal":"story-quality-carrier-memo",
+	"record":"story-drawer"
+}
+const CORRELATION_QUESTIONS={
+	"instrument":"Physical trace inside a sealed object",
+	"signal":"An outgoing signal without a sender",
+	"record":"A surviving reference without its record"
+}
+const CORRELATION_HINTS={
+	"instrument":"Abandoned Pump House",
+	"signal":"Relay Station 6",
+	"record":"Unwritten Archive"
+}
 const ANCHOR_AFFINITY = {"Standard":[],"Harmonic":["Patterned"],"Isolation":["Memetic"],"Dimensional":["Astral","Threshold"],"Material":["Art","Mold","Altered"]}
 func _init():
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
 	new_case()
 func new_case():
 	g = data.initial.duplicate(true)
+	g.fieldCorrelation={"links":{},"filed":false}
+	g.witnessCase={"offered":false,"choice":null,"reported":false}
 	last_message = "Report to Personnel & Training."
 func note(text: String) -> Dictionary:
 	last_message = text
@@ -118,7 +137,9 @@ func interact(id: String) -> Dictionary:
 		var first=not g.observations.has(id)
 		if first:g.observations.append(id)
 		var o=data.environmentStories[id]
-		var r=note(o.text);r.observation={"title":o.title,"asset":o.asset,"first":first};return r
+		var r=note(o.text);r.observation={"title":o.title,"asset":o.asset,"first":first}
+		if id==CORRELATION_TERMINAL:r.correlation=true
+		return r
 	match id:
 		"register":g.flags.register=true;return dialogue(id)
 		"briefing":
@@ -134,11 +155,24 @@ func interact(id: String) -> Dictionary:
 			begin_battle(data.starters[(data.starters.find(g.party[0].id)+1)%3],"rival","Standard Environment",true);return {"kind":"battle"}
 		"deploy":g.flags.deployed=true;recover();return dialogue(id)
 		"heal","annexRecovery":recover();return note("Recovery complete. Anchors replenished to field minimum.")
-		"clerk":evidence("clerk");return dialogue(id)
+		"clerk":
+			var known=g.evidence.has("clerk")
+			evidence("clerk")
+			if not known:return dialogue(id)
+			return mara_witness_dialogue()
 		"registerClue":evidence("register");return dialogue(id)
 		"broadcastClue":evidence("broadcast");return dialogue(id)
 		"doorClue":return note("The doorway resolves into a genuine threshold." if flag("roomAccess") else "An unnumbered doorway flickers. Three evidence records are needed to stabilize it.")
-		"occupant":g.flags.spoke=true;return dialogue(id)
+		"occupant":
+			var known=flag("spoke")
+			g.flags.spoke=true
+			if not known:return dialogue(id)
+			if witness_status().found==3 and g.evidence.has("clerk"):
+				if g.witnessCase.choice!=null:
+					return witness_pages("NOOR","occupant",["Mara has our thanks. You carried our words without taking away our choice."])
+				g.witnessCase.offered=true
+				return {"kind":"witnessChoice","message":"NOOR: You found our rooms. Inez and Cal are resting here. Mara helped all three of us, and she must be worried. We want her to know we’re safe. Please give her a private message or leave a note without our names. Which would you prefer?"}
+			return dialogue(id)
 		"benediction":
 			if not flag("spoke"):return note("Speak to the occupant first.")
 			if flag("boss"):return note("Their transmitter is quiet. BENEDICTION: If you protect the room, perhaps we misjudged you.")
@@ -296,6 +330,87 @@ func resolve_annex(choice:String)->bool:
 	if g.credits>100000000-int(r.credits) or g.anchors[r.anchor]>9998:return false
 	g.annexChoice=choice;g.flags.annexRecorded=true;g.credits+=int(r.credits);g.anchors[r.anchor]+=2
 	note("Discrepancy filed; witness anonymous. +40 CR, two Dimensional Anchors." if choice=="file" else "Statement sealed for voluntary disclosure. +40 CR, two Material Anchors.")
+	return true
+# Optional evidence board: observations are the only source of evidence.
+# The archive is the filing authority; incorrect hypotheses never mutate rewards.
+func witness_status()->Dictionary:
+	var found=0
+	for id in WITNESS_RECORDS:
+		if g.observations.has(id):found+=1
+	return {"found":found,"offered":g.witnessCase.offered,"choice":g.witnessCase.choice,"reported":g.witnessCase.reported}
+func witness_pages(speaker:String,role:String,lines:Array)->Dictionary:
+	var pages=[]
+	for line in lines:pages.append({"speaker":speaker,"role":role,"text":line})
+	note(speaker+": "+str(lines[-1]))
+	return {"kind":"dialogue","message":str(lines[-1]),"pages":pages}
+func choose_witness(choice:String)->bool:
+	if g.battle!=null or g.map!="thirteen" or not nearby("occupant") or not flag("roomAccess") or not flag("spoke") or not g.witnessCase.offered or g.witnessCase.choice!=null or not ["private","anonymous"].has(choice) or witness_status().found!=3:return false
+	g.witnessCase.choice=choice
+	note("NOOR: Tell Mara privately that all three of us are safe. No names on the radio." if choice=="private" else "NOOR: Please leave the note. No names, only the words 'all three are safe.'")
+	return true
+func mara_witness_dialogue()->Dictionary:
+	var status=witness_status()
+	if status.reported:
+		return witness_pages("MARA","mara",["I left the radio unplugged. The guests can return whenever they want, or not at all.","Their rooms will stay as they left them until I hear otherwise. Thank you."])
+	if status.choice!=null:
+		if g.credits>99999965 or int(g.anchors.Material)>=10000:return note("Make room for the field requisition before handing in the witness record.")
+		g.witnessCase.reported=true;g.credits+=35;g.anchors.Material+=1
+		if status.choice=="private":
+			return witness_pages("MARA","mara",["All three? Thank goodness. I kept checking the parking lot. I won't ask where they are.","Inez's sister’s name, Cal's broken radio, Noor's little bird... I understand why none of them came back. I'll keep the front desk quiet.","You can file the case without names. Take these supplies. Please come back if they need anything. +35 CR / one Material Anchor."])
+		return witness_pages("MARA","mara",["A note. 'All three are safe.' That's all it says. That's enough.","I don't need the room number. I’ll put it under the desk where nobody can read it but me.","Take these supplies. And thank you for not making their story public. +35 CR / one Material Anchor."])
+	if status.found==3:
+		return witness_pages("MARA","mara",["Inez, Cal and Noor. They all came down in the same minute, each carrying something different.","If you find them, ask what they want me to know. Please don't announce their names over the radio."])
+	return witness_pages("MARA","mara",["I kept the rooms as they left them. Rooms four, eight and twelve, off the guest corridor.","You have my permission to inspect the abandoned rooms. Please leave their belongings where you found them."])
+func valid_witness(c:Dictionary)->bool:
+	var w=c.get("witnessCase")
+	if not w is Dictionary or not w.get("offered") is bool or not w.get("reported") is bool or not w.has("choice"):return false
+	if w.choice!=null and not ["private","anonymous"].has(w.choice):return false
+	if w.choice!=null and not w.offered:return false
+	if w.reported and w.choice==null:return false
+	if w.offered:
+		if not c.flags.get("spoke",false) or not c.flags.get("roomAccess",false) or not c.evidence.has("clerk"):return false
+		for id in WITNESS_RECORDS:
+			if not c.observations.has(id):return false
+	return true
+func correlation_status()->Dictionary:
+	var found=0
+	for id in CORRELATION_SOURCES.values():
+		if g.observations.has(id):found+=1
+	return {"found":found,"links":g.fieldCorrelation.links.duplicate(),"filed":g.fieldCorrelation.filed,"started":g.observations.has(CORRELATION_TERMINAL)}
+func can_correlate()->bool:
+	return g.battle==null and g.map=="archive" and nearby(CORRELATION_TERMINAL) and g.observations.has(CORRELATION_TERMINAL) and not g.fieldCorrelation.filed
+func link_correlation(claim:String,id:String)->bool:
+	if not can_correlate() or not CORRELATION_SOURCES.has(claim) or not CORRELATION_SOURCES.values().has(id) or not g.observations.has(id):return false
+	var links=g.fieldCorrelation.links
+	for key in links.keys():
+		if links[key]==id:links.erase(key)
+	links[claim]=id
+	return true
+func clear_correlation()->bool:
+	if not can_correlate():return false
+	g.fieldCorrelation.links.clear()
+	return true
+func file_correlation()->bool:
+	if not can_correlate():return false
+	if g.fieldCorrelation.links!=CORRELATION_SOURCES:
+		note("The records do not yet support all three findings. Reexamine the evidence.")
+		return false
+	if g.credits>99999970 or int(g.anchors.Isolation)>=10000:
+		note("Make room in requisitions before filing.")
+		return false
+	g.fieldCorrelation.filed=true;g.credits+=30;g.anchors.Isolation+=1
+	note("CASE 00-09 / ABSENCE IS NOT REMOVAL. Three independent traces corroborate an unresolved absence. No entity or person is presumed responsible. +30 CR / one Isolation Anchor.")
+	return true
+func valid_correlation(c:Dictionary)->bool:
+	var a=c.get("fieldCorrelation")
+	if not a is Dictionary or not a.get("links") is Dictionary or not a.get("filed") is bool:return false
+	if (not a.links.is_empty() or a.filed) and not c.observations.has(CORRELATION_TERMINAL):return false
+	var used=[]
+	for key in a.links:
+		var id=a.links[key]
+		if not CORRELATION_SOURCES.has(key) or not CORRELATION_SOURCES.values().has(id) or not c.observations.has(id) or used.has(id):return false
+		used.append(id)
+	if a.filed and a.links!=CORRELATION_SOURCES:return false
 	return true
 func resolve(choice: String) -> bool:
 	if not flag("boss") or flag("resolved") or not ["protect","monitor"].has(choice):return false
@@ -457,7 +572,13 @@ func save_case(path=SAVE_PATH)->bool:
 	if f==null:return false
 	f.store_string(JSON.stringify({"native_version":1,"case":g}));f.close()
 	var from=ProjectSettings.globalize_path(path+".tmp");var to=ProjectSettings.globalize_path(path)
-	if FileAccess.file_exists(path):DirAccess.copy_absolute(to,to+".previous")
+	if FileAccess.file_exists(path):
+		# New guest-room IDs are additive but old runtimes do not know them.
+		# Keep the pre-expansion save byte-for-byte before its first upgrade.
+		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("witnessCase") and not FileAccess.file_exists(path+".pre-guest-rooms"):
+			if DirAccess.copy_absolute(to,to+".pre-guest-rooms")!=OK:return false
+		DirAccess.copy_absolute(to,to+".previous")
 	return DirAccess.rename_absolute(from,to)==OK
 func load_case(path=SAVE_PATH)->bool:
 	if not FileAccess.file_exists(path):return false
@@ -467,12 +588,15 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("annexProgress"):c.annexProgress=0
 	if not c.has("annexChoice"):c.annexChoice=null
 	if not c.has("relayArray"):c.relayArray=null
+	if not c.has("fieldCorrelation"):c.fieldCorrelation={"links":{},"filed":false}
+	if not c.has("witnessCase"):c.witnessCase={"offered":false,"choice":null,"reported":false}
 	if not data.maps.has(c.get("map")) or not c.get("party") is Array or not c.get("flags") is Dictionary:return false
 	var m=data.maps[c.map];var pos=Vector2i(int(c.get("x",-1)),int(c.get("y",-1)))
 	if pos.x<0 or pos.y<0 or pos.x>=m.width or pos.y>=m.height or not m.walk[pos.y*int(m.width)+pos.x]:return false
 	if not c.get("observations") is Array or not c.get("evidence") is Array:return false
 	for id in c.observations:
 		if not data.environmentStories.has(id):return false
+	if not valid_correlation(c) or not valid_witness(c):return false
 	var flags=c.flags;var progress=int(c.annexProgress)
 	if progress<0 or progress>3 or bool(flags.get("annexSolved",false))!=(progress==3) or (progress>0 and not flags.get("annexInscription",false)) or (flags.get("annexInscription",false) and not flags.get("annexAccess",false)) or (flags.get("annexWitness",false) and not flags.get("annexSolved",false)) or (flags.get("annexRecorded",false) and not ["file","protect"].has(c.annexChoice)):return false
 	if c.relayArray!=null:

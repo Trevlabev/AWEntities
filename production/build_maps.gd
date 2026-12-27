@@ -7,7 +7,7 @@ var profiles:Dictionary
 func attach(root:Node,parent:Node,node:Node):
 	parent.add_child(node);node.owner=root
 func texture(key:String)->Texture2D:
-	for f in ["res://assets/world/dressing/"+key+".png","res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
+	for f in ["res://assets/world/dressing/"+key+".svg","res://assets/world/dressing/"+key+".png","res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
 		if ResourceLoader.exists(f):return load(f)
 	return load("res://assets/sprites/map-console.png")
 func prop(root:Node,parent:Node,key:String,foot:Vector2,size:Vector2,name_in:String="Prop")->Sprite2D:
@@ -55,8 +55,9 @@ func art_direction(root:Node,deco:Node,m:Dictionary,id:String):
 	# interactable or a discovered fact. Large outdoor maps have no wall sign.
 	if not spec.walls.is_empty():
 		var cx=float(m.width)*CELL/2.0
-		floor_shape(root,a,"RoomInsignia",[Vector2(cx-91,45),Vector2(cx+91,45),Vector2(cx+91,58),Vector2(cx-91,58)],Color("#13232be0"))
-		stencil(root,a,"RoomDesignation",str(spec.label),Vector2(cx-88,46),Vector2(176,11),ink,8)
+		if not str(spec.label).is_empty():
+			floor_shape(root,a,"RoomInsignia",[Vector2(cx-91,45),Vector2(cx+91,45),Vector2(cx+91,58),Vector2(cx-91,58)],Color("#13232be0"))
+			stencil(root,a,"RoomDesignation",str(spec.label),Vector2(cx-88,46),Vector2(176,11),ink,8)
 
 # Natural understory uses only existing blocked cells. Deterministic spread
 # supplies sparse edge detail without inventing an interactable or a collision.
@@ -206,7 +207,14 @@ func _initialize():
 			for j in range(profiles[id].walls.size()):prop(root,deco,profiles[id].walls[j],Vector2(j*60+30,45),Vector2(60,46),"Wall_%d"%j)
 			if id=="motel":
 				rug(root,deco,Rect2(44,129,109,51),"material-motel-rug");rug(root,deco,Rect2(180,118,249,66),"material-motel-rug")
-			elif id=="hall":rug(root,deco,Rect2(28,127,424,59),"material-motel-rug")
+			elif id=="hall":pass # corridor floor plate includes its bespoke runner
+			elif id.begins_with("guest"):
+				# Rooms use distinct actual furniture and a bounded bedroom/work rug.
+				# The original room-specific floor plate includes furniture-scale rug.
+				pass
+				var sill_color=Color("#334b50") if id=="guest08" else Color("#5b4637")
+				floor_shape(root,deco,"Baseboard",[Vector2(24,47),Vector2(456,47),Vector2(456,52),Vector2(24,52)],sill_color)
+				trace(root,deco,"RoomEdge",[Vector2(24,52),Vector2(24,264),Vector2(456,264),Vector2(456,52)],Color("#1b2b31"),3.0)
 			elif id=="thirteen":
 				rug(root,deco,Rect2(45,174,103,70),"material-ornamental-rug");rug(root,deco,Rect2(190,124,135,69),"material-ornamental-rug");rug(root,deco,Rect2(362,173,88,60),"material-ornamental-rug")
 		art_direction(root,deco,m,id)
@@ -234,15 +242,26 @@ func _initialize():
 			s.set_meta("portal",d)
 			var caption=Label.new();caption.name="PortalLabel_"+str(d.to);caption.text="UNNUMBERED" if d.to=="thirteen" else str(data.maps[d.to].name).get_slice(" / ",str(data.maps[d.to].name).get_slice_count(" / ")-1).to_upper()
 			caption.add_theme_font_size_override("font_size",8);caption.add_theme_color_override("font_color",Color("#ebd9b0"));caption.add_theme_color_override("font_shadow_color",Color("#13212b"));caption.add_theme_constant_override("shadow_offset_x",1);caption.add_theme_constant_override("shadow_offset_y",1)
-			caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.position=Vector2(d.x*CELL-30,d.y*CELL+23);caption.size=Vector2(84,14);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.set_meta("portal_label",d);attach(root,objects,caption)
+			caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.position=Vector2(d.x*CELL-30,d.y*CELL+23);caption.size=Vector2(84,14)
+			if id=="hall" and (str(d.to).begins_with("guest") or d.to=="service"):
+				if d.to=="service":caption.text="SERVICE"
+				caption.clip_text=true;caption.position=Vector2(d.x*CELL-18,d.y*CELL+23);caption.size=Vector2(60,14)
+			if id.begins_with("guest"):
+				caption.text="TO CORRIDOR";caption.clip_text=true;caption.position=Vector2(d.x*CELL-96,d.y*CELL+3);caption.size=Vector2(84,14)
+			caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.set_meta("portal_label",d);attach(root,objects,caption)
 			# Actual authored destination, not a fabricated scene connection.
 		for p in m.points:
 			var feet=Vector2(p.x*CELL+12,p.y*CELL+21)
 			var size=Vector2(29,38) if p.kind=="npc" else Vector2(38,46) if p.kind=="pod" else Vector2(42,48) if p.kind=="story" else Vector2(33,37)
+			var tabletop=id.begins_with("guest") and str(p.asset) in ["guest-postcard","guest-tape","guest-bird"]
+			if tabletop:
+				prop(root,objects,"guest-side-table",feet,Vector2(43,34),"ClueTable_"+p.id)
+				size=Vector2(28,23)
 			var sprite=prop(root,objects,p.asset,feet,size,"Point_"+p.id)
+			if tabletop:sprite.offset.y-=19.0/maxf(.01,sprite.scale.y)
 			sprite.set_meta("point",p)
-			if p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"]:
-				var mark=Polygon2D.new();mark.name="Marker_"+p.id;mark.position=feet-Vector2(0,39);mark.polygon=PackedVector2Array([Vector2(0,-3),Vector2(3,0),Vector2(0,3),Vector2(-3,0)]);mark.color=Color("#c6b4e3") if p.kind=="wild" else Color("#d9c999");attach(root,objects,mark)
+			if p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-"):
+				var mark=Polygon2D.new();mark.name="Marker_"+p.id;mark.position=feet-Vector2(0,46 if tabletop else 31 if str(p.id).begins_with("story-guest-") else 39);mark.polygon=PackedVector2Array([Vector2(0,-3),Vector2(3,0),Vector2(0,3),Vector2(-3,0)]);mark.color=Color("#c6b4e3") if p.kind=="wild" else Color("#a8d0c7") if str(p.id).begins_with("story-guest-") else Color("#d9c999");attach(root,objects,mark)
 			if p.kind=="pod":
 				insert_specimen(root,sprite,p)
 		if id=="annex":
@@ -268,4 +287,4 @@ func _initialize():
 		var scene=PackedScene.new();scene.pack(root);var err=ResourceSaver.save(scene,"res://scenes/Map_"+id+".tscn")
 		if err!=OK:push_error("save failure "+id);quit(1);return
 		root.free()
-	print("Generated 15 editable native TileMapLayer scenes and collision nodes");quit(0)
+	print("Generated "+str(data.maps.size())+" editable native TileMapLayer scenes and collision nodes");quit(0)
