@@ -7,7 +7,7 @@ func _initialize():call_deferred("run")
 func run():
 	var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
 	m.start_case();m.state.choose("AWE-004");m.state.visit("road");m.state.begin_battle("AWE-001","wild","Standard Environment",false);m.load_map();m.show_battle();await process_frame;await process_frame
-	check(m.enemy_view.size.x>=160 and m.ally_view.size.x>=160 and m.enemy_view.position.y+m.enemy_view.size.y<=m.battle_layer.get_node("ally-telemetry").position.y and m.ally_view.position.y+m.ally_view.size.y<=172,"unobscured creature stage and combat telemetry")
+	check(m.enemy_view.size.x>=160 and m.ally_view.size.x>=160 and m.enemy_view.position.y>=m.battle_layer.get_node("enemy-telemetry").position.y+m.battle_layer.get_node("enemy-telemetry").size.y-2 and m.enemy_view.position.y+m.enemy_view.size.y<=173 and m.ally_view.position.y+m.ally_view.size.y<=172,"unobscured creature stage and combat telemetry")
 	check(m.ally_view.texture is AtlasTexture and m.enemy_view.texture is AtlasTexture,"battle views use complete alpha-bounded artwork instead of empty square margins")
 	for name in ["incident-header","enemy-telemetry","ally-telemetry"]:
 		var art=m.battle_layer.get_node_or_null(name)
@@ -15,8 +15,9 @@ func run():
 	var command=m.battle_controls.get_node_or_null("command-deck")
 	check(command is TextureRect and command.size==Vector2(480,100),"authored command deck")
 	var buttons=m.battle_controls.get_children().filter(func(n):return n is Button)
-	check(buttons.size()==7 and buttons.all(func(n):return n.icon!=null),"seven real commands have dedicated glyphs")
-	check(m.battle_controls.get_children().any(func(n):return n is ScrollContainer),"operations log supports actual scroll")
+	check(buttons.size()>=11 and buttons.all(func(n):return n.icon!=null),"direct techniques and primary real commands have dedicated glyphs")
+	m.render_battle_controls("log");await process_frame
+	check(m.battle_controls.get_children().any(func(n):return n is ScrollContainer),"expandable operations log supports actual scroll")
 	m.render_battle_controls("bind");await process_frame;await process_frame
 	check(m.battle_controls.get_node_or_null("containment-deck") is TextureRect and m.battle_controls.get_node_or_null("containment-reticle") is TextureRect,"distinct native containment instrument and centered reticle")
 	check(m.battle_ally_health.position.y+m.battle_ally_health.size.y<=m.battle_controls.get_node("containment-deck").position.y,"health remains fully visible in binding mode")

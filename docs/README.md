@@ -1,1 +1,1 @@
-AWEntities: IRREGULAR 0.20.1 Alpha / Project Convergence. Content-addressed Godot 4.8 runtime from the independently qualified 0.20.1 editable project. Public alpha, not certified production. Historical 0.20 and 0.12 payloads remain for rollback.
+AWEntities: IRREGULAR 0.21.0 Alpha / Project Convergence. Content-addressed Godot 4.8 runtime from the independently qualified 0.21 editable project. Public alpha; not the finished definitive edition. Historical 0.20.1, 0.20 and 0.12 payloads remain available for rollback.

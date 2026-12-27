@@ -10,7 +10,7 @@ func run():
 	var m=s.local_map_details()
 	ck(m.id=="reception" and m.position==s.position(),"map starts at exact canonical position")
 	ck(m.cells.size()==int(s.map_data().width*s.map_data().height),"all local floor cells projected")
-	ck(not m.exits.any(func(e):return e.label.contains("Training")),"unknown destination concealed")
+	ck(m.exits.any(func(e):return e.label.contains("Training")),"ordinary visible signed destination is labeled before entering")
 	ck(not m.points.any(func(p):return p.id=="call"),"unobserved foreign object absent")
 	s.visit("hall");s.g.x=12;s.g.y=6
 	m=s.local_map_details()

@@ -34,11 +34,22 @@ func _draw():
 	grid_metrics()
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#1b2226"))
 	var w=int(survey.width);var h=int(survey.height)
+	var colors={"asphalt":Color("#57616a"),"gravel":Color("#887c60"),"grass":Color("#526954"),"pine":Color("#33483e"),"water":Color("#345e6d"),"wood":Color("#947951"),"archive":Color("#777972"),"concrete":Color("#797f79"),"steel":Color("#65757a"),"hall":Color("#776d5e"),"lab":Color("#81918b")}
 	for y in range(h):
 		for x in range(w):
-			var p=origin+Vector2(x,y)*cell
-			var open=survey.cells[y*w+x]
-			draw_rect(Rect2(p+Vector2(.5,.5),Vector2.ONE*(cell-1)),Color("#47544f") if open else Color("#171c1d"))
+			var p=origin+Vector2(x,y)*cell;var index=y*w+x
+			var open=survey.cells[index]
+			var t="" if not survey.has("terrain") else str(survey.terrain[index]).get_slice("-",1)
+			var color=colors.get(t,Color("#58655d"))
+			if not open:color=Color("#243338") if t=="pine" else Color("#315464") if t=="water" else Color("#1a2428")
+			draw_rect(Rect2(p,Vector2.ONE*cell),color)
+			if not open:continue
+			# Continuous plan edges follow actual navigability rather than a
+			# checkerboard. Adjacent open floor material remains unified.
+			if x==0 or not survey.cells[index-1]:draw_line(p,p+Vector2(0,cell),Color("#b6b09c"),.65)
+			if x==w-1 or not survey.cells[index+1]:draw_line(p+Vector2(cell,0),p+Vector2(cell,cell),Color("#b6b09c"),.65)
+			if y==0 or not survey.cells[index-w]:draw_line(p,p+Vector2(cell,0),Color("#b6b09c"),.65)
+			if y==h-1 or not survey.cells[index+w]:draw_line(p+Vector2(0,cell),p+Vector2(cell,cell),Color("#b6b09c"),.65)
 	for e in survey.exits:
 		var p=origin+(Vector2(e.target)+Vector2(.5,.5))*cell
 		draw_rect(Rect2(p-Vector2.ONE*cell*.36,Vector2.ONE*cell*.72),Color("#d2be8b") if e.open else Color("#995f52"),false,1.5)

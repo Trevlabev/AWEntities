@@ -63,5 +63,40 @@
     "partnerExplanation": "A partner able to perceive informational, recursive or dimensional structure can align the suspended planes. The original route remains accessible.",
     "artifactExplanation": "The Chronal Index can retain a moment of alignment.",
     "success": "The three separate planes fold into one passage. The original route remains accessible."
+  },
+  "service-cut": {
+    "id": "service-cut",
+    "map": "road",
+    "point": "traversal-service-cut",
+    "pointX": 16,
+    "pointY": 9,
+    "title": "The Detour That Repeats",
+    "cells": [
+      [
+        16,
+        10
+      ],
+      [
+        17,
+        10
+      ]
+    ],
+    "affinities": [
+      "Memetic",
+      "Patterned",
+      "Astral",
+      "Threshold"
+    ],
+    "artifact": "clock",
+    "description": "The barrier is not attached to the ground. It repeats the same instant each time a leaf falls against it. The ordinary road remains open; the old service cut would make the southern survey easier to reach.",
+    "partnerExplanation": "Your partner notices an impossibility in the repeated motion. Ask it to investigate. The cut is optional and no starter is excluded.",
+    "artifactExplanation": "The Chronal Index can mark the instant before the road closed.",
+    "success": "The barrier remembers that it once opened. The service cut is now stable, and the main road remains open.",
+    "familyText": {
+      "Memetic": "Follows the repeated instruction painted on the barrier until the shape stops insisting on closure.",
+      "Patterned": "Traces the repeating stripes until the barrier resolves into a different arrangement.",
+      "Astral": "Aligns the two versions of the obstruction so they no longer occupy the same place.",
+      "Threshold": "Stabilizes the passage between the two remembered arrangements."
+    }
   }
 }

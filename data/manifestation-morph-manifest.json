@@ -1,0 +1,74 @@
+[
+  {
+    "from": "AWE-001",
+    "to": "AWE-002",
+    "path": "assets/sprites/manifestation/AWE-001-to-002.png",
+    "frames": 20,
+    "columns": 5,
+    "frameSize": 256,
+    "source": "95e7595d6a8c758e2c3bec1a7c947ba762dc7e6911e54f5bf1873b959cbd7dc9",
+    "target": "ced68ab000b0c1fe5b09f8af031af237eb0df1bafbe595ccd5c864c4ab1d0b0a",
+    "sha256": "79b8f9fa31ca89ca49b1ea294a087655bc36e4a8be0510c04d0505458925a519",
+    "method": "authored landmarks, piecewise affine mesh, interpolated signed-distance silhouette, exact original endpoints"
+  },
+  {
+    "from": "AWE-002",
+    "to": "AWE-003",
+    "path": "assets/sprites/manifestation/AWE-002-to-003.png",
+    "frames": 20,
+    "columns": 5,
+    "frameSize": 256,
+    "source": "ced68ab000b0c1fe5b09f8af031af237eb0df1bafbe595ccd5c864c4ab1d0b0a",
+    "target": "d2cd6eb6c30656600cd7b86178d0cd4359f87e7c0c81edc73f0c1a027f7211e5",
+    "sha256": "ffe28d5d5abc9639a418676f840aab5b943937b64a6866f68aec9a6a79414075",
+    "method": "authored landmarks, piecewise affine mesh, interpolated signed-distance silhouette, exact original endpoints"
+  },
+  {
+    "from": "AWE-004",
+    "to": "AWE-005",
+    "path": "assets/sprites/manifestation/AWE-004-to-005.png",
+    "frames": 20,
+    "columns": 5,
+    "frameSize": 256,
+    "source": "f60daac1558bb0bade1ab6b4dde0f7d82f5c467249725f12a1f9e0502748be56",
+    "target": "ef20cb2b76778bff6146649e5ae9530d0c0c52bb0c97875f52a558b48f158131",
+    "sha256": "11c96cdedceb0efd25766856d4b2587636c5e527e1a70156a759ac0787562392",
+    "method": "authored landmarks, piecewise affine mesh, interpolated signed-distance silhouette, exact original endpoints"
+  },
+  {
+    "from": "AWE-005",
+    "to": "AWE-006",
+    "path": "assets/sprites/manifestation/AWE-005-to-006.png",
+    "frames": 20,
+    "columns": 5,
+    "frameSize": 256,
+    "source": "ef20cb2b76778bff6146649e5ae9530d0c0c52bb0c97875f52a558b48f158131",
+    "target": "31f673d2d7953b236ae13d6537c38871bbedcb1040f8db1ce294d37c997fccc8",
+    "sha256": "86088642aaa57b791d34c5477a92e6df7732a0fd712c51b2877eb0b2990aa18c",
+    "method": "authored landmarks, piecewise affine mesh, interpolated signed-distance silhouette, exact original endpoints"
+  },
+  {
+    "from": "AWE-007",
+    "to": "AWE-008",
+    "path": "assets/sprites/manifestation/AWE-007-to-008.png",
+    "frames": 20,
+    "columns": 5,
+    "frameSize": 256,
+    "source": "3fee1150a91105e0b8114976f5fc538b0381100ce535859b69c4d9fe77a8eea2",
+    "target": "8680580b64b879b62bfe821cff3bd7f7715d6d55f45b491a80f9f5f7a5477c94",
+    "sha256": "cf3a61931836d5fc39645abd0c2376e7c7cb10780a392c4638764e453817916c",
+    "method": "authored landmarks, piecewise affine mesh, interpolated signed-distance silhouette, exact original endpoints"
+  },
+  {
+    "from": "AWE-008",
+    "to": "AWE-009",
+    "path": "assets/sprites/manifestation/AWE-008-to-009.png",
+    "frames": 20,
+    "columns": 5,
+    "frameSize": 256,
+    "source": "8680580b64b879b62bfe821cff3bd7f7715d6d55f45b491a80f9f5f7a5477c94",
+    "target": "724aa84eb5b964c7d0599248b9e7da094d5413c128734c52ce62a27d77dbd73b",
+    "sha256": "176e1dcf768254c3aebf7d97ca7aa39e200cd41fe34a2d115610c6be3a560dea",
+    "method": "authored landmarks, piecewise affine mesh, interpolated signed-distance silhouette, exact original endpoints"
+  }
+]

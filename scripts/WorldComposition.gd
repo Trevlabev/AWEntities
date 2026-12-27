@@ -1,0 +1,151 @@
+extends Node2D
+# Spatial presentation consumes the existing authored reference map. It owns no
+# collision, story flags, discoveries, routing or durable campaign state.
+const CELL=24.0
+const ROOT="res://assets/world/dressing/"
+const EXTERNAL={"road":{"operations":"county-transfer","motel":"motel-access","clearing":"logging-trail"},"clearing":{"road":"county-return","relay":"relay-trail"}}
+var area:Dictionary={}
+var region=""
+var accent=Color("#958469")
+var theme_family="bureau"
+var thresholds:Array=[]
+static func family(id:String)->String:
+	return "motel" if id in ["motel","hall","office","thirteen","guest04","guest08","guest12"] else "bureau"
+static func route_key(id:String,dest:String)->String:
+	return str(EXTERNAL.get(id,{}).get(dest,""))
+static func orientation_for(id:String,d:Dictionary,m:Dictionary)->String:
+	if id=="astral":return "astral"
+	if not route_key(id,str(d.to)).is_empty():return "outdoor"
+	if int(d.y)<=2:return "north"
+	if int(d.y)>=int(m.height)-2:return "south"
+	return "west" if int(d.x)<int(m.width)/2 else "east"
+static func threshold_texture(meta:Dictionary,open:bool)->Texture2D:
+	if str(meta.direction)=="outdoor":return load(ROOT+"route-"+str(meta.route)+"-v2.png")
+	if str(meta.direction)=="astral":return load(ROOT+"astral-monolith.svg")
+	return load(ROOT+"threshold-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
+static func refresh_portal(s:Sprite2D,open:bool):
+	if not s.has_meta("physical_threshold"):return
+	var met=s.get_meta("physical_threshold")
+	var tex=threshold_texture(met,open)
+	if tex==null:return
+	if s.texture!=tex:s.texture=tex
+	# Each authored resource has fixed source dimensions; preserve its foot anchor.
+	var h=42.0 if met.direction=="outdoor" else 38.0 if met.direction=="astral" else 41.0
+	s.scale=Vector2.ONE*h/tex.get_height()
+	s.offset=Vector2(0,-tex.get_height()/2.0)
+func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
+	name="SpatialComposition";area=m;region=id;theme_family=family(id);accent=Color(profile.get("ink","#958469"));thresholds=m.doors
+	# The original collision map and editor-native floor are retained. New art
+	# is layered between the floor and y-sorted actors. Replaces debug stencils.
+	var floor=world.get_node("FloorDetails")
+	var deco=floor.get_node_or_null("ArtDirection")
+	if deco:
+		for n in deco.get_children():
+			if str(n.name).begins_with("Mark_") or str(n.name).begins_with("Zone_") or str(n.name).begins_with("Wayfinding_") or n.name in ["RoomInsignia","RoomDesignation"]:n.hide()
+	if id in ["road","clearing"]:
+		var terrain=world.get_node_or_null("OutdoorTerrain") as Sprite2D
+		if terrain:terrain.texture=load(ROOT+"reconstructed-"+id+".webp");terrain.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var objects=world.get_node("Objects")
+	for d in m.doors:
+		var portal=objects.get_node_or_null("Door_"+str(d.to)) as Sprite2D
+		if portal==null:continue
+		var direction=orientation_for(id,d,m)
+		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family})
+		refresh_portal(portal,not d.has("gate"))
+		var caption=objects.get_node_or_null("PortalLabel_"+str(d.to)) as Label
+		if caption and direction=="outdoor":caption.hide() # wordmark printed on the roadside sign itself
+		if caption and direction not in ["outdoor","astral"] and id!="hall" and not id.begins_with("guest"):
+			caption.position=portal.position+Vector2(-42,2);caption.clip_text=true;caption.size=Vector2(84,14)
+	if id in ["road","clearing"]:install_landmarks(objects,id,m)
+	if not m.get("reconstruction",[]).is_empty():install_partitions(world,objects,m)
+	install_narrative_props(objects,m)
+func install_narrative_props(objects:Node2D,m:Dictionary):
+	for p in m.points:
+		if p.get("created_with","")!="convergence-021" or objects.has_node("Point_"+str(p.id)):continue
+		var path=ROOT+str(p.asset)+".svg"
+		if not ResourceLoader.exists(path):continue
+		var s=Sprite2D.new();s.name="Point_"+str(p.id);s.texture=load(path);s.position=Vector2(p.x*CELL+12,p.y*CELL+24);s.scale=Vector2.ONE*minf(25.0/s.texture.get_width(),20.0/s.texture.get_height());s.offset=Vector2(0,-s.texture.get_height()/2.0);s.set_meta("point",p);s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;objects.add_child(s)
+func install_partitions(world:Node2D,objects:Node2D,m:Dictionary):
+	var partition_root=Node2D.new();partition_root.name="AuthoredPartitions";partition_root.y_sort_enabled=true;objects.add_child(partition_root)
+	var collision=world.get_node("CollisionFromReference")
+	for row in m.reconstruction:
+		for index in range(row.cells.size()):
+			var q=Vector2i(row.cells[index][0],row.cells[index][1]);var tile=Vector2(q)*CELL
+			# Solid pieces exist only at the newly authored blocked reference cells.
+			assert(not m.walk[q.y*int(m.width)+q.x])
+			var horizontal=row.cells.size()>1 and int(row.cells[0][1])==int(row.cells[1][1])
+			var key="partition-"+theme_family+"-"+("horizontal-body" if horizontal else "end" if index==row.cells.size()-1 else "vertical-body")
+			var dim=Vector2(29,40) if key.ends_with("end") else Vector2(24,24)
+			var sprite=world_sprite(partition_root,key,tile+Vector2(12,24),dim)
+			sprite.name=str(row.id).validate_node_name()+"_"+str(index);sprite.set_meta("layout_cell",q)
+			var shape=RectangleShape2D.new();shape.size=Vector2(CELL,CELL)
+			var block=CollisionShape2D.new();block.position=tile+Vector2(12,12);block.shape=shape;block.name="Layout_%d_%d"%[q.x,q.y];collision.add_child(block)
+func world_sprite(parent:Node2D,key:String,at:Vector2,size:Vector2)->Sprite2D:
+	var tex:Texture2D=load(ROOT+key+".png")
+	var s=Sprite2D.new();s.name=key.validate_node_name();s.texture=tex;s.position=at;s.scale=Vector2.ONE*minf(size.x/tex.get_width(),size.y/tex.get_height());s.offset=Vector2(0,-tex.get_height()/2.0);s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;parent.add_child(s);return s
+func install_landmarks(objects:Node2D,id:String,m:Dictionary):
+	# Landmarks use authored, already blocked footprints. No phantom barrier or
+	# interactable. They explain the geographic destination of the portal.
+	var root=Node2D.new();root.name="LandmarkArchitecture";root.y_sort_enabled=true;objects.add_child(root)
+	if id=="road":
+		for n in objects.get_children():
+			if str(n.name).begins_with("Tree_4_"):n.hide()
+		var a=world_sprite(root,"landmark-motor-lodge-v2",Vector2(22.5*CELL,4*CELL+2),Vector2(128,81))
+		a.set_meta("blocked_footprint",Rect2i(20,2,5,2))
+		for n in objects.get_children():
+			if str(n.name).begins_with("Tree_1_"):n.hide()
+		var car=world_sprite(root,"landmark-bureau-wagon",Vector2(6.5*CELL,5*CELL),Vector2(76,39));car.set_meta("blocked_footprint",Rect2i(5,4,3,1))
+	else:
+		var cabin=objects.get_node_or_null("Obstacle_6")
+		if cabin:cabin.hide()
+		var a=world_sprite(root,"landmark-relay-station-v2",Vector2(21.5*CELL,12*CELL),Vector2(84,85))
+		a.set_meta("blocked_footprint",Rect2i(20,8,3,4))
+func gap(y:int,x:int)->bool:
+	for d in thresholds:
+		if orientation_for(region,d,area)=="west" and x==0 and absi(y-int(d.y))<=1:return true
+		if orientation_for(region,d,area)=="east" and x==int(area.width)-1 and absi(y-int(d.y))<=1:return true
+	return false
+func _draw():
+	if area.is_empty() or region=="astral" or region in ["road","clearing"]:return
+	var w=float(area.width)*CELL;var h=float(area.height)*CELL
+	var warm=theme_family=="motel"
+	var dark=Color("#1a1e1e") if warm else Color("#151e22")
+	var trim=Color("#947d5c") if warm else Color("#75817c")
+	var wall=Color("#4b3d34") if warm else Color("#304046")
+	# Side walls have real notches at the exact authored east/west transitions.
+	# Cutaway front edge preserves visibility into the room; not a new physics wall.
+	for x in [0,int(area.width)-1]:
+		var xp=float(x)*CELL
+		for y in range(2,int(area.height)-1):
+			if gap(y,x):continue
+			var yp=float(y)*CELL
+			draw_rect(Rect2(xp,yp,CELL,CELL),dark)
+			var left=xp if x==0 else xp+6
+			draw_rect(Rect2(left,yp,18,CELL),wall)
+			var edge=xp+18 if x==0 else xp+6
+			draw_line(Vector2(edge,yp),Vector2(edge,yp+CELL),trim,2.0)
+			draw_rect(Rect2(xp+18 if x==0 else xp,yp,6,CELL),Color("#151c21b0"))
+			draw_line(Vector2(left,yp+CELL-1),Vector2(left+18,yp+CELL-1),dark,1.0)
+	# Service plinth and cutaway front border; room portals keep their exact tile open.
+	draw_rect(Rect2(0,0,w,12),dark)
+	draw_line(Vector2(0,14),Vector2(w,14),trim,2.0)
+	draw_line(Vector2(24,47),Vector2(w-24,47),Color("#161e23ab"),4.0)
+	for x in range(1,int(area.width)-1):
+		var has_south=false
+		for d in thresholds:
+			if orientation_for(region,d,area)=="south" and absi(int(d.x)-x)<=1:has_south=true
+		if has_south:continue
+		var x0=float(x)*CELL
+		draw_rect(Rect2(x0,h-12,CELL,12),dark)
+		draw_rect(Rect2(x0,h-12,CELL,3),trim)
+	# Plan-led materials rather than repeated debug bounding boxes.
+	if region in ["reception","orientation","lab","operations","service","relay","reservoir","archive","annex"]:
+		var muted=Color(accent.r,accent.g,accent.b,.22)
+		var transverse=Rect2(24,6*CELL-4,w-48,24)
+		draw_rect(transverse,Color("#1823274c"));draw_line(transverse.position,transverse.position+Vector2(transverse.size.x,0),muted,1.8)
+		draw_line(transverse.end-Vector2(transverse.size.x,0),transverse.end,muted,1.8)
+		for x in range(30,int(w)-25,38):draw_line(Vector2(x,6*CELL+8),Vector2(x+8,6*CELL+8),muted,1.2)
+	if region=="hall":
+		# The hallway runner reads as a contiguous physical passage between guest rooms.
+		var r=Rect2(41,5*CELL+7,w-82,44);draw_rect(r,Color("#352d2ba8"));draw_rect(r.grow(-3),Color("#ae8b5b5e"),false,1.1)
+		for x in range(46,int(w)-46,25):draw_line(Vector2(x,r.position.y+7),Vector2(x+8,r.position.y+7),Color("#a98d5e6b"),1.3)

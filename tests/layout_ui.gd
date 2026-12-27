@@ -48,7 +48,7 @@ func run():
 	while m.bond_animating:await create_timer(.1).timeout
 	m.state.g.x=10;m.state.g.y=8;m.load_map();m.handle(m.state.interact("training"));await process_frame;await process_frame
 	image_box(m.battle_layer,Vector2(480,288),"battle background")
-	check(m.enemy_view.size==Vector2(170,82) and m.ally_view.size==Vector2(178,76) and m.enemy_view.position.y+m.enemy_view.size.y<=124 and m.ally_view.position.y+m.ally_view.size.y<=172 and m.ally_view.position.y>=m.battle_layer.get_node("enemy-telemetry").position.y+m.battle_layer.get_node("enemy-telemetry").size.y,"battle sprites fit revised boxes without clipping the ally crest")
+	check(m.enemy_view.size.y>=100 and m.ally_view.size.y>=100 and m.enemy_view.position.y+m.enemy_view.size.y<=173 and m.ally_view.position.y+m.ally_view.size.y<=172 and m.ally_view.position.y>=m.battle_layer.get_node("ally-telemetry").position.y+m.battle_layer.get_node("ally-telemetry").size.y-1,"battle sprites fit revised boxes without clipping the ally crest")
 	buttons_ok(m.battle_controls,"battle command panel")
 	m.render_battle_controls("techniques");await process_frame;await process_frame;buttons_ok(m.battle_controls,"technique selection")
 	m.render_battle_controls("protocol");await process_frame;await process_frame;buttons_ok(m.battle_controls,"protocol procedures")

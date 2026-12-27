@@ -19,7 +19,7 @@ func run():
 	check(s.submit_case_theory("00-13","protective") and s.g.caseTheories["00-13"].revision==2,"revision preserves evolving interpretation")
 	s.visit("thirteen");var pt=s.map_data().points.filter(func(p):return p.id=="occupant")[0];s.g.x=int(pt.x)-1;s.g.y=int(pt.y)
 	var r=s.interact("occupant")
-	check(s.flag("spoke") and r.pages[0].text.contains("protecting us") and r.pages.size()==3,"actual Noor dialogue responds to filed hypothesis")
+	check(s.flag("spoke") and r.pages[0].text.contains("protecting us") and r.pages.size()>=4 and r.pages[-1].text.contains("Inez and Cal"),"actual Noor dialogue responds to filed hypothesis and introduces the independent witnesses")
 	s.g.flags.boss=true;check(s.resolve("protect"),"same canonical resolution remains available")
 	check(not s.submit_case_theory("00-13","hostile"),"completed case cannot rewrite provisional record")
 	s.visit("operations");pt=s.map_data().points.filter(func(p):return p.id=="certify")[0];s.g.x=int(pt.x)-1;s.g.y=int(pt.y)

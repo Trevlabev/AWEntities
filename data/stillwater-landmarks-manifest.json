@@ -1,0 +1,86 @@
+{
+  "sourceSha256": "2e114f22fa5202b4f4f45a4b9990cfd7adae221cc0f9e5d6d1e58ffb7fadcf19",
+  "provenance": "Original AI-assisted GKL landmark sheet; licensed project assets used only as visual reference; no third-party game assets. Master preserved.",
+  "assets": [
+    {
+      "id": "landmark-motor-lodge-v2",
+      "asset": "assets/world/dressing/landmark-motor-lodge-v2.png",
+      "dimensions": [
+        345,
+        180
+      ],
+      "sha256": "6a0bad3e25139fef223a483fce92a9ff414491a06a8eab73b6b420e4a56f331f",
+      "source": "stillwater-landmarks-master.png"
+    },
+    {
+      "id": "landmark-relay-station-v2",
+      "asset": "assets/world/dressing/landmark-relay-station-v2.png",
+      "dimensions": [
+        229,
+        220
+      ],
+      "sha256": "7706726c32ab7925ea4f1de856e91bb2c342a7b43164fb271ec9a745743a91c7",
+      "source": "stillwater-landmarks-master.png"
+    },
+    {
+      "id": "landmark-bureau-wagon",
+      "asset": "assets/world/dressing/landmark-bureau-wagon.png",
+      "dimensions": [
+        180,
+        83
+      ],
+      "sha256": "365745d3f224f0b1d529ece4ae0123b1d7db7d2514ef85111017c597bedef73c",
+      "source": "stillwater-landmarks-master.png"
+    },
+    {
+      "id": "route-county-transfer-v2",
+      "asset": "assets/world/dressing/route-county-transfer-v2.png",
+      "dimensions": [
+        150,
+        162
+      ],
+      "sha256": "fde93e1806358baa81e67118d05e29ed3902281039a1eaeff44bb42e9803d72c",
+      "source": "stillwater-landmarks-master.png"
+    },
+    {
+      "id": "route-motel-access-v2",
+      "asset": "assets/world/dressing/route-motel-access-v2.png",
+      "dimensions": [
+        150,
+        162
+      ],
+      "sha256": "fc117f6c28fc5737bcbf9fc1000f2ca6f56ae2cf8c27902cceb3bd5ec3265930",
+      "source": "stillwater-landmarks-master.png"
+    },
+    {
+      "id": "route-logging-trail-v2",
+      "asset": "assets/world/dressing/route-logging-trail-v2.png",
+      "dimensions": [
+        150,
+        162
+      ],
+      "sha256": "6123d9fe2d9251cf3202761ee50d9a451773530c128f56f53ba8ca6f172aa1f1",
+      "source": "stillwater-landmarks-master.png"
+    },
+    {
+      "id": "route-county-return-v2",
+      "asset": "assets/world/dressing/route-county-return-v2.png",
+      "dimensions": [
+        150,
+        162
+      ],
+      "sha256": "9a9537be4767135c8d11fe2123f94983312e624f3873ed391ba2c1ee0755ffbb",
+      "source": "stillwater-landmarks-master.png"
+    },
+    {
+      "id": "route-relay-trail-v2",
+      "asset": "assets/world/dressing/route-relay-trail-v2.png",
+      "dimensions": [
+        150,
+        162
+      ],
+      "sha256": "684754e018a0763e9abe6cd399b937141301435337338081b0f9e3249447cf71",
+      "source": "stillwater-landmarks-master.png"
+    }
+  ]
+}

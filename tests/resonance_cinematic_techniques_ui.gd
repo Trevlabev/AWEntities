@@ -26,7 +26,7 @@ func run():
 	while m.battle_animating:await create_timer(.1).timeout
 	m.close_panel();m.state.g.party=[m.state.unit("AWE-004",8)]
 	var outcome=m.state.manifest_partner(0);m.show_manifestation(outcome,0,false);await process_frame
-	check(m.layer.get_node("PreviousForm").material is ShaderMaterial and m.layer.get_node("ManifestedForm").material is ShaderMaterial,"actual evolution uses family-specific transformation on the real sprite textures")
+	check(m.layer.get_node("AnatomicalMorph").texture is AtlasTexture and m.layer.get_node("PreviousForm").texture.resource_path.ends_with("AWE-004-front.png") and m.layer.get_node("ManifestedForm").texture.resource_path.ends_with("AWE-005-front.png"),"actual evolution uses family-authored geometric morph frames and exact original sprite endpoints")
 	var skip=m.layer.get_children().filter(func(n):return n is Button and n.text=="SKIP REVEAL")[0];skip.pressed.emit();await process_frame
 	check(m.layer.get_node("ManifestedForm").material==null and m.layer.get_node("ManifestedForm").modulate.a==1 and m.state.g.party[0].id=="AWE-005","skip settles exact committed new appearance without gameplay mutation")
 	m.queue_free();await process_frame;quit(1 if fails else 0)

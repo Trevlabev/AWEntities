@@ -25,6 +25,7 @@ var antechamber_definition:Dictionary
 var assignment_definition:Dictionary
 var elevator_definition:Dictionary
 var midpoint_definition:Dictionary
+var witness_interviews:Dictionary
 var g: Dictionary
 var last_message = ""
 const SAVE_PATH = "user://native-case-v1.json"
@@ -68,11 +69,13 @@ func _init():
 	assignment_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/assignment-briefing.json"))
 	elevator_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/elevator-transit.json"))
 	midpoint_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/rhea-midpoint.json"))
+	witness_interviews=JSON.parse_string(FileAccess.get_file_as_string("res://data/witness-interviews.json"))
 	new_case()
 func new_case():
 	g = data.initial.duplicate(true)
 	g.supplies=INITIAL_SUPPLIES.duplicate(true)
 	g.progressionSchema=2
+	g.worldLayoutSchema=1
 	g.battleSchema=1
 	g.encounterSchema=1
 	g.rituals={}
@@ -105,6 +108,7 @@ func position() -> Vector2i: return Vector2i(int(g.x),int(g.y))
 func valid_cell(pos: Vector2i, m: Dictionary) -> bool:
 	return pos.x>=0 and pos.y>=0 and pos.x<int(m.width) and pos.y<int(m.height) and (m.walk[pos.y*int(m.width)+pos.x] or (g.map=="guest12" and str(m.get("name"))==str(map_data().name) and g.antechamber in ["open","filed"] and pos in [Vector2i(14,3),Vector2i(15,3)]) or (str(m.get("name"))==str(map_data().name) and Traversal.extra_cell(traversal_definitions,g.traversal,str(g.map),pos))) and not (g.map=="annex" and pos==Vector2i(9,6) and not flag("annexSolved"))
 func point_available(id:String)->bool:
+	if id in ["inez","cal"]:return flag("roomAccess") and flag("spoke")
 	if id=="rhea-closing":return flag("certification")
 	if id=="traversal-astral-fold":return flag("astralWest")
 	if id==antechamber_definition.memory:return g.antechamber in ["open","filed"]
@@ -161,13 +165,15 @@ func local_map_details()->Dictionary:
 		var is_open=not d.has("gate") or flag(d.gate)
 		# Unverified anomalous doors remain absent until found through play.
 		if d.has("gate") and not is_open and d.to in ["thirteen","astral","annex"]:continue
-		exits.append({"target":Vector2i(d.x,d.y),"open":is_open,"label":str(data.maps[d.to].name) if g.visited.has(d.to) else "Unsurveyed exit"})
+		var destination=str(data.maps[d.to].name)
+		var known_exit=g.visited.has(d.to) or not str(d.to) in ["thirteen","astral","annex"] or is_open
+		exits.append({"target":Vector2i(d.x,d.y),"open":is_open,"label":destination if known_exit else "Unsurveyed exit"})
 	for p in m.points:
 		var id=str(p.id)
 		if not point_available(id):continue
 		var known=g.observations.has(id) or nearby(id) or (id=="clerk" and g.evidence.has("clerk")) or (id=="registerClue" and g.evidence.has("register")) or (id=="broadcastClue" and g.evidence.has("broadcast")) or (id=="occupant" and flag("spoke"))
 		if known:points.append({"id":id,"target":Vector2i(p.x,p.y),"label":p.label})
-	return {"id":g.map,"name":m.name,"position":position(),"width":int(m.width),"height":int(m.height),"cells":cells,"exits":exits,"points":points}
+	return {"id":g.map,"name":m.name,"position":position(),"width":int(m.width),"height":int(m.height),"cells":cells,"terrain":m.tiles.duplicate(),"exits":exits,"points":points}
 func map_route(target:Vector2i)->Dictionary:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return {}
 	var d=local_map_details()
@@ -429,6 +435,17 @@ func use_artifact(id:String)->Dictionary:
 	g.research[research_id].proof[str(d.research_proof)]=true
 	note(d.trace)
 	return {"ok":true,"message":d.trace}
+# Field investigations grant measured growth once, at their existing canonical
+# completed transitions, so meaningful progress need not be battle grinding.
+func award_field_growth(amount:int,partner_index:int=0)->String:
+	if partner_index<0 or partner_index>=g.party.size() or g.party[partner_index].hp<=0:return ""
+	var partner=g.party[partner_index];var growth=Progression.award(data,partner,amount);partner.merge(growth.unit,true)
+	var text=str(data.entities[partner.id].name)+" gained "+str(amount)+" field XP."
+	if growth.level_after>growth.level_before:text+=" Level "+str(growth.level_after)+"."
+	if not growth.learned.is_empty():text+=" Learned "+", ".join(growth.learned)+"."
+	var form=Progression.manifestation(data,partner)
+	if form.ready:text+=" Manifestation available in the partner profile."
+	return text
 func traversal_details(id:String)->Dictionary:
 	if not traversal_definitions.has(id):return {}
 	var d=traversal_definitions[id].duplicate(true)
@@ -448,7 +465,15 @@ func establish_traversal(id:String,method:String,partner_index:int=-1)->bool:
 		if eligible.is_empty():return false
 		g.traversal[id]={"method":"partner","partner":eligible[0].id}
 	else:return false
-	note(d.get("success","The eastern reflection becomes a solid crossing. Both banks remain accessible."))
+	var message=str(d.get("success","The eastern reflection becomes a solid crossing. Both banks remain accessible."))
+	if method=="partner" and d.has("familyText"):
+		var bound=str(g.traversal[id].partner);var species=data.entities[bound];var family=str(species.affinities[0])
+		var family_text=str(d.familyText.get(family,"Your partner establishes a stable relationship between the two states."))
+		message=str(species.name)+" — "+family_text+"\n"+message
+	if method=="partner":
+		var growth=award_field_growth(4,partner_index)
+		if not growth.is_empty():message+="\n"+growth
+	note(message)
 	return true
 func orientation_details()->Dictionary:
 	var d=orientation_definition.duplicate(true)
@@ -529,6 +554,8 @@ func attachment_interaction(id:String,r:Dictionary)->Dictionary:
 	elif id==attachment_definition.object and g.attachmentTrial=="placed":r.message=attachment_definition.empty
 	elif id==attachment_definition.object and g.attachmentTrial=="returned":
 		g.attachmentTrial="filed";r.message=attachment_definition.returned;r.pages=attachment_definition.pages.duplicate(true);note(r.message)
+		var growth=award_field_growth(4)
+		if not growth.is_empty():r.pages.append({"speaker":"PARTNER RECORD","role":"","text":growth});note(growth)
 	return r
 func recording_status()->String:return str(g.recordingTrial.stage)
 func start_recording_trial(stimulus:String)->bool:
@@ -548,6 +575,20 @@ func antechamber_interaction(id:String,r:Dictionary)->Dictionary:
 		r.kind="antechamberChoice";r.message=d.prompt
 	return r
 func room_objective()->String:
+	if g.map=="road":
+		if flag("resolved"):return "Return west to Field Operations for certification."
+		if not g.visited.has("motel"):return "Meet Rhea near the transfer vehicle; follow signs east to Twelve Pines."
+		return "Twelve Pines is east. The marked forest and survey trails are optional."
+	if g.map=="motel":
+		if not g.evidence.has("clerk"):return "Speak with Mara at the reception desk."
+		if not g.evidence.has("register"):return "Inspect the room register beside the desk."
+		return "Enter the guest corridor. Rooms 04, 08 and 12 hold independent traces."
+	if g.map=="hall":
+		if not g.evidence.has("broadcast"):return "Investigate the radio recording, then compare the room records."
+		if flag("roomAccess"):return "Investigate the guest rooms; Room XIII is at the eastern end."
+		return "Inspect the room-number discrepancy and return to Mara if needed."
+	if g.map=="thirteen" and not flag("spoke"):return "Speak to Noor before approaching the carrier."
+	if g.map=="thirteen" and not flag("boss"):return "Hear Inez and Cal if you wish; approach Benediction when ready."
 	if g.map=="guest04":
 		match attachment_status():
 			"placed":return "Leave Room 04. Return to compare the arrangement."
@@ -579,6 +620,8 @@ func recording_interaction(id:String,r:Dictionary)->Dictionary:
 			r.message=d.stimuli[g.recordingTrial.stimulus].reply
 	elif id==d.tape and recording_status()=="observed":
 		g.recordingTrial.stage="filed";r.pages=d.filed.duplicate(true);r.message="Independent tape comparison establishes a retained intention.";note(r.message)
+		var growth=award_field_growth(4)
+		if not growth.is_empty():r.pages.append({"speaker":"PARTNER RECORD","role":"","text":growth});note(growth)
 	return r
 func interact(id: String) -> Dictionary:
 	if elevator_in_transit() or lab_intro_pending():return {}
@@ -588,6 +631,11 @@ func interact(id: String) -> Dictionary:
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
 	if id in [rhea_definition.contact,rhea_definition.object]:return rhea_field_interaction(id)
+	if id in ["inez","cal"]:
+		if flag("resolved"):
+			var aftermath={"secure":{"inez":"They say we'll be moved while the shelter is examined. I'm scared, but the letter comes with me.","cal":"I know there will be a report. Please don't let an old tape be the only thing it says about me."},"monitor":{"inez":"If we're being watched, please leave us a chance to decide when to go.","cal":"A schedule should not become another version of the room. I want to choose when the next conversation happens."},"protect":{"inez":"I'll ask Mara for a fresh envelope. I might not send it today, but it's mine to decide.","cal":"I put the tape away. I'd like to speak without it for a while."}}
+			return witness_pages(witness_interviews[id].name.to_upper(),id,[str(aftermath.get(str(g.decision),aftermath.protect)[id])])
+		return interview_details(id)
 	for key in traversal_definitions:
 		var t=traversal_details(key)
 		if t.point==id:return note("The aligned passage remains stable.") if t.active else {"kind":"traversal","id":key,"message":t.description}
@@ -612,6 +660,8 @@ func interact(id: String) -> Dictionary:
 			if position()!=Vector2i(14,3):return note("Step into the revealed alcove before recording the note.")
 			if g.antechamber=="filed":return note("The table remains set for three. The guests intended to leave when they were ready.")
 			g.antechamber="filed";note("The guests expected to leave together. The room's preservation outlasted their original intention.")
+			var growth=award_field_growth(4)
+			if not growth.is_empty():note(growth)
 			return {"kind":"dialogue","pages":antechamber_definition.memoryPages.duplicate(true),"message":last_message}
 		"rhea-closing":
 			if g.closingChoice!=null:return witness_pages("AGENT RHEA","rhea",["Next time, I'm getting there first."])
@@ -707,6 +757,7 @@ func interact(id: String) -> Dictionary:
 			g.flags.spoke=true
 			if not known:
 				var r=dialogue(id)
+				r.pages.append({"speaker":"NOOR","role":"occupant","pose":"talk","sceneAction":"noor_first","text":"Inez and Cal are here. Whenever you are ready, ask them what they want. I can speak about what happened to me, not for everyone else."})
 				var theory=g.caseTheories.get("00-13",{}).get("conclusion","")
 				if theory=="protective":r.pages[0].text="You think this room might be protecting us? Thank you for asking first. "+r.pages[0].text
 				elif theory=="hostile":r.pages[0].text="You came looking for something dangerous. I understand. Please listen before you make that decision. "+r.pages[0].text
@@ -726,6 +777,8 @@ func interact(id: String) -> Dictionary:
 			if carrier_protocol().count==3:r.pages.append({"speaker":"AGENT RHEA","role":"rhea","sceneAction":"rhea_carrier","pose":"talk","text":"We have the three independent tests. Observe the carrier and align with your partner when it surges. We may be able to separate the signal without breaking the shelter."})
 			if g.antechamber=="filed":r.pages.push_front({"speaker":"NOOR","role":"occupant","pose":"concern","sceneAction":"noor_concern","text":"You found the note? We meant to leave. I can hear our old promises playing back in the walls. Please make it possible for us to choose again."})
 			if g.midpointChoice!=null:r.pages.push_front({"speaker":"FIELD TRANSCRIPT","role":"rhea","pose":"concern","text":midpoint_definition.choices[g.midpointChoice].boss})
+			if g.observations.has("interview-inez-future") and g.observations.has("interview-cal-silence"):
+				r.pages.push_front({"speaker":"AGENT RHEA","role":"rhea","pose":"concern","sceneAction":"rhea_carrier","text":"Inez wants to choose when to send her letter. Cal wants to speak for himself. The room keeps a chance to talk alive, but it cannot do the talking. We listened. Let's act on what they actually told us."})
 			return r
 		"resolve":
 			if not flag("boss"):return note("The interfering transmitter prevents stable contact.")
@@ -740,6 +793,7 @@ func interact(id: String) -> Dictionary:
 			var options=climax_definition.options.filter(func(o):return o.id==g.decision)
 			var decision_line=options[0].report if not options.is_empty() else "The initial report is on file."
 			var witness_line="Your additional witness record is sealed. Mara has been informed." if g.witnessCase.reported else "The occupants’ identities remain restricted."
+			if g.observations.any(func(x):return str(x).begins_with("interview-inez-")) and g.observations.any(func(x):return str(x).begins_with("interview-cal-")):witness_line+=" Two further voluntary statements distinguish the guests' present wishes from the room's retained traces."
 			var initial_theory=g.caseTheories.get("00-13",{}).get("conclusion","")
 			var opening="I expected a containment report. Instead, you found a place protecting people from something we had mistaken for a message."
 			match initial_theory:
@@ -939,7 +993,23 @@ func mara_witness_dialogue()->Dictionary:
 		return witness_pages("MARA","mara",["A note. 'All three are safe.' That's all it says. That's enough.","I don't need the room number. I’ll put it under the desk where nobody can read it but me.","Take these supplies. And thank you for not making their story public. +35 CR / one Material Anchor."])
 	if status.found==3:
 		return witness_pages("MARA","mara",["Inez, Cal and Noor. They all came down in the same minute, each carrying something different.","If you find them, ask what they want me to know. Please don't announce their names over the radio."])
-	return witness_pages("MARA","mara",["I kept the rooms as they left them. Rooms four, eight and twelve, off the guest corridor.","You have my permission to inspect the abandoned rooms. Please leave their belongings where you found them."])
+	return interview_details("clerk")
+func interview_details(id:String)->Dictionary:
+	if not witness_interviews.has(id) or not nearby(id) or not point_available(id) or g.battle!=null:return {}
+	if id=="clerk" and not g.evidence.has("clerk"):return {}
+	var d=witness_interviews[id].duplicate(true);d.kind="witnessInterview";d.id=id
+	for key in d.topics:d.topics[key].recorded=g.observations.has("interview-"+id+"-"+str(key))
+	return d
+func commit_witness_interview(id:String,topic:String)->Dictionary:
+	var d=interview_details(id)
+	if d.is_empty() or not d.topics.has(topic):return {}
+	var record="interview-"+id+"-"+topic
+	if not g.observations.has(record):g.observations.append(record)
+	var r=witness_pages(str(d.name).to_upper(),str(d.role),d.topics[topic].lines)
+	for page in r.pages:
+		page.pose="concern" if d.role!="mara" else "talk"
+		page.sceneAction="mara_desk" if id=="clerk" else id+"_interview"
+	r.interviewRecorded=record;return r
 func valid_witness(c:Dictionary)->bool:
 	var w=c.get("witnessCase")
 	if not w is Dictionary or not w.get("offered") is bool or not w.get("reported") is bool or not w.has("choice"):return false
@@ -1140,7 +1210,7 @@ func victory(bound=false)->Dictionary:
 	if b.kind=="rival_rematch":g.flags.rivalRematch=true
 	g.credits+=credit_reward;g.battle=null
 	note("Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
-	return {"ok":true,"won":true,"bound":bound,"xp":experience,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned}
+	return {"ok":true,"won":true,"bound":bound,"xp":experience,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p).ready}
 func break_technique_chain(b:Dictionary):
 	# This is consecutive active-partner history, not accumulated research.
 	# A different entity or an intervening non-technique action ends the chain.
@@ -1150,6 +1220,10 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	var plan=committed_plan if not committed_plan.is_empty() else enemy_intent();var intent=plan.kind;var name=plan.move
 	if b.charging and interrupted:
 		b.charging=false;b.turn+=1;age_enemy_status(b);note(msg+" · Carrier surge interrupted!");return {"ok":true,"enemy_action":"interrupted"}
+	if intent=="settle":
+		b.charging=false;b.turn+=1;age_enemy_status(b)
+		note(msg+" · "+en.name+" responds to the established protocol without attacking.")
+		return {"ok":true,"enemy_action":"settle","enemy_response":str(plan.caption)}
 	if intent=="ward":
 		var blocked=Rules.timer(b,"suppression")>0
 		if not blocked:b.status.enemy_guard=1
@@ -1205,7 +1279,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		response.item_name=r.name;response.item_healed=healed
 		return response
 	if kind=="bind":
-		var chance=bind_chance(arg)
+		var chance=bind_chance(arg);var aligned=protocol_ready()
 		if b.trainer or int(g.anchors.get(arg,0))<=0 or chance<=0:note("Protocol blocked: "+e.hint);return {"ok":false}
 		g.anchors[arg]-=1
 		if (randf() if roll<0 else roll)<chance:
@@ -1216,8 +1290,8 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 			learn(e.id,1,true);var result=victory(true);result.bound_destination=destination
 			var signature=Progression.signature(data,str(u.id))
 			result.bound_signature=signature if u.moves.has(signature) else ""
-			return result
-		learn(e.id,1);prepare_turn(b);break_technique_chain(b);return enemy_turn("Anchor rejected. Research advanced",false,announced)
+			result.binding_chance=chance;result.binding_aligned=aligned;return result
+		learn(e.id,1);prepare_turn(b);break_technique_chain(b);var rejection=enemy_turn("Anchor rejected. Research advanced",false,announced);rejection.binding_chance=chance;rejection.binding_aligned=aligned;return rejection
 	if kind!="move" or not data.moves.has(arg) or (not p.moves.has(arg) and not ["Observe","Reconcile","Scan Field","Guard"].has(arg)):return {"ok":false}
 	var m=data.moves[arg];var utility=["Observe","Reconcile","Scan Field"].has(arg)
 	if not utility:
@@ -1285,6 +1359,8 @@ func save_case(path=SAVE_PATH)->bool:
 		# New guest-room IDs are additive but old runtimes do not know them.
 		# Keep the pre-expansion save byte-for-byte before its first upgrade.
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("worldLayoutSchema") and not FileAccess.file_exists(path+".pre-world-layout"):
+			if DirAccess.copy_absolute(to,to+".pre-world-layout")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("witnessCase") and not FileAccess.file_exists(path+".pre-guest-rooms"):
 			if DirAccess.copy_absolute(to,to+".pre-guest-rooms")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("closingChoice") and not FileAccess.file_exists(path+".pre-convergence-climax"):
@@ -1351,6 +1427,21 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("antechamber"):c.antechamber="unseen"
 	if not c.antechamber is String or not c.antechamber in ["unseen","open","filed"]:return false
 	var m=data.maps[c.map];var pos=Vector2i(int(c.get("x",-1)),int(c.get("y",-1)))
+	# Old positions can land on a newly constructed partition. A migration is
+	# permitted only at exactly one of those authored former walkable cells;
+	# arbitrary invalid legacy coordinates and unknown schemas are still rejected.
+	var old_layout=not c.has("worldLayoutSchema")
+	if not old_layout and (not c.worldLayoutSchema in [1,1.0]):return false
+	if old_layout and m.get("reconstruction",[]).any(func(row):return row.cells.any(func(cell):return Vector2i(int(cell[0]),int(cell[1]))==pos)):
+		var legal:Vector2i=Vector2i(-1,-1);var best=9999
+		for y in range(int(m.height)):
+			for x in range(int(m.width)):
+				if not m.walk[y*int(m.width)+x] or m.points.any(func(p):return int(p.x)==x and int(p.y)==y) or m.doors.any(func(p):return int(p.x)==x and int(p.y)==y):continue
+				var distance=absi(x-pos.x)+absi(y-pos.y)
+				if distance<best:best=distance;legal=Vector2i(x,y)
+		if legal.x<0:return false
+		pos=legal;c.x=pos.x;c.y=pos.y
+	c.worldLayoutSchema=1
 	if pos.x<0 or pos.y<0 or pos.x>=m.width or pos.y>=m.height or (not m.walk[pos.y*int(m.width)+pos.x] and not Traversal.extra_cell(traversal_definitions,c.traversal,str(c.map),pos) and not (c.map=="guest12" and c.antechamber in ["open","filed"] and pos==Vector2i(14,3))):return false
 	if not c.get("observations") is Array or not c.get("evidence") is Array or not c.get("visited") is Array:return false
 	if c.antechamber!="unseen" and (not c.flags.get("deployed",false) or c.party.is_empty() or not c.observations.has(antechamber_definition.meal) or not c.observations.has(antechamber_definition.bird)):return false

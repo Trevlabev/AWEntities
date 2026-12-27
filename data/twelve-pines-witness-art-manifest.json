@@ -1,0 +1,78 @@
+{
+  "sourceSha256": "b2f489996ff868309f84f01587c84254ba1ac3790e2ffb1f58b376b945658462",
+  "provenance": "Original AI-assisted GreenKappa Labs character artwork; first-party style references only. Derived local expression frames, no third-party game assets.",
+  "assets": [
+    {
+      "path": "assets/cinematic/portraits/inez.webp",
+      "role": "inez",
+      "kind": "portrait",
+      "sha256": "7e44ffd7f26688a619b4fbfb13a577c946f80994c65376a157c16bd5fcf61fc1"
+    },
+    {
+      "path": "assets/sprites/map-inez.png",
+      "role": "inez",
+      "kind": "field sprite",
+      "sha256": "37c621d84c32293425c4025b1d6cab88a0d595ab4c0ee1cea1ac834d2ce71921"
+    },
+    {
+      "path": "assets/sprites/actors/inez-idle.png",
+      "role": "inez",
+      "kind": "derived expression idle",
+      "sha256": "37c621d84c32293425c4025b1d6cab88a0d595ab4c0ee1cea1ac834d2ce71921"
+    },
+    {
+      "path": "assets/sprites/actors/inez-talk.png",
+      "role": "inez",
+      "kind": "derived expression talk",
+      "sha256": "d4880464b232e27646e3ba1815383f2a46a05bc70baf1c1bd5fdc20ef22d33f0"
+    },
+    {
+      "path": "assets/sprites/actors/inez-concern.png",
+      "role": "inez",
+      "kind": "derived expression concern",
+      "sha256": "c944bfdde1ed4f28657a6714239cb3260491c552170dcfbe00c166e6026f215e"
+    },
+    {
+      "path": "assets/sprites/actors/inez-step.png",
+      "role": "inez",
+      "kind": "derived expression step",
+      "sha256": "6ed238bcb0c9ab8e30081e93dc4c745d19a7217d3637f8c46300202c9a741979"
+    },
+    {
+      "path": "assets/cinematic/portraits/cal.webp",
+      "role": "cal",
+      "kind": "portrait",
+      "sha256": "fb0d6598cb0bb018e562f9a4554cbc6035747638dd41d9dffa7b6bf0cadabd89"
+    },
+    {
+      "path": "assets/sprites/map-cal.png",
+      "role": "cal",
+      "kind": "field sprite",
+      "sha256": "13f335e28d2448600e11a61ee994c9b1b1cd9f764e2c89c988731a7071844bc0"
+    },
+    {
+      "path": "assets/sprites/actors/cal-idle.png",
+      "role": "cal",
+      "kind": "derived expression idle",
+      "sha256": "13f335e28d2448600e11a61ee994c9b1b1cd9f764e2c89c988731a7071844bc0"
+    },
+    {
+      "path": "assets/sprites/actors/cal-talk.png",
+      "role": "cal",
+      "kind": "derived expression talk",
+      "sha256": "ae31988377cc4e8c9d49ff9200ff36ccc6bc6c15a7bc79df437bd60bb829b6ea"
+    },
+    {
+      "path": "assets/sprites/actors/cal-concern.png",
+      "role": "cal",
+      "kind": "derived expression concern",
+      "sha256": "517245401411938f869d66abdf32cf4e29cd5dd9bea1f0386b5f41bc7f5c35e0"
+    },
+    {
+      "path": "assets/sprites/actors/cal-step.png",
+      "role": "cal",
+      "kind": "derived expression step",
+      "sha256": "6caed7f470bf44c50ceafcc88030813a21e2e0048076c42db6189661cb25f858"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "field-step",
+    "file": "assets/sfx/field-step.wav",
+    "sha256": "404a81619e3db46a153d5bc9ec920ddabeffb0cb0e613352276812c59253577d",
+    "rate": 24000,
+    "duration": 0.28,
+    "peak": 0.2635531397798875,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  },
+  {
+    "id": "technique-memetic",
+    "file": "assets/sfx/technique-memetic.wav",
+    "sha256": "2305bfadb18223c7def84a9e2540ec801148b8a1535f5c54f887d8a9888edb4c",
+    "rate": 24000,
+    "duration": 0.38,
+    "peak": 0.23441525190077014,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  },
+  {
+    "id": "technique-patterned",
+    "file": "assets/sfx/technique-patterned.wav",
+    "sha256": "65281ad5d728eff5d7233b24197762443525b2dd1f852f35f82ba26ce5c3ed4f",
+    "rate": 24000,
+    "duration": 0.38,
+    "peak": 0.1773517712399454,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  },
+  {
+    "id": "technique-astral",
+    "file": "assets/sfx/technique-astral.wav",
+    "sha256": "a22b537c1efb0b3becb3f555ba97fee3342a32540bc0a0ee9523a073537214b7",
+    "rate": 24000,
+    "duration": 0.41,
+    "peak": 0.2477671487477667,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  },
+  {
+    "id": "technique-neutral",
+    "file": "assets/sfx/technique-neutral.wav",
+    "sha256": "42a128578c59d039e0cb628c03284a1a07d0cdaeee171759d7973adab2b8575a",
+    "rate": 24000,
+    "duration": 0.24,
+    "peak": 0.21033045067274517,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  },
+  {
+    "id": "field-impact",
+    "file": "assets/sfx/field-impact.wav",
+    "sha256": "cf26834d3d10c1e572b3a461bec86f852eaafa4c426615ea943b66ec0f5b52a9",
+    "rate": 24000,
+    "duration": 0.19,
+    "peak": 0.3432255003592063,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  },
+  {
+    "id": "field-scan",
+    "file": "assets/sfx/field-scan.wav",
+    "sha256": "c1e1011bb17e519c7043e33b473d7602f90a71d0ac1cdb2d7878802c87ad7e7c",
+    "rate": 24000,
+    "duration": 0.32,
+    "peak": 0.1228971892663889,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  },
+  {
+    "id": "field-recover",
+    "file": "assets/sfx/field-recover.wav",
+    "sha256": "125add7a47cbba015fcc01bd0431d8beded130c8823984bc214e8f374b1c0c01",
+    "rate": 24000,
+    "duration": 0.3,
+    "peak": 0.11998829975138141,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  },
+  {
+    "id": "ambient-pines",
+    "file": "assets/sfx/ambient-pines.wav",
+    "sha256": "eb91d1e4bebeb9894d51f796bb82a28f1f059e313e233ab2615f693a2e7d2d1e",
+    "rate": 24000,
+    "duration": 6.5,
+    "peak": 0.13,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  },
+  {
+    "id": "ambient-motel",
+    "file": "assets/sfx/ambient-motel.wav",
+    "sha256": "4d4396333fae23da803f3b9751ea9bf41ae15917db193299a5e585ab12f33ee6",
+    "rate": 24000,
+    "duration": 6.5,
+    "peak": 0.13,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  },
+  {
+    "id": "ambient-astral",
+    "file": "assets/sfx/ambient-astral.wav",
+    "sha256": "8ed56935b9bb04dd4e5e597fdf2d450f54cbaa49568c3ec09c3dabb9c7394659",
+    "rate": 24000,
+    "duration": 6.5,
+    "peak": 0.13,
+    "provenance": "original non-musical synthesized SFX (deterministic filtered noise and short mechanical resonance)"
+  }
+]

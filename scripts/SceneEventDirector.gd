@@ -13,9 +13,10 @@ var light:CanvasModulate
 var motion:Tween
 var running=false
 var reduce_motion=false
+var return_zoom=Vector2(2,2)
 func configure(owner_camera:Camera2D,object_root:Node,reduced:bool=false):
 	reduce_motion=reduced
-	name="SceneEventDirector";camera=owner_camera;objects=object_root
+	name="SceneEventDirector";camera=owner_camera;objects=object_root;return_zoom=camera.zoom
 	vale=objects.get_node_or_null("Point_briefing") as Sprite2D
 	if is_instance_valid(vale):saved_vale={"texture":vale.texture,"scale":vale.scale,"offset":vale.offset}
 	light=CanvasModulate.new();light.name="SceneLight";light.color=Color.WHITE;add_child(light)
@@ -52,6 +53,12 @@ func play(action:String):
 			if is_instance_valid(actor):
 				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
 				Poses.set_world_pose(actor,"rhea","talk");focus(actor.position+Vector2(-14,-7),2.3)
+		"inez_interview","cal_interview":
+			var role="inez" if action.begins_with("inez") else "cal"
+			var actor=objects.get_node_or_null("Point_"+role) as Sprite2D
+			if is_instance_valid(actor):
+				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
+				Poses.set_world_pose(actor,role,"concern");focus(actor.position+Vector2(0,16),2.18)
 		"mara_desk","mara_key","noor_first","noor_concern":
 			var is_mara=action.begins_with("mara")
 			var actor=objects.get_node_or_null("Point_clerk" if is_mara else "Point_occupant") as Sprite2D
@@ -127,6 +134,6 @@ func reset():
 		field_actor.texture=field_original.texture;field_actor.scale=field_original.scale;field_actor.offset=field_original.offset;field_actor.position=field_original.position
 	if is_instance_valid(rhea):rhea.queue_free()
 	if is_instance_valid(light):light.color=Color.WHITE
-	if is_instance_valid(camera):camera.zoom=Vector2(2,2);camera.reset_smoothing()
+	if is_instance_valid(camera):camera.zoom=return_zoom;camera.reset_smoothing()
 	running=false
 	queue_free()

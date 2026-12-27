@@ -37,7 +37,7 @@ func run():
 	check(m.state.g==before,"field idle never changes game state")
 	m.state.begin_battle("AWE-007","wild","Standard Environment",false);m.show_battle();await process_frame
 	check(m.ally_view.material is ShaderMaterial and m.enemy_view.material is ShaderMaterial,"actual front/back battle views animated")
-	check(m.ally_view.position.y>=m.battle_layer.get_node("enemy-telemetry").position.y+m.battle_layer.get_node("enemy-telemetry").size.y,"ally crest fully below opposing telemetry")
+	check(m.ally_view.position.y>=m.battle_layer.get_node("ally-telemetry").position.y+m.battle_layer.get_node("ally-telemetry").size.y-1,"ally crest fully below own telemetry")
 	before=m.state.g.duplicate(true)
 	var pos=m.ally_view.position
 	await m.actor_gesture(m.ally_view,"strike",1.0)

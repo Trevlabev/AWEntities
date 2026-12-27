@@ -1,0 +1,266 @@
+{
+  "assets/world/dressing/landmark-bureau-wagon.png": {
+    "sha256": "365745d3f224f0b1d529ece4ae0123b1d7db7d2514ef85111017c597bedef73c",
+    "dimensions": [
+      180,
+      83
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/landmark-motor-lodge-v2.png": {
+    "sha256": "6a0bad3e25139fef223a483fce92a9ff414491a06a8eab73b6b420e4a56f331f",
+    "dimensions": [
+      345,
+      180
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/landmark-relay-station-v2.png": {
+    "sha256": "7706726c32ab7925ea4f1de856e91bb2c342a7b43164fb271ec9a745743a91c7",
+    "dimensions": [
+      229,
+      220
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/landmark-relay-station.png": {
+    "sha256": "64fe52fdff5b0e19dd5c1efb69354a0b28fcea5055119e329c1870d99cca56ea",
+    "dimensions": [
+      150,
+      132
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/landmark-twelve-pines.png": {
+    "sha256": "aa6f29567c4f7ff2e02d810022e3e59875bcdfcecfd1a57dc806d5e381209316",
+    "dimensions": [
+      244,
+      153
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/reconstructed-clearing.webp": {
+    "sha256": "dce5429bc3849fa3f28c2dc1826abe1155e6ff5ef81a6fcd97bfcc435ba11557",
+    "dimensions": [
+      1440,
+      960
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/reconstructed-road.webp": {
+    "sha256": "b1f674ab47b7d91931ff077c80faa85c51457d19f9b86f5a2f948d8d312dd30b",
+    "dimensions": [
+      1632,
+      1056
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/route-county-return-v2.png": {
+    "sha256": "9a9537be4767135c8d11fe2123f94983312e624f3873ed391ba2c1ee0755ffbb",
+    "dimensions": [
+      150,
+      162
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/route-county-return.png": {
+    "sha256": "bd38f897cac5aaf425b4830cc14eb59b5c58f08270e799a86b000b059aff6db9",
+    "dimensions": [
+      160,
+      88
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/route-county-transfer-v2.png": {
+    "sha256": "fde93e1806358baa81e67118d05e29ed3902281039a1eaeff44bb42e9803d72c",
+    "dimensions": [
+      150,
+      162
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/route-county-transfer.png": {
+    "sha256": "3560ffce715bd81982c214666aaedf5b7bfe3585aecd65f0e3a267603a555b4c",
+    "dimensions": [
+      160,
+      88
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/route-logging-trail-v2.png": {
+    "sha256": "6123d9fe2d9251cf3202761ee50d9a451773530c128f56f53ba8ca6f172aa1f1",
+    "dimensions": [
+      150,
+      162
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/route-logging-trail.png": {
+    "sha256": "eaa3cccd3c098d4622fbb8be4a413406b610562758a6fc07ad9cd045cf41dc60",
+    "dimensions": [
+      160,
+      88
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/route-motel-access-v2.png": {
+    "sha256": "fc117f6c28fc5737bcbf9fc1000f2ca6f56ae2cf8c27902cceb3bd5ec3265930",
+    "dimensions": [
+      150,
+      162
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/route-motel-access.png": {
+    "sha256": "c41baedf8d7afdfa50e339115950fd2d036ee4f30a9a88500ff4273d4c4414c6",
+    "dimensions": [
+      160,
+      88
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/route-relay-trail-v2.png": {
+    "sha256": "684754e018a0763e9abe6cd399b937141301435337338081b0f9e3249447cf71",
+    "dimensions": [
+      150,
+      162
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/route-relay-trail.png": {
+    "sha256": "23c385d42136bf5c143e3878c7696ada311676e8ebe228cc4c59b3a40cdebc76",
+    "dimensions": [
+      160,
+      88
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-bureau-east-open.png": {
+    "sha256": "685837215b7157d1fd03c2b8e75df2a27cf38bec2584839f490bba275362f8d3",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-bureau-east-secured.png": {
+    "sha256": "84b4a7d61465bb7ff8e988159194957c67cb88881d44ef318f006fa04d4da695",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-bureau-north-open.png": {
+    "sha256": "ce47b448ae625a0374aa7ba4ecfa2dfe17030c39ebf7bbac9908e8398778b7e3",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-bureau-north-secured.png": {
+    "sha256": "f5693b083517d6e60b2339d72f27e695799869e24d1f0144317fbd64a7faa6d1",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-bureau-south-open.png": {
+    "sha256": "a80c184b487247f8c8243f49eac7eedf23531c49c0fd8f6857689b86d9f96cad",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-bureau-south-secured.png": {
+    "sha256": "e01fab9b2dc7524e22eaf95b926a3aa8fde6ced13055e32f9e7d15c595999a29",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-bureau-west-open.png": {
+    "sha256": "c3dbad632b8c3e4e4b5c4f70bf16667a0c670d3e243c55af0fee5b99482d16ed",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-bureau-west-secured.png": {
+    "sha256": "18ea498205a1b244ff66fefbe9ec93e751e5ee06745d4472c7b2053ec3c6283c",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-motel-east-open.png": {
+    "sha256": "320972c5838bc045d62eb7e58b04d9a00a47d73786a633cbddcd2e75054c08cc",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-motel-east-secured.png": {
+    "sha256": "140a09200f22d611c9dbcebf25a2f25bdb76264887ecfcf9af0709653a7c51ad",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-motel-north-open.png": {
+    "sha256": "2bf5a3002f296e6a9808eb0ff173b6565684b36209fe14986a2440c82c5a735b",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-motel-north-secured.png": {
+    "sha256": "68f70152607bfe9c7069d785e36536df9586d2feeee4ea64a7e4913adc56a499",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-motel-south-open.png": {
+    "sha256": "9d3b88c3c80515f090daf257efb846a1b37daa0d0088c5c72a3593b4304a1410",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-motel-south-secured.png": {
+    "sha256": "6e93435bbe93440279d70a6711c562ab9b641a5dddbe72d7b7541d218ad0b102",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-motel-west-open.png": {
+    "sha256": "06fbb784f5145809692839b9ece7ae646cad68d65463ad63d57ea7fc5431986e",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  },
+  "assets/world/dressing/threshold-motel-west-secured.png": {
+    "sha256": "f7a731784df950a61ff73c580f91e57bbaee6d32401a0f5764fe8fbab8a6c6bf",
+    "dimensions": [
+      96,
+      96
+    ],
+    "provenance": "GreenKappa Labs, original procedural hand-authored drawing and existing first-party surface plates; no external game assets"
+  }
+}

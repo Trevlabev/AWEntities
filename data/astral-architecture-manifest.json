@@ -1,0 +1,38 @@
+{
+  "provenance": "Original AI-assisted GKL conceptual architecture, no third-party assets. Exact source atlas retained privately. Runtime art decorative void-only, no gameplay geometry.",
+  "masterSha256": "b125de6b782c7d029825e9477b143f4898cb157f45e78ebb4d709d2cff18348a",
+  "assets": [
+    {
+      "asset": "assets/world/dressing/astral-folded-structure.png",
+      "dimensions": [
+        254,
+        256
+      ],
+      "sha256": "43a2960ac58ea024b1455bb88da80d7d3e96aa39064b07e4af67186573bb56de"
+    },
+    {
+      "asset": "assets/world/dressing/astral-suspended-stack.png",
+      "dimensions": [
+        160,
+        256
+      ],
+      "sha256": "2182840351942b1bed2d273ed1055d5491fe05b1ee499f31fead597a037451d4"
+    },
+    {
+      "asset": "assets/world/dressing/astral-fractured-terraces.png",
+      "dimensions": [
+        245,
+        256
+      ],
+      "sha256": "65a583807ee5e190fd83cbf663948593de263a6c0362b7d1a46ef7805a07e999"
+    },
+    {
+      "asset": "assets/world/dressing/astral-facet-cluster.png",
+      "dimensions": [
+        213,
+        256
+      ],
+      "sha256": "9cc2612e5737a2861203efb9cc84f6e12d4b7adaa9269a81f18ad4cd5bde8eb4"
+    }
+  ]
+}
