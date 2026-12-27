@@ -391,8 +391,8 @@ func victory(bound=false)->Dictionary:
 	return {"ok":true,"won":true,"bound":bound}
 func enemy_turn(msg:String,interrupted=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=data.entities[enemy.id];var name=data.primary.get(en.affinities[0],"Strike")
-	if b.charging and interrupted:b.charging=false;b.turn+=1;note(msg+" · Carrier surge interrupted!");return {"ok":true}
-	if not b.charging and int(b.turn)%4==2:b.charging=true;b.turn+=1;note(msg+" · "+en.name+" gathers resonance.");return {"ok":true}
+	if b.charging and interrupted:b.charging=false;b.turn+=1;note(msg+" · Carrier surge interrupted!");return {"ok":true,"enemy_action":"interrupted"}
+	if not b.charging and int(b.turn)%4==2:b.charging=true;b.turn+=1;note(msg+" · "+en.name+" gathers resonance.");return {"ok":true,"enemy_action":"charge"}
 	var surge=b.charging;var factor=1.7 if surge else .75 if int(b.turn)%4==1 else 1.0
 	if not surge and int(b.turn)%4==1:name="Strike"
 	var hit=damage(enemy,p,data.moves[name],b.field)
@@ -402,11 +402,12 @@ func enemy_turn(msg:String,interrupted=false)->Dictionary:
 	var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
 	if p.hp>0 and effect(p)=="regen":p.hp=mini(int(p.maxHp),int(p.hp)+1)
 	note(msg+" · "+en.name+" uses "+name+" for "+str(before-p.hp)+" damage.")
+	var present={"ok":true,"enemy_action":"attack","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":before-int(p.hp)}
 	if p.hp==0:
 		for i in range(g.party.size()):
-			if g.party[i].hp>0:g.active=i;b.guard=false;b.observed=false;return {"ok":true}
-		g.battle=null;visit("lab");g.x=5;g.y=8;recover();note("Field recovery: returned to laboratory.");return {"ok":true,"lost":true}
-	return {"ok":true}
+			if g.party[i].hp>0:g.active=i;b.guard=false;b.observed=false;return present
+		g.battle=null;visit("lab");g.x=5;g.y=8;recover();note("Field recovery: returned to laboratory.");present.lost=true;return present
+	return present
 func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	var b=g.battle
 	if b==null:return {"ok":false}

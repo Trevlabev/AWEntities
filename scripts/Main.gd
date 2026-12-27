@@ -704,8 +704,15 @@ Protocol: "+d.protocol+" · "+("READY" if d.ready else "NOT YET READY")+"
 		if d.is_empty():selected_anchor="Standard";d=state.bind_details(selected_anchor)
 		var status="TRAINER ENCOUNTER" if d.trainer else "PROTOCOL ALIGNED" if d.ready else "PROTOCOL BLOCKED" if d.hard_block else "PROTOCOL INCOMPLETE"
 		battle_art(battle_controls,"containment-reticle",Vector2(284,24),Vector2(160,160))
+		var selected_art=encounter_asset("anchor",selected_anchor)
+		if selected_art!=null:
+			var artifact_view=image(battle_controls,selected_art,Vector2(201,96),Vector2(72,72));artifact_view.name="SelectedAnchorArtifact";artifact_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			battle_controls.add_child(label("SELECTED ANCHOR",Vector2(194,84),Vector2(85,12),8,Color("#b3e5bf")))
 		battle_controls.add_child(label("RESONANCE ANALYSIS  /  "+d.protocol.to_upper(),Vector2(12,177),Vector2(304,18),12,GOLD))
 		battle_controls.add_child(label(status,Vector2(12,195),Vector2(304,13),9,Color("#a6e5c8") if d.ready else Color("#ebbc91")))
+		var case_art=encounter_asset("anchor","Case")
+		if case_art!=null:
+			var vault=image(battle_controls,case_art,Vector2(322,175),Vector2(39,39));vault.name="AnchorCaseArtifact";vault.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 		battle_controls.add_child(label(str(roundi(d.chance*100))+"%",Vector2(365,176),Vector2(102,34),24,Color("#b8edd0") if d.can_attempt else RED))
 		battle_detail=label(d.hint,Vector2(12,209),Vector2(456,14),9,PAPER);battle_controls.add_child(battle_detail)
 		var anchors=["Standard","Harmonic","Isolation","Dimensional","Material"]
@@ -715,6 +722,8 @@ Protocol: "+d.protocol+" · "+("READY" if d.ready else "NOT YET READY")+"
 			var c=battle_button(id+"
 "+str(item.quantity)+"×  "+str(roundi(item.chance*100))+"%",Vector2(x,225),Vector2(90,34),func():selected_anchor=id;render_battle_controls("bind"))
 			decorate_command(c,id.to_lower(),Color("#a1e2c2") if item.compatible else Color("#baab80"),id==selected_anchor)
+			var artifact=encounter_asset("anchor",id)
+			if artifact!=null:c.icon=artifact;c.expand_icon=true;c.add_theme_constant_override("icon_max_width",24)
 			c.set_meta("anchor_id",id);c.tooltip_text=("Affinity match · " if item.compatible else "No affinity bonus · ")+str(roundi(item.chance*100))+"% binding chance."
 			c.add_theme_font_size_override("font_size",10)
 		battle_button("BACK",Vector2(8,268),Vector2(78,17),func():render_battle_controls())
@@ -729,23 +738,38 @@ func focus_battle_commands(panel):
 		if n.has_meta("move_id") or (n.has_meta("anchor_id") and n.get_meta("anchor_id")==selected_anchor):
 			n.grab_focus();return
 	if is_instance_valid(first):first.grab_focus()
+func encounter_asset(group:String,id:String)->Texture2D:
+	var key=group+"-"+id.to_lower().replace(" ","-")
+	var path="res://assets/encounter/"+key+".png"
+	if ResourceLoader.exists(path):return load(path)
+	return null
+func encounter_sprite(parent:Node,group:String,id:String,visual_size:float)->Sprite2D:
+	var tex=encounter_asset(group,id)
+	if tex==null:return null
+	var sprite=Sprite2D.new();sprite.name=(group+"_"+id).validate_node_name();sprite.texture=tex;sprite.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;sprite.scale=Vector2.ONE*(visual_size/maxf(tex.get_width(),tex.get_height()));parent.add_child(sprite);return sprite
 func affinity_tint(affinity:String)->Color:
-	var palette={"Memetic":"#b9a6f0","Patterned":"#d5c083","Astral":"#8dbfe9","Art":"#eda7b4","Mold":"#a7d58d","Threshold":"#a0e0cc","Darkness":"#b0a0d5","Altered":"#edac8b","Entropy":"#ef8f87","Broadcast":"#8dc8de"}
+	var palette={"Memetic":"#b9a6f0","Patterned":"#d5c083","Astral":"#8dbfe9","Art":"#eda7b4","Mold":"#a7d58d","Threshold":"#a0e0cc","Darkness":"#b0a0d5","Altered":"#edac8b","Entropy":"#ef8f87","Broadcast":"#8dc8de","Light":"#f3e9b3","Telekinetic":"#e7a5e7","Temporal":"#e8b178","Dream":"#b4addd","Paranatural":"#9edbca","Paradox":"#f0b2dd"}
 	return Color(palette.get(affinity,"#e1d4b4"))
-func battle_fx(origin:Vector2,destination:Vector2,tint:Color,anchor=false)->Node2D:
+func battle_fx(origin:Vector2,destination:Vector2,tint:Color,anchor=false,visual_id:String="Neutral")->Node2D:
 	var fx=Node2D.new();fx.name="AnchorFlight" if anchor else "TechniquePulse";fx.position=origin;battle_effects.add_child(fx)
-	var diamond=Polygon2D.new();diamond.polygon=PackedVector2Array([Vector2(0,-7),Vector2(6,0),Vector2(0,7),Vector2(-6,0)]);diamond.color=tint;fx.add_child(diamond)
+	var asset=encounter_sprite(fx,"anchor" if anchor else "vfx",visual_id,42 if anchor else 49)
+	if asset==null:
+		var diamond=Polygon2D.new();diamond.polygon=PackedVector2Array([Vector2(0,-7),Vector2(6,0),Vector2(0,7),Vector2(-6,0)]);diamond.color=tint;fx.add_child(diamond)
 	var ring=Line2D.new();var points=PackedVector2Array();for j in range(25):points.append(Vector2(cos(float(j)*TAU/24),sin(float(j)*TAU/24))*9)
 	ring.points=points;ring.width=1.5;ring.default_color=tint;fx.add_child(ring)
 	var t=create_tween().set_parallel(true);t.tween_property(fx,"position",destination,.24).set_trans(Tween.TRANS_QUAD);t.tween_property(fx,"rotation",TAU*.75,.24)
 	await t.finished
 	return fx
-func battle_pulse(at:Vector2,tint:Color,caption:String):
+func battle_pulse(at:Vector2,tint:Color,caption:String,visual_id:String="Neutral"):
 	var fx=Node2D.new();fx.position=at;battle_effects.add_child(fx)
+	var graphic=encounter_sprite(fx,"vfx",visual_id,86)
+	if graphic!=null:graphic.scale*=.55;graphic.modulate.a=.9
 	var ring=Line2D.new();var points=PackedVector2Array();for j in range(33):points.append(Vector2(cos(float(j)*TAU/32),sin(float(j)*TAU/32))*15)
 	ring.points=points;ring.width=2;ring.default_color=tint;fx.add_child(ring)
 	var msg=label(caption,Vector2(-86,-28),Vector2(172,18),10,tint);msg.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;fx.add_child(msg)
 	var t=create_tween().set_parallel(true);t.tween_property(ring,"scale",Vector2(2.4,2.4),.33);t.tween_property(ring,"modulate",Color(tint.r,tint.g,tint.b,0),.33);t.tween_property(msg,"position",Vector2(-86,-43),.33)
+	if graphic!=null:
+		t.tween_property(graphic,"scale",graphic.scale*2.1,.42);t.tween_property(graphic,"modulate:a",0.0,.42)
 	await t.finished
 	fx.queue_free()
 func animate_health(meter:ColorRect,health:Label,hp:float,maxhp:float,width:float,suffix=" HP"):
@@ -769,35 +793,37 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	var committed_enemy=int(e.hp);var committed_ally=int(p.hp)
 	state.save_case()
 	if kind=="bind":
-		var launch=await battle_fx(ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,Color("#90e1d2"),true);clear(launch)
-		for i in range(2):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#90e1d2"),"ANCHOR FIELD" if i==0 else "RESONANCE")
+		var launch=await battle_fx(ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,Color("#90e1d2"),true,arg);clear(launch)
+		for i in range(2):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#90e1d2"),"ANCHOR FIELD" if i==0 else "RESONANCE","Resonance")
 		if r.get("bound",false):
-			await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5efae"),"CONTAINMENT ESTABLISHED")
+			await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5efae"),"CONTAINMENT ESTABLISHED","Resonance")
 			enemy_view.pivot_offset=enemy_view.size*.5
 			var dissolve=create_tween().set_parallel(true);dissolve.tween_property(enemy_view,"scale",Vector2(.2,.2),.36);dissolve.tween_property(enemy_view,"modulate",Color(1,1,1,0),.36);await dissolve.finished
 		else:
-			await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f4a295"),"ANCHOR REJECTED")
+			await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f4a295"),"ANCHOR REJECTED","Entropy")
 	elif kind=="move":
 		var visual=state.data.moves.get(arg,{})
 		if int(visual.get("power",0))>0:
 			var old=ally_view.position;var t=create_tween();t.tween_property(ally_view,"position",old+Vector2(13,-4),.12);t.tween_property(ally_view,"position",old,.15);await t.finished
 			var tint=affinity_tint(str(visual.get("type","Neutral")))
-			var hit=await battle_fx(ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,tint);clear(hit)
+			var hit=await battle_fx(ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,tint,false,str(visual.get("type","Neutral")));clear(hit)
 			if committed_enemy<enemy_before:
-				enemy_view.modulate=Color("#ffc7a8");await battle_pulse(enemy_view.position+enemy_view.size*.5,tint,"-"+str(enemy_before-committed_enemy)+" HP");enemy_view.modulate=Color.WHITE
+				enemy_view.modulate=Color("#ffc7a8");await battle_pulse(enemy_view.position+enemy_view.size*.5,tint,"-"+str(enemy_before-committed_enemy)+" HP",str(visual.get("type","Neutral")));enemy_view.modulate=Color.WHITE
 				await animate_health(battle_enemy_hp,battle_enemy_health,committed_enemy,e.maxHp,198)
 		else:
-			await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper())
+			var effect_art={"observe":"Memetic","sync":"Resonance","field":"Broadcast","guard":"Altered"}.get(str(visual.get("effect","")),"Neutral")
+			await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper(),effect_art)
 	elif kind=="switch":
 		ally_view.texture=texture(p.id+"-back")
 		if is_instance_valid(battle_ally_hp):battle_ally_hp.size.x=197*ally_before/maxf(1,p.maxHp)
 		if is_instance_valid(battle_ally_health):battle_ally_health.text=str(ally_before)+"/"+str(int(p.maxHp))+" HP"
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#b5e8cf"),"PARTNER SWITCH")
 	if not r.get("bound",false) and (committed_ally<ally_before or r.get("lost",false)):
-		var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,Color("#e7a28f"));clear(impact)
-		ally_view.modulate=Color("#ffbfb4");await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(ally_before-committed_ally)+" HP");ally_view.modulate=Color.WHITE
+		var enemy_type=str(r.get("enemy_type","Neutral"))
+		var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
+		ally_view.modulate=Color("#ffbfb4");await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(ally_before-committed_ally)+" HP",enemy_type);ally_view.modulate=Color.WHITE
 		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) else committed_ally,p.maxHp,197)
-	if state.g.battle!=null and state.g.battle.charging:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#ffd6a0"),"GATHER RESONANCE")
+	if state.g.battle!=null and state.g.battle.charging:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#ffd6a0"),"GATHER RESONANCE","Resonance")
 	battle_animating=false;battle_menu_mode="commands"
 	if state.g.battle==null:
 		finish_battle(r,enemy_id,kind)
