@@ -30,7 +30,7 @@ func best(s)->String:
  return options[0]
 func begin(s,starter:String,point:String)->bool:
  look(s,"register");ck(s.register_recruit("Marlow").ok,"register")
- ck(door(s,"orientation") and s.complete_elevator(),"orientation elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"grounding");look(s,"story-notice");look(s,"briefing");ck(door(s,"lab") and s.complete_lab_intro(),"lab")
+ look(s,"story-punchclock");look(s,"story-quality-misdirected-mail");ck(door(s,"orientation") and s.complete_elevator(),"orientation elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"grounding");look(s,"story-notice");look(s,"briefing");ck(s.resolve_orientation_debrief("witness").ok,"file June search");ck(door(s,"lab") and s.complete_lab_intro(),"lab")
  look(s,point);ck(s.choose(starter),"partner bound")
  look(s,"training");for move in ["Observe","Reconcile","Guard"]:ck(s.action("move",move).ok,"practice "+move)
  ck(s.action("calibrate","complete").get("training_calibrated",false),"calibration completed")

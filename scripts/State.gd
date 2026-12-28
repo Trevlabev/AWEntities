@@ -161,6 +161,11 @@ func point_at(pos: Vector2i) -> Dictionary:
 	for p in map_data().points:
 		if point_available(str(p.id)) and Vector2i(p.x,p.y)==pos: return p
 	return {}
+func door_open(d:Dictionary)->bool:
+	if d.is_empty():return false
+	if d.has("gate") and not flag(d.gate):return false
+	# Already trained/legacy saves remain compatible; a fresh recruit must close the first file.
+	return not (g.map=="orientation" and d.to=="lab" and g.orientationEvent.stage=="resolved" and not g.visited.has("lab") and g.orientationDebrief==null)
 func door_at(pos: Vector2i) -> Dictionary:
 	for d in map_data().doors:
 		if Vector2i(d.x,d.y)==pos: return d
@@ -178,6 +183,8 @@ func step(dx: int,dy: int) -> bool:
 		return false
 	var door=door_at(p)
 	if not door.is_empty():
+		if not door_open(door) and door.to=="lab" and flag("orientation"):
+			note(attendance_objective());return false
 		if door.has("gate") and not flag(door.gate):
 			note("Speak to Merrin at Relay 06 before entering the gorge." if door.gate=="lastCallAccepted" else "Compare the watch log and severed line, then choose a crossing." if door.gate=="lastCallAccess" else "The staff latch has not aligned. Investigate Key XIII at reception." if door.gate=="keyPassage" else "Align both beacons and ask your partner to bridge the gap." if door.gate=="astralApproach" else "Light both plinths first." if door.gate=="astralCrown" else "Find the ringing phone and ticket window." if door.gate=="darkStreetCleared" else "Read the departures board and talk to June." if door.gate=="darkStationCleared" else "This passage is not yet cleared. Complete your current assignment.")
 			return false
@@ -207,13 +214,16 @@ func field_objectives(holding_postcard:bool=false)->Array:
 	match str(g.map):
 		"reception":
 			if not flag("register"):ids=["register"]
+			elif g.orientationDebrief==null and not g.visited.has("lab") and not g.observations.has(Reception.CLOCK):ids=[Reception.CLOCK]
+			elif g.orientationDebrief==null and not g.visited.has("lab") and not g.observations.has(Reception.MAIL):ids=[Reception.MAIL]
 			else:exits=["orientation"]
-			match reception_clock_stage():
-				"unseen":optional=[Reception.CLOCK,Reception.CONTACT]
-				"seeking":optional=[Reception.MAIL]
-				"listened","compared":optional=[Reception.CONTACT]
+			if not g.visited.has("orientation"):optional=[Reception.CONTACT]
 		"orientation":
-			if flag("orientation"):exits=["lab"]
+			if flag("orientation"):
+				if g.orientationDebrief==null and not g.visited.has("lab"):
+					if Orientation.ready(orientation_definition,g.observations):ids=["briefing"]
+					else:exits=["reception"]
+				else:exits=["lab"]
 			else:
 				match str(g.orientationEvent.stage):
 					"breach","choice":ids=["call"]
@@ -371,7 +381,7 @@ func field_objectives(holding_postcard:bool=false)->Array:
 			result.append({"id":str(p.id),"target":Vector2i(p.x,p.y),"label":str(p.label),"kind":"point","optional":p.id in optional})
 	for dest in exits+optional_exits:
 		for d in map_data().doors:
-			if d.to==dest and (not d.has("gate") or flag(d.gate)):
+			if d.to==dest and door_open(d):
 				result.append({"id":str(dest),"target":Vector2i(d.x,d.y),"label":str(d.get("label",data.maps[dest].name)),"kind":"exit","optional":dest in optional_exits or (dest=="expedition" and g.map=="operations" and not flag("resolved"))})
 	return result
 func objective_guide(holding_postcard:bool=false)->Dictionary:
@@ -388,7 +398,7 @@ func local_map_details(holding_postcard:bool=false)->Dictionary:
 	for y in range(int(m.height)):
 		for x in range(int(m.width)):cells.append(valid_cell(Vector2i(x,y),m))
 	for d in m.doors:
-		var is_open=not d.has("gate") or flag(d.gate)
+		var is_open=door_open(d)
 		# Unverified anomalous doors remain absent until found through play.
 		if d.has("gate") and not is_open and (d.to in ["thirteen","astral","annex"] or (d.gate=="keyPassage" and not g.observations.has("key-staff-hatch"))):continue
 		var destination=str(d.get("label",data.maps[d.to].name))
@@ -423,7 +433,7 @@ func route(target: Vector2i) -> Dictionary:
 	if not valid_cell(target,m):return {}
 	var target_point=point_at(target)
 	var d=door_at(target)
-	if d.has("gate") and not flag(d.gate):return {}
+	if not d.is_empty() and not door_open(d):return {}
 	var q=[position()]
 	var seen={position():Vector2i.ZERO}
 	var goal=Vector2i(-1,-1)
@@ -591,8 +601,19 @@ func requisition(id:String)->bool:
 	return true
 func main_assignment()->Dictionary:
 	var result=Cases.main_assignment(case_definitions,g.flags)
-	if flag("register") and not flag("orientation"):result.description=prologue_objective()
+	if flag("register") and g.orientationDebrief==null and g.map in ["reception","orientation"]:result.description=attendance_objective()
 	return result
+# Both the HUD and case file project the same existing evidence ledger.
+func attendance_objective()->String:
+	if g.orientationDebrief!=null:return "Attendance case filed. Go east to the compatibility lab."
+	if not flag("register"):return "Sign in at Personnel. Rhea needs help finding June."
+	if g.map=="reception":
+		if not g.observations.has(Reception.CLOCK):return "June is missing. Inspect her punch clock (east side)."
+		if not g.observations.has(Reception.MAIL):return "Inspect June’s misdirected mail (west shelf)."
+		return "Both records found. Go east to Vale in Briefing."
+	if not flag("orientation"):return prologue_objective()
+	if not g.observations.has(Reception.CLOCK) or not g.observations.has(Reception.MAIL):return "Return west to Reception for June’s missing clock/mail records."
+	return "Bring the three records to Vale. File the missing-person case."
 func reception_clock_stage()->String:return Reception.stage(g)
 func reception_objective()->String:return Reception.objective(g)
 func choose_reception_clock(choice:String)->Dictionary:
@@ -603,9 +624,9 @@ func choose_reception_clock(choice:String)->Dictionary:
 func reception_rhea()->Dictionary:
 	var result=Reception.result(g)
 	if result.is_empty():
-		return witness_pages("RHEA","rhea",["I was meant to train with June. That clock still ticks but the hands never move. Try listening, or compare its cards with the mail. I'll wait here."])
+		return witness_pages("RHEA","rhea",["June was going to be my training partner. Yesterday she promised she'd save me a seat. She never came back from the test. Will you help me check her clock and mail?"])
 	if not g.observations.has(Reception.TOLD):g.observations.append(Reception.TOLD)
-	return witness_pages("RHEA","rhea",["Ten ticks and two stamps? Then the sound isn't a clock. I'm glad you didn't try to fix it." if result=="listen" else "Same signature, different dates. So the machine can disagree about when without changing who. That's worth telling Vale.","June should be more than a name on a form. Let's find out what happened to her. I'll meet you at the lab."])
+	return witness_pages("RHEA","rhea",["Two stamps in ten ticks. June's card is still here, so let's check whether her mail has the same date." if result=="listen" else "June signed both cards. One is dated tomorrow. That's a lead, not proof she's safe.","Take both records to Vale in Briefing. I'll meet you there. I want somebody to actually look for her."])
 func register_recruit(name_in:String)->Dictionary:
 	if flag("register") or g.battle!=null or g.map!="reception" or not nearby("register"):return {"ok":false}
 	var cleaned=name_in.strip_edges()
@@ -614,7 +635,7 @@ func register_recruit(name_in:String)->Dictionary:
 		var code=cleaned.unicode_at(i)
 		if code<32 or code==127:return {"ok":false}
 	g.name=cleaned;g.flags.register=true
-	var result=witness_pages("PERSONNEL OFFICER","officer",["Personnel has your name, "+cleaned+". I can replace a broken badge. I cannot replace the person wearing it.","Take the east passage to Vale. If your badge ever prints another name, bring it straight back to me."]);result.ok=true
+	var result=witness_pages("PERSONNEL OFFICER","officer",["Welcome, "+cleaned+". Your instructor is Vale. We expected three recruits today; June hasn't returned from a test.","Before Briefing, help Rhea check June's punch clock on the east side and her mail on the west shelf. Take what you find to Vale."]);result.ok=true
 	note("Personnel registration recorded for "+cleaned+".");return result
 func prologue_objective()->String:
 	return InteractivePrologue.objective(g.orientationEvent,interactive_prologue_definition)
@@ -631,7 +652,7 @@ func orientation_incident()->Dictionary:
 		"unseen":
 			r.stage="breach";note("The telephone rang during briefing. Establish one reliable observation.")
 			var pages=interactive_prologue_definition.opening.duplicate(true)
-			if not Reception.result(g).is_empty():pages[0].text="Rhea was right about that clock. June noticed the same thing yesterday, before she disappeared during an Astral test."
+			if not Reception.result(g).is_empty():pages[0].text="June disappeared during yesterday’s Astral test. You and Rhea found her clock evidence. Let's work out whether it can help us reach her."
 			elif g.elevatorEvent.observations.has("reflection"):pages[0].text="Your reflection delayed in the lift? June noticed that too. She vanished during yesterday's Astral test. You're sitting in her place."
 			elif g.elevatorEvent.observations.has("phone"):pages[0].text="A call from the elevator, before you lifted the receiver? June vanished during yesterday's Astral test. I wonder if that voice was hers. You're sitting in her place."
 			return {"kind":"dialogue","pages":pages,"message":last_message}
@@ -639,7 +660,7 @@ func orientation_incident()->Dictionary:
 		"ready":
 			r.stage="resolved";g.flags.orientation=true
 			var resolution=interactive_prologue_definition.choices[r.choice].resolution
-			note("Orientation clearance granted. "+prologue_objective());return {"kind":"dialogue","pages":resolution.duplicate(true),"message":last_message}
+			note("The incident is stabilized. "+attendance_objective());return {"kind":"dialogue","pages":resolution.duplicate(true),"message":last_message,"attendance_followup":true}
 		_:return dialogue("briefing")
 
 func case_theory_details(id:String)->Dictionary:
@@ -792,7 +813,9 @@ func resolve_orientation_debrief(choice:String)->Dictionary:
 	if not d.can_file or not d.choices.has(choice):return {"ok":false}
 	g.orientationDebrief=choice
 	var result=witness_pages("INSTRUCTOR VALE","vale",d.choices[choice].response);result.ok=true
-	note("Attendance record filed: "+str(d.choices[choice].label))
+	for page in result.pages:page.sceneAction="vale_relief"
+	result.pages.append({"speaker":"AGENT RHEA","role":"rhea","pose":"talk","sceneAction":"rhea_concern","text":"Thank you. June promised she'd save me a seat. I'm going to save hers. I'll meet you at the lab."})
+	note("FILE 00-00 COMPLETE — June’s missing-person search is open.")
 	return result
 func rhea_personal_scene()->Dictionary:
 	var lines=rhea_personal_definition.opening.duplicate()
@@ -1233,12 +1256,12 @@ func interact(id: String) -> Dictionary:
 		var r=note(field_board_message() if id=="story-caseboard" else o.text);r.observation={"id":id,"title":o.title,"asset":o.asset,"first":first}
 		if g.map=="reception" and not flag("orientation") and g.party.is_empty():
 			if id==Reception.CLOCK and Reception.stage(g)=="unseen":
-				r.kind="receptionClock";r.message="The hands are stopped at ten. Two cards with different dates bear the same signature. The machine ticks anyway. What do you want to check?"
+				r.kind="receptionClock";r.message="June’s punch cards bear the same signature, but one is dated tomorrow. The clock ticks without moving. Check the time mechanism or compare the dates with her mail."
 			elif id==Reception.MAIL and Reception.stage(g)=="seeking":
 				g.observations.append(Reception.COMPARE);r=note(Reception.RECORDS[Reception.COMPARE].text);r.observation={"id":Reception.COMPARE,"title":Reception.RECORDS[Reception.COMPARE].title,"asset":o.asset,"first":true}
 		if g.map=="orientation" and not flag("orientation"):
 			if id=="call" and g.orientationEvent.stage in ["breach","choice"]:
-				g.orientationEvent.stage="choice";r.kind="orientationResponse";r.message="The line is breathing. Vale asks for one reliable observation. You can ground the room or trace the voice."
+				g.orientationEvent.stage="choice";r.kind="orientationResponse";r.message="A woman asks Vale which door leads home. Rhea thinks it is June. A false doorway glimmers beside the queue. Ground the room or trace where the voice seems to be standing."
 			elif id==prologue_response_target():
 				g.orientationEvent.stage="ready";r.message=interactive_prologue_definition.choices[g.orientationEvent.choice].found;note(r.message)
 		r=antechamber_interaction(id,recording_interaction(id,attachment_interaction(id,r)))

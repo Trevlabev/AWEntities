@@ -11,13 +11,13 @@
     "portrait": "map-rhea",
     "section": "PERSONNEL & TRAINING",
     "action": "rhea_entry",
-    "text": "Hey, I'm Rhea. There was a third candidate, June. Her chair's empty."
+    "text": "Hey, I’m Rhea. June promised to save me a seat today. She never came back from yesterday’s test."
   },
   {
     "speaker": "AGENT RHEA",
     "portrait": "map-rhea",
     "section": "RECEPTION / MINOR IRREGULARITY",
     "action": "clock",
-    "text": "That clock hasn't moved, but it's still ticking. Want to see why? Or we can sign in first."
+    "text": "Her clock is still ticking. Can you help me check her punch cards and mail before we talk to Vale?"
   }
 ]

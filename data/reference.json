@@ -43,7 +43,7 @@
           "id": "story-quality-misdirected-mail",
           "x": 2,
           "y": 4,
-          "label": "MISDIRECTED MAIL",
+          "label": "JUNE’S MAIL",
           "kind": "story",
           "asset": "decor-mail-shelf"
         },
@@ -33270,7 +33270,7 @@
       "y": 8,
       "title": "Stopped punch clock",
       "asset": "bureau-clock",
-      "text": "The time clock is stopped just after ten. Two punch cards occupy the same employee slot. Their date stamps disagree, but the signatures look identical."
+      "text": "June’s name is printed on two punch cards. Both bear her signature: one stamped yesterday, the other tomorrow. The clock is stuck at ten. Her mail might tell us whether this is a clock fault or a real discrepancy."
     },
     "story-notice": {
       "id": "story-notice",
@@ -33396,7 +33396,7 @@
       "y": 4,
       "title": "Misdirected Mail",
       "asset": "decor-mail-shelf",
-      "text": "A sorting slot belongs to a department dissolved in 1978. The envelope inside is stamped tomorrow. Someone has drawn a careful line through the delivery address but left the employee’s name untouched."
+      "text": "The envelope is addressed to June, care of Personnel. Its delivery address is crossed out, but her name is untouched. Like her punch card, the envelope is dated tomorrow. Two independent records disagree with today's date."
     },
     "story-quality-empty-queue": {
       "id": "story-quality-empty-queue",
@@ -33594,7 +33594,7 @@
       "y": 4,
       "title": "Unconnected telephone",
       "asset": "map-phone",
-      "text": "The phone has no cord. Its call register dates today’s briefing seventeen years earlier. The caller asked Vale to count the people."
+      "text": "The disconnected handset carries a woman's voice: ‘Vale? The station says boarding. Which door takes me home?’ The call is logged seventeen years earlier, despite happening now. Rhea recognizes the voice as possibly June's."
     },
     "interview-clerk-procedure": {
       "id": "interview-clerk-procedure",
@@ -33957,7 +33957,7 @@
     },
     "reception:story-punchclock": {
       "kind": "dialogue",
-      "message": "The time clock is stopped just after ten. Two punch cards occupy the same employee slot. Their date stamps disagree, but the signatures look identical.",
+      "message": "June’s name is printed on two punch cards. Both bear her signature: one stamped yesterday, the other tomorrow. The clock is stuck at ten. Her mail might tell us whether this is a clock fault or a real discrepancy.",
       "pages": [],
       "entity": null
     },

@@ -6,26 +6,26 @@
     "story-quality-misdirected-mail",
     "call"
   ],
-  "prompt": "The clock, mail and phone disagree about one employee. Vale asks how to preserve their record.",
+  "prompt": "June’s clock and mail are dated tomorrow. The caller knew Vale and asked to come home. Keep her case open; decide who may read her records.",
   "choices": {
     "restricted": {
       "label": "Seal the employee's identity",
-      "description": "Keep the evidence private; protect their name.",
+      "description": "Keep June’s personal records private. Search team gets the lead.",
       "response": [
-        "I used to think a redaction meant someone was being erased. Sometimes it is the only way we can leave them some privacy.",
-        "I will file the attendance record under restricted access. I will keep a copy for the person it belongs to, should they find their way back."
+        "The two records place June on dates that haven't happened. The call could be her, but we can't know yet.",
+        "I'll seal her personal records and give the search team the station lead. File 00-00 is complete. June is still missing, and now we have a search. Go east to meet a partner; you'll need one to investigate safely."
       ],
-      "dispatch": "Vale forwarded your restricted attendance record. This motel assignment has a similar discrepancy. The names matter, Recruit; nobody needs to be made a spectacle."
+      "dispatch": "Vale sent a restricted attendance record and opened June's search. The motel has similar time discrepancies; we need you to find the guests."
     },
     "witness": {
       "label": "Keep a witness record",
-      "description": "Keep testimony without declaring them dead.",
+      "description": "Share June’s testimony with the authorized search team.",
       "response": [
-        "My report used to say 'one missing'. You are right. A missing name is not the same thing as a dead person.",
-        "We will mark the attendance record unresolved, and the witness will be allowed to speak for themselves if they return. Thank you."
+        "The two records place June on dates that haven't happened. Rhea recognized her voice. We have a lead, not confirmation.",
+        "I'm filing the witness record and opening a search for June at the station. File 00-00 is complete. Go east to meet a partner; you'll need one to investigate safely."
       ],
-      "dispatch": "Vale tells me you kept the attendance record unresolved. At Twelve Pines we have three people and no reliable place to find them. Carry that same patience into the field."
+      "dispatch": "Vale forwarded your attendance witness record. June’s search is open. At Twelve Pines three people are missing in a similar way; see what you can learn."
     }
   },
-  "waiting": "Nobody has answered for the missing employee. The clock, misdirected mail and the telephone are worth examining. Return if you can make sense of the records."
+  "waiting": "I need the clock and mail from Reception as well as the call. Go west for any missing records, then bring them here. We need a real lead before we can start a search."
 }

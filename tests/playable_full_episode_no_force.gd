@@ -39,7 +39,7 @@ func fight(s,kind:String)->bool:
 func run():
 	for entry in [["AWE-004","starter4","protect"]]:
 		var s=State.new();look(s,"register");ck(s.register_recruit("Marlow").ok,"actual registration")
-		door(s,"orientation");ck(s.complete_elevator(),"elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"choose grounding");look(s,"story-notice");look(s,"briefing");door(s,"lab");ck(s.complete_lab_intro(),"lab reveal")
+		look(s,"story-punchclock");look(s,"story-quality-misdirected-mail");door(s,"orientation");ck(s.complete_elevator(),"elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"choose grounding");look(s,"story-notice");look(s,"briefing");ck(s.resolve_orientation_debrief("witness").ok,"file June search");door(s,"lab");ck(s.complete_lab_intro(),"lab reveal")
 		look(s,entry[1]);ck(s.choose(entry[0]),"voluntary partner "+entry[0]);look(s,"training")
 		for move in ["Observe","Reconcile","Guard"]:ck(s.action("move",move).ok,"actual practice "+move)
 		ck(s.action("calibrate","complete").get("training_calibrated",false),"nonviolent lesson")

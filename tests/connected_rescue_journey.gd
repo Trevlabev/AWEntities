@@ -42,8 +42,8 @@ func checkpoint(s,name:String):
 	if not path.is_empty():ck(s.save_case(path+"/"+name+".json"),"saved connected "+name)
 func run():
 	var s=State.new();look(s,"register");ck(s.register_recruit("Marlow").ok,"new recruit registered")
-	door(s,"orientation");ck(s.complete_elevator(),"elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"ground choice");look(s,"story-notice");look(s,"briefing")
-	door(s,"lab");ck(s.complete_lab_intro(),"lab reveal");look(s,"starter4");ck(s.choose("AWE-004"),"Motif relationship");look(s,"training")
+	look(s,"story-punchclock");look(s,"story-quality-misdirected-mail");door(s,"orientation");ck(s.complete_elevator(),"elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"ground choice");look(s,"story-notice");look(s,"briefing")
+	ck(s.resolve_orientation_debrief("witness").ok,"file June search");door(s,"lab");ck(s.complete_lab_intro(),"lab reveal");look(s,"starter4");ck(s.choose("AWE-004"),"Motif relationship");look(s,"training")
 	if not fight(s,"training"):quit(1);return
 	look(s,"heal");look(s,"rival");if not fight(s,"rival"):quit(1);return
 	door(s,"operations");ck(look(s,"deploy").pages.size()>=5,"deployment briefing")

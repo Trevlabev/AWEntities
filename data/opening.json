@@ -3,7 +3,7 @@
     "kind": "motel_night",
     "art": "motel.png",
     "tag": "INCIDENT 00-13 / THE PREVIOUS NIGHT",
-    "line": "Last night at Twelve Pines Motel, the radio called for Mara.",
+    "line": "Three guests disappeared at Twelve Pines last night. A dead radio called Mara’s name.",
     "duration": 3.5,
     "zoom": 1.04
   },
@@ -19,7 +19,7 @@
     "kind": "street",
     "art": "street.webp",
     "tag": "06:42 / CENTRAL DIRECTORATE",
-    "line": "Morning. A new recruit arrives at the Directorate.",
+    "line": "Morning. A new recruit arrives to investigate Twelve Pines.",
     "duration": 4.0,
     "zoom": 1.035
   },
@@ -27,7 +27,7 @@
     "kind": "entry",
     "art": "arrival.webp",
     "tag": "PROVISIONAL APPOINTMENT",
-    "line": "One hour before your first assignment.",
+    "line": "But first, a trainee is missing at the Bureau.",
     "duration": 2.5,
     "zoom": 1.07
   }

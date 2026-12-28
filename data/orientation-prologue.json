@@ -6,7 +6,7 @@
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_briefing",
-      "text": "June sat here yesterday. She disappeared during an Astral test."
+      "text": "June disappeared during yesterday’s Astral test. We shut the equipment down, but we never found her. I’m worried we missed something."
     },
     {
       "speaker": "UNKNOWN CALLER",
@@ -19,75 +19,75 @@
       "role": "rhea",
       "pose": "step",
       "sceneAction": "rhea_enter",
-      "text": "The hallway just vanished. You okay? Stay with me."
+      "text": "That sounded like June! Look, beside the queue: a door-shaped light where there shouldn't be a door."
     },
     {
       "speaker": "INSTRUCTOR VALE",
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_concern",
-      "text": "That sounds like June. Check the handset, but don't give it your name."
+      "text": "Check the handset. We need to help the caller without letting this room become whatever place she's calling from."
     }
   ],
   "choices": {
     "ground": {
       "label": "COUNT THE ROOM",
-      "description": "Check the evacuation notice. Identify who is physically here.",
+      "description": "Check the evacuation notice and count the people actually present.",
       "target": "story-notice",
-      "objective": "Check the evacuation notice to ground the room.",
-      "found": "You check the evacuation notice and count everyone, including Rhea at the door. The second exit disappears. Tell Vale.",
+      "objective": "Inspect the evacuation notice on the west wall; count the room.",
+      "found": "The notice confirms three people should be here. You count yourself, Rhea and Vale. The false doorway fades. The phone falls silent. Report to Vale.",
       "resolution": [
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "pose": "concern",
           "sceneAction": "vale_relief",
-          "text": "There are three of us. Thank you. I thought I'd lost another recruit."
+          "text": "The door-shaped light is gone. All three of us are here. Thank you."
         },
         {
           "speaker": "AGENT RHEA",
           "role": "rhea",
           "pose": "talk",
           "sceneAction": "rhea_concern",
-          "text": "I'm glad you checked. I wasn't sure I was really back in the room."
+          "text": "That voice really did sound like June. I wish we'd had time to ask where she was."
         },
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "The lights are steady now. Head east to the lab. I'll tell the technician about that station call."
+          "text": "We have a station call. Compare it with June's clock and mail before we open her missing-person search."
         }
       ],
-      "rival": "You kept calm when the hallway vanished. Let's see how we do in a proper training match."
+      "rival": "You stayed calm when the false doorway appeared. Let's see how we do in a training match."
     },
     "trace": {
       "label": "TRACE THE VOICE",
-      "description": "Inspect the empty waiting line where the anomalous caller seems to stand.",
+      "description": "Check the empty queue beside the false doorway; follow the voice.",
       "target": "story-quality-empty-queue",
-      "objective": "Inspect the empty queue where the voice should be.",
-      "found": "The rope has an extra place in the queue. A tag reads PLEASE WAIT FOR THE PERSON AHEAD. A woman breathes, then the telephone goes quiet. Tell Vale.",
+      "objective": "Inspect the empty queue at the east side of the room.",
+      "found": "The voice seems to come from the vacant place in the queue. You find June’s numbered attendance tag. The false doorway fades and the phone goes quiet. Report to Vale.",
       "resolution": [
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "pose": "concern",
           "sceneAction": "vale_relief",
-          "text": "June was standing right there yesterday. If she's calling us, we need to find her."
+          "text": "June stood in that place yesterday. Her tag and the voice are a lead. The false doorway is gone."
         },
         {
           "speaker": "AGENT RHEA",
           "role": "rhea",
           "pose": "talk",
           "sceneAction": "rhea_concern",
-          "text": "I heard it too. I don't think we should give up on her."
+          "text": "I heard it too. I want to know where she is, not just whether a machine says she checked in."
         },
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "Go east to the lab. I'll ask Field Operations to check the call."
+          "text": "Compare the call with June's clock and mail. Then we'll open her missing-person search."
         }
       ],
       "rival": "You heard that voice too. Good. I'm glad somebody else did. Ready for a training match?"

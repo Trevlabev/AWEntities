@@ -39,7 +39,7 @@ func fight(s,kind:String)->bool:
 func run():
 	for entry in [["AWE-001","starter1","secure"],["AWE-004","starter4","monitor"],["AWE-007","starter7","protect"]]:
 		var s=State.new();look(s,"register");ck(s.register_recruit("Marlow").ok,"actual registration")
-		door(s,"orientation");ck(s.complete_elevator(),"elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"choose grounding");look(s,"story-notice");look(s,"briefing");door(s,"lab");ck(s.complete_lab_intro(),"lab reveal")
+		look(s,"story-punchclock");look(s,"story-quality-misdirected-mail");door(s,"orientation");ck(s.complete_elevator(),"elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"choose grounding");look(s,"story-notice");look(s,"briefing");ck(s.resolve_orientation_debrief("witness").ok,"file June search");door(s,"lab");ck(s.complete_lab_intro(),"lab reveal")
 		look(s,entry[1]);ck(s.choose(entry[0]),"voluntary partner "+entry[0]);look(s,"training");if not fight(s,"training"):continue
 		look(s,"heal");look(s,"rival");if not fight(s,"rival"):continue
 		door(s,"operations");ck(look(s,"deploy").pages.size()>=5,"actual first briefing");door(s,"road");door(s,"motel")

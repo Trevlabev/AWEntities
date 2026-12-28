@@ -236,7 +236,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.27 ALPHA  /  THE LAST CALL",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.28 ALPHA  /  MISSING ATTENDANCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -340,7 +340,6 @@ func begin_opening():
 func render_opening():
 	if opening_index<0:return
 	opening_epoch+=1
-	var epoch=opening_epoch
 	if opening_motion and opening_motion.is_valid():opening_motion.kill()
 	clear(opening_layer);opening_layer=Control.new();opening_layer.name="OpeningCinematic";opening_layer.size=Vector2(480,288);opening_layer.clip_contents=true;screen.add_child(opening_layer)
 	var shot=opening_shots[opening_index]
@@ -381,7 +380,7 @@ func render_opening():
 		rect(opening_layer,Vector2(0,0),Vector2(480,22),Color("#10171cdd"))
 		opening_layer.add_child(label(shot.tag,Vector2(13,4),Vector2(375,14),10,GOLD))
 		rect(opening_layer,Vector2(0,245),Vector2(480,43),Color("#111b24d8"))
-		var subtitle=label(shot.line,Vector2(15,247),Vector2(450,28),11,PAPER);subtitle.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;opening_layer.add_child(subtitle)
+		var subtitle=label(shot.line,Vector2(15,247),Vector2(450,38),11,PAPER);subtitle.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;opening_layer.add_child(subtitle)
 		if kind=="motel_desk":
 			# Prologue incident is intentionally shown as a human moment, not a
 			# spoiler or a second source of gameplay facts. Real layered key art.
@@ -393,13 +392,13 @@ func render_opening():
 				opening_motion.tween_property(rack_key,"modulate:a",1.0,.42).set_delay(2.25)
 			else:
 				counter_key.hide();rack_key.modulate.a=1.0
-			opening_motion.tween_callback(func():if is_instance_valid(subtitle):subtitle.text="Mara sets the spare key aside. Then the rack is no longer empty.").set_delay(1.2)
-			opening_motion.tween_callback(func():if is_instance_valid(subtitle):subtitle.text="The radio whispers a name. She leaves the lamp on.").set_delay(4.0)
+			opening_motion.tween_callback(func():if is_instance_valid(subtitle):subtitle.text="Mara puts the spare key on the counter. It appears back on the rack.").set_delay(1.2)
+			opening_motion.tween_callback(func():if is_instance_valid(subtitle):subtitle.text="The radio calls her name. Mara knows something is wrong.").set_delay(4.0)
 
 	opening_layer.add_child(button("NEXT  /  "+str(opening_index+1)+"/"+str(opening_shots.size()),Vector2(15,223),Vector2(114,20),advance_opening))
 	opening_layer.add_child(button("SKIP INTRO",Vector2(355,223),Vector2(110,20),finish_opening))
-	await get_tree().create_timer(shot.duration).timeout
-	if epoch==opening_epoch and opening_index>=0:advance_opening()
+	# Hold story-bearing frames until the player chooses Next; motion may finish,
+	# but reading time is not constrained by an automatic scene transition.
 func advance_opening():
 	if opening_index<0:return
 	if field_stage>=0:
@@ -567,6 +566,7 @@ func load_map():
 	draw_rhea_field()
 	draw_additional_witnesses()
 	if state.g.map=="orientation":
+		var attendance=preload("res://scripts/AttendanceCaseField.gd").new();attendance.name="AttendanceCaseField";objects.add_child(attendance);attendance.configure(state,objects)
 		var phone=objects.get_node_or_null("Point_call")
 		if is_instance_valid(phone):
 			var signal_display=TelephoneSignal.new();signal_display.name="AttendancePhoneSignal";signal_display.position=phone.position+Vector2(0,-16);signal_display.visible=(state.flag("orientation") or state.g.orientationEvent.stage in ["breach","choice"]) and not state.g.observations.has("call");objects.add_child(signal_display)
@@ -910,6 +910,8 @@ func refresh_field_objects():
 		property.set_stage(state.property_phase(),str(state.g.get("decision","")),anchors)
 	var relay=state.relay_status()
 	var witness=state.witness_status()
+	var attendance=objects.get_node_or_null("AttendanceCaseField")
+	if is_instance_valid(attendance):attendance.refresh()
 	var response=objects.get_node_or_null("AttendancePhoneSignal")
 	if is_instance_valid(response):response.visible=(state.flag("orientation") or state.g.orientationEvent.stage in ["breach","choice"]) and not state.g.observations.has("call")
 	var objective_signal=objects.get_node_or_null("OrientationTargetSignal")
@@ -929,10 +931,11 @@ func refresh_field_objects():
 		if n.has_meta("portal"):
 			var d=n.get_meta("portal")
 			if d.has("gate"):
-				if n.has_meta("physical_threshold"):SpatialComposition.refresh_portal(n,state.flag(d.gate))
-				else:n.texture=texture("astral-monolith" if d.to=="astral" and state.flag(d.gate) else "map-open" if state.flag(d.gate) else "map-locked")
+				if n.has_meta("physical_threshold"):SpatialComposition.refresh_portal(n,state.door_open(d))
+				else:n.texture=texture("astral-monolith" if d.to=="astral" and state.door_open(d) else "map-open" if state.door_open(d) else "map-locked")
 		if n.has_meta("portal_label"):
 			var d=n.get_meta("portal_label")
+			if state.g.map=="orientation" and d.to=="lab":n.text="LAB" if state.door_open(d) else "LAB / FILE FIRST"
 			if d.to=="thirteen":n.text="ROOM XIII" if state.flag("roomAccess") else "UNNUMBERED"
 			if d.to=="annex":n.text="ANNEX" if state.flag("annexAccess") else "SEALED"
 			if d.to=="astral":n.text="THE CROSSING" if state.flag("astralApproach") else "BEACONS REQUIRED"
@@ -1003,11 +1006,8 @@ func refresh_hud():
 		loc.text+="  /  "+["INITIAL","OBSERVATION","ESCALATION","INTERFERENCE","SETTLED"][state.property_phase()]
 	var m=state.g
 	var objective=state.room_objective()
-	if m.map=="reception":
-		var clock_hint=state.reception_objective()
-		objective="East to Personnel & Training." if state.flag("register") else "Sign in at the desk. " + clock_hint if clock_hint.begins_with("Optional") else clock_hint if not clock_hint.is_empty() else "Sign in at the desk."
-		if state.flag("register") and clock_hint.begins_with("Optional"):objective=clock_hint+" East to Vale."
-	if m.map=="orientation":objective=state.prologue_objective() if not state.flag("orientation") else "Compatibility lab is east."
+	if m.map in ["reception","orientation"]:
+		objective=state.attendance_objective() if not m.visited.has("lab") or m.orientationDebrief!=null else "Compatibility lab is east."
 	if m.map=="lab":
 		objective="Meet any of the three partners." if m.party.is_empty() else "Meet Vale at the middle station for training." if not state.flag("training") else "Meet Rhea at the right station (heal first if needed)." if not state.flag("rival") else state.room_objective() if m.rheaMotivation==null and not state.flag("deployed") else "Field Operations is east."
 	if m.map=="operations" and not state.flag("deployed"):objective="Speak to the Case Officer for your assignment."
@@ -1301,7 +1301,7 @@ func do_step(d:Vector2i):
 	if not state.step(d.x,d.y):
 		queue.clear();wanted_point={};set_player_frame(0);next_step=.12
 		var attempted=prev+d;var door=state.door_at(attempted)
-		if not door.is_empty() and door.has("gate") and not state.flag(door.gate) and is_instance_valid(wayfinding):wayfinding.notify_at(foot(attempted),"PASSAGE NOT CLEARED")
+		if not door.is_empty() and not state.door_open(door) and is_instance_valid(wayfinding):wayfinding.notify_at(foot(attempted),"PASSAGE NOT CLEARED")
 		refresh_hud();return
 	if prev_map!=state.g.map:
 		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;music_context="";music_prelude=false;music_context_done=false;music_one_shot=""
@@ -1438,7 +1438,7 @@ func _unhandled_input(event:InputEvent):
 			queue.clear();wanted_point={}
 			if not is_instance_valid(wayfinding):return
 			var door=state.door_at(p)
-			if not door.is_empty() and door.has("gate") and not state.flag(door.gate):wayfinding.notify_at(foot(p),"PASSAGE NOT CLEARED")
+			if not door.is_empty() and not state.door_open(door):wayfinding.notify_at(foot(p),"PASSAGE NOT CLEARED")
 			else:wayfinding.notify_at(foot(p),"NO ROUTE")
 func field_pick_cell(at:Vector2)->Vector2i:
 	# Clicking the visible upper body of an NPC/prop selects its authoritative
@@ -1695,7 +1695,7 @@ func handle(r:Dictionary):
 		"annexChoice":show_panel("WITNESS RECORD",r.message,[["FILE ANONYMOUSLY",func():choose_annex("file")],["SEAL FOR WITNESSES",func():choose_annex("protect")],["RETURN",close_panel]],"annex-record")
 		"resolve":show_resolution(r)
 		_:
-			if not r.get("pages",[]).is_empty():show_pages(r.pages,close_panel)
+			if not r.get("pages",[]).is_empty():show_pages(r.pages,finish_attendance_incident if r.get("attendance_followup",false) else close_panel)
 			elif r.has("observation"):
 				if r.has("artifact_use"):
 					var found=state.artifact_details(str(r.artifact_use))
@@ -1839,7 +1839,7 @@ func show_orientation_response(record:Dictionary):
 	var still=image(layer,load("res://assets/cinematic/attendance.webp"),Vector2.ZERO,Vector2(480,288),true);still.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	rect(layer,Vector2.ZERO,Vector2(480,23),Color("#101b24ed"));layer.add_child(label("ORIENTATION / THE UNCONNECTED TELEPHONE",Vector2(12,4),Vector2(452,15),11,GOLD))
 	bureau_surface(layer,Vector2(10,150),Vector2(460,130),Color("#ba564b"),26)
-	layer.add_child(label("CHOOSE HOW TO CHECK WHAT IS REAL.",Vector2(21,155),Vector2(434,17),12,GOLD))
+	var clue=label("Rhea recognizes June’s voice. A false doorway appears. How will you check it?",Vector2(21,154),Vector2(434,29),10,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
 	for idx in range(2):
 		var choice=["ground","trace"][idx];var row=state.interactive_prologue_definition.choices[choice];var x=21+idx*222
 		var c=button(row.label,Vector2(x,185),Vector2(213,27),func():
@@ -1859,6 +1859,9 @@ func show_attendance_phone(record:Dictionary):
 		layer.add_child(button("CONTINUE",Vector2(244,262),Vector2(224,22),close_panel))
 	else:layer.add_child(button("CONTINUE",Vector2(12,262),Vector2(456,22),close_panel))
 	still.pivot_offset=Vector2(240,144);var motion=still.create_tween();motion.tween_property(still,"scale",Vector2(1.045,1.045),3.0).set_trans(Tween.TRANS_SINE)
+func finish_attendance_incident():
+	if state.orientation_details().can_file:show_orientation_debrief()
+	else:close_panel()
 func show_orientation_debrief():
 	var d=state.orientation_details()
 	if not d.can_file:close_panel();return
@@ -2843,9 +2846,10 @@ func show_journal(mode:String="assignments"):
 			if tasks.is_empty() and local:
 				dossier_line(list,"AFTER THE RADIO","Talk to Inez, Cal and Noor before leaving. Their requests are optional.","guest-bird","AftercareIntro")
 				list.move_child(list.get_node("AftercareIntro"),0)
-		if state.flag("orientation"):
+		if state.flag("register") or state.g.map in ["reception","orientation"]:
 			var d=state.orientation_details()
-			dossier_line(list,"FILE 00-00 / THE MISSING ATTENDANCE  ·  "+("FILED" if d.choice!=null else str(d.found)+"/3"),str(d.choices[d.choice].label) if d.choice!=null else "Inspect the reception clock, misdirected mail and the briefing telephone; return to Vale.","map-vale")
+			dossier_line(list,"FILE 00-00 / THE MISSING ATTENDANCE  ·  "+("COMPLETE" if d.choice!=null else str(d.found)+"/3"),"June’s missing-person search opened. "+str(d.choices[d.choice].label) if d.choice!=null else state.attendance_objective(),"map-vale","AttendanceFile")
+			if d.choice==null and state.g.map in ["reception","orientation"]:list.move_child(list.get_node("AttendanceFile"),0)
 		if state.g.rheaMotivation!=null:dossier_line(list,"RHEA / PERSONAL CONVERSATION",state.rhea_personal_definition.choices[state.g.rheaMotivation].label,"map-rhea")
 		if state.flag("deployed"):
 			var rescue_title="MISSING RECRUIT / JUNE"
@@ -2868,8 +2872,9 @@ func show_journal(mode:String="assignments"):
 		if state.g.observations.has("story-guest-four-card") and not state.flag("resolved") and state.attachment_status()!="filed":dossier_line(list,"ROOM 04 / CONTROLLED TEST", "Compare the postcard and suitcase. Move the postcard, leave, and return." if state.attachment_status()=="unseen" else "Return to Room 04 to compare the postcard with the suitcase.","guest-postcard")
 		if state.g.observations.has("story-guest-eight-tape") and not state.flag("resolved") and state.recording_status()!="filed":dossier_line(list,"ROOM 08 / CONTROLLED TEST","Inspect the disconnected television and compare its response with Cal’s tape.","guest-tape")
 		if state.flag("deployed") and not state.flag("roomAccess"):dossier_line(list,"CASE 00-13 · "+str(state.g.evidence.size())+"/3 RECORDS","Speak with Mara, inspect the room register, and investigate the guest corridor recording.")
-		for id in state.data.caseEvidence:
-			dossier_line(list,id.to_upper(),state.data.caseEvidence[id] if state.g.evidence.has(id) else "Awaiting evidence.")
+		if state.flag("deployed"):
+			for id in state.data.caseEvidence:
+				dossier_line(list,id.to_upper(),state.data.caseEvidence[id] if state.g.evidence.has(id) else "Awaiting evidence.")
 		for id in state.data.cases:
 			var status=state.quest_status(id)
 			var q=state.data.cases[id];var details=state.quest_details(id)

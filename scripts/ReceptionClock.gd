@@ -9,9 +9,9 @@ const SEEK="reception-clock-seek"
 const COMPARE="reception-clock-compare"
 const TOLD="reception-clock-told"
 const RECORDS={
- LISTEN:{"title":"Clock / counted ticks","text":"Ten ticks. The hands never moved; the punch mechanism clicked twice. The sound is not a reliable reading of elapsed time."},
+ LISTEN:{"title":"Clock / counted ticks","text":"Ten ticks. The hands never moved; the punch mechanism clicked twice. June’s card is dated tomorrow. Compare it with her mail at the west shelf."},
  SEEK:{"title":"Clock / comparison planned","text":"Compare the clock's duplicate signatures with the delivery date at the mail shelf. No conclusion yet."},
- COMPARE:{"title":"Clock / two dates","text":"The envelope and one punch card carry tomorrow's date. Both punch cards have the same signature. The date changes; the person does not."},
+ COMPARE:{"title":"Clock / two dates","text":"June’s envelope and one punch card are both dated tomorrow. Her signature matches the card from yesterday. Take these records to Vale."},
  TOLD:{"title":"Rhea / shared finding","text":"The recruit shared the clock finding with Rhea. She will ask Vale about the missing trainee without pretending the timestamp proves where she is."}
 }
 static func register_records(data:Dictionary):
@@ -40,7 +40,7 @@ static func valid(c:Dictionary)->bool:
 static func objective(c:Dictionary)->String:
  if c.flags.get("orientation",false) or c.visited.has("orientation"):return ""
  match stage(c):
-  "seeking":return "Optional: compare the punch cards with the mail shelf."
+  "seeking":return "Compare June’s punch cards with the mail shelf."
   "listened","compared":return "Optional: tell Rhea what the clock did."
   "told":return ""
- return "Check the stopped clock with Rhea, or sign in."
+ return "Sign in and help Rhea check June’s records."
