@@ -131,6 +131,12 @@ func play(action:String):
 			if is_instance_valid(actor):
 				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
 				Poses.set_world_pose(actor,"rhea","talk");focus(actor.position+Vector2(-14,10),2.3)
+		"rhea_motel","rhea_hall","rhea_refuge_intro":
+			var actor=ensure_rhea()
+			var key="Point_clerk" if action=="rhea_motel" else "Point_broadcastClue" if action=="rhea_hall" else "Point_occupant"
+			var ref=objects.get_node_or_null(key) as Node2D
+			if is_instance_valid(ref):actor.position=ref.position+Vector2(38,20)
+			Poses.set_world_pose(actor,"rhea","talk");focus(actor.position+Vector2(-8,10),2.12)
 		"rhea_dispatch":
 			var actor=ensure_rhea();var desk=objects.get_node_or_null("Point_deploy") as Node2D
 			if is_instance_valid(desk):actor.position=desk.position+Vector2(38,22)
@@ -163,6 +169,20 @@ func play(action:String):
 			motion.chain().tween_callback(func():if is_instance_valid(actor):Poses.set_world_pose(actor,"rhea","concern"))
 		"rhea_concern":
 			var actor=ensure_rhea();actor.position=foot(12,6);Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(-9,5),2.3)
+		"rhea_depart":
+			var actor=ensure_rhea()
+			var origin=foot(12,6);var destination=foot(18.75,7)
+			actor.position=destination if reduce_motion else origin
+			Poses.set_world_pose(actor,"rhea","idle" if reduce_motion else "step")
+			if not reduce_motion:
+				motion.tween_method(func(t:float):
+					if is_instance_valid(actor):
+						actor.position=origin.lerp(destination,t)
+						Poses.set_world_pose(actor,"rhea","step" if int(t*12)%2==0 else "idle")
+					,0.0,1.0,1.2).set_trans(Tween.TRANS_SINE)
+				motion.chain().tween_property(actor,"modulate:a",0.0,.35)
+			else:actor.hide()
+			focus(destination+Vector2(-36,5),2.12)
 		"vale_relief":
 			if is_instance_valid(vale):Poses.set_world_pose(vale,"vale","talk");focus(vale.position+Vector2(15,23),2.23)
 			motion.tween_property(light,"color",Color.WHITE,.6)

@@ -51,6 +51,9 @@ func run():
 		door(s,"thirteen");look(s,"occupant");look(s,"occupant");ck(s.choose_witness("private"),"actual witness consent")
 		if entry[0]=="AWE-004":
 			ck(s.save_case("user://convergence-climax-before.json"),"browser fixture after real journey")
+		ck(look(s,"benediction").kind!="battle","fresh chapter requires guests to speak")
+		for row in [["inez","letter"],["inez","future"],["cal","signal"],["cal","silence"]]:
+			look(s,row[0]);ck(s.commit_witness_interview(row[0],row[1]).pages.size()>0,"guest statement "+str(row))
 		look(s,"benediction")
 		for i in range(12):
 			if s.g.battle==null or s.g.battle.phase==2:break
@@ -65,7 +68,7 @@ func run():
 		if entry[0]=="AWE-004":ck(s.save_case("user://convergence-carrier-ready.json"),"real protocol-ready browser fixture")
 		var result=s.action("carrier","separate")
 		ck(result.get("evidence_resolution",false) and s.flag("boss") and s.g.battle==null,"actual non-destructive carrier separation")
-		look(s,"resolve");ck(s.resolve(entry[2]),"select "+entry[2]);look(s,"occupant");door(s,"hall");door(s,"motel");look(s,"clerk");door(s,"road");door(s,"operations")
-		look(s,"certify");ck(s.g.completed,"certified");look(s,"rhea-closing");ck(s.resolve_closing("figured").ok,"closing choice")
+		look(s,"resolve");ck(s.resolve(entry[2]),"select "+entry[2]);look(s,"occupant");door(s,"hall");door(s,"motel");look(s,"clerk");ck(s.acknowledge_liminal("mara"),"Mara receives news");door(s,"road");door(s,"operations")
+		look(s,"certify");ck(s.g.completed,"certified");look(s,"rhea-closing");ck(s.resolve_closing("figured").ok,"closing choice");look(s,"rhea-closing");ck(s.acknowledge_liminal("hook"),"surviving signal revealed")
 		var file="user://definitive-"+entry[0]+".json";ck(s.save_case(file),"save");var restored=State.new();ck(restored.load_case(file) and restored.g.completed and restored.g.closingChoice=="figured" and restored.g.decision==entry[2] and restored.flag("carrierSeparated"),"restore actual ending")
 	print("CHECKS ",checks," FAILURES ",failures);quit(1 if failures else 0)

@@ -58,7 +58,11 @@ func run():
 		look(s,"rhea-midpoint");ck(s.resolve_rhea_midpoint("uncertain").ok,"midpoint");ck(s.submit_case_theory("00-13","protective"),"file hypothesis")
 		door(s,"thirteen");look(s,"occupant");look(s,"occupant");ck(s.choose_witness("private"),"actual witness consent")
 		ck(s.save_case("user://playable-continuity-before.json"),"actual case checkpoint")
+		ck(look(s,"benediction").kind!="battle","must hear both guests")
+		for row in [["inez","letter"],["inez","future"],["cal","signal"],["cal","silence"]]:
+			look(s,row[0]);ck(s.commit_witness_interview(row[0],row[1]).pages.size()>0,"record actual guest testimony "+str(row))
 		look(s,"benediction")
+		if s.g.battle==null:quit(1);return
 		var full_hp=s.g.battle.enemy.hp
 		for move in ["Observe","Scan Field","Reconcile"]:
 			if s.g.battle==null:break
@@ -81,12 +85,31 @@ func run():
 		look(s,"inez");look(s,"cal");ck(s.g.observations.has("aftercare-inez-request") and s.g.observations.has("aftercare-cal-request"),"specific guest consent")
 		door(s,"hall");door(s,"guest04");look(s,"story-guest-four-card");door(s,"hall");door(s,"guest08");look(s,"story-guest-eight-tape");door(s,"hall");door(s,"guest12");look(s,"story-guest-twelve-bird");door(s,"hall");door(s,"thirteen");look(s,"inez");look(s,"cal")
 		ck(s.g.observations.has("aftercare-inez-close") and s.g.observations.has("aftercare-cal-close"),"personal belongings returned")
-		door(s,"hall");door(s,"motel");var before=s.g.credits;var delivery=look(s,"clerk");ck(s.g.witnessCase.reported and s.g.observations.has("aftercare-noor-close") and delivery.pages.size()==5 and s.g.credits==before+35,"Noor gift and consented private message delivered once together");look(s,"clerk");ck(s.g.credits==before+35,"no duplicate award");door(s,"road");door(s,"operations")
-		var cert=look(s,"certify");ck(s.g.completed,"certified");ck(cert.pages.all(func(p):return p.text.length()<=180),"certification reads as short conversational pages");look(s,"rhea-closing");ck(s.resolve_closing("figured").ok,"closing choice")
+		door(s,"hall");door(s,"motel");var before=s.g.credits;var delivery=look(s,"clerk");ck(s.g.witnessCase.reported and s.g.observations.has("aftercare-noor-close") and delivery.pages.size()>=5 and s.g.credits==before+35,"Noor gift and consented private message delivered once together");ck(s.acknowledge_liminal("mara"),"Mara sees the guests are safe");look(s,"clerk");ck(s.g.credits==before+35,"no duplicate award");door(s,"road");door(s,"operations")
+		var cert=look(s,"certify");ck(s.g.completed,"certified");ck(cert.pages.all(func(p):return p.text.length()<=180),"certification reads as short conversational pages");look(s,"rhea-closing");ck(s.resolve_closing("figured").ok,"closing choice");look(s,"rhea-closing");ck(s.acknowledge_liminal("hook"),"surviving signal")
 		look(s,"heal");door(s,"expedition");look(s,"realm-guide");look(s,"realm-astral");ck(s.enter_realm("astral").ok,"separate Astral launch")
 		look(s,"astral-approach-west");look(s,"astral-approach-east");look(s,"traversal-astral-approach")
-		ck(s.establish_traversal("astral-approach-span","partner",0),"actual bridge");door(s,"astral");look(s,"astral-west");look(s,"astral-east");door(s,"astral_vault");look(s,"astral-june");look(s,"astral-heart");ck(s.complete_astral("listen").ok,"earned ticket")
-		door(s,"astral");door(s,"expedition");look(s,"realm-dark");ck(s.enter_realm("dark").ok,"separate Dark launch");look(s,"dark-phone");look(s,"dark-ticket");door(s,"dark_station");look(s,"dark-board");look(s,"dark-june");door(s,"dark_platform");look(s,"dark-signal");look(s,"dark-speaker")
-		ck(s.resolve_dark("silence").ok,"actual rescue");door(s,"dark_station");door(s,"dark_street");door(s,"expedition");look(s,"realm-june-return");ck(s.flag("darkReunited"),"June reunited")
+		ck(s.establish_traversal("astral-approach-span","partner",0),"actual bridge");door(s,"astral");look(s,"astral-fold-console")
+		ck(not s.valid_cell(Vector2i(9,5),s.map_data()),"gap is genuinely blocked")
+		ck(not s.align_liminal_fold(0).ok and not s.valid_cell(Vector2i(9,5),s.map_data()),"wrong orientation does not invent path")
+		ck(s.align_liminal_fold(1).ok and s.valid_cell(Vector2i(9,5),s.map_data()),"correct alignment enables actual traversal")
+		ck(go(s,Vector2i(9,5)),"walk through previously absent geometry")
+		look(s,"astral-witness-lens");ck(s.acknowledge_liminal("lens"),"lens account acknowledged");look(s,"astral-west");look(s,"astral-east")
+		ck(not s.flag("astralCrown"),"plinths alone do not resolve guardian");look(s,"astral-terminus")
+		ck(s.g.battle!=null and s.g.battle.kind=="astral_guardian","native guardian")
+		if s.g.battle==null:quit(1);return
+		ck(not s.action("guardian","stabilize").ok,"cannot skip procedure")
+		for move in ["Observe","Scan Field","Reconcile"]:
+			if s.g.battle!=null:ck(s.action("move",move).ok,"guardian "+move)
+		ck(s.guardian_ready(),"readings stabilize angle")
+		ck(s.action("guardian","stabilize").get("guardian_stabilized",false),"actual peaceful guardian resolution")
+		door(s,"astral_vault");look(s,"astral-june");look(s,"astral-heart");ck(s.complete_astral("listen").ok,"earned ticket")
+		door(s,"astral");door(s,"expedition");look(s,"realm-return-desk");ck(s.acknowledge_liminal("astral_return"),"ticket reported");look(s,"realm-dark");ck(s.enter_realm("dark").ok,"separate Dark launch");look(s,"dark-phone");look(s,"dark-ticket")
+		var station=s.map_data().doors.filter(func(v):return v.to=="dark_station")[0]
+		ck(go(s,Vector2i(station.x,station.y)) and s.g.map=="dark_street" and s.g.liminalChapter.loop==1,"the street physically returns once")
+		ck(s.position()==Vector2i(8,12),"return to telephone")
+		look(s,"dark-loop-marker");look(s,"dark-side-alley");ck(s.g.liminalChapter.loop==3,"mark and side passage stabilize")
+		door(s,"dark_lost_property");look(s,"dark-lost-bag");ck(s.acknowledge_liminal("lost"),"June corrects the bag record");door(s,"dark_street");door(s,"dark_station");look(s,"dark-board");look(s,"dark-june");door(s,"dark_platform");look(s,"dark-signal");look(s,"dark-speaker")
+		ck(s.resolve_dark("silence").ok,"actual rescue");door(s,"dark_station");door(s,"dark_street");door(s,"expedition");look(s,"realm-june-return");ck(s.flag("darkReunited"),"June reunited");door(s,"operations");look(s,"rhea-closing");ck(s.acknowledge_liminal("debrief"),"joint debrief completes arc")
 		var file="user://playable-continuity.json";ck(s.save_case(file),"save entire journey");var restored=State.new();ck(restored.load_case(file) and restored.g.completed and restored.g.closingChoice=="figured" and restored.g.decision==entry[2] and restored.flag("carrierSeparated") and restored.flag("trainingCalibrated") and restored.flag("darkReunited") and restored.g.party.size()==2,"all independently earned state survives one record")
 	print("CHECKS ",checks," FAILURES ",failures);quit(1 if failures else 0)

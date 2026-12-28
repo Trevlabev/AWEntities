@@ -47,6 +47,7 @@ func run():
 	if not fight(s,"training"):quit(1);return
 	look(s,"heal");look(s,"rival");if not fight(s,"rival"):quit(1);return
 	door(s,"operations");ck(look(s,"deploy").pages.size()>=5,"deployment briefing")
+	s.g.liminalChapter=State.Liminal.legacy() # pre-Liminal save retains original expedition order
 	checkpoint(s,"01-deployed")
 	door(s,"expedition");ck(s.room_objective().contains("June"),"new player knows why to enter")
 	look(s,"realm-guide");look(s,"realm-astral");ck(s.enter_realm("astral").ok,"launch")

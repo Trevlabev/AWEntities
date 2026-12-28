@@ -1,0 +1,93 @@
+{
+  "entity": "AWE-064",
+  "master_sha256": "b3c4c319c3e517eff28b8d4120cc56df20d322592b1b96441f5efbca1531d8ba",
+  "master_dimensions": [
+    1254,
+    1254
+  ],
+  "source": "first-party generated encounter-form poses based on existing approved sprite and supplied concept",
+  "common_foot_baseline": 476,
+  "variant": "Carrier Convergence",
+  "frames": {
+    "manifest": {
+      "path": "assets/sprites/carrier/manifest.png",
+      "size": [
+        600,
+        512
+      ],
+      "source_cell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "source_bounds": [
+        66,
+        90,
+        584,
+        554
+      ],
+      "sha256": "5a55fe406fe706efb067c89036665f5abe2462bb464c4418997513be43c7cd48"
+    },
+    "alert": {
+      "path": "assets/sprites/carrier/alert.png",
+      "size": [
+        600,
+        512
+      ],
+      "source_cell": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "source_bounds": [
+        62,
+        151,
+        524,
+        551
+      ],
+      "sha256": "0251659020e8aab79b0853fb237632de7e05dd8a9b1ecc1e072a7d89366434f7"
+    },
+    "inversion": {
+      "path": "assets/sprites/carrier/inversion.png",
+      "size": [
+        600,
+        512
+      ],
+      "source_cell": [
+        0,
+        627,
+        627,
+        1254
+      ],
+      "source_bounds": [
+        57,
+        45,
+        624,
+        546
+      ],
+      "sha256": "e573b32f7d2b7e2baafab743d590f1e08ca02b3ebb924423aa5ecf3a243ff73d"
+    },
+    "quiet": {
+      "path": "assets/sprites/carrier/quiet.png",
+      "size": [
+        600,
+        512
+      ],
+      "source_cell": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        48,
+        187,
+        497,
+        540
+      ],
+      "sha256": "2fa3d233026e0ee41ffe44038c85ba3e2da68871153e2f16c6be5efd971387e2"
+    }
+  }
+}

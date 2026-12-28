@@ -15,7 +15,7 @@ static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
 		"annex":return "architecture"
 		"astral","astral_approach":return "astral"
 		"astral_vault":return "intelligence"
-		"dark_street","dark_station","dark_platform":return "revelation"
+		"dark_street","dark_station","dark_platform","dark_lost_property":return "revelation"
 		"thirteen":return "stability" if flags.get("resolved",false) or flags.get("sanctuaryRecovery",false) else "architecture"
 		_:return "restricted"
 static func resolve(running:bool,map_id:String,flags:Dictionary,has_partner:bool,battle,context:String="",prelude:bool=false)->String:

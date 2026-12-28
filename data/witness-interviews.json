@@ -30,16 +30,16 @@
       "letter": {
         "label": "Ask about the postcard",
         "lines": [
-          "I wrote my sister's address before I knew what I wanted to say. I thought if the letter got there first, I could still decide what I meant on the way.",
-          "Then the room gave it back. Again and again. I don't blame the room. I kept hoping it would give me a better version of what happened."
+          "My sister died before I finished the card. I kept thinking the room would give me a better version of what happened.",
+          "It doesn't. It just gives me the card again."
         ],
         "record": "Inez says the returned postcard preserved the opportunity to speak, not a chronological accident. She had not chosen to send it."
       },
       "future": {
         "label": "Ask what she wants now",
         "lines": [
-          "I want to send the card when I'm ready. Could you ask the others if they've seen my sister's address?",
-          "I miss going outside. I think I'd like to take a bus with Cal when this is over."
+          "I want to go outside. And I want to decide what happens to the letter myself.",
+          "I'd like to take a bus with Cal when we're ready."
         ],
         "record": "Inez wishes to retain control of the postcard and decide whether to send it. Her wish to leave is not permission to destroy the letter."
       }
@@ -53,8 +53,8 @@
       "signal": {
         "label": "Ask about his recording",
         "lines": [
-          "I taped an apology because I couldn't get the words out in person. I was afraid she'd hear it as an excuse, so I didn't play it.",
-          "When the television played it back with the plug out, I was relieved for half a second. Then I realized it could keep saying that sentence forever without me ever trying again."
+          "That's my voice. I taped an apology because I couldn't get it out in person.",
+          "At first I thought the room was helping. Then it played the recording whenever Inez walked past."
         ],
         "record": "Cal confirms the unpowered recording repeats an intended apology. It is not reliable evidence of his present decision."
       },
@@ -62,7 +62,7 @@
         "label": "Offer him a moment of silence",
         "lines": [
           "Thanks. I haven't heard quiet like that in days.",
-          "I'll ask Inez if she wants to hear the tape when we get out. If she says no, I'll put it away."
+          "I'd rather ask her if she wants to hear me. If she says no, that's her answer."
         ],
         "record": "Cal chooses to ask Inez directly, accepting that she may decline. Repeated signals cannot substitute for consent."
       }

@@ -102,3 +102,14 @@ Character Creator is integrated into Personnel registration and the field termin
 
 - Replaces inconsistent low-resolution June, Inez and Cal overworld art with 12 distinct original 144×200 native actor poses and three idle map derivatives, preserving existing roles and gameplay.
 - Adds sixteen original front/rear anticipation and action poses for four actual early-game encounter species, Scribbit, Sporelet, Wispup and Staticub, consumed by the canonical battle presentation.
+
+## 0.35.0 Alpha — Liminal
+
+- The first briefing incident now explicitly distinguishes closing the false doorway from locating June. Both valid responses add a witnessed reaction, real in-world collapse and Rhea’s departure; reduced motion preserves immediate feedback.
+- The active missing-person search appears in the case file as soon as the report is filed, with partner training and clearance as the next steps rather than falsely indicating that June has been found. Its status follows the original expedition and reunion flags; neither the choice nor save authority changes.
+- Twelve Pines’ main Room XIII route is now the primary objective once located; investigation of the three other guest rooms is clearly optional and still offers existing non-destructive findings.
+- This alpha improves the first case’s causality and handoff. Consumer-ready narrative and human playtesting are not certified.
+
+### PROJECT LIMINAL — Chapter Renaissance
+
+Episode Zero now presents a connected prologue and three ordered chapters: **The Missing Room**, **Geometry Without Matter**, and **The Last Departure**. Fresh investigations hear the guests, resolve Channel Zero, reassure Mara, file the report and follow the surviving signal to the Astral Plane. The Fold changes real walkable cells; Phantaxis has distinct peaceful and combat resolutions. The Dark Place returns the player to the telephone once, then opens a side alley and a newly authored Lost Property room. The independent exit circuit admits both peaceful and combat rescue. June's reunion and a joint debrief resolve the arc. Existing saves retain their previously available routes and choices. Canonical State.gd remains the only gameplay authority.

@@ -1,0 +1,780 @@
+{
+  "source_package": "AWEntities_Liminal_Chapter_Kit_v0.1",
+  "source_baseline": "32138cf34e0e711289f17a93dacfdb94f592c8b2",
+  "pages": {
+    "m.mara": [
+      {
+        "speaker": "MARA",
+        "role": "mara",
+        "text": "Three guests. Inez, Cal, Noor. I checked their rooms last night. Their bags were there. They weren’t.",
+        "pose": "talk",
+        "sceneAction": "mara_desk"
+      },
+      {
+        "speaker": "MARA",
+        "role": "mara",
+        "text": "They begged for somewhere the radio couldn’t reach. That was when the spare key appeared. I have twelve doors, but it says thirteen.",
+        "pose": "concern",
+        "sceneAction": "mara_key"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "Did anyone check out?",
+        "pose": "talk",
+        "sceneAction": "rhea_motel"
+      },
+      {
+        "speaker": "MARA",
+        "role": "mara",
+        "text": "No. Their names are still in the register. I won't cross them off until I know they're safe.",
+        "pose": "talk",
+        "sceneAction": "mara_desk"
+      }
+    ],
+    "m.register": [
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "Inez — Room 04. Cal — Room 08. Noor — Room 12. No checkout times. On the reverse: Safe. Do not retrieve.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "We have names and rooms. The corridor should tell us whether anyone left.",
+        "pose": "talk",
+        "sceneAction": "rhea_motel"
+      }
+    ],
+    "m.radio": [
+      {
+        "speaker": "RADIO / CAL",
+        "role": "",
+        "text": "Tell Inez I didn’t leave.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RADIO / NOOR",
+        "role": "",
+        "text": "Please. Don’t call our names.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "Same pause, same breath, every time. A recording, maybe. Don’t assume it’s them.",
+        "pose": "talk",
+        "sceneAction": "rhea_hall"
+      },
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "The wall at the far end folds inward; a thirteenth doorway becomes visible.",
+        "pose": "talk",
+        "sceneAction": "room_reveal"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "We found the missing doorway. Before we go in, the three rooms might tell us what the radio is doing.",
+        "pose": "talk",
+        "sceneAction": "rhea_hall"
+      }
+    ],
+    "m.enter": [
+      {
+        "speaker": "NOOR",
+        "role": "occupant",
+        "text": "Please don’t close the door. Inez and Cal are here. We came because the room was quiet.",
+        "pose": "talk",
+        "sceneAction": "noor_first"
+      },
+      {
+        "speaker": "NOOR",
+        "role": "occupant",
+        "pose": "concern",
+        "sceneAction": "noor_first",
+        "text": "It even called me by the name my mother used. I nearly opened the door."
+      },
+      {
+        "speaker": "NOOR",
+        "role": "occupant",
+        "text": "It keeps the worst parts outside. Or it used to.",
+        "pose": "talk",
+        "sceneAction": "noor_first"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "Can you leave?",
+        "pose": "talk",
+        "sceneAction": "rhea_refuge_intro"
+      },
+      {
+        "speaker": "NOOR",
+        "role": "occupant",
+        "text": "When the radio speaks, the door shuts. Every time.",
+        "pose": "talk",
+        "sceneAction": "noor_first"
+      },
+      {
+        "speaker": "NOOR",
+        "role": "occupant",
+        "text": "Ask them what they want. I can’t answer for everyone.",
+        "pose": "talk",
+        "sceneAction": "noor_first"
+      }
+    ],
+    "m.confront": [
+      {
+        "speaker": "AGENT RHEA",
+        "role": "rhea",
+        "sceneAction": "rhea_carrier",
+        "pose": "concern",
+        "text": "Cal is standing right there. His voice is coming from that transmitter."
+      },
+      {
+        "speaker": "BENEDICTION CELL",
+        "role": "benediction",
+        "pose": "talk",
+        "text": "I built it so the guests could call for help. It worked for about an hour. Then something started using their voices."
+      },
+      {
+        "speaker": "NOOR",
+        "role": "occupant",
+        "sceneAction": "noor_concern",
+        "pose": "concern",
+        "text": "We asked the radio to stop. It keeps playing the worst thing we ever said to each other."
+      },
+      {
+        "speaker": "BENEDICTION CELL",
+        "role": "benediction",
+        "pose": "talk",
+        "text": "I tried to disconnect it. It isn’t connected to anything. Please don’t take their shelter away."
+      },
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "sceneAction": "carrier_signal",
+        "pose": "talk",
+        "text": "The radio speaks in all three voices at once. Something moves behind its glowing screen."
+      },
+      {
+        "speaker": "AGENT RHEA",
+        "role": "rhea",
+        "sceneAction": "rhea_carrier",
+        "pose": "concern",
+        "text": "Everyone back. Partner with me. We’re stopping the carrier, not the room."
+      }
+    ],
+    "m.resolve": [
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "The carrier is quiet. The room didn’t collapse.",
+        "pose": "talk",
+        "sceneAction": "rhea_anchor"
+      },
+      {
+        "speaker": "NOOR",
+        "role": "occupant",
+        "text": "We can open the door?",
+        "pose": "talk",
+        "sceneAction": "noor_first"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "Yes. We need to decide how to keep it safe. What would you like?",
+        "pose": "talk",
+        "sceneAction": "rhea_anchor"
+      },
+      {
+        "speaker": "INEZ",
+        "role": "inez",
+        "text": "I want the choice to go.",
+        "pose": "talk",
+        "sceneAction": "inez_interview"
+      },
+      {
+        "speaker": "CAL",
+        "role": "cal",
+        "text": "And the choice to stay until we’re ready.",
+        "pose": "talk",
+        "sceneAction": "cal_interview"
+      }
+    ],
+    "m.after.mara": [
+      {
+        "speaker": "MARA",
+        "role": "mara",
+        "text": "You found them?",
+        "pose": "talk",
+        "sceneAction": "mara_desk",
+        "expression": "relieved"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "All three. They’re safe. They’ll decide when they’re ready to come downstairs.",
+        "pose": "talk",
+        "sceneAction": "rhea_motel",
+        "expression": "relieved"
+      },
+      {
+        "speaker": "MARA",
+        "role": "mara",
+        "text": "I’ll put the kettle on, then. I don’t need to know everything.",
+        "pose": "talk",
+        "sceneAction": "mara_desk",
+        "expression": "relieved"
+      },
+      {
+        "speaker": "MARA",
+        "role": "mara",
+        "text": "Thank you for coming back.",
+        "pose": "talk",
+        "sceneAction": "mara_desk",
+        "expression": "relieved"
+      }
+    ],
+    "m.hook": [
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "Wait. I asked Vale to compare the carrier to June’s call.",
+        "pose": "talk",
+        "sceneAction": "rhea_closing"
+      },
+      {
+        "speaker": "VALE / COMMS",
+        "role": "vale",
+        "text": "The motel transmitter is silent. But the disconnected test array is receiving the same underlying pulse.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "So the motel wasn’t broadcasting to us?",
+        "pose": "talk",
+        "sceneAction": "rhea_closing"
+      },
+      {
+        "speaker": "VALE / COMMS",
+        "role": "vale",
+        "text": "It was receiving something. The voices were being repeated over it. We don’t know what sent the original signal.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE / COMMS",
+        "role": "june",
+        "text": "Is anyone there? I can see the training room. I can’t get to it.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "That’s June. Vale, keep the line open.",
+        "pose": "talk",
+        "sceneAction": "rhea_closing"
+      },
+      {
+        "speaker": "VALE / COMMS",
+        "role": "vale",
+        "text": "The return tether is stable now. Come to the expedition chamber. We can follow the original test route.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "The guests are safe. Let’s bring June home.",
+        "pose": "talk",
+        "sceneAction": "rhea_closing"
+      }
+    ],
+    "a.report": [
+      {
+        "speaker": "TECHNICIAN",
+        "role": "",
+        "text": "The test exit was configured to return to this room. The trace leads to a station instead.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "text": "Somebody—or something—substituted a destination. That doesn’t tell us who.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "Then we go where she was sent. Not where the announcement says she should go.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "TECHNICIAN",
+        "role": "",
+        "text": "The ticket gives the dark array an address. It can now hold a route to the street.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "text": "Bring June back. Don’t follow a voice just because it sounds like one of us.",
+        "pose": "talk"
+      }
+    ],
+    "d.reunion": [
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "Vale lent me her jacket. She was waiting at the other end of the tether.",
+        "pose": "talk",
+        "sceneAction": "june_realm",
+        "expression": "relieved"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "I keep expecting the announcement. But it’s just the ventilation.",
+        "pose": "talk",
+        "sceneAction": "june_realm",
+        "expression": "relieved"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "Your seat’s still there.",
+        "pose": "talk",
+        "expression": "relieved"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "I think I’d rather sit here for a while.",
+        "pose": "talk",
+        "sceneAction": "june_realm",
+        "expression": "relieved"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "Okay. I’ll sit with you.",
+        "pose": "talk",
+        "expression": "relieved"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "Thank you for coming to get me.",
+        "pose": "talk",
+        "sceneAction": "june_realm",
+        "expression": "relieved"
+      }
+    ],
+    "d.epilogue": [
+      {
+        "speaker": "OFFICER",
+        "role": "officer",
+        "text": "June is back. Twelve Pines remains stable. Both field reports are complete.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "text": "The original test route was changed. We can demonstrate that much, but not what caused it.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "The motel, the test, the station. Three different phenomena. One repeated signal.",
+        "pose": "talk",
+        "sceneAction": "rhea_closing"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "text": "We should find out whether the signal was a warning, a lure, or something we haven’t learned to recognize.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "For now, June is home. Let’s let that matter.",
+        "pose": "talk",
+        "sceneAction": "rhea_closing"
+      }
+    ],
+    "a.brief": [
+      {
+        "speaker": "TECHNICIAN",
+        "role": "",
+        "text": "The white array follows the test route. Your partner is your local reference. The tether returns you here.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "text": "If the route breaks, return. We can reestablish it. Don’t go farther just because you hear a familiar voice.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "I’ll keep the line open from here. Bring me something that tells us where June went.",
+        "pose": "talk"
+      }
+    ],
+    "a.fold": [
+      {
+        "speaker": "VALE / COMMS",
+        "role": "vale",
+        "text": "The marks match, but the platforms are far apart. Rotate the relationship, not the platform.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "Matching marks face one another. A short passage materializes.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA / COMMS",
+        "role": "rhea",
+        "text": "Your position on our diagram just changed. You didn’t move.",
+        "pose": "talk"
+      }
+    ],
+    "a.witness": [
+      {
+        "speaker": "JUNE / ECHO",
+        "role": "june",
+        "text": "I tried the bridge. I tried the door. I tried the bridge.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "VALE / COMMS",
+        "role": "vale",
+        "text": "Same sequence, exactly. This is a trace of her test, not proof she’s standing here.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "The lens shows a station sign where the training exit should have been.",
+        "pose": "talk"
+      }
+    ],
+    "a.guard": [
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "A crystalline organism exists only at the edge of the lens. Looking directly at it makes the path disappear.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "VALE / COMMS",
+        "role": "vale",
+        "text": "Observe the reflection. You can stabilize it without pinning it to one position.",
+        "pose": "talk"
+      }
+    ],
+    "d.brief": [
+      {
+        "speaker": "TECHNICIAN",
+        "role": "",
+        "text": "The ticket gives us an address. The return tether stays independent of the station.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "text": "If a voice tells you to abandon the tether, don’t. Even if it sounds like me.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "text": "I’ll be here when you get back. Both of you.",
+        "pose": "talk"
+      }
+    ],
+    "d.phone": [
+      {
+        "speaker": "VOICE",
+        "role": "",
+        "text": "Platform three. Last departure, 11:17.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "It says that no matter what I ask. Even when I ask it to stop.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA / COMMS",
+        "role": "rhea",
+        "text": "That isn’t Vale. Check the ticket window. We need something the voice can’t change.",
+        "pose": "talk"
+      }
+    ],
+    "d.ticket": [
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "The ticket window agrees: Platform 3, 11:17. The station entrance is north.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "Okay. Let’s go together. Don’t let me get ahead of you.",
+        "pose": "talk"
+      }
+    ],
+    "d.lost": [
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "That’s my bag. I left it in the training room.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "No. That’s what it looked like before I left. I put the jacket in the locker, not in the bag.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "The bag contains an old, inaccurate inventory. June corrects it herself.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "I don’t need to carry every version of it home. Just remind me what I said.",
+        "pose": "talk"
+      }
+    ],
+    "d.board": [
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "Every train is cancelled except Platform 3. Its status remains BOARDING.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "It never changes. I’ve been waiting for a train that isn’t coming.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA / COMMS",
+        "role": "rhea",
+        "text": "Then the departure isn’t your exit. Find the actual exit light.",
+        "pose": "talk"
+      }
+    ],
+    "d.june": [
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "I wanted to get back before the briefing ended. I thought if I followed the directions exactly, someone would be waiting for me.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "It keeps saying my name, even when I stop asking.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "I don’t want to catch the train. I want to go home.",
+        "pose": "talk"
+      }
+    ],
+    "d.circuit": [
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "The loudspeaker cable leads to this switch. The exit light runs on a separate circuit.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "So we can turn it off without losing the way out?",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA / COMMS",
+        "role": "rhea",
+        "text": "Yes. Or you can confront what’s driving it. Both routes leave the exit open.",
+        "pose": "talk"
+      }
+    ],
+    "d.loop_mark": [
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "We’ve passed that window before. I kept taking the route it gave me. What if we don’t?",
+        "pose": "talk"
+      },
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "Your chalk mark stays visible. The side alley to the west hasn’t moved.",
+        "pose": "talk"
+      }
+    ],
+    "d.loop_exit": [
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "This way. The sign still points to the station, but the street doesn’t repeat.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "The side alley holds its position. The station entrance is now stable.",
+        "pose": "talk"
+      }
+    ],
+    "a.enter": [
+      {
+        "speaker": "ARRIVAL",
+        "role": "",
+        "text": "The hum cuts out. A white expanse surrounds black platforms. Far below, there is no floor.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE / ECHO",
+        "role": "june",
+        "text": "Hey! Over here. I stepped onto the test platform and the door went away.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "VALE / COMMS",
+        "role": "vale",
+        "text": "We have your tether. That shape might be a retained trace; don’t assume it’s June herself.",
+        "pose": "talk"
+      }
+    ],
+    "a.heart": [
+      {
+        "speaker": "JUNE / ECHO",
+        "role": "june",
+        "text": "I could see the training room, but every step took me farther away.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE / ECHO",
+        "role": "june",
+        "text": "Then a voice told me to wait for a train. I found a ticket. Stillwater. 11:17.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "VALE / COMMS",
+        "role": "vale",
+        "text": "A retained route. We can compare it with the station call.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA / COMMS",
+        "role": "rhea",
+        "text": "June, if you can hear me, we’re coming.",
+        "pose": "talk"
+      }
+    ],
+    "a.ticket": [
+      {
+        "speaker": "FIELD RECORD",
+        "role": "",
+        "text": "STILLWATER — PLATFORM 3 — 11:17.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "VALE / COMMS",
+        "role": "vale",
+        "text": "That matches the call. It gives us a destination, not just a voice.",
+        "pose": "talk"
+      }
+    ],
+    "d.enter": [
+      {
+        "speaker": "ARRIVAL",
+        "role": "",
+        "text": "Rain on empty pavement. A closed shop. A phone rings across the street.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "I’m here. I keep following the announcement and ending up at the same phone.",
+        "pose": "talk"
+      }
+    ],
+    "d.platform": [
+      {
+        "speaker": "ANNOUNCEMENT",
+        "role": "",
+        "text": "June. Platform three. Last departure.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "Every time it says my name I feel like I have to answer.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "text": "Please turn it off. I want to go home.",
+        "pose": "talk"
+      },
+      {
+        "speaker": "RHEA / COMMS",
+        "role": "rhea",
+        "text": "We’re still here. You can stop answering it.",
+        "pose": "talk"
+      }
+    ]
+  },
+  "evidence": {
+    "story-punchclock": {
+      "fact": "June’s card has anomalous timing.",
+      "inference": "A time record is unreliable; it does not establish location.",
+      "source": "reception"
+    },
+    "story-quality-misdirected-mail": {
+      "fact": "June’s mail provides a separate inconsistent record.",
+      "inference": "The anomaly is not limited to a single clock.",
+      "source": "reception"
+    },
+    "clerk": {
+      "fact": "Three guests are absent without checkout; thirteenth key appears.",
+      "inference": "An extra space may be involved.",
+      "source": "motel"
+    },
+    "register": {
+      "fact": "Rooms 04, 08, 12 are assigned; no checkout recorded.",
+      "inference": "Missing guests did not formally leave.",
+      "source": "motel"
+    },
+    "broadcast": {
+      "fact": "Identical phrases repeat from the corridor radio.",
+      "inference": "A retained message may not represent a current speaker.",
+      "source": "hall"
+    }
+  }
+}

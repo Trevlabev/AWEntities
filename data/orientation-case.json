@@ -6,26 +6,26 @@
     "story-quality-misdirected-mail",
     "call"
   ],
-  "prompt": "June’s clock and mail are dated tomorrow. The caller knew Vale and asked to come home. Keep her case open; decide who may read her records.",
+  "prompt": "The briefing is secure. June is still missing. Both options open her search; decide what personal details the team may see.",
   "choices": {
     "restricted": {
-      "label": "Seal the employee's identity",
-      "description": "Keep June’s personal records private. Search team gets the lead.",
+      "label": "Share the lead only",
+      "description": "Search for June without circulating her personal records.",
       "response": [
-        "The two records place June on dates that haven't happened. The call could be her, but we can't know yet.",
-        "I'll seal her personal records and give the search team the station lead. File 00-00 is complete. June is still missing, and now we have a search. Go east to meet a partner; you'll need one to investigate safely."
+        "Her clock and mail disagree with today, and the call came from a station. We have a real direction to search.",
+        "I’ll send the station lead without her private records. We won’t call her found until we bring her back. Go east to the lab; a partner can help you follow the signal."
       ],
       "dispatch": "Vale sent a restricted attendance record and opened June's search. The motel has similar time discrepancies; we need you to find the guests."
     },
     "witness": {
-      "label": "Keep a witness record",
-      "description": "Share June’s testimony with the authorized search team.",
+      "label": "Share the witness record",
+      "description": "Let the authorized search team see her call and records.",
       "response": [
-        "The two records place June on dates that haven't happened. Rhea recognized her voice. We have a lead, not confirmation.",
-        "I'm filing the witness record and opening a search for June at the station. File 00-00 is complete. Go east to meet a partner; you'll need one to investigate safely."
+        "The clock and mail tell us time is wrong. The call tells us where to start looking: a station.",
+        "I’ll give the search team the complete record. We won’t mark June safe until she comes home. Go east to the lab; we need a partner to follow the signal."
       ],
       "dispatch": "Vale forwarded your attendance witness record. June’s search is open. At Twelve Pines three people are missing in a similar way; see what you can learn."
     }
   },
-  "waiting": "I need the clock and mail from Reception as well as the call. Go west for any missing records, then bring them here. We need a real lead before we can start a search."
+  "waiting": "The clock, her mail and the call matter. Go west to Reception for anything missing, then come back. We cannot open a search with only a guess."
 }

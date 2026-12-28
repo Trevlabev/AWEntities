@@ -237,7 +237,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.34 ALPHA  /  LIVING SUBJECTS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.35 ALPHA  /  LIMINAL",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -568,7 +568,7 @@ func load_map():
 	draw_additional_witnesses()
 	project_full_resolution_witnesses(objects)
 	if state.g.map=="orientation":
-		var attendance=preload("res://scripts/AttendanceCaseField.gd").new();attendance.name="AttendanceCaseField";objects.add_child(attendance);attendance.configure(state,objects)
+		var attendance=preload("res://scripts/AttendanceCaseField.gd").new();attendance.name="AttendanceCaseField";objects.add_child(attendance);attendance.configure(state,objects,reduced_scene_motion)
 		var phone=objects.get_node_or_null("Point_call")
 		if is_instance_valid(phone):
 			var signal_display=TelephoneSignal.new();signal_display.name="AttendancePhoneSignal";signal_display.position=phone.position+Vector2(0,-16);signal_display.visible=(state.flag("orientation") or state.g.orientationEvent.stage in ["breach","choice"]) and not state.g.observations.has("call");objects.add_child(signal_display)
@@ -691,17 +691,23 @@ func draw_traversal_field(animate_id:String=""):
 					var o=Vector2(cell[0]*24,cell[1]*24);var stripe=Line2D.new();stripe.points=PackedVector2Array([o+Vector2(2,12),o+Vector2(22,12)]);stripe.width=1.6;stripe.default_color=Color("#b6c5a6b0");root.add_child(stripe)
 			continue
 		if id in ["astral-fold","astral-approach-span"]:
-			if not state.point_available(d.point):continue
+			var control=str(d.point)
+			if id=="astral-fold" and state.liminal_strict():control="astral-fold-console"
+			if not state.point_available(control):continue
 			for i in range(d.cells.size()):
 				var cell=d.cells[i];var o=Vector2(float(cell[0])*24,float(cell[1])*24)
 				var block=Node2D.new();block.position=o;root.add_child(block)
 				var top=Polygon2D.new();top.polygon=PackedVector2Array([Vector2(0,2),Vector2(24,2),Vector2(24,22),Vector2(0,22)]);top.color=Color("#2e302f") if d.active else Color("#9f9f9a63");block.add_child(top)
 				var face=Polygon2D.new();face.polygon=PackedVector2Array([Vector2(0,22),Vector2(24,22),Vector2(21,27),Vector2(3,27)]);face.color=Color("#151819") if d.active else Color("#85878045");block.add_child(face)
 				var seam=Line2D.new();seam.width=1.1;seam.default_color=Color("#bca36a");seam.points=PackedVector2Array([Vector2(1,4),Vector2(23,4)]);seam.modulate.a=.9 if d.active else .35;block.add_child(seam)
+				block.name="FoldCell_%d_%d"%[int(cell[0]),int(cell[1])]
+				block.set_meta("committed_walkable",bool(d.active))
 				if not d.active:block.rotation=(-.20 if i%2==0 else .25);block.position.y+=8 if i==1 else -6
 				elif id==animate_id and not reduced_scene_motion:
 					var motion=block.create_tween().set_parallel(true);motion.tween_property(block,"position",o,.55).from(o+Vector2(0,-18 if i%2==0 else 18)).set_delay(float(i)*.12);motion.tween_property(block,"rotation",0.0,.55).from(.35 if i%2==0 else -.35).set_delay(float(i)*.12)
-			var marker=Polygon2D.new();marker.position=Vector2(float(d.pointX)*24+12,float(d.pointY)*24+12);marker.color=BureauTheme.ASTRAL;marker.polygon=PackedVector2Array([Vector2(0,-7),Vector2(7,0),Vector2(0,7),Vector2(-7,0)]);root.add_child(marker)
+			var marker=Polygon2D.new();marker.position=Vector2(float(d.pointX)*24+12,float(d.pointY)*24+12);marker.color=BureauTheme.ASTRAL;
+			if control=="astral-fold-console":marker.position=Vector2(6*24+12,6*24+12)
+			marker.polygon=PackedVector2Array([Vector2(0,-7),Vector2(7,0),Vector2(0,7),Vector2(-7,0)]);root.add_child(marker)
 			var nameplate=Label.new();nameplate.text="SPAN ALIGNED" if d.active and id=="astral-approach-span" else "INTERVAL ALIGNED" if d.active else "SUSPENDED PLANES";nameplate.position=marker.position+Vector2(-31,-18);nameplate.add_theme_font_size_override("font_size",7);nameplate.add_theme_color_override("font_color",Color("#5a5040"));root.add_child(nameplate)
 			continue
 		if id=="eastern-span":
@@ -816,7 +822,7 @@ func refresh_field_objects():
 		var closing_marker=closer.get_node_or_null("ClosingSignal")
 		if not is_instance_valid(closing_marker):
 			closing_marker=ObjectiveSignal.new();closing_marker.name="ClosingSignal";closing_marker.position=Vector2(0,-25);closer.add_child(closing_marker)
-		closing_marker.visible=state.g.closingChoice==null
+		closing_marker.visible=state.g.closingChoice==null or not state.g.liminalChapter.hook or (state.flag("darkReunited") and not state.g.liminalChapter.debrief)
 	if state.g.map=="motel":
 		var cups=objects.get_node_or_null("WaitingCups") as Sprite2D
 		if not is_instance_valid(cups):
@@ -944,6 +950,9 @@ func refresh_field_objects():
 	if not is_instance_valid(form):form=objects.get_node_or_null("Point_rhea-form")
 	if is_instance_valid(form):form.visible=not state.g.rheaCase.found
 	for n in objects.get_children():
+		var point_id=str(n.name).trim_prefix("Point_").trim_prefix("Marker_")
+		if (str(n.name).begins_with("Point_") or str(n.name).begins_with("Marker_")) and point_id in ["astral-fold-console","astral-witness-lens","traversal-astral-fold","dark-loop-marker","dark-side-alley"]:
+			n.visible=state.point_available(point_id)
 		if n is Polygon2D and str(n.name).begins_with("Marker_story-guest-"):
 			n.visible=not state.g.observations.has(str(n.name).trim_prefix("Marker_"))
 		if n is Polygon2D and n.name=="Marker_occupant" and witness.eligible and witness.choice==null:n.color=Color("#8fe4ca")
@@ -1297,7 +1306,7 @@ func show_departure_title():
 	var card=Control.new();card.name="DepartureTitle";card.mouse_filter=Control.MOUSE_FILTER_IGNORE;hud.add_child(card)
 	rect(card,Vector2(16,36),Vector2(292,66),Color("#151719ec"))
 	rect(card,Vector2(16,36),Vector2(3,66),BureauTheme.RED)
-	card.add_child(label("CASE 00-13  /  FIRST ASSIGNMENT",Vector2(28,41),Vector2(265,16),11,BureauTheme.STEEL))
+	card.add_child(label("CHAPTER I / CASE 00-13",Vector2(28,41),Vector2(265,16),11,BureauTheme.STEEL))
 	card.add_child(label("STILLWATER COUNTY",Vector2(28,58),Vector2(265,25),21,PAPER))
 	card.add_child(label("TWELVE PINES  •  ACCESS ROAD",Vector2(28,83),Vector2(265,14),10,BureauTheme.AMBER))
 	var reveal=card.create_tween()
@@ -1344,6 +1353,10 @@ func do_step(d:Vector2i):
 		elif state.lab_intro_pending():show_lab_intro()
 		elif first_departure and state.g.map=="road":show_departure_title()
 		elif first_motel and state.g.map=="motel":show_motel_arrival()
+		return
+	if prev_map=="dark_street" and prev.distance_to(state.position())>1 and state.g.liminalChapter.loop==1:
+		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;player.position=foot(state.position());set_partner();movement_dirty=true;flush_movement()
+		show_pages([{"speaker":"JUNE","role":"june","text":"Wait. We passed that window before."},{"speaker":"FIELD RECORD","role":"","text":"You are back beside the telephone. Mark the shopfront on the west side; try the alley instead."}],close_panel)
 		return
 	movement_dirty=true;movement_unwritten+=1;movement_idle=0.0
 	if world_time-last_step_audio>.22:last_step_audio=world_time;play_action_effect("field-step",true)
@@ -1502,7 +1515,10 @@ func show_closing_choice():
 		var key=str(id)
 		var c=button(state.climax_definition.responses[id].label,Vector2(177,108+n*36),Vector2(279,31),func():
 			var r=state.resolve_closing(key)
-			if r.ok:state.save_case();handle(r))
+			if r.ok:
+				state.save_case()
+				if state.liminal_strict() and not state.g.liminalChapter.hook:show_pages(r.pages,func():handle(state.interact("rhea-closing")))
+				else:handle(r))
 		decorate_command(c,"dossier",BureauTheme.AMBER);layer.add_child(c);n+=1
 	layer.add_child(button("CONTINUE LATER",Vector2(24,241),Vector2(432,25),close_panel))
 func show_resolution(r:Dictionary):
@@ -1523,8 +1539,12 @@ func commit_resolution(choice:String):
 	if not state.resolve(choice):return
 	state.save_case();close_panel();load_map()
 	var text=state.last_message
-	var pages=[{"speaker":"FIELD TRANSCRIPT","role":"","asset":"map-threshold","text":text},
-		{"speaker":"AGENT RHEA","role":"rhea","pose":"concern","sceneAction":"rhea_anchor","text":"We stopped the transmission. Listen. Nobody's calling from outside now. Before we leave, let's ask Noor how this feels to her."}]
+	var option=state.climax_definition.options.filter(func(o):return o.id==choice)[0]
+	var pages=[{"speaker":"FIELD RECORD","role":"","asset":"map-threshold","text":text},
+		{"speaker":"NOOR","role":"occupant","pose":"talk","sceneAction":"noor_first","text":str(option.witness)},
+		{"speaker":"INEZ","role":"inez","pose":"talk","sceneAction":"inez_interview","text":"I can decide what happens to my letter now. Thank you."},
+		{"speaker":"CAL","role":"cal","pose":"talk","sceneAction":"cal_interview","text":"It’s my voice again. I can ask Inez what she wants to hear."},
+		{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","expression":"relieved","sceneAction":"rhea_anchor","text":"The room is still here. Their voices are theirs. Let’s go tell Mara all three are safe."}]
 	show_pages(pages,close_panel)
 func open_shared_refuge():
 	if not state.open_antechamber("share"):return
@@ -1693,6 +1713,14 @@ func handle(r:Dictionary):
 		"rheaMidpoint":show_pages(r.pages,show_rhea_midpoint_choice)
 		"rheaPersonal":show_pages(r.pages,show_rhea_personal_choice)
 		"closingChoice":show_pages(r.pages,show_closing_choice)
+		"liminalMaraReport":show_pages(r.pages,func():finish_liminal_event("mara"))
+		"liminalHook":show_pages(r.pages,func():finish_liminal_event("hook"))
+		"liminalAstralReturn":show_pages(r.pages,func():finish_liminal_event("astral_return"))
+		"liminalDebrief":show_pages(r.pages,func():finish_liminal_event("debrief"))
+		"liminalRadio":show_pages(r.pages,func():show_liminal_radio_board(r))
+		"liminalFold":show_liminal_fold()
+		"liminalLens":show_pages(r.pages,func():finish_liminal_event("lens"))
+		"liminalLost":show_pages(r.pages,func():finish_liminal_event("lost"))
 		"antechamberChoice":
 			show_panel("ROOM 12 / A PLACE FOR THREE",r.message,[["SAVE THREE PLACES",func():
 				open_shared_refuge()],["CALL THEIR NAMES",func():show_panel("NO RESPONSE",state.antechamber_definition.refusal,[["RETURN",close_panel]],"guest-bird")],["LEAVE",close_panel]],"guest-bird")
@@ -1721,7 +1749,9 @@ func handle(r:Dictionary):
 		"witnessChoice":
 			show_scene_choice("NOOR","occupant","Mara helped all three of us. Please tell her we’re safe. You can give her our private message or leave an anonymous note.",[["PRIVATE MESSAGE",func():choose_witness("private")],["ANONYMOUS NOTE",func():choose_witness("anonymous")],["RETURN",close_panel]])
 		"annexChoice":show_panel("WITNESS RECORD",r.message,[["FILE ANONYMOUSLY",func():choose_annex("file")],["SEAL FOR WITNESSES",func():choose_annex("protect")],["RETURN",close_panel]],"annex-record")
-		"resolve":show_resolution(r)
+		"resolve":
+			if not r.get("pages",[]).is_empty():show_pages(r.pages,func():show_resolution(r))
+			else:show_resolution(r)
 		_:
 			if not r.get("pages",[]).is_empty():show_pages(r.pages,finish_attendance_incident if r.get("attendance_followup",false) else close_panel)
 			elif r.has("observation"):
@@ -1754,6 +1784,39 @@ func handle(r:Dictionary):
 				show_panel("ALTERED ITEM / RESONANCE AVAILABLE",str(r.message),[[artifact.consult_label,func():consult_artifact(artifact.id,close_panel)],["CONTINUE",close_panel]])
 			else:show_panel("FIELD RECORD",str(r.get("message","")),[["CONTINUE",close_panel]])
 	refresh_hud()
+func show_liminal_fold():
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LiminalFold"
+	bureau_surface(layer,Vector2(10,24),Vector2(460,252),BureauTheme.AMBER,34)
+	layer.add_child(label("THE FOLD / ALIGN THE RELATION",Vector2(22,33),Vector2(436,23),15,GOLD))
+	layer.add_child(label("Match the gold-facing edges. The bridge will become traversable.",Vector2(22,59),Vector2(436,22),11,PAPER))
+	for i in range(3):
+		var x=22+i*146
+		image(layer,texture("fold-orientation-"+str(i)),Vector2(x,88),Vector2(135,108))
+		var c=button(["AWAY","TOGETHER","PARALLEL"][i],Vector2(x,205),Vector2(135,30),func():commit_liminal_fold(i));c.name="FoldOrientation"+str(i);layer.add_child(c)
+	layer.add_child(button("LEAVE",Vector2(22,244),Vector2(436,21),close_panel))
+func commit_liminal_fold(i:int):
+	var r=state.align_liminal_fold(i)
+	if not r.get("ok",false):
+		show_panel("RELATION NOT ALIGNED",r.get("message","Return to the console."),[["TRY AGAIN",show_liminal_fold],["LEAVE",close_panel]])
+		return
+	state.save_case();draw_traversal_field("astral-fold");handle(r)
+func finish_liminal_event(event:String):
+	if not state.acknowledge_liminal(event):close_panel();return
+	state.save_case();close_panel();refresh_hud()
+	if event in ["mara","lens","lost"]:
+		if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),{"mara":"ALL THREE ARE SAFE","lens":"TRACE VERIFIED","lost":"INVENTORY CORRECTED"}[event])
+		return
+	var titles={"hook":"CHAPTER II / GEOMETRY WITHOUT MATTER","astral_return":"CHAPTER III / THE LAST DEPARTURE","debrief":"EPISODE ZERO / THE RETURN"}
+	var body={"hook":"Case 00-13 is filed. The surviving pulse leads to Bureau Expeditions, north of Operations.","astral_return":"The 11:17 ticket supplies an address. The Dark Place array is ready.","debrief":"June is home. The guests are safe. The source of the signal remains unknown."}
+	show_panel(titles[event],body[event],[["CONTINUE",close_panel]],"realm-ticket" if event!="debrief" else "map-june")
+func show_liminal_radio_board(r:Dictionary):
+	refresh_field_objects()
+	var choices=[["OPEN CASE BOARD",func():show_case_theory(str(r.theory))]]
+	if r.has("artifact_use"):
+		var artifact=state.artifact_details(str(r.artifact_use))
+		choices.append([artifact.consult_label,func():consult_artifact(artifact.id,close_panel)])
+	choices.append(["RETURN TO FIELD",close_panel])
+	show_panel("CASE 00-13 / THE MISSING ROOM","Room XIII is now visible at the east end of the corridor. The three other rooms contain optional leads.",choices,"liminal-evidence")
 func commit_reception_clock(choice:String):
 	var r=state.choose_reception_clock(choice)
 	if r.get("ok",false):
@@ -1916,7 +1979,7 @@ func show_orientation_response(record:Dictionary):
 	var still=image(layer,load("res://assets/cinematic/attendance.webp"),Vector2.ZERO,Vector2(480,288),true);still.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	rect(layer,Vector2.ZERO,Vector2(480,23),Color("#101b24ed"));layer.add_child(label("ORIENTATION / THE UNCONNECTED TELEPHONE",Vector2(12,4),Vector2(452,15),11,GOLD))
 	bureau_surface(layer,Vector2(10,150),Vector2(460,130),Color("#ba564b"),26)
-	var clue=label("Rhea recognizes June’s voice. A false doorway appears. How will you check it?",Vector2(21,154),Vector2(434,29),10,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	var clue=label("Rhea wants to follow June’s voice. Close the false doorway without crossing it.",Vector2(21,154),Vector2(434,29),10,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
 	for idx in range(2):
 		var choice=["ground","trace"][idx];var row=state.interactive_prologue_definition.choices[choice];var x=21+idx*222
 		var c=button(row.label,Vector2(x,185),Vector2(213,27),func():
@@ -1951,6 +2014,9 @@ func inspect_case_evidence(id:String,back:Callable):
 	elif state.data.caseEvidence.has(id):
 		title={"clerk":"Mara’s testimony","register":"Guest register","broadcast":"Recorded signal"}.get(id,id);body=state.data.caseEvidence[id]
 	else:return
+	if state.liminal_strict() and state.liminal_story.evidence.has(id):
+		var meaning=state.liminal_story.evidence[id]
+		body="OBSERVED FACT\n"+str(meaning.fact)+"\n\nPOSSIBLE INTERPRETATION\n"+str(meaning.inference)+"\n\nORIGINAL RECORD\n"+body
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FiledEvidenceInspection"
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,34)
 	layer.add_child(label("FILED EVIDENCE / "+title.to_upper(),Vector2(22,17),Vector2(436,22),14,GOLD))
@@ -1975,7 +2041,7 @@ func show_orientation_debrief():
 		btn.name="InspectAttendance_"+str(i);btn.icon=texture(EVIDENCE_ART[id]);btn.expand_icon=true;btn.tooltip_text="Inspect filed "+record_labels[i].to_lower()+" record";btn.add_theme_constant_override("icon_max_width",28);layer.add_child(btn)
 		layer.add_child(label(record_labels[i],Vector2(20+i*38,215),Vector2(34,14),8,GOLD))
 	var text=label(str(d.prompt),Vector2(147,51),Vector2(310,62),12,PAPER);text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(text)
-	layer.add_child(label("3 / 3  RECORDS RECOVERED   ·   VALE",Vector2(147,114),Vector2(310,15),10,GOLD))
+	layer.add_child(label("BRIEFING SECURED  ·  3 / 3 RECORDS",Vector2(147,114),Vector2(310,15),10,GOLD))
 	var row=0
 	for key in d.choices:
 		var id=str(key);var c=d.choices[key];var y=140+row*51
@@ -2316,7 +2382,7 @@ func apply_scene_beat(p:Dictionary):
 	if not is_instance_valid(scene_director):
 		scene_director=SceneDirector.new();world.add_child(scene_director);scene_director.configure(camera,world.get_node("Objects"),reduced_scene_motion)
 	scene_director.play(str(p.sceneAction))
-	if str(p.sceneAction)=="phone_ring" and str(p.role)=="phone" and str(p.speaker).begins_with("PERSONNEL"):play_binding_feedback("phone-ring")
+	if str(p.sceneAction)=="phone_ring" and str(p.role)=="phone":play_binding_feedback("phone-ring")
 func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	modal=true;queue.clear();wanted_point={};new_layer()
 	layer.name="BureauSpeakerDialogue"
@@ -2504,6 +2570,8 @@ func toggle_field_motion():
 			if node:node.set_reduced(reduced_scene_motion)
 		var clock=world.get_node_or_null("Objects/ReceptionClockField")
 		if clock:clock.set_reduced(reduced_scene_motion)
+		var attendance=world.get_node_or_null("Objects/AttendanceCaseField")
+		if attendance:attendance.set_reduced(reduced_scene_motion)
 	show_presentation_settings()
 func show_presentation_settings():
 	if not running or battle_animating or state.g.battle!=null:return
@@ -2961,8 +3029,10 @@ func show_journal(mode:String="assignments"):
 			dossier_line(list,e.name.to_upper()+"  /  "+id,details,id+"-front","Entity_"+id)
 	else:
 		var main=state.main_assignment()
+		var chapter=state.liminal_chapter_details()
+		if not chapter.is_empty():dossier_line(list,chapter.title,chapter.body,chapter.asset,"LiminalChapter")
 		var local_missing=state.flag("deployed") and state.g.map in ["road","motel","hall","guest04","guest08","guest12","thirteen"]
-		if not local_missing:dossier_line(list,"EPISODE 0 / "+str(main.done)+"/"+str(main.total)+" · "+main.title.to_upper(),main.location+"\n"+main.description)
+		if not local_missing and chapter.is_empty():dossier_line(list,"EPISODE 0 / "+str(main.done)+"/"+str(main.total)+" · "+main.title.to_upper(),main.location+"\n"+main.description)
 		if state.g.lastCall.accepted:
 			dossier_line(list,"THE LAST CALL / "+("COMPLETE" if state.g.lastCall.reported else "FIELD INVESTIGATION"),State.LastCall.objective(state.g),"routework-receiver","LastCallAssignment")
 			if State.LastCall.is_map(str(state.g.map)):list.move_child(list.get_node("LastCallAssignment"),0)
@@ -2979,23 +3049,15 @@ func show_journal(mode:String="assignments"):
 				list.move_child(list.get_node("AftercareIntro"),0)
 		if state.flag("register") or state.g.map in ["reception","orientation"]:
 			var d=state.orientation_details()
-			dossier_line(list,"FILE 00-00 / THE MISSING ATTENDANCE  ·  "+("COMPLETE" if d.choice!=null else str(d.found)+"/3"),"June’s missing-person search opened. "+str(d.choices[d.choice].label) if d.choice!=null else state.attendance_objective(),"map-vale","AttendanceFile")
+			dossier_line(list,"FILE 00-00 / BRIEFING INCIDENT  ·  "+("COMPLETE" if d.choice!=null else str(d.found)+"/3"),"The doorway closed. All three people in Briefing are safe. June is still missing; her separate search is open." if d.choice!=null else state.attendance_objective(),"map-vale","AttendanceFile")
 			if d.choice==null and state.g.map in ["reception","orientation"]:list.move_child(list.get_node("AttendanceFile"),0)
 		if state.g.rheaMotivation!=null:dossier_line(list,"RHEA / PERSONAL CONVERSATION",state.rhea_personal_definition.choices[state.g.rheaMotivation].label,"map-rhea")
-		if state.flag("deployed"):
-			var rescue_title="MISSING RECRUIT / JUNE"
-			var rescue_body="June disappeared during the Astral test. Visit Bureau Expeditions, north of Field Operations, and speak to the technician. Start with the west array."
-			if state.flag("darkFiled"):
-				rescue_title="JUNE / RESCUED"
-				rescue_body="June is safe at the Bureau." if state.flag("darkReunited") else "June returned through the tether. Meet her next to the return desk in Bureau Expeditions."
-			elif state.flag("astralFiled"):
-				rescue_title="MISSING RECRUIT / THE LAST TRAIN"
-				rescue_body="The ticket reads Platform Three, 11:17. The east array in Bureau Expeditions reaches the Dark Place. Follow the telephone and ticket to the station."
-			elif state.flag("darkAccess"):
-				rescue_body="Follow the telephone and ticket through the Dark Place to find June. Return south via the tether whenever you need."
-			dossier_line(list,rescue_title,rescue_body,"realm-ticket","JuneRescue")
-			if state.g.map=="expedition" or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_"):
+		var rescue=state.june_search_details()
+		if rescue.available:
+			dossier_line(list,rescue.title,rescue.body,"map-june" if rescue.stage=="preparation" else "realm-ticket","JuneRescue")
+			if rescue.stage=="preparation" or state.g.map=="expedition" or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_"):
 				list.move_child(list.get_node("JuneRescue"),0)
+		if state.flag("deployed"):
 			var personal=state.rhea_case_details();dossier_line(list,"FIELD FILE 00-14 / EMERGENCY CONTACT · "+str(personal.status).to_upper(),personal.objective,"map-rhea")
 		if state.g.observations.has("story-keyrack"):
 			var key_record=state.artifact_details("key")
@@ -3007,7 +3069,7 @@ func show_journal(mode:String="assignments"):
 			var progress=str(missing.records)+"/3 clues · "+str(missing.findings)+"/3 optional findings."
 			if local_missing:progress+=" Episode 0: "+str(main.done)+"/"+str(main.total)+"."
 			dossier_line(list,"CASE 00-13 / "+str(missing.title).to_upper(),str(missing.next)+"\n"+progress,"","MissingRoomJourney")
-			if local_missing and not state.flag("resolved"):list.move_child(list.get_node("MissingRoomJourney"),0)
+			if local_missing and not state.flag("certification") and (not state.flag("resolved") or (state.liminal_strict() and not state.g.liminalChapter.mara)):list.move_child(list.get_node("MissingRoomJourney"),0)
 		if state.flag("deployed"):
 			for id in state.data.caseEvidence:
 				dossier_line(list,id.to_upper(),state.data.caseEvidence[id] if state.g.evidence.has(id) else "Awaiting evidence.",str(EVIDENCE_ART.get(id,"")) if state.g.evidence.has(id) else "")
@@ -3063,6 +3125,14 @@ func battle_actor_texture(key:String)->Texture2D:
 	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
 	battle_sprite_views[key]=view
 	return view
+func carrier_texture(pose:String)->Texture2D:
+	var key="res://assets/sprites/carrier/"+pose+".png"
+	if not battle_sprite_views.has(key):battle_sprite_views[key]=load(key)
+	return battle_sprite_views[key]
+func set_carrier_pose(pose:String):
+	if not is_instance_valid(enemy_view):return
+	enemy_view.texture=carrier_texture(pose)
+	configure_creature_pose(enemy_view,"AWE-064")
 func configure_creature_pose(node,id:String):
 	node.set_meta("CreatureArtId",id)
 	# Cache by actual source region, never by cached presentation state.
@@ -3104,6 +3174,9 @@ func select_battle_pose(view:TextureRect,pose:String)->bool:
 	if not is_instance_valid(view):return false
 	var id=str(view.get_meta("CreatureArtId",""))
 	var side="front" if view==enemy_view else "back"
+	if id=="AWE-064" and view==enemy_view and view.get_meta("CarrierVariant",false):
+		set_carrier_pose("alert" if pose=="alert" else "inversion")
+		view.set_meta("AuthoredBattlePose",pose);return true
 	var path="res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png"
 	if not ResourceLoader.exists(path):return false
 	if not battle_sprite_views.has(path):battle_sprite_views[path]=load(path)
@@ -3168,7 +3241,8 @@ func build_battle():
 		shadow.polygon=points;shadow.color=Color("#08141a75");battle_layer.add_child(shadow)
 	if not State.Phenomena.id(b).is_empty():
 		var field_visual=load("res://scripts/EncounterFieldVisual.gd").new();field_visual.configure(b,reduced_scene_motion);battle_layer.add_child(field_visual)
-	enemy_view=image(battle_layer,battle_actor_texture(e.id+"-front"),Vector2(260,66),Vector2(214,102))
+	enemy_view=image(battle_layer,carrier_texture("inversion" if int(b.phase)==2 else "alert" if b.charging else "manifest") if b.kind=="boss" and e.id=="AWE-064" else battle_actor_texture(e.id+"-front"),Vector2(250,66) if b.kind=="boss" else Vector2(260,66),Vector2(228,116) if b.kind=="boss" else Vector2(214,102))
+	if b.kind=="boss" and e.id=="AWE-064":enemy_view.set_meta("CarrierVariant",true);enemy_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(7,67),Vector2(218,105))
 	enemy_view.pivot_offset=enemy_view.size*.5;ally_view.pivot_offset=ally_view.size*.5
 	configure_creature_pose(enemy_view,str(e.id));configure_creature_pose(ally_view,str(p.id))
@@ -3321,6 +3395,14 @@ func render_battle_controls(mode:String="commands"):
 			var contract=state.last_call_combat()
 			battle_detail.text="CYCLES "+str(contract.cycles)+"/2 · "+contract.hint
 			var c=battle_button("RELEASE SIGNAL  ·  "+str(contract.cycles)+"/2",Vector2(9,266),Vector2(462,19),func():battle_use("last_call","release"));c.name="LastCallRelease";c.disabled=not contract.ready;decorate_command(c,"protocol",BureauTheme.STABLE,contract.ready)
+		if mode=="protocol" and b.kind=="astral_guardian":
+			var ready=state.guardian_ready()
+			var next=[]
+			if not b.observed:next.append("OBSERVE")
+			if not b.scanned:next.append("SCAN FIELD")
+			if not b.synced:next.append("RECONCILE")
+			battle_detail.text="Establish the reflection without pinning Phantaxis in place."
+			var c=battle_button("STABILIZE ANGLE" if ready else "NEXT: "+" + ".join(next),Vector2(9,266),Vector2(462,19),func():battle_use("guardian","stabilize"));c.name="GuardianStabilize";c.disabled=not ready;decorate_command(c,"protocol",BureauTheme.STABLE,ready)
 		if mode=="protocol" and b.kind=="boss":
 			var evidence=state.carrier_protocol()
 			var first_phase=int(b.phase)==1
@@ -3575,7 +3657,9 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	if r.get("opponent_changed",false):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"PARTNER WITHDRAWN","Resonance")
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"NEW PARTNER INCOMING","Resonance")
-	if r.get("phase_shift",false):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e5a46b"),"CARRIER INVERSION","Memetic")
+	if r.get("phase_shift",false):
+		if enemy_view.get_meta("CarrierVariant",false):set_carrier_pose("inversion")
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e5a46b"),"SIGNAL INVERSION / EXPOSE THE CARRIER","Memetic")
 	if r.get("enemy_action","")=="settle":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e8cf"),"PROTOCOL RESPONSE","Resonance")
 	if r.get("enemy_action","")=="ward":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#c6d7a9"),"WARD ESTABLISHED","Patterned")
 	if r.get("enemy_action","")=="ward_blocked":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e0b0a0"),"WARD PREVENTED","Entropy")
@@ -3586,6 +3670,12 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b7e3ba"),"+"+str(r.enemy_healed)+" HP","Mold")
 		await animate_health(battle_enemy_hp,battle_enemy_health,state.g.battle.enemy.hp,state.g.battle.enemy.maxHp,198)
 	if state.g.battle!=null and state.g.battle.charging:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#ffd6a0"),"GATHER RESONANCE","Resonance")
+	if enemy_view.get_meta("CarrierVariant",false) and state.g.battle==null and r.get("won",false):
+		enemy_view.modulate=Color.WHITE
+		set_carrier_pose("quiet")
+		var carrier_visual=battle_layer.get_node_or_null("CarrierPreservationField")
+		if is_instance_valid(carrier_visual):carrier_visual.separate(1.0)
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b9ddca"),"QUIET INTERVAL","Broadcast")
 	battle_animating=false;battle_menu_mode="commands"
 	if state.g.battle==null:
 		finish_battle(r,enemy_id,kind)
@@ -3594,7 +3684,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 	clear(battle_layer);battle_layer=null;battle_controls=null;modal=false;if shown_map!=state.g.map:load_map()
 	set_partner();refresh_music();refresh_ambience()
-	var title="VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
+	var title="ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
 	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)
 	else:
 		var report=state.last_message
@@ -3603,6 +3693,11 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 			if result.get("level_after",0)>result.get("level_before",0):report+="  /  LEVEL "+str(result.level_after)
 			if not result.get("learned",[]).is_empty():report+="\nNew technique: "+", ".join(result.learned)
 		var options=[["CONTINUE",close_panel]]
+		if state.g.map=="thirteen" and state.flag("boss") and enemy_id=="AWE-064" and result.get("won",false):
+			options=[["CONTINUE",func():
+				show_pages([{"speaker":"FIELD RECORD","role":"","text":"The radio falls silent. The room remains intact; every doorway stays open."},{"speaker":"NOOR","role":"occupant","pose":"talk","sceneAction":"noor_first","text":"It stopped. I can hear Cal breathing, not the recording."},{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","expression":"relieved","sceneAction":"rhea_anchor","text":"We stopped the carrier, not the room. Speak to the guests at the Room Anchor before we leave."}],close_panel)]]
+		if state.g.map=="astral" and enemy_id=="AWE-110" and result.get("won",false) and state.g.liminalChapter.guardian!=null:
+			options=[[ "CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","text":"The gate’s holding. The manifestation has withdrawn to a stable angle."},{"speaker":"RHEA / COMMS","role":"rhea","text":"We can still see your return tether. Go north to the Heart."}],close_panel)]]
 		if state.g.map=="dark_platform" and state.flag("darkFiled") and result.get("won",false):options=[["CONTINUE",func():handle(state.realm_page("JUNE","june",state.realm_story.dark.confront))]]
 		if state.flag("rival") and state.g.rheaMotivation==null and state.g.map=="lab" and state.nearby("rival"):
 			options.append(["TALK TO RHEA",func():handle(state.interact("rival"))])

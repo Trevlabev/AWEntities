@@ -25,7 +25,7 @@ func run():
   if m.layer.name=="AttendanceCase":break
   m.advance_page()
  ck(m.layer.name=="AttendanceCase","resolution dialogue opens filing directly")
- var choice=m.layer.find_children("*","Button",true,false).filter(func(x):return x.text=="KEEP A WITNESS RECORD")
+ var choice=m.layer.find_children("*","Button",true,false).filter(func(x):return x.text=="SHARE THE WITNESS RECORD")
  ck(choice.size()==1,"witness choice accessible");choice[0].pressed.emit();m.close_panel();await process_frame
  ck(field.filed and m.state.g.orientationDebrief=="witness","file sheet persists in world after case completes")
  m.queue_free();await process_frame;quit(1 if fails else 0)

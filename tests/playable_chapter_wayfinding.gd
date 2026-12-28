@@ -20,7 +20,7 @@ func run():
  var s=State.new();s.choose("AWE-004");s.g.flags.deployed=true;s.visit("motel")
  at(s,"clerk");at(s,"registerClue");door(s,"hall");at(s,"broadcastClue")
  var before=s.g.duplicate(true);ck(ids(s).has("guest04") and ids(s).has("guest08") and ids(s).has("guest12") and s.g==before,"three known guest investigation routes")
- ck(s.field_objectives().any(func(v):return v.id=="thirteen" and v.optional),"direct Room XIII remains available, investigations not mandatory")
+ ck(s.field_objectives().any(func(v):return v.id=="thirteen" and not v.optional) and s.field_objectives().filter(func(v):return v.id in ["guest04","guest08","guest12"]).all(func(v):return v.optional),"main Room XIII route is primary; guest trials explicitly optional")
  door(s,"guest04");ck(ids(s)==["story-guest-four-card"],"postcard initial target")
  at(s,"story-guest-four-card");ck(ids(s)==["story-guest-four-card"] and ids(s,true)==["story-guest-four-case"],"carry guide follows actual transient holding")
  at(s,"story-guest-four-case");ck(s.place_attachment_card(),"controlled placement");ck(ids(s)==["hall"],"leave to observe restoration")

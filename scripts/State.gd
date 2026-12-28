@@ -1,5 +1,6 @@
 extends RefCounted
 const RecruitAppearance=preload("res://scripts/RecruitAppearance.gd")
+const Liminal=preload("res://scripts/LiminalChapter.gd")
 # Native state authority. All presentation consumes committed state.
 const LastCall=preload("res://scripts/LastCall.gd")
 const ReceiverTrace=preload("res://scripts/ReceiverTrace.gd")
@@ -38,6 +39,7 @@ var witness_interviews:Dictionary
 var field_phenomena:Dictionary
 var realm_story:Dictionary
 var aftercare_definition:Dictionary
+var liminal_story:Dictionary
 var g: Dictionary
 var starter_trial:Dictionary={}
 var last_message = ""
@@ -87,6 +89,7 @@ func _init():
 	field_phenomena=JSON.parse_string(FileAccess.get_file_as_string("res://data/field-phenomena.json"))
 	realm_story=JSON.parse_string(FileAccess.get_file_as_string("res://data/realm-story.json"))
 	aftercare_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/twelve-pines-aftercare.json"))
+	liminal_story=JSON.parse_string(FileAccess.get_file_as_string("res://data/liminal-story.json"))
 	Aftercare.register_records(data,aftercare_definition)
 	Reception.register_records(data)
 	StarterContact.register_records(data)
@@ -96,6 +99,7 @@ func new_case():
 	cancel_starter_experiment()
 	g = data.initial.duplicate(true)
 	g.supplies=INITIAL_SUPPLIES.duplicate(true)
+	g.liminalChapter=Liminal.fresh()
 	g.progressionSchema=2
 	g.worldLayoutSchema=1
 	g.countyLayoutSchema=1
@@ -135,9 +139,10 @@ func flag(k: String) -> bool:
 	if k=="lastCallAccess":return g.lastCall.route!=null
 	if k=="keyPassage":return g.rituals.get("key",{}).get("traced",false) and g.traversal.has("staff-passage")
 	if k=="astralApproach":return g.traversal.has("astral-approach-span")
-	if k=="astralCrown":return g.flags.get("astralWest",false) and g.flags.get("astralEast",false)
-	if k=="darkStreetCleared":return g.flags.get("darkPhone",false) and g.flags.get("darkTicket",false)
-	if k=="darkStationCleared":return g.flags.get("darkBoard",false) and g.flags.get("darkJune",false)
+	if k=="astralCrown":return g.flags.get("astralWest",false) and g.flags.get("astralEast",false) and (not liminal_strict() or g.liminalChapter.guardian!=null)
+	if k=="liminalLostAccess":return liminal_strict() and g.liminalChapter.loop==3
+	if k=="darkStreetCleared":return g.flags.get("darkPhone",false) and g.flags.get("darkTicket",false) and (not liminal_strict() or (g.liminalChapter.loop==3 and g.liminalChapter.lost))
+	if k=="darkStationCleared":return g.flags.get("darkBoard",false) and g.flags.get("darkJune",false) and (not liminal_strict() or g.liminalChapter.lost)
 	return g.flags.get(k,false)
 func map_data() -> Dictionary: return data.maps[g.map]
 func position() -> Vector2i: return Vector2i(int(g.x),int(g.y))
@@ -153,7 +158,11 @@ func point_available(id:String)->bool:
 	if id=="rhea-thirteen":return flag("boss")
 	if id=="realm-june-return":return flag("darkFiled")
 	if id in ["dark-june-platform","dark-june-street","dark-june","astral-guide","astral-june"]:return not flag("darkFiled")
-	if id=="traversal-astral-fold":return flag("astralWest")
+	if id=="astral-fold-console":return liminal_strict() and flag("astralApproach")
+	if id=="astral-witness-lens":return liminal_strict() and g.traversal.has("astral-fold")
+	if id=="dark-loop-marker":return liminal_strict() and g.liminalChapter.loop in [1,2,3]
+	if id=="dark-side-alley":return liminal_strict() and g.liminalChapter.loop>=2
+	if id=="traversal-astral-fold":return flag("astralWest") and not liminal_strict()
 	if id=="traversal-astral-approach":return flag("astralLamps")
 	if id==antechamber_definition.memory:return g.antechamber in ["open","filed"]
 	if id==midpoint_definition.point:return flag("deployed") and flag("roomAccess")
@@ -164,7 +173,9 @@ func point_at(pos: Vector2i) -> Dictionary:
 	return {}
 func door_open(d:Dictionary)->bool:
 	if d.is_empty():return false
-	if d.has("gate") and not flag(d.gate):return false
+	if d.has("gate") and not flag(d.gate):
+		if g.map=="dark_street" and d.to=="dark_station" and liminal_strict() and g.liminalChapter.loop==0 and flag("darkPhone") and flag("darkTicket"):return true
+		return false
 	# Already trained/legacy saves remain compatible; a fresh recruit must close the first file.
 	return not (g.map=="orientation" and d.to=="lab" and g.orientationEvent.stage=="resolved" and not g.visited.has("lab") and g.orientationDebrief==null)
 func door_at(pos: Vector2i) -> Dictionary:
@@ -184,10 +195,14 @@ func step(dx: int,dy: int) -> bool:
 		return false
 	var door=door_at(p)
 	if not door.is_empty():
+		if g.map=="dark_street" and door.to=="dark_station" and liminal_strict() and g.liminalChapter.loop==0 and flag("darkPhone") and flag("darkTicket"):
+			g.liminalChapter.loop=1;g.x=8;g.y=12;g.dir="up";g.steps+=1
+			note("The street repeats. You are back beside the phone. Mark the west shopfront, then take the side alley.")
+			return true
 		if not door_open(door) and door.to=="lab" and flag("orientation"):
 			note(attendance_objective());return false
 		if door.has("gate") and not flag(door.gate):
-			note("Speak to Merrin at Relay 06 before entering the gorge." if door.gate=="lastCallAccepted" else "Compare the watch log and severed line, then choose a crossing." if door.gate=="lastCallAccess" else "The staff latch has not aligned. Investigate Key XIII at reception." if door.gate=="keyPassage" else "Align both beacons and ask your partner to bridge the gap." if door.gate=="astralApproach" else "Light both plinths first." if door.gate=="astralCrown" else "Find the ringing phone and ticket window." if door.gate=="darkStreetCleared" else "Read the departures board and talk to June." if door.gate=="darkStationCleared" else "This passage is not yet cleared. Complete your current assignment.")
+			note("Speak to Merrin at Relay 06 before entering the gorge." if door.gate=="lastCallAccepted" else "Compare the watch log and severed line, then choose a crossing." if door.gate=="lastCallAccess" else "The staff latch has not aligned. Investigate Key XIII at reception." if door.gate=="keyPassage" else "Align both beacons and ask your partner to bridge the gap." if door.gate=="astralApproach" else "Light both plinths first." if door.gate=="astralCrown" else "Break the loop, then investigate Lost Property." if door.gate=="darkStreetCleared" and liminal_strict() else "Find the ringing phone and ticket window." if door.gate=="darkStreetCleared" else "Read the departures board and talk to June." if door.gate=="darkStationCleared" else "This passage is not yet cleared. Complete your current assignment.")
 			return false
 		var boarded=g.map=="reception" and door.to=="orientation" and flag("register") and not flag("orientation") and g.elevatorEvent.stage=="unseen"
 		var lab_entry=g.map=="orientation" and door.to=="lab" and flag("orientation") and g.party.is_empty() and g.labIntro=="unseen"
@@ -240,12 +255,16 @@ func field_objectives(holding_postcard:bool=false)->Array:
 				exits=["operations"]
 				if g.rheaMotivation==null and not flag("deployed"):optional=["rival"]
 		"operations":
-			if flag("resolved") and not flag("certification"):ids=["certify"]
-			elif flag("certification") and g.closingChoice==null:ids=["rhea-closing"]
+			if flag("resolved") and not flag("certification"):
+				if liminal_strict() and not g.liminalChapter.mara:exits=["road"]
+				else:ids=["certify"]
+			elif flag("certification") and (g.closingChoice==null or not g.liminalChapter.hook or (flag("darkReunited") and not g.liminalChapter.debrief)):ids=["rhea-closing"]
 			elif not flag("deployed"):ids=["deploy"]
+			elif liminal_strict() and not g.liminalChapter.hook:exits=["road"]
+			elif liminal_strict() and not flag("darkReunited"):exits=["expedition"];optional_exits=["road"]
 			else:exits=["road","expedition"]
 		"road":
-			if flag("resolved"):exits=["operations"]
+			if flag("resolved"):exits=["motel"] if liminal_strict() and not g.liminalChapter.mara else ["operations"]
 			else:
 				exits=["motel"]
 				if not g.rheaCase.offered or (g.rheaCase.found and g.rheaCase.choice==null):optional=["rhea-field"]
@@ -264,7 +283,7 @@ func field_objectives(holding_postcard:bool=false)->Array:
 			optional_exits=["relay"]
 		"motel":
 			if flag("resolved"):
-				if aftercare_status("noor")==2 or (g.witnessCase.choice!=null and not g.witnessCase.reported):ids=["clerk"]
+				if (liminal_strict() and not g.liminalChapter.mara) or aftercare_status("noor")==2 or (g.witnessCase.choice!=null and not g.witnessCase.reported):ids=["clerk"]
 				else:exits=["road"]
 				if Aftercare.ORDER.any(func(who):return aftercare_status(who) in [1,2] and who!="noor" or aftercare_status(who)==1):optional_exits=["hall"]
 			elif not g.evidence.has("clerk"):ids=["clerk"]
@@ -272,18 +291,22 @@ func field_objectives(holding_postcard:bool=false)->Array:
 			else:exits=["hall"]
 		"hall":
 			if flag("resolved"):
+				if liminal_strict() and not g.liminalChapter.mara:exits=["motel"]
 				for who in Aftercare.ORDER:
-					if aftercare_status(who)==1:exits.append(aftercare_definition[who].room)
+					if aftercare_status(who)==1:
+						if liminal_strict() and not g.liminalChapter.mara:optional_exits.append(aftercare_definition[who].room)
+						else:exits.append(aftercare_definition[who].room)
 				if exits.is_empty() and (aftercare_status("inez")==2 or aftercare_status("cal")==2):exits=["thirteen"]
 				if exits.is_empty():exits=["motel"]
 				if not exits.has("motel"):optional_exits=["motel"]
 			elif not g.evidence.has("broadcast"):ids=["broadcastClue"]
 			elif flag("roomAccess"):
-				if attachment_status()!="filed":exits.append("guest04")
-				if recording_status()!="filed":exits.append("guest08")
-				if g.antechamber!="filed":exits.append("guest12")
-				if exits.is_empty():exits=["thirteen"]
-				else:optional_exits=["thirteen"] # Direct confrontation remains available.
+				# The actual missing people are in Room XIII. Optional trials improve
+				# the evidence without presenting a contradictory mandatory route.
+				exits=["thirteen"]
+				if attachment_status()!="filed":optional_exits.append("guest04")
+				if recording_status()!="filed":optional_exits.append("guest08")
+				if g.antechamber!="filed":optional_exits.append("guest12")
 				if g.midpointChoice==null:optional=["rhea-midpoint"]
 			elif not g.evidence.has("clerk") or not g.evidence.has("register"):exits=["motel"]
 			else:ids=["doorClue"]
@@ -319,20 +342,32 @@ func field_objectives(holding_postcard:bool=false)->Array:
 			if flag("resolved"):
 				if aftercare_status("inez")==2:ids.append("inez")
 				if aftercare_status("cal")==2:ids.append("cal")
-				if ids.is_empty():exits=["hall"]
+				if liminal_strict() and not g.liminalChapter.mara:
+					optional.append_array(ids);ids=[];exits=["hall"]
+				elif ids.is_empty():exits=["hall"]
 				if aftercare_status("inez")==0:optional.append("inez")
 				if aftercare_status("cal")==0:optional.append("cal")
 				if aftercare_status("noor")==0 or (witness_status().eligible and g.witnessCase.choice==null):optional.append("occupant")
 				optional.append("rhea-thirteen")
 			elif not flag("spoke"):ids=["occupant"]
-			elif not flag("boss"):ids=["benediction"];optional=["inez","cal"]
+			elif not flag("boss"):
+				var w=liminal_witnesses()
+				if liminal_strict() and (not w.inez or not w.cal):
+					if not w.inez:ids.append("inez")
+					if not w.cal:ids.append("cal")
+				else:ids=["benediction"];optional=["inez","cal"]
 			else:ids=["resolve"];optional=["rhea-thirteen"]
 		"expedition":
 			if flag("darkFiled"):
 				if not flag("darkReunited"):ids=["realm-june-return"]
 				else:exits=["operations"]
-			elif flag("astralFiled"):ids=["realm-dark"]
-			else:ids=["realm-astral"];optional=["realm-guide","realm-dark"]
+			elif flag("astralFiled"):
+				if Liminal.realm_allowed(g,"dark"):ids=["realm-dark"]
+				else:ids=["realm-return-desk"]
+			elif Liminal.realm_allowed(g,"astral"):
+				ids=["realm-astral"];optional=["realm-guide"]
+				if Liminal.realm_allowed(g,"dark"):optional.append("realm-dark")
+			else:exits=["operations"];optional=["realm-guide"]
 		"astral_approach":
 			if flag("astralApproach"):exits=["astral"]
 			elif flag("astralLamps"):ids=["traversal-astral-approach"]
@@ -342,6 +377,9 @@ func field_objectives(holding_postcard:bool=false)->Array:
 		"astral":
 			if flag("astralFiled"):exits=["expedition"]
 			elif flag("astralCrown"):exits=["astral_vault"]
+			elif liminal_strict() and not g.traversal.has("astral-fold"):ids=["astral-fold-console"]
+			elif liminal_strict() and not g.liminalChapter.lens:ids=["astral-witness-lens"]
+			elif liminal_strict() and flag("astralWest") and flag("astralEast"):ids=["astral-terminus"]
 			else:
 				if not flag("astralWest"):ids.append("astral-west")
 				if not flag("astralEast"):ids.append("astral-east")
@@ -351,12 +389,21 @@ func field_objectives(holding_postcard:bool=false)->Array:
 		"dark_street":
 			if flag("darkFiled"):exits=["expedition"]
 			elif flag("darkStreetCleared"):exits=["dark_station"]
+			elif liminal_strict() and g.liminalChapter.loop==3:exits=["dark_lost_property"]
+			elif liminal_strict() and flag("darkPhone") and flag("darkTicket"):
+				if g.liminalChapter.loop==0:exits=["dark_station"]
+				elif g.liminalChapter.loop==1:ids=["dark-loop-marker"]
+				else:ids=["dark-side-alley"]
 			else:
 				if not flag("darkPhone"):ids.append("dark-phone")
 				if not flag("darkTicket"):ids.append("dark-ticket")
+		"dark_lost_property":
+			if g.liminalChapter.lost:exits=["dark_street"]
+			else:ids=["dark-lost-bag"];optional=["dark-lost-june","dark-lost-clock"]
 		"dark_station":
 			if flag("darkFiled"):exits=["dark_street"]
 			elif flag("darkStationCleared"):exits=["dark_platform"]
+			elif liminal_strict() and not g.liminalChapter.lost:exits=["dark_street"]
 			else:
 				if not flag("darkBoard"):ids.append("dark-board")
 				if not flag("darkJune"):ids.append("dark-june")
@@ -614,18 +661,55 @@ func main_assignment()->Dictionary:
 		result.description=room_objective()
 	return result
 # Read-only narrative progression. No new flags or second evidence ledger.
+func liminal_strict()->bool:return Liminal.strict(g)
+func liminal_chapter_details()->Dictionary:
+	if not liminal_strict():return {}
+	var r=g.liminalChapter
+	if r.debrief:return {"title":"EPISODE ZERO / COMPLETE","asset":"liminal-complete","body":"June is home, the Twelve Pines guests are safe. The surviving signal remains an open question."}
+	if r.astral_return:return {"title":"CHAPTER III / THE LAST DEPARTURE","asset":"liminal-loop","body":room_objective() if str(g.map).begins_with("dark_") or g.map=="expedition" else "Return to Bureau Expeditions. Use the Dark Place array to find June." if not flag("darkReunited") else "Return to Rhea in Field Operations for the joint debrief."}
+	if r.hook:return {"title":"CHAPTER II / GEOMETRY WITHOUT MATTER","asset":"liminal-fold","body":room_objective() if str(g.map).begins_with("astral") or g.map=="expedition" else "Go north to Bureau Expeditions. Follow the surviving pulse."}
+	if flag("deployed"):return {"title":"CHAPTER I / THE MISSING ROOM","asset":"liminal-carrier","body":missing_room_progress().next}
+	return {"title":"PROLOGUE / THE MISSING ATTENDANCE","asset":"liminal-evidence","body":room_objective()}
+func liminal_pages(id:String)->Array:return liminal_story.pages.get(id,[]).duplicate(true)
+func liminal_scene(id:String,kind:String="dialogue")->Dictionary:
+	var pages=liminal_pages(id)
+	var message=str(pages[-1].text) if not pages.is_empty() else ""
+	note(message)
+	return {"kind":kind,"pages":pages,"message":message}
+func liminal_witnesses()->Dictionary:return Liminal.witnesses(g)
+func acknowledge_liminal(event:String)->bool:
+	if g.battle!=null or not g.liminalChapter.has(event) or g.liminalChapter[event]:return false
+	match event:
+		"lost":
+			if g.map!="dark_lost_property" or not nearby("dark-lost-bag") or g.liminalChapter.loop!=3:return false
+		"lens":
+			if g.map!="astral" or not nearby("astral-witness-lens") or not g.traversal.has("astral-fold"):return false
+		"mara":
+			if g.map!="motel" or not nearby("clerk") or not flag("resolved"):return false
+		"hook":
+			if g.map!="operations" or not nearby("rhea-closing") or not flag("certification") or g.closingChoice==null:return false
+		"astral_return":
+			if g.map!="expedition" or not nearby("realm-return-desk") or not flag("astralFiled"):return false
+		"debrief":
+			if g.map!="operations" or not nearby("rhea-closing") or not flag("certification") or not flag("darkReunited") or not g.liminalChapter.hook:return false
+		_:return false
+	g.liminalChapter[event]=true
+	note({"lost":"Inventory corrected. Return through the side alley and enter the station.","lens":"The observation trace shows a station sign. Activate both plinths.","mara":"Mara knows the guests are safe. Return to Field Operations.","hook":"Chapter I complete. Follow the surviving pulse to Bureau Expeditions.","astral_return":"Chapter II complete. The Dark Place array has the station address.","debrief":"June is home. The prologue arc is complete, but the source remains unknown."}[event])
+	return true
 func missing_room_progress()->Dictionary:
 	var stage="locate";var title="Find the missing guests";var next="Travel east along the county road to Twelve Pines. Speak with Mara at reception."
 	if not flag("deployed"):
 		stage="unassigned";title="Not yet assigned";next="Complete field evaluation and speak with the case officer."
 	elif flag("certification"):
-		stage="closed";title="Case filed";next="The radio is silent and the guests are safe. Your report records their choice. Return for optional personal requests or follow the separate search for June."
+		stage="closed";title="Case filed";next="The radio is silent and the guests are safe. Your report records their choice."
+		if not g.liminalChapter.hook:next+=" Speak to Rhea in Operations about the signal that survived."
+		else:next+=" Follow the surviving pulse to Bureau Expeditions."
 	elif flag("resolved"):
-		stage="report";title="The guests are safe";next="You stopped the transmission. If you wish, reassure Mara at reception without revealing private testimony. Return west to Field Operations and speak to Certification."
+		stage="report";title="The guests are safe";next="Return to Mara and tell her all three are safe. Respect their private testimony." if liminal_strict() and not g.liminalChapter.mara else "You stopped the transmission. Return west to Field Operations and speak to Certification."
 	elif flag("boss"):
 		stage="decision";title="The radio is quiet";next="Ask how to keep the guests safe at the Room Anchor in Room XIII. Do not leave before choosing a resolution."
 	elif flag("spoke"):
-		stage="carrier";title="The room is sheltering them";next="Speak with Inez and Cal if you wish, then approach Benediction. The carrier is repeating their voices; stop that signal, not the shelter."
+		stage="carrier";title="The room is sheltering them";next="Ask Inez and Cal about what they want now. Then approach Benediction; stop the signal, not the shelter." if liminal_strict() and not liminal_witnesses().values().all(func(v):return v) else "Approach Benediction. The carrier is repeating their voices; stop that signal, not the shelter."
 	elif flag("roomAccess"):
 		stage="threshold";title="The missing doorway is real";next="Enter Room XIII at the east end and talk to Noor. Optional: investigate former Rooms 04, 08 and 12 first to learn a non-destructive way to separate the signal."
 	elif g.evidence.has("clerk"):
@@ -633,7 +717,9 @@ func missing_room_progress()->Dictionary:
 	return {"stage":stage,"title":title,"next":next,"records":g.evidence.size(),"findings":case_findings().filter(func(f):return f.filed).size()}
 # Both the HUD and case file project the same existing evidence ledger.
 func attendance_objective()->String:
-	if g.orientationDebrief!=null:return "Attendance case filed. Go east to the compatibility lab."
+	if g.orientationDebrief!=null:
+		if g.map=="reception":return "June’s search is open. Go east through Briefing to the lab."
+		return "Briefing secured. June is missing. Go east to the lab."
 	if not flag("register"):return "Sign in at Personnel. Rhea needs help finding June."
 	if g.map=="reception":
 		if not g.observations.has(Reception.CLOCK):return "June is missing. Inspect her punch clock (east side)."
@@ -641,7 +727,40 @@ func attendance_objective()->String:
 		return "Both records found. Go east to Vale in Briefing."
 	if not flag("orientation"):return prologue_objective()
 	if not g.observations.has(Reception.CLOCK) or not g.observations.has(Reception.MAIL):return "Return west to Reception for June’s missing clock/mail records."
-	return "Bring the three records to Vale. File the missing-person case."
+	return "Briefing safe. Speak to Vale to open June’s search."
+# One live projection, from the existing committed case and expedition flags.
+# A stabilized room or a filed witness record is not a recovered person.
+func june_search_details()->Dictionary:
+	var available=g.orientationDebrief!=null or flag("deployed")
+	var row={"available":available,"stage":"unopened","title":"","body":""}
+	if not available:return row
+	row.title="MISSING RECRUIT / JUNE — OPEN"
+	if flag("darkFiled"):
+		row.stage="reunited" if flag("darkReunited") else "return"
+		row.title="JUNE / RESCUED"
+		row.body="June is safe at the Bureau." if flag("darkReunited") else "June returned through the tether. Meet her next to the return desk in Bureau Expeditions."
+	elif flag("astralFiled"):
+		row.stage="station";row.title="MISSING RECRUIT / THE LAST TRAIN"
+		row.body="The ticket reads Platform Three, 11:17. The east array in Bureau Expeditions reaches the Dark Place. Follow the telephone and ticket to the station."
+		if liminal_strict() and not g.liminalChapter.astral_return:row.stage="return_report";row.body="Return to the expedition desk with the 11:17 ticket before launching the station rescue."
+	elif flag("darkAccess"):
+		row.stage="dark";row.body="Follow the telephone and ticket through the Dark Place to find June. Return south via the tether whenever you need."
+	elif flag("deployed"):
+		row.stage="search";row.body="June disappeared during the Astral test. Visit Bureau Expeditions, north of Field Operations, and speak to the technician. Start with the west array."
+		if liminal_strict() and not g.liminalChapter.hook:
+			row.stage="awaiting_route";row.body="The test array is unsafe. First resolve Twelve Pines and file your report; Vale is working on June’s return tether."
+		elif liminal_strict() and str(g.map).begins_with("astral"):
+			row.stage="astral";row.body=room_objective()
+		elif liminal_strict() and str(g.map).begins_with("dark_"):
+			row.stage="dark";row.body=room_objective()
+		elif liminal_strict() and flag("astralFiled") and not g.liminalChapter.astral_return:
+			row.stage="return_report";row.body="Bring the ticket to the return desk in Bureau Expeditions. The technician can then open the station route."
+	else:
+		row.stage="preparation"
+		row.body="The station call is our lead. Finish partner training, then get field clearance to follow it."
+		if g.party.is_empty():row.body="The station call is our lead. Meet a partner in the lab so you can follow it safely."
+		elif flag("rival"):row.body="Your partner is ready. Speak to the officer in Field Operations, then go north to Bureau Expeditions."
+	return row
 func reception_clock_stage()->String:return Reception.stage(g)
 func reception_objective()->String:return Reception.objective(g)
 func choose_reception_clock(choice:String)->Dictionary:
@@ -816,11 +935,12 @@ func traversal_details(id:String)->Dictionary:
 	d.active=g.traversal.has(id)
 	d.compatible=Traversal.compatible(data,d,g.party)
 	d.artifact_ready=g.rituals.get(d.artifact,{}).get("traced",false)
-	d.can_activate=id!="staff-passage" and not d.active and flag("deployed") and g.battle==null and g.map==d.map and nearby(d.point) and (not d.has("required_flag") or flag(d.required_flag))
+	d.can_activate=(id!="astral-fold" or flag("astralWest")) and id!="staff-passage" and not d.active and flag("deployed") and g.battle==null and g.map==d.map and nearby(d.point) and (not d.has("required_flag") or flag(d.required_flag))
 	return d
 func establish_traversal(id:String,method:String,partner_index:int=-1)->bool:
 	var d=traversal_details(id)
 	if id=="staff-passage" or d.is_empty() or not d.can_activate:return false
+	if id=="astral-fold" and liminal_strict():return false
 	if method=="artifact":
 		if not d.artifact_ready:return false
 		g.traversal[id]={"method":"artifact","partner":""}
@@ -839,6 +959,18 @@ func establish_traversal(id:String,method:String,partner_index:int=-1)->bool:
 		if not growth.is_empty():message+="\n"+growth
 	note(message)
 	return true
+func align_liminal_fold(orientation:int)->Dictionary:
+	if not liminal_strict() or g.map!="astral" or not nearby("astral-fold-console") or g.battle!=null or g.traversal.has("astral-fold") or not flag("astralApproach"):return {"ok":false}
+	if orientation!=1:return {"ok":false,"message":"The gold marks point away from one another. Try another orientation."}
+	var compatible=Traversal.compatible(data,traversal_definitions["astral-fold"],g.party)
+	if compatible.is_empty():return {"ok":false,"message":"Recover a conscious partner at the Bureau."}
+	# Preserve the existing traversal schema and add its same physical bridge cells.
+	g.traversal["astral-fold"]={"method":"partner","partner":compatible[0].id}
+	var r=liminal_scene("a.fold");r.ok=true
+	return r
+func guardian_ready()->bool:
+	var b=g.battle
+	return b!=null and b.kind=="astral_guardian" and b.observed and b.scanned and b.synced
 func orientation_details()->Dictionary:
 	var d=orientation_definition.duplicate(true)
 	d.found=0
@@ -854,8 +986,9 @@ func resolve_orientation_debrief(choice:String)->Dictionary:
 	g.orientationDebrief=choice
 	var result=witness_pages("INSTRUCTOR VALE","vale",d.choices[choice].response);result.ok=true
 	for page in result.pages:page.sceneAction="vale_relief"
-	result.pages.append({"speaker":"AGENT RHEA","role":"rhea","pose":"talk","sceneAction":"rhea_concern","text":"Thank you. June promised she'd save me a seat. I'm going to save hers. I'll meet you at the lab."})
-	note("FILE 00-00 COMPLETE — June’s missing-person search is open.")
+	result.pages.append({"speaker":"AGENT RHEA","role":"rhea","pose":"concern","expression":"concern","sceneAction":"rhea_concern","text":"I thought if I heard June again, I would run straight to her. I almost did. You kept me here."})
+	result.pages.append({"speaker":"AGENT RHEA","role":"rhea","pose":"talk","expression":"relieved","sceneAction":"rhea_depart","text":"We have somewhere to start now. I want to bring her home. Come on; I’ll meet you in the lab."})
+	note("FILE 00-00 COMPLETE — Briefing secured. June is still missing; her search is open.")
 	return result
 func rhea_personal_scene()->Dictionary:
 	var lines=rhea_personal_definition.opening.duplicate()
@@ -981,14 +1114,14 @@ func antechamber_interaction(id:String,r:Dictionary)->Dictionary:
 		r.kind="antechamberChoice";r.message=d.prompt
 	return r
 func enter_realm(id:String)->Dictionary:
-	if id not in ["astral","dark"] or g.battle!=null or g.map!="expedition" or not flag("deployed") or g.party.is_empty() or not nearby("realm-"+id):return {"ok":false}
+	if id not in ["astral","dark"] or g.battle!=null or g.map!="expedition" or not flag("deployed") or g.party.is_empty() or not nearby("realm-"+id) or not Liminal.realm_allowed(g,id):return {"ok":false}
 	g.flags["astralAccess" if id=="astral" else "darkAccess"]=true
 	visit("astral_approach" if id=="astral" else "dark_street")
 	g.x=16;g.y=20 if id=="astral" else 19;g.dir="up"
 	if flag("darkFiled"):
 		var lines=["The return tether holds. June is safely back at the Bureau. The old lights are still here; you can investigate what happened without looking for her."] if id=="astral" else ["The street is quiet. June is back at the Bureau. The train no longer calls her name."]
 		var recap=realm_page("RECRUIT","",lines);recap.ok=true;return recap
-	var r=realm_page("JUNE","june",realm_story[id].arrival);r.pages[0].speaker="ARRIVAL";r.pages[0].role="";r.pages[0].erase("sceneAction");r.ok=true;return r
+	var r=liminal_scene("a.enter" if id=="astral" else "d.enter") if liminal_strict() else realm_page("JUNE","june",realm_story[id].arrival);r.pages[0].speaker="ARRIVAL";r.pages[0].role="";r.pages[0].erase("sceneAction");r.ok=true;return r
 func realm_page(speaker:String,role:String,lines:Array,expression:String="neutral")->Dictionary:
 	var r=witness_pages(speaker,role,lines,expression)
 	for p in r.pages:
@@ -1003,7 +1136,7 @@ func complete_astral(choice:String)->Dictionary:
 	if choice not in ["listen","return"] or g.battle!=null or g.map!="astral_vault" or not nearby("astral-heart") or not flag("astralCrown") or not flag("astralAccess") or flag("astralFiled"):return {"ok":false}
 	if g.credits>99999960 or g.anchors.Dimensional>9998:return {"ok":false}
 	g.flags.astralFiled=true;g.realmChoices.astral=choice;g.credits+=40;g.anchors.Dimensional+=2
-	var r=realm_page("RECRUIT","",["The ticket still carries the station time, 11:17. June made it home, and now we have a record of where she was held."]) if flag("darkFiled") else realm_page("JUNE","june",realm_story.astral[choice]);r.ok=true;r.pages.append({"speaker":"FIELD RECORD","role":"","asset":"astral-transcript","text":"Astral expedition complete. +40 CR, two Dimensional Anchors. Return through the crossing to the expedition chamber."});r.music_cue="intelligence";return r
+	var r=realm_page("RECRUIT","",["The ticket still carries the station time, 11:17. June made it home, and now we have a record of where she was held."]) if flag("darkFiled") else liminal_scene("a.ticket") if liminal_strict() else realm_page("JUNE","june",realm_story.astral[choice]);r.ok=true;r.pages.append({"speaker":"FIELD RECORD","role":"","asset":"astral-transcript","text":"Astral expedition complete. +40 CR, two Dimensional Anchors. Return through the crossing to the expedition chamber."});r.music_cue="intelligence";return r
 func resolve_dark(choice:String)->Dictionary:
 	if choice not in ["silence","confront"] or g.battle!=null or g.map!="dark_platform" or not nearby("dark-speaker") or not flag("darkAccess") or not flag("darkStationCleared") or flag("darkFiled"):return {"ok":false}
 	if choice=="confront":
@@ -1018,24 +1151,49 @@ func resolve_dark(choice:String)->Dictionary:
 	r.pages.append({"speaker":"FIELD RECORD","role":"","asset":"realm-signal","text":"The Dark Place expedition is complete. +35 CR. "+growth});r.ok=true;return r
 func realm_interaction(id:String)->Dictionary:
 	match id:
+		"astral-fold-console":
+			return note("The gold marks face one another; the passage holds.") if g.traversal.has("astral-fold") else {"kind":"liminalFold","message":"Two gold marks: point them toward each other. The suspended planes between them will meet."}
+		"astral-witness-lens":
+			if not g.traversal.has("astral-fold"):return note("Align the relation console first.")
+			return note("The repeated trace remains distinct from June.") if g.liminalChapter.lens else liminal_scene("a.witness","liminalLens")
+		"dark-loop-marker":
+			if g.liminalChapter.loop==1:g.liminalChapter.loop=2
+			return liminal_scene("d.loop_mark")
+		"dark-side-alley":
+			if g.liminalChapter.loop!=2:return note("Mark the shopfront first." if g.liminalChapter.loop<2 else "The side alley remains stable.")
+			g.liminalChapter.loop=3;return liminal_scene("d.loop_exit")
+		"dark-lost-bag":
+			if liminal_strict() and not g.liminalChapter.lost:
+				if g.liminalChapter.loop!=3:return note("Find the side alley before approaching the station.")
+				return liminal_scene("d.lost","liminalLost")
+			return note("The bag is unchanged. June corrected the inventory; you can leave it here.")
+		"dark-lost-june":
+			return realm_page("JUNE","june",["I remember leaving my jacket in the locker. That isn't the bag I packed."] if not g.liminalChapter.lost else ["The things in here don’t tell us who I am now. Let's get back to the station."],"concern")
 		"realm-guide":
 			if flag("darkFiled"):return realm_page("FIELD TECHNICIAN","",["June is safe. Vale has been helping her settle in. We can still investigate either realm without asking her to return."])
-			if flag("astralFiled"):return realm_page("FIELD TECHNICIAN","",["That ticket matches the call: Platform Three, 11:17. We know where June is now. Use the dark array to reach the street."])
-			return realm_page("FIELD TECHNICIAN","",[str(realm_story.hub[0]),str(realm_story.hub[1]),str(realm_story.hub[2])])
+			if flag("astralFiled"):return liminal_scene("d.brief") if Liminal.realm_allowed(g,"dark") else note("Bring the 11:17 ticket to the return desk first.")
+			return liminal_scene("a.brief") if liminal_strict() else realm_page("FIELD TECHNICIAN","",[str(realm_story.hub[0]),str(realm_story.hub[1]),str(realm_story.hub[2])])
 		"realm-astral","realm-dark":
 			var key="astral" if id=="realm-astral" else "dark"
+			if not Liminal.realm_allowed(g,key):
+				return realm_page("FIELD TECHNICIAN","",["Vale cannot open the return tether yet. Finish the Twelve Pines case and speak to Rhea in Operations." if key=="astral" or not g.liminalChapter.hook else "The station needs an address. Find June’s trace in the Astral Plane and bring the ticket back to this desk."])
 			var briefing=str(realm_story[key].description)
 			if flag("darkFiled"):briefing="June is safe. Return to the landing to inspect the remaining traces of her training test." if key=="astral" else "June is home. Visit the empty street and silent station to inspect the aftermath."
 			elif key=="dark" and flag("astralFiled"):briefing="June's ticket says Platform Three, 11:17. Follow the ringing telephone to the ticket window and reach the station. Bring her home."
 			return {"kind":"realmLaunch","realm":key,"message":briefing} if flag("deployed") else note("Speak with the case officer first.")
 		"realm-june-return":
 			if not flag("darkFiled"):return {}
+			if flag("darkReunited"):return realm_page("JUNE","june",["I'm here. It’s good to hear the Bureau’s ventilation instead of that announcement."],"relieved")
 			g.flags.darkReunited=true
-			return realm_page("JUNE","june",realm_story.dark.reunion[str(g.realmChoices.dark)],"relieved")
-		"dark-june-platform":return realm_page("JUNE","june",realm_story.dark.platform_june,"concern")
+			var reunion=realm_page("JUNE","june",realm_story.dark.reunion[str(g.realmChoices.dark)],"relieved")
+			reunion.pages.append_array(liminal_pages("d.reunion"))
+			return reunion
+		"dark-june-platform":return liminal_scene("d.platform") if liminal_strict() else realm_page("JUNE","june",realm_story.dark.platform_june,"concern")
 		"realm-return-desk":
 			if flag("darkFiled"):return realm_page("FIELD TECHNICIAN","",["June came through! Vale has been sitting with her. She's over by the return desk.", "Go talk to her. She asked me to thank you."])
-			if flag("astralFiled"):return realm_page("FIELD TECHNICIAN","",["You brought back a ticket from the Astral Plane? Let me see. Platform three, 11:17. That's the call we heard last night.", "The other array will take you to that street. Go when you're ready."])
+			if flag("astralFiled"):
+				if not g.liminalChapter.astral_return:return liminal_scene("a.report","liminalAstralReturn")
+				return realm_page("FIELD TECHNICIAN","",["You brought back a ticket from the Astral Plane? Platform three, 11:17. The dark array has the station address. Go when you're ready."])
 			return realm_page("FIELD TECHNICIAN","",["The return tether will bring you here. If your partner needs rest, the recovery case is in Field Operations."])
 		"astral-guide":return realm_page("JUNE","june",realm_story.astral.guide,"concern")
 		"astral-approach-west","astral-approach-east":
@@ -1045,28 +1203,30 @@ func realm_interaction(id:String)->Dictionary:
 				g.flags.astralLamps=true
 				r.message+=" Both beacons are lit. Ask your partner to cross at the broken span.";note(r.message)
 			return r
-		"astral-june":return realm_page("JUNE","june",realm_story.astral.june)
+		"astral-june":return liminal_scene("a.heart") if liminal_strict() else realm_page("JUNE","june",realm_story.astral.june)
 		"astral-heart":
 			if flag("darkFiled"):
 				if flag("astralFiled"):return realm_page("RECRUIT","",["The gate is open. June is safely back at the Bureau. The ticket is only a trace now."])
 				return {"kind":"astralHeart","message":"June made it home. The ticket remains beside the gate: Platform Three, 11:17. Record the trace and return to the Bureau."}
 			if flag("astralFiled"):return realm_page("JUNE","june",["The gate back is still open. The ticket says 11:17. See if you can find the station."])
-			return {"kind":"astralHeart","message":realm_story.astral.heart}
+			return {"kind":"astralHeart","message":"June’s retained outline reaches toward a ticket stamped 11:17. You can call to the echo or quietly record the destination. Neither action traps you here." if liminal_strict() else realm_story.astral.heart}
 		"dark-phone":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["The receiver is silent. June is already on her way back. The tether is at the south end of the street."])
-			realm_observe(id,"darkPhone");return realm_page("JUNE / TELEPHONE","june",realm_story.dark.phone)
+			realm_observe(id,"darkPhone");return liminal_scene("d.phone") if liminal_strict() else realm_page("JUNE / TELEPHONE","june",realm_story.dark.phone)
 		"dark-ticket":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["The ticket is still stamped 11:17. The paper has dried, even in the rain."])
-			realm_observe(id,"darkTicket");return realm_page("JUNE","june",realm_story.dark.ticket)
+			realm_observe(id,"darkTicket");return liminal_scene("d.ticket") if liminal_strict() else realm_page("JUNE","june",realm_story.dark.ticket)
 		"dark-june-street":return realm_page("JUNE","june",realm_story.dark.street_june,"concern")
 		"dark-board":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["Every departure now reads CANCELLED. The last train is finally gone."])
-			realm_observe(id,"darkBoard");return realm_page("JUNE","june",realm_story.dark.board)
+			if liminal_strict() and not g.liminalChapter.lost:return note("Look at the lost property desk first.")
+			realm_observe(id,"darkBoard");return liminal_scene("d.board") if liminal_strict() else realm_page("JUNE","june",realm_story.dark.board)
 		"dark-june":
-			g.flags.darkJune=true;return realm_page("JUNE","june",realm_story.dark.june)
+			if liminal_strict() and not g.liminalChapter.lost:return note("June is looking at the bag by Lost Property.")
+			g.flags.darkJune=true;return liminal_scene("d.june") if liminal_strict() else realm_page("JUNE","june",realm_story.dark.june)
 		"dark-signal":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["The signal is quiet. The exit light is still on."])
-			realm_observe(id,"darkSignal");return realm_page("JUNE","june",realm_story.dark.signal,"focused")
+			realm_observe(id,"darkSignal");return liminal_scene("d.circuit") if liminal_strict() else realm_page("JUNE","june",realm_story.dark.signal,"focused")
 		"dark-speaker":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["The speaker is silent. The platform is empty. Follow the stairs south to the waiting room."])
 			return {"kind":"darkResolution","message":realm_story.dark.resolution,"can_silence":flag("darkSignal")}
@@ -1074,18 +1234,33 @@ func realm_interaction(id:String)->Dictionary:
 func room_objective()->String:
 	if LastCall.is_map(str(g.map)):return LastCall.objective(g)
 	if g.map=="relay" and g.lastCall.accepted and not g.lastCall.reported:return LastCall.objective(g)
+	if liminal_strict() and flag("resolved") and not g.liminalChapter.mara:
+		match g.map:
+			"thirteen":return "All three guests are safe. Speak to Mara in reception; personal requests are optional."
+			"hall":return "Return west to Mara. You can revisit any guest's room if you promised to help."
+			"motel":return "Tell Mara all three guests are safe. Respect their private testimony."
 	var aftermath=Aftercare.objective(g,aftercare_definition)
 	if not aftermath.is_empty():return aftermath
 	if g.map=="expedition":
+		if not Liminal.realm_allowed(g,"astral"):return "Finish the Twelve Pines report and speak to Rhea first."
 		if flag("darkFiled"):return "June is safe. Return south to Field Operations." if flag("darkReunited") else "June is back. Speak with her by the return desk."
-		if flag("astralFiled"):return "11:17 • Platform Three. Enter the Dark Place (east array)."
+		if flag("astralFiled"):return "Report the 11:17 ticket to the expedition desk." if not Liminal.realm_allowed(g,"dark") else "11:17 • Platform Three. Enter the Dark Place (east array)."
 		return "Find June. Speak to the technician; start at the west array."
 	if g.map=="astral_approach":return "Walk north across the bridge." if flag("astralApproach") else "Ask your partner to bridge the gap." if flag("astralLamps") else "Light both beacons ("+str(int(flag("astralLampWest"))+int(flag("astralLampEast")))+"/2)."
 	if g.map=="astral":
 		if flag("astralFiled"):return "2/2 plinths. Return south to Bureau Expeditions."
+		if liminal_strict():
+			if not g.traversal.has("astral-fold"):return "Align the gold marks at the relation console on the west platform."
+			if not g.liminalChapter.lens:return "Cross the Fold and inspect the observation lens."
+			if flag("astralWest") and flag("astralEast") and g.liminalChapter.guardian==null:return "Two locks open. Approach Phantaxis at the Heart gate."
 		if flag("astralCrown"):return "2/2 plinths. North gate open; record the ticket." if flag("darkFiled") else "2/2 plinths. North gate open; find June at the heart."
 		return "Light the west and east plinths ("+str(int(flag("astralWest"))+int(flag("astralEast")))+"/2)."
 	if g.map=="astral_vault":return "Return south through the crossing." if flag("astralFiled") else "Record the ticket at the heart." if flag("darkFiled") else "Speak with June. Approach the heart."
+	if g.map=="dark_street" and liminal_strict() and flag("darkPhone") and flag("darkTicket") and g.liminalChapter.loop<3:
+		return ["Walk to the lit station entrance.","Mark the west shopfront; the street returned you to the phone.","Take the side alley at the western end."][int(g.liminalChapter.loop)]
+	if g.map=="dark_lost_property":return "Return to the street. The station entrance is stable." if g.liminalChapter.lost else "Inspect June’s bag tag and verify the inventory with her."
+	if g.map=="dark_street" and liminal_strict() and g.liminalChapter.loop==3 and not g.liminalChapter.lost:return "Enter Lost Property at the west end of the side alley."
+	if g.map=="dark_station" and liminal_strict() and not g.liminalChapter.lost:return "Return to Last Street; visit Lost Property first."
 	if g.map=="dark_street":return "June is safe. Return south through the tether." if flag("darkFiled") else "The station entrance is north." if flag("darkStreetCleared") else "Find the ringing phone and ticket window."
 	if g.map=="dark_station":return "Return south to Last Street." if flag("darkFiled") else "Platform three is north." if flag("darkStationCleared") else "Read the departures board and talk to June."
 	if g.map=="dark_platform":return "Return south when ready." if flag("darkFiled") else "Find the signal switch and the loudspeaker."
@@ -1097,25 +1272,32 @@ func room_objective()->String:
 		if g.rheaMotivation==null and not flag("deployed"):return "Talk to Rhea, or go east to Field Operations."
 		return "Field Operations is east."
 	if g.map=="operations":
-		if flag("resolved"):return "File your report at Certification." if not flag("certification") else "Speak with Rhea." if g.closingChoice==null else "Preliminary certification complete."
+		if flag("resolved"):
+			if not flag("certification"):return "Return to Mara first." if liminal_strict() and not g.liminalChapter.mara else "File your report at Certification."
+			if g.closingChoice==null or not g.liminalChapter.hook:return "Speak with Rhea about the report and the signal."
+			if flag("darkReunited") and not g.liminalChapter.debrief:return "Speak with Rhea for the joint debrief."
+			if liminal_strict() and not flag("darkReunited"):return "Go north to Bureau Expeditions. Follow the surviving signal."
+			return "The case is filed. Continue investigating."
 		if not flag("deployed"):return "Speak to the case officer for field clearance."
 		if flag("darkFiled"):return "East: Twelve Pines. June is safe." if flag("darkReunited") else "East: Twelve Pines. North: meet June at Expeditions."
-		return "Choose an investigation — east: Twelve Pines; north: June."
+		return "East: Twelve Pines. Vale is preparing June’s return route." if liminal_strict() and not g.liminalChapter.hook else "Choose an investigation — east: Twelve Pines; north: June."
 	if g.map=="road":
-		if flag("resolved"):return "Return west to Field Operations for certification."
+		if flag("resolved"):return "Return east to Mara and tell her the guests are safe." if liminal_strict() and not g.liminalChapter.mara else "Return west to Field Operations for certification."
 		if g.rheaCase.offered and g.rheaCase.found and g.rheaCase.choice==null:return "Return the form to Rhea, or travel east to Twelve Pines."
 		if not g.visited.has("motel"):return "Twelve Pines is east. Rhea waits by the recovery wagon."
 		return "Twelve Pines is east. The marked forest and survey trails are optional."
 	if g.map=="motel":
+		if flag("resolved") and liminal_strict() and g.liminalChapter.mara:return "Leave west for the road and Field Operations. You can return for personal requests."
+		if flag("resolved") and liminal_strict() and not g.liminalChapter.mara:return "Speak with Mara. Tell her all three guests are safe."
 		if not g.evidence.has("clerk"):return "Speak with Mara at the reception desk."
 		if not g.evidence.has("register"):return "Inspect the room register beside the desk."
 		return "Enter the guest corridor. Rooms 04, 08 and 12 hold independent traces."
 	if g.map=="hall":
 		if not g.evidence.has("broadcast"):return "Investigate the radio recording."
-		if flag("roomAccess"):return "Investigate Rooms 04, 08 and 12, or enter Room XIII directly." if case_findings().any(func(f):return not f.filed) else "Three findings filed. Room XIII is at the eastern end."
+		if flag("roomAccess"):return "Room XIII is east. Rooms 04, 08 and 12 are optional." if case_findings().any(func(f):return not f.filed) else "Three findings filed. Room XIII is at the eastern end."
 		return "Inspect the room-number discrepancy and return to Mara if needed."
 	if g.map=="thirteen" and not flag("spoke"):return "Speak to Noor before approaching the carrier."
-	if g.map=="thirteen" and not flag("boss"):return "Hear Inez and Cal if you wish; approach Benediction when ready."
+	if g.map=="thirteen" and not flag("boss"):return "Ask both Inez and Cal what they want; then approach the carrier." if liminal_strict() and not liminal_witnesses().values().all(func(v):return v) else "Approach Benediction. Stop the carrier, not the room."
 	if g.map=="guest04":
 		match attachment_status():
 			"placed":return "Leave Room 04. Return to compare the arrangement."
@@ -1287,6 +1469,12 @@ func interact(id: String) -> Dictionary:
 		return note("You rest beside the wagon while your partners drink and recover. Health, techniques and minimum field anchors replenished. The road is open to Twelve Pines.")
 	if id==Reception.CONTACT:return reception_rhea()
 	var aftercare=aftercare_interaction(id)
+	if id=="clerk" and g.map=="motel" and flag("resolved") and liminal_strict() and not g.liminalChapter.mara:
+		var report=liminal_scene("m.after.mara","liminalMaraReport")
+		if not aftercare.is_empty():report.pages.append_array(aftercare.get("pages",[]))
+		elif g.witnessCase.choice!=null and not g.witnessCase.reported:
+			var private_report=mara_witness_dialogue();report.pages.append_array(private_report.get("pages",[]))
+		return report
 	if not aftercare.is_empty():return aftercare
 	if id in [rhea_definition.contact,rhea_definition.object]:return rhea_field_interaction(id)
 	var realm=realm_interaction(id)
@@ -1311,9 +1499,12 @@ func interact(id: String) -> Dictionary:
 				g.observations.append(Reception.COMPARE);r=note(Reception.RECORDS[Reception.COMPARE].text);r.observation={"id":Reception.COMPARE,"title":Reception.RECORDS[Reception.COMPARE].title,"asset":o.asset,"first":true}
 		if g.map=="orientation" and not flag("orientation"):
 			if id=="call" and g.orientationEvent.stage in ["breach","choice"]:
-				g.orientationEvent.stage="choice";r.kind="orientationResponse";r.message="A woman asks Vale which door leads home. Rhea thinks it is June. A false doorway glimmers beside the queue. Ground the room or trace where the voice seems to be standing."
+				g.orientationEvent.stage="choice";r.kind="orientationResponse";r.message="The voice is caught between the station and this room. Close the unstable doorway without crossing it. Count the people who are here, or trace where the voice is coming from."
 			elif id==prologue_response_target():
 				g.orientationEvent.stage="ready";r.message=interactive_prologue_definition.choices[g.orientationEvent.choice].found;note(r.message)
+				var chosen=interactive_prologue_definition.choices[g.orientationEvent.choice]
+				r.pages=[{"speaker":"RECRUIT","role":"recruit","text":str(chosen.recruit)},{"speaker":"AGENT RHEA","role":"rhea","pose":"concern","expression":"concern","sceneAction":"rhea_concern","text":str(chosen.reaction)}]
+				r.music_cue="stability"
 		r=antechamber_interaction(id,recording_interaction(id,attachment_interaction(id,r)))
 		if id=="key-staff-hatch":return key_staff_inspection(r)
 		if id=="key-staff-ledger" and first:
@@ -1332,7 +1523,13 @@ func interact(id: String) -> Dictionary:
 			if not growth.is_empty():note(growth)
 			return {"kind":"dialogue","pages":antechamber_definition.memoryPages.duplicate(true),"message":last_message}
 		"rhea-closing":
-			if g.closingChoice!=null:return witness_pages("AGENT RHEA","rhea",["Next time, I'm getting there first."])
+			if g.closingChoice!=null:
+				if not g.liminalChapter.hook:
+					if flag("darkReunited"):
+						return {"kind":"liminalHook","message":"Review the original trace.","pages":[{"speaker":"AGENT RHEA","role":"rhea","text":"We brought June back. I asked Vale to compare the records: the motel transmitter repeated a pulse the test array had received earlier."},{"speaker":"INSTRUCTOR VALE","role":"vale","text":"That doesn’t tell us who caused the signal. We have the evidence we need to close these reports and leave the question open."}]}
+					return liminal_scene("m.hook","liminalHook")
+				if flag("darkReunited") and not g.liminalChapter.debrief:return liminal_scene("d.epilogue","liminalDebrief")
+				return witness_pages("AGENT RHEA","rhea",["June is home. Let's let that matter." if flag("darkReunited") else "Head north to the expedition chamber. Vale is waiting."])
 			var pages=climax_definition.closing.duplicate(true)
 			if g.rheaMotivation!=null:pages.append({"speaker":"AGENT RHEA","role":"rhea","pose":"concern","sceneAction":"rhea_closing","text":rhea_personal_definition.choices[g.rheaMotivation].closing})
 			if g.observations.has("key-staff-ledger"):pages.append({"speaker":"AGENT RHEA","role":"rhea","pose":"talk","sceneAction":"rhea_closing","text":"The blank lines in Mara’s ledger weren't missing data. They were room for a decision. I put that in my report."})
@@ -1343,12 +1540,17 @@ func interact(id: String) -> Dictionary:
 			return note("The Astral test platform is back at the Bureau's expedition chamber. This archive only contains the record of June's disappearance.")
 		"astral-west","astral-east":
 			if not flag("astralAccess"):return note("The gate is not connected to the Bureau.")
+			if liminal_strict() and not g.liminalChapter.lens:return note("Align the Fold and inspect the lens first.")
 			var key="astralWest" if id=="astral-west" else "astralEast"
 			g.flags[key]=true
 			var r=note(realm_story.astral.cross_west if id=="astral-west" else realm_story.astral.cross_east)
 			if id=="astral-west":r.music_cue="unobservable"
 			return r
 		"astral-terminus":
+			if liminal_strict() and g.liminalChapter.guardian==null:
+				if not g.liminalChapter.lens or not flag("astralWest") or not flag("astralEast"):return note("Inspect the lens and activate both plinths.")
+				if not begin_battle("AWE-110","astral_guardian","Astral Interference",true):return note("Recover your partner before approaching the manifestation.")
+				return liminal_scene("a.guard","battle")
 			if not flag("astralCrown"):return note("Two locks are still on the gate. Visit both plinths.")
 			return note(realm_story.astral.gate)
 		"register":
@@ -1394,6 +1596,11 @@ func interact(id: String) -> Dictionary:
 			var r=dialogue(id)
 			if first:
 				r.pages=assignment_definition.pages.duplicate(true)
+				if liminal_strict():
+					r.pages[0].text="Three guests disappeared at Twelve Pines last night. Vale is still trying to stabilize the test array so we can follow June’s call."
+					r.pages[-1].text="First, take the east road to Twelve Pines. When you come back, we'll review what Vale found and prepare the expedition north."
+					for page in r.pages:
+						if page.get("role","")=="rhea":page.text="I'll meet you on the road. Mara's been on her own all night. We can help the people we can reach."
 				if g.orientationDebrief!=null:r.pages.insert(3,{"speaker":"CASE OFFICER","role":"officer","text":orientation_definition.choices[g.orientationDebrief].dispatch})
 			elif g.orientationDebrief!=null:r.pages[1].text=orientation_definition.choices[g.orientationDebrief].dispatch+" Your field kit is replenished."
 			return r
@@ -1403,13 +1610,16 @@ func interact(id: String) -> Dictionary:
 		"clerk":
 			var known=g.evidence.has("clerk")
 			evidence("clerk")
-			if not known:return dialogue(id)
+			if not known:return liminal_scene("m.mara") if liminal_strict() else dialogue(id)
 			return mara_witness_dialogue()
-		"registerClue":evidence("register");return dialogue(id)
+		"registerClue":
+			evidence("register");return liminal_scene("m.register") if liminal_strict() else dialogue(id)
 		"broadcastClue":
 			var already_open=flag("roomAccess")
 			evidence("broadcast");var r=dialogue(id)
-			if flag("roomAccess"):r.theory="00-13";r.threshold_revealed=not already_open
+			if flag("roomAccess"):
+				r.theory="00-13";r.threshold_revealed=not already_open
+				if not already_open and liminal_strict():r.kind="liminalRadio";r.pages=liminal_pages("m.radio")
 			if artifact_details("phone").can_use:r.artifact_use="phone"
 			return r
 		"doorClue":
@@ -1426,7 +1636,7 @@ func interact(id: String) -> Dictionary:
 			var known=flag("spoke")
 			g.flags.spoke=true
 			if not known:
-				var r=dialogue(id)
+				var r=liminal_scene("m.enter") if liminal_strict() else dialogue(id)
 				r.pages.append({"speaker":"NOOR","role":"occupant","pose":"talk","sceneAction":"noor_first","text":"Inez and Cal are here. Whenever you are ready, ask them what they want. I can speak about what happened to me, not for everyone else."})
 				var theory=g.caseTheories.get("00-13",{}).get("conclusion","")
 				if theory=="protective":r.pages[0].text="You think this room might be protecting us? Thank you for asking first. "+r.pages[0].text
@@ -1440,10 +1650,14 @@ func interact(id: String) -> Dictionary:
 				return {"kind":"witnessChoice","message":"NOOR: You found our rooms. Inez and Cal are resting here. Mara helped all three of us, and she must be worried. We want her to know we’re safe. Please give her a private message or leave a note without our names. Which would you prefer?"}
 			return dialogue(id)
 		"benediction":
-			if not flag("spoke"):return note("Speak to the occupant first.")
+			if not flag("spoke"):return note("Speak to Noor first.")
+			if liminal_strict() and not flag("boss"):
+				var w=liminal_witnesses()
+				if not w.inez or not w.cal:
+					return witness_pages("AGENT RHEA","rhea",["Before we stop the signal, we need to know what the people actually want. Ask "+("Inez about her letter and her plans" if not w.inez else "Cal about his recording and a moment of silence")+(" and Cal about both topics." if not w.inez and not w.cal else ".")])
 			if flag("boss"):return note("Their transmitter is quiet. BENEDICTION: If you protect the room, perhaps we misjudged you.")
 			if not begin_battle("AWE-064","boss","Broadcast Interference",true):return note("Recover your partners before approaching the carrier.")
-			var r=dialogue(id);r.kind="battle";r.pages=climax_definition.opening.duplicate(true)+r.pages
+			var r=dialogue(id);r.kind="battle";r.pages=liminal_pages("m.confront") if liminal_strict() else climax_definition.opening.duplicate(true)+r.pages
 			if carrier_protocol().count==3:r.pages.append({"speaker":"AGENT RHEA","role":"rhea","sceneAction":"rhea_carrier","pose":"talk","text":"Your three experiments tell us which signal belongs to the room. Observe, scan and reconcile to isolate the intruder. You don’t have to attack to make it show itself."})
 			if g.antechamber=="filed":r.pages.push_front({"speaker":"NOOR","role":"occupant","pose":"concern","sceneAction":"noor_concern","text":"You found the note? We meant to leave. I can hear our old promises playing back in the walls. Please make it possible for us to choose again."})
 			if g.midpointChoice!=null:r.pages.push_front({"speaker":"FIELD TRANSCRIPT","role":"rhea","pose":"concern","text":midpoint_definition.choices[g.midpointChoice].boss})
@@ -1456,9 +1670,10 @@ func interact(id: String) -> Dictionary:
 			if flag("resolved"):
 				if g.decision=="protect":recover()
 				return note("The sanctuary is stable. Return to Field Operations.")
-			return {"kind":"resolve","message":"The carrier is quiet. Choose a way to preserve the guests’ safety and future agency.","options":climax_definition.options.duplicate(true)}
+			return {"kind":"resolve","message":"The carrier is quiet. Choose how to preserve the guests’ safety and freedom to leave.","options":climax_definition.options.duplicate(true),"pages":liminal_pages("m.resolve") if liminal_strict() else []}
 		"certify":
 			if not flag("resolved"):return note("Certification pending field resolution.")
+			if liminal_strict() and not g.liminalChapter.mara and not flag("certification"):return note("You found the guests. Before filing the report, return to Mara at Twelve Pines and let her know they’re safe.")
 			if flag("certification"):return note("CERTIFICATION 01 • JUNIOR FIELD AGENT. Your record remains on file.")
 			g.completed=true;g.flags.certification=true
 			var options=climax_definition.options.filter(func(o):return o.id==g.decision)
@@ -1478,8 +1693,8 @@ func interact(id: String) -> Dictionary:
 			if g.witnessCase.reported:pages.append("Mara knows they’re safe. Your private witness statement stays sealed.")
 			else:pages.append("Their identities stay private.")
 			if g.observations.any(func(x):return str(x).begins_with("interview-inez-")) and g.observations.any(func(x):return str(x).begins_with("interview-cal-")):pages.append("Inez and Cal told you what they need. We’ll respect that.")
-			pages.append("You earned your field certification. There’s something else: the signal predates Twelve Pines. We call it Axiom.")
-			pages.append("Rhea is waiting by the desk. Go talk to her.")
+			pages.append("Three people located, carrier quiet, refuge stable. You completed this field assignment and earned junior field certification.")
+			pages.append("Vale has been comparing the signal with June’s call. Rhea is waiting by the desk. Go talk to her.")
 			var r=witness_pages("CASE OFFICER","officer",pages)
 			r.music_cue="ending";return r
 		"mile-zero":
@@ -1888,12 +2103,20 @@ func bind_details(anchor:String)->Dictionary:
 	var chance=bind_chance(anchor);var quantity=int(g.anchors.get(anchor,0))
 	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":Phenomena.protocol_label(b,str(e.protocol)),"hint":Phenomena.hint(b) if not Phenomena.id(b).is_empty() else e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
 func enemy_intent()->Dictionary:
-	return {} if g.battle==null else LastCall.plan(g.battle) if g.battle.kind=="last_call" else Rules.intent(data,g.battle)
+	if g.battle==null:return {}
+	var b=g.battle
+	if b.kind=="astral_guardian":
+		if b.observed and b.scanned and b.synced:return {"kind":"settle","move":"","caption":"STABLE ANGLE · resolve"}
+		if int(b.turn)%3==0:return {"kind":"charge","move":"","caption":"UNSEEN ANGLE · observe the reflection"}
+		if b.charging:return {"kind":"test","move":"Fold","caption":"FOLD · brace or trace"}
+		return {"kind":"test","move":"Strike","caption":"REFRACTION · establish resonance"}
+	return LastCall.plan(b) if b.kind=="last_call" else Rules.intent(data,b)
 func forecast()->String:
 	return str(enemy_intent().get("caption",""))
 func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
 	if b.kind=="last_call" and g.lastCall.outcome==null:g.lastCall.outcome="overpower"
+	if b.kind=="astral_guardian" and g.liminalChapter.guardian==null:g.liminalChapter.guardian="defeat"
 	var additional=mini(5,int(b.get("opponent_index",0)))
 	var experience=(5 if bound else 8)+additional*4
 	var credit_reward=(5 if bound else 10)+additional*5
@@ -2001,6 +2224,12 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		if b.kind!="last_call" or arg!="release" or int(b.last_call.cycles)!=2:return {"ok":false}
 		g.lastCall.outcome="release";learn(e.id,1)
 		var result=victory(false);result.last_call_release=true;note("The two cycles agree. The voice releases the carrier without another attack.");return result
+	if kind=="guardian":
+		if arg!="stabilize" or not guardian_ready():return {"ok":false}
+		g.liminalChapter.guardian="stabilize"
+		var result=victory(false);result.guardian_stabilized=true
+		note("The reflection holds without forcing Phantaxis to remain visible. It withdraws; the gate is stable.")
+		return result
 	if kind=="calibrate":
 		if arg!="complete" or not training_details().get("ready",false):return {"ok":false}
 		var result=victory(false);g.flags.trainingCalibrated=true;result.training_calibrated=true
@@ -2121,6 +2350,8 @@ func save_case(path=SAVE_PATH)->bool:
 		# New guest-room IDs are additive but old runtimes do not know them.
 		# Keep the pre-expansion save byte-for-byte before its first upgrade.
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("liminalChapter") and not FileAccess.file_exists(path+".pre-liminal-chapters"):
+			if DirAccess.copy_absolute(to,to+".pre-liminal-chapters")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("realmChoices") and not FileAccess.file_exists(path+".pre-realm-levels"):
 			if DirAccess.copy_absolute(to,to+".pre-realm-levels")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("rheaMotivation") and not FileAccess.file_exists(path+".pre-return-relation"):
@@ -2246,6 +2477,8 @@ func load_case(path=SAVE_PATH)->bool:
 	if c.flags.get("securedSanctuary",false) and (not c.flags.get("resolved",false) or c.get("decision")!="secure"):return false
 	if not c.has("closingChoice"):c.closingChoice=null
 	if c.closingChoice!=null and (not c.closingChoice is String or not climax_definition.responses.has(c.closingChoice) or not c.flags.get("certification",false)):return false
+	if not c.has("liminalChapter"):c.liminalChapter=Liminal.legacy()
+	if not Liminal.valid(c):return false
 	if not c.has("midpointChoice"):c.midpointChoice=null
 	if c.midpointChoice!=null and (not c.midpointChoice is String or not midpoint_definition.choices.has(c.midpointChoice) or not c.flags.get("deployed",false) or not c.flags.get("roomAccess",false)):return false
 	if not c.has("labIntro"):c.labIntro="legacy" if not c.party.is_empty() or c.flags.get("training",false) else "unseen"
@@ -2306,6 +2539,7 @@ func load_case(path=SAVE_PATH)->bool:
 		var b=c.battle
 		if not b is Dictionary or not b.get("enemy") is Dictionary or not data.entities.has(b.enemy.get("id")):return false
 		if not Phenomena.valid(b,str(c.map)):return false
+		if b.kind=="astral_guardian" and (c.map!="astral" or b.enemy.id!="AWE-110" or not b.get("trainer",false) or not c.liminalChapter.lens or c.liminalChapter.guardian!=null or not c.flags.get("astralWest",false) or not c.flags.get("astralEast",false)):return false
 		if b.has("calibration_step"):
 			var stage=b.calibration_step
 			if b.kind!="training" or c.map!="lab" or not b.get("trainer",false) or b.enemy.id!="AWE-010" or c.flags.get("training",false):return false

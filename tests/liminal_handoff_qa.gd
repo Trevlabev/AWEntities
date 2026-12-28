@@ -27,7 +27,7 @@ func run():
  var officer=s.map_data().points.filter(func(p):return p.id=="deploy")[0]
  s.g.x=int(officer.x);s.g.y=int(officer.y)+1
  var dispatch=s.interact("deploy")
- ck(dispatch.pages.any(func(p):return "two" in p.text.to_lower() and "case" in p.text.to_lower()),"dispatcher explicitly distinguishes the two investigations")
- ck(dispatch.pages.any(func(p):return "north" in p.text.to_lower() and "June" in p.text),"June route named in dispatcher scene")
- ck("June" in s.room_objective() and "Twelve Pines" in s.room_objective(),"both unlocked investigations appear in shared field objective")
+ ck(dispatch.pages.any(func(p):return "twelve pines" in p.text.to_lower() and "June" in p.text),"dispatcher explicitly distinguishes the investigation and June’s search")
+ ck(dispatch.pages.any(func(p):return "north" in p.text.to_lower() and "twelve pines" in p.text.to_lower()),"dispatcher gives ordered directions")
+ ck("Twelve Pines" in s.room_objective() and s.june_search_details().stage=="awaiting_route","first chapter precedes the blocked expedition")
  quit(1 if failures else 0)

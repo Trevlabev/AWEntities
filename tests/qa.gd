@@ -28,7 +28,7 @@ func fight(s):
 	check(tries<40,"battle resolves")
 func _initialize():
 	var s=State.new()
-	check(s.data.maps.size()==27 and s.data.maps.has("listening_gorge") and s.data.maps.has("listening_vault") and s.data.entities.size()==151,"recovered reference, guest rooms, expeditions and two connected listening house maps")
+	check(s.data.maps.size()==28 and s.data.maps.has("dark_lost_property") and s.data.maps.has("listening_gorge") and s.data.maps.has("listening_vault") and s.data.entities.size()==151,"recovered reference, guest rooms, expeditions and two connected listening house maps")
 	for id in s.data.maps:
 		var node=load("res://scenes/Map_"+id+".tscn").instantiate()
 		check(node.get_node("Ground") is TileMapLayer and node.get_node("Ground").get_used_cells().size()==int(s.data.maps[id].width*s.data.maps[id].height),"actual editable scene "+id)
@@ -47,7 +47,10 @@ func _initialize():
 	visit(s,"mile-zero");visit(s,"mile-receiver");visit(s,"mile-culvert");go(s,Vector2i(10,2));visit(s,"mile-survey");go(s,Vector2i(10,18));visit(s,"mile-zero");check(s.flag("mileFiled"),"connected native Mile Zero")
 	go(s,Vector2i(22,4));visit(s,"story-keyrack");check(s.g.observations.has("story-keyrack") and s.g.evidence.is_empty(),"independent environmental observation")
 	visit(s,"clerk");visit(s,"registerClue");go(s,Vector2i(18,6));visit(s,"broadcastClue");check(s.flag("roomAccess"),"canonical three-record threshold")
-	go(s,Vector2i(18,6));visit(s,"occupant");visit(s,"benediction");fight(s);check(s.flag("boss"),"native boss encounter")
-	visit(s,"resolve");check(s.resolve("protect"),"sanctuary decision");go(s,Vector2i(1,6));go(s,Vector2i(1,6));go(s,Vector2i(1,6));go(s,Vector2i(1,6));visit(s,"certify");check(s.g.completed,"native complete main episode")
+	go(s,Vector2i(18,6));visit(s,"occupant");
+	for row in [["inez","letter"],["inez","future"],["cal","signal"],["cal","silence"]]:
+		visit(s,row[0]);check(s.commit_witness_interview(row[0],row[1]).pages.size()>0,"witness response")
+	visit(s,"benediction");fight(s);check(s.flag("boss"),"native boss encounter")
+	visit(s,"resolve");check(s.resolve("protect"),"sanctuary decision");go(s,Vector2i(1,6));go(s,Vector2i(1,6));visit(s,"clerk");check(s.acknowledge_liminal("mara"),"Mara knows");go(s,Vector2i(1,6));go(s,Vector2i(1,6));visit(s,"certify");check(s.g.completed,"native complete main episode")
 	check(s.save_case("user://qa-native.json"),"native atomic save");var restored=State.new();check(restored.load_case("user://qa-native.json") and restored.g.completed and restored.g.observations.has("story-keyrack"),"native restore exact committed event")
 	print("CHECKS: ",n);quit(1 if failed else 0)

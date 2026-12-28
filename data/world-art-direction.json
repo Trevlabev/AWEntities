@@ -1788,5 +1788,57 @@
     "atmosphere": "",
     "battle": "lastcall",
     "floor": "listening-vault"
+  },
+  "dark_lost_property": {
+    "label": "LOST PROPERTY — CLAIMS WINDOW",
+    "ink": "#d0af7a",
+    "tint": "#817f64",
+    "walls": [
+      "wall-motel",
+      "wall-column",
+      "wall-motel",
+      "wall-banner",
+      "wall-motel",
+      "wall-column",
+      "wall-motel",
+      "wall-motel"
+    ],
+    "dressing": [],
+    "zones": [
+      [
+        "UNCLAIMED",
+        3,
+        3,
+        13,
+        2
+      ],
+      [
+        "CLAIMS COUNTER",
+        7,
+        5,
+        5,
+        2
+      ],
+      [
+        "EXIT",
+        7,
+        10,
+        5,
+        2
+      ]
+    ],
+    "lights": [
+      [
+        9,
+        5
+      ],
+      [
+        9,
+        10
+      ]
+    ],
+    "atmosphere": "dust",
+    "battle": "dark",
+    "floor": "dark-lost-property"
   }
 }

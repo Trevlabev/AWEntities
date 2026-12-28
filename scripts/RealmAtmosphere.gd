@@ -5,7 +5,7 @@ var elapsed=0.0
 var indoors=false
 var reduced=false
 func configure(m:Dictionary,reduce:bool,id:String):
- name="RealmAtmosphere";bounds=Vector2(float(m.width)*24,float(m.height)*24);indoors=id=="dark_station";reduced=reduce;set_process(not reduce);z_index=4
+ name="RealmAtmosphere";bounds=Vector2(float(m.width)*24,float(m.height)*24);indoors=id in ["dark_station","dark_lost_property"];reduced=reduce;set_process(not reduce);z_index=4
 func _process(delta:float):
  elapsed+=delta;queue_redraw()
 func _draw():

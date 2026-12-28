@@ -20,6 +20,10 @@ func run():
 	await press(m,"ALTERED ITEMS");check(m.layer.name=="AlteredItems","actual multi-item collection")
 	check(m.layer.find_children("*","Button",true,false).any(func(n):return n.text=="UNLISTED EXTENSION"),"second item selectable beside chronal index")
 	m.close_panel();m.state.visit("hall");m.state.g.x=6;m.state.g.y=5;m.state.evidence("clerk");m.state.evidence("register");m.load_map();m.handle(m.state.interact("broadcastClue"));await process_frame
+	# First complete the newly authored radio scene; the original ritual is still exposed.
+	for page in range(16):
+		if m.layer.find_children("*","Button",true,false).any(func(b):return b.text.begins_with("CONSULT EXTENSION")):break
+		m.advance_page();await process_frame
 	await press(m,"CONSULT EXTENSION")
 	check(m.state.g.rituals.phone.traced and m.state.g.research["AWE-063"].proof.voice_trace,"actual trace appears without consuming anchor")
 	for player in m.find_children("*","AudioStreamPlayer",true,false):player.stop()

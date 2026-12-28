@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="168" viewBox="0 0 240 168">
+<path d="M12 15L215 15L231 3L28 3Z" fill="#554c3f" stroke="#b6a079" stroke-width="2"/>
+<path d="M12 15H215V153H12Z" fill="#2c2924" stroke="#746a54" stroke-width="3"/>
+<path d="M215 15L231 3V142L215 153Z" fill="#201e1d" stroke="#5a5146" stroke-width="2"/>
+<path d="M20 55H207M20 98H207M20 143H207" stroke="#9a8159" stroke-width="4"/>
+<g stroke="#13191d" stroke-width="2">
+<path d="M28 30h56v24H28z" fill="#75644a"/><path d="M43 30v-6h23v6" fill="none" stroke="#c0a374"/>
+<path d="M101 25h38v28h-38z" fill="#586c70"/><path d="M110 29h16v6h-16z" fill="#d5b790"/>
+<path d="M153 36h41v17h-41z" fill="#68503f"/>
+<path d="M26 67h35v28H26zM72 72h43v23H72z" fill="#685543"/>
+<path d="M131 64h61v32h-61z" fill="#526163"/><path d="M146 64v-5h28v5" fill="none" stroke="#c0a374"/>
+<path d="M27 107h63v34H27z" fill="#493c33"/><path d="M99 117h31v24H99z" fill="#af9b6b"/>
+<path d="M144 109h48v32h-48z" fill="#625047"/>
+</g><path d="M15 153v9M212 153v9" stroke="#aaa185" stroke-width="7"/>
+</svg>

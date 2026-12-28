@@ -19,7 +19,7 @@ func run():
 	m.close_panel();m.state.visit("reception");m.state.g.x=13;m.state.g.y=7;m.state.interact("story-punchclock");m.state.g.x=2;m.state.g.y=5;m.state.interact("story-quality-misdirected-mail")
 	m.state.visit("orientation");m.state.g.x=10;m.state.g.y=5;m.load_map();m.handle(m.state.interact("briefing"));await process_frame
 	check(m.layer.name=="AttendanceCase","actual in-engine optional opening case layout")
-	var witness=m.layer.get_children().filter(func(n):return n is Button and n.text=="KEEP A WITNESS RECORD")
+	var witness=m.layer.get_children().filter(func(n):return n is Button and n.text=="SHARE THE WITNESS RECORD")
 	check(witness.size()==1,"actual consent-led witness decision accessible")
 	if witness.size()==1:witness[0].pressed.emit();await process_frame
 	check(m.state.g.orientationDebrief=="witness" and m.layer.find_child("ConversationPortrait",true,false)!=null,"committed choice launches Vale's original dialogue")
