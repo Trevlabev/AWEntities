@@ -11,6 +11,7 @@ const BindingField=preload("res://scripts/BindingField.gd")
 const BureauTheme=preload("res://scripts/BureauTheme.gd")
 const BureauFrame=preload("res://scripts/BureauFrame.gd")
 const State=preload("res://scripts/State.gd")
+const RecruitAppearance=preload("res://scripts/RecruitAppearance.gd")
 const ManifestationBackdrop=preload("res://scripts/ManifestationBackdrop.gd")
 const ManifestationSeal=preload("res://scripts/ManifestationSeal.gd")
 const MusicPolicy=preload("res://scripts/MusicPolicy.gd")
@@ -236,7 +237,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.30 ALPHA  /  THE MISSING ROOM",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.31 ALPHA  /  PERSONNEL FILE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -968,6 +969,18 @@ func refresh_field_objects():
 func foot(p:Vector2i)->Vector2:return Vector2(p.x*24+12,p.y*24+24)
 func set_player_frame(i:int):
 	if not is_instance_valid(player):return
+	var profile=state.g.get("recruitAppearance")
+	if RecruitAppearance.valid(profile):
+		var palette_key=JSON.stringify(profile)
+		var frame_key=palette_key+"/"+str(state.g.dir)+"/"+str(i)
+		if player.get_meta("recruit_frame_key","")==frame_key:return
+		var tex=RecruitAppearance.sprite_texture(profile,str(state.g.dir),i)
+		if tex!=null:
+			player.texture=tex;player.scale=Vector2.ONE*(39.0/tex.get_height());player.offset=Vector2(0,-tex.get_height()/2.0)
+			if player.get_meta("recruit_palette_key","")!=palette_key:
+				player.material=RecruitAppearance.material(profile,false);player.set_meta("recruit_palette_key",palette_key)
+			player.set_meta("recruit_frame_key",frame_key);return
+	player.material=null;player.set_meta("recruit_palette_key","");player.set_meta("recruit_frame_key","")
 	var key="agent-walk-"+str(state.g.dir)+"-"+str(i)
 	if player.texture!=null and player.texture.resource_path.ends_with(key+".png"):return
 	player.texture=texture(key);player.scale=Vector2.ONE*(39.0/player.texture.get_height());player.offset=Vector2(0,-player.texture.get_height()/2.0)
@@ -1829,24 +1842,63 @@ func finish_elevator(skip:bool=false):
 	if state.complete_elevator():state.save_case()
 	elevator_animating=false;close_panel();refresh_hud()
 func show_registration():
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="PersonnelRegistration"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),35)
-	layer.add_child(label("PERSONNEL DIRECTORATE   /   PROVISIONAL INTAKE",Vector2(20,16),Vector2(440,24),14,GOLD))
-	var face=image(layer,speaker_portrait("officer"),Vector2(19,57),Vector2(150,171),true);face.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	rect(layer,Vector2(177,57),Vector2(283,171),Color("#d6c8a5"));rect(layer,Vector2(177,57),Vector2(283,8),Color("#ae4e45"))
-	layer.add_child(label("PERSONNEL IDENTIFICATION RECORD",Vector2(190,71),Vector2(257,18),12,Color("#342f27")))
-	layer.add_child(label("EPISODE ZERO   /   RECRUIT",Vector2(190,91),Vector2(256,15),10,Color("#5b4c3b")))
-	var input=LineEdit.new();input.name="RecruitName";input.text=state.g.name;input.max_length=20;input.placeholder_text="Choose a call sign";input.position=Vector2(190,122);input.size=Vector2(255,30);input.add_theme_font_size_override("font_size",15);input.add_theme_stylebox_override("normal",style(Color("#eae0c7"),Color("#786c55")));input.add_theme_stylebox_override("focus",style(Color("#eee6d7"),Color("#ae4e45")));input.add_theme_color_override("font_color",Color("#292822"));layer.add_child(input)
-	layer.add_child(label("NAME OR CALL SIGN   /   OPTIONAL PERSONAL IDENTIFIER",Vector2(190,154),Vector2(255,15),9,Color("#594e3e")))
-	var msg=label("Your identity remains on this device.",Vector2(190,187),Vector2(255,22),11,Color("#342f27"));layer.add_child(msg)
+	show_recruit_creator(true)
+func show_recruit_creator(registering:bool=false):
+	if state.g.battle!=null or state.elevator_in_transit() or not running:return
+	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;new_layer();layer.name="RecruitCreator"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.RED,35)
+	layer.add_child(label("PERSONNEL / CHARACTER CREATOR",Vector2(20,14),Vector2(440,22),16,GOLD))
+	var draft=state.recruit_appearance().duplicate(true)
+	var direction=[0]
+	var portrait=image(layer,RecruitAppearance.portrait_texture(draft),Vector2(19,42),Vector2(157,157),true)
+	portrait.name="RecruitPortraitPreview";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	rect(layer,Vector2(178,42),Vector2(53,157),Color("#16262c"))
+	layer.add_child(label("FIELD",Vector2(182,48),Vector2(46,14),9,BureauTheme.AMBER))
+	var sprite=image(layer,RecruitAppearance.sprite_texture(draft),Vector2(179,76),Vector2(51,82))
+	sprite.name="RecruitSpritePreview";sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	var facing=label("FRONT",Vector2(180,162),Vector2(49,13),9,PAPER);facing.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(facing)
+	var input=LineEdit.new();input.name="RecruitName";input.text=state.g.name;input.max_length=20;input.placeholder_text="Name / call sign";input.position=Vector2(238,40);input.size=Vector2(222,24);input.add_theme_font_size_override("font_size",13);input.add_theme_color_override("font_color",PAPER);input.add_theme_stylebox_override("normal",style(Color("#23353c"),BureauTheme.STEEL));input.editable=registering;layer.add_child(input)
+	var values={};var captions={"base":"BASE LOOK","skin":"SKIN TONE","hair":"HAIR TONE","eyes":"EYE COLOR","jacket":"JACKET","shirt":"SHIRT","accessory":"DETAIL"}
+	var refresh=func():
+		portrait.texture=RecruitAppearance.portrait_texture(draft);portrait.material=RecruitAppearance.material(draft,true)
+		sprite.texture=RecruitAppearance.sprite_texture(draft,RecruitAppearance.DIRECTIONS[direction[0]],0);sprite.material=RecruitAppearance.material(draft,false)
+		facing.text=["FRONT","LEFT","RIGHT","BACK"][direction[0]]
+		for k in values:values[k].text=str(RecruitAppearance.OPTIONS[k][int(draft[k])]).to_upper()
+	for i in range(RecruitAppearance.IDS.size()):
+		var k=RecruitAppearance.IDS[i];var y=68+i*24
+		layer.add_child(label(captions[k],Vector2(238,y+4),Vector2(74,16),9,BureauTheme.STEEL))
+		var prev=button("−",Vector2(312,y),Vector2(21,21),func():
+			draft[k]=posmod(int(draft[k])-1,RecruitAppearance.OPTIONS[k].size());refresh.call())
+		prev.name="Previous_"+k;prev.tooltip_text="Previous "+str(captions[k]).to_lower();layer.add_child(prev)
+		var val=label("",Vector2(336,y+3),Vector2(101,17),10,PAPER);val.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;val.clip_text=true;layer.add_child(val);values[k]=val
+		var next=button("+",Vector2(439,y),Vector2(21,21),func():
+			draft[k]=posmod(int(draft[k])+1,RecruitAppearance.OPTIONS[k].size());refresh.call())
+		next.name="Next_"+k;next.tooltip_text="Next "+str(captions[k]).to_lower();layer.add_child(next)
+	layer.add_child(button("−",Vector2(180,177),Vector2(23,19),func():direction[0]=posmod(int(direction[0])-1,4);refresh.call()))
+	layer.add_child(button("+",Vector2(205,177),Vector2(23,19),func():direction[0]=posmod(int(direction[0])+1,4);refresh.call()))
+	layer.add_child(label("APPEARANCE ONLY · STORED LOCALLY",Vector2(20,202),Vector2(212,14),9,BureauTheme.STEEL))
+	layer.add_child(button("RANDOMIZE",Vector2(19,219),Vector2(102,22),func():
+		for k in RecruitAppearance.IDS:draft[k]=randi_range(0,RecruitAppearance.OPTIONS[k].size()-1)
+		refresh.call()))
+	layer.add_child(button("RESET",Vector2(126,219),Vector2(105,22),func():
+		for k in RecruitAppearance.IDS:draft[k]=0
+		refresh.call()))
+	var msg=label("",Vector2(238,237),Vector2(220,12),9,Color("#d9a57e"));layer.add_child(msg)
 	var sign=func():
-		var r=state.register_recruit(input.text)
-		if not r.get("ok",false):msg.text="Enter 1–20 readable characters.";return
-		state.save_case();handle(r)
-	input.text_submitted.connect(func(_name:String):sign.call())
-	layer.add_child(button("SIGN PERSONNEL RECORD",Vector2(19,246),Vector2(285,25),sign))
-	layer.add_child(button("STEP AWAY",Vector2(314,246),Vector2(145,25),close_panel))
-	input.grab_focus.call_deferred()
+		var before=state.g.duplicate(true)
+		if registering:
+			var r=state.register_recruit(input.text,draft)
+			if not r.get("ok",false):msg.text="Enter 1–20 readable characters.";return
+			if not state.save_case():state.g=before;msg.text="Unable to save personnel record.";return
+			set_player_frame(0);handle(r)
+		else:
+			if not state.set_recruit_appearance(draft):return
+			if not state.save_case():state.g=before;msg.text="Unable to save appearance.";return
+			set_player_frame(0);close_panel();refresh_hud()
+	var commit=button("SIGN PERSONNEL RECORD" if registering else "SAVE APPEARANCE",Vector2(19,254),Vector2(285,22),sign);commit.name="CommitRecruit";layer.add_child(commit)
+	layer.add_child(button("STEP AWAY" if registering else "CANCEL",Vector2(314,254),Vector2(145,22),close_panel))
+	if registering:input.text_submitted.connect(func(_name:String):sign.call())
+	refresh.call()
 func show_orientation_response(record:Dictionary):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrientationResponse"
 	var still=image(layer,load("res://assets/cinematic/attendance.webp"),Vector2.ZERO,Vector2(480,288),true);still.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -2197,6 +2249,8 @@ func show_scene_choice(speaker:String,role:String,body:String,choices:Array):
 func show_pages(pages:Array,done:Callable):
 	page_queue=pages.duplicate(true);panel_done=done;advance_page()
 func speaker_portrait(role:String)->Texture2D:
+	if role=="recruit" and RecruitAppearance.valid(state.g.get("recruitAppearance")):
+		return RecruitAppearance.portrait_texture(state.recruit_appearance())
 	var path="res://assets/cinematic/portraits/"+role+".webp"
 	return load(path) if ResourceLoader.exists(path) else null
 func animate_speaker(icon:TextureRect,role:String,expression:String="talk"):
@@ -2226,7 +2280,11 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	rect(layer,Vector2(6,142),Vector2(468,140),Color("#151719f7"));rect(layer,Vector2(6,142),Vector2(468,2),GOLD)
 	rect(layer,Vector2(16,132),Vector2(125,125),Color("#25292d"))
 	var portrait=image(layer,face,Vector2(16,132),Vector2(125,125),true);portrait.name="ConversationPortrait";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var icon=image(layer,texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite";animate_speaker(icon,role,str(p.get("pose","talk")))
+	var recruit_style=role=="recruit" and RecruitAppearance.valid(state.g.get("recruitAppearance"))
+	var icon=image(layer,RecruitAppearance.sprite_texture(state.recruit_appearance()) if recruit_style else texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite"
+	if recruit_style:
+		portrait.material=RecruitAppearance.material(state.recruit_appearance(),true);icon.material=RecruitAppearance.material(state.recruit_appearance(),false)
+	else:animate_speaker(icon,role,str(p.get("pose","talk")))
 	layer.add_child(label(str(p.speaker).to_upper(),Vector2(153,152),Vector2(306,20),14,GOLD))
 	rect(layer,Vector2(153,174),Vector2(302,1),Color("#6b8179"))
 	var sc=ScrollContainer.new();sc.position=Vector2(153,178);sc.size=Vector2(304,74);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
@@ -2254,6 +2312,8 @@ func advance_page():
 	var p=page_queue.pop_front()
 	apply_scene_beat(p)
 	var role=str(p.get("role",""))
+	if str(p.get("speaker","")).to_upper()=="RECRUIT" and RecruitAppearance.valid(state.g.get("recruitAppearance")):
+		role="recruit";p.speaker=state.g.name
 	var portrait="map-"+role
 	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
 	var face=speaker_portrait(role)
@@ -2290,9 +2350,11 @@ func show_menu():
 		rect(layer,Vector2(32+i*18,192),Vector2(15,5),BureauTheme.RED if i<int(q.done) else Color("#b9b9b2"))
 	layer.add_child(label(str(q.done)+"/"+str(q.total)+" MILESTONES    /    "+str(int(state.g.credits))+" CR",Vector2(32,201),Vector2(209,15),10,BureauTheme.INK))
 	var mode=button("FIELD MODE / "+str(state.g.difficulty).to_upper(),Vector2(32,218),Vector2(208,19),func():show_difficulty_options(false));layer.add_child(mode)
-	var commands=[["CASE FILE","dossier",show_journal],["PARTY","party",show_party],["FIELD KIT","bind",show_kit],["ALTERED ITEMS","protocol",show_artifacts],["LOCAL MAP","dossier",show_local_map],["SAVE","dossier",save_from_terminal],["RECORD","dossier",show_portable_records],["TITLE","withdraw",return_to_title]]
+	var commands=[["CASE FILE","dossier",show_journal],["PARTY","party",show_party],["EDIT RECRUIT / APPEARANCE","party",func():show_recruit_creator(false)],["FIELD KIT","bind",show_kit],["ALTERED ITEMS","protocol",show_artifacts],["LOCAL MAP","dossier",show_local_map],["SAVE","dossier",save_from_terminal],["RECORD","dossier",show_portable_records],["TITLE","withdraw",return_to_title]]
 	for i in range(commands.size()):
-		var cmd=commands[i];var c=button(cmd[0],Vector2(264,55+i*23),Vector2(194,21),cmd[2]);decorate_command(c,cmd[1],Color("#b7cdb6"));c.set_meta("preferred_focus",i==0);layer.add_child(c)
+		var cmd=commands[i];var c=button(cmd[0],Vector2(264,55+i*20.5),Vector2(194,19),cmd[2]);decorate_command(c,cmd[1],Color("#b7cdb6"));c.set_meta("preferred_focus",i==0)
+		if i==2:c.name="EditRecruit"
+		layer.add_child(c)
 	layer.add_child(button("RETURN TO FIELD",Vector2(23,244),Vector2(435,23),close_panel))
 func show_local_map():
 	if not running or state.g.battle!=null or state.elevator_in_transit() or state.lab_intro_pending():return

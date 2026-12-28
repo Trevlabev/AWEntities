@@ -1,4 +1,5 @@
 extends RefCounted
+const RecruitAppearance=preload("res://scripts/RecruitAppearance.gd")
 # Native state authority. All presentation consumes committed state.
 const LastCall=preload("res://scripts/LastCall.gd")
 const ReceiverTrace=preload("res://scripts/ReceiverTrace.gd")
@@ -654,15 +655,23 @@ func reception_rhea()->Dictionary:
 		return witness_pages("RHEA","rhea",["June was going to be my training partner. Yesterday she promised she'd save me a seat. She never came back from the test. Will you help me check her clock and mail?"])
 	if not g.observations.has(Reception.TOLD):g.observations.append(Reception.TOLD)
 	return witness_pages("RHEA","rhea",["Two stamps in ten ticks. June's card is still here, so let's check whether her mail has the same date." if result=="listen" else "June signed both cards. One is dated tomorrow. That's a lead, not proof she's safe.","Take both records to Vale in Briefing. I'll meet you there. I want somebody to actually look for her."])
-func register_recruit(name_in:String)->Dictionary:
+func recruit_appearance()->Dictionary:
+	return RecruitAppearance.normalize(g.recruitAppearance) if RecruitAppearance.valid(g.get("recruitAppearance")) else RecruitAppearance.default()
+func set_recruit_appearance(profile:Variant)->bool:
+	if g.battle!=null or not RecruitAppearance.valid(profile):return false
+	g.recruitAppearance=RecruitAppearance.normalize(profile);return true
+func register_recruit(name_in:String,profile:Variant=null)->Dictionary:
 	if flag("register") or g.battle!=null or g.map!="reception" or not nearby("register"):return {"ok":false}
 	var cleaned=name_in.strip_edges()
 	if cleaned.is_empty() or cleaned.length()>20:return {"ok":false}
 	for i in range(cleaned.length()):
 		var code=cleaned.unicode_at(i)
 		if code<32 or code==127:return {"ok":false}
+	if profile!=null and not RecruitAppearance.valid(profile):return {"ok":false}
+	if profile!=null:g.recruitAppearance=RecruitAppearance.normalize(profile)
 	g.name=cleaned;g.flags.register=true
 	var result=witness_pages("PERSONNEL OFFICER","officer",["Welcome, "+cleaned+". Your instructor is Vale. We expected three recruits today; June hasn't returned from a test.","Before Briefing, help Rhea check June's punch clock on the east side and her mail on the west shelf. Take what you find to Vale."]);result.ok=true
+	if RecruitAppearance.valid(g.get("recruitAppearance")):result.pages.insert(1,{"speaker":cleaned,"role":"recruit","pose":"talk","text":"June? I'll check where she last signed in."})
 	note("Personnel registration recorded for "+cleaned+".");return result
 func lab_intro_pages()->Array:
 	var pages=JSON.parse_string(FileAccess.get_file_as_string("res://data/lab-reveal.json"))
@@ -2169,6 +2178,11 @@ func load_case(path=SAVE_PATH)->bool:
 	var v=decoder.data
 	if not v is Dictionary or v.get("native_version")!=1 or not v.get("case") is Dictionary:return false
 	var c=v.case
+	# Older records omit appearance and keep the original sprite until a
+	# player explicitly opens the creator. Malformed optional data is rejected.
+	if c.has("recruitAppearance"):
+		if not RecruitAppearance.valid(c.recruitAppearance):return false
+		c.recruitAppearance=RecruitAppearance.normalize(c.recruitAppearance)
 	if not c.has("difficulty"):c.difficulty="Standard"
 	if not c.difficulty is String or not Difficulty.MODES.has(c.difficulty):return false
 	if not c.has("supplies"):c.supplies=INITIAL_SUPPLIES.duplicate(true)

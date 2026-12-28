@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "sourceAtlasSha256": "74e94e90c1c84455b9e9679f3bd5016da6fa960e67d9f551274d72cd40634c3a",
+  "portraitSize": 400,
+  "spriteFrame": [
+    32,
+    48
+  ],
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "bases": [
+    {
+      "name": "Tousled",
+      "portrait": {
+        "skin": "#9a6044",
+        "hair": "#322627",
+        "jacket": "#332a2b",
+        "shirt": "#55574a",
+        "eyes": "#130f10"
+      },
+      "sprite": {
+        "skin": "#a96f53",
+        "hair": "#433738",
+        "jacket": "#444141",
+        "shirt": "#616356",
+        "eyes": "#130f10"
+      }
+    },
+    {
+      "name": "Auburn bob",
+      "portrait": {
+        "skin": "#c58769",
+        "hair": "#4a2625",
+        "jacket": "#352b2c",
+        "shirt": "#55574a",
+        "eyes": "#161011"
+      },
+      "sprite": {
+        "skin": "#d49678",
+        "hair": "#5b3736",
+        "jacket": "#464141",
+        "shirt": "#616356",
+        "eyes": "#161011"
+      }
+    },
+    {
+      "name": "Asymmetric",
+      "portrait": {
+        "skin": "#af7b5d",
+        "hair": "#2b2428",
+        "jacket": "#332a2b",
+        "shirt": "#55574a",
+        "eyes": "#0f1011"
+      },
+      "sprite": {
+        "skin": "#be8a6c",
+        "hair": "#3c3539",
+        "jacket": "#444141",
+        "shirt": "#616356",
+        "eyes": "#0f1011"
+      }
+    },
+    {
+      "name": "Close curls",
+      "portrait": {
+        "skin": "#704434",
+        "hair": "#2f2323",
+        "jacket": "#352a2b",
+        "shirt": "#55574a",
+        "eyes": "#0c0a0b"
+      },
+      "sprite": {
+        "skin": "#7f5343",
+        "hair": "#403434",
+        "jacket": "#464141",
+        "shirt": "#616356",
+        "eyes": "#0c0a0b"
+      }
+    },
+    {
+      "name": "Long waves",
+      "portrait": {
+        "skin": "#a86a4c",
+        "hair": "#372624",
+        "jacket": "#33292a",
+        "shirt": "#55574a",
+        "eyes": "#141010"
+      },
+      "sprite": {
+        "skin": "#b7795b",
+        "hair": "#483735",
+        "jacket": "#444141",
+        "shirt": "#616356",
+        "eyes": "#141010"
+      }
+    },
+    {
+      "name": "Undercut",
+      "portrait": {
+        "skin": "#c89376",
+        "hair": "#765c4e",
+        "jacket": "#342a2b",
+        "shirt": "#55574a",
+        "eyes": "#121011"
+      },
+      "sprite": {
+        "skin": "#d7a285",
+        "hair": "#876d5f",
+        "jacket": "#454141",
+        "shirt": "#616356",
+        "eyes": "#121011"
+      }
+    },
+    {
+      "name": "Tied back",
+      "portrait": {
+        "skin": "#ad7354",
+        "hair": "#362725",
+        "jacket": "#33292a",
+        "shirt": "#55574a",
+        "eyes": "#1d1613"
+      },
+      "sprite": {
+        "skin": "#bc8263",
+        "hair": "#473836",
+        "jacket": "#444141",
+        "shirt": "#616356",
+        "eyes": "#1d1613"
+      }
+    },
+    {
+      "name": "High puff",
+      "portrait": {
+        "skin": "#754534",
+        "hair": "#2e2221",
+        "jacket": "#352b2b",
+        "shirt": "#55574a",
+        "eyes": "#100e0d"
+      },
+      "sprite": {
+        "skin": "#845443",
+        "hair": "#3f3332",
+        "jacket": "#464141",
+        "shirt": "#616356",
+        "eyes": "#100e0d"
+      }
+    }
+  ]
+}
