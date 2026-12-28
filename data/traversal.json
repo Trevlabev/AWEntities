@@ -122,5 +122,70 @@
     "partnerExplanation": "The latch responds to the recorded return relation, not to physical force.",
     "artifactExplanation": "Resolve the relation at the actual key rack before consulting it here.",
     "success": "The staff divider settles into an open passage."
+  },
+  "astral-approach-span": {
+    "id": "astral-approach-span",
+    "map": "astral_approach",
+    "point": "traversal-astral-approach",
+    "pointX": 13,
+    "pointY": 14,
+    "title": "The Missing Span",
+    "cells": [
+      [
+        15,
+        10
+      ],
+      [
+        16,
+        10
+      ],
+      [
+        15,
+        11
+      ],
+      [
+        16,
+        11
+      ],
+      [
+        15,
+        12
+      ],
+      [
+        16,
+        12
+      ],
+      [
+        15,
+        13
+      ],
+      [
+        16,
+        13
+      ]
+    ],
+    "affinities": [
+      "Memetic",
+      "Patterned",
+      "Astral",
+      "Darkness",
+      "Light",
+      "Art",
+      "Telekinetic",
+      "Mold",
+      "Threshold",
+      "Temporal",
+      "Altered",
+      "Entropy",
+      "Dream",
+      "Paranatural",
+      "Paradox"
+    ],
+    "artifact": "clock",
+    "required_flag": "astralLamps",
+    "description": "Both lights now reach across the same gap. Let your partner follow their reflections and bring the suspended slabs into line.",
+    "partnerExplanation": "Any conscious partner can follow the lit edges; no starter is excluded.",
+    "artifactExplanation": "The Chronal Index can hold the alignment for the same interval.",
+    "success": "The two ends agree. The stone slabs settle into a real bridge. You can cross north."
   }
 }

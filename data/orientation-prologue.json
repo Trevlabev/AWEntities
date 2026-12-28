@@ -6,54 +6,54 @@
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_briefing",
-      "text": "Welcome. Our last recruit never made it to this briefing. Her chair is still here."
+      "text": "You're in June's seat. Sorry. She was supposed to start with you. She disappeared from yesterday's Astral test."
     },
     {
       "speaker": "INSTRUCTOR VALE",
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_briefing",
-      "text": "Before you learn how to bind an entity, learn the difference between a thing we fear and a person who needs our help."
+      "text": "Before we begin, if that telephone rings, leave it on the hook. It hasn't had a cord for years."
     },
     {
       "speaker": "PERSONNEL / EXTENSION 000",
       "role": "phone",
       "sceneAction": "phone_ring",
-      "text": "The unconnected telephone rings. The lights drop. A second shadow passes across the empty reception door."
+      "text": "The telephone rings. The lights go out. For a moment, the door is gone."
     },
     {
       "speaker": "UNKNOWN CALLER",
       "role": "phone",
       "sceneAction": "phone_ring",
-      "text": "Vale. Count them again. I am on the attendance sheet, but I cannot find my chair."
+      "text": "Vale? The station says boarding. Which door takes me back to the training room?"
     },
     {
       "speaker": "INSTRUCTOR VALE",
       "role": "vale",
       "pose": "concern",
       "sceneAction": "vale_concern",
-      "text": "That is my voice. I have never made that call. I need a moment."
+      "text": "That's my voice. I didn't make that call."
     },
     {
       "speaker": "AGENT RHEA",
       "role": "rhea",
       "pose": "step",
       "sceneAction": "rhea_enter",
-      "text": "Vale? The hallway just disappeared for a second. Recruit, are you all right?"
+      "text": "Vale? The hallway just disappeared. Recruit, are you all right?"
     },
     {
       "speaker": "AGENT RHEA",
       "role": "rhea",
       "pose": "concern",
       "sceneAction": "rhea_concern",
-      "text": "I hate when the place does this. It makes you doubt your own memory. Look at me. We are both here."
+      "text": "Stay with me. I can still see the exit. We'll get you out of here."
     },
     {
       "speaker": "INSTRUCTOR VALE",
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_concern",
-      "text": "Examine the handset. Do not answer in anyone else's name. We need one reliable observation before we leave this room."
+      "text": "Check the handset. If someone answers, don't give them your name. Then we'll decide what to do."
     }
   ],
   "choices": {
@@ -62,62 +62,62 @@
       "description": "Check the evacuation notice. Identify who is physically here.",
       "target": "story-notice",
       "objective": "Check the evacuation notice to ground the room.",
-      "found": "You count the people in the room, including Rhea in the doorway. The evacuation diagram is no longer displaying an impossible exit. Return to Vale.",
+      "found": "You check the evacuation notice and count everyone, including Rhea at the door. The second exit disappears. Tell Vale.",
       "resolution": [
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "pose": "concern",
           "sceneAction": "vale_relief",
-          "text": "I was ready to treat that voice as a threat. You reminded me to count the living people first."
+          "text": "There are three of us. Thank you. I thought I'd lost another recruit."
         },
         {
           "speaker": "AGENT RHEA",
           "role": "rhea",
           "pose": "talk",
           "sceneAction": "rhea_concern",
-          "text": "You noticed that I came back. That sounds small, but here, sometimes it isn't."
+          "text": "I'm glad you checked. I wasn't sure I was really back in the room."
         },
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "The room is stable. Compatibility is through the east door. Keep that judgment with you."
+          "text": "The lights are steady now. Head east to the lab. I'll tell the technician about that station call."
         }
       ],
-      "rival": "You counted everyone before reaching for an explanation. I want to see whether you remember that under pressure."
+      "rival": "You kept calm when the hallway vanished. Let's see how we do in a proper training match."
     },
     "trace": {
       "label": "TRACE THE VOICE",
       "description": "Inspect the empty waiting line where the anomalous caller seems to stand.",
       "target": "story-quality-empty-queue",
       "objective": "Inspect the empty queue where the voice should be.",
-      "found": "The queue has one extra place. A paper tag hangs from the rope: PLEASE WAIT FOR THE PERSON AHEAD. You hear a breath and then the line goes quiet. Return to Vale.",
+      "found": "The rope has an extra place in the queue. A tag reads PLEASE WAIT FOR THE PERSON AHEAD. A woman breathes, then the telephone goes quiet. Tell Vale.",
       "resolution": [
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "pose": "concern",
           "sceneAction": "vale_relief",
-          "text": "The queue kept a place for someone who was never able to arrive. I do not know whether the caller was real. But I will not mark her dead."
+          "text": "June was standing right there yesterday. If she's calling us, we need to find her."
         },
         {
           "speaker": "AGENT RHEA",
           "role": "rhea",
           "pose": "talk",
           "sceneAction": "rhea_concern",
-          "text": "You followed the voice, not an order. I wish someone had done that when my records first changed."
+          "text": "I heard it too. I don't think we should give up on her."
         },
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "We have a stable observation. Compatibility is east. The person on the other end may still need our help."
+          "text": "Go east to the lab. I'll ask Field Operations to check the call."
         }
       ],
-      "rival": "You followed the voice instead of assuming it was a threat. That takes patience. Let's see how your partner responds to you."
+      "rival": "You heard that voice too. Good. I'm glad somebody else did. Ready for a training match?"
     }
   }
 }

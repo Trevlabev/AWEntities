@@ -3,7 +3,7 @@
     "kind": "ident",
     "art": "bureau.png",
     "tag": "DIRECTORATE / PERSONNEL TRANSMISSION",
-    "line": "FIELD COMPATIBILITY PROGRAM",
+    "line": "A new recruit has been assigned to the Bureau.",
     "duration": 10.0,
     "zoom": 1.0
   },
@@ -11,7 +11,7 @@
     "kind": "street",
     "art": "street.webp",
     "tag": "06:42 / CENTRAL DIRECTORATE",
-    "line": "Buses run on time. Offices light up. An ordinary morning.",
+    "line": "Your bus arrives outside the Directorate. It's your first day.",
     "duration": 15.0,
     "zoom": 1.035
   },
@@ -19,7 +19,7 @@
     "kind": "motel_night",
     "art": "motel.png",
     "tag": "INCIDENT 00-13 / THE PREVIOUS NIGHT",
-    "line": "The last light at Twelve Pines stayed on.",
+    "line": "Last night Mara called for help from Twelve Pines Motel.",
     "duration": 6.5,
     "zoom": 1.04
   },
@@ -27,7 +27,7 @@
     "kind": "motel_desk",
     "art": "mara-night.webp",
     "tag": "TWELVE PINES / RECEPTION",
-    "line": "Three cups. Three guests who never came back to collect them.",
+    "line": "Inez, Cal and Noor never came down for breakfast.",
     "duration": 13.0,
     "zoom": 1.0
   },
@@ -35,7 +35,7 @@
     "kind": "entry",
     "art": "arrival.webp",
     "tag": "PROVISIONAL APPOINTMENT",
-    "line": "Your first day. The ordinary rules still look familiar.",
+    "line": "You have one hour before your first field assignment.",
     "duration": 8.5,
     "zoom": 1.07
   }

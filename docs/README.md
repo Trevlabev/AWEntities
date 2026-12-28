@@ -1,1 +1,2 @@
-AWEntities: IRREGULAR 0.22.0 Alpha / Project Convergence. Exact content-addressed Godot 4.8 runtime. Qualified integrated field ritual, Rhea evaluation and field observation increment. Previous alpha payloads remain recoverable.
+# AWEntities: IRREGULAR 0.23 Alpha
+Original Godot RPG, GreenKappa Labs.

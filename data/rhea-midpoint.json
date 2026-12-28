@@ -1,13 +1,40 @@
 {
- "map":"hall","point":"rhea-midpoint","x":16,"y":8,
- "opening":[
-  "I checked the register against the broadcast. It keeps returning the same names, even after Mara crossed them out. The door gets more solid every time the voices repeat.",
-  "We know it's getting stronger. We know people are being affected. At some point, we have to stop treating this as an interesting research problem.",
-  "I think we should secure the wing before we try to understand what is happening. But you're the one who has been following the evidence."
- ],
- "choices":{
-  "secure":{"label":"SECURE THE WING","description":"Prioritize witness safety before escalating the investigation.","reply":["That's what I needed to hear. I'll keep the corridor clear. We can contain the interference without assuming the room is our enemy.","Please be careful inside. It is not the procedure I am worried about."],"boss":"Rhea has cleared the corridor, but nothing here is simple. We still need to isolate the broadcast without taking away the refuge."},
-  "understand":{"label":"UNDERSTAND FIRST","description":"Resolve what the room is preserving before deciding how to contain it.","reply":["I know. If we take the room away before we know what it protects, we could hurt the very people we are trying to help.","I just wish waiting felt less like doing nothing. Tell me what you learn inside."],"boss":"Rhea agreed to wait for a better explanation. This is the moment when we have to make that judgment count."},
-  "uncertain":{"label":"WE NEED BOTH","description":"Do not choose between safety and inquiry before the evidence supports it.","reply":["So secure the perimeter, but leave the door alone. That is not an answer I was taught to give.","And waiting might make things worse. That's the part I don't like. Go carefully; I'll stay here."],"boss":"Rhea is keeping the route clear while we examine the source. That is an agreement, not a guarantee."}
- }
+  "map": "hall",
+  "point": "rhea-midpoint",
+  "x": 16,
+  "y": 8,
+  "opening": [
+    "I heard Cal's voice on the radio. The hallway gets shorter each time it plays.",
+    "Inez, Cal and Noor could still be in there. We can't risk letting anyone else walk into this.",
+    "I'll block the entrance if you want. But do you think we should leave the door alone until we find out what's behind it?"
+  ],
+  "choices": {
+    "secure": {
+      "label": "SECURE THE WING",
+      "description": "Prioritize witness safety before escalating the investigation.",
+      "reply": [
+        "I'll keep everyone else out of the corridor. You find the guests.",
+        "Take your partner with you. Call me if you need help."
+      ],
+      "boss": "Rhea has cleared the corridor. Stop the transmitter without closing the shelter."
+    },
+    "understand": {
+      "label": "UNDERSTAND FIRST",
+      "description": "Resolve what the room is preserving before deciding how to contain it.",
+      "reply": [
+        "All right. I'll wait here. Find out what the room is doing before we touch it.",
+        "If the radio starts again, get away from the door. I'll be here."
+      ],
+      "boss": "Rhea is waiting near the entrance. Find out what the radio is doing."
+    },
+    "uncertain": {
+      "label": "WE NEED BOTH",
+      "description": "Do not choose between safety and inquiry before the evidence supports it.",
+      "reply": [
+        "I'll keep the corridor clear and leave the door alone.",
+        "Go ahead. I'll be right here if the hallway changes again."
+      ],
+      "boss": "Rhea has secured the corridor. The door is untouched."
+    }
+  }
 }

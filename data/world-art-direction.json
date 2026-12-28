@@ -1388,5 +1388,333 @@
     "atmosphere": "astral",
     "battle": "astral",
     "floor": "astral"
+  },
+  "expedition": {
+    "label": "",
+    "ink": "#b8c0a5",
+    "tint": "#83ada2",
+    "walls": [],
+    "dressing": [
+      [
+        "expedition-pillar",
+        3,
+        3,
+        64
+      ],
+      [
+        "expedition-pillar",
+        9,
+        3,
+        58
+      ],
+      [
+        "expedition-pillar",
+        15,
+        3,
+        58
+      ],
+      [
+        "expedition-pillar",
+        21,
+        3,
+        64
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        6,
+        5
+      ],
+      [
+        18,
+        5
+      ],
+      [
+        12,
+        10
+      ]
+    ],
+    "atmosphere": "motes",
+    "battle": "",
+    "floor": "expedition"
+  },
+  "astral_approach": {
+    "label": "",
+    "ink": "#cbb379",
+    "tint": "#d5c5ab",
+    "walls": [],
+    "dressing": [
+      [
+        "astral-marker",
+        11,
+        5,
+        43
+      ],
+      [
+        "astral-marker",
+        20,
+        5,
+        43
+      ],
+      [
+        "astral-marker",
+        1,
+        17,
+        44
+      ],
+      [
+        "astral-marker",
+        31,
+        17,
+        44
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        5,
+        14
+      ],
+      [
+        26,
+        14
+      ],
+      [
+        15,
+        20
+      ]
+    ],
+    "atmosphere": "motes",
+    "battle": "astral",
+    "floor": "astral-approach"
+  },
+  "astral_vault": {
+    "label": "",
+    "ink": "#d4c397",
+    "tint": "#b2c6b9",
+    "walls": [],
+    "dressing": [
+      [
+        "astral-marker",
+        9,
+        4,
+        51
+      ],
+      [
+        "astral-marker",
+        20,
+        4,
+        51
+      ],
+      [
+        "astral-marker",
+        8,
+        12,
+        51
+      ],
+      [
+        "astral-marker",
+        21,
+        12,
+        51
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        10,
+        8
+      ],
+      [
+        15,
+        5
+      ],
+      [
+        23,
+        8
+      ]
+    ],
+    "atmosphere": "motes",
+    "battle": "astral",
+    "floor": "astral-vault"
+  },
+  "dark_street": {
+    "label": "",
+    "ink": "#d4ad76",
+    "tint": "#7086a1",
+    "walls": [],
+    "dressing": [
+      [
+        "street-shop",
+        7,
+        5,
+        104
+      ],
+      [
+        "street-shop",
+        26,
+        5,
+        104
+      ],
+      [
+        "street-lantern",
+        3,
+        11,
+        65
+      ],
+      [
+        "street-lantern",
+        31,
+        14,
+        65
+      ],
+      [
+        "street-shop",
+        9,
+        19,
+        110
+      ],
+      [
+        "street-shop",
+        25,
+        19,
+        110
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        7,
+        12
+      ],
+      [
+        25,
+        10
+      ],
+      [
+        16,
+        8
+      ],
+      [
+        16,
+        3
+      ]
+    ],
+    "atmosphere": "mist",
+    "battle": "dark",
+    "floor": "dark-street"
+  },
+  "dark_station": {
+    "label": "",
+    "ink": "#b59b78",
+    "tint": "#817f64",
+    "walls": [],
+    "dressing": [
+      [
+        "station-seat",
+        7,
+        5,
+        60
+      ],
+      [
+        "station-seat",
+        22,
+        5,
+        60
+      ],
+      [
+        "station-seat",
+        6,
+        11,
+        60
+      ],
+      [
+        "station-seat",
+        23,
+        11,
+        60
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        9,
+        7
+      ],
+      [
+        19,
+        7
+      ],
+      [
+        15,
+        3
+      ]
+    ],
+    "atmosphere": "dust",
+    "battle": "dark",
+    "floor": "dark-station"
+  },
+  "dark_platform": {
+    "label": "",
+    "ink": "#d2a06f",
+    "tint": "#697992",
+    "walls": [],
+    "dressing": [
+      [
+        "station-train",
+        6,
+        5,
+        126
+      ],
+      [
+        "station-train",
+        11,
+        5,
+        126
+      ],
+      [
+        "station-train",
+        16,
+        5,
+        126
+      ],
+      [
+        "station-train",
+        21,
+        5,
+        126
+      ],
+      [
+        "street-lantern",
+        4,
+        10,
+        54
+      ],
+      [
+        "street-lantern",
+        28,
+        10,
+        54
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        16,
+        9
+      ],
+      [
+        25,
+        10
+      ],
+      [
+        8,
+        10
+      ]
+    ],
+    "atmosphere": "mist",
+    "battle": "dark",
+    "floor": "dark-platform"
   }
 }

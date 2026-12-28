@@ -7,9 +7,12 @@ var reduced=false
 var west=false
 var east=false
 var filed=false
-func configure(m:Dictionary,reduce:bool):
+func configure(m:Dictionary,reduce:bool,id:String="astral"):
 	name="AstralArchitecture";reduced=reduce;set_process(not reduced)
 	var layout=[["astral-folded-structure",Vector2i(5,2),103.0,"west"],["astral-suspended-stack",Vector2i(24,2),96.0,"east"],["astral-fractured-terraces",Vector2i(5,15),99.0,"west"],["astral-facet-cluster",Vector2i(24,15),109.0,"east"],["astral-facet-cluster",Vector2i(9,2),42.0,"west"],["astral-folded-structure",Vector2i(20,17),44.0,"east"]]
+	if id=="astral_approach":layout=[["astral-folded-structure",Vector2i(5,5),105.0,"west"],["astral-suspended-stack",Vector2i(25,5),96.0,"east"],["astral-fractured-terraces",Vector2i(4,21),104.0,"west"],["astral-facet-cluster",Vector2i(27,21),105.0,"east"]]
+	if id=="astral_vault":layout=[["astral-folded-structure",Vector2i(4,3),92.0,"west"],["astral-suspended-stack",Vector2i(24,3),96.0,"east"],["astral-fractured-terraces",Vector2i(4,14),97.0,"west"],["astral-facet-cluster",Vector2i(25,14),104.0,"east"]]
+
 	for i in range(layout.size()):
 		var row=layout[i];var q:Vector2i=row[1];assert(not m.walk[q.y*int(m.width)+q.x]);var tex:Texture2D=load("res://assets/world/dressing/"+row[0]+".png")
 		var art=Sprite2D.new();art.name="Suspended_"+str(i);art.texture=tex;art.position=Vector2(q)*24+Vector2(12,12);art.scale=Vector2.ONE*float(row[2])/maxf(tex.get_width(),tex.get_height());art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;art.modulate=Color(1,1,1,.87 if i<4 else .45);art.set_meta("void_cell",q);add_child(art)

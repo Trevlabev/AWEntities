@@ -1,8 +1,8 @@
 {
   "opening": [
-    "That was enough for the evaluation. The observers have left; the glass is still one-way, in case you were wondering.",
-    "You don't have to tell me anything the intake form didn't ask. But why did you come here? Why this job, of all things?",
-    "I joined because I don't like being the person who has to wait for someone else to decide whether it is safe to come home."
+    "Training's over. Everyone behind the glass has gone.",
+    "Can I ask why you joined? You don't have to tell me if you'd rather not.",
+    "E. Ward taught me to recognize when a voice is being copied. One day she vanished. They told me to wait. I joined because I wanted to find her."
   ],
   "won": "You made a good decision under pressure. I can still see three mistakes I made, which is annoying. The observers have gone now.",
   "lost": "You stopped when your partner couldn't continue. Good. There is no prize for ignoring that. The evaluation was completed, not failed.",
@@ -10,31 +10,31 @@
   "choices": {
     "curiosity": {
       "label": "I NEED TO UNDERSTAND",
-      "reply": "Then keep asking the questions they didn't put on the form. Just remember that people aren't puzzles. I say that as somebody who has to remind herself.",
+      "reply": "I get it. I still have questions about Ward. Let's make sure the people we talk to get a chance to ask theirs.",
       "midpoint": "You told me you came here to understand. I don't want to take that away from you. I also don't want understanding to cost anyone their safety.",
       "closing": "I think I finally understand what you meant in the lab. Understanding doesn't have to mean possessing every answer."
     },
     "help": {
       "label": "I WANT TO HELP PEOPLE",
-      "reply": "That's a difficult promise. Sometimes the person who needs help is the person who won't agree with you about what help looks like. I hope we remember that.",
+      "reply": "Me too. Sometimes I rush in when I should ask somebody what they need. Don't let me do that.",
       "midpoint": "You told me you wanted to help people. Me too, although I tend to make a checklist out of it. What's the right way to help here?",
       "closing": "When you told me you wanted to help, I thought it was a naïve answer. I don't think that anymore."
     },
     "experience": {
       "label": "SOMETHING HAPPENED TO ME",
-      "reply": "You don't owe me the details. I know the form can ask for a date and a location; those aren't always the things you remember. We can leave it there.",
+      "reply": "You don't owe me the details. We can talk about it another time if you want.",
       "midpoint": "You said something happened to you. I don't know what, and I won't presume. But we can ask the people here what they actually need.",
       "closing": "I remember you didn't tell me exactly what brought you here. You still don't have to. I'm glad you came."
     },
     "ambition": {
       "label": "I WANT TO EARN RESPONSIBILITY",
-      "reply": "Finally, an honest answer. I want that too. I want them to trust me with a decision that matters. I just hope we don't start confusing a promotion with doing the right thing.",
+      "reply": "I want them to trust us with real decisions too. I hope we earn it.",
       "midpoint": "You wanted to earn responsibility. This is it, I suppose. There isn't a supervisor waiting to tell us which risk to take.",
       "closing": "If they put either of us in charge next time, remember this room. A title won't make the choices simpler."
     },
     "uncertain": {
       "label": "I'M STILL FIGURING IT OUT",
-      "reply": "Fair enough. The intake form didn't give you that box, did it? I'm not certain I'm in the right place either. I just got better at looking like I knew.",
+      "reply": "Fair enough. Some days I still wonder if I'm in the right job.",
       "midpoint": "You said you were still figuring it out. I wish I'd said that too. We can admit uncertainty and still do something useful.",
       "closing": "You were honest about not knowing why you came. I hope today gave you a reason to keep figuring it out."
     }

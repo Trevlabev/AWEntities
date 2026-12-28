@@ -14,14 +14,16 @@ static func family(id:String)->String:
 static func route_key(id:String,dest:String)->String:
 	return str(EXTERNAL.get(id,{}).get(dest,""))
 static func orientation_for(id:String,d:Dictionary,m:Dictionary)->String:
-	if id=="astral":return "astral"
+	if id.begins_with("astral"):return "astral"
+	if id.begins_with("dark_"):return "dark"
 	if not route_key(id,str(d.to)).is_empty():return "outdoor"
 	if int(d.y)<=2:return "north"
 	if int(d.y)>=int(m.height)-2:return "south"
 	return "west" if int(d.x)<int(m.width)/2 else "east"
 static func threshold_texture(meta:Dictionary,open:bool)->Texture2D:
 	if str(meta.direction)=="outdoor":return load(ROOT+"route-"+str(meta.route)+"-v2.png")
-	if str(meta.direction)=="astral":return load(ROOT+"astral-monolith.svg")
+	if str(meta.direction)=="astral":return load(ROOT+"astral-monolith.svg") if open else load(ROOT+"realm-astral-beacon.svg")
+	if str(meta.direction)=="dark":return load(ROOT+"threshold-motel-north-"+("open" if open else "secured")+".png")
 	return load(ROOT+"threshold-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
 static func refresh_portal(s:Sprite2D,open:bool):
 	if not s.has_meta("physical_threshold"):return
@@ -46,9 +48,14 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 		var terrain=world.get_node_or_null("OutdoorTerrain") as Sprite2D
 		if terrain:terrain.texture=load(ROOT+"reconstructed-"+id+".webp");terrain.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var objects=world.get_node("Objects")
+	# Remove obsolete serialized shortcuts. Reference data alone defines portals.
+	var actual=m.doors.map(func(d):return str(d.to))
+	for n in objects.get_children():
+		if n.has_meta("portal") and not actual.has(str(n.get_meta("portal").to)) or n.has_meta("portal_label") and not actual.has(str(n.get_meta("portal_label").to)):
+			objects.remove_child(n);n.queue_free()
 	for d in m.doors:
 		var portal=objects.get_node_or_null("Door_"+str(d.to)) as Sprite2D
-		if portal==null and d.get("created_with","")=="convergence-022":
+		if portal==null and d.get("created_with","") in ["convergence-022","convergence-023"]:
 			portal=Sprite2D.new();portal.name="Door_"+str(d.to);portal.position=Vector2(d.x*CELL+12,d.y*CELL+24);portal.set_meta("portal",d);portal.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;objects.add_child(portal)
 			var n=Label.new();n.name="PortalLabel_"+str(d.to);n.text=str(d.get("label","STAFF"));n.position=portal.position+Vector2(-33,-47);n.size=Vector2(66,15);n.clip_text=true;n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;n.add_theme_font_size_override("font_size",7);n.add_theme_color_override("font_color",Color("#d5cbb3"));n.z_index=6;n.set_meta("portal_label",d);objects.add_child(n)
 		if portal==null:continue
@@ -57,7 +64,7 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 		refresh_portal(portal,not d.has("gate"))
 		var caption=objects.get_node_or_null("PortalLabel_"+str(d.to)) as Label
 		if caption and direction=="outdoor":caption.hide() # wordmark printed on the roadside sign itself
-		if caption and direction not in ["outdoor","astral"] and id!="hall" and not id.begins_with("guest"):
+		if caption and direction not in ["outdoor","astral","dark"] and id!="hall" and not id.begins_with("guest"):
 			caption.position=portal.position+Vector2(-42,2);caption.clip_text=true;caption.size=Vector2(84,14)
 	if id in ["road","clearing"]:install_landmarks(objects,id,m)
 	if not m.get("reconstruction",[]).is_empty():install_partitions(world,objects,m)
@@ -109,7 +116,7 @@ func gap(y:int,x:int)->bool:
 		if orientation_for(region,d,area)=="east" and x==int(area.width)-1 and absi(y-int(d.y))<=1:return true
 	return false
 func _draw():
-	if area.is_empty() or region=="astral" or region in ["road","clearing"]:return
+	if area.is_empty() or region.begins_with("astral") or region.begins_with("dark_") or region=="expedition" or region in ["road","clearing"]:return
 	var w=float(area.width)*CELL;var h=float(area.height)*CELL
 	var warm=theme_family=="motel"
 	var dark=Color("#1a1e1e") if warm else Color("#151e22")

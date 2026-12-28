@@ -28,6 +28,7 @@ var elevator_definition:Dictionary
 var midpoint_definition:Dictionary
 var witness_interviews:Dictionary
 var field_phenomena:Dictionary
+var realm_story:Dictionary
 var g: Dictionary
 var last_message = ""
 const SAVE_PATH = "user://native-case-v1.json"
@@ -74,6 +75,7 @@ func _init():
 	midpoint_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/rhea-midpoint.json"))
 	witness_interviews=JSON.parse_string(FileAccess.get_file_as_string("res://data/witness-interviews.json"))
 	field_phenomena=JSON.parse_string(FileAccess.get_file_as_string("res://data/field-phenomena.json"))
+	realm_story=JSON.parse_string(FileAccess.get_file_as_string("res://data/realm-story.json"))
 	new_case()
 func new_case():
 	g = data.initial.duplicate(true)
@@ -84,6 +86,7 @@ func new_case():
 	g.encounterSchema=1
 	g.rituals={}
 	g.fieldReadings={}
+	g.realmChoices={"astral":null,"dark":null}
 	g.caseTheories={}
 	g.traversal={}
 	g.rheaCase={"offered":false,"found":false,"choice":null}
@@ -111,6 +114,10 @@ func note(text: String) -> Dictionary:
 	return {"kind":"dialogue","message":text,"pages":[]}
 func flag(k: String) -> bool:
 	if k=="keyPassage":return g.rituals.get("key",{}).get("traced",false) and g.traversal.has("staff-passage")
+	if k=="astralApproach":return g.traversal.has("astral-approach-span")
+	if k=="astralCrown":return g.flags.get("astralWest",false) and g.flags.get("astralEast",false)
+	if k=="darkStreetCleared":return g.flags.get("darkPhone",false) and g.flags.get("darkTicket",false)
+	if k=="darkStationCleared":return g.flags.get("darkBoard",false) and g.flags.get("darkJune",false)
 	return g.flags.get(k,false)
 func map_data() -> Dictionary: return data.maps[g.map]
 func position() -> Vector2i: return Vector2i(int(g.x),int(g.y))
@@ -120,7 +127,10 @@ func point_available(id:String)->bool:
 	if id in ["inez","cal"]:return flag("roomAccess") and flag("spoke")
 	if id=="key-staff-ledger":return flag("keyPassage")
 	if id=="rhea-closing":return flag("certification")
+	if id=="realm-june-return":return flag("darkFiled")
+	if id=="dark-june-platform":return not flag("darkFiled")
 	if id=="traversal-astral-fold":return flag("astralWest")
+	if id=="traversal-astral-approach":return flag("astralLamps")
 	if id==antechamber_definition.memory:return g.antechamber in ["open","filed"]
 	if id==midpoint_definition.point:return flag("deployed") and flag("roomAccess")
 	return id!=rhea_definition.object or not bool(g.rheaCase.found)
@@ -146,7 +156,7 @@ func step(dx: int,dy: int) -> bool:
 	var door=door_at(p)
 	if not door.is_empty():
 		if door.has("gate") and not flag(door.gate):
-			note("The staff latch has not aligned. Investigate Key XIII at reception." if door.gate=="keyPassage" else "This passage is not yet cleared. Complete your current assignment.")
+			note("The staff latch has not aligned. Investigate Key XIII at reception." if door.gate=="keyPassage" else "Align both beacons and ask your partner to bridge the gap." if door.gate=="astralApproach" else "Light both plinths first." if door.gate=="astralCrown" else "Find the ringing phone and ticket window." if door.gate=="darkStreetCleared" else "Read the departures board and talk to June." if door.gate=="darkStationCleared" else "This passage is not yet cleared. Complete your current assignment.")
 			return false
 		var boarded=g.map=="reception" and door.to=="orientation" and flag("register") and not flag("orientation") and g.elevatorEvent.stage=="unseen"
 		var lab_entry=g.map=="orientation" and door.to=="lab" and flag("orientation") and g.party.is_empty() and g.labIntro=="unseen"
@@ -628,7 +638,90 @@ func antechamber_interaction(id:String,r:Dictionary)->Dictionary:
 	if id==d.bird and g.antechamber=="unseen" and g.observations.has(d.meal):
 		r.kind="antechamberChoice";r.message=d.prompt
 	return r
+func enter_realm(id:String)->Dictionary:
+	if id not in ["astral","dark"] or g.battle!=null or g.map!="expedition" or not flag("deployed") or g.party.is_empty() or not nearby("realm-"+id):return {"ok":false}
+	g.flags["astralAccess" if id=="astral" else "darkAccess"]=true
+	visit("astral_approach" if id=="astral" else "dark_street")
+	g.x=16;g.y=20 if id=="astral" else 19;g.dir="up"
+	var r=realm_page("JUNE","june",realm_story[id].arrival);r.pages[0].speaker="ARRIVAL";r.pages[0].role="";r.pages[0].erase("sceneAction");r.ok=true;return r
+func realm_page(speaker:String,role:String,lines:Array)->Dictionary:
+	var r=witness_pages(speaker,role,lines)
+	for p in r.pages:
+		p.pose="talk"
+		if role=="june":p.sceneAction="june_realm"
+	return r
+func realm_observe(id:String,key:String)->Dictionary:
+	if not g.observations.has(id):g.observations.append(id)
+	g.flags[key]=true
+	return note(str(data.environmentStories[id].text))
+func complete_astral(choice:String)->Dictionary:
+	if choice not in ["listen","return"] or g.battle!=null or g.map!="astral_vault" or not nearby("astral-heart") or not flag("astralCrown") or not flag("astralAccess") or flag("astralFiled"):return {"ok":false}
+	if g.credits>99999960 or g.anchors.Dimensional>9998:return {"ok":false}
+	g.flags.astralFiled=true;g.realmChoices.astral=choice;g.credits+=40;g.anchors.Dimensional+=2
+	var r=realm_page("JUNE","june",realm_story.astral[choice]);r.ok=true;r.pages.append({"speaker":"FIELD RECORD","role":"","asset":"astral-transcript","text":"Astral expedition complete. +40 CR, two Dimensional Anchors. Return through the crossing to the expedition chamber."});r.music_cue="intelligence";return r
+func resolve_dark(choice:String)->Dictionary:
+	if choice not in ["silence","confront"] or g.battle!=null or g.map!="dark_platform" or not nearby("dark-speaker") or not flag("darkAccess") or not flag("darkStationCleared") or flag("darkFiled"):return {"ok":false}
+	if choice=="confront":
+		if not begin_battle("AWE-039","dark_guardian","Broadcast Interference",true):return {"ok":false}
+		var enemy=unit("AWE-039",7);g.battle.enemy=enemy
+		var r=realm_page("JUNE","june",["There it is, on the speaker. Please be careful. If the exit goes dark, we can still go back the way we came."])
+		r.kind="battle";r.ok=true;return r
+	if not flag("darkSignal") or g.credits>99999965:return {"ok":false}
+	g.flags.darkFiled=true;g.realmChoices.dark="silence";g.credits+=35
+	var r=realm_page("JUNE","june",realm_story.dark.silence)
+	var growth=award_field_growth(4)
+	r.pages.append({"speaker":"FIELD RECORD","role":"","asset":"realm-signal","text":"The Dark Place expedition is complete. +35 CR. "+growth});r.ok=true;return r
+func realm_interaction(id:String)->Dictionary:
+	match id:
+		"realm-guide":return realm_page("FIELD TECHNICIAN","",[str(realm_story.hub[0]),str(realm_story.hub[1]),str(realm_story.hub[2])])
+		"realm-astral","realm-dark":
+			var key="astral" if id=="realm-astral" else "dark"
+			return {"kind":"realmLaunch","realm":key,"message":realm_story[key].description} if flag("deployed") else note("Speak with the case officer first.")
+		"realm-june-return":
+			if not flag("darkFiled"):return {}
+			g.flags.darkReunited=true
+			return realm_page("JUNE","june",realm_story.dark.reunion[str(g.realmChoices.dark)])
+		"dark-june-platform":return realm_page("JUNE","june",realm_story.dark.platform_june)
+		"realm-return-desk":
+			if flag("darkFiled"):return realm_page("FIELD TECHNICIAN","",["June came through! Vale has been sitting with her. She's over by the return desk.", "Go talk to her. She asked me to thank you."])
+			if flag("astralFiled"):return realm_page("FIELD TECHNICIAN","",["You brought back a ticket from the Astral Plane? Let me see. Platform three, 11:17. That's the call we heard last night.", "The other array will take you to that street. Go when you're ready."])
+			return realm_page("FIELD TECHNICIAN","",["The return tether will bring you here. If your partner needs rest, the recovery case is in Field Operations."])
+		"astral-guide":return realm_page("JUNE","june",realm_story.astral.guide)
+		"astral-approach-west","astral-approach-east":
+			var key="astralLampWest" if id.ends_with("west") else "astralLampEast"
+			var r=realm_observe(id,key)
+			if flag("astralLampWest") and flag("astralLampEast"):
+				g.flags.astralLamps=true
+				r.message+=" Both beacons are lit. Ask your partner to cross at the broken span.";note(r.message)
+			return r
+		"astral-june":return realm_page("JUNE","june",realm_story.astral.june)
+		"astral-heart":
+			if flag("astralFiled"):return realm_page("JUNE","june",["The gate back is still open. The ticket says 11:17. See if you can find the station."])
+			return {"kind":"astralHeart","message":realm_story.astral.heart}
+		"dark-phone":
+			realm_observe(id,"darkPhone");return realm_page("JUNE / TELEPHONE","june",realm_story.dark.phone)
+		"dark-ticket":
+			realm_observe(id,"darkTicket");return realm_page("JUNE","june",realm_story.dark.ticket)
+		"dark-june-street":return realm_page("JUNE","june",realm_story.dark.street_june)
+		"dark-board":
+			realm_observe(id,"darkBoard");return realm_page("JUNE","june",realm_story.dark.board)
+		"dark-june":
+			g.flags.darkJune=true;return realm_page("JUNE","june",realm_story.dark.june)
+		"dark-signal":
+			realm_observe(id,"darkSignal");return realm_page("JUNE","june",realm_story.dark.signal)
+		"dark-speaker":
+			if flag("darkFiled"):return realm_page("JUNE","june",realm_story.dark.confront if g.realmChoices.dark=="confront" else realm_story.dark.after)
+			return {"kind":"darkResolution","message":realm_story.dark.resolution,"can_silence":flag("darkSignal")}
+	return {}
 func room_objective()->String:
+	if g.map=="expedition":return "June is back. Speak with her by the return desk." if flag("darkFiled") and not flag("darkReunited") else "White array: Astral Plane. Dark array: The Dark Place. Return south."
+	if g.map=="astral_approach":return "Walk north across the bridge." if flag("astralApproach") else "Ask your partner to bridge the gap." if flag("astralLamps") else "Light both beacons ("+str(int(flag("astralLampWest"))+int(flag("astralLampEast")))+"/2)."
+	if g.map=="astral":return "North gate is open. Find June in the heart." if flag("astralCrown") else "Light the west and east plinths ("+str(int(flag("astralWest"))+int(flag("astralEast")))+"/2)."
+	if g.map=="astral_vault":return "Return south through the crossing." if flag("astralFiled") else "Speak with June. Approach the heart."
+	if g.map=="dark_street":return "The station entrance is north." if flag("darkStreetCleared") else "Find the ringing phone and ticket window."
+	if g.map=="dark_station":return "Platform three is north." if flag("darkStationCleared") else "Read the departures board and talk to June."
+	if g.map=="dark_platform":return "Return south when ready." if flag("darkFiled") else "Find the signal switch and the loudspeaker."
+
 	if g.map=="lab" and flag("rival") and g.rheaMotivation==null and not flag("deployed"):return "Field Operations is east. Rhea would like a word before departure (optional)."
 	if g.map=="road":
 		if flag("resolved"):return "Return west to Field Operations for certification."
@@ -729,6 +822,8 @@ func interact(id: String) -> Dictionary:
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
 	if id in [rhea_definition.contact,rhea_definition.object]:return rhea_field_interaction(id)
+	var realm=realm_interaction(id)
+	if not realm.is_empty():return realm
 	if id in ["inez","cal"]:
 		if flag("resolved"):
 			var aftermath={"secure":{"inez":"They say we'll be moved while the shelter is examined. I'm scared, but the letter comes with me.","cal":"I know there will be a report. Please don't let an old tape be the only thing it says about me."},"monitor":{"inez":"If we're being watched, please leave us a chance to decide when to go.","cal":"A schedule should not become another version of the room. I want to choose when the next conversation happens."},"protect":{"inez":"I'll ask Mara for a fresh envelope. I might not send it today, but it's mine to decide.","cal":"I put the tape away. I'd like to speak without it for a while."}}
@@ -772,25 +867,18 @@ func interact(id: String) -> Dictionary:
 			return {"kind":"closingChoice","pages":pages,"message":"Rhea waits beside the case officer.","music_cue":"rival_theme"}
 		"rhea-midpoint":return rhea_midpoint_interaction()
 		"astral-entry":
-			if not flag("deployed"):return note("The object does not respond before clearance.")
-			if flag("astralAccess"):return note("The unassigned threshold remains stable. Cross the doorway to the north.")
-			g.flags.astralAccess=true
-			return witness_pages("FIELD TRANSCRIPT","phone",["YOU ARE / ARE NOT THE OBSERVER.", "A second direction has appeared on the paper. Walk north through the unassigned threshold. Record the geometry, then return. There is no instruction to take ownership."])
+			if not flag("deployed"):return note("The note is filed in Field Operations.")
+			return note("The Astral test platform is back at the Bureau's expedition chamber. This archive only contains the record of June's disappearance.")
 		"astral-west","astral-east":
-			if not flag("astralAccess"):return note("The relationship has not been established.")
+			if not flag("astralAccess"):return note("The gate is not connected to the Bureau.")
 			var key="astralWest" if id=="astral-west" else "astralEast"
 			g.flags[key]=true
-			var r=note("OBSERVATION / The plinth responds only when you look away. It retains a record of your presence." if id=="astral-west" else "RESONANCE / Two signals converge without becoming identical. A stable relation does not require control.")
+			var r=note(realm_story.astral.cross_west if id=="astral-west" else realm_story.astral.cross_east)
 			if id=="astral-west":r.music_cue="unobservable"
 			return r
 		"astral-terminus":
-			if flag("astralFiled"):return note("The geometry remains unassigned. The return threshold is south.")
-			if not flag("astralWest") or not flag("astralEast"):return note("Two incomplete records orbit the structure. Visit the west observation and east resonance plinths.")
-			g.flags.astralFiled=true;g.credits+=40;g.anchors.Dimensional+=2
-			var r=witness_pages("UNASSIGNED GEOMETRY","",["YOU HAVE MEASURED / NOT CONFINED THIS PLACE.", "Return through the south threshold. No names were recorded; the relation is sufficient.", "FIELD FILE 00-10 / THE UNASSIGNED GEOMETRY. +40 CR and two Dimensional Anchors."])
-			if g.traversal.has("astral-fold"):r.pages.insert(1,{"speaker":"UNASSIGNED GEOMETRY","role":"","text":"THE DISTANCE EXISTS / THE RELATION DOES NOT REQUIRE IT."})
-			if case_findings().filter(func(f):return f.filed).size()==3:r.pages.insert(1,{"speaker":"FIELD TRANSCRIPT","role":"","text":"For a moment the three field findings seem to describe the same relationship at a different scale. The geometry offers no mechanism and gives no names."})
-			r.music_cue="intelligence";return r
+			if not flag("astralCrown"):return note("Two locks are still on the gate. Visit both plinths.")
+			return note(realm_story.astral.gate)
 		"register":
 			if flag("register"):return dialogue(id)
 			return {"kind":"registration","message":"Complete your personnel record."}
@@ -929,7 +1017,7 @@ func interact(id: String) -> Dictionary:
 	if id.begins_with("wild"):
 		if g.party.is_empty():return note("You need a partner before entering containment.")
 		var a=data.entities[p.entity].affinities
-		var field="Astral Plane" if g.map=="astral" else "Threshold Intersection" if g.map=="thirteen" or a.has("Threshold") else "Broadcast Interference" if a.has("Memetic") else "Mycelial Network" if a.has("Mold") else "Encroaching Darkness" if a.has("Darkness") else "Standard Environment"
+		var field="Astral Plane" if str(g.map).begins_with("astral") else "Encroaching Darkness" if str(g.map).begins_with("dark_") else "Threshold Intersection" if g.map=="thirteen" or a.has("Threshold") else "Broadcast Interference" if a.has("Memetic") else "Mycelial Network" if a.has("Mold") else "Encroaching Darkness" if a.has("Darkness") else "Standard Environment"
 		if not begin_battle(p.entity,"wild",field,false):return note("Recover your partner before approaching.")
 		prepare_field_encounter(id);return {"kind":"battle"}
 	if id.begins_with("quest-"):return quest_interaction(id.trim_prefix("quest-"))
@@ -1316,8 +1404,10 @@ func victory(bound=false)->Dictionary:
 	if ["training","rival","boss"].has(b.kind):g.flags[b.kind]=true
 	if b.kind=="rival":g.rheaEvaluation="won"
 	if b.kind=="rival_rematch":g.flags.rivalRematch=true
+	if b.kind=="dark_guardian" and not flag("darkFiled"):
+		g.flags.darkFiled=true;g.realmChoices.dark="confront";credit_reward+=35
 	g.credits+=credit_reward;g.battle=null
-	note("Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
+	note("The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
 	return {"ok":true,"won":true,"bound":bound,"xp":experience,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p).ready}
 func break_technique_chain(b:Dictionary):
 	# This is consecutive active-partner history, not accumulated research.
@@ -1367,6 +1457,8 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 			g.flags.rival=true;g.rheaEvaluation="lost";recover()
 			note("Rhea ends the exercise and calls for recovery. The supervised evaluation is complete; Field Operations is cleared.")
 			present.evaluation_completed=true
+		elif str(g.map).begins_with("dark_") or str(g.map).begins_with("astral"):
+			visit("expedition");g.x=12;g.y=12;recover();note("Your return tether pulls you back to the expedition chamber. Rest, then try again.")
 		else:
 			visit("lab");g.x=5;g.y=8;recover();note("Field recovery: returned to laboratory.")
 		present.lost=true;return present
@@ -1477,6 +1569,8 @@ func save_case(path=SAVE_PATH)->bool:
 		# New guest-room IDs are additive but old runtimes do not know them.
 		# Keep the pre-expansion save byte-for-byte before its first upgrade.
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("realmChoices") and not FileAccess.file_exists(path+".pre-realm-levels"):
+			if DirAccess.copy_absolute(to,to+".pre-realm-levels")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("rheaMotivation") and not FileAccess.file_exists(path+".pre-return-relation"):
 			if DirAccess.copy_absolute(to,to+".pre-return-relation")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("worldLayoutSchema") and not FileAccess.file_exists(path+".pre-world-layout"):
@@ -1583,7 +1677,22 @@ func load_case(path=SAVE_PATH)->bool:
 	for id in c.observations:
 		if not data.environmentStories.has(id):return false
 	if not valid_correlation(c) or not valid_witness(c):return false
-	if (c.map=="astral" or c.visited.has("astral") or c.flags.get("astralWest",false) or c.flags.get("astralEast",false)) and not c.flags.get("astralAccess",false):return false
+	if not c.has("realmChoices"):c.realmChoices={"astral":"legacy" if c.flags.get("astralFiled",false) else null,"dark":null}
+	if not c.realmChoices is Dictionary or c.realmChoices.size()!=2 or not c.realmChoices.has("astral") or not c.realmChoices.has("dark"):return false
+	if c.realmChoices.astral not in [null,"legacy","listen","return"] or c.realmChoices.dark not in [null,"silence","confront"]:return false
+	if (str(c.map).begins_with("astral") or c.visited.any(func(v):return str(v).begins_with("astral")) or c.flags.get("astralWest",false) or c.flags.get("astralEast",false)) and not c.flags.get("astralAccess",false):return false
+	if (str(c.map).begins_with("dark_") or c.visited.any(func(v):return str(v).begins_with("dark_"))) and not c.flags.get("darkAccess",false):return false
+	if c.flags.get("darkAccess",false) and not c.flags.get("deployed",false):return false
+	if bool(c.flags.get("astralLamps",false))!=(bool(c.flags.get("astralLampWest",false)) and bool(c.flags.get("astralLampEast",false))):return false
+	for row in [["astralLampWest","astral-approach-west","astral_approach"],["astralLampEast","astral-approach-east","astral_approach"],["darkPhone","dark-phone","dark_street"],["darkTicket","dark-ticket","dark_street"],["darkBoard","dark-board","dark_station"],["darkSignal","dark-signal","dark_platform"]]:
+		if c.flags.get(row[0],false) and (not c.observations.has(row[1]) or not c.visited.has(row[2])):return false
+	if c.flags.get("darkJune",false) and not c.visited.has("dark_station"):return false
+	if c.flags.get("astralFiled",false) and c.realmChoices.astral==null:c.realmChoices.astral="legacy"
+	if (c.realmChoices.astral!=null)!=bool(c.flags.get("astralFiled",false)) or (c.realmChoices.dark!=null)!=bool(c.flags.get("darkFiled",false)):return false
+	if c.realmChoices.astral not in [null,"legacy"] and not c.visited.has("astral_vault"):return false
+	if c.flags.get("darkFiled",false) and (not c.visited.has("dark_platform") or not c.flags.get("darkBoard",false) or not c.flags.get("darkJune",false)):return false
+	if c.realmChoices.dark=="silence" and not c.flags.get("darkSignal",false):return false
+	if c.flags.get("darkReunited",false) and (not c.flags.get("darkFiled",false) or not c.visited.has("expedition")):return false
 	if c.flags.get("astralAccess",false) and not c.flags.get("deployed",false):return false
 	if c.flags.get("astralFiled",false) and (not c.flags.get("astralWest",false) or not c.flags.get("astralEast",false)):return false
 	var flags=c.flags;var progress=int(c.annexProgress)

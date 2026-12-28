@@ -1,0 +1,101 @@
+{
+  "hub": [
+    "We built this room so you don't have to go looking for a way into those places. Each array has a route back here.",
+    "June was supposed to start with you. She vanished during the Astral test. Last night we picked up her voice on a railway signal in a place that isn't on any map.",
+    "Try the white array for the Astral Plane. The other array takes you to the Dark Place, where that signal is coming from. You can come back whenever you need."
+  ],
+  "astral": {
+    "title": "THE ASTRAL PLANE",
+    "description": "June vanished during a training test. Start at the landing, cross the suspended platforms, and find out what happened at the far gate.",
+    "arrival": [
+      "There's no ceiling. The floor ends in a pale, endless drop. The return tether is behind us.",
+      "Can you see the two lights? Mine won't stay on. I'm on the landing just ahead of you."
+    ],
+    "guide": [
+      "Hey! Over here. I'm June. I was in the same intake as you. I stepped onto the test platform, and the door went away.",
+      "I can see two beacons. Touch them both. Your partner can follow the light and pull the bridge together. Please don't jump."
+    ],
+    "west": "The west light stays on. A narrow ledge appears across the gap.",
+    "east": "The east light answers. Bring your partner to the broken span; the slabs now have somewhere to land.",
+    "cross_west": "The west plinth shows a point of light where you stood. On the central gate, one lock clicks open.",
+    "cross_east": "The east plinth responds to your partner. The second lock clicks. Both lights are needed to reach the heart.",
+    "gate": "The two locks have opened. Walk north through the gate. June's voice is coming from beyond it.",
+    "june": [
+      "I tried to walk back when the bridge broke. I could see the training room, but every step took me farther away.",
+      "I wasn't alone. A voice kept telling me to wait for a train. I found a ticket. It says Stillwater, 11:17. Can you take a look?"
+    ],
+    "heart": "June's outline falters beside the gate. The ticket in her hand is stamped 11:17. You can call out to her, or keep a copy of the ticket and open the return tether. Neither action locks you in.",
+    "listen": [
+      "June: That's me. Please don't leave my jacket in the locker. I keep thinking somebody will come for it.",
+      "She touches the ticket. The gate opens into the return chamber, but June doesn't cross. From the far side, a station announcement starts: Platform three. Last departure, 11:17.",
+      "You have a direction to search. The Dark Place array is back at the expedition chamber."
+    ],
+    "return": [
+      "June: It's okay. Take the ticket. They need to know where I went.",
+      "The return tether opens. A station announcement repeats the time and platform on her ticket.",
+      "You have a direction to search. The Dark Place array is back at the expedition chamber."
+    ]
+  },
+  "dark": {
+    "title": "THE DARK PLACE",
+    "description": "A railway call carried June's voice after her disappearance. Follow the telephone and departure signs through the night streets and find the source.",
+    "arrival": [
+      "Rain hits the pavement. Every shop is closed. The telephone across the street is ringing.",
+      "I'm here. I keep following the announcement and ending up at the same phone."
+    ],
+    "street_june": [
+      "I rang the Bureau because I couldn't find the way out. A voice like Vale's told me to catch a train.",
+      "I followed it three times. Each time I came back to the phone. Check the ticket window. Maybe I got the station wrong."
+    ],
+    "phone": [
+      "VOICE: Platform three. Last departure, 11:17.",
+      "June: That's what it always says. No matter what I ask. Check the ticket window on the other side of the street."
+    ],
+    "ticket": [
+      "The ticket is stamped PLATFORM 3 — 11:17. There's an open station entrance at the northern end of the street.",
+      "June: Okay. The station is real, then. Let's go together."
+    ],
+    "board": [
+      "Every train is cancelled except platform three. Its status has been stuck at BOARDING.",
+      "June: Wait. That's the train I tried to catch. It isn't coming, is it?"
+    ],
+    "june": [
+      "I wanted to get back before the briefing ended. I thought if I followed the directions exactly, someone would be waiting for me.",
+      "The announcement keeps saying my name, even when I stop asking. Can you find the speaker on platform three? I don't want to listen to it anymore."
+    ],
+    "signal": [
+      "The loudspeaker cable leads to this switch. The exit light is on a different circuit.",
+      "If we cut the speaker, the exit should stay lit. Or we can confront whatever is driving it directly."
+    ],
+    "resolution": "June is standing by the platform edge. The loudspeaker calls her name again. You can disconnect the speaker once you've traced its cable, or face the creature that is keeping it active.",
+    "silence": [
+      "The speaker stops. June flinches, then laughs. 'I haven't heard the rain in days.'",
+      "June takes your hand. 'Can I come back with you? I don't want to be here when the train starts again.'",
+      "June heads for the return tether. Follow the stairs south, through the station and back to the Bureau."
+    ],
+    "confront": [
+      "June: You did it. I thought that thing would keep calling me forever.",
+      "June picks up the abandoned bag. 'Will you walk back with me? I don't want to be here anymore.'",
+      "June heads toward the return tether. Meet her at the expedition chamber."
+    ],
+    "after": [
+      "June has left the platform. Follow the stairs south and return to the Bureau."
+    ],
+    "platform_june": [
+      "There it is. Every time it says my name I feel like I have to answer.",
+      "Please find a way to turn it off. I just want to go home."
+    ],
+    "reunion": {
+      "silence": [
+        "It's me. Vale lent me her jacket. She was waiting at the other end of the tether.",
+        "I keep expecting the announcement. When I hear the ventilation, I think it's about to start again.",
+        "Thank you for listening to me. I'm going to stay right here until I feel ready to leave."
+      ],
+      "confront": [
+        "I'm back. I can't believe the train isn't here anymore.",
+        "You fought the thing on the speaker. I don't know what I would have done without your partner.",
+        "Vale's going to help me call my family. I haven't heard their voices in days. Thanks for coming to get me."
+      ]
+    }
+  }
+}

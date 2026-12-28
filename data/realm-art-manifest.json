@@ -1,0 +1,38 @@
+{
+  "provenance": "GreenKappa Labs original procedural level plates and props; original AI-assisted cinematic and portrait; source masters preserved separately",
+  "sourceMasters": {
+    "dark-place-original-image.png": "54b05452f8cb0897d563cc4d4942dec9f4ea9bd71d251d29877ae971659e419a",
+    "june-original.png": "01ef614bdbd835c706969333c8641e717f3b46a71857261dde870a46fac4a859"
+  },
+  "runtime": {
+    "assets/world/dressing/floor-expedition.webp": "576bbae145cf72cb71317d3ce2d43f3e27738a3cebbd2f47aebc54b6cff45bde",
+    "assets/world/dressing/floor-astral-approach.webp": "4116426b64ebc4520778e86c3a009166e344809310ee32a813c5f6be2e62a012",
+    "assets/world/dressing/floor-astral-vault.webp": "beb7f1cdee53ea65fb3718918d9148757540c12cbb98e6b7521ebc7a2385d9d4",
+    "assets/world/dressing/floor-dark-street.webp": "17929971d61c0a9fcd4707a9dcb8fd1e1d88515b5b88fb307631d5fb715658f5",
+    "assets/world/dressing/floor-dark-station.webp": "dec454de92e6196c1fda8632c83ab0574755cdb1fface772fc7804a6668e6521",
+    "assets/world/dressing/floor-dark-platform.webp": "a9210e5cdf1feb3734cbed526baf5851ba5c3c825fd6fdafeeb629fb4d3aed9d",
+    "assets/world/dressing/realm-astral-array.svg": "d093cbad723f08314929c4d0b940789170237be29acebbb2ff77774b3b31e567",
+    "assets/world/dressing/realm-dark-array.svg": "59539e585c19519db705fea32bb27964fec23404fa63e2b2d9434ec92480ae8a",
+    "assets/world/dressing/realm-astral-beacon.svg": "b9c0640db4672d92c731af3f37fa92d1b75704c3a4609bebbac0d0c715bbb5b8",
+    "assets/world/dressing/realm-astral-heart.svg": "6806de9e2a28da187c4cbf5617e182b27a117f7bcea09c788100a67c5d7eb8cf",
+    "assets/world/dressing/realm-ticket.svg": "2fde4b2ab0cffda22c4f4bcdf57100a89b8473289a4f2706eeb4d37ee4c8c6bd",
+    "assets/world/dressing/realm-dark-ticket.svg": "196e3f9e547e38acb416564eae10e6e0709225bb9b54e16d7e95ab20b90152a5",
+    "assets/world/dressing/realm-departures.svg": "646ebcacfc79711ba9875bd0fb7dc61584d19d32a06204fb8293d0ae45d65a02",
+    "assets/world/dressing/realm-platform-speaker.svg": "b126ef9ac53ac4901a5a7faeb0cf9ec4d2ab21f4ceb2f030253ea6f500a18224",
+    "assets/world/dressing/realm-signal.svg": "a826ecae1a14896686d60be1ecb08a82a8ad9cca6646495a67c25b8985455bc2",
+    "assets/cinematic/dark-arrival.webp": "6a2d98070681753915658c44be808e5abb53521237597a6acae1a117873d0b2c",
+    "assets/encounter/arenas/battle-dark.webp": "64f89d384a35c8a5ab4dcdd901a4b537cde8258bc722206ecfea98f59f07b7c2",
+    "assets/cinematic/portraits/june.webp": "82fdcb4efb86ffe25d821759932bd3cb6ed8fc2a6889965a4a696b337ae5f4e9",
+    "assets/sprites/map-june.png": "5a595669b5ab1a99dd81a4b46f9e624833ba785d2d22643d417ee990e63af6b5",
+    "assets/sprites/actors/june-step.png": "5f7db944b3f055507a374d3fa51754b2786a7cfbc8bcaffba610a221aab4eedb",
+    "assets/sprites/actors/june-concern.png": "0ffa43018bb89dc01df0f42662e2342f36f90b95a67b9def17c8d7d69873545a",
+    "assets/sprites/actors/june-talk.png": "deb47bf3568328c7a6e156d796e1d96f23365212b67d46ef732bc71736725e71",
+    "assets/sprites/actors/june-idle.png": "5a595669b5ab1a99dd81a4b46f9e624833ba785d2d22643d417ee990e63af6b5",
+    "assets/world/dressing/street-lantern.svg": "4997a4cf49996186745b106c1376be121baadf5be61cd53b6533918ab9ed0543",
+    "assets/world/dressing/station-seat.svg": "8f31acdd49f795256420f00447fc76dfd312fe2fe9a1b09406700d0b829fbed8",
+    "assets/world/dressing/station-train.svg": "6bd6858a02c5e330d76ad592f35012eb059925be6ed3acb5e521995ff35acb8d",
+    "assets/world/dressing/street-shop.svg": "c1bc905611e81d04481dc40811cc8347c32abecd30488aae2e8a7430f6ae3226",
+    "assets/world/dressing/astral-marker.svg": "55276e9d963e4c111c6250d83668747a9bc05c7e4feb2c016b7320756c04ff83",
+    "assets/world/dressing/expedition-pillar.svg": "4f3eb1d53beff7de27003e12bdbebab4539e0ac4ee878a654c90873bae23ae91"
+  }
+}

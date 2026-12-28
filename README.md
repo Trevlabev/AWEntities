@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.22.0 Alpha — Project Convergence.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.23.0 Alpha — Expeditions.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 This release expands the actual field experience and narrative consequences of 0.21's rebuilt environments, cinematic, battle, binding and six manifestation sequences.
 
@@ -19,3 +19,8 @@ Save path remains `user://native-case-v1.json`. Prior save versions are supporte
 Native test suites verify the connected 3-starter Episode Zero journey, migration, field and battle procedures, actual UI controls, and one-time results. Browser QA verifies actual rendered routes and interactions. The installer reuses the previously validated Godot engine and contains the exact qualified runtime pack; it is unsigned, and physical Windows execution is not independently certified. The 20 original soundtrack files are preserved without modification.
 
 This is an alpha, not the completed definitive edition. Human creative acceptance and the target episode length remain open.
+
+## 0.23 Alpha — Expeditions
+The north door of Field Operations leads to Bureau Expeditions after the first assignment. The Astral Plane has three areas: Landing, Crossing and Heart. The Dark Place has Last Street, Waiting Room and Platform Three. Both are optional, with dedicated return routes. June's story connects their investigation and ends with a reunion at the expedition chamber. The old motel/archive shortcut has been removed. Existing saves in the Astral Crossing return safely to the new chamber; completed legacy expeditions do not award the same reward twice.
+
+Original level plates, environment assets, dialogue, an original cinematic street image and recruit portrait are recorded in the realm art manifest. Original full-resolution portrait and cinematic masters are preserved separately from the runtime project.

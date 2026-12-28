@@ -1,14 +1,30 @@
 {
- "map":"guest04",
- "object":"story-guest-four-card",
- "destination":"story-guest-four-case",
- "prompt":"Inez's postcard is unsent. You have documented its address and the packed suitcase. Without opening either, place the card into the exterior pocket as a controlled test. Then step into the corridor and return.",
- "placed":"The postcard is resting in the suitcase's outer pocket. Leave the room and return without touching anything else.",
- "empty":"The place on the table is empty. The card is still in the suitcase. Take an independent reading from outside the room.",
- "returned":"The postcard is back on the table, exactly beneath the lamp. The suitcase still contains the bus ticket. Only the unsent message returned.",
- "pages":[
-  {"speaker":"AGENT RHEA","role":"rhea","pose":"concern","sceneAction":"rhea_guest","text":"The bus ticket stayed in the pocket. Only the postcard moved. It's not restoring the whole room. It's restoring the last chance Inez had to say something."},
-  {"speaker":"AGENT RHEA","role":"rhea","pose":"talk","sceneAction":"rhea_guest","text":"If someone gave me one more minute with a person I lost, I don't know whether I'd want to give it back. But a minute isn't a life."},
-  {"speaker":"FIELD TRANSCRIPT","role":"phone","text":"Evidence recorded: selective restoration of a meaningful relationship, not chronology. Room Thirteen may be protecting the guests, but an unchanging refuge can also become a prison."}
- ]
+  "map": "guest04",
+  "object": "story-guest-four-card",
+  "destination": "story-guest-four-case",
+  "prompt": "Place Inez's postcard in the outer pocket of her suitcase. Leave the room and come back. See if the card is still there.",
+  "placed": "The postcard is resting in the suitcase's outer pocket. Leave the room and return without touching anything else.",
+  "empty": "The place on the table is empty. The card is still in the suitcase. Take an independent reading from outside the room.",
+  "returned": "The postcard is back on the table, exactly beneath the lamp. The suitcase still contains the bus ticket. Only the unsent message returned.",
+  "pages": [
+    {
+      "speaker": "AGENT RHEA",
+      "role": "rhea",
+      "pose": "concern",
+      "sceneAction": "rhea_guest",
+      "text": "The bus ticket stayed inside. The postcard came back to the table."
+    },
+    {
+      "speaker": "AGENT RHEA",
+      "role": "rhea",
+      "pose": "talk",
+      "sceneAction": "rhea_guest",
+      "text": "Inez was writing to her sister. Maybe the room keeps giving her another chance to finish the letter."
+    },
+    {
+      "speaker": "FIELD TRANSCRIPT",
+      "role": "phone",
+      "text": "The room returns the postcard, but not the ticket. Talk to Inez before drawing a conclusion."
+    }
+  ]
 }

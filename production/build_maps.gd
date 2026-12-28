@@ -263,7 +263,7 @@ func _initialize():
 			var sprite=prop(root,objects,p.asset,feet,size,"Point_"+p.id)
 			if tabletop:sprite.offset.y-=19.0/maxf(.01,sprite.scale.y)
 			sprite.set_meta("point",p)
-			if p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-") or str(p.id).begins_with("astral-"):
+			if p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-") or str(p.id).begins_with("astral-") or str(p.id).begins_with("dark-") or str(p.id).begins_with("realm-"):
 				var mark=Polygon2D.new();mark.name="Marker_"+p.id;mark.position=feet-Vector2(0,46 if tabletop else 31 if str(p.id).begins_with("story-guest-") else 39);mark.polygon=PackedVector2Array([Vector2(0,-3),Vector2(3,0),Vector2(0,3),Vector2(-3,0)]);mark.color=Color("#c6b4e3") if p.kind=="wild" else Color("#a8d0c7") if str(p.id).begins_with("story-guest-") else Color("#d9c999");attach(root,objects,mark)
 			if p.kind=="pod":
 				insert_specimen(root,sprite,p)

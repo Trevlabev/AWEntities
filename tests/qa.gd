@@ -28,7 +28,7 @@ func fight(s):
 	check(tries<40,"battle resolves")
 func _initialize():
 	var s=State.new()
-	check(s.data.maps.size()==19 and s.data.entities.size()==151,"recovered reference, three guest rooms and Astral expedition")
+	check(s.data.maps.size()==25 and s.data.entities.size()==151,"recovered reference, guest rooms and seven independent expedition maps")
 	for id in s.data.maps:
 		var node=load("res://scenes/Map_"+id+".tscn").instantiate()
 		check(node.get_node("Ground") is TileMapLayer and node.get_node("Ground").get_used_cells().size()==int(s.data.maps[id].width*s.data.maps[id].height),"actual editable scene "+id)

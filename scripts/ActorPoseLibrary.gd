@@ -1,6 +1,6 @@
 extends RefCounted
 # Original pose assets; no simulation or gameplay state.
-const ROLES=["rhea","vale","mara","occupant","inez","cal"]
+const ROLES=["rhea","vale","mara","occupant","inez","cal","june"]
 const POSES=["idle","talk","step","concern"]
 static func has(role:String)->bool:return role in ROLES
 static func pose(role:String,key:String)->Texture2D:

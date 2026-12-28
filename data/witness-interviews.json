@@ -1,5 +1,71 @@
 {
- "clerk": {"name":"Mara", "role":"mara", "prompt":"Mara sets the spare key beside the register. She keeps looking at the parking lot, not at you.", "topics":{"procedure":{"label":"Ask about the key","lines":["It's a cheap key. I ordered twelve identical ones from the locksmith. Thirteen is heavier. I put it in the till, and when I opened the drawer, it was on the rack again.","I stopped trying to put it away. I thought a key that could come back might bring the people back too."],"record":"Mara independently observed the key returning to the rack even after it was locked in the till. She deliberately stopped moving it."},"people":{"label":"Ask who she is waiting for","lines":["Inez always wanted the window open. Cal hated the sound of the ice machine, but he sat beside it with Noor so they wouldn't have to wait alone.","I keep catching myself treating the missing guests like a number. That's a horrible thing to do to somebody you know."],"record":"Mara remembers habitual, personal relationships among the guests; her account distinguishes the people from the Bureau's occupancy record."}}},
- "inez":{"name":"Inez","role":"inez","prompt":"Inez sits with a folded letter between her hands. She turns it over but does not unfold it.","topics":{"letter":{"label":"Ask about the postcard","lines":["I wrote my sister's address before I knew what I wanted to say. I thought if the letter got there first, I could still decide what I meant on the way.","Then the room gave it back. Again and again. I don't blame the room. I kept hoping it would give me a better version of what happened."],"record":"Inez says the returned postcard preserved the opportunity to speak, not a chronological accident. She had not chosen to send it."},"future":{"label":"Ask what she wants now","lines":["I want to decide whether to send it. Not whether the room thinks I still need it, not whether a report says I've finished grieving.","If we leave, I'll miss the way everything here is familiar. But I can miss something without spending the rest of my life inside it."],"record":"Inez wishes to retain control of the postcard and decide whether to send it. Her wish to leave is not permission to destroy the letter."}}},
- "cal":{"name":"Cal","role":"cal","prompt":"Cal is holding an old cassette. He raises it briefly, then sets it carefully down.","topics":{"signal":{"label":"Ask about his recording","lines":["I taped an apology because I couldn't get the words out in person. I was afraid she'd hear it as an excuse, so I didn't play it.","When the television played it back with the plug out, I was relieved for half a second. Then I realized it could keep saying that sentence forever without me ever trying again."],"record":"Cal confirms the unpowered recording repeats an intended apology. It is not reliable evidence of his present decision."},"silence":{"label":"Offer him a moment of silence","lines":["... Thank you. The quiet here used to mean I couldn't make anything worse. Now it feels like the same conversation waiting to happen.","I'll ask Inez if she wants to hear it when we get out. I'd rather she say no than have a machine keep asking for me."],"record":"Cal chooses to ask Inez directly, accepting that she may decline. Repeated signals cannot substitute for consent."}}}
+  "clerk": {
+    "name": "Mara",
+    "role": "mara",
+    "prompt": "Mara sets the spare key beside the register. She keeps looking at the parking lot, not at you.",
+    "topics": {
+      "procedure": {
+        "label": "Ask about the key",
+        "lines": [
+          "It's a cheap key. I ordered twelve identical ones from the locksmith. Thirteen is heavier. I put it in the till, and when I opened the drawer, it was on the rack again.",
+          "I stopped trying to put it away. I thought a key that could come back might bring the people back too."
+        ],
+        "record": "Mara independently observed the key returning to the rack even after it was locked in the till. She deliberately stopped moving it."
+      },
+      "people": {
+        "label": "Ask who she is waiting for",
+        "lines": [
+          "Inez always wanted the window open. Cal hated the sound of the ice machine, but he sat beside it with Noor so they wouldn't have to wait alone.",
+          "Cal used to bring Noor a cup of tea when she worked late. I miss the sound of them talking at the desk."
+        ],
+        "record": "Mara remembers habitual, personal relationships among the guests; her account distinguishes the people from the Bureau's occupancy record."
+      }
+    }
+  },
+  "inez": {
+    "name": "Inez",
+    "role": "inez",
+    "prompt": "Inez sits with a folded letter between her hands. She turns it over but does not unfold it.",
+    "topics": {
+      "letter": {
+        "label": "Ask about the postcard",
+        "lines": [
+          "I wrote my sister's address before I knew what I wanted to say. I thought if the letter got there first, I could still decide what I meant on the way.",
+          "Then the room gave it back. Again and again. I don't blame the room. I kept hoping it would give me a better version of what happened."
+        ],
+        "record": "Inez says the returned postcard preserved the opportunity to speak, not a chronological accident. She had not chosen to send it."
+      },
+      "future": {
+        "label": "Ask what she wants now",
+        "lines": [
+          "I want to send the card when I'm ready. Could you ask the others if they've seen my sister's address?",
+          "I miss going outside. I think I'd like to take a bus with Cal when this is over."
+        ],
+        "record": "Inez wishes to retain control of the postcard and decide whether to send it. Her wish to leave is not permission to destroy the letter."
+      }
+    }
+  },
+  "cal": {
+    "name": "Cal",
+    "role": "cal",
+    "prompt": "Cal is holding an old cassette. He raises it briefly, then sets it carefully down.",
+    "topics": {
+      "signal": {
+        "label": "Ask about his recording",
+        "lines": [
+          "I taped an apology because I couldn't get the words out in person. I was afraid she'd hear it as an excuse, so I didn't play it.",
+          "When the television played it back with the plug out, I was relieved for half a second. Then I realized it could keep saying that sentence forever without me ever trying again."
+        ],
+        "record": "Cal confirms the unpowered recording repeats an intended apology. It is not reliable evidence of his present decision."
+      },
+      "silence": {
+        "label": "Offer him a moment of silence",
+        "lines": [
+          "Thanks. I haven't heard quiet like that in days.",
+          "I'll ask Inez if she wants to hear the tape when we get out. If she says no, I'll put it away."
+        ],
+        "record": "Cal chooses to ask Inez directly, accepting that she may decline. Repeated signals cannot substitute for consent."
+      }
+    }
+  }
 }

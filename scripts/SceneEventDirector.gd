@@ -37,6 +37,12 @@ func play(action:String):
 	motion=create_tween().set_parallel(true)
 	var phone=objects.get_node_or_null("Point_call") as Node2D
 	match action:
+		"june_realm":
+			for id in ["astral-guide","astral-june","dark-june-street","dark-june","dark-june-platform","realm-june-return"]:
+				var actor=objects.get_node_or_null("Point_"+id) as Sprite2D
+				if is_instance_valid(actor):
+					if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
+					Poses.set_world_pose(actor,"june","talk");focus(actor.position+Vector2(-10,9),2.25);break
 		"rhea_midpoint":
 			var actor=objects.get_node_or_null("Point_rhea-midpoint") as Sprite2D
 			if is_instance_valid(actor):

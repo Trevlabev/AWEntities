@@ -1,19 +1,52 @@
 {
- "map":"guest08",
- "tape":"story-guest-eight-tape",
- "screen":"story-guest-eight-screen",
- "prompt":"Cal wrote down the time before he unplugged the set. The tape and screen are both here. Test whether the recording predicts ordinary speech or holds on to something Cal wanted to say.",
- "stimuli":{
-   "silence":{"label":"HOLD TEN SECONDS OF SILENCE","reply":"A waveform rises on the unpowered screen. No one has spoken. A caption resolves: ‘Tell Inez I didn't leave.’"},
-   "phrase":{"label":"SAY 'TEST COMPLETE'","reply":"The screen ignores your words. Its waveform resolves into the same caption: ‘Tell Inez I didn't leave.’"}
- },
- "pages":[
-  {"speaker":"FIELD TRANSCRIPT","role":"","asset":"motel-television","text":"The power cable is still disconnected. The display does not reproduce the stimulus. It repeats a message tied to Cal, not to us."},
-  {"speaker":"FIELD TRANSCRIPT","role":"","asset":"guest-tape","text":"The tape's final ten seconds contain a voice with the same rough cadence. The label on its case reads INEZ / RETURN TO DESK. Cal has recorded it before."}
- ],
- "filed":[
-  {"speaker":"AGENT RHEA","role":"rhea","pose":"concern","sceneAction":"rhea_recording","text":"He tried to leave, but he still needed her to know he hadn't abandoned her. The machine isn't predicting our future. It keeps offering him another chance to explain."},
-  {"speaker":"AGENT RHEA","role":"rhea","pose":"talk","sceneAction":"rhea_recording","text":"I've rehearsed that kind of conversation. The words change, but the person never answers. I don't think we should let the signal speak for him."},
-  {"speaker":"FIELD TRANSCRIPT","role":"","asset":"guest-tape","text":"Finding: the voice is a retained intention. A repeated recording cannot establish a witness's current wishes."}
- ]
+  "map": "guest08",
+  "tape": "story-guest-eight-tape",
+  "screen": "story-guest-eight-screen",
+  "prompt": "The television has no power. Cal left a tape beside it with the time he unplugged the set. Say something aloud or hold ten seconds of silence, then inspect the screen to see what it actually plays.",
+  "stimuli": {
+    "silence": {
+      "label": "HOLD TEN SECONDS OF SILENCE",
+      "reply": "A waveform rises on the unpowered screen. No one has spoken. A caption resolves: ‘Tell Inez I didn't leave.’"
+    },
+    "phrase": {
+      "label": "SAY 'TEST COMPLETE'",
+      "reply": "The screen ignores your words. Its waveform resolves into the same caption: ‘Tell Inez I didn't leave.’"
+    }
+  },
+  "pages": [
+    {
+      "speaker": "FIELD TRANSCRIPT",
+      "role": "",
+      "asset": "motel-television",
+      "text": "The power cable is still disconnected. The display does not reproduce the stimulus. It repeats a message tied to Cal, not to us."
+    },
+    {
+      "speaker": "FIELD TRANSCRIPT",
+      "role": "",
+      "asset": "guest-tape",
+      "text": "The tape's final ten seconds contain a voice with the same rough cadence. The label on its case reads INEZ / RETURN TO DESK. Cal has recorded it before."
+    }
+  ],
+  "filed": [
+    {
+      "speaker": "AGENT RHEA",
+      "role": "rhea",
+      "pose": "concern",
+      "sceneAction": "rhea_recording",
+      "text": "Cal's trying to tell Inez he didn't leave. The speaker repeats his apology even when nobody talks."
+    },
+    {
+      "speaker": "AGENT RHEA",
+      "role": "rhea",
+      "pose": "talk",
+      "sceneAction": "rhea_recording",
+      "text": "I'd like to hear it from Cal himself. Let's find him."
+    },
+    {
+      "speaker": "FIELD TRANSCRIPT",
+      "role": "",
+      "asset": "guest-tape",
+      "text": "The recording repeats Cal's old words. It cannot tell us what he wants today."
+    }
+  ]
 }
