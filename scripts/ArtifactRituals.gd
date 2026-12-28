@@ -29,6 +29,21 @@ const ITEMS={
 			{"prompt":"The same call has two timestamps. How should the record be kept?","choices":["Retain both observations","Erase the older entry","Choose the convenient time"],"correct":0,"feedback":"Both records remain available without deciding which is true."},
 			{"prompt":"The handset waits. Establish a relation without taking the object.","choices":["Answer in the missing person’s name","Remove the telephone","Attest the voice relation"],"correct":2,"feedback":"The relation is recorded as the Unlisted Extension. The handset stays here."}
 		]
+	},
+	"key":{
+		"id":"key","name":"Return Relation","designation":"AI-0003 / KEY XIII",
+		"map":"motel","point":"story-keyrack","asset":"key-thirteen",
+		"description":"A documented relationship between the spare key and the possibility of returning. The key remains with Mara.",
+		"target_map":"hall","target_point":"key-staff-hatch","target_flag":"keyPassage",
+		"research_entity":"AWE-022","research_proof":"return_relation","consult_label":"ALIGN STAFF LATCH","ritual_theme":"Threshold",
+		"requirement":"Speak with Mara, read the register, then examine the key rack.",
+		"field_hint":"Return to the staff latch in the guest corridor. Use the record to align the forgotten staff passage.",
+		"trace":"The key did not unlock a guest’s room. The staff latch aligns with the route by which Mara always returned. The old staff passage to the office is now open; the guests’ doors remain untouched.",
+		"steps":[
+			{"prompt":"Mara permitted an independent observation. Record the key, then set it in the empty enamel dish.","action":"place","feedback":"Key XIII is now in the dish. Visit the staff latch in the guest corridor without taking the key."},
+			{"prompt":"Leave the reception and inspect the staff latch. Compare a second location with the recorded key position.","action":"observe","feedback":"The latch bears a fresh impression, but no key is in it. Return to the reception rack for the independent reading."},
+			{"prompt":"The same key has returned to the original hook. Establish a relation to the possibility of return, not to the occupants’ room.","action":"attest","feedback":"The key remains on Mara’s hook. Its relation has been recorded without removing the object."}
+		]
 	}
 }
 static func fresh()->Dictionary:return {"step":0,"bound":false,"traced":false}

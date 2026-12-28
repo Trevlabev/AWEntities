@@ -1,0 +1,554 @@
+[
+  {
+    "id": "anchor-standard",
+    "runtime": "res://assets/encounter/anchor-standard.png",
+    "master_sha256": "405cd3cc3f4e6a0e9c86fa4111a4c1c9ea9b348918160e294031625ec5a0e296",
+    "runtime_sha256": "21c5b1ded928c8ff22b306821214822d3a73bd145409d895cfd127d79963d61f",
+    "cell": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "alpha_crop": [
+      121,
+      9,
+      438,
+      474
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "anchor-harmonic",
+    "runtime": "res://assets/encounter/anchor-harmonic.png",
+    "master_sha256": "405cd3cc3f4e6a0e9c86fa4111a4c1c9ea9b348918160e294031625ec5a0e296",
+    "runtime_sha256": "85f4ba4cc741d8e8011638b31c69d741cb67e7399610de0b822ea18a7f4a86f7",
+    "cell": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "alpha_crop": [
+      48,
+      20,
+      446,
+      474
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "anchor-isolation",
+    "runtime": "res://assets/encounter/anchor-isolation.png",
+    "master_sha256": "405cd3cc3f4e6a0e9c86fa4111a4c1c9ea9b348918160e294031625ec5a0e296",
+    "runtime_sha256": "16fcd0c41028f92cfd13c714574f82602e47a3ff31165ed15a15d2fdff9c8c1e",
+    "cell": [
+      1024,
+      0,
+      1536,
+      512
+    ],
+    "alpha_crop": [
+      50,
+      20,
+      423,
+      463
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "anchor-dimensional",
+    "runtime": "res://assets/encounter/anchor-dimensional.png",
+    "master_sha256": "405cd3cc3f4e6a0e9c86fa4111a4c1c9ea9b348918160e294031625ec5a0e296",
+    "runtime_sha256": "7f82e2a6ce38ba30be7d32fb1cb8b78a7236f6f0378c8cfd782ba41245c108a8",
+    "cell": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "alpha_crop": [
+      58,
+      7,
+      495,
+      472
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "anchor-material",
+    "runtime": "res://assets/encounter/anchor-material.png",
+    "master_sha256": "405cd3cc3f4e6a0e9c86fa4111a4c1c9ea9b348918160e294031625ec5a0e296",
+    "runtime_sha256": "334cf7fef37936aad32e8f03b021107397112e0d5ce092417566e1f12577c853",
+    "cell": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "alpha_crop": [
+      53,
+      1,
+      449,
+      464
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "anchor-case",
+    "runtime": "res://assets/encounter/anchor-case.png",
+    "master_sha256": "405cd3cc3f4e6a0e9c86fa4111a4c1c9ea9b348918160e294031625ec5a0e296",
+    "runtime_sha256": "6a3bb091f583eafedb8cf2cbe64ab1954706e4c9c717f0a29d2edcdc88f8c2b2",
+    "cell": [
+      1024,
+      512,
+      1536,
+      1024
+    ],
+    "alpha_crop": [
+      9,
+      18,
+      457,
+      464
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-memetic",
+    "runtime": "res://assets/encounter/vfx-memetic.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "5880cf17b5d4ab6b311b991b57a4f510684237b87a351bf2fe7adf29cafd0fea",
+    "cell": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "alpha_crop": [
+      8,
+      32,
+      355,
+      340
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-patterned",
+    "runtime": "res://assets/encounter/vfx-patterned.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "d0bcd06bd4b7d8a78430e0ccd1cadafe116eedb5bd45401404c6b512a29b96c3",
+    "cell": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "alpha_crop": [
+      28,
+      22,
+      332,
+      342
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-astral",
+    "runtime": "res://assets/encounter/vfx-astral.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "8649caa534c9e1c55264b4393ced314610923d48fb439164aaec33e90b7c135d",
+    "cell": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "alpha_crop": [
+      15,
+      13,
+      346,
+      353
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-art",
+    "runtime": "res://assets/encounter/vfx-art.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "58641eaeadb656e7728e7f355df0a68721ad67fba97adabcd30e2ff2d7cc641f",
+    "cell": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "alpha_crop": [
+      14,
+      14,
+      350,
+      350
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-mold",
+    "runtime": "res://assets/encounter/vfx-mold.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "760daa689f55a06143f5c9d6bd1747b0f56b68ee338403d7250a4fbdf1a5aca6",
+    "cell": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "alpha_crop": [
+      25,
+      11,
+      352,
+      339
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-threshold",
+    "runtime": "res://assets/encounter/vfx-threshold.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "d41e69b22d4dd4b401665b35a5e31b9b14f347264d53423db4538df938859124",
+    "cell": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "alpha_crop": [
+      25,
+      3,
+      330,
+      360
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-darkness",
+    "runtime": "res://assets/encounter/vfx-darkness.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "47467f2af81aafbe07537bf382bd550a736806f71a05a53b33e53eeb888a88f5",
+    "cell": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "alpha_crop": [
+      12,
+      11,
+      353,
+      349
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-altered",
+    "runtime": "res://assets/encounter/vfx-altered.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "e35e5c15584027ca17e55cc2aeb692b6bddeb14804dc9994ab10c312d095ccf6",
+    "cell": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "alpha_crop": [
+      23,
+      20,
+      337,
+      361
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-entropy",
+    "runtime": "res://assets/encounter/vfx-entropy.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "32b3a079a1606ec6f680fe946f91d463631e35beca0c445eb825d0ff57d6bc99",
+    "cell": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "alpha_crop": [
+      11,
+      2,
+      349,
+      330
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-broadcast",
+    "runtime": "res://assets/encounter/vfx-broadcast.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "b937ba36cbd76c9f2835b2dd9d129e18416c4654566959075a2caccedd9977f2",
+    "cell": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "alpha_crop": [
+      2,
+      2,
+      355,
+      331
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-neutral",
+    "runtime": "res://assets/encounter/vfx-neutral.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "65bcf8f9955e661233a749246bf099ac28830c5ca177e38d0f18bda00b72a7aa",
+    "cell": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "alpha_crop": [
+      5,
+      12,
+      348,
+      314
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-resonance",
+    "runtime": "res://assets/encounter/vfx-resonance.png",
+    "master_sha256": "2fde2191def7c1f1062198d0f1d94a4cf54a4e554f5282bcddea593864adcc67",
+    "runtime_sha256": "3c2cf98e9d83dd76ab84456ea017ee5fb9d90d1531ec297e3174adda21cc9a19",
+    "cell": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "alpha_crop": [
+      8,
+      1,
+      354,
+      328
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-light",
+    "runtime": "res://assets/encounter/vfx-light.png",
+    "master_sha256": "933320457bb337ce48b163ef2ff0d7236cd54f39ff8d8da9f19ea8543ce8bb7f",
+    "runtime_sha256": "4b7922b32a8071ac52d31aefcef7acb8cf329977d184a509e672ba5a1e6f19b3",
+    "cell": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "alpha_crop": [
+      6,
+      7,
+      505,
+      506
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-telekinetic",
+    "runtime": "res://assets/encounter/vfx-telekinetic.png",
+    "master_sha256": "933320457bb337ce48b163ef2ff0d7236cd54f39ff8d8da9f19ea8543ce8bb7f",
+    "runtime_sha256": "1a575d9f230eb343b5c3aa430056d2d5f7488013c2567670575d0c954d68d230",
+    "cell": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "alpha_crop": [
+      7,
+      10,
+      492,
+      508
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-temporal",
+    "runtime": "res://assets/encounter/vfx-temporal.png",
+    "master_sha256": "933320457bb337ce48b163ef2ff0d7236cd54f39ff8d8da9f19ea8543ce8bb7f",
+    "runtime_sha256": "db2e04edc1bfb9b87600ea223b83a6bb0f83643d17125ebe93ef320798aeb765",
+    "cell": [
+      1024,
+      0,
+      1536,
+      512
+    ],
+    "alpha_crop": [
+      4,
+      10,
+      509,
+      477
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-dream",
+    "runtime": "res://assets/encounter/vfx-dream.png",
+    "master_sha256": "933320457bb337ce48b163ef2ff0d7236cd54f39ff8d8da9f19ea8543ce8bb7f",
+    "runtime_sha256": "059ab6f1bf81e86f241e3101300283cefd247cacf1c837199da23895baab6d4c",
+    "cell": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "alpha_crop": [
+      11,
+      2,
+      498,
+      465
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-paranatural",
+    "runtime": "res://assets/encounter/vfx-paranatural.png",
+    "master_sha256": "933320457bb337ce48b163ef2ff0d7236cd54f39ff8d8da9f19ea8543ce8bb7f",
+    "runtime_sha256": "e232f49ed086ead9261553a6cbf2092e971ac04d400af32e4c0fa30e6f8e563a",
+    "cell": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "alpha_crop": [
+      12,
+      3,
+      486,
+      468
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  },
+  {
+    "id": "vfx-paradox",
+    "runtime": "res://assets/encounter/vfx-paradox.png",
+    "master_sha256": "933320457bb337ce48b163ef2ff0d7236cd54f39ff8d8da9f19ea8543ce8bb7f",
+    "runtime_sha256": "91cf9756e2170bb7f8d5a321bbf6e742e340b7f4cc341b5652cfa336254f8ae7",
+    "cell": [
+      1024,
+      512,
+      1536,
+      1024
+    ],
+    "alpha_crop": [
+      6,
+      4,
+      493,
+      450
+    ],
+    "dimensions": [
+      256,
+      256
+    ],
+    "provenance": "original generated first-party GreenKappa Labs private development artwork"
+  }
+]

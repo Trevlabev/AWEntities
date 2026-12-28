@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="190" viewBox="0 0 128 190">
+ <defs><linearGradient id="wood" x2=".7" y2="1"><stop stop-color="#69513b"/><stop offset="1" stop-color="#33261c"/></linearGradient><linearGradient id="metal" x2=".9" y2="1"><stop stop-color="#d9b77a"/><stop offset=".5" stop-color="#9f8048"/><stop offset="1" stop-color="#675138"/></linearGradient></defs>
+ <path d="M12 8H116V181H12Z" fill="url(#wood)" stroke="#211b17" stroke-width="4"/>
+ <path d="M25 13v162 M101 13v162 M39 21v149" stroke="#a58758" stroke-opacity=".22" stroke-width="2"/>
+ <rect x="37" y="43" width="53" height="94" rx="6" fill="url(#metal)" stroke="#392d22" stroke-width="3"/>
+ <circle cx="63" cy="52" r="4" fill="#514334"/><circle cx="63" cy="128" r="4" fill="#514334"/>
+ <path d="M64 82a10 10 0 1 0-12 9l-8 19h23l-6-19a10 10 0 0 0 3-9Z" fill="#211f1b" stroke="#e2c58e" stroke-width="2"/>
+ <path d="M41 68l12-3m20 11 11-10m-9 23 9-6m-42 9 9-4m20 25 12-13" stroke="#e8c087" opacity=".85" stroke-width="2"/>
+ <rect x="22" y="18" width="84" height="19" fill="#262523" stroke="#a28f69"/>
+ <text x="64" y="31" font-family="sans-serif" font-size="9" font-weight="bold" text-anchor="middle" fill="#ded3b6">STAFF</text>
+</svg>

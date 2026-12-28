@@ -1,0 +1,54 @@
+[
+  {
+    "asset": "assets/world/dressing/floor-guest04.webp",
+    "sha256": "11fedbc0847337fd8d99d6a6e2a0c4e6cb44018fd9786c267bec93f5d5a02f89",
+    "source": "production/author_guest_materials.py",
+    "seed": 407,
+    "rights": "original deterministic GreenKappa Labs candidate, no external inputs"
+  },
+  {
+    "asset": "assets/world/dressing/floor-guest08.webp",
+    "sha256": "a54a44711d2a661a7139a172026aa1dac9cd3370ca7f6d1b9050a87ceae68b3a",
+    "source": "production/author_guest_materials.py",
+    "seed": 808,
+    "rights": "original deterministic GreenKappa Labs candidate, no external inputs"
+  },
+  {
+    "asset": "assets/world/dressing/floor-guest12.webp",
+    "sha256": "1697e21ee35491e3e7c6f9bfd623454390fb951338dcb7c73f30d0a52b3a98a4",
+    "source": "production/author_guest_materials.py",
+    "seed": 1212,
+    "rights": "original deterministic GreenKappa Labs candidate, no external inputs"
+  },
+  {
+    "asset": "assets/world/dressing/floor-guest-hall.webp",
+    "sha256": "4fda18d28c4612f96c4cd4c2a4c882880d4c2f6bfa205fd844f6ec9dadd73f4b",
+    "source": "production/author_guest_materials.py",
+    "seed": 1300,
+    "rights": "original deterministic GreenKappa Labs candidate, no external inputs"
+  },
+  {
+    "asset": "assets/world/dressing/guest-postcard.svg",
+    "sha256": "56bfb5c57228b8e26439a2737504380a12aeeefe77a4ce67d3dedda19a883164",
+    "source": "original editable SVG master",
+    "rights": "first-party GreenKappa Labs candidate"
+  },
+  {
+    "asset": "assets/world/dressing/guest-tape.svg",
+    "sha256": "06a5ba43cfe5e09a6e67c172765b2ae2b43f8fa4e5f96abe1e87eddbec503ade",
+    "source": "original editable SVG master",
+    "rights": "first-party GreenKappa Labs candidate"
+  },
+  {
+    "asset": "assets/world/dressing/guest-bird.svg",
+    "sha256": "624b0a348ccd210a16675ca77e87b43a0c5cb0ddc056b096e81e308e9d53a083",
+    "source": "original editable SVG master",
+    "rights": "first-party GreenKappa Labs candidate"
+  },
+  {
+    "asset": "assets/world/dressing/guest-side-table.svg",
+    "sha256": "e852c331f1d8b6ee8b8d146fcae09fa9207ce6f334922cfdefa6f1ddafbc021b",
+    "source": "original editable SVG master",
+    "rights": "first-party GreenKappa Labs candidate"
+  }
+]

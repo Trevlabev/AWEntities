@@ -98,5 +98,29 @@
       "Astral": "Aligns the two versions of the obstruction so they no longer occupy the same place.",
       "Threshold": "Stabilizes the passage between the two remembered arrangements."
     }
+  },
+  "staff-passage": {
+    "id": "staff-passage",
+    "map": "hall",
+    "point": "key-staff-hatch",
+    "pointX": 6,
+    "pointY": 9,
+    "title": "A Way Back",
+    "cells": [
+      [
+        7,
+        9
+      ],
+      [
+        7,
+        10
+      ]
+    ],
+    "affinities": [],
+    "artifact": "key",
+    "description": "A stable relation permits travel between the guest corridor and the staff office. The original public route remains open.",
+    "partnerExplanation": "The latch responds to the recorded return relation, not to physical force.",
+    "artifactExplanation": "Resolve the relation at the actual key rack before consulting it here.",
+    "success": "The staff divider settles into an open passage."
   }
 }

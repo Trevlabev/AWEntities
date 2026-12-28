@@ -1,0 +1,27 @@
+{
+  "assets": [
+    {
+      "map": "road",
+      "asset": "assets/world/dressing/outdoor-road.webp",
+      "sha256": "801c76811bfa8ea1566c703777f2553bad329a4d6bec3b30db15570374cebf68",
+      "dimensions": [
+        1632,
+        1056
+      ],
+      "seed": 3082026,
+      "referenceMaskSha256": "151d993e403097c5c0ba9bc7accd6e3c1d1abb9af257301cf67061fd3310cd31"
+    },
+    {
+      "map": "clearing",
+      "asset": "assets/world/dressing/outdoor-clearing.webp",
+      "sha256": "c24ddc0560dcce63fcbb453826e4fcc65c56d471f946a1eaa1badea570058d71",
+      "dimensions": [
+        1440,
+        960
+      ],
+      "seed": 3082027,
+      "referenceMaskSha256": "1499b8e4cc19697091fa8004adb0403e7db5ca3adb5358177dfc1e9c9906d586"
+    }
+  ],
+  "authority": "presentation-only; original tile and walk data unchanged"
+}

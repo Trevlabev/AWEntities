@@ -1,20 +1,21 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.21.0 Alpha — Project Convergence.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.22.0 Alpha — Project Convergence.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
-This alpha substantially reconstructs the connected Episode Zero experience rather than introducing a separate prototype.
+This release expands the actual field experience and narrative consequences of 0.21's rebuilt environments, cinematic, battle, binding and six manifestation sequences.
 
-- Stillwater roads, woodland trails, recognizable buildings, nine interior layouts, weather and physical doorways; a partner-operated Service Cut passage and contextual waypoint routing.
-- Five-shot cinematic introduction and original illustrated witness interviews; inspectable environmental evidence, saved observations and consequential reporting.
-- Direct battle techniques, readable ally/enemy telemetry, prepared phenomenon-specific defenses and instrument-based containment sequences.
-- All six starter-family manifestation transitions use authored anatomical morph atlases with unique effects. Field investigations and partner traversal award growth once.
-- Original astral architecture, responsive field navigation, party and field-kit presentation, and separate environmental and action sound effects. All twenty authorized original soundtrack files remain byte-identical.
+- **Key XIII / Return Relation:** investigate Mara's key and register, place the physical object in an enamel dish, travel to the staff latch, return and attest the anomaly, then use the recorded relation to open a genuine staff passage. Discover the optional departure ledger. The ritual uses no combat anchors; progress and the physical shortcut survive save/reopen.
+- **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
+- **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
+- Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
 
 ## Play and edit
-Open `project.godot` with Godot 4.8 Compatibility. Import assets, then run Main. All runtime artwork and authorized soundtrack derivatives are included. No private production masters or ROMs are bundled.
+Open `project.godot` with Godot 4.8 Compatibility. Import assets and run Main. The source includes runtime art, original authorized soundtrack files and their metadata; private production masters remain in the studio archive. There are no original ROMs.
 
-Keyboard: WASD/arrows, click to walk/interact, E/Space/Enter, Q partner traversal, Tab contextual field navigation, J case file, P party, I field kit, L map, M audio, Esc terminal, F11 fullscreen. Controller navigation uses the actual shared actions.
+Keyboard: WASD/arrows, click to walk/interact, E/Space/Enter, Q partner traversal or field observation, Tab contextual navigation, J case file, P party, I field kit, L map, M audio, Esc terminal, F11 fullscreen. Controller follows the shared actions.
 
-Save location remains `user://native-case-v1.json`. Layout migration relocates older saves only if their old position has become obstructed, retaining the original bytes for recovery. Export portable records through the field terminal or title; import requires confirmation and preserves the previous record. Older builds require a preserved compatible rollback.
+Save path remains `user://native-case-v1.json`. Prior save versions are supported; pre-expansion migration preserves exact older save bytes in recovery files. Portable record import validates the candidate before replacing an existing record.
 
-## Qualification and limitations
-Native deterministic coverage includes the connected three-starter Episode Zero journey, legacy migration, and targeted world, battle, interviews, manifestation, input and audio checks. Browser qualification exercises actual rendered gameplay and real controls. The Windows engine is the independently verified existing Godot 4.8 binary; its replacement pack is built from this source. The installer is unsigned and physical Windows execution, human creative acceptance, desired playing duration and exhaustive device compatibility remain unverified. This alpha is not the definitive finished game.
+## Qualification and limits
+Native test suites verify the connected 3-starter Episode Zero journey, migration, field and battle procedures, actual UI controls, and one-time results. Browser QA verifies actual rendered routes and interactions. The installer reuses the previously validated Godot engine and contains the exact qualified runtime pack; it is unsigned, and physical Windows execution is not independently certified. The 20 original soundtrack files are preserved without modification.
+
+This is an alpha, not the completed definitive edition. Human creative acceptance and the target episode length remain open.

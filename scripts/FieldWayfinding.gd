@@ -10,7 +10,7 @@ var notice_pos=Vector2.ZERO
 var remain=0.0
 func _ready():z_index=6
 func update_field(pos:Vector2i,steps:Array,point:Dictionary,target:Vector2i):
-	var end=Vector2i(int(point.x),int(point.y)) if not point.is_empty() else Vector2i(-1,-1)
+	var end=Vector2i(int(point.x),int(point.y)) if point.has("x") and point.has("y") else Vector2i(-1,-1)
 	if current==pos and path==steps and destination==end and adjacent==target:return
 	current=pos;path=steps.duplicate();destination=end;adjacent=target;queue_redraw()
 func notify_at(pos:Vector2,text:String):

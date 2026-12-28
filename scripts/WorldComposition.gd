@@ -48,8 +48,11 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 	var objects=world.get_node("Objects")
 	for d in m.doors:
 		var portal=objects.get_node_or_null("Door_"+str(d.to)) as Sprite2D
+		if portal==null and d.get("created_with","")=="convergence-022":
+			portal=Sprite2D.new();portal.name="Door_"+str(d.to);portal.position=Vector2(d.x*CELL+12,d.y*CELL+24);portal.set_meta("portal",d);portal.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;objects.add_child(portal)
+			var n=Label.new();n.name="PortalLabel_"+str(d.to);n.text=str(d.get("label","STAFF"));n.position=portal.position+Vector2(-33,-47);n.size=Vector2(66,15);n.clip_text=true;n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;n.add_theme_font_size_override("font_size",7);n.add_theme_color_override("font_color",Color("#d5cbb3"));n.z_index=6;n.set_meta("portal_label",d);objects.add_child(n)
 		if portal==null:continue
-		var direction=orientation_for(id,d,m)
+		var direction="north" if d.get("created_with","")=="convergence-022" and id=="office" else orientation_for(id,d,m)
 		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family})
 		refresh_portal(portal,not d.has("gate"))
 		var caption=objects.get_node_or_null("PortalLabel_"+str(d.to)) as Label
@@ -61,7 +64,7 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 	install_narrative_props(objects,m)
 func install_narrative_props(objects:Node2D,m:Dictionary):
 	for p in m.points:
-		if p.get("created_with","")!="convergence-021" or objects.has_node("Point_"+str(p.id)):continue
+		if p.get("created_with","") not in ["convergence-021","convergence-022"] or objects.has_node("Point_"+str(p.id)):continue
 		var path=ROOT+str(p.asset)+".svg"
 		if not ResourceLoader.exists(path):continue
 		var s=Sprite2D.new();s.name="Point_"+str(p.id);s.texture=load(path);s.position=Vector2(p.x*CELL+12,p.y*CELL+24);s.scale=Vector2.ONE*minf(25.0/s.texture.get_width(),20.0/s.texture.get_height());s.offset=Vector2(0,-s.texture.get_height()/2.0);s.set_meta("point",p);s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;objects.add_child(s)

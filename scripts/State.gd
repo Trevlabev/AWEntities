@@ -16,6 +16,7 @@ var case_definitions:Dictionary
 var encounter_profiles:Dictionary
 var traversal_definitions:Dictionary
 var rhea_definition:Dictionary
+var rhea_personal_definition:Dictionary
 var orientation_definition:Dictionary
 var interactive_prologue_definition:Dictionary
 var attachment_definition:Dictionary
@@ -26,6 +27,7 @@ var assignment_definition:Dictionary
 var elevator_definition:Dictionary
 var midpoint_definition:Dictionary
 var witness_interviews:Dictionary
+var field_phenomena:Dictionary
 var g: Dictionary
 var last_message = ""
 const SAVE_PATH = "user://native-case-v1.json"
@@ -60,6 +62,7 @@ func _init():
 	encounter_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/encounter-profiles.json"))
 	traversal_definitions=JSON.parse_string(FileAccess.get_file_as_string("res://data/traversal.json"))
 	rhea_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/field-case-rhea.json"))
+	rhea_personal_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/rhea-personal.json"))
 	orientation_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/orientation-case.json"))
 	interactive_prologue_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/orientation-prologue.json"))
 	attachment_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/attachment-trial.json"))
@@ -70,6 +73,7 @@ func _init():
 	elevator_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/elevator-transit.json"))
 	midpoint_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/rhea-midpoint.json"))
 	witness_interviews=JSON.parse_string(FileAccess.get_file_as_string("res://data/witness-interviews.json"))
+	field_phenomena=JSON.parse_string(FileAccess.get_file_as_string("res://data/field-phenomena.json"))
 	new_case()
 func new_case():
 	g = data.initial.duplicate(true)
@@ -79,9 +83,12 @@ func new_case():
 	g.battleSchema=1
 	g.encounterSchema=1
 	g.rituals={}
+	g.fieldReadings={}
 	g.caseTheories={}
 	g.traversal={}
 	g.rheaCase={"offered":false,"found":false,"choice":null}
+	g.rheaEvaluation=null
+	g.rheaMotivation=null
 	g.orientationDebrief=null
 	g.orientationEvent=InteractivePrologue.fresh()
 	g.attachmentTrial="unseen"
@@ -102,13 +109,16 @@ func note(text: String) -> Dictionary:
 	g.log.append(text)
 	while g.log.size()>12: g.log.pop_front()
 	return {"kind":"dialogue","message":text,"pages":[]}
-func flag(k: String) -> bool: return g.flags.get(k,false)
+func flag(k: String) -> bool:
+	if k=="keyPassage":return g.rituals.get("key",{}).get("traced",false) and g.traversal.has("staff-passage")
+	return g.flags.get(k,false)
 func map_data() -> Dictionary: return data.maps[g.map]
 func position() -> Vector2i: return Vector2i(int(g.x),int(g.y))
 func valid_cell(pos: Vector2i, m: Dictionary) -> bool:
 	return pos.x>=0 and pos.y>=0 and pos.x<int(m.width) and pos.y<int(m.height) and (m.walk[pos.y*int(m.width)+pos.x] or (g.map=="guest12" and str(m.get("name"))==str(map_data().name) and g.antechamber in ["open","filed"] and pos in [Vector2i(14,3),Vector2i(15,3)]) or (str(m.get("name"))==str(map_data().name) and Traversal.extra_cell(traversal_definitions,g.traversal,str(g.map),pos))) and not (g.map=="annex" and pos==Vector2i(9,6) and not flag("annexSolved"))
 func point_available(id:String)->bool:
 	if id in ["inez","cal"]:return flag("roomAccess") and flag("spoke")
+	if id=="key-staff-ledger":return flag("keyPassage")
 	if id=="rhea-closing":return flag("certification")
 	if id=="traversal-astral-fold":return flag("astralWest")
 	if id==antechamber_definition.memory:return g.antechamber in ["open","filed"]
@@ -136,7 +146,7 @@ func step(dx: int,dy: int) -> bool:
 	var door=door_at(p)
 	if not door.is_empty():
 		if door.has("gate") and not flag(door.gate):
-			note("This passage is not yet cleared. Complete your current assignment.")
+			note("The staff latch has not aligned. Investigate Key XIII at reception." if door.gate=="keyPassage" else "This passage is not yet cleared. Complete your current assignment.")
 			return false
 		var boarded=g.map=="reception" and door.to=="orientation" and flag("register") and not flag("orientation") and g.elevatorEvent.stage=="unseen"
 		var lab_entry=g.map=="orientation" and door.to=="lab" and flag("orientation") and g.party.is_empty() and g.labIntro=="unseen"
@@ -164,8 +174,8 @@ func local_map_details()->Dictionary:
 	for d in m.doors:
 		var is_open=not d.has("gate") or flag(d.gate)
 		# Unverified anomalous doors remain absent until found through play.
-		if d.has("gate") and not is_open and d.to in ["thirteen","astral","annex"]:continue
-		var destination=str(data.maps[d.to].name)
+		if d.has("gate") and not is_open and (d.to in ["thirteen","astral","annex"] or (d.gate=="keyPassage" and not g.observations.has("key-staff-hatch"))):continue
+		var destination=str(d.get("label",data.maps[d.to].name))
 		var known_exit=g.visited.has(d.to) or not str(d.to) in ["thirteen","astral","annex"] or is_open
 		exits.append({"target":Vector2i(d.x,d.y),"open":is_open,"label":destination if known_exit else "Unsurveyed exit"})
 	for p in m.points:
@@ -411,10 +421,39 @@ func artifact_details(id:String)->Dictionary:
 	d.discovered=g.observations.has(d.point)
 	d.can_ritual=g.battle==null and flag("training") and g.map==d.map and nearby(d.point) and d.discovered and not record.bound and (not d.get("requires_orientation_debrief",false) or g.get("orientationDebrief")!=null)
 	d.can_use=g.battle==null and flag("deployed") and record.bound and not record.traced and g.map==d.target_map and nearby(d.target_point) and flag(d.target_flag)
+	if id=="key":
+		var prerequisites=g.evidence.has("clerk") and g.evidence.has("register") and flag("deployed")
+		d.can_ritual=d.can_ritual and prerequisites
+		d.can_use=g.battle==null and prerequisites and record.bound and not record.traced and g.map==d.target_map and nearby(d.target_point) and g.observations.has(d.target_point)
+		d.next_action=["place","observe","attest","align"][mini(int(record.step),3)] if not record.traced else "filed"
+		d.progress_text=["Place the key in the dish at reception.","Inspect the staff latch in the guest corridor.","Return to the rack; confirm the key’s return.","Align the staff latch with the recorded relation."][mini(int(record.step),3)] if not record.traced else "Staff passage is stable. Inspect the departure ledger in the night office."
 	return d
+func key_ritual_action(action:String)->Dictionary:
+	var d=artifact_details("key")
+	if d.is_empty() or not d.can_ritual or d.record.bound or action!=d.next_action or action not in ["place","attest"]:return {"ok":false}
+	var r=d.record
+	if action=="attest" and (not g.observations.has("key-staff-hatch") or not g.visited.has("hall")):return {"ok":false}
+	if action=="attest" and g.credits>99999990:return {"ok":false}
+	r.step=int(r.step)+1
+	if action=="attest":
+		r.bound=true;g.credits+=10
+		if not g.observations.has("key-return-relation"):g.observations.append("key-return-relation")
+	g.rituals.key=r
+	var feedback=str(d.steps[r.step-1].feedback)
+	note(feedback)
+	return {"ok":true,"advanced":true,"bound":r.bound,"message":feedback}
+func key_staff_inspection(r:Dictionary)->Dictionary:
+	var record=g.rituals.get("key",{})
+	if record.get("step",0)==1 and g.battle==null and flag("deployed"):
+		record.step=2
+		r.message="The latch carries a fresh brass impression. No key is in it. The impression matches XIII, but you left the key in Mara’s dish. Return to the rack for a second reading."
+		note(r.message)
+	elif artifact_details("key").can_use:r.artifact_use="key"
+	elif flag("keyPassage"):r.message="The staff passage is open. The old route to the office remains available."
+	return r
 func ritual_choice(id:String,choice:int)->Dictionary:
 	var d=artifact_details(id)
-	if d.is_empty() or not d.can_ritual:return {"ok":false}
+	if id=="key" or d.is_empty() or not d.can_ritual:return {"ok":false}
 	var r=g.rituals.get(id,Artifacts.fresh());var stage=d.steps[int(r.step)]
 	if choice<0 or choice>=stage.choices.size():return {"ok":false}
 	if choice!=int(stage.correct):return {"ok":true,"advanced":false,"message":"The relation remains unstable. Reconsider the evidence before proceeding."}
@@ -427,9 +466,10 @@ func ritual_choice(id:String,choice:int)->Dictionary:
 	return {"ok":true,"advanced":true,"bound":r.bound,"message":stage.feedback}
 func use_artifact(id:String)->Dictionary:
 	var d=artifact_details(id)
-	if d.is_empty() or not d.can_use:return {"ok":false}
+	if d.is_empty() or not d.can_use or g.credits>99999992:return {"ok":false}
 	var r=g.rituals[id]
 	r.traced=true
+	if id=="key":g.traversal["staff-passage"]={"method":"artifact","partner":""}
 	g.credits+=8
 	var research_id=str(d.research_entity);learn(research_id,1)
 	g.research[research_id].proof[str(d.research_proof)]=true
@@ -452,11 +492,11 @@ func traversal_details(id:String)->Dictionary:
 	d.active=g.traversal.has(id)
 	d.compatible=Traversal.compatible(data,d,g.party)
 	d.artifact_ready=g.rituals.get(d.artifact,{}).get("traced",false)
-	d.can_activate=not d.active and flag("deployed") and g.battle==null and g.map==d.map and nearby(d.point) and (not d.has("required_flag") or flag(d.required_flag))
+	d.can_activate=id!="staff-passage" and not d.active and flag("deployed") and g.battle==null and g.map==d.map and nearby(d.point) and (not d.has("required_flag") or flag(d.required_flag))
 	return d
 func establish_traversal(id:String,method:String,partner_index:int=-1)->bool:
 	var d=traversal_details(id)
-	if d.is_empty() or not d.can_activate:return false
+	if id=="staff-passage" or d.is_empty() or not d.can_activate:return false
 	if method=="artifact":
 		if not d.artifact_ready:return false
 		g.traversal[id]={"method":"artifact","partner":""}
@@ -491,6 +531,18 @@ func resolve_orientation_debrief(choice:String)->Dictionary:
 	var result=witness_pages("INSTRUCTOR VALE","vale",d.choices[choice].response);result.ok=true
 	note("Attendance record filed: "+str(d.choices[choice].label))
 	return result
+func rhea_personal_scene()->Dictionary:
+	var lines=rhea_personal_definition.opening.duplicate()
+	lines[0]=str(rhea_personal_definition.get(str(g.rheaEvaluation),rhea_personal_definition.legacy))
+	var r=witness_pages("AGENT RHEA","rhea",lines);r.kind="rheaPersonal";r.music_cue="rival_theme"
+	for page in r.pages:page.sceneAction="lab_rhea";page.pose="concern"
+	return r
+func resolve_rhea_motivation(choice:String)->Dictionary:
+	if g.battle!=null or g.map!="lab" or not nearby("rival") or not flag("training") or not flag("rival") or g.rheaMotivation!=null or not rhea_personal_definition.choices.has(choice):return {"ok":false}
+	g.rheaMotivation=choice
+	var r=witness_pages("AGENT RHEA","rhea",[rhea_personal_definition.choices[choice].reply,"Field Operations is through the east door. I'll see you out there."])
+	for page in r.pages:page.sceneAction="lab_rhea";page.pose="talk"
+	r.ok=true;r.music_cue="rival_theme";return r
 func rhea_case_details()->Dictionary:
 	var r=g.rheaCase
 	var status="unassigned" if not r.offered else "search" if not r.found else "return" if r.choice==null else "resolved"
@@ -527,6 +579,8 @@ func rhea_midpoint_interaction()->Dictionary:
 		r.pages[0].sceneAction="rhea_midpoint";return r
 	var opening=midpoint_definition.opening.duplicate()
 	if g.attachmentTrial=="filed":opening[0]="Your postcard test showed that the room retains meaningful states, not the whole past. I checked the broadcast against the register. The more it repeats, the more solid the doorway becomes."
+	if g.rheaMotivation!=null:opening[1]=str(rhea_personal_definition.choices[g.rheaMotivation].midpoint)+" We know the interference is getting stronger."
+	if g.observations.has("key-staff-ledger"):opening[0]+=" Mara left their departure lines blank. She never gave us permission to fill them in."
 	var r=witness_pages("AGENT RHEA","rhea",opening);r.kind="rheaMidpoint"
 	for p in r.pages:p.sceneAction="rhea_midpoint";p.pose="concern"
 	r.music_cue="rival_theme";return r
@@ -575,6 +629,7 @@ func antechamber_interaction(id:String,r:Dictionary)->Dictionary:
 		r.kind="antechamberChoice";r.message=d.prompt
 	return r
 func room_objective()->String:
+	if g.map=="lab" and flag("rival") and g.rheaMotivation==null and not flag("deployed"):return "Field Operations is east. Rhea would like a word before departure (optional)."
 	if g.map=="road":
 		if flag("resolved"):return "Return west to Field Operations for certification."
 		if not g.visited.has("motel"):return "Meet Rhea near the transfer vehicle; follow signs east to Twelve Pines."
@@ -623,6 +678,49 @@ func recording_interaction(id:String,r:Dictionary)->Dictionary:
 		var growth=award_field_growth(4)
 		if not growth.is_empty():r.pages.append({"speaker":"PARTNER RECORD","role":"","text":growth});note(growth)
 	return r
+func field_phenomenon_details(id:String)->Dictionary:
+	if g.battle!=null or not flag("deployed") or g.party.is_empty() or g.party[0].hp<=0 or not nearby(id):return {}
+	var points=map_data().points.filter(func(p):return p.id==id and p.kind=="wild")
+	if points.is_empty() or not field_phenomena.has(points[0].entity):return {}
+	var entity=str(points[0].entity);var d=field_phenomena[entity].duplicate(true);var key=str(g.map)+":"+id
+	d.entity=entity;d.id=id;d.key=key;d.name=data.entities[entity].name;d.preparation=d.prep;d.recorded=g.fieldReadings.has(key);d.used=g.fieldReadings.get(key,{}).get("used",false)
+	return d
+func read_field_phenomenon(id:String)->Dictionary:
+	var d=field_phenomenon_details(id)
+	if d.is_empty() or d.recorded:return {}
+	g.fieldReadings[d.key]={"entity":d.entity,"partner":str(g.party[0].id),"used":false}
+	learn(d.entity,1)
+	g.research[d.entity].proof.field_observation=true
+	var growth=award_field_growth(2)
+	var result=note(d.reading+(" "+growth if not growth.is_empty() else ""));result.ok=true;result.profile=d
+	return result
+func prepare_field_encounter(id:String):
+	var key=str(g.map)+":"+id
+	if g.battle==null or g.battle.kind!="wild" or not g.fieldReadings.has(key):return
+	var r=g.fieldReadings[key]
+	if r.used or r.entity!=g.battle.enemy.id:return
+	r.used=true
+	var d=field_phenomena[r.entity]
+	match str(d.prep):
+		"scan":g.battle.scanned=true
+		"observe":g.battle.observed=true
+		"guard":g.battle.guard=true;g.battle.status.guard=1
+		_:pass
+	note("Field reading carried into the encounter. "+str(d.hint))
+func valid_field_readings(c:Dictionary)->bool:
+	if not c.fieldReadings is Dictionary or not c.get("research") is Dictionary:return false
+	for key in c.fieldReadings:
+		if not key is String or key.count(":")!=1:return false
+		var parts=key.split(":")
+		if not c.flags.get("deployed",false) or not c.visited.has(parts[0]) or not data.maps.has(parts[0]):return false
+		var points=data.maps[parts[0]].points.filter(func(p):return p.id==parts[1] and p.kind=="wild")
+		var r=c.fieldReadings[key]
+		if points.size()!=1 or not r is Dictionary or r.size()!=3 or r.get("entity")!=points[0].entity or not field_phenomena.has(r.entity) or not r.get("used") is bool or not data.entities.has(r.get("partner")):return false
+		var evidence_record=c.research.get(r.entity,{})
+		var bound_record=c.research.get(r.partner,{})
+		if not evidence_record is Dictionary or not bound_record is Dictionary or not evidence_record.get("proof",{}) is Dictionary:return false
+		if not evidence_record.get("seen",false) or not evidence_record.get("proof",{}).get("field_observation",false) or not bound_record.get("bound",false):return false
+	return true
 func interact(id: String) -> Dictionary:
 	if elevator_in_transit() or lab_intro_pending():return {}
 	if g.battle!=null or not point_available(id):return {}
@@ -638,7 +736,7 @@ func interact(id: String) -> Dictionary:
 		return interview_details(id)
 	for key in traversal_definitions:
 		var t=traversal_details(key)
-		if t.point==id:return note("The aligned passage remains stable.") if t.active else {"kind":"traversal","id":key,"message":t.description}
+		if key!="staff-passage" and t.point==id:return note("The aligned passage remains stable.") if t.active else {"kind":"traversal","id":key,"message":t.description}
 	if data.environmentStories.has(id):
 		var first=not g.observations.has(id)
 		if first:g.observations.append(id)
@@ -650,6 +748,9 @@ func interact(id: String) -> Dictionary:
 			elif id==prologue_response_target():
 				g.orientationEvent.stage="ready";r.message=interactive_prologue_definition.choices[g.orientationEvent.choice].found;note(r.message)
 		r=antechamber_interaction(id,recording_interaction(id,attachment_interaction(id,r)))
+		if id=="key-staff-hatch":return key_staff_inspection(r)
+		if id=="key-staff-ledger" and first:
+			var gained=award_field_growth(4);r.message=o.text+(" "+gained if not gained.is_empty() else "");note(r.message)
 		if id==CORRELATION_TERMINAL:r.correlation=true;r.music_cue="revelation"
 		for artifact_id in Artifacts.ITEMS:
 			var info=artifact_details(artifact_id)
@@ -665,7 +766,10 @@ func interact(id: String) -> Dictionary:
 			return {"kind":"dialogue","pages":antechamber_definition.memoryPages.duplicate(true),"message":last_message}
 		"rhea-closing":
 			if g.closingChoice!=null:return witness_pages("AGENT RHEA","rhea",["Next time, I'm getting there first."])
-			return {"kind":"closingChoice","pages":climax_definition.closing.duplicate(true),"message":"Rhea waits beside the case officer.","music_cue":"rival_theme"}
+			var pages=climax_definition.closing.duplicate(true)
+			if g.rheaMotivation!=null:pages.append({"speaker":"AGENT RHEA","role":"rhea","pose":"concern","sceneAction":"rhea_closing","text":rhea_personal_definition.choices[g.rheaMotivation].closing})
+			if g.observations.has("key-staff-ledger"):pages.append({"speaker":"AGENT RHEA","role":"rhea","pose":"talk","sceneAction":"rhea_closing","text":"The blank lines in Mara’s ledger weren't missing data. They were room for a decision. I put that in my report."})
+			return {"kind":"closingChoice","pages":pages,"message":"Rhea waits beside the case officer.","music_cue":"rival_theme"}
 		"rhea-midpoint":return rhea_midpoint_interaction()
 		"astral-entry":
 			if not flag("deployed"):return note("The object does not respond before clearance.")
@@ -710,7 +814,8 @@ func interact(id: String) -> Dictionary:
 					return {"kind":"rivalRematch","message":"RHEA: You came back. I heard what happened at Twelve Pines."+personal+" I’d like another evaluation, this time with both my partners. You can decline; it won’t change your certification."}
 				if flag("rivalRematch"):
 					return witness_pages("AGENT RHEA","rhea",["When I asked whether you'd come back, I wasn't talking about the evaluation. I'm glad that you're still here."])
-				var r=witness_pages("AGENT RHEA","rhea",["They keep score because it makes the uncertainty look smaller. You did well, but the real field has no judges.", "Field Operations is through the east door. If the official explanation stops making sense, trust what you actually see."])
+				if g.rheaMotivation==null:return rhea_personal_scene()
+				var r=witness_pages("AGENT RHEA","rhea",["They keep score because it makes the uncertainty look smaller. We finished the exercise, but the real field has no judges.","Field Operations is through the east door. If the official explanation stops making sense, trust what you actually see."])
 				r.music_cue="rival_theme";return r
 			var lineage=Progression.family(data,str(g.party[0].id))
 			var starter_id=g.party[0].id if lineage.is_empty() else lineage.forms[0]
@@ -803,6 +908,7 @@ func interact(id: String) -> Dictionary:
 			if g.attachmentTrial=="filed":opening+=" Your restoration test established that only relationships of personal significance are being retained."
 			if recording_status()=="filed":opening+=" The unpowered receiver confirmed that a repeated voice is not the same as present consent."
 			if g.antechamber=="filed":opening+=" The room’s own retained note demonstrates that the guests intended to leave together."
+			if g.observations.has("key-staff-ledger"):opening+=" The key-return procedure and departure ledger distinguish an open route from permission to remove a guest."
 			var r=witness_pages("CASE OFFICER","officer",[opening,decision_line+" "+witness_line,"CERTIFICATION 01 • JUNIOR FIELD AGENT. The carrier pattern predates this case; INCIDENT AXIOM remains classified. Rhea is waiting by the desk."])
 			r.music_cue="ending";return r
 		"mile-zero":
@@ -824,7 +930,8 @@ func interact(id: String) -> Dictionary:
 		if g.party.is_empty():return note("You need a partner before entering containment.")
 		var a=data.entities[p.entity].affinities
 		var field="Astral Plane" if g.map=="astral" else "Threshold Intersection" if g.map=="thirteen" or a.has("Threshold") else "Broadcast Interference" if a.has("Memetic") else "Mycelial Network" if a.has("Mold") else "Encroaching Darkness" if a.has("Darkness") else "Standard Environment"
-		begin_battle(p.entity,"wild",field,false);return {"kind":"battle"}
+		if not begin_battle(p.entity,"wild",field,false):return note("Recover your partner before approaching.")
+		prepare_field_encounter(id);return {"kind":"battle"}
 	if id.begins_with("quest-"):return quest_interaction(id.trim_prefix("quest-"))
 	if id.begins_with("relay-"):return relay_interaction(id)
 	if id.begins_with("annex"):return annex_interaction(id)
@@ -1207,9 +1314,10 @@ func victory(bound=false)->Dictionary:
 	var growth=Progression.award(data,p,experience);p.merge(growth.unit,true)
 	var level_before=int(growth.level_before)
 	if ["training","rival","boss"].has(b.kind):g.flags[b.kind]=true
+	if b.kind=="rival":g.rheaEvaluation="won"
 	if b.kind=="rival_rematch":g.flags.rivalRematch=true
 	g.credits+=credit_reward;g.battle=null
-	note("Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
+	note("Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
 	return {"ok":true,"won":true,"bound":bound,"xp":experience,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p).ready}
 func break_technique_chain(b:Dictionary):
 	# This is consecutive active-partner history, not accumulated research.
@@ -1217,6 +1325,9 @@ func break_technique_chain(b:Dictionary):
 	b.last="";b.recent_repeat=false
 func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=data.entities[enemy.id]
+	if b.kind=="rival":
+		if int(b.turn)==0 and b.observed:msg+=" · RHEA: Good. That's a reading, not a guess."
+		elif int(b.turn)==2:msg+=" · RHEA: Let's see whether that works twice." if b.recent_repeat else " · RHEA: Interesting. I didn't expect that reaction."
 	var plan=committed_plan if not committed_plan.is_empty() else enemy_intent();var intent=plan.kind;var name=plan.move
 	if b.charging and interrupted:
 		b.charging=false;b.turn+=1;age_enemy_status(b);note(msg+" · Carrier surge interrupted!");return {"ok":true,"enemy_action":"interrupted"}
@@ -1251,7 +1362,14 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	if p.hp==0:
 		for i in range(g.party.size()):
 			if g.party[i].hp>0:g.active=i;b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b);return present
-		g.battle=null;visit("lab");g.x=5;g.y=8;recover();note("Field recovery: returned to laboratory.");present.lost=true;return present
+		g.battle=null
+		if b.kind=="rival" and g.map=="lab" and flag("training"):
+			g.flags.rival=true;g.rheaEvaluation="lost";recover()
+			note("Rhea ends the exercise and calls for recovery. The supervised evaluation is complete; Field Operations is cleared.")
+			present.evaluation_completed=true
+		else:
+			visit("lab");g.x=5;g.y=8;recover();note("Field recovery: returned to laboratory.")
+		present.lost=true;return present
 	return present
 func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	var b=g.battle
@@ -1359,6 +1477,8 @@ func save_case(path=SAVE_PATH)->bool:
 		# New guest-room IDs are additive but old runtimes do not know them.
 		# Keep the pre-expansion save byte-for-byte before its first upgrade.
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("rheaMotivation") and not FileAccess.file_exists(path+".pre-return-relation"):
+			if DirAccess.copy_absolute(to,to+".pre-return-relation")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("worldLayoutSchema") and not FileAccess.file_exists(path+".pre-world-layout"):
 			if DirAccess.copy_absolute(to,to+".pre-world-layout")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("witnessCase") and not FileAccess.file_exists(path+".pre-guest-rooms"):
@@ -1535,13 +1655,28 @@ func load_case(path=SAVE_PATH)->bool:
 		if not Artifacts.ITEMS.has(id):return false
 		var d=Artifacts.ITEMS[id];var record=c.rituals[id]
 		if not Artifacts.valid(record,d) or not c.flags.get("training",false) or not c.observations.has(d.point) or (d.get("requires_orientation_debrief",false) and c.get("orientationDebrief")==null):return false
-		if record.traced and (not c.flags.get("deployed",false) or not c.flags.get(d.target_flag,false)):return false
+		if id=="key":
+			if not c.flags.get("deployed",false) or not c.evidence.has("clerk") or not c.evidence.has("register") or int(record.step)<1:return false
+			if int(record.step)>=2 and (not c.observations.has("key-staff-hatch") or not c.visited.has("hall")):return false
+			if record.bound!=c.observations.has("key-return-relation") or record.traced!=c.traversal.has("staff-passage"):return false
+			if c.observations.has("key-staff-ledger") and not record.traced:return false
+			if record.traced:
+				var proof=c.research.get("AWE-022",{})
+				if not proof is Dictionary or not proof.get("proof",{}) is Dictionary or not proof.get("proof",{}).get("return_relation",false):return false
+		elif record.traced and (not c.flags.get("deployed",false) or not c.flags.get(d.target_flag,false)):return false
 		record.step=int(record.step)
+	if not c.rituals.has("key") and (c.observations.has("key-return-relation") or c.observations.has("key-staff-ledger")):return false
 	if not c.has("caseTheories"):c.caseTheories={}
 	if not c.caseTheories is Dictionary:return false
 	for id in c.caseTheories:
 		if not case_definitions.cases.has(id) or not Cases.valid_record(case_definitions.cases[id],c.caseTheories[id],c.evidence):return false
 		c.caseTheories[id].revision=int(c.caseTheories[id].revision)
+	if not c.has("fieldReadings"):c.fieldReadings={}
+	if not valid_field_readings(c):return false
+	if not c.has("rheaEvaluation"):c.rheaEvaluation="legacy" if c.flags.get("rival",false) else null
+	if not c.has("rheaMotivation"):c.rheaMotivation=null
+	if c.rheaEvaluation!=null and (not c.rheaEvaluation is String or c.rheaEvaluation not in ["legacy","won","lost"] or not c.flags.get("rival",false)):return false
+	if c.rheaMotivation!=null and (not c.rheaMotivation is String or not rhea_personal_definition.choices.has(c.rheaMotivation) or not c.flags.get("rival",false) or not c.flags.get("training",false)):return false
 	if not c.has("rheaCase"):c.rheaCase={"offered":false,"found":false,"choice":null}
 	var r=c.rheaCase
 	if not r is Dictionary or r.size()!=3 or not r.get("offered") is bool or not r.get("found") is bool or not r.has("choice"):return false

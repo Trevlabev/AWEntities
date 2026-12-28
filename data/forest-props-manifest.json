@@ -1,0 +1,174 @@
+{
+  "sourceSha256": "3bedb2f44bcc1ecfcf109b536ae1b8ded5c39138f55af89cd5714ca0ac19b6ad",
+  "provenance": "GreenKappa Labs original AI-assisted production; not extracted game art",
+  "assets": [
+    {
+      "asset": "assets/world/dressing/forest-moss-boulder.png",
+      "size": [
+        244,
+        179
+      ],
+      "bounds": [
+        2,
+        2,
+        242,
+        177
+      ],
+      "sha256": "c025c54b1dd62b89e64b66ad4d2c092f6bc0412cb740321302d4ced0fd13c2bc"
+    },
+    {
+      "asset": "assets/world/dressing/forest-fern-patch.png",
+      "size": [
+        244,
+        163
+      ],
+      "bounds": [
+        2,
+        2,
+        242,
+        161
+      ],
+      "sha256": "7d8059f6703f6fce09ef57f20f37134b289533830b55e123231cd1f6673bd248"
+    },
+    {
+      "asset": "assets/world/dressing/forest-berry-shrub.png",
+      "size": [
+        244,
+        190
+      ],
+      "bounds": [
+        2,
+        2,
+        242,
+        188
+      ],
+      "sha256": "e74e75d20edcf00c01e3e77d4ff95d2f2907c46ed2a6f8b5812722838f4a9399"
+    },
+    {
+      "asset": "assets/world/dressing/forest-fallen-cedar.png",
+      "size": [
+        244,
+        169
+      ],
+      "bounds": [
+        2,
+        2,
+        242,
+        167
+      ],
+      "sha256": "9cd65410fb9ecb6f802799a12037f3ca5f46bfc3990cc5cf3790881f3f6bfefe"
+    },
+    {
+      "asset": "assets/world/dressing/forest-survey-stake.png",
+      "size": [
+        182,
+        284
+      ],
+      "bounds": [
+        2,
+        2,
+        180,
+        282
+      ],
+      "sha256": "91cb8e44f70887df8cd7423d3306cca4216d775b9d0a9510daaddb688ae634e3"
+    },
+    {
+      "asset": "assets/world/dressing/forest-cable-reel.png",
+      "size": [
+        244,
+        212
+      ],
+      "bounds": [
+        2,
+        2,
+        242,
+        210
+      ],
+      "sha256": "a6a3f4732b78d049e23fc33db77f9f7af012a8614a5239e5c1cf12fd9cf91fa9"
+    },
+    {
+      "asset": "assets/world/dressing/forest-road-reflector.png",
+      "size": [
+        215,
+        284
+      ],
+      "bounds": [
+        2,
+        2,
+        213,
+        282
+      ],
+      "sha256": "b54d1dee6e69aae321dff610230ec2c62ecebe0e0ad62b396135704ed47c6989"
+    },
+    {
+      "asset": "assets/world/dressing/forest-fungal-stump.png",
+      "size": [
+        244,
+        225
+      ],
+      "bounds": [
+        2,
+        2,
+        242,
+        223
+      ],
+      "sha256": "02c1d87ed6149defbcf3fd5ccd38d5d91b401230a92c7823bdd48a83a22766e4"
+    },
+    {
+      "asset": "assets/world/dressing/forest-hemlock.png",
+      "size": [
+        184,
+        284
+      ],
+      "bounds": [
+        2,
+        2,
+        182,
+        282
+      ],
+      "sha256": "d2470ae09c3882c0ceacb4ed3279716be50a938472566233e76932d4382b03cf"
+    },
+    {
+      "asset": "assets/world/dressing/forest-cedar.png",
+      "size": [
+        227,
+        284
+      ],
+      "bounds": [
+        2,
+        2,
+        225,
+        282
+      ],
+      "sha256": "140887181d9cecabce4c7f784ffc6b373d2a95a7b8ba6dccbb53f180d94836fe"
+    },
+    {
+      "asset": "assets/world/dressing/forest-dead-snag.png",
+      "size": [
+        163,
+        284
+      ],
+      "bounds": [
+        2,
+        2,
+        161,
+        282
+      ],
+      "sha256": "ae485acea060b4290b5103183b04dead521fbd737e1b6311727cf7fd98032e96"
+    },
+    {
+      "asset": "assets/world/dressing/forest-basalt-outcrop.png",
+      "size": [
+        244,
+        177
+      ],
+      "bounds": [
+        2,
+        2,
+        242,
+        175
+      ],
+      "sha256": "68ed970b87d2f73ee65f92e04b2237a5a67c48ce8dfc742e29e24ddfb2a32535"
+    }
+  ]
+}

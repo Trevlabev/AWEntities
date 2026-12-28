@@ -1,0 +1,2025 @@
+[
+  {
+    "id": "AWE-OST-001",
+    "key": "title",
+    "title": "IRREGULAR",
+    "targetBpm": 82,
+    "intendedLufs": -16,
+    "loop": {
+      "enabled": true,
+      "startSample": 926528,
+      "endSample": 3771008,
+      "startSec": 19.302666666666667,
+      "endSec": 78.56266666666667,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 19.322666666666667,
+      "sourceEndSec": 78.58266666666667,
+      "featureMismatchScore": 0.4396,
+      "loopVerified": true,
+      "decodedSeamDelta": 0.00514473021030426,
+      "local99thAdjacentDelta": 0.03686118870973587,
+      "signalContinuityVerified": true,
+      "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+      "browserEvidence": {
+        "key": "title",
+        "samples": 3771328,
+        "loopStart": 926528,
+        "loopEnd": 3771008,
+        "cycles": 3,
+        "loopSeconds": 59.26,
+        "seamMax": 0.007321760058403015,
+        "maxRepeatError": 1.6139577391662025e-12,
+        "rms": [
+          0.16631107471338624,
+          0.16749648496670616
+        ]
+      }
+    },
+    "status": "PLAYBACK_VERIFIED",
+    "duration": 115.41333333333333,
+    "rate": 48000,
+    "codec": "pcm_s16le",
+    "channels": 2,
+    "bits": 16,
+    "sourceLUFS": -13.96,
+    "sourceTruePeak": 0.2,
+    "sourceLRA": 6.8,
+    "sampleClippedCount": 157,
+    "leadingSilenceApprox": 0.05,
+    "trailingSilenceApprox": 2.3000000000000003,
+    "estimatedTempo": 81.08,
+    "tempoCandidates": [
+      {
+        "bpm": 81.08,
+        "periodicity": 0.6242
+      },
+      {
+        "bpm": 65.22,
+        "periodicity": 0.5667
+      },
+      {
+        "bpm": 166.67,
+        "periodicity": 0.564
+      },
+      {
+        "bpm": 107.14,
+        "periodicity": 0.5288
+      },
+      {
+        "bpm": 93.75,
+        "periodicity": -0.0116
+      },
+      {
+        "bpm": 130.43,
+        "periodicity": -0.0175
+      }
+    ],
+    "tempoStatus": "periodicity estimate; half/double tempo ambiguous",
+    "vocalStatus": "not established by signal analysis",
+    "auditionStatus": "actual playback and signal inspection; human listening pending",
+    "asset": "title.ogg",
+    "sha256": "5f3976f2052690b9c1a51ebc58328d53706c5ecf314e66ba1376115144986a67",
+    "runtimeBytes": 1465460,
+    "runtimeSamples": 3771008,
+    "runtimeDuration": 78.56266666666667,
+    "gainDb": -2.04,
+    "runtimeLUFS": -15.7,
+    "runtimeTruePeak": -1.89,
+    "runtimeLRA": 6.4,
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs (founder-assigned production credit)",
+    "distribution": "Founder-authorized AWEntities public alpha soundtrack inclusion; no separate redistribution license asserted."
+  },
+  {
+    "id": "AWE-OST-002",
+    "key": "hq",
+    "title": "Welcome to the Bureau",
+    "targetBpm": 96,
+    "intendedLufs": -18,
+    "loop": {
+      "enabled": true,
+      "startSample": 166208,
+      "endSample": 4442048,
+      "startSec": 3.462666666666667,
+      "endSec": 92.54266666666666,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 3.482666666666667,
+      "sourceEndSec": 92.56266666666667,
+      "featureMismatchScore": 0.2692,
+      "loopVerified": true,
+      "decodedSeamDelta": 0.0007166489958763123,
+      "local99thAdjacentDelta": 0.025240181013941765,
+      "signalContinuityVerified": true,
+      "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+      "browserEvidence": {
+        "key": "hq",
+        "samples": 4442688,
+        "loopStart": 166208,
+        "loopEnd": 4442048,
+        "cycles": 3,
+        "loopSeconds": 89.08,
+        "seamMax": 0.0007166489958763123,
+        "maxRepeatError": 0,
+        "rms": [
+          0.12252869987230698,
+          0.12339228495927064
+        ]
+      }
+    },
+    "status": "PLAYBACK_VERIFIED",
+    "duration": 100.44,
+    "rate": 48000,
+    "codec": "pcm_s16le",
+    "channels": 2,
+    "bits": 16,
+    "sourceLUFS": -14.03,
+    "sourceTruePeak": 0.14,
+    "sourceLRA": 5.4,
+    "sampleClippedCount": 76,
+    "leadingSilenceApprox": 0.05,
+    "trailingSilenceApprox": 1.2000000000000002,
+    "estimatedTempo": 96.77,
+    "tempoCandidates": [
+      {
+        "bpm": 96.77,
+        "periodicity": 0.4868
+      },
+      {
+        "bpm": 65.22,
+        "periodicity": 0.3839
+      },
+      {
+        "bpm": 130.43,
+        "periodicity": 0.1179
+      },
+      {
+        "bpm": 76.92,
+        "periodicity": 0.0941
+      }
+    ],
+    "tempoStatus": "periodicity estimate; half/double tempo ambiguous",
+    "vocalStatus": "not established by signal analysis",
+    "auditionStatus": "actual playback and signal inspection; human listening pending",
+    "asset": "hq.ogg",
+    "sha256": "b63a22dad218ee6bb48d5e8576b0a0d5145b77e9f8b2e978f496a1f6b7d15cee",
+    "runtimeBytes": 1676002,
+    "runtimeSamples": 4442048,
+    "runtimeDuration": 92.54266666666666,
+    "gainDb": -3.97,
+    "runtimeLUFS": -17.84,
+    "runtimeTruePeak": -3.57,
+    "runtimeLRA": 5.1,
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs (founder-assigned production credit)",
+    "distribution": "Founder-authorized AWEntities public alpha soundtrack inclusion; no separate redistribution license asserted."
+  },
+  {
+    "id": "AWE-OST-003",
+    "key": "wild",
+    "title": "Altered World Event",
+    "targetBpm": 152,
+    "intendedLufs": -15,
+    "loop": {
+      "enabled": true,
+      "startSample": 382688,
+      "endSample": 3355808,
+      "startSec": 7.972666666666667,
+      "endSec": 69.91266666666667,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 8.042666666666667,
+      "sourceEndSec": 69.98266666666666,
+      "featureMismatchScore": 0.0964,
+      "loopVerified": true,
+      "decodedSeamDelta": 0.006075441837310791,
+      "local99thAdjacentDelta": 0.055291835218667984,
+      "signalContinuityVerified": true,
+      "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+      "browserEvidence": {
+        "key": "wild",
+        "samples": 3355904,
+        "loopStart": 382688,
+        "loopEnd": 3355808,
+        "cycles": 3,
+        "loopSeconds": 61.94,
+        "seamMax": 0.006075441837310791,
+        "maxRepeatError": 0,
+        "rms": [
+          0.12746682463293765,
+          0.12798594296752414
+        ]
+      }
+    },
+    "status": "PLAYBACK_VERIFIED",
+    "duration": 100.92,
+    "rate": 48000,
+    "codec": "pcm_s16le",
+    "channels": 2,
+    "bits": 16,
+    "sourceLUFS": -13.98,
+    "sourceTruePeak": 1.46,
+    "sourceLRA": 5.7,
+    "sampleClippedCount": 87,
+    "leadingSilenceApprox": 0.1,
+    "trailingSilenceApprox": 1.4000000000000001,
+    "estimatedTempo": 157.89,
+    "tempoCandidates": [
+      {
+        "bpm": 76.92,
+        "periodicity": 0.6802
+      },
+      {
+        "bpm": 103.45,
+        "periodicity": 0.6601
+      },
+      {
+        "bpm": 157.89,
+        "periodicity": 0.6364
+      },
+      {
+        "bpm": 125.0,
+        "periodicity": 0.1562
+      },
+      {
+        "bpm": 88.24,
+        "periodicity": 0.139
+      },
+      {
+        "bpm": 68.18,
+        "periodicity": 0.0828
+      }
+    ],
+    "tempoStatus": "periodicity estimate; half/double tempo ambiguous",
+    "vocalStatus": "not established by signal analysis",
+    "auditionStatus": "actual playback and signal inspection; human listening pending",
+    "asset": "wild.ogg",
+    "sha256": "4bd6cb96a7dd7b4225e42b1c4450aa397418b85fc2f661d47d82c597739c6e36",
+    "runtimeBytes": 1319768,
+    "runtimeSamples": 3355808,
+    "runtimeDuration": 69.91266666666667,
+    "gainDb": -2.86,
+    "runtimeLUFS": -17.19,
+    "runtimeTruePeak": -1.6,
+    "runtimeLRA": 5.6,
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs (founder-assigned production credit)",
+    "distribution": "Founder-authorized AWEntities public alpha soundtrack inclusion; no separate redistribution license asserted."
+  },
+  {
+    "id": "AWE-OST-004",
+    "key": "restricted",
+    "title": "Spatial Anomaly",
+    "targetBpm": 112,
+    "intendedLufs": -18,
+    "loop": {
+      "enabled": true,
+      "startSample": 525248,
+      "endSample": 3562688,
+      "startSec": 10.942666666666666,
+      "endSec": 74.22266666666667,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 10.942666666666666,
+      "sourceEndSec": 74.22266666666667,
+      "featureMismatchScore": 0.2351,
+      "loopVerified": true,
+      "decodedSeamDelta": 0.002856999635696411,
+      "local99thAdjacentDelta": 0.04343860596418381,
+      "signalContinuityVerified": true,
+      "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+      "browserEvidence": {
+        "key": "restricted",
+        "samples": 3563072,
+        "loopStart": 525248,
+        "loopEnd": 3562688,
+        "cycles": 3,
+        "loopSeconds": 63.28,
+        "seamMax": 0.002856999635696411,
+        "maxRepeatError": 0,
+        "rms": [
+          0.1135338353375303,
+          0.11498436332083267
+        ]
+      }
+    },
+    "status": "PLAYBACK_VERIFIED",
+    "duration": 102.50666666666666,
+    "rate": 48000,
+    "codec": "pcm_s16le",
+    "channels": 2,
+    "bits": 16,
+    "sourceLUFS": -13.95,
+    "sourceTruePeak": 0.13,
+    "sourceLRA": 5.0,
+    "sampleClippedCount": 370,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 2.3000000000000003,
+    "estimatedTempo": 111.11,
+    "tempoCandidates": [
+      {
+        "bpm": 73.17,
+        "periodicity": 0.5426
+      },
+      {
+        "bpm": 150.0,
+        "periodicity": 0.4442
+      },
+      {
+        "bpm": 88.24,
+        "periodicity": 0.3931
+      },
+      {
+        "bpm": 111.11,
+        "periodicity": 0.3637
+      }
+    ],
+    "tempoStatus": "periodicity estimate; half/double tempo ambiguous",
+    "vocalStatus": "not established by signal analysis",
+    "auditionStatus": "actual playback and signal inspection; human listening pending",
+    "asset": "restricted.ogg",
+    "sha256": "9e5b404729b006042a1552e1422e8eb6010b01ad913a38a97afa5e14981da4ce",
+    "runtimeBytes": 1319719,
+    "runtimeSamples": 3562688,
+    "runtimeDuration": 74.22266666666667,
+    "gainDb": -4.05,
+    "runtimeLUFS": -18.14,
+    "runtimeTruePeak": -3.62,
+    "runtimeLRA": 5.0,
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs (founder-assigned production credit)",
+    "distribution": "Founder-authorized AWEntities public alpha soundtrack inclusion; no separate redistribution license asserted.",
+    "intendedTitle": "Beyond Authorized Personnel",
+    "mapping": "Spatial Anomaly supplied instead; provisional use for restricted exploration",
+    "mappingEvidence": "source title and observed periodicity approximately 111 BPM"
+  },
+  {
+    "id": "AWE-OST-005",
+    "key": "agent",
+    "title": "Field Evaluation",
+    "targetBpm": 164,
+    "intendedLufs": -15,
+    "loop": {
+      "enabled": true,
+      "startSample": 632768,
+      "endSample": 3459968,
+      "startSec": 13.182666666666666,
+      "endSec": 72.08266666666667,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 13.182666666666666,
+      "sourceEndSec": 72.08266666666667,
+      "featureMismatchScore": 0.1955,
+      "loopVerified": true,
+      "decodedSeamDelta": 0.03135201334953308,
+      "local99thAdjacentDelta": 0.06279052793979645,
+      "signalContinuityVerified": true,
+      "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+      "browserEvidence": {
+        "key": "agent",
+        "samples": 3459968,
+        "loopStart": 632768,
+        "loopEnd": 3459968,
+        "cycles": 3,
+        "loopSeconds": 58.9,
+        "seamMax": 0.03135201334953308,
+        "maxRepeatError": 0,
+        "rms": [
+          0.12307021614750221,
+          0.12341987610201731
+        ]
+      }
+    },
+    "status": "PLAYBACK_VERIFIED",
+    "duration": 94.24,
+    "rate": 48000,
+    "codec": "pcm_s16le",
+    "channels": 2,
+    "bits": 16,
+    "sourceLUFS": -13.88,
+    "sourceTruePeak": 0.52,
+    "sourceLRA": 6.3,
+    "sampleClippedCount": 16,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 0.1,
+    "estimatedTempo": 166.67,
+    "tempoCandidates": [
+      {
+        "bpm": 81.08,
+        "periodicity": 0.6841
+      },
+      {
+        "bpm": 166.67,
+        "periodicity": 0.641
+      },
+      {
+        "bpm": 107.14,
+        "periodicity": 0.4988
+      },
+      {
+        "bpm": 65.22,
+        "periodicity": 0.4807
+      },
+      {
+        "bpm": 130.43,
+        "periodicity": 0.2241
+      },
+      {
+        "bpm": 93.75,
+        "periodicity": 0.2195
+      }
+    ],
+    "tempoStatus": "periodicity estimate; half/double tempo ambiguous",
+    "vocalStatus": "not established by signal analysis",
+    "auditionStatus": "actual playback and signal inspection; human listening pending",
+    "asset": "agent.ogg",
+    "sha256": "59a1d4d629b5e895c54515c25c8d755321e44432f927d5e79ed7365c7ad62915",
+    "runtimeBytes": 1343586,
+    "runtimeSamples": 3459968,
+    "runtimeDuration": 72.08266666666667,
+    "gainDb": -1.92,
+    "runtimeLUFS": -16.39,
+    "runtimeTruePeak": -1.89,
+    "runtimeLRA": 6.1,
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs (founder-assigned production credit)",
+    "distribution": "Founder-authorized AWEntities public alpha soundtrack inclusion; no separate redistribution license asserted."
+  },
+  {
+    "id": "AWE-OST-006",
+    "key": "boss",
+    "title": "Beyond Classification",
+    "targetBpm": 172,
+    "intendedLufs": -14,
+    "loop": {
+      "enabled": true,
+      "startSample": 170048,
+      "endSample": 5526848,
+      "startSec": 3.542666666666667,
+      "endSec": 115.14266666666667,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 3.562666666666667,
+      "sourceEndSec": 115.16266666666667,
+      "featureMismatchScore": 0.1963,
+      "loopVerified": true,
+      "decodedSeamDelta": 0.00257113017141819,
+      "local99thAdjacentDelta": 0.011555761098861694,
+      "signalContinuityVerified": true,
+      "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+      "browserEvidence": {
+        "key": "boss",
+        "samples": 5527744,
+        "loopStart": 170048,
+        "loopEnd": 5526848,
+        "cycles": 3,
+        "loopSeconds": 111.6,
+        "seamMax": 0.00257113017141819,
+        "maxRepeatError": 0,
+        "rms": [
+          0.12860118505259607,
+          0.12937516193084914
+        ]
+      }
+    },
+    "status": "PLAYBACK_VERIFIED",
+    "duration": 120.2,
+    "rate": 48000,
+    "codec": "pcm_s16le",
+    "channels": 2,
+    "bits": 16,
+    "sourceLUFS": -13.96,
+    "sourceTruePeak": 0.58,
+    "sourceLRA": 12.3,
+    "sampleClippedCount": 27,
+    "leadingSilenceApprox": 0.05,
+    "trailingSilenceApprox": 1.1500000000000001,
+    "estimatedTempo": 176.47,
+    "tempoCandidates": [
+      {
+        "bpm": 115.38,
+        "periodicity": 0.756
+      },
+      {
+        "bpm": 85.71,
+        "periodicity": 0.7281
+      },
+      {
+        "bpm": 176.47,
+        "periodicity": 0.6587
+      },
+      {
+        "bpm": 68.18,
+        "periodicity": 0.6391
+      },
+      {
+        "bpm": 136.36,
+        "periodicity": 0.0588
+      },
+      {
+        "bpm": 96.77,
+        "periodicity": 0.0536
+      }
+    ],
+    "tempoStatus": "periodicity estimate; half/double tempo ambiguous",
+    "vocalStatus": "not established by signal analysis",
+    "auditionStatus": "actual playback and signal inspection; human listening pending",
+    "asset": "boss.ogg",
+    "sha256": "21987ce72871dc6eeefde8aef6bdd2ce4fc245882ee3599e9fb03c85373285a9",
+    "runtimeBytes": 2130179,
+    "runtimeSamples": 5526848,
+    "runtimeDuration": 115.14266666666667,
+    "gainDb": -1.98,
+    "runtimeLUFS": -16.07,
+    "runtimeTruePeak": -1.59,
+    "runtimeLRA": 12.0,
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs (founder-assigned production credit)",
+    "distribution": "Founder-authorized AWEntities public alpha soundtrack inclusion; no separate redistribution license asserted."
+  },
+  {
+    "id": "AWE-OST-007",
+    "key": "victory",
+    "title": "Incident Resolved",
+    "targetBpm": 152,
+    "intendedLufs": -15,
+    "loop": {
+      "enabled": false
+    },
+    "status": "PLAYBACK_VERIFIED",
+    "duration": 46.80533333333333,
+    "rate": 48000,
+    "codec": "pcm_s16le",
+    "channels": 2,
+    "bits": 16,
+    "sourceLUFS": -13.96,
+    "sourceTruePeak": 0.21,
+    "sourceLRA": 2.5,
+    "sampleClippedCount": 15,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 2.25,
+    "estimatedTempo": 150.0,
+    "tempoCandidates": [
+      {
+        "bpm": 150.0,
+        "periodicity": 0.5842
+      },
+      {
+        "bpm": 75.0,
+        "periodicity": 0.5454
+      },
+      {
+        "bpm": 100.0,
+        "periodicity": 0.4351
+      },
+      {
+        "bpm": 85.71,
+        "periodicity": 0.0096
+      },
+      {
+        "bpm": 120.0,
+        "periodicity": 0.0009
+      },
+      {
+        "bpm": 66.67,
+        "periodicity": -0.0133
+      }
+    ],
+    "tempoStatus": "periodicity estimate; half/double tempo ambiguous",
+    "vocalStatus": "not established by signal analysis",
+    "auditionStatus": "actual playback and signal inspection; human listening pending",
+    "excerpt": {
+      "sourceStartSec": 39.72266666666667,
+      "sourceEndSec": 44.61533333333333,
+      "fadeOutSec": 0.28
+    },
+    "asset": "victory.ogg",
+    "sha256": "8306291dbfda867346f03cd1e3de79ad55bf29afbfd2c10603bf862156b42e8b",
+    "runtimeBytes": 97451,
+    "runtimeSamples": 234848,
+    "runtimeDuration": 4.892666666666667,
+    "gainDb": -1.61,
+    "runtimeLUFS": -15.21,
+    "runtimeTruePeak": -1.74,
+    "runtimeLRA": 2.5,
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs (founder-assigned production credit)",
+    "distribution": "Founder-authorized AWEntities public alpha soundtrack inclusion; no separate redistribution license asserted."
+  },
+  {
+    "id": "AWE-OST-008",
+    "key": "acquire",
+    "title": "Resonance Established",
+    "targetBpm": 120,
+    "intendedLufs": -15,
+    "loop": {
+      "enabled": false
+    },
+    "status": "SOURCE_PENDING",
+    "limitation": "Source recording not provided; existing distinct acquisition SFX remains, not replacement music.",
+    "distribution": "Founder-authorized AWEntities public alpha soundtrack inclusion; no separate redistribution license asserted."
+  },
+  {
+    "id": "AWE-OST-009",
+    "key": "manifestation",
+    "title": "Manifestation",
+    "targetBpm": 144,
+    "intendedLufs": -15,
+    "loop": {
+      "enabled": false
+    },
+    "status": "RUNTIME_PREPARED",
+    "duration": 27.36,
+    "rate": 48000,
+    "codec": "pcm_s16le",
+    "channels": 2,
+    "bits": 16,
+    "sourceLUFS": -13.56,
+    "sourceTruePeak": -0.01,
+    "sourceLRA": 4.9,
+    "sampleClippedCount": 0,
+    "leadingSilenceApprox": 1.55,
+    "trailingSilenceApprox": 0.0,
+    "estimatedTempo": 142.86,
+    "tempoCandidates": [
+      {
+        "bpm": 93.75,
+        "periodicity": 0.8263
+      },
+      {
+        "bpm": 187.5,
+        "periodicity": 0.7858
+      },
+      {
+        "bpm": 142.86,
+        "periodicity": 0.7489
+      },
+      {
+        "bpm": 69.77,
+        "periodicity": 0.7462
+      },
+      {
+        "bpm": 111.11,
+        "periodicity": 0.7041
+      },
+      {
+        "bpm": 78.95,
+        "periodicity": 0.6336
+      }
+    ],
+    "tempoStatus": "periodicity estimate; half/double tempo ambiguous",
+    "vocalStatus": "not established by signal analysis",
+    "auditionStatus": "actual playback and signal inspection; human listening pending",
+    "excerpt": {
+      "sourceStartSec": 20.74266666666667,
+      "sourceEndSec": 27.36,
+      "fadeOutSec": 0.28
+    },
+    "marker": {
+      "revealSec": 4.08,
+      "basis": "strongest measured onset in latter phrase"
+    },
+    "asset": "manifestation.ogg",
+    "sha256": "664a2ced79c14f6226d0b64b49c835adcc3ce171db21f1999ed14fdd23f588f1",
+    "runtimeBytes": 125514,
+    "runtimeSamples": 317632,
+    "runtimeDuration": 6.617333333333334,
+    "gainDb": -1.44,
+    "runtimeLUFS": -12.87,
+    "runtimeTruePeak": -1.41,
+    "runtimeLRA": 0.5,
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs (founder-assigned production credit)",
+    "distribution": "Founder-authorized AWEntities public alpha soundtrack inclusion; no separate redistribution license asserted."
+  },
+  {
+    "source": {
+      "filename": "Choose Your Irregular.wav",
+      "size": 17323236,
+      "sha256": "86c0fde27cc470a9bfe5dae760398b00eea85005bf855f1231ce527fb7615147"
+    },
+    "duration": 86.29333333333334,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -14.0,
+    "sourceTruePeak": 0.1,
+    "sourceLRA": 6.9,
+    "sampleClippedCount": 134,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 2.1,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 75.0,
+        "relativeAutocorrelation": 0.727
+      },
+      {
+        "bpm": 150.0,
+        "relativeAutocorrelation": 0.675
+      },
+      {
+        "bpm": 50.0,
+        "relativeAutocorrelation": 0.642
+      },
+      {
+        "bpm": 100.0,
+        "relativeAutocorrelation": 0.422
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-010",
+    "key": "starter",
+    "title": "Choose Your Irregular",
+    "targetBpm": 76,
+    "intendedLufs": -18,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": true,
+      "startSample": 955200,
+      "endSample": 3417600,
+      "startSec": 19.9,
+      "endSec": 71.2,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 19.9,
+      "sourceEndSec": 71.2,
+      "featureMismatchScore": 0.16865,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext render loop cycles, sample-repeat continuity verified; human musical audition pending.",
+      "decodedSeamDelta": 0.006918780505657196,
+      "local99thAdjacentDelta": 0.010372841730713844,
+      "signalContinuityVerified": true,
+      "browserEvidence": {
+        "key": "starter",
+        "period": 2462400,
+        "cycles": 3,
+        "duration": 51.3,
+        "maxRepeatError": 0,
+        "seamMax": 0.00536719337105751,
+        "rms": [
+          0.09744230927172563,
+          0.09744230927172563,
+          0.09744230927172563
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "asset": "assets/music/starter.ogg",
+    "sha256": "32c2889b611c6513142541227775fc594d9dfdec82dd69faaab8d7917ee07de2",
+    "runtimeBytes": 1174683,
+    "runtimeSamples": 3417600,
+    "runtimeDuration": 71.2,
+    "gainDb": -4.0,
+    "runtimeLUFS": -17.8,
+    "runtimeTruePeak": -3.6,
+    "runtimeLRA": 6.5,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "id": "AWE-OST-011",
+    "key": "astral_pending",
+    "title": "The Astral Plane",
+    "status": "SOURCE_PENDING",
+    "loop": {
+      "enabled": false
+    },
+    "limitation": "Matching-name recording exists; founder explicitly reserves 011, no final assignment. Geometry Without Matter is the approved temporary exploration cue.",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release."
+  },
+  {
+    "source": {
+      "filename": "Containment Breach.wav",
+      "size": 23067584,
+      "sha256": "bd994d0daea083ee7a1c4ac0887f084b6d713eb4d5551cc2b3f617ca7ee6b11d"
+    },
+    "duration": 120.07466666666667,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -13.9,
+    "sourceTruePeak": 1.0,
+    "sourceLRA": 9.2,
+    "sampleClippedCount": 61,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 1.5,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 150.0,
+        "relativeAutocorrelation": 0.502
+      },
+      {
+        "bpm": 66.7,
+        "relativeAutocorrelation": 0.307
+      },
+      {
+        "bpm": 54.5,
+        "relativeAutocorrelation": 0.283
+      },
+      {
+        "bpm": 100.0,
+        "relativeAutocorrelation": 0.137
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-012",
+    "key": "emergency",
+    "title": "Containment Breach",
+    "targetBpm": 144,
+    "intendedLufs": -16,
+    "status": "RUNTIME_PREPARED",
+    "placement": "prepared",
+    "loop": {
+      "enabled": true,
+      "startSample": 1233600,
+      "endSample": 4248000,
+      "startSec": 25.7,
+      "endSec": 88.5,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 25.7,
+      "sourceEndSec": 88.5,
+      "featureMismatchScore": 0.09511,
+      "loopVerified": false,
+      "scope": "objective feature match and decoded seam; human musical continuity audition pending",
+      "decodedSeamDelta": 0.009993255138397217,
+      "local99thAdjacentDelta": 0.009825479239225388,
+      "signalContinuityVerified": true
+    },
+    "asset": "prepared/emergency.ogg",
+    "sha256": "b819723928a18f3da67dc58070adbb088a5b7e905b167248359b1619db754d0c",
+    "runtimeBytes": 1434372,
+    "runtimeSamples": 4248000,
+    "runtimeDuration": 88.5,
+    "gainDb": -2.2,
+    "runtimeLUFS": -15.9,
+    "runtimeTruePeak": -1.4,
+    "runtimeLRA": 8.1
+  },
+  {
+    "source": {
+      "filename": "A Moment of Stability.wav",
+      "size": 23775230,
+      "sha256": "45e9afed5ab079e6ec4817c0238edb39ad3c7e9ce4dccd40b3b724e39ee9b30d"
+    },
+    "duration": 120.16,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -14.0,
+    "sourceTruePeak": 0.3,
+    "sourceLRA": 7.2,
+    "sampleClippedCount": 1106,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 0.7,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 66.7,
+        "relativeAutocorrelation": 0.643
+      },
+      {
+        "bpm": 54.5,
+        "relativeAutocorrelation": 0.346
+      },
+      {
+        "bpm": 85.7,
+        "relativeAutocorrelation": 0.138
+      },
+      {
+        "bpm": 150.0,
+        "relativeAutocorrelation": 0.096
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-013",
+    "key": "stability",
+    "title": "A Moment of Stability",
+    "targetBpm": 68,
+    "intendedLufs": -19,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": true,
+      "startSample": 1051200,
+      "endSample": 4296000,
+      "startSec": 21.9,
+      "endSec": 89.5,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 21.9,
+      "sourceEndSec": 89.5,
+      "featureMismatchScore": 0.10568,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext render loop cycles, sample-repeat continuity verified; human musical audition pending.",
+      "decodedSeamDelta": 0.008516252040863037,
+      "local99thAdjacentDelta": 0.006000610534101725,
+      "signalContinuityVerified": true,
+      "browserEvidence": {
+        "key": "stability",
+        "period": 3244800,
+        "cycles": 3,
+        "duration": 67.6,
+        "maxRepeatError": 0,
+        "seamMax": 0.0013646893203258514,
+        "rms": [
+          0.10524694342259473,
+          0.10524694342259473,
+          0.10524694342259473
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "asset": "assets/music/stability.ogg",
+    "sha256": "b7072353f642feff56f5610597613382f42ed22b080bd645110a610141f3e04d",
+    "runtimeBytes": 1417462,
+    "runtimeSamples": 4296000,
+    "runtimeDuration": 89.5,
+    "gainDb": -5.0,
+    "runtimeLUFS": -18.4,
+    "runtimeTruePeak": -4.3,
+    "runtimeLRA": 4.5,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "source": {
+      "filename": "The Building Has Changed.wav",
+      "size": 23505502,
+      "sha256": "4b678aecef60ab4024c1d603406302f463a340d6d10989dc257195830d51e330"
+    },
+    "duration": 117.97333333333333,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -14.0,
+    "sourceTruePeak": 0.1,
+    "sourceLRA": 4.8,
+    "sampleClippedCount": 0,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 1.6,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 85.7,
+        "relativeAutocorrelation": 0.486
+      },
+      {
+        "bpm": 54.5,
+        "relativeAutocorrelation": 0.212
+      },
+      {
+        "bpm": 66.7,
+        "relativeAutocorrelation": 0.199
+      },
+      {
+        "bpm": 150.0,
+        "relativeAutocorrelation": 0.065
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-014",
+    "key": "architecture",
+    "title": "The Building Has Changed",
+    "targetBpm": 84,
+    "intendedLufs": -18,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": true,
+      "startSample": 1128000,
+      "endSample": 4694400,
+      "startSec": 23.5,
+      "endSec": 97.8,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 23.5,
+      "sourceEndSec": 97.8,
+      "featureMismatchScore": 0.10389,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext render loop cycles, sample-repeat continuity verified; human musical audition pending.",
+      "decodedSeamDelta": 0.010536309331655502,
+      "local99thAdjacentDelta": 0.006916063372045755,
+      "signalContinuityVerified": true,
+      "browserEvidence": {
+        "key": "architecture",
+        "period": 3566400,
+        "cycles": 3,
+        "duration": 74.3,
+        "maxRepeatError": 0,
+        "seamMax": 0.006190463900566101,
+        "rms": [
+          0.11736019289745848,
+          0.11736019289745848,
+          0.11736019289745848
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "asset": "assets/music/architecture.ogg",
+    "sha256": "5111346980081a6f0099bd05a470f632cc6669ca4af37a61935b31b13cc4fb0b",
+    "runtimeBytes": 1598278,
+    "runtimeSamples": 4694400,
+    "runtimeDuration": 97.8,
+    "gainDb": -4.0,
+    "runtimeLUFS": -17.9,
+    "runtimeTruePeak": -4.0,
+    "runtimeLRA": 4.6,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "source": {
+      "filename": "Containment Protocol.wav",
+      "size": 12455196,
+      "sha256": "128a3ed7fcf05f2ac121e6a2d7e5bf06064d7ef76b233c73bfed48dae51f3f14"
+    },
+    "duration": 60.04266666666667,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -13.9,
+    "sourceTruePeak": 0.0,
+    "sourceLRA": 7.9,
+    "sampleClippedCount": 422,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 1.8,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 120.0,
+        "relativeAutocorrelation": 0.537
+      },
+      {
+        "bpm": 60.0,
+        "relativeAutocorrelation": 0.393
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-015",
+    "key": "containment",
+    "title": "Containment Protocol",
+    "targetBpm": 120,
+    "intendedLufs": -17,
+    "status": "RUNTIME_PREPARED",
+    "placement": "prepared",
+    "loop": {
+      "enabled": true,
+      "startSample": 604800,
+      "endSample": 2088000,
+      "startSec": 12.6,
+      "endSec": 43.5,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 12.6,
+      "sourceEndSec": 43.5,
+      "featureMismatchScore": 0.20391,
+      "loopVerified": false,
+      "scope": "objective feature match and decoded seam; human musical continuity audition pending",
+      "decodedSeamDelta": 0.003437887877225876,
+      "local99thAdjacentDelta": 0.005471426527947187,
+      "signalContinuityVerified": true
+    },
+    "asset": "prepared/containment.ogg",
+    "sha256": "05f96435b4f44f5818287a41f7be67c967bc9782800514567c44fb6ebb734f2b",
+    "runtimeBytes": 675760,
+    "runtimeSamples": 2088000,
+    "runtimeDuration": 43.5,
+    "gainDb": -3.1,
+    "runtimeLUFS": -16.8,
+    "runtimeTruePeak": -2.8,
+    "runtimeLRA": 5.0
+  },
+  {
+    "source": {
+      "filename": "The Other Candidate.wav",
+      "size": 18405812,
+      "sha256": "3a6f59035414061d67e10aef28d1be8b31cb4cf031590531b79b0f1c36a19f00"
+    },
+    "duration": 91.48,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -14.0,
+    "sourceTruePeak": 0.4,
+    "sourceLRA": 7.9,
+    "sampleClippedCount": 291,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 0.6,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 120.0,
+        "relativeAutocorrelation": 0.533
+      },
+      {
+        "bpm": 60.0,
+        "relativeAutocorrelation": 0.468
+      },
+      {
+        "bpm": 75.0,
+        "relativeAutocorrelation": 0.428
+      },
+      {
+        "bpm": 200.0,
+        "relativeAutocorrelation": 0.199
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-016",
+    "key": "rival_theme",
+    "title": "The Other Candidate",
+    "targetBpm": 116,
+    "intendedLufs": -17,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": true,
+      "startSample": 134400,
+      "endSample": 4104000,
+      "startSec": 2.8,
+      "endSec": 85.5,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 2.8,
+      "sourceEndSec": 85.5,
+      "featureMismatchScore": 0.11726,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext render loop cycles, sample-repeat continuity verified; human musical audition pending.",
+      "decodedSeamDelta": 0.008210942149162292,
+      "local99thAdjacentDelta": 0.010928869247436523,
+      "signalContinuityVerified": true,
+      "browserEvidence": {
+        "key": "rival_theme",
+        "period": 3969600,
+        "cycles": 3,
+        "duration": 82.7,
+        "maxRepeatError": 0,
+        "seamMax": 0.005624234676361084,
+        "rms": [
+          0.12168464653010873,
+          0.12168464653010873,
+          0.12168464653010873
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "asset": "assets/music/rival_theme.ogg",
+    "sha256": "3dc07b0bd7e514d4b25223fe6d72aa08d71a7eb47caeb234fce3d49eb8848d04",
+    "runtimeBytes": 1372837,
+    "runtimeSamples": 4104000,
+    "runtimeDuration": 85.5,
+    "gainDb": -3.0,
+    "runtimeLUFS": -16.9,
+    "runtimeTruePeak": -2.2,
+    "runtimeLRA": 7.7,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "source": {
+      "filename": "Classified Material.wav",
+      "size": 18152630,
+      "sha256": "40a6e4aab170589d9c79a2030ab8f17ae64bc6ebef95255987d06732b6eca493"
+    },
+    "duration": 90.92,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -13.9,
+    "sourceTruePeak": 0.1,
+    "sourceLRA": 5.0,
+    "sampleClippedCount": 53,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 0.0,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 60.0,
+        "relativeAutocorrelation": 0.367
+      },
+      {
+        "bpm": 120.0,
+        "relativeAutocorrelation": 0.357
+      },
+      {
+        "bpm": 85.7,
+        "relativeAutocorrelation": 0.228
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-017",
+    "key": "research",
+    "title": "Classified Material",
+    "targetBpm": 90,
+    "intendedLufs": -18,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": true,
+      "startSample": 729600,
+      "endSample": 3801600,
+      "startSec": 15.2,
+      "endSec": 79.2,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 15.2,
+      "sourceEndSec": 79.2,
+      "featureMismatchScore": 0.02649,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext render loop cycles, sample-repeat continuity verified; human musical audition pending.",
+      "decodedSeamDelta": 0.005816012620925903,
+      "local99thAdjacentDelta": 0.00909754540771246,
+      "signalContinuityVerified": true,
+      "browserEvidence": {
+        "key": "research",
+        "period": 3072000,
+        "cycles": 3,
+        "duration": 64,
+        "maxRepeatError": 0,
+        "seamMax": 0.002944082021713257,
+        "rms": [
+          0.10394865458011453,
+          0.10394865458011453,
+          0.10394865458011453
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "asset": "assets/music/research.ogg",
+    "sha256": "64cf14ed39539c90d89b3f950e73106f28b1759009e413c16490ed788289b5b0",
+    "runtimeBytes": 1249486,
+    "runtimeSamples": 3801600,
+    "runtimeDuration": 79.2,
+    "gainDb": -4.1,
+    "runtimeLUFS": -18.1,
+    "runtimeTruePeak": -3.8,
+    "runtimeLRA": 5.0,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "source": {
+      "filename": "Departmental Secrets.wav",
+      "size": 24439390,
+      "sha256": "23bd0ad38c6767ff674d32c5dffdf47bad5c67341446825a86fac0e9fecf6a06"
+    },
+    "duration": 123.24,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -14.0,
+    "sourceTruePeak": 0.3,
+    "sourceLRA": 9.3,
+    "sampleClippedCount": 448,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 0.7,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 150.0,
+        "relativeAutocorrelation": 0.522
+      },
+      {
+        "bpm": 75.0,
+        "relativeAutocorrelation": 0.271
+      },
+      {
+        "bpm": 100.0,
+        "relativeAutocorrelation": 0.204
+      },
+      {
+        "bpm": 60.0,
+        "relativeAutocorrelation": 0.097
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-018",
+    "key": "revelation",
+    "title": "Departmental Secrets",
+    "targetBpm": 78,
+    "intendedLufs": -19,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": true,
+      "startSample": 1046400,
+      "endSample": 4296000,
+      "startSec": 21.8,
+      "endSec": 89.5,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 21.8,
+      "sourceEndSec": 89.5,
+      "featureMismatchScore": 0.09275,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext render loop cycles, sample-repeat continuity verified; human musical audition pending.",
+      "decodedSeamDelta": 0.01360541582107544,
+      "local99thAdjacentDelta": 0.006286266725510359,
+      "signalContinuityVerified": true,
+      "browserEvidence": {
+        "key": "revelation",
+        "period": 3249600,
+        "cycles": 3,
+        "duration": 67.7,
+        "maxRepeatError": 0,
+        "seamMax": 0.003528088331222534,
+        "rms": [
+          0.10621263762813427,
+          0.10621263762813427,
+          0.10621263762813427
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "asset": "assets/music/revelation.ogg",
+    "sha256": "c2fca0bfb9ff05f27462dce88701512cbd317b1d0cca5c3d09d37c879b47e7d3",
+    "runtimeBytes": 1430620,
+    "runtimeSamples": 4296000,
+    "runtimeDuration": 89.5,
+    "gainDb": -5.0,
+    "runtimeLUFS": -19.1,
+    "runtimeTruePeak": -4.3,
+    "runtimeLRA": 8.2,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "source": {
+      "filename": "Orientation Complete.wav",
+      "size": 34396240,
+      "sha256": "e8896cae180042c8939609dc918c7e126789583d2367db08dd4f6bb333ba84bb"
+    },
+    "duration": 175.456,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -13.9,
+    "sourceTruePeak": 1.0,
+    "sourceLRA": 7.8,
+    "sampleClippedCount": 26,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 1.2,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 200.0,
+        "relativeAutocorrelation": 0.502
+      },
+      {
+        "bpm": 60.0,
+        "relativeAutocorrelation": 0.401
+      },
+      {
+        "bpm": 100.0,
+        "relativeAutocorrelation": 0.246
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-019",
+    "key": "ending",
+    "title": "Orientation Complete",
+    "targetBpm": 92,
+    "intendedLufs": -17,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": false
+    },
+    "asset": "assets/music/ending.ogg",
+    "sha256": "fe490bd0f2115153107b0942ad272aa9ca98fa3efe0b124cfdf9c8d61ba10be9",
+    "runtimeBytes": 2861456,
+    "runtimeSamples": 8361600,
+    "runtimeDuration": 174.2,
+    "gainDb": -3.1,
+    "runtimeLUFS": -17.1,
+    "runtimeTruePeak": -2.7,
+    "runtimeLRA": 7.8,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "source": {
+      "filename": "Geometry Without Matter.wav",
+      "size": 31626952,
+      "sha256": "297a0f4a4acd14235ef68a66d72f6cf1644191fffc990d87078d9b9be2399327"
+    },
+    "duration": 162.72,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -14.0,
+    "sourceTruePeak": 0.1,
+    "sourceLRA": 10.4,
+    "sampleClippedCount": 48,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 1.7,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 200.0,
+        "relativeAutocorrelation": 0.45
+      },
+      {
+        "bpm": 100.0,
+        "relativeAutocorrelation": 0.307
+      },
+      {
+        "bpm": 75.0,
+        "relativeAutocorrelation": 0.275
+      },
+      {
+        "bpm": 54.5,
+        "relativeAutocorrelation": 0.195
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-020",
+    "key": "astral",
+    "title": "Geometry Without Matter",
+    "targetBpm": 96,
+    "intendedLufs": -19,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": true,
+      "startSample": 1056000,
+      "endSample": 5496000,
+      "startSec": 22.0,
+      "endSec": 114.5,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 22.0,
+      "sourceEndSec": 114.5,
+      "featureMismatchScore": 0.13131,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext render loop cycles, sample-repeat continuity verified; human musical audition pending.",
+      "decodedSeamDelta": 0.010925458744168282,
+      "local99thAdjacentDelta": 0.011341439560055733,
+      "signalContinuityVerified": true,
+      "browserEvidence": {
+        "key": "astral",
+        "period": 4440000,
+        "cycles": 3,
+        "duration": 92.5,
+        "maxRepeatError": 0,
+        "seamMax": 0.00893167033791542,
+        "rms": [
+          0.10903779986873915,
+          0.10903779986873915,
+          0.10903779986873915
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "asset": "assets/music/astral.ogg",
+    "sha256": "238a7ead31ca25d6e4acc401e5ebafa333803531d51565f9557a2d836807e9bc",
+    "runtimeBytes": 1782203,
+    "runtimeSamples": 5496000,
+    "runtimeDuration": 114.5,
+    "gainDb": -5.0,
+    "runtimeLUFS": -19.1,
+    "runtimeTruePeak": -4.7,
+    "runtimeLRA": 10.0,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "source": {
+      "filename": "WE_THEY_YOU.wav",
+      "size": 36670064,
+      "sha256": "16df783338dc1880ffcea2e0c1d0e0fff104f7c5e4858d13f87c398aa128425b"
+    },
+    "duration": 186.79466666666667,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -14.0,
+    "sourceTruePeak": 0.1,
+    "sourceLRA": 11.5,
+    "sampleClippedCount": 377,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 1.5,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 120.0,
+        "relativeAutocorrelation": 0.471
+      },
+      {
+        "bpm": 60.0,
+        "relativeAutocorrelation": 0.456
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-021",
+    "key": "intelligence",
+    "title": "WE_THEY_YOU",
+    "targetBpm": 60,
+    "intendedLufs": -20,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": true,
+      "startSample": 288000,
+      "endSample": 8457600,
+      "startSec": 6.0,
+      "endSec": 176.2,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 6.0,
+      "sourceEndSec": 176.2,
+      "featureMismatchScore": 0.27662,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext render loop cycles, sample-repeat continuity verified; human musical audition pending.",
+      "decodedSeamDelta": 0.0006905831396579742,
+      "local99thAdjacentDelta": 0.00182490109000355,
+      "signalContinuityVerified": true,
+      "browserEvidence": {
+        "key": "intelligence",
+        "period": 8169600,
+        "cycles": 3,
+        "duration": 170.2,
+        "maxRepeatError": 0,
+        "seamMax": 0.00019760290160775185,
+        "rms": [
+          0.08550771374448532,
+          0.08550771374448532,
+          0.08550771374448532
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "asset": "assets/music/intelligence.ogg",
+    "sha256": "4ad27b3e93f1dbc15a27c5bef8f7eb6aac619bd462c565711b272dfe2258f96e",
+    "runtimeBytes": 2750100,
+    "runtimeSamples": 8457600,
+    "runtimeDuration": 176.2,
+    "gainDb": -6.0,
+    "runtimeLUFS": -20.0,
+    "runtimeTruePeak": -5.7,
+    "runtimeLRA": 10.4,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "source": {
+      "filename": "Formless Mind.wav",
+      "size": 27956820,
+      "sha256": "b426159f640f15f6432cbecb0a8672d69e451a037d58f1a4da691eff6e29d763"
+    },
+    "duration": 140.16,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -13.9,
+    "sourceTruePeak": 1.0,
+    "sourceLRA": 10.2,
+    "sampleClippedCount": 112,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 0.8,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 54.5,
+        "relativeAutocorrelation": 0.693
+      },
+      {
+        "bpm": 200.0,
+        "relativeAutocorrelation": 0.401
+      },
+      {
+        "bpm": 75.0,
+        "relativeAutocorrelation": 0.297
+      },
+      {
+        "bpm": 100.0,
+        "relativeAutocorrelation": 0.236
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-022",
+    "key": "nonhostile",
+    "title": "An Intelligence Without Form",
+    "targetBpm": 108,
+    "intendedLufs": -19,
+    "status": "RUNTIME_PREPARED_ALIAS_PENDING",
+    "placement": "alias_candidate",
+    "mapping": "Probable alternate title: matching ontology, embedded title Formless Mind and coarse pulse 54.5 x 2\u2248109 versus target108; pending gameplay and author confirmation.",
+    "loop": {
+      "enabled": true,
+      "startSample": 912000,
+      "endSample": 6350400,
+      "startSec": 19.0,
+      "endSec": 132.3,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 19.0,
+      "sourceEndSec": 132.3,
+      "featureMismatchScore": 0.33469,
+      "loopVerified": false,
+      "scope": "objective feature match and decoded seam; human musical continuity audition pending",
+      "decodedSeamDelta": 0.004149880260229111,
+      "local99thAdjacentDelta": 0.009414582513272762,
+      "signalContinuityVerified": true
+    },
+    "asset": "prepared/nonhostile.ogg",
+    "sha256": "5e2164b57509ef79e6e873ca9d0687e864560fb87b71d4d5c791fff249a28f42",
+    "runtimeBytes": 2138234,
+    "runtimeSamples": 6350400,
+    "runtimeDuration": 132.3,
+    "gainDb": -5.1,
+    "runtimeLUFS": -19.1,
+    "runtimeTruePeak": -3.9,
+    "runtimeLRA": 9.5,
+    "sourceAlias": "Formless Mind"
+  },
+  {
+    "source": {
+      "filename": "PARACAUSAL.wav",
+      "size": 23918768,
+      "sha256": "7eaf78ccd9d3545c7b47e5b0a928a542e00ec520bb09cf7d9d4cdb3634a16c46"
+    },
+    "duration": 120.36,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -13.9,
+    "sourceTruePeak": 0.2,
+    "sourceLRA": 2.6,
+    "sampleClippedCount": 0,
+    "leadingSilenceApprox": 0.1,
+    "trailingSilenceApprox": 2.0,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 150.0,
+        "relativeAutocorrelation": 0.42
+      },
+      {
+        "bpm": 54.5,
+        "relativeAutocorrelation": 0.41
+      },
+      {
+        "bpm": 100.0,
+        "relativeAutocorrelation": 0.11
+      },
+      {
+        "bpm": 66.7,
+        "relativeAutocorrelation": 0.093
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-023",
+    "key": "astral_wild",
+    "title": "PARACAUSAL",
+    "targetBpm": 160,
+    "intendedLufs": -15,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": true,
+      "startSample": 782443,
+      "endSample": 5390443,
+      "startSec": 16.300895833333332,
+      "endSec": 112.30089583333333,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 16.400895833333333,
+      "sourceEndSec": 112.40089583333334,
+      "featureMismatchScore": 0.0247,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext render loop cycles, sample-repeat continuity verified; human musical audition pending.",
+      "decodedSeamDelta": 0.0077939629554748535,
+      "local99thAdjacentDelta": 0.11507133394479752,
+      "signalContinuityVerified": true,
+      "browserEvidence": {
+        "key": "astral_wild",
+        "period": 4608000,
+        "cycles": 3,
+        "duration": 96,
+        "maxRepeatError": 0,
+        "seamMax": 0.002792149782180786,
+        "rms": [
+          0.137616417981134,
+          0.137616417981134,
+          0.137616417981134
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "asset": "assets/music/astral_wild.ogg",
+    "sha256": "3b352c6bc0a4de432f574b1192618570b79463ad6cf4195b4933c0fc056c1da8",
+    "runtimeBytes": 1869630,
+    "runtimeSamples": 5390443,
+    "runtimeDuration": 112.30089583333333,
+    "gainDb": -1.4,
+    "runtimeLUFS": -15.4,
+    "runtimeTruePeak": -1.6,
+    "runtimeLRA": 2.5,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "id": "AWE-OST-024",
+    "key": "ancient",
+    "title": "Outside the Hierarchy",
+    "status": "SOURCE_PENDING",
+    "loop": {
+      "enabled": false
+    },
+    "limitation": "No yet-identified recording in the supplied directory.",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release."
+  },
+  {
+    "source": {
+      "filename": "The Unobservable.wav",
+      "size": 30530398,
+      "sha256": "bfbfc292394d65e3ca82ba71f3ad054f5e8c964749b19a8e5233ac7ff67048a5"
+    },
+    "duration": 154.304,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -14.0,
+    "sourceTruePeak": 0.0,
+    "sourceLRA": 7.8,
+    "sampleClippedCount": 1175,
+    "leadingSilenceApprox": 1.3,
+    "trailingSilenceApprox": 0.6,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 60.0,
+        "relativeAutocorrelation": 0.442
+      },
+      {
+        "bpm": 120.0,
+        "relativeAutocorrelation": 0.435
+      },
+      {
+        "bpm": 50.0,
+        "relativeAutocorrelation": 0.169
+      },
+      {
+        "bpm": 200.0,
+        "relativeAutocorrelation": 0.094
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-025",
+    "key": "unobservable",
+    "title": "The Unobservable",
+    "targetBpm": 54,
+    "intendedLufs": -20,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "loop": {
+      "enabled": true,
+      "startSample": 316800,
+      "endSample": 7065600,
+      "startSec": 6.6,
+      "endSec": 147.2,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 7.9,
+      "sourceEndSec": 148.5,
+      "featureMismatchScore": 0.23818,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext render loop cycles, sample-repeat continuity verified; human musical audition pending.",
+      "decodedSeamDelta": 0.002680724486708641,
+      "local99thAdjacentDelta": 0.0033789905719459057,
+      "signalContinuityVerified": true,
+      "browserEvidence": {
+        "key": "unobservable",
+        "period": 6748800,
+        "cycles": 3,
+        "duration": 140.6,
+        "maxRepeatError": 7.450580596923828e-09,
+        "seamMax": 0.0008038543164730072,
+        "rms": [
+          0.08666882144081949,
+          0.08666882144082143,
+          0.08666882144082241
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "asset": "assets/music/unobservable.ogg",
+    "sha256": "d0a313f76088c7df110dcc0c86a81f5147868145639a84ef50acd1a519a76116",
+    "runtimeBytes": 2315889,
+    "runtimeSamples": 7065600,
+    "runtimeDuration": 147.2,
+    "gainDb": -6.0,
+    "runtimeLUFS": -19.9,
+    "runtimeTruePeak": -5.5,
+    "runtimeLRA": 7.1,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  },
+  {
+    "source": {
+      "filename": "Axiom of Violence.wav",
+      "size": 35488288,
+      "sha256": "220355602b2680d57cacd3f5c8efb8ae0fbf125344dc209f96a42e1d45b43012"
+    },
+    "duration": 180.16,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -13.9,
+    "sourceTruePeak": 1.0,
+    "sourceLRA": 3.4,
+    "sampleClippedCount": 33,
+    "leadingSilenceApprox": 0.0,
+    "trailingSilenceApprox": 1.1,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 85.7,
+        "relativeAutocorrelation": 0.615
+      },
+      {
+        "bpm": 66.7,
+        "relativeAutocorrelation": 0.235
+      },
+      {
+        "bpm": 54.5,
+        "relativeAutocorrelation": 0.136
+      },
+      {
+        "bpm": 120.0,
+        "relativeAutocorrelation": 0.121
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-026",
+    "key": "astral_guardian",
+    "title": "Axiom of Violence",
+    "targetBpm": 168,
+    "intendedLufs": -14,
+    "status": "RUNTIME_PREPARED",
+    "placement": "prepared",
+    "loop": {
+      "enabled": true,
+      "startSample": 998400,
+      "endSample": 8088000,
+      "startSec": 20.8,
+      "endSec": 168.5,
+      "crossfadeSamples": 11520,
+      "sourceStartSec": 20.8,
+      "sourceEndSec": 168.5,
+      "featureMismatchScore": 0.08432,
+      "loopVerified": false,
+      "scope": "objective feature match and decoded seam; human musical continuity audition pending",
+      "decodedSeamDelta": 0.03303901478648186,
+      "local99thAdjacentDelta": 0.03347286581993103,
+      "signalContinuityVerified": true
+    },
+    "asset": "prepared/astral_guardian.ogg",
+    "sha256": "a2268939bf91b45b10693669682f681d15e019c59f483f95c59a8fd6126a5530",
+    "runtimeBytes": 2861134,
+    "runtimeSamples": 8088000,
+    "runtimeDuration": 168.5,
+    "gainDb": -2.2,
+    "runtimeLUFS": -16.1,
+    "runtimeTruePeak": -1.2,
+    "runtimeLRA": 3.0
+  },
+  {
+    "source": {
+      "filename": "Return to Material Form.wav",
+      "size": 8028726,
+      "sha256": "2f276ffcbf7d4ebe189823893166fef8b6919543b4032613badd2c9fa709c68c"
+    },
+    "duration": 37.76,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceLUFS": -13.9,
+    "sourceTruePeak": 0.0,
+    "sourceLRA": 8.1,
+    "sampleClippedCount": 594,
+    "leadingSilenceApprox": 0.2,
+    "trailingSilenceApprox": 1.4,
+    "tempoCandidatesCoarse": [
+      {
+        "bpm": 200.0,
+        "relativeAutocorrelation": 0.512
+      },
+      {
+        "bpm": 120.0,
+        "relativeAutocorrelation": 0.403
+      },
+      {
+        "bpm": 50.0,
+        "relativeAutocorrelation": 0.399
+      },
+      {
+        "bpm": 66.7,
+        "relativeAutocorrelation": 0.388
+      }
+    ],
+    "tempoStatus": "coarse onset correlation, not verified BPM",
+    "vocalStatus": "not automatically established",
+    "auditionStatus": "human audible inspection pending",
+    "originalPreserved": true,
+    "credit": "RESONANCE \u2014 GreenKappa Labs",
+    "distribution": "Founder-provided original recording; runtime rights authorized for AWEntities release.",
+    "id": "AWE-OST-027",
+    "key": "return",
+    "title": "Return to Material Form",
+    "targetBpm": 72,
+    "intendedLufs": -18,
+    "status": "PLAYBACK_VERIFIED",
+    "placement": "live",
+    "excerpt": {
+      "durationSec": 9.0,
+      "sourceStartSec": 0.2,
+      "purpose": "optional dimensional transition, no progression wait"
+    },
+    "loop": {
+      "enabled": false
+    },
+    "asset": "assets/music/return.ogg",
+    "sha256": "8ee99b455c524b75c4db6f5d59afc2dd0bd8b89bc6198aa254cff47deafe26cd",
+    "runtimeBytes": 141104,
+    "runtimeSamples": 432000,
+    "runtimeDuration": 9.0,
+    "gainDb": -4.1,
+    "runtimeLUFS": -20.6,
+    "runtimeTruePeak": -8.4,
+    "runtimeLRA": 1.3,
+    "playbackEvidence": "Actual native Godot gameplay music director: loaded stream, real playing state, transition/priority and restoration tests; browser full journey pending."
+  }
+]

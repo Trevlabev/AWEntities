@@ -1,0 +1,57 @@
+[
+  {
+    "path": "assets/world/dressing/floor-astral.webp",
+    "sha256": "92cf4347566263715d2082f95e33b9781c119d15924de4d33ca22d10ccf43559",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  },
+  {
+    "path": "assets/encounter/arenas/battle-astral.webp",
+    "sha256": "8a21ecb2c7bb15933fa569b92266c626ca891d96839190f94b4597abe31a3538",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  },
+  {
+    "path": "assets/world/dressing/astral-plinth.svg",
+    "sha256": "a5ed8ed7683951572509c2c0b12ae6401eb0e4b76afcba4791fec9c5ef4407d6",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  },
+  {
+    "path": "assets/world/dressing/astral-transcript.svg",
+    "sha256": "9ac0e2187867e76576e141c7bb0ef5673ec1048c39fbb3b03c0b1c4ae0611530",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  },
+  {
+    "path": "assets/world/dressing/astral-monolith.svg",
+    "sha256": "0ac8d29b01a6b41f82b314b0e5797e1cd7e1f9ffe688ba391a3605529983667b",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  },
+  {
+    "path": "assets/sprites/AWE-109-front.png",
+    "sha256": "976a0fdbd0912bb6c47afc789cb220cbf37f76ded92fc4fa2724c0dbd630e6d0",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  },
+  {
+    "path": "assets/sprites/AWE-109-back.png",
+    "sha256": "f6885233d58eae2d99b3f79d8f30c22ddbc987d80fdee015e79e8b7055c16fdd",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  },
+  {
+    "path": "assets/sprites/AWE-109-icon.png",
+    "sha256": "b97311cf9e51d01b74b9924273de5ce1476f9cee4a6a164e058fc0c30fbd4487",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  },
+  {
+    "path": "assets/sprites/AWE-110-front.png",
+    "sha256": "2f3af731ae307aa91d51146110ae3fba9fd3ec7f83c6e0cd37631abc731f4290",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  },
+  {
+    "path": "assets/sprites/AWE-110-back.png",
+    "sha256": "041dbe9845bf8e3bac1c2d459b186b926a44fc5aedc121fd8464722fdfbc1de3",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  },
+  {
+    "path": "assets/sprites/AWE-110-icon.png",
+    "sha256": "4a60acac996dab7cd1642d4293bd78243e302ed1a455540a07097a224bfd042b",
+    "provenance": "original artwork authored by author_astral_expedition.py and original generated masters in production/source-masters/astral; public visual references only, no copied external pixels"
+  }
+]

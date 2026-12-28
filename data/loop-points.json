@@ -1,0 +1,182 @@
+{
+  "title": {
+    "enabled": true,
+    "startSample": 926528,
+    "endSample": 3771008,
+    "startSec": 19.302666666666667,
+    "endSec": 78.56266666666667,
+    "crossfadeSamples": 11520,
+    "sourceStartSec": 19.322666666666667,
+    "sourceEndSec": 78.58266666666667,
+    "featureMismatchScore": 0.4396,
+    "loopVerified": true,
+    "decodedSeamDelta": 0.00514473021030426,
+    "local99thAdjacentDelta": 0.03686118870973587,
+    "signalContinuityVerified": true,
+    "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+    "browserEvidence": {
+      "key": "title",
+      "samples": 3771328,
+      "loopStart": 926528,
+      "loopEnd": 3771008,
+      "cycles": 3,
+      "loopSeconds": 59.26,
+      "seamMax": 0.007321760058403015,
+      "maxRepeatError": 1.6139577391662025e-12,
+      "rms": [
+        0.16631107471338624,
+        0.16749648496670616
+      ]
+    }
+  },
+  "hq": {
+    "enabled": true,
+    "startSample": 166208,
+    "endSample": 4442048,
+    "startSec": 3.462666666666667,
+    "endSec": 92.54266666666666,
+    "crossfadeSamples": 11520,
+    "sourceStartSec": 3.482666666666667,
+    "sourceEndSec": 92.56266666666667,
+    "featureMismatchScore": 0.2692,
+    "loopVerified": true,
+    "decodedSeamDelta": 0.0007166489958763123,
+    "local99thAdjacentDelta": 0.025240181013941765,
+    "signalContinuityVerified": true,
+    "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+    "browserEvidence": {
+      "key": "hq",
+      "samples": 4442688,
+      "loopStart": 166208,
+      "loopEnd": 4442048,
+      "cycles": 3,
+      "loopSeconds": 89.08,
+      "seamMax": 0.0007166489958763123,
+      "maxRepeatError": 0,
+      "rms": [
+        0.12252869987230698,
+        0.12339228495927064
+      ]
+    }
+  },
+  "wild": {
+    "enabled": true,
+    "startSample": 382688,
+    "endSample": 3355808,
+    "startSec": 7.972666666666667,
+    "endSec": 69.91266666666667,
+    "crossfadeSamples": 11520,
+    "sourceStartSec": 8.042666666666667,
+    "sourceEndSec": 69.98266666666666,
+    "featureMismatchScore": 0.0964,
+    "loopVerified": true,
+    "decodedSeamDelta": 0.006075441837310791,
+    "local99thAdjacentDelta": 0.055291835218667984,
+    "signalContinuityVerified": true,
+    "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+    "browserEvidence": {
+      "key": "wild",
+      "samples": 3355904,
+      "loopStart": 382688,
+      "loopEnd": 3355808,
+      "cycles": 3,
+      "loopSeconds": 61.94,
+      "seamMax": 0.006075441837310791,
+      "maxRepeatError": 0,
+      "rms": [
+        0.12746682463293765,
+        0.12798594296752414
+      ]
+    }
+  },
+  "restricted": {
+    "enabled": true,
+    "startSample": 525248,
+    "endSample": 3562688,
+    "startSec": 10.942666666666666,
+    "endSec": 74.22266666666667,
+    "crossfadeSamples": 11520,
+    "sourceStartSec": 10.942666666666666,
+    "sourceEndSec": 74.22266666666667,
+    "featureMismatchScore": 0.2351,
+    "loopVerified": true,
+    "decodedSeamDelta": 0.002856999635696411,
+    "local99thAdjacentDelta": 0.04343860596418381,
+    "signalContinuityVerified": true,
+    "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+    "browserEvidence": {
+      "key": "restricted",
+      "samples": 3563072,
+      "loopStart": 525248,
+      "loopEnd": 3562688,
+      "cycles": 3,
+      "loopSeconds": 63.28,
+      "seamMax": 0.002856999635696411,
+      "maxRepeatError": 0,
+      "rms": [
+        0.1135338353375303,
+        0.11498436332083267
+      ]
+    }
+  },
+  "agent": {
+    "enabled": true,
+    "startSample": 632768,
+    "endSample": 3459968,
+    "startSec": 13.182666666666666,
+    "endSec": 72.08266666666667,
+    "crossfadeSamples": 11520,
+    "sourceStartSec": 13.182666666666666,
+    "sourceEndSec": 72.08266666666667,
+    "featureMismatchScore": 0.1955,
+    "loopVerified": true,
+    "decodedSeamDelta": 0.03135201334953308,
+    "local99thAdjacentDelta": 0.06279052793979645,
+    "signalContinuityVerified": true,
+    "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+    "browserEvidence": {
+      "key": "agent",
+      "samples": 3459968,
+      "loopStart": 632768,
+      "loopEnd": 3459968,
+      "cycles": 3,
+      "loopSeconds": 58.9,
+      "seamMax": 0.03135201334953308,
+      "maxRepeatError": 0,
+      "rms": [
+        0.12307021614750221,
+        0.12341987610201731
+      ]
+    }
+  },
+  "boss": {
+    "enabled": true,
+    "startSample": 170048,
+    "endSample": 5526848,
+    "startSec": 3.542666666666667,
+    "endSec": 115.14266666666667,
+    "crossfadeSamples": 11520,
+    "sourceStartSec": 3.562666666666667,
+    "sourceEndSec": 115.16266666666667,
+    "featureMismatchScore": 0.1963,
+    "loopVerified": true,
+    "decodedSeamDelta": 0.00257113017141819,
+    "local99thAdjacentDelta": 0.011555761098861694,
+    "signalContinuityVerified": true,
+    "scope": "three complete browser OfflineAudioContext loop cycles at 48000Hz; signal continuity verified; human musical audition pending",
+    "browserEvidence": {
+      "key": "boss",
+      "samples": 5527744,
+      "loopStart": 170048,
+      "loopEnd": 5526848,
+      "cycles": 3,
+      "loopSeconds": 111.6,
+      "seamMax": 0.00257113017141819,
+      "maxRepeatError": 0,
+      "rms": [
+        0.12860118505259607,
+        0.12937516193084914
+      ]
+    }
+  }
+}

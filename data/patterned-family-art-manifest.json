@@ -1,0 +1,97 @@
+{
+  "sourceSha256": "9d615ef8349dec51ccd515b08b44726522034a06316c7b1b285a374ede3a34d2",
+  "provenance": "GreenKappa Labs first-party AI-assisted; original proposed family development; founder final art acceptance pending",
+  "existingEntityIdsRetained": true,
+  "assets": [
+    {
+      "entity": "AWE-004",
+      "angle": "front",
+      "asset": "assets/sprites/AWE-004-front.png",
+      "sha256": "f60daac1558bb0bade1ab6b4dde0f7d82f5c467249725f12a1f9e0502748be56",
+      "bounds": [
+        34,
+        65,
+        221,
+        246
+      ]
+    },
+    {
+      "entity": "AWE-004",
+      "angle": "icon",
+      "asset": "assets/sprites/AWE-004-icon.png",
+      "sha256": "2f4861f8d4c5bd4073994a3fd62f08fa8bed7f97335b6841f42d67d9e15588bf"
+    },
+    {
+      "entity": "AWE-004",
+      "angle": "back",
+      "asset": "assets/sprites/AWE-004-back.png",
+      "sha256": "97eb0013ba19248c8bf5669e8b1eae650315892e6f4f1b74c23d98d04d84f13d",
+      "bounds": [
+        34,
+        68,
+        221,
+        246
+      ]
+    },
+    {
+      "entity": "AWE-005",
+      "angle": "front",
+      "asset": "assets/sprites/AWE-005-front.png",
+      "sha256": "ef20cb2b76778bff6146649e5ae9530d0c0c52bb0c97875f52a558b48f158131",
+      "bounds": [
+        40,
+        27,
+        215,
+        246
+      ]
+    },
+    {
+      "entity": "AWE-005",
+      "angle": "icon",
+      "asset": "assets/sprites/AWE-005-icon.png",
+      "sha256": "7a9d4fb87bf0d44724f810fc149fb418de1b69dd5f87edf642179f22311a5fad"
+    },
+    {
+      "entity": "AWE-005",
+      "angle": "back",
+      "asset": "assets/sprites/AWE-005-back.png",
+      "sha256": "c83044b4062803596ebae1e10ec3bbdb7eb014475bb53b280a68a86f5cba07f4",
+      "bounds": [
+        34,
+        27,
+        221,
+        246
+      ]
+    },
+    {
+      "entity": "AWE-006",
+      "angle": "front",
+      "asset": "assets/sprites/AWE-006-front.png",
+      "sha256": "31f673d2d7953b236ae13d6537c38871bbedcb1040f8db1ce294d37c997fccc8",
+      "bounds": [
+        9,
+        20,
+        246,
+        246
+      ]
+    },
+    {
+      "entity": "AWE-006",
+      "angle": "icon",
+      "asset": "assets/sprites/AWE-006-icon.png",
+      "sha256": "bdfa3c142c61f0b504ce6e6bc45f9eac370ae6a9314417502f64d8e516b4f7d0"
+    },
+    {
+      "entity": "AWE-006",
+      "angle": "back",
+      "asset": "assets/sprites/AWE-006-back.png",
+      "sha256": "ac8368796c8437d646b73f8cbabde418c5b9ef7e8a60bbeeb43ad0dd618889f4",
+      "bounds": [
+        9,
+        33,
+        246,
+        246
+      ]
+    }
+  ]
+}

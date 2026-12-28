@@ -1,0 +1,2635 @@
+[gd_scene format=4]
+
+[ext_resource type="TileSet" path="res://scenes/Terrain.tres" id="1_vdcf3"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/outdoor-clearing.webp" id="2_fqktb"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/decor-survey-sign.png" id="3_kjw3a"]
+[ext_resource type="Texture2D" path="res://assets/world/fern.png" id="4_wvr1m"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/decor-survey-cache.png" id="5_ovvie"]
+[ext_resource type="Texture2D" path="res://assets/world/survey-station.png" id="6_h4bte"]
+[ext_resource type="Texture2D" path="res://assets/world/fallen-log.png" id="7_vkbo6"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-hemlock.png" id="8_6kpny"]
+[ext_resource type="Texture2D" path="res://assets/world/pine.png" id="9_bmm7l"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-cedar.png" id="10_loinj"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-dead-snag.png" id="11_s6u82"]
+[ext_resource type="Texture2D" path="res://assets/world/evergreen.png" id="12_vtvi8"]
+[ext_resource type="Texture2D" path="res://assets/world/survey-cabin.png" id="13_pxxyf"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-moss-boulder.png" id="14_1ex42"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-cable-reel.png" id="15_38wla"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-road-reflector.png" id="16_nwc0l"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-fallen-cedar.png" id="17_o7m1r"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-fungal-stump.png" id="18_alnx3"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-berry-shrub.png" id="19_10441"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-fern-patch.png" id="20_yon4d"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-survey-stake.png" id="21_3le4h"]
+[ext_resource type="Texture2D" path="res://assets/world/dressing/forest-basalt-outcrop.png" id="22_w8i13"]
+[ext_resource type="Texture2D" path="res://assets/sprites/map-open.png" id="23_a48dh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/map-tech.png" id="24_iyjov"]
+[ext_resource type="Texture2D" path="res://assets/sprites/AWE-038-front.png" id="25_dibs7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/AWE-014-front.png" id="26_njlhr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/AWE-037-front.png" id="27_j7ruw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/map-console.png" id="28_isy6x"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2oe4y"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_orqgd"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_i31yd"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vhmda"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o4sbd"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8ps0j"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6ydq0"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4v8ty"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8ag3r"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q4gfl"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_akq15"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kjdte"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ww47o"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ecnsv"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gvuk7"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_x8vrn"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_th0fu"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rvtgm"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_esav1"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dw0f7"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sym3x"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tsf75"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_050cp"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_03nfx"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lwdet"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2tin5"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tub10"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0kad2"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r3tjg"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5ojtk"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fknos"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d1qsv"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wt3j5"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u7f46"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ddbc8"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dxqr6"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ojqda"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1w47w"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_c6dik"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dh0u7"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_culpr"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_faban"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h173y"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xatft"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_raeie"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e2qpi"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0f1r7"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wperh"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4ik0k"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xqdww"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s432x"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a1ykc"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jv6xt"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f054m"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tgong"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nxmnm"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yh4yq"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4dv1m"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fvqjw"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_87cte"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r03pp"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nuclw"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ru7ih"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vbwu6"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7o8dy"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yf2b5"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wkr2j"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_y1lpb"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wnnwl"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d8o2k"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8letk"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_saq4p"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h66n3"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8nws0"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a7h84"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8one7"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_afob4"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jd4df"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cfw16"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u1h2n"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_poaw1"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dln0r"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pbk7x"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2aotc"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j7flv"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2ik0f"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kt3td"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_v1ald"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d7u0c"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4fhnj"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ma7mh"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rx4ph"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_brq4t"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kpgfu"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8vnqq"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5y48d"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vjdc7"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fcppq"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6dmc1"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lkpyk"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e5pqt"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6socn"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_305rv"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_iud8q"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_c1ncp"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yup5m"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4wsa3"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sqabr"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_i6tf1"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_74eql"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hqxnd"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_21dq4"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vlldq"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vi4ht"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cr6uc"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5mkxv"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oc002"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_onkao"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h757h"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rh5be"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_od25b"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2xo4m"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bv1si"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e6pyx"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8rdbi"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0xv8s"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dlurr"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l0hop"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s18dk"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gekw1"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e8n4a"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jxc1d"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_phog3"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_thd1i"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m5q2w"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ndnbc"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ddjo3"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u105r"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kx7iv"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xxnf8"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dbo0g"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dfeve"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m82e4"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_16ltw"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6s6s8"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gtemg"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1ma67"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qnvh4"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fs16r"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_246rk"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ap4dp"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_diwtk"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ecq86"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tyqb3"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ch24t"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_co6bc"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l0lng"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2r8aq"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h3nou"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_iy5nb"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_capx6"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2da1p"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b77fi"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ohrck"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b46yv"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gqovs"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jfae0"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_iveva"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q1nd1"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tod8a"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r71n7"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mfsno"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_juegf"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1a6pc"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p0t8o"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xfcvc"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_73mk0"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xs4rq"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rf3s4"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2de0b"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_alx3e"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f5yv7"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s40oc"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eg46h"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lwc7k"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_t2gg3"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_axlsn"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mmmoj"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ipl4s"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2gaej"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8218t"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_omtta"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lns0p"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0q7fg"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hc24f"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jaqwa"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7gqto"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d6adh"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w3qjl"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7ejhg"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gkf64"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sv3xp"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ksm4x"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7dt2y"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3jv6d"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eqduk"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yojpr"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_txafb"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s6jjr"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kqxj0"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_12wq0"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e4bjt"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gcbs8"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3gyc2"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4togv"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mdgjv"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eg3vr"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o154g"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_iy714"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3dhna"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cpufl"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yevtd"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uc88a"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mapqu"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_toofs"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rtq70"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uj5i0"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hec64"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ef8xe"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s35j5"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lgq6e"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_t5kby"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pvoas"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eawef"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xi74k"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e18t0"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xcind"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m86eg"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jithc"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bbxwg"]
+size = Vector2(24, 24)
+
+[node name="Map_clearing" type="Node2D" unique_id=1865684499]
+metadata/sector_id = "clearing"
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1010864195]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+tile_map_data = PackedByteArray("AAAAAAAAAAAGAAIAAAABAAAAAAAHAAIAAAACAAAAAAAIAAIAAAADAAAAAAAJAAIAAAAEAAAAAAAGAAIAAAAFAAAAAAAHAAIAAAAGAAAAAAAIAAIAAAAHAAAAAAAJAAIAAAAIAAAAAAAGAAIAAAAJAAAAAAAHAAIAAAAKAAAAAAAIAAIAAAALAAAAAAAJAAIAAAAMAAAAAAAGAAIAAAANAAAAAAAHAAIAAAAOAAAAAAAIAAIAAAAPAAAAAAAJAAIAAAAQAAAAAAAGAAIAAAARAAAAAAAHAAIAAAASAAAAAAAIAAIAAAATAAAAAAAJAAIAAAAUAAAAAAAGAAIAAAAVAAAAAAAHAAIAAAAWAAAAAAAIAAIAAAAXAAAAAAAJAAIAAAAYAAAAAAAGAAIAAAAZAAAAAAAHAAIAAAAaAAAAAAAIAAIAAAAbAAAAAAAJAAIAAAAcAAAAAAAGAAIAAAAdAAAAAAAHAAIAAAAAAAEAAAAJAAIAAAABAAEAAAAIAAIAAAACAAEAAAAHAAIAAAADAAEAAAAGAAIAAAAEAAEAAAAJAAIAAAAFAAEAAAAIAAIAAAAGAAEAAAAHAAIAAAAHAAEAAAAGAAIAAAAIAAEAAAAJAAIAAAAJAAEAAAAIAAIAAAAKAAEAAAAHAAIAAAALAAEAAAAGAAIAAAAMAAEAAAAJAAIAAAANAAEAAAAIAAIAAAAOAAEAAAAHAAIAAAAPAAEAAAAGAAIAAAAQAAEAAAAJAAIAAAARAAEAAAAIAAIAAAASAAEAAAAHAAIAAAATAAEAAAAGAAIAAAAUAAEAAAAJAAIAAAAVAAEAAAAIAAIAAAAWAAEAAAAHAAIAAAAXAAEAAAAGAAIAAAAYAAEAAAAJAAIAAAAZAAEAAAAIAAIAAAAaAAEAAAAHAAIAAAAbAAEAAAAGAAIAAAAcAAEAAAAJAAIAAAAdAAEAAAAIAAIAAAAAAAIAAAAIAAIAAAABAAIAAAAJAAIAAAACAAIAAAAGAAIAAAADAAIAAAAHAAIAAAAEAAIAAAAIAAIAAAAFAAIAAAAJAAIAAAAGAAIAAAAGAAIAAAAHAAIAAAAHAAIAAAAIAAIAAAAIAAIAAAAJAAIAAAAJAAIAAAAKAAIAAAAGAAIAAAALAAIAAAAHAAIAAAAMAAIAAAAIAAIAAAANAAIAAAAJAAIAAAAOAAIAAAAGAAIAAAAPAAIAAAAHAAIAAAAQAAIAAAAIAAIAAAARAAIAAAAJAAIAAAASAAIAAAAGAAIAAAATAAIAAAAHAAIAAAAUAAIAAAAIAAIAAAAVAAIAAAAJAAIAAAAWAAIAAAAGAAIAAAAXAAIAAAAHAAIAAAAYAAIAAAAIAAIAAAAZAAIAAAAJAAIAAAAaAAIAAAAGAAIAAAAbAAIAAAAHAAIAAAAcAAIAAAAIAAIAAAAdAAIAAAAJAAIAAAAAAAMAAAAHAAIAAAABAAMAAAAGAAIAAAACAAMAAAAJAAIAAAADAAMAAAAIAAIAAAAEAAMAAAAHAAIAAAAFAAMAAAAGAAIAAAAGAAMAAAAJAAIAAAAHAAMAAAAIAAIAAAAIAAMAAAAHAAIAAAAJAAMAAAAGAAIAAAAKAAMAAAAJAAIAAAALAAMAAAAIAAIAAAAMAAMAAAAHAAIAAAANAAMAAAAGAAIAAAAOAAMAAAAJAAIAAAAPAAMAAAAIAAIAAAAQAAMAAAAHAAIAAAARAAMAAAAGAAIAAAASAAMAAAAJAAIAAAATAAMAAAAIAAIAAAAUAAMAAAAHAAIAAAAVAAMAAAAGAAIAAAAWAAMAAAAJAAIAAAAXAAMAAAAIAAIAAAAYAAMAAAAHAAIAAAAZAAMAAAAGAAIAAAAaAAMAAAAJAAIAAAAbAAMAAAAIAAIAAAAcAAMAAAAHAAIAAAAdAAMAAAAGAAIAAAAAAAQAAAAGAAIAAAABAAQAAAAHAAIAAAACAAQAAAAIAAIAAAADAAQAAAAJAAIAAAAEAAQAAAAGAAIAAAAFAAQAAAAHAAIAAAAGAAQAAAAIAAIAAAAHAAQAAAAJAAIAAAAIAAQAAAAGAAIAAAAJAAQAAAAHAAIAAAAKAAQAAAAIAAIAAAALAAQAAAAJAAIAAAAMAAQAAAAGAAIAAAANAAQAAAAHAAIAAAAOAAQAAAAIAAIAAAAPAAQAAAAJAAIAAAAQAAQAAAAGAAIAAAARAAQAAAAHAAIAAAASAAQAAAAIAAIAAAATAAQAAAAJAAIAAAAUAAQAAAAGAAIAAAAVAAQAAAAHAAIAAAAWAAQAAAAIAAIAAAAXAAQAAAAJAAIAAAAYAAQAAAAGAAIAAAAZAAQAAAAHAAIAAAAaAAQAAAAIAAIAAAAbAAQAAAAJAAIAAAAcAAQAAAAGAAIAAAAdAAQAAAAHAAIAAAAAAAUAAAAJAAIAAAABAAUAAAAIAAIAAAACAAUAAAAHAAIAAAADAAUAAAAGAAIAAAAEAAUAAAAJAAIAAAAFAAUAAAAHAAEAAAAGAAUAAAAGAAEAAAAHAAUAAAAFAAEAAAAIAAUAAAAIAAEAAAAJAAUAAAAHAAEAAAAKAAUAAAAGAAEAAAALAAUAAAAFAAEAAAAMAAUAAAAIAAEAAAANAAUAAAAHAAEAAAAOAAUAAAAGAAEAAAAPAAUAAAAFAAEAAAAQAAUAAAAIAAEAAAARAAUAAAAHAAEAAAASAAUAAAAGAAEAAAATAAUAAAAFAAEAAAAUAAUAAAAIAAEAAAAVAAUAAAAHAAEAAAAWAAUAAAAGAAEAAAAXAAUAAAAFAAEAAAAYAAUAAAAIAAEAAAAZAAUAAAAHAAEAAAAaAAUAAAAGAAEAAAAbAAUAAAAGAAIAAAAcAAUAAAAJAAIAAAAdAAUAAAAIAAIAAAAAAAYAAAAIAAIAAAABAAYAAAAJAAIAAAACAAYAAAAGAAIAAAADAAYAAAAHAAIAAAAEAAYAAAAIAAIAAAAFAAYAAAAIAAEAAAAGAAYAAAAFAAEAAAAHAAYAAAAGAAEAAAAIAAYAAAAHAAEAAAAJAAYAAAAIAAEAAAAKAAYAAAAFAAEAAAALAAYAAAAGAAEAAAAMAAYAAAAHAAEAAAANAAYAAAAIAAEAAAAOAAYAAAAFAAEAAAAPAAYAAAAGAAEAAAAQAAYAAAAHAAEAAAARAAYAAAAIAAEAAAASAAYAAAAFAAEAAAATAAYAAAAGAAEAAAAUAAYAAAAHAAEAAAAVAAYAAAAIAAEAAAAWAAYAAAAFAAEAAAAXAAYAAAAGAAEAAAAYAAYAAAAHAAEAAAAZAAYAAAAIAAEAAAAaAAYAAAAFAAEAAAAbAAYAAAAHAAIAAAAcAAYAAAAIAAIAAAAdAAYAAAAJAAIAAAAAAAcAAAAHAAIAAAABAAcAAAAGAAIAAAACAAcAAAAJAAIAAAADAAcAAAAIAAIAAAAEAAcAAAAHAAIAAAAFAAcAAAAFAAEAAAAGAAcAAAAIAAEAAAAHAAcAAAAHAAEAAAAIAAcAAAAGAAEAAAAJAAcAAAAFAAEAAAAKAAcAAAAIAAEAAAALAAcAAAAHAAEAAAAMAAcAAAAGAAEAAAANAAcAAAAFAAEAAAAOAAcAAAAIAAEAAAAPAAcAAAAHAAEAAAAQAAcAAAAGAAEAAAARAAcAAAAFAAEAAAASAAcAAAAIAAEAAAATAAcAAAAHAAEAAAAUAAcAAAAGAAEAAAAVAAcAAAAFAAEAAAAWAAcAAAAIAAEAAAAXAAcAAAAHAAEAAAAYAAcAAAAGAAEAAAAZAAcAAAAFAAEAAAAaAAcAAAAIAAEAAAAbAAcAAAAIAAIAAAAcAAcAAAAHAAIAAAAdAAcAAAAGAAIAAAAAAAgAAAAGAAIAAAABAAgAAAAHAAIAAAACAAgAAAAIAAIAAAADAAgAAAAJAAIAAAAEAAgAAAAGAAIAAAAFAAgAAAAGAAEAAAAGAAgAAAAHAAEAAAAHAAgAAAAIAAEAAAAIAAgAAAAFAAEAAAAJAAgAAAAGAAEAAAAKAAgAAAAHAAEAAAALAAgAAAAIAAEAAAAMAAgAAAAFAAEAAAANAAgAAAAGAAEAAAAOAAgAAAAHAAEAAAAPAAgAAAAIAAEAAAAQAAgAAAAFAAEAAAARAAgAAAAHAAIAAAASAAgAAAAIAAIAAAATAAgAAAAJAAIAAAAUAAgAAAAGAAIAAAAVAAgAAAAHAAIAAAAWAAgAAAAIAAIAAAAXAAgAAAAJAAIAAAAYAAgAAAAFAAEAAAAZAAgAAAAGAAEAAAAaAAgAAAAHAAEAAAAbAAgAAAAJAAIAAAAcAAgAAAAGAAIAAAAdAAgAAAAHAAIAAAAAAAkAAAAJAAIAAAABAAkAAAAIAAIAAAACAAkAAAAHAAIAAAADAAkAAAAGAAIAAAAEAAkAAAAJAAIAAAAFAAkAAAAIAAIAAAAGAAkAAAAHAAIAAAAHAAkAAAAGAAIAAAAIAAkAAAAJAAIAAAAJAAkAAAAIAAIAAAAKAAkAAAAHAAIAAAALAAkAAAAGAAIAAAAMAAkAAAAJAAIAAAANAAkAAAAIAAIAAAAOAAkAAAAHAAIAAAAPAAkAAAAGAAIAAAAQAAkAAAAJAAIAAAARAAkAAAAIAAIAAAASAAkAAAAHAAIAAAATAAkAAAAGAAIAAAAUAAkAAAAJAAIAAAAVAAkAAAAIAAIAAAAWAAkAAAAHAAIAAAAXAAkAAAAGAAIAAAAYAAkAAAAIAAEAAAAZAAkAAAAHAAEAAAAaAAkAAAAGAAEAAAAbAAkAAAAGAAIAAAAcAAkAAAAJAAIAAAAdAAkAAAAIAAIAAAAAAAoAAAAIAAIAAAABAAoAAAAJAAIAAAACAAoAAAAGAAIAAAADAAoAAAAHAAIAAAAEAAoAAAAIAAIAAAAFAAoAAAAJAAIAAAAGAAoAAAAGAAIAAAAHAAoAAAAHAAIAAAAIAAoAAAAIAAIAAAAJAAoAAAAJAAIAAAAKAAoAAAAFAAEAAAALAAoAAAAGAAEAAAAMAAoAAAAHAAEAAAANAAoAAAAJAAIAAAAOAAoAAAAGAAIAAAAPAAoAAAAHAAIAAAAQAAoAAAAIAAIAAAARAAoAAAAJAAIAAAASAAoAAAAGAAIAAAATAAoAAAAHAAIAAAAUAAoAAAAIAAIAAAAVAAoAAAAJAAIAAAAWAAoAAAAGAAIAAAAXAAoAAAAHAAIAAAAYAAoAAAAHAAEAAAAZAAoAAAAIAAEAAAAaAAoAAAAFAAEAAAAbAAoAAAAHAAIAAAAcAAoAAAAIAAIAAAAdAAoAAAAJAAIAAAAAAAsAAAAHAAIAAAABAAsAAAAGAAIAAAACAAsAAAAJAAIAAAADAAsAAAAIAAIAAAAEAAsAAAAHAAIAAAAFAAsAAAAGAAIAAAAGAAsAAAAJAAIAAAAHAAsAAAAIAAIAAAAIAAsAAAAHAAIAAAAJAAsAAAAGAAIAAAAKAAsAAAAIAAEAAAALAAsAAAAHAAEAAAAMAAsAAAAGAAEAAAANAAsAAAAGAAIAAAAOAAsAAAAJAAIAAAAPAAsAAAAIAAIAAAAQAAsAAAAHAAIAAAARAAsAAAAGAAIAAAASAAsAAAAJAAIAAAATAAsAAAAIAAIAAAAUAAsAAAAHAAIAAAAVAAsAAAAGAAIAAAAWAAsAAAAJAAIAAAAXAAsAAAAIAAIAAAAYAAsAAAAGAAEAAAAZAAsAAAAFAAEAAAAaAAsAAAAIAAEAAAAbAAsAAAAIAAIAAAAcAAsAAAAHAAIAAAAdAAsAAAAGAAIAAAAAAAwAAAAGAAIAAAABAAwAAAAHAAIAAAACAAwAAAAIAAIAAAADAAwAAAAJAAIAAAAEAAwAAAAGAAIAAAAFAAwAAAAHAAIAAAAGAAwAAAAIAAIAAAAHAAwAAAAJAAIAAAAIAAwAAAAGAAIAAAAJAAwAAAAHAAIAAAAKAAwAAAAHAAEAAAALAAwAAAAIAAEAAAAMAAwAAAAFAAEAAAANAAwAAAAHAAIAAAAOAAwAAAAIAAIAAAAPAAwAAAAJAAIAAAAQAAwAAAAGAAIAAAARAAwAAAAHAAIAAAASAAwAAAAIAAIAAAATAAwAAAAJAAIAAAAUAAwAAAAGAAIAAAAVAAwAAAAHAAIAAAAWAAwAAAAIAAIAAAAXAAwAAAAJAAIAAAAYAAwAAAAFAAEAAAAZAAwAAAAGAAEAAAAaAAwAAAAHAAEAAAAbAAwAAAAJAAIAAAAcAAwAAAAGAAIAAAAdAAwAAAAHAAIAAAAAAA0AAAAJAAIAAAABAA0AAAAIAAIAAAACAA0AAAAHAAIAAAADAA0AAAAGAAIAAAAEAA0AAAAJAAIAAAAFAA0AAAAIAAIAAAAGAA0AAAAHAAIAAAAHAA0AAAAGAAIAAAAIAA0AAAAJAAIAAAAJAA0AAAAIAAIAAAAKAA0AAAAGAAEAAAALAA0AAAAFAAEAAAAMAA0AAAAIAAEAAAANAA0AAAAIAAIAAAAOAA0AAAAHAAIAAAAPAA0AAAAGAAIAAAAQAA0AAAAJAAIAAAARAA0AAAAIAAIAAAASAA0AAAAHAAIAAAATAA0AAAAGAAIAAAAUAA0AAAAJAAIAAAAVAA0AAAAIAAIAAAAWAA0AAAAHAAIAAAAXAA0AAAAGAAIAAAAYAA0AAAAIAAEAAAAZAA0AAAAHAAEAAAAaAA0AAAAGAAEAAAAbAA0AAAAGAAIAAAAcAA0AAAAJAAIAAAAdAA0AAAAIAAIAAAAAAA4AAAAIAAIAAAABAA4AAAAJAAIAAAACAA4AAAAGAAIAAAADAA4AAAAHAAIAAAAEAA4AAAAIAAIAAAAFAA4AAAAJAAIAAAAGAA4AAAAGAAIAAAAHAA4AAAAHAAIAAAAIAA4AAAAIAAIAAAAJAA4AAAAJAAIAAAAKAA4AAAAFAAEAAAALAA4AAAAGAAEAAAAMAA4AAAAHAAEAAAANAA4AAAAIAAEAAAAOAA4AAAAFAAEAAAAPAA4AAAAGAAEAAAAQAA4AAAAHAAEAAAARAA4AAAAIAAEAAAASAA4AAAAFAAEAAAATAA4AAAAGAAEAAAAUAA4AAAAHAAEAAAAVAA4AAAAIAAEAAAAWAA4AAAAFAAEAAAAXAA4AAAAGAAEAAAAYAA4AAAAHAAEAAAAZAA4AAAAIAAEAAAAaAA4AAAAFAAEAAAAbAA4AAAAHAAIAAAAcAA4AAAAIAAIAAAAdAA4AAAAJAAIAAAAAAA8AAAAHAAIAAAABAA8AAAAGAAIAAAACAA8AAAAJAAIAAAADAA8AAAAIAAIAAAAEAA8AAAAHAAIAAAAFAA8AAAAGAAIAAAAGAA8AAAAJAAIAAAAHAA8AAAAIAAIAAAAIAA8AAAAHAAIAAAAJAA8AAAAGAAIAAAAKAA8AAAAIAAEAAAALAA8AAAAHAAEAAAAMAA8AAAAGAAEAAAANAA8AAAAFAAEAAAAOAA8AAAAIAAEAAAAPAA8AAAAHAAEAAAAQAA8AAAAGAAEAAAARAA8AAAAFAAEAAAASAA8AAAAIAAEAAAATAA8AAAAHAAEAAAAUAA8AAAAGAAEAAAAVAA8AAAAFAAEAAAAWAA8AAAAIAAEAAAAXAA8AAAAHAAEAAAAYAA8AAAAGAAEAAAAZAA8AAAAFAAEAAAAaAA8AAAAIAAEAAAAbAA8AAAAIAAIAAAAcAA8AAAAHAAIAAAAdAA8AAAAGAAIAAAAAABAAAAAGAAIAAAABABAAAAAHAAIAAAACABAAAAAIAAIAAAADABAAAAAJAAIAAAAEABAAAAAGAAIAAAAFABAAAAAHAAIAAAAGABAAAAAIAAIAAAAHABAAAAAJAAIAAAAIABAAAAAGAAIAAAAJABAAAAAHAAIAAAAKABAAAAAHAAEAAAALABAAAAAIAAEAAAAMABAAAAAFAAEAAAANABAAAAAGAAEAAAAOABAAAAAHAAEAAAAPABAAAAAIAAEAAAAQABAAAAAFAAEAAAARABAAAAAGAAEAAAASABAAAAAHAAEAAAATABAAAAAIAAEAAAAUABAAAAAFAAEAAAAVABAAAAAGAAEAAAAWABAAAAAHAAEAAAAXABAAAAAIAAEAAAAYABAAAAAFAAEAAAAZABAAAAAGAAEAAAAaABAAAAAHAAEAAAAbABAAAAAJAAIAAAAcABAAAAAGAAIAAAAdABAAAAAHAAIAAAAAABEAAAAJAAIAAAABABEAAAAIAAIAAAACABEAAAAHAAIAAAADABEAAAAGAAIAAAAEABEAAAAJAAIAAAAFABEAAAAIAAIAAAAGABEAAAAHAAIAAAAHABEAAAAGAAIAAAAIABEAAAAJAAIAAAAJABEAAAAIAAIAAAAKABEAAAAGAAEAAAALABEAAAAFAAEAAAAMABEAAAAIAAEAAAANABEAAAAIAAIAAAAOABEAAAAHAAIAAAAPABEAAAAGAAIAAAAQABEAAAAJAAIAAAARABEAAAAIAAIAAAASABEAAAAHAAIAAAATABEAAAAGAAIAAAAUABEAAAAJAAIAAAAVABEAAAAIAAIAAAAWABEAAAAHAAIAAAAXABEAAAAGAAIAAAAYABEAAAAJAAIAAAAZABEAAAAIAAIAAAAaABEAAAAHAAIAAAAbABEAAAAGAAIAAAAcABEAAAAJAAIAAAAdABEAAAAIAAIAAAAAABIAAAAIAAIAAAABABIAAAAJAAIAAAACABIAAAAGAAIAAAADABIAAAAHAAIAAAAEABIAAAAIAAIAAAAFABIAAAAJAAIAAAAGABIAAAAGAAIAAAAHABIAAAAHAAIAAAAIABIAAAAIAAIAAAAJABIAAAAJAAIAAAAKABIAAAAGAAIAAAALABIAAAAHAAIAAAAMABIAAAAIAAIAAAANABIAAAAJAAIAAAAOABIAAAAGAAIAAAAPABIAAAAHAAIAAAAQABIAAAAIAAIAAAARABIAAAAJAAIAAAASABIAAAAGAAIAAAATABIAAAAHAAIAAAAUABIAAAAIAAIAAAAVABIAAAAJAAIAAAAWABIAAAAGAAIAAAAXABIAAAAHAAIAAAAYABIAAAAIAAIAAAAZABIAAAAJAAIAAAAaABIAAAAGAAIAAAAbABIAAAAHAAIAAAAcABIAAAAIAAIAAAAdABIAAAAJAAIAAAAAABMAAAAHAAIAAAABABMAAAAGAAIAAAACABMAAAAJAAIAAAADABMAAAAIAAIAAAAEABMAAAAHAAIAAAAFABMAAAAGAAIAAAAGABMAAAAJAAIAAAAHABMAAAAIAAIAAAAIABMAAAAHAAIAAAAJABMAAAAGAAIAAAAKABMAAAAJAAIAAAALABMAAAAIAAIAAAAMABMAAAAHAAIAAAANABMAAAAGAAIAAAAOABMAAAAJAAIAAAAPABMAAAAIAAIAAAAQABMAAAAHAAIAAAARABMAAAAGAAIAAAASABMAAAAJAAIAAAATABMAAAAIAAIAAAAUABMAAAAHAAIAAAAVABMAAAAGAAIAAAAWABMAAAAJAAIAAAAXABMAAAAIAAIAAAAYABMAAAAHAAIAAAAZABMAAAAGAAIAAAAaABMAAAAJAAIAAAAbABMAAAAIAAIAAAAcABMAAAAHAAIAAAAdABMAAAAGAAIAAAA=")
+tile_set = ExtResource("1_vdcf3")
+
+[node name="OutdoorTerrain" type="Sprite2D" parent="." unique_id=716644057]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_fqktb")
+centered = false
+
+[node name="FloorDetails" type="Node2D" parent="." unique_id=1784367177]
+
+[node name="ArtDirection" type="Node2D" parent="FloorDetails" unique_id=1983788603]
+metadata/art_profile = "clearing"
+
+[node name="Zone_00" type="Polygon2D" parent="FloorDetails/ArtDirection" unique_id=1565630584]
+color = Color(0.73333335, 0.6431373, 0.4627451, 0.065)
+polygon = PackedVector2Array(531, 339, 621, 339, 621, 405, 531, 405)
+
+[node name="Mark_0_-1_-1" type="Line2D" parent="FloorDetails/ArtDirection" unique_id=434145478]
+points = PackedVector2Array(608, 405, 621, 405, 621, 392)
+width = 1.45
+default_color = Color(0.73333335, 0.6431373, 0.4627451, 0.58)
+
+[node name="Mark_0_-1_1" type="Line2D" parent="FloorDetails/ArtDirection" unique_id=61743477]
+points = PackedVector2Array(608, 339, 621, 339, 621, 352)
+width = 1.45
+default_color = Color(0.73333335, 0.6431373, 0.4627451, 0.58)
+
+[node name="Mark_0_1_-1" type="Line2D" parent="FloorDetails/ArtDirection" unique_id=733252649]
+points = PackedVector2Array(544, 405, 531, 405, 531, 392)
+width = 1.45
+default_color = Color(0.73333335, 0.6431373, 0.4627451, 0.58)
+
+[node name="Mark_0_1_1" type="Line2D" parent="FloorDetails/ArtDirection" unique_id=59851974]
+points = PackedVector2Array(544, 339, 531, 339, 531, 352)
+width = 1.45
+default_color = Color(0.73333335, 0.6431373, 0.4627451, 0.58)
+
+[node name="Wayfinding_00" type="Label" parent="FloorDetails/ArtDirection" unique_id=983728993]
+texture_filter = 2
+offset_left = 534.0
+offset_top = 343.0
+offset_right = 618.0
+offset_bottom = 366.0
+theme_override_font_sizes/font_size = 7
+theme_override_colors/font_color = Color(0.73333335, 0.6431373, 0.4627451, 0.72)
+text = "SURVEY"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="Zone_01" type="Polygon2D" parent="FloorDetails/ArtDirection" unique_id=499542175]
+color = Color(0.73333335, 0.6431373, 0.4627451, 0.065)
+polygon = PackedVector2Array(99, 99, 165, 99, 165, 165, 99, 165)
+
+[node name="Mark_1_-1_-1" type="Line2D" parent="FloorDetails/ArtDirection" unique_id=1872103331]
+points = PackedVector2Array(152, 165, 165, 165, 165, 152)
+width = 1.45
+default_color = Color(0.73333335, 0.6431373, 0.4627451, 0.58)
+
+[node name="Mark_1_-1_1" type="Line2D" parent="FloorDetails/ArtDirection" unique_id=1285253095]
+points = PackedVector2Array(152, 99, 165, 99, 165, 112)
+width = 1.45
+default_color = Color(0.73333335, 0.6431373, 0.4627451, 0.58)
+
+[node name="Mark_1_1_-1" type="Line2D" parent="FloorDetails/ArtDirection" unique_id=1493712334]
+points = PackedVector2Array(112, 165, 99, 165, 99, 152)
+width = 1.45
+default_color = Color(0.73333335, 0.6431373, 0.4627451, 0.58)
+
+[node name="Mark_1_1_1" type="Line2D" parent="FloorDetails/ArtDirection" unique_id=435326040]
+points = PackedVector2Array(112, 99, 99, 99, 99, 112)
+width = 1.45
+default_color = Color(0.73333335, 0.6431373, 0.4627451, 0.58)
+
+[node name="Dressing_00" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=848447821]
+texture_filter = 1
+position = Vector2(60, 95)
+scale = Vector2(0.15, 0.15)
+texture = ExtResource("3_kjw3a")
+offset = Vector2(0, -100)
+metadata/decorative_cell = Vector2i(2, 3)
+metadata/decorative_only = true
+
+[node name="Dressing_01" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=1315729620]
+texture_filter = 1
+position = Vector2(324, 191)
+scale = Vector2(0.1171875, 0.1171875)
+texture = ExtResource("4_wvr1m")
+offset = Vector2(0, -72.5)
+metadata/decorative_cell = Vector2i(13, 7)
+metadata/decorative_only = true
+
+[node name="Dressing_02" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=790234024]
+texture_filter = 1
+position = Vector2(492, 215)
+scale = Vector2(0.165, 0.165)
+texture = ExtResource("5_ovvie")
+offset = Vector2(0, -100)
+metadata/decorative_cell = Vector2i(20, 8)
+metadata/decorative_only = true
+
+[node name="Dressing_03" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=1147963580]
+texture_filter = 1
+position = Vector2(660, 239)
+scale = Vector2(0.16796875, 0.16796875)
+texture = ExtResource("6_h4bte")
+offset = Vector2(0, -128)
+metadata/decorative_cell = Vector2i(27, 9)
+metadata/decorative_only = true
+
+[node name="Dressing_04" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=899779462]
+texture_filter = 1
+position = Vector2(108, 407)
+scale = Vector2(0.12109375, 0.12109375)
+texture = ExtResource("7_vkbo6")
+offset = Vector2(0, -53)
+metadata/decorative_cell = Vector2i(4, 16)
+metadata/decorative_only = true
+
+[node name="CollisionFromReference" type="StaticBody2D" parent="." unique_id=830506171]
+
+[node name="@CollisionShape2D@975" type="CollisionShape2D" parent="CollisionFromReference" unique_id=926985496]
+position = Vector2(12, 12)
+shape = SubResource("RectangleShape2D_2oe4y")
+
+[node name="@CollisionShape2D@976" type="CollisionShape2D" parent="CollisionFromReference" unique_id=909687633]
+position = Vector2(36, 12)
+shape = SubResource("RectangleShape2D_orqgd")
+
+[node name="@CollisionShape2D@977" type="CollisionShape2D" parent="CollisionFromReference" unique_id=875164693]
+position = Vector2(60, 12)
+shape = SubResource("RectangleShape2D_i31yd")
+
+[node name="@CollisionShape2D@978" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1730801592]
+position = Vector2(84, 12)
+shape = SubResource("RectangleShape2D_vhmda")
+
+[node name="@CollisionShape2D@979" type="CollisionShape2D" parent="CollisionFromReference" unique_id=804012232]
+position = Vector2(108, 12)
+shape = SubResource("RectangleShape2D_o4sbd")
+
+[node name="@CollisionShape2D@980" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1729347034]
+position = Vector2(132, 12)
+shape = SubResource("RectangleShape2D_8ps0j")
+
+[node name="@CollisionShape2D@981" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1755940528]
+position = Vector2(156, 12)
+shape = SubResource("RectangleShape2D_6ydq0")
+
+[node name="@CollisionShape2D@982" type="CollisionShape2D" parent="CollisionFromReference" unique_id=514736263]
+position = Vector2(180, 12)
+shape = SubResource("RectangleShape2D_4v8ty")
+
+[node name="@CollisionShape2D@983" type="CollisionShape2D" parent="CollisionFromReference" unique_id=990166021]
+position = Vector2(204, 12)
+shape = SubResource("RectangleShape2D_8ag3r")
+
+[node name="@CollisionShape2D@984" type="CollisionShape2D" parent="CollisionFromReference" unique_id=167769412]
+position = Vector2(228, 12)
+shape = SubResource("RectangleShape2D_q4gfl")
+
+[node name="@CollisionShape2D@985" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1010302272]
+position = Vector2(252, 12)
+shape = SubResource("RectangleShape2D_akq15")
+
+[node name="@CollisionShape2D@986" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1670218249]
+position = Vector2(276, 12)
+shape = SubResource("RectangleShape2D_kjdte")
+
+[node name="@CollisionShape2D@987" type="CollisionShape2D" parent="CollisionFromReference" unique_id=197862632]
+position = Vector2(300, 12)
+shape = SubResource("RectangleShape2D_ww47o")
+
+[node name="@CollisionShape2D@988" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1725557271]
+position = Vector2(324, 12)
+shape = SubResource("RectangleShape2D_ecnsv")
+
+[node name="@CollisionShape2D@989" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1005088530]
+position = Vector2(348, 12)
+shape = SubResource("RectangleShape2D_gvuk7")
+
+[node name="@CollisionShape2D@990" type="CollisionShape2D" parent="CollisionFromReference" unique_id=790095235]
+position = Vector2(372, 12)
+shape = SubResource("RectangleShape2D_x8vrn")
+
+[node name="@CollisionShape2D@991" type="CollisionShape2D" parent="CollisionFromReference" unique_id=338765803]
+position = Vector2(396, 12)
+shape = SubResource("RectangleShape2D_th0fu")
+
+[node name="@CollisionShape2D@992" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1736355478]
+position = Vector2(420, 12)
+shape = SubResource("RectangleShape2D_rvtgm")
+
+[node name="@CollisionShape2D@993" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1087383959]
+position = Vector2(444, 12)
+shape = SubResource("RectangleShape2D_esav1")
+
+[node name="@CollisionShape2D@994" type="CollisionShape2D" parent="CollisionFromReference" unique_id=532280279]
+position = Vector2(468, 12)
+shape = SubResource("RectangleShape2D_dw0f7")
+
+[node name="@CollisionShape2D@995" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1940809336]
+position = Vector2(492, 12)
+shape = SubResource("RectangleShape2D_sym3x")
+
+[node name="@CollisionShape2D@996" type="CollisionShape2D" parent="CollisionFromReference" unique_id=218472486]
+position = Vector2(516, 12)
+shape = SubResource("RectangleShape2D_tsf75")
+
+[node name="@CollisionShape2D@997" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1702509401]
+position = Vector2(540, 12)
+shape = SubResource("RectangleShape2D_050cp")
+
+[node name="@CollisionShape2D@998" type="CollisionShape2D" parent="CollisionFromReference" unique_id=739695205]
+position = Vector2(564, 12)
+shape = SubResource("RectangleShape2D_03nfx")
+
+[node name="@CollisionShape2D@999" type="CollisionShape2D" parent="CollisionFromReference" unique_id=980399229]
+position = Vector2(588, 12)
+shape = SubResource("RectangleShape2D_lwdet")
+
+[node name="@CollisionShape2D@1000" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1758696493]
+position = Vector2(612, 12)
+shape = SubResource("RectangleShape2D_2tin5")
+
+[node name="@CollisionShape2D@1001" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1543108968]
+position = Vector2(636, 12)
+shape = SubResource("RectangleShape2D_tub10")
+
+[node name="@CollisionShape2D@1002" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1978620796]
+position = Vector2(660, 12)
+shape = SubResource("RectangleShape2D_0kad2")
+
+[node name="@CollisionShape2D@1003" type="CollisionShape2D" parent="CollisionFromReference" unique_id=524793429]
+position = Vector2(684, 12)
+shape = SubResource("RectangleShape2D_r3tjg")
+
+[node name="@CollisionShape2D@1004" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1288989915]
+position = Vector2(708, 12)
+shape = SubResource("RectangleShape2D_5ojtk")
+
+[node name="@CollisionShape2D@1005" type="CollisionShape2D" parent="CollisionFromReference" unique_id=536936705]
+position = Vector2(12, 36)
+shape = SubResource("RectangleShape2D_fknos")
+
+[node name="@CollisionShape2D@1006" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1916704175]
+position = Vector2(36, 36)
+shape = SubResource("RectangleShape2D_d1qsv")
+
+[node name="@CollisionShape2D@1007" type="CollisionShape2D" parent="CollisionFromReference" unique_id=362995109]
+position = Vector2(60, 36)
+shape = SubResource("RectangleShape2D_wt3j5")
+
+[node name="@CollisionShape2D@1008" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1266415818]
+position = Vector2(84, 36)
+shape = SubResource("RectangleShape2D_u7f46")
+
+[node name="@CollisionShape2D@1009" type="CollisionShape2D" parent="CollisionFromReference" unique_id=47675955]
+position = Vector2(108, 36)
+shape = SubResource("RectangleShape2D_ddbc8")
+
+[node name="@CollisionShape2D@1010" type="CollisionShape2D" parent="CollisionFromReference" unique_id=531562092]
+position = Vector2(132, 36)
+shape = SubResource("RectangleShape2D_dxqr6")
+
+[node name="@CollisionShape2D@1011" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1251707397]
+position = Vector2(156, 36)
+shape = SubResource("RectangleShape2D_ojqda")
+
+[node name="@CollisionShape2D@1012" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1372966775]
+position = Vector2(180, 36)
+shape = SubResource("RectangleShape2D_1w47w")
+
+[node name="@CollisionShape2D@1013" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1472042203]
+position = Vector2(204, 36)
+shape = SubResource("RectangleShape2D_c6dik")
+
+[node name="@CollisionShape2D@1014" type="CollisionShape2D" parent="CollisionFromReference" unique_id=718003150]
+position = Vector2(228, 36)
+shape = SubResource("RectangleShape2D_dh0u7")
+
+[node name="@CollisionShape2D@1015" type="CollisionShape2D" parent="CollisionFromReference" unique_id=759213144]
+position = Vector2(252, 36)
+shape = SubResource("RectangleShape2D_culpr")
+
+[node name="@CollisionShape2D@1016" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1770240035]
+position = Vector2(276, 36)
+shape = SubResource("RectangleShape2D_faban")
+
+[node name="@CollisionShape2D@1017" type="CollisionShape2D" parent="CollisionFromReference" unique_id=254226815]
+position = Vector2(300, 36)
+shape = SubResource("RectangleShape2D_h173y")
+
+[node name="@CollisionShape2D@1018" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1937702182]
+position = Vector2(324, 36)
+shape = SubResource("RectangleShape2D_xatft")
+
+[node name="@CollisionShape2D@1019" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1617696453]
+position = Vector2(348, 36)
+shape = SubResource("RectangleShape2D_raeie")
+
+[node name="@CollisionShape2D@1020" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2093182913]
+position = Vector2(372, 36)
+shape = SubResource("RectangleShape2D_e2qpi")
+
+[node name="@CollisionShape2D@1021" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2017936976]
+position = Vector2(396, 36)
+shape = SubResource("RectangleShape2D_0f1r7")
+
+[node name="@CollisionShape2D@1022" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1205732824]
+position = Vector2(420, 36)
+shape = SubResource("RectangleShape2D_wperh")
+
+[node name="@CollisionShape2D@1023" type="CollisionShape2D" parent="CollisionFromReference" unique_id=932860544]
+position = Vector2(444, 36)
+shape = SubResource("RectangleShape2D_4ik0k")
+
+[node name="@CollisionShape2D@1024" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1866628359]
+position = Vector2(468, 36)
+shape = SubResource("RectangleShape2D_xqdww")
+
+[node name="@CollisionShape2D@1025" type="CollisionShape2D" parent="CollisionFromReference" unique_id=782157979]
+position = Vector2(492, 36)
+shape = SubResource("RectangleShape2D_s432x")
+
+[node name="@CollisionShape2D@1026" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1970044751]
+position = Vector2(516, 36)
+shape = SubResource("RectangleShape2D_a1ykc")
+
+[node name="@CollisionShape2D@1027" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1541218690]
+position = Vector2(540, 36)
+shape = SubResource("RectangleShape2D_jv6xt")
+
+[node name="@CollisionShape2D@1028" type="CollisionShape2D" parent="CollisionFromReference" unique_id=412732590]
+position = Vector2(564, 36)
+shape = SubResource("RectangleShape2D_f054m")
+
+[node name="@CollisionShape2D@1029" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2032359356]
+position = Vector2(588, 36)
+shape = SubResource("RectangleShape2D_tgong")
+
+[node name="@CollisionShape2D@1030" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1372780283]
+position = Vector2(612, 36)
+shape = SubResource("RectangleShape2D_nxmnm")
+
+[node name="@CollisionShape2D@1031" type="CollisionShape2D" parent="CollisionFromReference" unique_id=649952653]
+position = Vector2(636, 36)
+shape = SubResource("RectangleShape2D_yh4yq")
+
+[node name="@CollisionShape2D@1032" type="CollisionShape2D" parent="CollisionFromReference" unique_id=43653788]
+position = Vector2(660, 36)
+shape = SubResource("RectangleShape2D_4dv1m")
+
+[node name="@CollisionShape2D@1033" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1977827533]
+position = Vector2(684, 36)
+shape = SubResource("RectangleShape2D_fvqjw")
+
+[node name="@CollisionShape2D@1034" type="CollisionShape2D" parent="CollisionFromReference" unique_id=160080441]
+position = Vector2(708, 36)
+shape = SubResource("RectangleShape2D_87cte")
+
+[node name="@CollisionShape2D@1035" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1457271497]
+position = Vector2(12, 60)
+shape = SubResource("RectangleShape2D_r03pp")
+
+[node name="@CollisionShape2D@1036" type="CollisionShape2D" parent="CollisionFromReference" unique_id=56348607]
+position = Vector2(468, 60)
+shape = SubResource("RectangleShape2D_nuclw")
+
+[node name="@CollisionShape2D@1037" type="CollisionShape2D" parent="CollisionFromReference" unique_id=3720111]
+position = Vector2(492, 60)
+shape = SubResource("RectangleShape2D_ru7ih")
+
+[node name="@CollisionShape2D@1038" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2030703277]
+position = Vector2(516, 60)
+shape = SubResource("RectangleShape2D_vbwu6")
+
+[node name="@CollisionShape2D@1039" type="CollisionShape2D" parent="CollisionFromReference" unique_id=153557068]
+position = Vector2(540, 60)
+shape = SubResource("RectangleShape2D_7o8dy")
+
+[node name="@CollisionShape2D@1040" type="CollisionShape2D" parent="CollisionFromReference" unique_id=860392942]
+position = Vector2(564, 60)
+shape = SubResource("RectangleShape2D_yf2b5")
+
+[node name="@CollisionShape2D@1041" type="CollisionShape2D" parent="CollisionFromReference" unique_id=475844843]
+position = Vector2(660, 60)
+shape = SubResource("RectangleShape2D_wkr2j")
+
+[node name="@CollisionShape2D@1042" type="CollisionShape2D" parent="CollisionFromReference" unique_id=76624474]
+position = Vector2(684, 60)
+shape = SubResource("RectangleShape2D_y1lpb")
+
+[node name="@CollisionShape2D@1043" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1710269812]
+position = Vector2(708, 60)
+shape = SubResource("RectangleShape2D_wnnwl")
+
+[node name="@CollisionShape2D@1044" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2070030014]
+position = Vector2(12, 84)
+shape = SubResource("RectangleShape2D_d8o2k")
+
+[node name="@CollisionShape2D@1045" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1338914000]
+position = Vector2(60, 84)
+shape = SubResource("RectangleShape2D_8letk")
+
+[node name="@CollisionShape2D@1046" type="CollisionShape2D" parent="CollisionFromReference" unique_id=674281077]
+position = Vector2(84, 84)
+shape = SubResource("RectangleShape2D_saq4p")
+
+[node name="@CollisionShape2D@1047" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1864991808]
+position = Vector2(420, 84)
+shape = SubResource("RectangleShape2D_h66n3")
+
+[node name="@CollisionShape2D@1048" type="CollisionShape2D" parent="CollisionFromReference" unique_id=887096283]
+position = Vector2(468, 84)
+shape = SubResource("RectangleShape2D_8nws0")
+
+[node name="@CollisionShape2D@1049" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1098657022]
+position = Vector2(492, 84)
+shape = SubResource("RectangleShape2D_a7h84")
+
+[node name="@CollisionShape2D@1050" type="CollisionShape2D" parent="CollisionFromReference" unique_id=33084212]
+position = Vector2(516, 84)
+shape = SubResource("RectangleShape2D_8one7")
+
+[node name="@CollisionShape2D@1051" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1137991719]
+position = Vector2(540, 84)
+shape = SubResource("RectangleShape2D_afob4")
+
+[node name="@CollisionShape2D@1052" type="CollisionShape2D" parent="CollisionFromReference" unique_id=74251743]
+position = Vector2(564, 84)
+shape = SubResource("RectangleShape2D_jd4df")
+
+[node name="@CollisionShape2D@1053" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1959866666]
+position = Vector2(660, 84)
+shape = SubResource("RectangleShape2D_cfw16")
+
+[node name="@CollisionShape2D@1054" type="CollisionShape2D" parent="CollisionFromReference" unique_id=196533066]
+position = Vector2(684, 84)
+shape = SubResource("RectangleShape2D_u1h2n")
+
+[node name="@CollisionShape2D@1055" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1521964011]
+position = Vector2(708, 84)
+shape = SubResource("RectangleShape2D_poaw1")
+
+[node name="@CollisionShape2D@1056" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1706762060]
+position = Vector2(12, 108)
+shape = SubResource("RectangleShape2D_dln0r")
+
+[node name="@CollisionShape2D@1057" type="CollisionShape2D" parent="CollisionFromReference" unique_id=756955547]
+position = Vector2(60, 108)
+shape = SubResource("RectangleShape2D_pbk7x")
+
+[node name="@CollisionShape2D@1058" type="CollisionShape2D" parent="CollisionFromReference" unique_id=749205752]
+position = Vector2(84, 108)
+shape = SubResource("RectangleShape2D_2aotc")
+
+[node name="@CollisionShape2D@1059" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1063357241]
+position = Vector2(204, 108)
+shape = SubResource("RectangleShape2D_j7flv")
+
+[node name="@CollisionShape2D@1060" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1519583955]
+position = Vector2(228, 108)
+shape = SubResource("RectangleShape2D_2ik0f")
+
+[node name="@CollisionShape2D@1061" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1431917916]
+position = Vector2(420, 108)
+shape = SubResource("RectangleShape2D_kt3td")
+
+[node name="@CollisionShape2D@1062" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1741716352]
+position = Vector2(660, 108)
+shape = SubResource("RectangleShape2D_v1ald")
+
+[node name="@CollisionShape2D@1063" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1567320352]
+position = Vector2(684, 108)
+shape = SubResource("RectangleShape2D_d7u0c")
+
+[node name="@CollisionShape2D@1064" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2117348341]
+position = Vector2(708, 108)
+shape = SubResource("RectangleShape2D_4fhnj")
+
+[node name="@CollisionShape2D@1065" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2051524847]
+position = Vector2(12, 132)
+shape = SubResource("RectangleShape2D_ma7mh")
+
+[node name="@CollisionShape2D@1066" type="CollisionShape2D" parent="CollisionFromReference" unique_id=788944389]
+position = Vector2(660, 132)
+shape = SubResource("RectangleShape2D_rx4ph")
+
+[node name="@CollisionShape2D@1067" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1888697277]
+position = Vector2(684, 132)
+shape = SubResource("RectangleShape2D_brq4t")
+
+[node name="@CollisionShape2D@1068" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1146274690]
+position = Vector2(708, 132)
+shape = SubResource("RectangleShape2D_kpgfu")
+
+[node name="@CollisionShape2D@1069" type="CollisionShape2D" parent="CollisionFromReference" unique_id=712778703]
+position = Vector2(12, 156)
+shape = SubResource("RectangleShape2D_8vnqq")
+
+[node name="@CollisionShape2D@1070" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2076642259]
+position = Vector2(660, 156)
+shape = SubResource("RectangleShape2D_5y48d")
+
+[node name="@CollisionShape2D@1071" type="CollisionShape2D" parent="CollisionFromReference" unique_id=367433566]
+position = Vector2(684, 156)
+shape = SubResource("RectangleShape2D_vjdc7")
+
+[node name="@CollisionShape2D@1072" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1696389785]
+position = Vector2(708, 156)
+shape = SubResource("RectangleShape2D_fcppq")
+
+[node name="@CollisionShape2D@1073" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1060300114]
+position = Vector2(12, 180)
+shape = SubResource("RectangleShape2D_6dmc1")
+
+[node name="@CollisionShape2D@1074" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1609428966]
+position = Vector2(324, 180)
+shape = SubResource("RectangleShape2D_lkpyk")
+
+[node name="@CollisionShape2D@1075" type="CollisionShape2D" parent="CollisionFromReference" unique_id=400809631]
+position = Vector2(348, 180)
+shape = SubResource("RectangleShape2D_e5pqt")
+
+[node name="@CollisionShape2D@1076" type="CollisionShape2D" parent="CollisionFromReference" unique_id=872629181]
+position = Vector2(372, 180)
+shape = SubResource("RectangleShape2D_6socn")
+
+[node name="@CollisionShape2D@1077" type="CollisionShape2D" parent="CollisionFromReference" unique_id=335159267]
+position = Vector2(708, 180)
+shape = SubResource("RectangleShape2D_305rv")
+
+[node name="@CollisionShape2D@1078" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1022941080]
+position = Vector2(12, 204)
+shape = SubResource("RectangleShape2D_iud8q")
+
+[node name="@CollisionShape2D@1079" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1362754683]
+position = Vector2(492, 204)
+shape = SubResource("RectangleShape2D_c1ncp")
+
+[node name="@CollisionShape2D@1080" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1063748629]
+position = Vector2(516, 204)
+shape = SubResource("RectangleShape2D_yup5m")
+
+[node name="@CollisionShape2D@1081" type="CollisionShape2D" parent="CollisionFromReference" unique_id=698073268]
+position = Vector2(540, 204)
+shape = SubResource("RectangleShape2D_4wsa3")
+
+[node name="@CollisionShape2D@1082" type="CollisionShape2D" parent="CollisionFromReference" unique_id=583165313]
+position = Vector2(708, 204)
+shape = SubResource("RectangleShape2D_sqabr")
+
+[node name="@CollisionShape2D@1083" type="CollisionShape2D" parent="CollisionFromReference" unique_id=468255429]
+position = Vector2(12, 228)
+shape = SubResource("RectangleShape2D_i6tf1")
+
+[node name="@CollisionShape2D@1084" type="CollisionShape2D" parent="CollisionFromReference" unique_id=861871844]
+position = Vector2(492, 228)
+shape = SubResource("RectangleShape2D_74eql")
+
+[node name="@CollisionShape2D@1085" type="CollisionShape2D" parent="CollisionFromReference" unique_id=864799843]
+position = Vector2(516, 228)
+shape = SubResource("RectangleShape2D_hqxnd")
+
+[node name="@CollisionShape2D@1086" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1866570475]
+position = Vector2(540, 228)
+shape = SubResource("RectangleShape2D_21dq4")
+
+[node name="@CollisionShape2D@1087" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1063169164]
+position = Vector2(660, 228)
+shape = SubResource("RectangleShape2D_vlldq")
+
+[node name="@CollisionShape2D@1088" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1531096683]
+position = Vector2(684, 228)
+shape = SubResource("RectangleShape2D_vi4ht")
+
+[node name="@CollisionShape2D@1089" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1530275149]
+position = Vector2(708, 228)
+shape = SubResource("RectangleShape2D_cr6uc")
+
+[node name="@CollisionShape2D@1090" type="CollisionShape2D" parent="CollisionFromReference" unique_id=332574251]
+position = Vector2(12, 252)
+shape = SubResource("RectangleShape2D_5mkxv")
+
+[node name="@CollisionShape2D@1091" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1646844377]
+position = Vector2(492, 252)
+shape = SubResource("RectangleShape2D_oc002")
+
+[node name="@CollisionShape2D@1092" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1256084035]
+position = Vector2(516, 252)
+shape = SubResource("RectangleShape2D_onkao")
+
+[node name="@CollisionShape2D@1093" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1629924315]
+position = Vector2(540, 252)
+shape = SubResource("RectangleShape2D_h757h")
+
+[node name="@CollisionShape2D@1094" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1991942760]
+position = Vector2(660, 252)
+shape = SubResource("RectangleShape2D_rh5be")
+
+[node name="@CollisionShape2D@1095" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1332400760]
+position = Vector2(684, 252)
+shape = SubResource("RectangleShape2D_od25b")
+
+[node name="@CollisionShape2D@1096" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1890202674]
+position = Vector2(708, 252)
+shape = SubResource("RectangleShape2D_2xo4m")
+
+[node name="@CollisionShape2D@1097" type="CollisionShape2D" parent="CollisionFromReference" unique_id=534521869]
+position = Vector2(12, 276)
+shape = SubResource("RectangleShape2D_bv1si")
+
+[node name="@CollisionShape2D@1098" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1864457775]
+position = Vector2(84, 276)
+shape = SubResource("RectangleShape2D_e6pyx")
+
+[node name="@CollisionShape2D@1099" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1915570822]
+position = Vector2(108, 276)
+shape = SubResource("RectangleShape2D_8rdbi")
+
+[node name="@CollisionShape2D@1100" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1651691711]
+position = Vector2(132, 276)
+shape = SubResource("RectangleShape2D_0xv8s")
+
+[node name="@CollisionShape2D@1101" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1935708530]
+position = Vector2(156, 276)
+shape = SubResource("RectangleShape2D_dlurr")
+
+[node name="@CollisionShape2D@1102" type="CollisionShape2D" parent="CollisionFromReference" unique_id=975248217]
+position = Vector2(180, 276)
+shape = SubResource("RectangleShape2D_l0hop")
+
+[node name="@CollisionShape2D@1103" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1218264993]
+position = Vector2(348, 276)
+shape = SubResource("RectangleShape2D_s18dk")
+
+[node name="@CollisionShape2D@1104" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1630641219]
+position = Vector2(372, 276)
+shape = SubResource("RectangleShape2D_gekw1")
+
+[node name="@CollisionShape2D@1105" type="CollisionShape2D" parent="CollisionFromReference" unique_id=473847408]
+position = Vector2(396, 276)
+shape = SubResource("RectangleShape2D_e8n4a")
+
+[node name="@CollisionShape2D@1106" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1715661743]
+position = Vector2(420, 276)
+shape = SubResource("RectangleShape2D_jxc1d")
+
+[node name="@CollisionShape2D@1107" type="CollisionShape2D" parent="CollisionFromReference" unique_id=582493907]
+position = Vector2(492, 276)
+shape = SubResource("RectangleShape2D_phog3")
+
+[node name="@CollisionShape2D@1108" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1697357299]
+position = Vector2(516, 276)
+shape = SubResource("RectangleShape2D_thd1i")
+
+[node name="@CollisionShape2D@1109" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1704251674]
+position = Vector2(540, 276)
+shape = SubResource("RectangleShape2D_m5q2w")
+
+[node name="@CollisionShape2D@1110" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1340234303]
+position = Vector2(660, 276)
+shape = SubResource("RectangleShape2D_ndnbc")
+
+[node name="@CollisionShape2D@1111" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2117989862]
+position = Vector2(684, 276)
+shape = SubResource("RectangleShape2D_ddjo3")
+
+[node name="@CollisionShape2D@1112" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1691830078]
+position = Vector2(708, 276)
+shape = SubResource("RectangleShape2D_u105r")
+
+[node name="@CollisionShape2D@1113" type="CollisionShape2D" parent="CollisionFromReference" unique_id=460975700]
+position = Vector2(12, 300)
+shape = SubResource("RectangleShape2D_kx7iv")
+
+[node name="@CollisionShape2D@1114" type="CollisionShape2D" parent="CollisionFromReference" unique_id=581679842]
+position = Vector2(84, 300)
+shape = SubResource("RectangleShape2D_xxnf8")
+
+[node name="@CollisionShape2D@1115" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1278666208]
+position = Vector2(108, 300)
+shape = SubResource("RectangleShape2D_dbo0g")
+
+[node name="@CollisionShape2D@1116" type="CollisionShape2D" parent="CollisionFromReference" unique_id=49714782]
+position = Vector2(132, 300)
+shape = SubResource("RectangleShape2D_dfeve")
+
+[node name="@CollisionShape2D@1117" type="CollisionShape2D" parent="CollisionFromReference" unique_id=732905245]
+position = Vector2(156, 300)
+shape = SubResource("RectangleShape2D_m82e4")
+
+[node name="@CollisionShape2D@1118" type="CollisionShape2D" parent="CollisionFromReference" unique_id=338423210]
+position = Vector2(180, 300)
+shape = SubResource("RectangleShape2D_16ltw")
+
+[node name="@CollisionShape2D@1119" type="CollisionShape2D" parent="CollisionFromReference" unique_id=229699118]
+position = Vector2(348, 300)
+shape = SubResource("RectangleShape2D_6s6s8")
+
+[node name="@CollisionShape2D@1120" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1582097285]
+position = Vector2(372, 300)
+shape = SubResource("RectangleShape2D_gtemg")
+
+[node name="@CollisionShape2D@1121" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1722574050]
+position = Vector2(396, 300)
+shape = SubResource("RectangleShape2D_1ma67")
+
+[node name="@CollisionShape2D@1122" type="CollisionShape2D" parent="CollisionFromReference" unique_id=118898247]
+position = Vector2(420, 300)
+shape = SubResource("RectangleShape2D_qnvh4")
+
+[node name="@CollisionShape2D@1123" type="CollisionShape2D" parent="CollisionFromReference" unique_id=136262590]
+position = Vector2(660, 300)
+shape = SubResource("RectangleShape2D_fs16r")
+
+[node name="@CollisionShape2D@1124" type="CollisionShape2D" parent="CollisionFromReference" unique_id=733958667]
+position = Vector2(684, 300)
+shape = SubResource("RectangleShape2D_246rk")
+
+[node name="@CollisionShape2D@1125" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2109248710]
+position = Vector2(708, 300)
+shape = SubResource("RectangleShape2D_ap4dp")
+
+[node name="@CollisionShape2D@1126" type="CollisionShape2D" parent="CollisionFromReference" unique_id=542218110]
+position = Vector2(12, 324)
+shape = SubResource("RectangleShape2D_diwtk")
+
+[node name="@CollisionShape2D@1127" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1766287570]
+position = Vector2(84, 324)
+shape = SubResource("RectangleShape2D_ecq86")
+
+[node name="@CollisionShape2D@1128" type="CollisionShape2D" parent="CollisionFromReference" unique_id=742036506]
+position = Vector2(108, 324)
+shape = SubResource("RectangleShape2D_tyqb3")
+
+[node name="@CollisionShape2D@1129" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1466268672]
+position = Vector2(132, 324)
+shape = SubResource("RectangleShape2D_ch24t")
+
+[node name="@CollisionShape2D@1130" type="CollisionShape2D" parent="CollisionFromReference" unique_id=801184534]
+position = Vector2(156, 324)
+shape = SubResource("RectangleShape2D_co6bc")
+
+[node name="@CollisionShape2D@1131" type="CollisionShape2D" parent="CollisionFromReference" unique_id=427356295]
+position = Vector2(180, 324)
+shape = SubResource("RectangleShape2D_l0lng")
+
+[node name="@CollisionShape2D@1132" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1482478815]
+position = Vector2(348, 324)
+shape = SubResource("RectangleShape2D_2r8aq")
+
+[node name="@CollisionShape2D@1133" type="CollisionShape2D" parent="CollisionFromReference" unique_id=233823396]
+position = Vector2(372, 324)
+shape = SubResource("RectangleShape2D_h3nou")
+
+[node name="@CollisionShape2D@1134" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1379546327]
+position = Vector2(396, 324)
+shape = SubResource("RectangleShape2D_iy5nb")
+
+[node name="@CollisionShape2D@1135" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1895127337]
+position = Vector2(420, 324)
+shape = SubResource("RectangleShape2D_capx6")
+
+[node name="@CollisionShape2D@1136" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1057347510]
+position = Vector2(660, 324)
+shape = SubResource("RectangleShape2D_2da1p")
+
+[node name="@CollisionShape2D@1137" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1811839275]
+position = Vector2(684, 324)
+shape = SubResource("RectangleShape2D_b77fi")
+
+[node name="@CollisionShape2D@1138" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2026033577]
+position = Vector2(708, 324)
+shape = SubResource("RectangleShape2D_ohrck")
+
+[node name="@CollisionShape2D@1139" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2053937391]
+position = Vector2(12, 348)
+shape = SubResource("RectangleShape2D_b46yv")
+
+[node name="@CollisionShape2D@1140" type="CollisionShape2D" parent="CollisionFromReference" unique_id=758924790]
+position = Vector2(660, 348)
+shape = SubResource("RectangleShape2D_gqovs")
+
+[node name="@CollisionShape2D@1141" type="CollisionShape2D" parent="CollisionFromReference" unique_id=69708718]
+position = Vector2(684, 348)
+shape = SubResource("RectangleShape2D_jfae0")
+
+[node name="@CollisionShape2D@1142" type="CollisionShape2D" parent="CollisionFromReference" unique_id=218514699]
+position = Vector2(708, 348)
+shape = SubResource("RectangleShape2D_iveva")
+
+[node name="@CollisionShape2D@1143" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1606234950]
+position = Vector2(12, 372)
+shape = SubResource("RectangleShape2D_q1nd1")
+
+[node name="@CollisionShape2D@1144" type="CollisionShape2D" parent="CollisionFromReference" unique_id=266530615]
+position = Vector2(708, 372)
+shape = SubResource("RectangleShape2D_tod8a")
+
+[node name="@CollisionShape2D@1145" type="CollisionShape2D" parent="CollisionFromReference" unique_id=269904043]
+position = Vector2(12, 396)
+shape = SubResource("RectangleShape2D_r71n7")
+
+[node name="@CollisionShape2D@1146" type="CollisionShape2D" parent="CollisionFromReference" unique_id=621813378]
+position = Vector2(60, 396)
+shape = SubResource("RectangleShape2D_mfsno")
+
+[node name="@CollisionShape2D@1147" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1084190180]
+position = Vector2(84, 396)
+shape = SubResource("RectangleShape2D_juegf")
+
+[node name="@CollisionShape2D@1148" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1242684885]
+position = Vector2(108, 396)
+shape = SubResource("RectangleShape2D_1a6pc")
+
+[node name="@CollisionShape2D@1149" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1659457287]
+position = Vector2(132, 396)
+shape = SubResource("RectangleShape2D_p0t8o")
+
+[node name="@CollisionShape2D@1150" type="CollisionShape2D" parent="CollisionFromReference" unique_id=762342066]
+position = Vector2(156, 396)
+shape = SubResource("RectangleShape2D_xfcvc")
+
+[node name="@CollisionShape2D@1151" type="CollisionShape2D" parent="CollisionFromReference" unique_id=953595498]
+position = Vector2(180, 396)
+shape = SubResource("RectangleShape2D_73mk0")
+
+[node name="@CollisionShape2D@1152" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1417939676]
+position = Vector2(708, 396)
+shape = SubResource("RectangleShape2D_xs4rq")
+
+[node name="@CollisionShape2D@1153" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1362992258]
+position = Vector2(12, 420)
+shape = SubResource("RectangleShape2D_rf3s4")
+
+[node name="@CollisionShape2D@1154" type="CollisionShape2D" parent="CollisionFromReference" unique_id=303728515]
+position = Vector2(60, 420)
+shape = SubResource("RectangleShape2D_2de0b")
+
+[node name="@CollisionShape2D@1155" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1848728241]
+position = Vector2(84, 420)
+shape = SubResource("RectangleShape2D_alx3e")
+
+[node name="@CollisionShape2D@1156" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1661662555]
+position = Vector2(108, 420)
+shape = SubResource("RectangleShape2D_f5yv7")
+
+[node name="@CollisionShape2D@1157" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1415598317]
+position = Vector2(132, 420)
+shape = SubResource("RectangleShape2D_s40oc")
+
+[node name="@CollisionShape2D@1158" type="CollisionShape2D" parent="CollisionFromReference" unique_id=669116288]
+position = Vector2(156, 420)
+shape = SubResource("RectangleShape2D_eg46h")
+
+[node name="@CollisionShape2D@1159" type="CollisionShape2D" parent="CollisionFromReference" unique_id=821974240]
+position = Vector2(180, 420)
+shape = SubResource("RectangleShape2D_lwc7k")
+
+[node name="@CollisionShape2D@1160" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1178393589]
+position = Vector2(348, 420)
+shape = SubResource("RectangleShape2D_t2gg3")
+
+[node name="@CollisionShape2D@1161" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2012836595]
+position = Vector2(372, 420)
+shape = SubResource("RectangleShape2D_axlsn")
+
+[node name="@CollisionShape2D@1162" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1260989608]
+position = Vector2(396, 420)
+shape = SubResource("RectangleShape2D_mmmoj")
+
+[node name="@CollisionShape2D@1163" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2132615824]
+position = Vector2(420, 420)
+shape = SubResource("RectangleShape2D_ipl4s")
+
+[node name="@CollisionShape2D@1164" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1800333133]
+position = Vector2(444, 420)
+shape = SubResource("RectangleShape2D_2gaej")
+
+[node name="@CollisionShape2D@1165" type="CollisionShape2D" parent="CollisionFromReference" unique_id=806595786]
+position = Vector2(636, 420)
+shape = SubResource("RectangleShape2D_8218t")
+
+[node name="@CollisionShape2D@1166" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1189606075]
+position = Vector2(660, 420)
+shape = SubResource("RectangleShape2D_omtta")
+
+[node name="@CollisionShape2D@1167" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1689282004]
+position = Vector2(684, 420)
+shape = SubResource("RectangleShape2D_lns0p")
+
+[node name="@CollisionShape2D@1168" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1004276252]
+position = Vector2(708, 420)
+shape = SubResource("RectangleShape2D_0q7fg")
+
+[node name="@CollisionShape2D@1169" type="CollisionShape2D" parent="CollisionFromReference" unique_id=660769823]
+position = Vector2(12, 444)
+shape = SubResource("RectangleShape2D_hc24f")
+
+[node name="@CollisionShape2D@1170" type="CollisionShape2D" parent="CollisionFromReference" unique_id=658405929]
+position = Vector2(60, 444)
+shape = SubResource("RectangleShape2D_jaqwa")
+
+[node name="@CollisionShape2D@1171" type="CollisionShape2D" parent="CollisionFromReference" unique_id=125469918]
+position = Vector2(84, 444)
+shape = SubResource("RectangleShape2D_7gqto")
+
+[node name="@CollisionShape2D@1172" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1818645826]
+position = Vector2(108, 444)
+shape = SubResource("RectangleShape2D_d6adh")
+
+[node name="@CollisionShape2D@1173" type="CollisionShape2D" parent="CollisionFromReference" unique_id=540793011]
+position = Vector2(132, 444)
+shape = SubResource("RectangleShape2D_w3qjl")
+
+[node name="@CollisionShape2D@1174" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1377354771]
+position = Vector2(156, 444)
+shape = SubResource("RectangleShape2D_7ejhg")
+
+[node name="@CollisionShape2D@1175" type="CollisionShape2D" parent="CollisionFromReference" unique_id=499170045]
+position = Vector2(180, 444)
+shape = SubResource("RectangleShape2D_gkf64")
+
+[node name="@CollisionShape2D@1176" type="CollisionShape2D" parent="CollisionFromReference" unique_id=317846928]
+position = Vector2(348, 444)
+shape = SubResource("RectangleShape2D_sv3xp")
+
+[node name="@CollisionShape2D@1177" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1724103726]
+position = Vector2(372, 444)
+shape = SubResource("RectangleShape2D_ksm4x")
+
+[node name="@CollisionShape2D@1178" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1411710987]
+position = Vector2(396, 444)
+shape = SubResource("RectangleShape2D_7dt2y")
+
+[node name="@CollisionShape2D@1179" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1106042537]
+position = Vector2(420, 444)
+shape = SubResource("RectangleShape2D_3jv6d")
+
+[node name="@CollisionShape2D@1180" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1916378419]
+position = Vector2(444, 444)
+shape = SubResource("RectangleShape2D_eqduk")
+
+[node name="@CollisionShape2D@1181" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1671783700]
+position = Vector2(636, 444)
+shape = SubResource("RectangleShape2D_yojpr")
+
+[node name="@CollisionShape2D@1182" type="CollisionShape2D" parent="CollisionFromReference" unique_id=378862720]
+position = Vector2(660, 444)
+shape = SubResource("RectangleShape2D_txafb")
+
+[node name="@CollisionShape2D@1183" type="CollisionShape2D" parent="CollisionFromReference" unique_id=307456839]
+position = Vector2(684, 444)
+shape = SubResource("RectangleShape2D_s6jjr")
+
+[node name="@CollisionShape2D@1184" type="CollisionShape2D" parent="CollisionFromReference" unique_id=706123139]
+position = Vector2(708, 444)
+shape = SubResource("RectangleShape2D_kqxj0")
+
+[node name="@CollisionShape2D@1185" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1706748563]
+position = Vector2(12, 468)
+shape = SubResource("RectangleShape2D_12wq0")
+
+[node name="@CollisionShape2D@1186" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1460009708]
+position = Vector2(36, 468)
+shape = SubResource("RectangleShape2D_e4bjt")
+
+[node name="@CollisionShape2D@1187" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1987096136]
+position = Vector2(60, 468)
+shape = SubResource("RectangleShape2D_gcbs8")
+
+[node name="@CollisionShape2D@1188" type="CollisionShape2D" parent="CollisionFromReference" unique_id=256967300]
+position = Vector2(84, 468)
+shape = SubResource("RectangleShape2D_3gyc2")
+
+[node name="@CollisionShape2D@1189" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1818339684]
+position = Vector2(108, 468)
+shape = SubResource("RectangleShape2D_4togv")
+
+[node name="@CollisionShape2D@1190" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1876904396]
+position = Vector2(132, 468)
+shape = SubResource("RectangleShape2D_mdgjv")
+
+[node name="@CollisionShape2D@1191" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1187386285]
+position = Vector2(156, 468)
+shape = SubResource("RectangleShape2D_eg3vr")
+
+[node name="@CollisionShape2D@1192" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1655899854]
+position = Vector2(180, 468)
+shape = SubResource("RectangleShape2D_o154g")
+
+[node name="@CollisionShape2D@1193" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1590119118]
+position = Vector2(204, 468)
+shape = SubResource("RectangleShape2D_iy714")
+
+[node name="@CollisionShape2D@1194" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2110487991]
+position = Vector2(228, 468)
+shape = SubResource("RectangleShape2D_3dhna")
+
+[node name="@CollisionShape2D@1195" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2049724463]
+position = Vector2(252, 468)
+shape = SubResource("RectangleShape2D_cpufl")
+
+[node name="@CollisionShape2D@1196" type="CollisionShape2D" parent="CollisionFromReference" unique_id=403963828]
+position = Vector2(276, 468)
+shape = SubResource("RectangleShape2D_yevtd")
+
+[node name="@CollisionShape2D@1197" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2042528121]
+position = Vector2(300, 468)
+shape = SubResource("RectangleShape2D_uc88a")
+
+[node name="@CollisionShape2D@1198" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1240884455]
+position = Vector2(324, 468)
+shape = SubResource("RectangleShape2D_mapqu")
+
+[node name="@CollisionShape2D@1199" type="CollisionShape2D" parent="CollisionFromReference" unique_id=765996933]
+position = Vector2(348, 468)
+shape = SubResource("RectangleShape2D_toofs")
+
+[node name="@CollisionShape2D@1200" type="CollisionShape2D" parent="CollisionFromReference" unique_id=863671341]
+position = Vector2(372, 468)
+shape = SubResource("RectangleShape2D_rtq70")
+
+[node name="@CollisionShape2D@1201" type="CollisionShape2D" parent="CollisionFromReference" unique_id=969941723]
+position = Vector2(396, 468)
+shape = SubResource("RectangleShape2D_uj5i0")
+
+[node name="@CollisionShape2D@1202" type="CollisionShape2D" parent="CollisionFromReference" unique_id=697194564]
+position = Vector2(420, 468)
+shape = SubResource("RectangleShape2D_hec64")
+
+[node name="@CollisionShape2D@1203" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1277556342]
+position = Vector2(444, 468)
+shape = SubResource("RectangleShape2D_ef8xe")
+
+[node name="@CollisionShape2D@1204" type="CollisionShape2D" parent="CollisionFromReference" unique_id=954605038]
+position = Vector2(468, 468)
+shape = SubResource("RectangleShape2D_s35j5")
+
+[node name="@CollisionShape2D@1205" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1478130892]
+position = Vector2(492, 468)
+shape = SubResource("RectangleShape2D_lgq6e")
+
+[node name="@CollisionShape2D@1206" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1226890516]
+position = Vector2(516, 468)
+shape = SubResource("RectangleShape2D_t5kby")
+
+[node name="@CollisionShape2D@1207" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1380944570]
+position = Vector2(540, 468)
+shape = SubResource("RectangleShape2D_pvoas")
+
+[node name="@CollisionShape2D@1208" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2129669982]
+position = Vector2(564, 468)
+shape = SubResource("RectangleShape2D_eawef")
+
+[node name="@CollisionShape2D@1209" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1635968665]
+position = Vector2(588, 468)
+shape = SubResource("RectangleShape2D_xi74k")
+
+[node name="@CollisionShape2D@1210" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1393403701]
+position = Vector2(612, 468)
+shape = SubResource("RectangleShape2D_e18t0")
+
+[node name="@CollisionShape2D@1211" type="CollisionShape2D" parent="CollisionFromReference" unique_id=139864817]
+position = Vector2(636, 468)
+shape = SubResource("RectangleShape2D_xcind")
+
+[node name="@CollisionShape2D@1212" type="CollisionShape2D" parent="CollisionFromReference" unique_id=825292748]
+position = Vector2(660, 468)
+shape = SubResource("RectangleShape2D_m86eg")
+
+[node name="@CollisionShape2D@1213" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1364520602]
+position = Vector2(684, 468)
+shape = SubResource("RectangleShape2D_jithc")
+
+[node name="@CollisionShape2D@1214" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1180180735]
+position = Vector2(708, 468)
+shape = SubResource("RectangleShape2D_bbxwg")
+
+[node name="Objects" type="Node2D" parent="." unique_id=935371326]
+y_sort_enabled = true
+
+[node name="Tree_0_0" type="Sprite2D" parent="Objects" unique_id=106670567]
+texture_filter = 1
+position = Vector2(60, 120)
+scale = Vector2(0.278169, 0.278169)
+texture = ExtResource("8_6kpny")
+offset = Vector2(0, -142)
+
+[node name="Tree_0_1" type="Sprite2D" parent="Objects" unique_id=1487704036]
+texture_filter = 1
+position = Vector2(84, 120)
+scale = Vector2(0.23744293, 0.23744293)
+texture = ExtResource("9_bmm7l")
+offset = Vector2(0, -128)
+
+[node name="Tree_1_0" type="Sprite2D" parent="Objects" unique_id=648249818]
+texture_filter = 1
+position = Vector2(204, 120)
+scale = Vector2(0.23744293, 0.23744293)
+texture = ExtResource("9_bmm7l")
+offset = Vector2(0, -128)
+
+[node name="Tree_1_1" type="Sprite2D" parent="Objects" unique_id=565390635]
+texture_filter = 1
+position = Vector2(228, 120)
+scale = Vector2(0.2290749, 0.2290749)
+texture = ExtResource("10_loinj")
+offset = Vector2(0, -142)
+
+[node name="Tree_2_0" type="Sprite2D" parent="Objects" unique_id=1162986072]
+texture_filter = 1
+position = Vector2(324, 192)
+scale = Vector2(0.2290749, 0.2290749)
+texture = ExtResource("10_loinj")
+offset = Vector2(0, -142)
+
+[node name="Tree_2_1" type="Sprite2D" parent="Objects" unique_id=290824834]
+texture_filter = 1
+position = Vector2(348, 192)
+scale = Vector2(0.2359155, 0.2359155)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+
+[node name="Tree_2_2" type="Sprite2D" parent="Objects" unique_id=1584442585]
+texture_filter = 1
+position = Vector2(372, 192)
+scale = Vector2(0.203125, 0.203125)
+texture = ExtResource("12_vtvi8")
+offset = Vector2(0, -97.5)
+
+[node name="Tree_3_0" type="Sprite2D" parent="Objects" unique_id=581685026]
+texture_filter = 1
+position = Vector2(420, 120)
+scale = Vector2(0.278169, 0.278169)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+
+[node name="Tree_4_0" type="Sprite2D" parent="Objects" unique_id=1281428475]
+texture_filter = 1
+position = Vector2(468, 96)
+scale = Vector2(0.203125, 0.203125)
+texture = ExtResource("12_vtvi8")
+offset = Vector2(0, -97.5)
+
+[node name="Tree_4_1" type="Sprite2D" parent="Objects" unique_id=2132422018]
+texture_filter = 1
+position = Vector2(492, 96)
+scale = Vector2(0.278169, 0.278169)
+texture = ExtResource("8_6kpny")
+offset = Vector2(0, -142)
+
+[node name="Tree_4_2" type="Sprite2D" parent="Objects" unique_id=1814351406]
+texture_filter = 1
+position = Vector2(516, 96)
+scale = Vector2(0.23744293, 0.23744293)
+texture = ExtResource("9_bmm7l")
+offset = Vector2(0, -128)
+
+[node name="Tree_4_3" type="Sprite2D" parent="Objects" unique_id=1657976406]
+texture_filter = 1
+position = Vector2(540, 96)
+scale = Vector2(0.2290749, 0.2290749)
+texture = ExtResource("10_loinj")
+offset = Vector2(0, -142)
+
+[node name="Tree_4_4" type="Sprite2D" parent="Objects" unique_id=183702552]
+texture_filter = 1
+position = Vector2(564, 96)
+scale = Vector2(0.278169, 0.278169)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+
+[node name="Tree_5_0" type="Sprite2D" parent="Objects" unique_id=1540896178]
+texture_filter = 1
+position = Vector2(660, 168)
+scale = Vector2(0.2826087, 0.2826087)
+texture = ExtResource("8_6kpny")
+offset = Vector2(0, -142)
+
+[node name="Tree_5_1" type="Sprite2D" parent="Objects" unique_id=1155426924]
+texture_filter = 1
+position = Vector2(684, 168)
+scale = Vector2(0.23744293, 0.23744293)
+texture = ExtResource("9_bmm7l")
+offset = Vector2(0, -128)
+
+[node name="Obstacle_6" type="Sprite2D" parent="Objects" unique_id=766211579]
+texture_filter = 1
+position = Vector2(516, 288)
+scale = Vector2(0.30078125, 0.30078125)
+texture = ExtResource("13_pxxyf")
+offset = Vector2(0, -126)
+
+[node name="Tree_7_0" type="Sprite2D" parent="Objects" unique_id=935147589]
+texture_filter = 1
+position = Vector2(660, 360)
+scale = Vector2(0.2290749, 0.2290749)
+texture = ExtResource("10_loinj")
+offset = Vector2(0, -142)
+
+[node name="Tree_7_1" type="Sprite2D" parent="Objects" unique_id=1123655418]
+texture_filter = 1
+position = Vector2(684, 360)
+scale = Vector2(0.3190184, 0.3190184)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+
+[node name="Tree_8_0" type="Sprite2D" parent="Objects" unique_id=489002852]
+texture_filter = 1
+position = Vector2(84, 336)
+scale = Vector2(0.3190184, 0.3190184)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+
+[node name="Tree_8_1" type="Sprite2D" parent="Objects" unique_id=155413649]
+texture_filter = 1
+position = Vector2(108, 336)
+scale = Vector2(0.203125, 0.203125)
+texture = ExtResource("12_vtvi8")
+offset = Vector2(0, -97.5)
+
+[node name="Tree_8_2" type="Sprite2D" parent="Objects" unique_id=1376564257]
+texture_filter = 1
+position = Vector2(132, 336)
+scale = Vector2(0.2826087, 0.2826087)
+texture = ExtResource("8_6kpny")
+offset = Vector2(0, -142)
+
+[node name="Tree_8_3" type="Sprite2D" parent="Objects" unique_id=1471641548]
+texture_filter = 1
+position = Vector2(156, 336)
+scale = Vector2(0.23744293, 0.23744293)
+texture = ExtResource("9_bmm7l")
+offset = Vector2(0, -128)
+
+[node name="Tree_8_4" type="Sprite2D" parent="Objects" unique_id=2024714818]
+texture_filter = 1
+position = Vector2(180, 336)
+scale = Vector2(0.2290749, 0.2290749)
+texture = ExtResource("10_loinj")
+offset = Vector2(0, -142)
+
+[node name="Tree_9_0" type="Sprite2D" parent="Objects" unique_id=1502238374]
+texture_filter = 1
+position = Vector2(348, 336)
+scale = Vector2(0.203125, 0.203125)
+texture = ExtResource("12_vtvi8")
+offset = Vector2(0, -97.5)
+
+[node name="Tree_9_1" type="Sprite2D" parent="Objects" unique_id=1277068331]
+texture_filter = 1
+position = Vector2(372, 336)
+scale = Vector2(0.2826087, 0.2826087)
+texture = ExtResource("8_6kpny")
+offset = Vector2(0, -142)
+
+[node name="Tree_9_2" type="Sprite2D" parent="Objects" unique_id=1499403419]
+texture_filter = 1
+position = Vector2(396, 336)
+scale = Vector2(0.23744293, 0.23744293)
+texture = ExtResource("9_bmm7l")
+offset = Vector2(0, -128)
+
+[node name="Tree_9_3" type="Sprite2D" parent="Objects" unique_id=1527687837]
+texture_filter = 1
+position = Vector2(420, 336)
+scale = Vector2(0.2290749, 0.2290749)
+texture = ExtResource("10_loinj")
+offset = Vector2(0, -142)
+
+[node name="Tree_10_0" type="Sprite2D" parent="Objects" unique_id=922609300]
+texture_filter = 1
+position = Vector2(60, 456)
+scale = Vector2(0.2826087, 0.2826087)
+texture = ExtResource("8_6kpny")
+offset = Vector2(0, -142)
+
+[node name="Tree_10_1" type="Sprite2D" parent="Objects" unique_id=725732682]
+texture_filter = 1
+position = Vector2(84, 456)
+scale = Vector2(0.23744293, 0.23744293)
+texture = ExtResource("9_bmm7l")
+offset = Vector2(0, -128)
+
+[node name="Tree_10_2" type="Sprite2D" parent="Objects" unique_id=1239171047]
+texture_filter = 1
+position = Vector2(108, 456)
+scale = Vector2(0.2290749, 0.2290749)
+texture = ExtResource("10_loinj")
+offset = Vector2(0, -142)
+
+[node name="Tree_10_3" type="Sprite2D" parent="Objects" unique_id=1492531586]
+texture_filter = 1
+position = Vector2(132, 456)
+scale = Vector2(0.3190184, 0.3190184)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+
+[node name="Tree_10_4" type="Sprite2D" parent="Objects" unique_id=536063108]
+texture_filter = 1
+position = Vector2(156, 456)
+scale = Vector2(0.203125, 0.203125)
+texture = ExtResource("12_vtvi8")
+offset = Vector2(0, -97.5)
+
+[node name="Tree_10_5" type="Sprite2D" parent="Objects" unique_id=79878469]
+texture_filter = 1
+position = Vector2(180, 456)
+scale = Vector2(0.2826087, 0.2826087)
+texture = ExtResource("8_6kpny")
+offset = Vector2(0, -142)
+
+[node name="Tree_11_0" type="Sprite2D" parent="Objects" unique_id=1127600031]
+texture_filter = 1
+position = Vector2(348, 456)
+scale = Vector2(0.23744293, 0.23744293)
+texture = ExtResource("9_bmm7l")
+offset = Vector2(0, -128)
+
+[node name="Tree_11_1" type="Sprite2D" parent="Objects" unique_id=962898323]
+texture_filter = 1
+position = Vector2(372, 456)
+scale = Vector2(0.2290749, 0.2290749)
+texture = ExtResource("10_loinj")
+offset = Vector2(0, -142)
+
+[node name="Tree_11_2" type="Sprite2D" parent="Objects" unique_id=1051002363]
+texture_filter = 1
+position = Vector2(396, 456)
+scale = Vector2(0.278169, 0.278169)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+
+[node name="Tree_11_3" type="Sprite2D" parent="Objects" unique_id=486037221]
+texture_filter = 1
+position = Vector2(420, 456)
+scale = Vector2(0.203125, 0.203125)
+texture = ExtResource("12_vtvi8")
+offset = Vector2(0, -97.5)
+
+[node name="Tree_11_4" type="Sprite2D" parent="Objects" unique_id=918867088]
+texture_filter = 1
+position = Vector2(444, 456)
+scale = Vector2(0.278169, 0.278169)
+texture = ExtResource("8_6kpny")
+offset = Vector2(0, -142)
+
+[node name="Tree_12_0" type="Sprite2D" parent="Objects" unique_id=45511543]
+texture_filter = 1
+position = Vector2(636, 456)
+scale = Vector2(0.2290749, 0.2290749)
+texture = ExtResource("10_loinj")
+offset = Vector2(0, -142)
+
+[node name="Tree_12_1" type="Sprite2D" parent="Objects" unique_id=1188175594]
+texture_filter = 1
+position = Vector2(660, 456)
+scale = Vector2(0.278169, 0.278169)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+
+[node name="Tree_12_2" type="Sprite2D" parent="Objects" unique_id=1817211046]
+texture_filter = 1
+position = Vector2(684, 456)
+scale = Vector2(0.203125, 0.203125)
+texture = ExtResource("12_vtvi8")
+offset = Vector2(0, -97.5)
+
+[node name="ForestUnderstory" type="Node2D" parent="Objects" unique_id=694735087]
+y_sort_enabled = true
+
+[node name="Understory_1_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1970159563]
+texture_filter = 1
+position = Vector2(36, 45)
+scale = Vector2(0.12704918, 0.12704918)
+texture = ExtResource("14_1ex42")
+offset = Vector2(0, -89.5)
+metadata/decorative_cell = Vector2i(1, 1)
+metadata/decorative_only = true
+
+[node name="Understory_3_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=355378941]
+texture_filter = 1
+position = Vector2(84, 45)
+scale = Vector2(0.12704918, 0.12704918)
+texture = ExtResource("15_38wla")
+offset = Vector2(0, -106)
+metadata/decorative_cell = Vector2i(3, 1)
+metadata/decorative_only = true
+
+[node name="Understory_4_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1663306243]
+texture_filter = 1
+position = Vector2(108, 45)
+scale = Vector2(0.10915493, 0.10915493)
+texture = ExtResource("16_nwc0l")
+offset = Vector2(0, -142)
+metadata/decorative_cell = Vector2i(4, 1)
+metadata/decorative_only = true
+
+[node name="Understory_6_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=2049940314]
+texture_filter = 1
+position = Vector2(156, 45)
+scale = Vector2(0.17213115, 0.17213115)
+texture = ExtResource("17_o7m1r")
+offset = Vector2(0, -84.5)
+metadata/decorative_cell = Vector2i(6, 1)
+metadata/decorative_only = true
+
+[node name="Understory_8_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1423590636]
+texture_filter = 1
+position = Vector2(204, 45)
+scale = Vector2(0.12704918, 0.12704918)
+texture = ExtResource("18_alnx3")
+offset = Vector2(0, -112.5)
+metadata/decorative_cell = Vector2i(8, 1)
+metadata/decorative_only = true
+
+[node name="Understory_9_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1978227893]
+texture_filter = 1
+position = Vector2(228, 45)
+scale = Vector2(0.12704918, 0.12704918)
+texture = ExtResource("19_10441")
+offset = Vector2(0, -95)
+metadata/decorative_cell = Vector2i(9, 1)
+metadata/decorative_only = true
+
+[node name="Understory_11_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1937727915]
+texture_filter = 1
+position = Vector2(276, 45)
+scale = Vector2(0.12704918, 0.12704918)
+texture = ExtResource("20_yon4d")
+offset = Vector2(0, -81.5)
+metadata/decorative_cell = Vector2i(11, 1)
+metadata/decorative_only = true
+
+[node name="Understory_13_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=690679356]
+texture_filter = 1
+position = Vector2(324, 45)
+scale = Vector2(0.10915493, 0.10915493)
+texture = ExtResource("16_nwc0l")
+offset = Vector2(0, -142)
+metadata/decorative_cell = Vector2i(13, 1)
+metadata/decorative_only = true
+
+[node name="Understory_14_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1332019840]
+texture_filter = 1
+position = Vector2(348, 45)
+scale = Vector2(0.10915493, 0.10915493)
+texture = ExtResource("21_3le4h")
+offset = Vector2(0, -142)
+metadata/decorative_cell = Vector2i(14, 1)
+metadata/decorative_only = true
+
+[node name="Understory_16_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1306168357]
+texture_filter = 1
+position = Vector2(396, 45)
+scale = Vector2(0.16949153, 0.16949153)
+texture = ExtResource("22_w8i13")
+offset = Vector2(0, -88.5)
+metadata/decorative_cell = Vector2i(16, 1)
+metadata/decorative_only = true
+
+[node name="Understory_18_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=299471321]
+texture_filter = 1
+position = Vector2(444, 45)
+scale = Vector2(0.12704918, 0.12704918)
+texture = ExtResource("19_10441")
+offset = Vector2(0, -95)
+metadata/decorative_cell = Vector2i(18, 1)
+metadata/decorative_only = true
+
+[node name="Understory_24_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1045130023]
+texture_filter = 1
+position = Vector2(588, 45)
+scale = Vector2(0.17213115, 0.17213115)
+texture = ExtResource("17_o7m1r")
+offset = Vector2(0, -84.5)
+metadata/decorative_cell = Vector2i(24, 1)
+metadata/decorative_only = true
+
+[node name="Understory_26_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=108270010]
+texture_filter = 1
+position = Vector2(636, 45)
+scale = Vector2(0.12704918, 0.12704918)
+texture = ExtResource("18_alnx3")
+offset = Vector2(0, -112.5)
+metadata/decorative_cell = Vector2i(26, 1)
+metadata/decorative_only = true
+
+[node name="Border_10_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=550193656]
+texture_filter = 1
+position = Vector2(252, 47)
+scale = Vector2(0.19366197, 0.19366197)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+metadata/decorative_cell = Vector2i(10, 1)
+metadata/decorative_only = true
+
+[node name="Border_19_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=364470117]
+texture_filter = 1
+position = Vector2(468, 47)
+scale = Vector2(0.19366197, 0.19366197)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+metadata/decorative_cell = Vector2i(19, 1)
+metadata/decorative_only = true
+
+[node name="Border_28_1" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1778705658]
+texture_filter = 1
+position = Vector2(684, 47)
+scale = Vector2(0.19366197, 0.19366197)
+texture = ExtResource("11_s6u82")
+offset = Vector2(0, -142)
+metadata/decorative_cell = Vector2i(28, 1)
+metadata/decorative_only = true
+
+[node name="TreeBase_3_4" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=2113172679]
+texture_filter = 1
+position = Vector2(84, 120)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("19_10441")
+offset = Vector2(0, -95)
+metadata/decorative_cell = Vector2i(3, 4)
+metadata/decorative_only = true
+
+[node name="TreeBase_8_4" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=326563576]
+texture_filter = 1
+position = Vector2(204, 120)
+scale = Vector2(0.116564415, 0.116564415)
+texture = ExtResource("20_yon4d")
+offset = Vector2(0, -81.5)
+metadata/decorative_cell = Vector2i(8, 4)
+metadata/decorative_only = true
+
+[node name="TreeBase_13_7" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1682823368]
+texture_filter = 1
+position = Vector2(324, 192)
+scale = Vector2(0.08444444, 0.08444444)
+texture = ExtResource("18_alnx3")
+offset = Vector2(0, -112.5)
+metadata/decorative_cell = Vector2i(13, 7)
+metadata/decorative_only = true
+
+[node name="TreeBase_15_7" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1592533917]
+texture_filter = 1
+position = Vector2(372, 192)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("19_10441")
+offset = Vector2(0, -95)
+metadata/decorative_cell = Vector2i(15, 7)
+metadata/decorative_only = true
+
+[node name="TreeBase_17_4" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=497375102]
+texture_filter = 1
+position = Vector2(420, 120)
+scale = Vector2(0.116564415, 0.116564415)
+texture = ExtResource("20_yon4d")
+offset = Vector2(0, -81.5)
+metadata/decorative_cell = Vector2i(17, 4)
+metadata/decorative_only = true
+
+[node name="TreeBase_20_3" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1459396684]
+texture_filter = 1
+position = Vector2(492, 96)
+scale = Vector2(0.08444444, 0.08444444)
+texture = ExtResource("18_alnx3")
+offset = Vector2(0, -112.5)
+metadata/decorative_cell = Vector2i(20, 3)
+metadata/decorative_only = true
+
+[node name="TreeBase_22_3" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1537652367]
+texture_filter = 1
+position = Vector2(540, 96)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("19_10441")
+offset = Vector2(0, -95)
+metadata/decorative_cell = Vector2i(22, 3)
+metadata/decorative_only = true
+
+[node name="TreeBase_28_6" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=789526612]
+texture_filter = 1
+position = Vector2(684, 168)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("19_10441")
+offset = Vector2(0, -95)
+metadata/decorative_cell = Vector2i(28, 6)
+metadata/decorative_only = true
+
+[node name="TreeBase_27_14" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=212633625]
+texture_filter = 1
+position = Vector2(660, 360)
+scale = Vector2(0.08444444, 0.08444444)
+texture = ExtResource("18_alnx3")
+offset = Vector2(0, -112.5)
+metadata/decorative_cell = Vector2i(27, 14)
+metadata/decorative_only = true
+
+[node name="TreeBase_3_13" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1386799088]
+texture_filter = 1
+position = Vector2(84, 336)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("19_10441")
+offset = Vector2(0, -95)
+metadata/decorative_cell = Vector2i(3, 13)
+metadata/decorative_only = true
+
+[node name="TreeBase_5_13" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=209548696]
+texture_filter = 1
+position = Vector2(132, 336)
+scale = Vector2(0.116564415, 0.116564415)
+texture = ExtResource("20_yon4d")
+offset = Vector2(0, -81.5)
+metadata/decorative_cell = Vector2i(5, 13)
+metadata/decorative_only = true
+
+[node name="TreeBase_7_13" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1617938610]
+texture_filter = 1
+position = Vector2(180, 336)
+scale = Vector2(0.08444444, 0.08444444)
+texture = ExtResource("18_alnx3")
+offset = Vector2(0, -112.5)
+metadata/decorative_cell = Vector2i(7, 13)
+metadata/decorative_only = true
+
+[node name="TreeBase_15_13" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=16164626]
+texture_filter = 1
+position = Vector2(372, 336)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("19_10441")
+offset = Vector2(0, -95)
+metadata/decorative_cell = Vector2i(15, 13)
+metadata/decorative_only = true
+
+[node name="TreeBase_17_13" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=2018266162]
+texture_filter = 1
+position = Vector2(420, 336)
+scale = Vector2(0.116564415, 0.116564415)
+texture = ExtResource("20_yon4d")
+offset = Vector2(0, -81.5)
+metadata/decorative_cell = Vector2i(17, 13)
+metadata/decorative_only = true
+
+[node name="TreeBase_2_18" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1835337483]
+texture_filter = 1
+position = Vector2(60, 456)
+scale = Vector2(0.08444444, 0.08444444)
+texture = ExtResource("18_alnx3")
+offset = Vector2(0, -112.5)
+metadata/decorative_cell = Vector2i(2, 18)
+metadata/decorative_only = true
+
+[node name="TreeBase_4_18" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1403466574]
+texture_filter = 1
+position = Vector2(108, 456)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("19_10441")
+offset = Vector2(0, -95)
+metadata/decorative_cell = Vector2i(4, 18)
+metadata/decorative_only = true
+
+[node name="TreeBase_6_18" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=856314187]
+texture_filter = 1
+position = Vector2(156, 456)
+scale = Vector2(0.116564415, 0.116564415)
+texture = ExtResource("20_yon4d")
+offset = Vector2(0, -81.5)
+metadata/decorative_cell = Vector2i(6, 18)
+metadata/decorative_only = true
+
+[node name="TreeBase_15_18" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=1621009873]
+texture_filter = 1
+position = Vector2(372, 456)
+scale = Vector2(0.116564415, 0.116564415)
+texture = ExtResource("20_yon4d")
+offset = Vector2(0, -81.5)
+metadata/decorative_cell = Vector2i(15, 18)
+metadata/decorative_only = true
+
+[node name="TreeBase_17_18" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=151732064]
+texture_filter = 1
+position = Vector2(420, 456)
+scale = Vector2(0.08444444, 0.08444444)
+texture = ExtResource("18_alnx3")
+offset = Vector2(0, -112.5)
+metadata/decorative_cell = Vector2i(17, 18)
+metadata/decorative_only = true
+
+[node name="TreeBase_27_18" type="Sprite2D" parent="Objects/ForestUnderstory" unique_id=282219107]
+texture_filter = 1
+position = Vector2(660, 456)
+scale = Vector2(0.116564415, 0.116564415)
+texture = ExtResource("20_yon4d")
+offset = Vector2(0, -81.5)
+metadata/decorative_cell = Vector2i(27, 18)
+metadata/decorative_only = true
+
+[node name="Door_road" type="Sprite2D" parent="Objects" unique_id=210488192]
+texture_filter = 1
+position = Vector2(252, 264)
+scale = Vector2(0.18589744, 0.18589744)
+texture = ExtResource("23_a48dh")
+offset = Vector2(0, -96)
+metadata/portal = {
+"to": "road",
+"tx": 10.0,
+"ty": 3.0,
+"x": 10.0,
+"y": 10.0
+}
+
+[node name="PortalLabel_road" type="Label" parent="Objects" unique_id=796181480]
+offset_left = 210.0
+offset_top = 263.0
+offset_right = 317.0
+offset_bottom = 286.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.92156863, 0.8509804, 0.6901961, 1)
+theme_override_colors/font_shadow_color = Color(0.07450981, 0.12941177, 0.16862746, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "ACCESS ROAD"
+horizontal_alignment = 1
+metadata/portal_label = {
+"to": "road",
+"tx": 10.0,
+"ty": 3.0,
+"x": 10.0,
+"y": 10.0
+}
+
+[node name="Door_relay" type="Sprite2D" parent="Objects" unique_id=123462113]
+texture_filter = 1
+position = Vector2(444, 168)
+scale = Vector2(0.18589744, 0.18589744)
+texture = ExtResource("23_a48dh")
+offset = Vector2(0, -96)
+metadata/portal = {
+"to": "relay",
+"tx": 2.0,
+"ty": 6.0,
+"x": 18.0,
+"y": 6.0
+}
+
+[node name="PortalLabel_relay" type="Label" parent="Objects" unique_id=632496831]
+offset_left = 402.0
+offset_top = 167.0
+offset_right = 535.0
+offset_bottom = 190.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.92156863, 0.8509804, 0.6901961, 1)
+theme_override_colors/font_shadow_color = Color(0.07450981, 0.12941177, 0.16862746, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "RELAY STATION 6"
+horizontal_alignment = 1
+metadata/portal_label = {
+"to": "relay",
+"tx": 2.0,
+"ty": 6.0,
+"x": 18.0,
+"y": 6.0
+}
+
+[node name="Point_quest-deadAir" type="Sprite2D" parent="Objects" unique_id=2086584781]
+texture_filter = 1
+position = Vector2(132, 141)
+scale = Vector2(0.19791667, 0.19791667)
+texture = ExtResource("24_iyjov")
+offset = Vector2(0, -96)
+metadata/point = {
+"asset": "map-tech",
+"id": "quest-deadAir",
+"kind": "npc",
+"label": "FORESTRY TECH",
+"x": 5.0,
+"y": 5.0
+}
+
+[node name="Marker_quest-deadAir" type="Polygon2D" parent="Objects" unique_id=362032827]
+position = Vector2(132, 102)
+color = Color(0.8509804, 0.7882353, 0.6, 1)
+polygon = PackedVector2Array(0, -3, 3, 0, 0, 3, -3, 0)
+
+[node name="Point_wild38" type="Sprite2D" parent="Objects" unique_id=467210128]
+texture_filter = 1
+position = Vector2(324, 117)
+scale = Vector2(0.12890625, 0.12890625)
+texture = ExtResource("25_dibs7")
+offset = Vector2(0, -128)
+metadata/point = {
+"asset": "AWE-038-front",
+"entity": "AWE-038",
+"id": "wild38",
+"kind": "wild",
+"label": "INTERFERENCE",
+"x": 13.0,
+"y": 4.0
+}
+
+[node name="Marker_wild38" type="Polygon2D" parent="Objects" unique_id=1509465465]
+position = Vector2(324, 78)
+color = Color(0.7764706, 0.7058824, 0.8901961, 1)
+polygon = PackedVector2Array(0, -3, 3, 0, 0, 3, -3, 0)
+
+[node name="Point_wild14" type="Sprite2D" parent="Objects" unique_id=923118180]
+texture_filter = 1
+position = Vector2(372, 237)
+scale = Vector2(0.12890625, 0.12890625)
+texture = ExtResource("26_njlhr")
+offset = Vector2(0, -128)
+metadata/point = {
+"asset": "AWE-014-front",
+"entity": "AWE-014",
+"id": "wild14",
+"kind": "wild",
+"label": "MYCELIAL NODE",
+"x": 15.0,
+"y": 9.0
+}
+
+[node name="Marker_wild14" type="Polygon2D" parent="Objects" unique_id=886841784]
+position = Vector2(372, 198)
+color = Color(0.7764706, 0.7058824, 0.8901961, 1)
+polygon = PackedVector2Array(0, -3, 3, 0, 0, 3, -3, 0)
+
+[node name="Point_wild37" type="Sprite2D" parent="Objects" unique_id=708943190]
+texture_filter = 1
+position = Vector2(108, 237)
+scale = Vector2(0.12890625, 0.12890625)
+texture = ExtResource("27_j7ruw")
+offset = Vector2(0, -128)
+metadata/point = {
+"asset": "AWE-037-front",
+"entity": "AWE-037",
+"id": "wild37",
+"kind": "wild",
+"label": "STATIC ECHO",
+"x": 4.0,
+"y": 9.0
+}
+
+[node name="Marker_wild37" type="Polygon2D" parent="Objects" unique_id=740983118]
+position = Vector2(108, 198)
+color = Color(0.7764706, 0.7058824, 0.8901961, 1)
+polygon = PackedVector2Array(0, -3, 3, 0, 0, 3, -3, 0)
+
+[node name="Point_mile-survey" type="Sprite2D" parent="Objects" unique_id=1587557729]
+texture_filter = 1
+position = Vector2(588, 381)
+scale = Vector2(0.17934783, 0.17934783)
+texture = ExtResource("28_isy6x")
+offset = Vector2(0, -96)
+metadata/point = {
+"asset": "map-console",
+"id": "mile-survey",
+"kind": "terminal",
+"label": "LOST FORESTRY STATION",
+"x": 24.0,
+"y": 15.0
+}
+
+[node name="Point_story-quality-abandoned-survey" type="Sprite2D" parent="Objects" unique_id=162176590]
+texture_filter = 1
+position = Vector2(540, 189)
+scale = Vector2(0.21, 0.21)
+texture = ExtResource("5_ovvie")
+offset = Vector2(0, -100)
+metadata/point = {
+"asset": "decor-survey-cache",
+"id": "story-quality-abandoned-survey",
+"kind": "story",
+"label": "SURVEY CACHE",
+"x": 22.0,
+"y": 7.0
+}

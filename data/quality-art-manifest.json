@@ -1,0 +1,310 @@
+[
+  {
+    "kind": "dressing",
+    "id": "stanchion",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-stanchion.png",
+    "sha256": "15d249cf930c24a9a275842ffa500dfa5a88a4bca7d6bd121fbff17e24888219",
+    "crop": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "plant",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-plant.png",
+    "sha256": "62aef2290a60efa87d76458f62c1ed7d224cabe1afe0329e9bd4daf290262e74",
+    "crop": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "lamp",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-lamp.png",
+    "sha256": "821cc38f9d1bf0229484ca505bc0d8e6fc36f142266f07f23105e111b8d847a1",
+    "crop": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "mail-shelf",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-mail-shelf.png",
+    "sha256": "244e38980ab135e4d7c0da8389861f8369e70beba184c100547c881325cc8942",
+    "crop": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "wastebasket",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-wastebasket.png",
+    "sha256": "e595ff6bf488da8e6f112813f32ecf9fb98d5bc0f5998f03c337c1c10ca9c99c",
+    "crop": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "archive-cart",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-archive-cart.png",
+    "sha256": "ed760df81db9dacd42fd0ea473c6a72bd5e18bb483e56851b5d4d38318239273",
+    "crop": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "luggage-rack",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-luggage-rack.png",
+    "sha256": "57d4b07f87d84d7d061656e4396fe0eb7da66500d73c90310adfe99f81766801",
+    "crop": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "radiator",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-radiator.png",
+    "sha256": "bc65cf1e90a7060584b9095851d018abdb18ed6f024673a0e24c4d3eece3ee2d",
+    "crop": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "survey-cache",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-survey-cache.png",
+    "sha256": "60fd081e774a78521840d450f995956db7c0d4b919b8185fd091eb618e1d15f1",
+    "crop": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "survey-sign",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-survey-sign.png",
+    "sha256": "61daa9dced1f25bcccd7a4be5fe43a2de24ec2de34e82b87cbbeb54371b8f2cb",
+    "crop": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "transformer",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-transformer.png",
+    "sha256": "9633c2d14759ca44641465f7348e447244471753af70c0ef73342e2aa1a6b32c",
+    "crop": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "dressing",
+    "id": "lockbox",
+    "sourceSha256": "350a0a83197ed3e3a5adea1cf60bf7e22aae9e8ab4f36b7016ce4c9c5b0750c3",
+    "asset": "assets/world/dressing/decor-lockbox.png",
+    "sha256": "b186ace7e909e8a2b30981f62af35e0a9c249880f2599d804d3002b5c7372671",
+    "crop": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "arena",
+    "id": "relay",
+    "sourceSha256": "d7820673e902a6ee804cfc2bedaa75976baf3edadbeca0ef5d3109b204737529",
+    "asset": "assets/encounter/arenas/battle-relay.webp",
+    "sha256": "ebf93f1acafc2ec0767bc7d0c5154a2ea26d7ea23ae81c799d1feea210e1781e",
+    "crop": [
+      0,
+      0,
+      768,
+      512
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "arena",
+    "id": "reservoir",
+    "sourceSha256": "d7820673e902a6ee804cfc2bedaa75976baf3edadbeca0ef5d3109b204737529",
+    "asset": "assets/encounter/arenas/battle-reservoir.webp",
+    "sha256": "9a489ee1c732f22c425577112b021f511639c80a8c1b4ef9f139ace018cec92a",
+    "crop": [
+      768,
+      0,
+      1536,
+      512
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "arena",
+    "id": "annex",
+    "sourceSha256": "d7820673e902a6ee804cfc2bedaa75976baf3edadbeca0ef5d3109b204737529",
+    "asset": "assets/encounter/arenas/battle-annex.webp",
+    "sha256": "b492166b0a8d23233dd1dcda36f019271a7c993b2cd77ef8230cdf207a2bed3a",
+    "crop": [
+      0,
+      512,
+      768,
+      1024
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "arena",
+    "id": "thirteen",
+    "sourceSha256": "d7820673e902a6ee804cfc2bedaa75976baf3edadbeca0ef5d3109b204737529",
+    "asset": "assets/encounter/arenas/battle-thirteen.webp",
+    "sha256": "c0d78f68af829df49c9757ce8e73bb695849d94712471d3b3ab2fb8b34e06ebc",
+    "crop": [
+      768,
+      512,
+      1536,
+      1024
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "floor",
+    "id": "terrazzo",
+    "sourceSha256": "510414ba8cc38945fe99a90193860204e13cda19e8bd471474e5cf7508350e9b",
+    "asset": "assets/world/dressing/floor-terrazzo.webp",
+    "sha256": "af7878d007b9529f10af67e8e3001166f819c989e11f4eb0a559ec296cd016c1",
+    "crop": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "floor",
+    "id": "marble",
+    "sourceSha256": "510414ba8cc38945fe99a90193860204e13cda19e8bd471474e5cf7508350e9b",
+    "asset": "assets/world/dressing/floor-marble.webp",
+    "sha256": "6940875521275cb7bbd12694506b82d2dcb32f1583695be00fdbf4f7026e4cc7",
+    "crop": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "floor",
+    "id": "epoxy",
+    "sourceSha256": "510414ba8cc38945fe99a90193860204e13cda19e8bd471474e5cf7508350e9b",
+    "asset": "assets/world/dressing/floor-epoxy.webp",
+    "sha256": "c946a0d8c655f649df4c7ac8a1999aaab085e29fb8dd99762e1c79724ff0dd8a",
+    "crop": [
+      1024,
+      0,
+      1536,
+      512
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "floor",
+    "id": "carpet",
+    "sourceSha256": "510414ba8cc38945fe99a90193860204e13cda19e8bd471474e5cf7508350e9b",
+    "asset": "assets/world/dressing/floor-carpet.webp",
+    "sha256": "01d901cb31f46a0d5c63b302b3cdc3a9633c6b7f5cc2a6961c6d537b6438563b",
+    "crop": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "floor",
+    "id": "wood",
+    "sourceSha256": "510414ba8cc38945fe99a90193860204e13cda19e8bd471474e5cf7508350e9b",
+    "asset": "assets/world/dressing/floor-wood.webp",
+    "sha256": "2434ca21acdf818942dae113f283df29e771d7c57dfad871ca0074709493a6cb",
+    "crop": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  },
+  {
+    "kind": "floor",
+    "id": "archival",
+    "sourceSha256": "510414ba8cc38945fe99a90193860204e13cda19e8bd471474e5cf7508350e9b",
+    "asset": "assets/world/dressing/floor-archival.webp",
+    "sha256": "fe2cd8ffc820b5bebf6a03114f12d97724121ad5d6501f06b1c9a20c968ee5de",
+    "crop": [
+      1024,
+      512,
+      1536,
+      1024
+    ],
+    "origin": "Original generated GreenKappa Labs production candidate; no external art"
+  }
+]

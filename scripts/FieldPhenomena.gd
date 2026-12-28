@@ -1,0 +1,74 @@
+extends Node2D
+# A visual projection of the canonically anchored nearby entity. These traces
+# never move an entity, change collision, reveal an unseen encounter or initiate combat.
+var state
+var rows:Array=[]
+var time=0.0
+var reduced=false
+func configure(s,reduce:bool):
+ state=s;reduced=reduce;name="FieldPhenomena";z_index=2
+ for p in s.map_data().points:
+  if p.kind=="wild" and s.field_phenomena.has(p.entity):rows.append({"point":p,"profile":s.field_phenomena[p.entity]})
+func _process(dt):
+ if not reduced:time+=dt
+ queue_redraw()
+func _draw():
+ if state==null or state.g.battle!=null:return
+ var player=Vector2(state.position())*24+Vector2(12,12)
+ for row in rows:
+  var p=row.point;var at=Vector2(float(p.x)*24+12,float(p.y)*24+18)
+  var distance=at.distance_to(player)
+  if distance>112 or not state.point_available(str(p.id)):continue
+  var f=clampf(1.0-distance/130.0,.17,1.0);var t=time+float(p.x+p.y)*.27
+  var wave=0.5 if reduced else (sin(t*2.1)+1.0)*.5
+  var col:Color
+  match str(row.profile.visual):
+   "roots":
+    col=Color("#b1daa5");col.a=.58*f
+    for i in range(5):
+     var angle=float(i)*TAU/5.0
+     var tip=at+Vector2(cos(angle)*16,sin(angle)*7)
+     var mid=at.lerp(tip,.56)+Vector2(sin(angle)*3,-2)
+     draw_polyline(PackedVector2Array([at,mid,tip]),col,1.05,true)
+     draw_circle(tip,1.4+wave,col,true,-1,true)
+   "signal":
+    col=Color("#e0b07c");col.a=.51*f
+    for i in range(4):
+     var y=-23+i*5+sin(t*3+i)*1.5
+     var offset=sin(t*4+i)*3
+     draw_line(at+Vector2(-13+offset,y),at+Vector2(5+offset,y),col,1.0,true)
+   "shade","void":
+    col=Color("#3e3146");col.a=.67*f
+    draw_set_transform(at+Vector2(5+wave*6,4),0,Vector2(1,.39))
+    draw_circle(Vector2.ZERO,17,col,true,-1,true)
+    draw_set_transform(Vector2.ZERO)
+    var edge=Color("#a48eb0");edge.a=.37*f
+    draw_arc(at+Vector2(5+wave*6,3),13,0.0,PI,22,edge,1.0,true)
+   "aperture":
+    col=Color("#b7d5c8");col.a=.54*f
+    var skew=wave*3
+    var shape=PackedVector2Array([at+Vector2(-12,4),at+Vector2(-12+skew,-25),at+Vector2(10+skew,-25),at+Vector2(10,4)])
+    draw_polyline(shape,col,1.25,true)
+    draw_line(at+Vector2(-5,7),at+Vector2(12,7),col,1.0,true)
+   "ring":
+    col=Color("#d2ae88");col.a=.5*f
+    var radius=8+wave*7
+    draw_arc(at+Vector2(0,-17),radius,-2.7,-.4,26,col,1.1,true)
+    draw_arc(at+Vector2(0,-17),radius+5,.4,2.7,26,col,1.0,true)
+   "ink":
+    col=Color("#b3b0d1");col.a=.46*f
+    var points=PackedVector2Array()
+    for i in range(19):
+     var u=float(i)/18.0;points.append(at+Vector2(-16+u*32,sin(u*TAU+t*.9)*3+5))
+    draw_polyline(points,col,1.1,true)
+   "orbit":
+    col=Color("#d6d5ba");col.a=.58*f
+    for i in range(3):
+     var a=(0.0 if reduced else t*.8)+float(i)*TAU/3.0
+     var pos=at+Vector2(cos(a)*19,sin(a)*11-11)
+     draw_circle(pos,1.9,col,true,-1,true)
+    draw_arc(at+Vector2(0,-10),16,0,TAU,36,Color(col.r,col.g,col.b,.19*f),.8,true)
+  var key=str(state.g.map)+":"+str(p.id)
+  if state.g.fieldReadings.has(key):
+   var mark=Color("#a7d6b9");mark.a=.85*f
+   draw_circle(at+Vector2(12,-23),2.1,mark,true,-1,true)
