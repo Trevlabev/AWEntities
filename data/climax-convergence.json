@@ -5,20 +5,21 @@
       "role": "rhea",
       "pose": "concern",
       "sceneAction": "rhea_carrier",
-      "text": "That's Cal's voice. Look, Noor is moving away from the radio."
+      "text": "That’s Cal’s voice on the radio. But he’s sitting right over there. Inez, can you hear me? We’re not going to make you leave."
     },
     {
       "speaker": "AGENT RHEA",
       "role": "rhea",
       "pose": "concern",
       "sceneAction": "carrier_signal",
-      "text": "The room keeps shutting its door when the radio speaks. It may be holding the signal outside. Let's check the things we found in their rooms."
+      "text": "See how the doorway closes every time the radio speaks? The room is trying to keep that voice outside. We need to stop the transmission, not the room."
     },
     {
-      "speaker": "FIELD TRANSCRIPT",
-      "role": "",
-      "asset": "motel-radio",
-      "text": "The transmitter is carrying a signal called Channel Zero. Stop the carrier. Keep the room intact."
+      "speaker": "NOOR",
+      "role": "occupant",
+      "pose": "concern",
+      "sceneAction": "carrier_signal",
+      "text": "Please. I don’t want to spend another night hearing the worst thing we ever said to each other."
     }
   ],
   "findings": [
@@ -73,14 +74,14 @@
       "role": "rhea",
       "pose": "talk",
       "sceneAction": "rhea_closing",
-      "text": "Mara called me. She's finally turned off the desk lamp. Noor says they're going to talk about leaving tomorrow."
+      "text": "Mara called. Noor came downstairs for tea. Inez started writing again. Cal is waiting for her to say she’s ready. I think they’ll be all right."
     },
     {
       "speaker": "AGENT RHEA",
       "role": "rhea",
       "pose": "concern",
       "sceneAction": "rhea_closing",
-      "text": "I wish we'd known sooner. I nearly had the corridor sealed with all three of them inside."
+      "text": "My first instinct was to seal that corridor. I nearly left them in there. I keep thinking about how scared they must have been when I arrived."
     }
   ],
   "responses": {

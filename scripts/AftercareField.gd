@@ -16,8 +16,14 @@ static func project(objects:Node2D,state,texture_lookup:Callable,reduce_motion:b
 			if is_instance_valid(obj) and stage>=2:
 				var art=texture_lookup.call(d.action_asset) as Texture2D
 				if art!=null and obj.texture!=art:
-					var height=obj.texture.get_height()*obj.scale.y
-					obj.texture=art;obj.scale=Vector2.ONE*height/art.get_height();obj.offset=Vector2(0,-art.get_height()*.5);obj.visible=true
+					if id=="cal" and obj.has_meta("chapter_art"):
+						# Keep the original recorder in its physical location. A small
+						# closed cassette case sits beside it rather than replacing it.
+						if not objects.has_node("QuietCassetteCase"):attach_prop(objects,"QuietCassetteCase",art,obj.position+Vector2(15,-7),17,not reduce_motion)
+						obj.modulate=Color("#bcb8ae")
+					else:
+						var height=minf(obj.texture.get_height()*obj.scale.y,14.0)
+						obj.texture=art;obj.scale=Vector2.ONE*height/art.get_height();obj.offset=Vector2(0,-art.get_height()*.5);obj.visible=true
 					if obj.has_meta("point"):
 						var metadata=obj.get_meta("point").duplicate();metadata.label=d.action_label;obj.set_meta("point",metadata)
 				if id=="inez":

@@ -1,0 +1,30 @@
+{
+  "source": "assets/sprites/map-tech.png",
+  "sourceSha256": "9536cd2be83131cf0042e7fa9255afabe1d0f31381599385d8f2b47a870381f9",
+  "derivatives": [
+    {
+      "file": "assets/sprites/map-merrin.png",
+      "sha256": "aa243dc5ceb260212e483fa775e30146e8fd0c1721be2f36130e3319a49c0d03"
+    },
+    {
+      "file": "assets/cinematic/portraits/merrin.webp",
+      "sha256": "3852f31b836894c966ac332b23cef61676169d6a2aae0a8dca8cd07a5e8c3b9b"
+    },
+    {
+      "file": "assets/sprites/actors/merrin-idle.png",
+      "sha256": "aa243dc5ceb260212e483fa775e30146e8fd0c1721be2f36130e3319a49c0d03"
+    },
+    {
+      "file": "assets/sprites/actors/merrin-talk.png",
+      "sha256": "364d491e5e0ce5d1193762b10af2e1b6b02f595a351acdc8a73b911f27666154"
+    },
+    {
+      "file": "assets/sprites/actors/merrin-concern.png",
+      "sha256": "7bcf042afd9015f4959b07f20ea86a59b4394b722ffffc5904e620b8237f50bc"
+    },
+    {
+      "file": "assets/sprites/actors/merrin-step.png",
+      "sha256": "913b14a217145ad99e724771f2bc7bcf6b647c335d0d1de18b6913df99cf5df5"
+    }
+  ]
+}

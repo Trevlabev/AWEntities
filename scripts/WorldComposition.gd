@@ -4,7 +4,7 @@ extends Node2D
 const CELL=24.0
 const ROOT="res://assets/world/dressing/"
 const INTERIOR_PLATES=["reception","orientation","lab","operations","motel","hall","office","service","relay","reservoir","archive","annex"]
-const EXTERNAL={"road":{"operations":"county-transfer","motel":"motel-access","clearing":"logging-trail"},"clearing":{"road":"county-return","relay":"relay-trail"}}
+const EXTERNAL={"road":{"operations":"county-transfer","motel":"motel-access","clearing":"logging-trail"},"clearing":{"road":"county-return","relay":"relay-trail"},"relay":{"listening_gorge":"lastcall-gorge"},"listening_gorge":{"relay":"lastcall-relay","listening_vault":"relay-trail"}}
 var area:Dictionary={}
 var region=""
 var accent=Color("#958469")
@@ -22,7 +22,9 @@ static func orientation_for(id:String,d:Dictionary,m:Dictionary)->String:
 	if int(d.y)>=int(m.height)-2:return "south"
 	return "west" if int(d.x)<int(m.width)/2 else "east"
 static func threshold_texture(meta:Dictionary,open:bool)->Texture2D:
-	if str(meta.direction)=="outdoor":return load(ROOT+"route-"+str(meta.route)+"-v2.png")
+	if str(meta.direction)=="outdoor":
+		if meta.has("landmark"):return load(ROOT+str(meta.landmark)+".png")
+		return load(ROOT+"route-"+str(meta.route)+"-v2.png")
 	if str(meta.direction)=="astral":return load(ROOT+"astral-monolith.svg") if open else load(ROOT+"realm-astral-beacon.svg")
 	if str(meta.direction)=="dark":return load(ROOT+"threshold-motel-north-"+("open" if open else "secured")+".png")
 	if meta.get("recessed",false):return load(ROOT+"recessed-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
@@ -36,7 +38,10 @@ static func refresh_portal(s:Sprite2D,open:bool):
 	if s.texture!=tex:s.texture=tex
 	# Each authored resource has fixed source dimensions; preserve its foot anchor.
 	var h=42.0 if met.direction=="outdoor" else 38.0 if met.direction=="astral" else 50.0 if met.get("recessed",false) and met.direction=="north" else 48.0 if met.get("recessed",false) else 41.0
-	s.scale=Vector2.ONE*h/tex.get_height()
+	if met.has("landmark"):
+		var extent=Vector2(140,86) if met.landmark=="landmark-motor-lodge-v2" else Vector2(156,104) if met.landmark=="lastcall-house" else Vector2(91,88)
+		s.scale=Vector2.ONE*minf(extent.x/tex.get_width(),extent.y/tex.get_height())
+	else:s.scale=Vector2.ONE*h/tex.get_height()
 	s.offset=Vector2.ZERO if met.get("recessed",false) and met.direction=="south" else Vector2(0,-tex.get_height()/2.0)
 func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 	name="SpatialComposition";area=m;region=id;theme_family=family(id);accent=Color(profile.get("ink","#958469"));thresholds=m.doors
@@ -51,13 +56,17 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 		if id=="motel":
 			for n in floor.get_children():
 				if n is Sprite2D and n.texture and n.texture.resource_path.ends_with("material-motel-rug.png"):n.hide()
+	if id in ["guest04","guest08","guest12"]:
+		var surface=world.get_node("ContinuousFloor") as Sprite2D
+		var chapter_floor=load(ROOT+"chapter-"+id+".webp") as Texture2D
+		if chapter_floor!=null:surface.texture=chapter_floor
 	var deco=floor.get_node_or_null("ArtDirection")
 	if deco:
 		for n in deco.get_children():
 			if str(n.name).begins_with("Mark_") or str(n.name).begins_with("Zone_") or str(n.name).begins_with("Wayfinding_") or n.name in ["RoomInsignia","RoomDesignation"]:n.hide()
 	if id in ["road","clearing"]:
 		var terrain=world.get_node_or_null("OutdoorTerrain") as Sprite2D
-		if terrain:terrain.texture=load(ROOT+"reconstructed-"+id+".webp");terrain.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		if terrain:terrain.texture=load(ROOT+"county-layout-"+id+".webp");terrain.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var objects=world.get_node("Objects")
 	# Remove obsolete serialized shortcuts. Reference data alone defines portals.
 	var actual=m.doors.map(func(d):return str(d.to))
@@ -74,6 +83,8 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 		var integrated=direction in ["west","east"] and int(d.x) in [1,int(m.width)-2] and not id in ["road","clearing","expedition"]
 		var recessed=(direction=="north" and int(d.y)==2 or direction=="south" and int(d.y)==int(m.height)-2) and not id in ["road","clearing","expedition"]
 		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed})
+		if (id=="road" and d.to=="motel") or (id=="clearing" and d.to=="relay") or (id=="listening_gorge" and d.to=="listening_vault"):
+			var mark=portal.get_meta("physical_threshold");mark.landmark="landmark-motor-lodge-v2" if id=="road" else "lastcall-house" if id=="listening_gorge" else "landmark-relay-station-v2";portal.set_meta("physical_threshold",mark)
 		refresh_portal(portal,not d.has("gate"))
 		var caption=objects.get_node_or_null("PortalLabel_"+str(d.to)) as Label
 		if caption and integrated:
@@ -88,14 +99,73 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 			caption.position=portal.position+Vector2(-43,-31);caption.clip_text=true;caption.size=Vector2(86,14);caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.z_index=3
 		if caption and not integrated and not recessed and direction not in ["outdoor","astral","dark"] and id!="hall" and not id.begins_with("guest"):
 			caption.position=portal.position+Vector2(-42,2);caption.clip_text=true;caption.size=Vector2(84,14)
+	if id=="guest04":
+		chapter_prop(objects,"ClueTable_story-guest-four-card","writing-bureau",49)
+		var postcard=objects.get_node_or_null("Point_story-guest-four-card") as Sprite2D
+		if postcard!=null:
+			postcard.scale=Vector2.ONE*18.0/postcard.texture.get_width()
+			postcard.offset=Vector2(3,-26)/postcard.scale
+		chapter_prop(objects,"Obstacle_1","tea-table",32)
+		chapter_prop(objects,"Point_story-guest-four-case","open-suitcase",39)
+	if id=="guest08":
+		chapter_prop(objects,"Point_story-guest-eight-tape","cassette-recorder",31)
+		chapter_prop(objects,"Point_story-guest-eight-screen","disconnected-tv",43)
+	if id=="guest12":
+		chapter_prop(objects,"Obstacle_1","tea-table",32)
+	if id=="thirteen":
+		# The new woven areas belong to the floor plan; remove the old
+		# floating rectangular overlays, and preserve the west motel facade.
+		for n in floor.get_children():
+			if n is Sprite2D and n.texture and n.texture.resource_path.ends_with("material-ornamental-rug.png"):n.hide()
+		for i in range(5):
+			var w=floor.get_node_or_null("Wall_"+str(i)) as Sprite2D
+			if w:
+				var material=load("res://assets/world/wall-motel.png") as Texture2D
+				w.texture=material;w.scale=Vector2.ONE*46.0/material.get_height();w.offset=Vector2(0,-material.get_height()*.5)
+		chapter_prop(objects,"Obstacle_2","carrier-radio",65)
+		chapter_prop(objects,"Point_story-coats","coat-bench",44)
+		chapter_prop(objects,"Point_story-mugs","shelter-table",48)
+		chapter_prop(objects,"Point_resolve","shelter-anchor",53)
 	if id=="lab":refine_lab_signage(world,objects)
 	if id=="orientation":
 		var caption=objects.get_node_or_null("PortalLabel_lab") as Label
 		if caption:
 			caption.text="LAB";caption.position=Vector2(410,174);caption.size=Vector2(62,15);caption.z_index=7;caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;caption.add_theme_stylebox_override("normal",lab_plate())
-	if id in ["road","clearing"]:install_landmarks(objects,id,m)
+	if id in ["road","clearing"]:
+		install_landmarks(objects,id,m)
+		install_routework(objects,id,m)
 	if not m.get("reconstruction",[]).is_empty():install_partitions(world,objects,m)
 	install_narrative_props(objects,m)
+func install_routework(objects:Node2D,id:String,m:Dictionary):
+	# Every replacement is anchored to an existing authoritative interactable.
+	# The wagon is the sole new point; its position is defined by reference.json.
+	var art={"mile-zero":["ledger",37.0],"mile-receiver":["receiver",51.0],"mile-culvert":["monument",36.0],"mile-survey":["survey",43.0]}
+	for p in m.points:
+		if p.id=="field-wagon":
+			var wagon=objects.get_node_or_null("LandmarkArchitecture/landmark-bureau-wagon") as Sprite2D
+			if wagon:
+				var at=wagon.position
+				wagon.reparent(objects,false);wagon.position=at;wagon.name="Point_field-wagon";wagon.set_meta("point",p)
+			continue
+		if not art.has(p.id):continue
+		var prop=objects.get_node_or_null("Point_"+str(p.id)) as Sprite2D
+		if prop==null:continue
+		var spec=art[p.id]
+		var tex=load(ROOT+"routework-"+str(spec[0])+".png") as Texture2D
+		if tex==null:continue
+		prop.texture=tex;prop.scale=Vector2.ONE*float(spec[1])/tex.get_height()
+		prop.offset=Vector2(0,-tex.get_height()*.5)
+		prop.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		prop.set_meta("routework_asset",spec[0])
+func chapter_prop(objects:Node2D,node_name:String,key:String,height:float):
+	var prop=objects.get_node_or_null(node_name) as Sprite2D
+	if prop==null:return
+	var tex=load(ROOT+"chapter-"+key+".png") as Texture2D
+	if tex==null:return
+	prop.texture=tex;prop.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	prop.scale=Vector2.ONE*height/float(tex.get_height())
+	prop.offset=Vector2(0,-tex.get_height()*.5)
+	prop.set_meta("chapter_art",key)
 func refine_lab_signage(world:Node2D,objects:Node2D):
 	var bays=world.get_node_or_null("FloorDetails/CompatibilityArchitecture")
 	if bays:
@@ -106,7 +176,7 @@ func refine_lab_signage(world:Node2D,objects:Node2D):
 				title.hide() # occluded by authored chamber glass
 			var plate=n.get_node_or_null("SpecimenStatus") as Label
 			if not plate:continue
-			plate.z_index=4
+			plate.z_index=0 # Nameplates belong to the architecture, behind walking actors.
 			plate.add_theme_font_size_override("font_size",9)
 			plate.add_theme_stylebox_override("normal",lab_plate())
 			plate.position.y=125
@@ -164,23 +234,23 @@ func install_landmarks(objects:Node2D,id:String,m:Dictionary):
 	if id=="road":
 		for n in objects.get_children():
 			if str(n.name).begins_with("Tree_4_"):n.hide()
-		var a=world_sprite(root,"landmark-motor-lodge-v2",Vector2(22.5*CELL,4*CELL+2),Vector2(128,81))
-		a.set_meta("blocked_footprint",Rect2i(20,2,5,2))
+		# Building itself now owns the actual portal. A small wayfinding sign at
+		# the road shoulder is decorative only, not a disconnected teleport.
+		world_sprite(root,"route-motel-access-v2",Vector2(18.0*CELL,5.2*CELL),Vector2(29,31))
 		for n in objects.get_children():
 			if str(n.name).begins_with("Tree_1_"):n.hide()
 		var car=world_sprite(root,"landmark-bureau-wagon",Vector2(6.5*CELL,5*CELL),Vector2(76,39));car.set_meta("blocked_footprint",Rect2i(5,4,3,1))
 	else:
 		var cabin=objects.get_node_or_null("Obstacle_6")
 		if cabin:cabin.hide()
-		var a=world_sprite(root,"landmark-relay-station-v2",Vector2(21.5*CELL,12*CELL),Vector2(84,85))
-		a.set_meta("blocked_footprint",Rect2i(20,8,3,4))
+		world_sprite(root,"route-relay-trail-v2",Vector2(18.4*CELL,6.4*CELL),Vector2(27,29))
 func gap(y:int,x:int)->bool:
 	for d in thresholds:
 		if orientation_for(region,d,area)=="west" and x==0 and absi(y-int(d.y))==0:return true
 		if orientation_for(region,d,area)=="east" and x==int(area.width)-1 and absi(y-int(d.y))==0:return true
 	return false
 func _draw():
-	if area.is_empty() or region.begins_with("astral") or region.begins_with("dark_") or region=="expedition" or region in ["road","clearing"]:return
+	if area.is_empty() or region.begins_with("astral") or region.begins_with("dark_") or region=="expedition" or region in ["road","clearing","listening_gorge"]:return
 	var w=float(area.width)*CELL;var h=float(area.height)*CELL
 	var warm=theme_family=="motel"
 	var dark=Color("#1a1e1e") if warm else Color("#151e22")

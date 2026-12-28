@@ -35,6 +35,8 @@ func play(action:String):
 	running=true
 	if motion and motion.is_valid():motion.kill()
 	motion=create_tween().set_parallel(true)
+	# A reduced-motion pose-only beat still needs a valid completed tween.
+	motion.tween_interval(.01)
 	var phone=objects.get_node_or_null("Point_call") as Node2D
 	match action:
 		"june_realm":
@@ -43,8 +45,14 @@ func play(action:String):
 				if is_instance_valid(actor):
 					if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
 					Poses.set_world_pose(actor,"june","talk");focus(actor.position+Vector2(-10,9),2.25);break
-		"rhea_midpoint":
-			var actor=objects.get_node_or_null("Point_rhea-midpoint") as Sprite2D
+		"rhea_field":
+			var actor=objects.get_node_or_null("FieldRhea") as Sprite2D
+			if not is_instance_valid(actor):actor=objects.get_node_or_null("Point_rhea-field") as Sprite2D
+			if is_instance_valid(actor):
+				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
+				Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(0,12),2.05)
+		"rhea_midpoint","rhea_refuge":
+			var actor=objects.get_node_or_null("Point_rhea-midpoint" if action=="rhea_midpoint" else "Point_rhea-thirteen") as Sprite2D
 			if is_instance_valid(actor):
 				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
 				Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(-11,13),2.3)
@@ -83,9 +91,27 @@ func play(action:String):
 				else:
 					Poses.set_world_pose(actor,role,"concern" if action=="noor_concern" else "talk");focus(actor.position+Vector2(13,18),2.22)
 					if action=="noor_concern":motion.tween_property(light,"color",Color("#9fa6bf"),.65)
+		"rhea_arrives":
+			var actor=ensure_rhea()
+			var origin=foot(1.4,6);var end=foot(12.5,6)
+			actor.position=end if reduce_motion else origin
+			if not reduce_motion:
+				motion.tween_method(func(p:float):
+					if is_instance_valid(actor):
+						actor.position=origin.lerp(end,p);Poses.set_world_pose(actor,"rhea","step" if int(p*18)%2==0 else "idle")
+					,0.0,1.0,1.7).set_trans(Tween.TRANS_SINE)
+				motion.chain().tween_callback(func():if is_instance_valid(actor):Poses.set_world_pose(actor,"rhea","concern"))
+			focus(end+Vector2(0,12),2.15)
 		"rhea_carrier","rhea_anchor":
 			var actor=ensure_rhea();var obj=objects.get_node_or_null("Point_benediction" if action=="rhea_carrier" else "Point_resolve") as Node2D
-			if is_instance_valid(obj):actor.position=obj.position+Vector2(-28,22)
+			if is_instance_valid(obj) and action=="rhea_anchor":actor.position=obj.position+Vector2(-28,22)
+			elif is_instance_valid(obj):
+				var from=actor.position;var to=foot(14,6)
+				if reduce_motion:actor.position=to
+				else:motion.tween_method(func(t:float):
+					if is_instance_valid(actor):
+						actor.position=from.lerp(to,t);Poses.set_world_pose(actor,"rhea","step" if int(t*6)%2==0 else "concern")
+					,0.0,1.0,.55).set_trans(Tween.TRANS_SINE)
 			Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(18,8),2.3)
 			motion.tween_property(light,"color",Color("#c8b6a4") if action=="rhea_carrier" else Color("#e0ddd0"),.65)
 		"carrier_signal":

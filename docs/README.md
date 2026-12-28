@@ -1,1 +1,1 @@
-AWEntities: IRREGULAR 0.26.0 Alpha — Project PLAYABLE, native Godot web export.
+AWEntities: IRREGULAR 0.27.0 Alpha — THE LAST CALL, native Godot web export.

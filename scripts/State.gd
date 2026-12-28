@@ -1,5 +1,6 @@
 extends RefCounted
 # Native state authority. All presentation consumes committed state.
+const LastCall=preload("res://scripts/LastCall.gd")
 const ReceiverTrace=preload("res://scripts/ReceiverTrace.gd")
 const StarterExperiment=preload("res://scripts/StarterExperiment.gd")
 const StarterContact=preload("res://scripts/StarterContact.gd")
@@ -96,6 +97,8 @@ func new_case():
 	g.supplies=INITIAL_SUPPLIES.duplicate(true)
 	g.progressionSchema=2
 	g.worldLayoutSchema=1
+	g.countyLayoutSchema=1
+	g.lastCall=LastCall.fresh()
 	g.battleSchema=1
 	g.encounterSchema=1
 	g.rituals={}
@@ -127,6 +130,8 @@ func note(text: String) -> Dictionary:
 	while g.log.size()>12: g.log.pop_front()
 	return {"kind":"dialogue","message":text,"pages":[]}
 func flag(k: String) -> bool:
+	if k=="lastCallAccepted":return g.lastCall.accepted
+	if k=="lastCallAccess":return g.lastCall.route!=null
 	if k=="keyPassage":return g.rituals.get("key",{}).get("traced",false) and g.traversal.has("staff-passage")
 	if k=="astralApproach":return g.traversal.has("astral-approach-span")
 	if k=="astralCrown":return g.flags.get("astralWest",false) and g.flags.get("astralEast",false)
@@ -136,12 +141,15 @@ func flag(k: String) -> bool:
 func map_data() -> Dictionary: return data.maps[g.map]
 func position() -> Vector2i: return Vector2i(int(g.x),int(g.y))
 func valid_cell(pos: Vector2i, m: Dictionary) -> bool:
-	return pos.x>=0 and pos.y>=0 and pos.x<int(m.width) and pos.y<int(m.height) and (m.walk[pos.y*int(m.width)+pos.x] or (g.map=="guest12" and str(m.get("name"))==str(map_data().name) and g.antechamber in ["open","filed"] and pos in [Vector2i(14,3),Vector2i(15,3)]) or (str(m.get("name"))==str(map_data().name) and Traversal.extra_cell(traversal_definitions,g.traversal,str(g.map),pos))) and not (g.map=="annex" and pos==Vector2i(9,6) and not flag("annexSolved"))
+	return pos.x>=0 and pos.y>=0 and pos.x<int(m.width) and pos.y<int(m.height) and (m.walk[pos.y*int(m.width)+pos.x] or (g.map=="guest12" and str(m.get("name"))==str(map_data().name) and g.antechamber in ["open","filed"] and pos in [Vector2i(14,3),Vector2i(15,3)]) or (str(m.get("name"))==str(map_data().name) and (Traversal.extra_cell(traversal_definitions,g.traversal,str(g.map),pos) or LastCall.extra_cell(g,str(g.map),pos)))) and not (g.map=="annex" and pos==Vector2i(9,6) and not flag("annexSolved"))
 func point_available(id:String)->bool:
+	if id in LastCall.POINTS:return LastCall.available(g,id)
+	if id=="field-wagon":return flag("deployed")
 	if id==Reception.CONTACT:return not g.visited.has("orientation")
 	if id in ["inez","cal"]:return flag("roomAccess") and flag("spoke")
 	if id=="key-staff-ledger":return flag("keyPassage")
 	if id=="rhea-closing":return flag("certification")
+	if id=="rhea-thirteen":return flag("boss")
 	if id=="realm-june-return":return flag("darkFiled")
 	if id in ["dark-june-platform","dark-june-street","dark-june","astral-guide","astral-june"]:return not flag("darkFiled")
 	if id=="traversal-astral-fold":return flag("astralWest")
@@ -171,7 +179,7 @@ func step(dx: int,dy: int) -> bool:
 	var door=door_at(p)
 	if not door.is_empty():
 		if door.has("gate") and not flag(door.gate):
-			note("The staff latch has not aligned. Investigate Key XIII at reception." if door.gate=="keyPassage" else "Align both beacons and ask your partner to bridge the gap." if door.gate=="astralApproach" else "Light both plinths first." if door.gate=="astralCrown" else "Find the ringing phone and ticket window." if door.gate=="darkStreetCleared" else "Read the departures board and talk to June." if door.gate=="darkStationCleared" else "This passage is not yet cleared. Complete your current assignment.")
+			note("Speak to Merrin at Relay 06 before entering the gorge." if door.gate=="lastCallAccepted" else "Compare the watch log and severed line, then choose a crossing." if door.gate=="lastCallAccess" else "The staff latch has not aligned. Investigate Key XIII at reception." if door.gate=="keyPassage" else "Align both beacons and ask your partner to bridge the gap." if door.gate=="astralApproach" else "Light both plinths first." if door.gate=="astralCrown" else "Find the ringing phone and ticket window." if door.gate=="darkStreetCleared" else "Read the departures board and talk to June." if door.gate=="darkStationCleared" else "This passage is not yet cleared. Complete your current assignment.")
 			return false
 		var boarded=g.map=="reception" and door.to=="orientation" and flag("register") and not flag("orientation") and g.elevatorEvent.stage=="unseen"
 		var lab_entry=g.map=="orientation" and door.to=="lab" and flag("orientation") and g.party.is_empty() and g.labIntro=="unseen"
@@ -193,9 +201,9 @@ func property_phase()->int:
 	return 0
 # Wayfinding presents only explicit current-case objectives. It never unlocks
 # a door, reads a clue, starts an encounter, or changes a committed selection.
-func field_objectives()->Array:
+func field_objectives(holding_postcard:bool=false)->Array:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return []
-	var ids=[];var exits=[];var optional=[]
+	var ids=[];var exits=[];var optional=[];var optional_exits=[]
 	match str(g.map):
 		"reception":
 			if not flag("register"):ids=["register"]
@@ -230,44 +238,153 @@ func field_objectives()->Array:
 			else:
 				exits=["motel"]
 				if not g.rheaCase.offered or (g.rheaCase.found and g.rheaCase.choice==null):optional=["rhea-field"]
-				elif g.rheaCase.choice==null and not g.rheaCase.found:optional=["mile-receiver","rhea-form"]
+				elif g.rheaCase.choice==null and not g.rheaCase.found:optional=["mile-receiver"] if ReceiverTrace.stage(g)<3 else ["rhea-form"]
+				if g.party.any(func(p):return p.hp<p.maxHp):optional.append("field-wagon")
+				if flag("mileAccepted") and not flag("mileFiled"):
+					if not flag("mileReceiver") and not optional.has("mile-receiver"):optional.append("mile-receiver")
+					if not flag("mileCulvert"):optional.append("mile-culvert")
+					if flag("mileReceiver") and flag("mileCulvert") and flag("mileSurvey"):optional.append("mile-zero")
+				else:
+					if not flag("mileFiled"):optional.append("mile-zero")
+		"clearing":
+			if flag("mileAccepted") and not flag("mileSurvey"):optional=["mile-survey"]
+			optional.append("quest-deadAir")
+			exits=["road"]
+			optional_exits=["relay"]
 		"motel":
-			if not g.evidence.has("clerk"):ids=["clerk"]
+			if flag("resolved"):
+				if aftercare_status("noor")==2 or (g.witnessCase.choice!=null and not g.witnessCase.reported):ids=["clerk"]
+				else:exits=["road"]
+				if Aftercare.ORDER.any(func(who):return aftercare_status(who) in [1,2] and who!="noor" or aftercare_status(who)==1):optional_exits=["hall"]
+			elif not g.evidence.has("clerk"):ids=["clerk"]
 			elif not g.evidence.has("register"):ids=["registerClue"]
 			else:exits=["hall"]
 		"hall":
-			if not g.evidence.has("broadcast"):ids=["broadcastClue"]
+			if flag("resolved"):
+				for who in Aftercare.ORDER:
+					if aftercare_status(who)==1:exits.append(aftercare_definition[who].room)
+				if exits.is_empty() and (aftercare_status("inez")==2 or aftercare_status("cal")==2):exits=["thirteen"]
+				if exits.is_empty():exits=["motel"]
+				if not exits.has("motel"):optional_exits=["motel"]
+			elif not g.evidence.has("broadcast"):ids=["broadcastClue"]
 			elif flag("roomAccess"):
-				exits=["thirteen"]
-				# Guest rooms are explicitly named by the motel objective.
-				optional=["rhea-midpoint"]
+				if attachment_status()!="filed":exits.append("guest04")
+				if recording_status()!="filed":exits.append("guest08")
+				if g.antechamber!="filed":exits.append("guest12")
+				if exits.is_empty():exits=["thirteen"]
+				else:optional_exits=["thirteen"] # Direct confrontation remains available.
+				if g.midpointChoice==null:optional=["rhea-midpoint"]
 			elif not g.evidence.has("clerk") or not g.evidence.has("register"):exits=["motel"]
 			else:ids=["doorClue"]
+		"guest04":
+			if flag("resolved"):
+				if aftercare_status("inez")==1:ids=[attachment_definition.object]
+				else:exits=["hall"]
+			else:
+				match attachment_status():
+					"placed","filed":exits=["hall"]
+					"returned":ids=[attachment_definition.object]
+					_:ids=[attachment_definition.destination if holding_postcard else attachment_definition.object]
+		"guest08":
+			if flag("resolved"):
+				if aftercare_status("cal")==1:ids=[recording_definition.tape]
+				else:exits=["hall"]
+			else:
+				match recording_status():
+					"filed":exits=["hall"]
+					"armed":ids=[recording_definition.screen]
+					"observed":ids=[recording_definition.tape]
+					_:ids=[recording_definition.screen if g.observations.has(recording_definition.tape) else recording_definition.tape]
+		"guest12":
+			if flag("resolved"):
+				if aftercare_status("noor")==1:ids=[antechamber_definition.bird]
+				else:exits=["hall"]
+			else:
+				match g.antechamber:
+					"filed":exits=["hall"]
+					"open":ids=[antechamber_definition.memory]
+					_:ids=[antechamber_definition.bird if g.observations.has(antechamber_definition.meal) else antechamber_definition.meal]
 		"thirteen":
-			if flag("resolved"):exits=["hall"]
+			if flag("resolved"):
+				if aftercare_status("inez")==2:ids.append("inez")
+				if aftercare_status("cal")==2:ids.append("cal")
+				if ids.is_empty():exits=["hall"]
+				if aftercare_status("inez")==0:optional.append("inez")
+				if aftercare_status("cal")==0:optional.append("cal")
+				if aftercare_status("noor")==0 or (witness_status().eligible and g.witnessCase.choice==null):optional.append("occupant")
+				optional.append("rhea-thirteen")
 			elif not flag("spoke"):ids=["occupant"]
 			elif not flag("boss"):ids=["benediction"];optional=["inez","cal"]
-			else:ids=["resolve"]
+			else:ids=["resolve"];optional=["rhea-thirteen"]
+		"expedition":
+			if flag("darkFiled"):
+				if not flag("darkReunited"):ids=["realm-june-return"]
+				else:exits=["operations"]
+			elif flag("astralFiled"):ids=["realm-dark"]
+			else:ids=["realm-astral"];optional=["realm-guide","realm-dark"]
+		"astral_approach":
+			if flag("astralApproach"):exits=["astral"]
+			elif flag("astralLamps"):ids=["traversal-astral-approach"]
+			else:
+				if not flag("astralLampWest"):ids.append("astral-approach-west")
+				if not flag("astralLampEast"):ids.append("astral-approach-east")
+		"astral":
+			if flag("astralFiled"):exits=["expedition"]
+			elif flag("astralCrown"):exits=["astral_vault"]
+			else:
+				if not flag("astralWest"):ids.append("astral-west")
+				if not flag("astralEast"):ids.append("astral-east")
+		"astral_vault":
+			if flag("astralFiled"):exits=["astral"]
+			else:ids=["astral-heart"]
+		"dark_street":
+			if flag("darkFiled"):exits=["expedition"]
+			elif flag("darkStreetCleared"):exits=["dark_station"]
+			else:
+				if not flag("darkPhone"):ids.append("dark-phone")
+				if not flag("darkTicket"):ids.append("dark-ticket")
+		"dark_station":
+			if flag("darkFiled"):exits=["dark_street"]
+			elif flag("darkStationCleared"):exits=["dark_platform"]
+			else:
+				if not flag("darkBoard"):ids.append("dark-board")
+				if not flag("darkJune"):ids.append("dark-june")
+		"dark_platform":
+			if flag("darkFiled"):exits=["dark_station"]
+			elif flag("darkSignal"):ids=["dark-speaker"]
+			else:ids=["dark-signal"];optional=["dark-speaker"]
+	if g.map=="relay":
+		optional.append_array(LastCall.objectives(g,"relay"))
+		optional_exits.append("listening_gorge")
+	elif g.map=="listening_gorge":
+		ids=LastCall.objectives(g,g.map)
+		if g.lastCall.route!=null and g.lastCall.outcome==null:exits=["listening_vault"]
+		if g.lastCall.outcome!=null:exits=["relay"]
+		else:optional_exits=["relay"]
+	elif g.map=="listening_vault":
+		ids=LastCall.objectives(g,g.map)
+		if g.lastCall.outcome!=null:exits=["listening_gorge"]
+		else:optional_exits=["listening_gorge"]
 	var result=[]
 	for p in map_data().points:
 		if (p.id in ids or p.id in optional) and point_available(str(p.id)):
 			result.append({"id":str(p.id),"target":Vector2i(p.x,p.y),"label":str(p.label),"kind":"point","optional":p.id in optional})
-	for dest in exits:
+	for dest in exits+optional_exits:
 		for d in map_data().doors:
 			if d.to==dest and (not d.has("gate") or flag(d.gate)):
-				result.append({"id":str(dest),"target":Vector2i(d.x,d.y),"label":str(d.get("label",data.maps[dest].name)),"kind":"exit","optional":dest=="expedition" and g.map=="operations" and not flag("resolved")})
+				result.append({"id":str(dest),"target":Vector2i(d.x,d.y),"label":str(d.get("label",data.maps[dest].name)),"kind":"exit","optional":dest in optional_exits or (dest=="expedition" and g.map=="operations" and not flag("resolved"))})
 	return result
-func objective_guide()->Dictionary:
+func objective_guide(holding_postcard:bool=false)->Dictionary:
 	var chosen={}
-	for row in field_objectives():
+	for row in field_objectives(holding_postcard):
 		if row.optional:continue
 		var r=route(row.target)
 		if r.is_empty():continue
 		if chosen.is_empty() or r.steps.size()<chosen.steps.size():chosen={"target":row.target,"steps":r.steps,"label":row.label}
 	return chosen
-func local_map_details()->Dictionary:
+func local_map_details(holding_postcard:bool=false)->Dictionary:
 	var m=map_data()
-	var cells=[];var exits=[];var points=[];var objectives=field_objectives()
+	var cells=[];var exits=[];var points=[];var objectives=field_objectives(holding_postcard)
 	for y in range(int(m.height)):
 		for x in range(int(m.width)):cells.append(valid_cell(Vector2i(x,y),m))
 	for d in m.doors:
@@ -283,9 +400,9 @@ func local_map_details()->Dictionary:
 		var known=objectives.any(func(o):return o.kind=="point" and o.id==id) or g.observations.has(id) or nearby(id) or (id=="clerk" and g.evidence.has("clerk")) or (id=="registerClue" and g.evidence.has("register")) or (id=="broadcastClue" and g.evidence.has("broadcast")) or (id=="occupant" and flag("spoke"))
 		if known:points.append({"id":id,"target":Vector2i(p.x,p.y),"label":p.label})
 	return {"id":g.map,"name":m.name,"position":position(),"width":int(m.width),"height":int(m.height),"cells":cells,"terrain":m.tiles.duplicate(),"exits":exits,"points":points,"objectives":objectives}
-func map_route(target:Vector2i)->Dictionary:
+func map_route(target:Vector2i,holding_postcard:bool=false)->Dictionary:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return {}
-	var d=local_map_details()
+	var d=local_map_details(holding_postcard)
 	var q=point_at(target)
 	if not q.is_empty() and not d.points.any(func(p):return p.id==q.id):return {}
 	var gate=door_at(target)
@@ -724,16 +841,20 @@ func rhea_field_interaction(id:String)->Dictionary:
 		return witness_pages("AGENT RHEA","rhea",[rhea_definition.responses[r.choice][-1]])
 	if not r.offered:
 		r.offered=true
-		var result=witness_pages("AGENT RHEA","rhea",rhea_definition.offer);result.music_cue="rival_theme";return result
+		var result=witness_pages("AGENT RHEA","rhea",rhea_definition.offer)
+		for page in result.pages:page.sceneAction="rhea_field";page.pose="concern"
+		result.music_cue="rival_theme";return result
 	if not r.found:
 		return witness_pages("AGENT RHEA","rhea",[rhea_definition.waiting])
-	return {"kind":"rheaCaseChoice","message":("That trace you followed was her last attempt to reach someone. It led to the paper, not to a caller. " if ReceiverTrace.stage(g)==3 else "")+rhea_definition.decisionPrompt,"music_cue":"rival_theme"}
+	return {"kind":"rheaCaseChoice","message":("You followed her trace. " if ReceiverTrace.stage(g)==3 else "")+rhea_definition.decisionPrompt,"music_cue":"rival_theme"}
 func resolve_rhea_case(choice:String)->Dictionary:
 	if g.battle!=null or g.map!=rhea_definition.map or not nearby(rhea_definition.contact) or not g.rheaCase.offered or not g.rheaCase.found or g.rheaCase.choice!=null or not rhea_definition.responses.has(choice):return {}
 	g.rheaCase.choice=choice
 	var lines=rhea_definition.responses[choice].duplicate()
 	if ReceiverTrace.stage(g)==3:lines.append("Ward taught me to find a voice without making it speak again. You and your partner just did that. I wish she could have seen it.")
-	var result=witness_pages("AGENT RHEA","rhea",lines);result.music_cue="rival_theme";return result
+	var result=witness_pages("AGENT RHEA","rhea",lines)
+	for page in result.pages:page.sceneAction="rhea_field";page.pose="talk"
+	result.music_cue="rival_theme";return result
 func resolve_rhea_midpoint(choice:String)->Dictionary:
 	if g.battle!=null or g.map!=midpoint_definition.map or not point_available(midpoint_definition.point) or not nearby(midpoint_definition.point) or g.midpointChoice!=null or not midpoint_definition.choices.has(choice):return {"ok":false}
 	g.midpointChoice=choice
@@ -745,9 +866,10 @@ func rhea_midpoint_interaction()->Dictionary:
 		var r=witness_pages("AGENT RHEA","rhea",[midpoint_definition.choices[g.midpointChoice].reply[-1]])
 		r.pages[0].sceneAction="rhea_midpoint";return r
 	var opening=midpoint_definition.opening.duplicate()
-	if g.attachmentTrial=="filed":opening[0]="Your postcard test showed that the room retains meaningful states, not the whole past. I checked the broadcast against the register. The more it repeats, the more solid the doorway becomes."
-	if g.rheaMotivation!=null:opening[1]=str(rhea_personal_definition.choices[g.rheaMotivation].midpoint)+" We know the interference is getting stronger."
-	if g.observations.has("key-staff-ledger"):opening[0]+=" Mara left their departure lines blank. She never gave us permission to fill them in."
+	if g.attachmentTrial=="filed":opening[0]="That letter came back to the desk. The rest of Inez’s things stayed put. I think this room is holding on to something she wasn’t ready to lose."
+	if g.rheaMotivation!=null:opening[1]=str(rhea_personal_definition.choices[g.rheaMotivation].midpoint)
+	if g.observations.has("key-staff-ledger"):opening[0]+=" Mara never marked them as checked out. She’s still waiting."
+	if g.lastCall.reported:opening.append(LastCall.definition().rhea_midpoint[g.lastCall.outcome])
 	var r=witness_pages("AGENT RHEA","rhea",opening);r.kind="rheaMidpoint"
 	for p in r.pages:p.sceneAction="rhea_midpoint";p.pose="concern"
 	r.music_cue="rival_theme";return r
@@ -887,6 +1009,8 @@ func realm_interaction(id:String)->Dictionary:
 			return {"kind":"darkResolution","message":realm_story.dark.resolution,"can_silence":flag("darkSignal")}
 	return {}
 func room_objective()->String:
+	if LastCall.is_map(str(g.map)):return LastCall.objective(g)
+	if g.map=="relay" and g.lastCall.accepted and not g.lastCall.reported:return LastCall.objective(g)
 	var aftermath=Aftercare.objective(g,aftercare_definition)
 	if not aftermath.is_empty():return aftermath
 	if g.map=="expedition":
@@ -907,7 +1031,7 @@ func room_objective()->String:
 	if g.map=="road":
 		if flag("resolved"):return "Return west to Field Operations for certification."
 		if g.rheaCase.offered and g.rheaCase.found and g.rheaCase.choice==null:return "Return the form to Rhea, or travel east to Twelve Pines."
-		if not g.visited.has("motel"):return "Twelve Pines is east. Rhea is available near the transfer wagon."
+		if not g.visited.has("motel"):return "Twelve Pines is east. Rhea waits by the recovery wagon."
 		return "Twelve Pines is east. The marked forest and survey trails are optional."
 	if g.map=="motel":
 		if not g.evidence.has("clerk"):return "Speak with Mara at the reception desk."
@@ -915,7 +1039,7 @@ func room_objective()->String:
 		return "Enter the guest corridor. Rooms 04, 08 and 12 hold independent traces."
 	if g.map=="hall":
 		if not g.evidence.has("broadcast"):return "Investigate the radio recording."
-		if flag("roomAccess"):return "Investigate the guest rooms; Room XIII is at the eastern end."
+		if flag("roomAccess"):return "Investigate Rooms 04, 08 and 12, or enter Room XIII directly." if case_findings().any(func(f):return not f.filed) else "Three findings filed. Room XIII is at the eastern end."
 		return "Inspect the room-number discrepancy and return to Mara if needed."
 	if g.map=="thirteen" and not flag("spoke"):return "Speak to Noor before approaching the carrier."
 	if g.map=="thirteen" and not flag("boss"):return "Hear Inez and Cal if you wish; approach Benediction when ready."
@@ -923,7 +1047,8 @@ func room_objective()->String:
 		match attachment_status():
 			"placed":return "Leave Room 04. Return to compare the arrangement."
 			"returned":return "Inspect the restored postcard."
-			"filed":return "Selective restoration documented. Continue your investigation."
+			"filed":return "Selective restoration documented. Return to the corridor."
+		return "Carry Inez's postcard to the suitcase to test the room (optional)."
 	if g.map==recording_definition.map:
 		match recording_status():
 			"armed":return "Read the disconnected screen."
@@ -1022,7 +1147,18 @@ func aftercare_interaction(id:String)->Dictionary:
 			return note("The cassette is closed and silent." if who=="cal" else "The item is no longer here. "+(d.return_objective if n==2 else "It has been returned."))
 		if id==d.recipient and g.map==d.recipient_map and n==2:
 			g.observations.append(Aftercare.key(who,"close"))
-			return witness_pages("MARA" if who=="noor" else d.speaker,"mara" if who=="noor" else d.role,d.return)
+			var handover=witness_pages("MARA" if who=="noor" else d.speaker,"mara" if who=="noor" else d.role,d.return)
+			# A separate, explicitly consented message may also be pending.
+			# Deliver both during this conversation, without changing either
+			# permission or paying the one-time witness award twice.
+			if who=="noor" and g.witnessCase.choice!=null and not g.witnessCase.reported:
+				var report=mara_witness_dialogue()
+				if not report.get("pages",[]).is_empty():
+					handover.pages.append_array(report.pages)
+				elif not str(report.get("message","")).is_empty():
+					handover.pages.append({"speaker":"MARA","role":"mara","text":report.message})
+				handover.message=report.get("message",handover.message)
+			return handover
 		if id==d.witness and g.map=="thirteen":
 			# Preserve Noor's existing consent-led message procedure.
 			if who=="noor" and witness_status().eligible and g.evidence.has("clerk") and g.witnessCase.choice==null:return {}
@@ -1061,6 +1197,21 @@ func interact(id: String) -> Dictionary:
 	for candidate in map_data().points:
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
+	if id in LastCall.POINTS:return last_call_interaction(id)
+	if id=="rhea-thirteen":
+		var lines=["Listen. It’s quiet. I’d almost forgotten what a quiet room sounds like."]
+		if not flag("resolved"):lines.append("Let’s ask the guests before we decide what happens to the shelter. I’ll wait by the door.")
+		else:
+			lines.append({"protect":"Noor asked if she could bring the lamp down to the lobby tomorrow. It sounds small. It isn’t.","monitor":"They said yes to visits. That means we still have to ask next time.","secure":"They agreed to a safety review. They’re worried; I’ll make sure they know when they can come back."}.get(g.decision,"Give them a minute."))
+			if flag("carrierSeparated"):lines.append("You found a way to stop it without destroying it. I wish Ward had been here to see that.")
+			else:lines.append("We stopped the signal. Next time, I want to know what we’re protecting before we fight.")
+		var reply=witness_pages("AGENT RHEA","rhea",lines)
+		for page in reply.pages:page.sceneAction="rhea_refuge";page.pose="concern"
+		return reply
+	if id=="field-wagon":
+		if g.party.is_empty():return note("The recovery wagon is stocked for field partners.")
+		recover()
+		return note("You rest beside the wagon while your partners drink and recover. Health, techniques and minimum field anchors replenished. The road is open to Twelve Pines.")
 	if id==Reception.CONTACT:return reception_rhea()
 	var aftercare=aftercare_interaction(id)
 	if not aftercare.is_empty():return aftercare
@@ -1218,11 +1369,12 @@ func interact(id: String) -> Dictionary:
 			if flag("boss"):return note("Their transmitter is quiet. BENEDICTION: If you protect the room, perhaps we misjudged you.")
 			if not begin_battle("AWE-064","boss","Broadcast Interference",true):return note("Recover your partners before approaching the carrier.")
 			var r=dialogue(id);r.kind="battle";r.pages=climax_definition.opening.duplicate(true)+r.pages
-			if carrier_protocol().count==3:r.pages.append({"speaker":"AGENT RHEA","role":"rhea","sceneAction":"rhea_carrier","pose":"talk","text":"We have the three independent tests. Observe the carrier and align with your partner when it surges. We may be able to separate the signal without breaking the shelter."})
+			if carrier_protocol().count==3:r.pages.append({"speaker":"AGENT RHEA","role":"rhea","sceneAction":"rhea_carrier","pose":"talk","text":"Your three experiments tell us which signal belongs to the room. Observe, scan and reconcile to isolate the intruder. You don’t have to attack to make it show itself."})
 			if g.antechamber=="filed":r.pages.push_front({"speaker":"NOOR","role":"occupant","pose":"concern","sceneAction":"noor_concern","text":"You found the note? We meant to leave. I can hear our old promises playing back in the walls. Please make it possible for us to choose again."})
 			if g.midpointChoice!=null:r.pages.push_front({"speaker":"FIELD TRANSCRIPT","role":"rhea","pose":"concern","text":midpoint_definition.choices[g.midpointChoice].boss})
 			if g.observations.has("interview-inez-future") and g.observations.has("interview-cal-silence"):
-				r.pages.push_front({"speaker":"AGENT RHEA","role":"rhea","pose":"concern","sceneAction":"rhea_carrier","text":"Inez wants to choose when to send her letter. Cal wants to speak for himself. The room keeps a chance to talk alive, but it cannot do the talking. We listened. Let's act on what they actually told us."})
+				r.pages.push_front({"speaker":"AGENT RHEA","role":"rhea","pose":"concern","sceneAction":"rhea_carrier","text":"Cal needs a chance to speak, not an endless recording. Inez deserves the choice to hear him. We can do this without taking their home apart."})
+			r.pages.push_front({"speaker":"AGENT RHEA","role":"rhea","pose":"concern","sceneAction":"rhea_arrives","text":"I heard the radio again from the corridor. I’m here. Nobody is coming in behind us." if g.midpointChoice!=null else "I caught up with you. The corridor is clear. I’m not leaving you to handle this alone."})
 			return r
 		"resolve":
 			if not flag("boss"):return note("The interfering transmitter prevents stable contact.")
@@ -1236,30 +1388,40 @@ func interact(id: String) -> Dictionary:
 			g.completed=true;g.flags.certification=true
 			var options=climax_definition.options.filter(func(o):return o.id==g.decision)
 			var decision_line=options[0].report if not options.is_empty() else "The initial report is on file."
-			var witness_line="Your additional witness record is sealed. Mara has been informed." if g.witnessCase.reported else "The occupants’ identities remain restricted."
-			if g.observations.any(func(x):return str(x).begins_with("interview-inez-")) and g.observations.any(func(x):return str(x).begins_with("interview-cal-")):witness_line+=" Two further voluntary statements distinguish the guests' present wishes from the room's retained traces."
 			var initial_theory=g.caseTheories.get("00-13",{}).get("conclusion","")
 			var opening="I expected a containment report. Instead, you found a place protecting people from something we had mistaken for a message."
 			match initial_theory:
 				"protective":opening="You identified a protective threshold before entering. You listened to the witnesses instead of treating the room as evidence to be seized. That is a good field report."
 				"hostile":opening="Your initial report suspected a hostile threshold. You changed your understanding when the witnesses spoke. Do not underestimate how difficult that can be."
 				"uncertain":opening="You refused to make uncertainty into an order. You listened, gathered evidence and resolved the threat. There is a difference between doubt and indecision."
-			if g.attachmentTrial=="filed":opening+=" Your restoration test established that only relationships of personal significance are being retained."
-			if recording_status()=="filed":opening+=" The unpowered receiver confirmed that a repeated voice is not the same as present consent."
-			if g.antechamber=="filed":opening+=" The room’s own retained note demonstrates that the guests intended to leave together."
-			if g.observations.has("key-staff-ledger"):opening+=" The key-return procedure and departure ledger distinguish an open route from permission to remove a guest."
-			var r=witness_pages("CASE OFFICER","officer",[opening,decision_line+" "+witness_line,"CERTIFICATION 01 • JUNIOR FIELD AGENT. The carrier pattern predates this case; INCIDENT AXIOM remains classified. Rhea is waiting by the desk."])
+			var pages=[opening]
+			if g.attachmentTrial=="filed":pages.append("Inez’s letter returned, but her luggage didn’t. The room was holding on to a memory she wasn't ready to lose.")
+			if recording_status()=="filed":pages.append("Cal’s television repeated his apology even with the power disconnected. Now he can decide when to say it himself.")
+			if g.antechamber=="filed":pages.append("You found where the three guests meant to sit together. It was their refuge, not a prison.")
+			if g.observations.has("key-staff-ledger"):pages.append("Mara left their names in the register. She never gave up on them.")
+			pages.append(decision_line)
+			if g.witnessCase.reported:pages.append("Mara knows they’re safe. Your private witness statement stays sealed.")
+			else:pages.append("Their identities stay private.")
+			if g.observations.any(func(x):return str(x).begins_with("interview-inez-")) and g.observations.any(func(x):return str(x).begins_with("interview-cal-")):pages.append("Inez and Cal told you what they need. We’ll respect that.")
+			pages.append("You earned your field certification. There’s something else: the signal predates Twelve Pines. We call it Axiom.")
+			pages.append("Rhea is waiting by the desk. Go talk to her.")
+			var r=witness_pages("CASE OFFICER","officer",pages)
 			r.music_cue="ending";return r
 		"mile-zero":
 			if flag("mileFiled"):return note("Mile Zero remains filed.")
-			if not flag("mileAccepted"):g.flags.mileAccepted=true;return note("FIELD FILE 00-06 / MILE ZERO. Inspect the receiver east, monument across the bridge, and the lost forestry station at Logging Cut.")
+			if not flag("mileAccepted"):g.flags.mileAccepted=true;return note("The survey log lists a road that never reached Mile One. The old receiver east still answers, a stone marker is across the river, and the forestry station kept a second map. Find all three, then compare them here.")
 			if flag("mileReceiver") and flag("mileCulvert") and flag("mileSurvey"):
-				g.flags.mileFiled=true;g.credits+=30;g.anchors.Isolation+=1;return note("FILE CLOSED / Three independent readings agree. +30 CR and one Isolation Anchor.")
-			return note("MILE ZERO · Return with all three independent readings.")
+				g.flags.mileFiled=true;g.credits+=30;g.anchors.Isolation+=1;return note("All three records agree: the mile was erased from the map after someone had already walked it. The signal hasn’t made a new place; it remembers an old one. You file the discrepancy. +30 CR and one Isolation Anchor.")
+			var pending=[]
+			if not flag("mileReceiver"):pending.append("the old receiver east")
+			if not flag("mileCulvert"):pending.append("the stone across the river")
+			if not flag("mileSurvey"):pending.append("the forestry station's map")
+			return note("The log still needs "+", ".join(pending)+". Return here once you've compared them.")
 		"mile-receiver","mile-culvert","mile-survey":
-			if not flag("mileAccepted"):return note("A survey marker. Read the field log at Access Road first.")
+			if not flag("mileAccepted"):
+				return note({"mile-receiver":"A detached cable hangs beneath the receiver. Its meter jumps anyway. The survey log near the wagon might explain where the signal comes from.","mile-culvert":"The stone's original engraving reads MILE 00. The log near the wagon might explain why it was left here.","mile-survey":"A weathered survey case contains a second map. The log near the wagon will tell you what to compare."}[id])
 			var key={"mile-receiver":"mileReceiver","mile-culvert":"mileCulvert","mile-survey":"mileSurvey"}[id]
-			g.flags[key]=true;var r=note({"mile-receiver":"RECEIVER / Station 06 transmitted a survey marker before installation.","mile-culvert":"MONUMENT / The original survey carved MILE 00.","mile-survey":"STATION / The missing mile was removed from the official map."}[id])
+			g.flags[key]=true;var r=note({"mile-receiver":"The receiver is disconnected. Its paper strip repeats the coordinates of Station 06, dated three days before the station was built. Somebody was transmitting from a place that did not yet exist.","mile-culvert":"You brush the moss from the stone. MILE 00 is carved below the newer number. The original road must have extended across this river before it vanished.","mile-survey":"Two maps lie folded together. On the older one, a road goes beyond the river. Someone crossed it out on the newer map, but the survey coordinates are identical."}[id])
 			if id=="mile-receiver" and artifact_details("clock").can_use:r.artifact_use="clock"
 			return r
 	if id.begins_with("starter"):
@@ -1518,8 +1680,10 @@ func carrier_protocol()->Dictionary:
 	var n=case_findings().filter(func(f):return f.filed).size()
 	var b=g.battle
 	var ready=b!=null and b.kind=="boss" and int(b.phase)==2 and n==3 and b.observed and b.synced
+	var isolate_ready=b!=null and b.kind=="boss" and int(b.phase)==1 and n==3 and b.observed and b.scanned and b.synced
 	var reason="File the Room 04, 08 and 12 findings." if n<3 else "Observe and Reconcile against the carrier in phase two." if not ready else "All three findings and partner alignment corroborate the carrier's retained intentions."
-	return {"ready":ready,"count":n,"reason":reason}
+	var isolate_hint="Three independent room findings required." if n<3 else "Observe the carrier, Scan Field to locate the signal, then Reconcile." if not isolate_ready else "Your partner can isolate the carrier without attacking it."
+	return {"ready":ready,"count":n,"reason":reason,"isolate_ready":isolate_ready,"isolate_hint":isolate_hint}
 func resolve_closing(choice:String)->Dictionary:
 	if not flag("certification") or g.map!="operations" or not nearby("rhea-closing") or g.closingChoice!=null or not climax_definition.responses.has(choice):return {"ok":false}
 	g.closingChoice=choice
@@ -1638,7 +1802,7 @@ func move_details(name:String)->Dictionary:
 	if int(m.get("power",0))>0:hit=damage(p,b.enemy,m,b.field)
 	var amount=0
 	if int(m.get("power",0))>0:
-		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)))
+		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)*(LastCall.damage_factor(b,g.lastCall.route) if b.kind=="last_call" else 1.0)))
 	return {"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
 func bind_details(anchor:String)->Dictionary:
 	if g.battle==null or not ANCHOR_AFFINITY.has(anchor):return {}
@@ -1647,11 +1811,12 @@ func bind_details(anchor:String)->Dictionary:
 	var chance=bind_chance(anchor);var quantity=int(g.anchors.get(anchor,0))
 	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":Phenomena.protocol_label(b,str(e.protocol)),"hint":Phenomena.hint(b) if not Phenomena.id(b).is_empty() else e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
 func enemy_intent()->Dictionary:
-	return {} if g.battle==null else Rules.intent(data,g.battle)
+	return {} if g.battle==null else LastCall.plan(g.battle) if g.battle.kind=="last_call" else Rules.intent(data,g.battle)
 func forecast()->String:
 	return str(enemy_intent().get("caption",""))
 func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
+	if b.kind=="last_call" and g.lastCall.outcome==null:g.lastCall.outcome="overpower"
 	var additional=mini(5,int(b.get("opponent_index",0)))
 	var experience=(5 if bound else 8)+additional*4
 	var credit_reward=(5 if bound else 10)+additional*5
@@ -1663,9 +1828,10 @@ func victory(bound=false)->Dictionary:
 	if b.kind=="dark_guardian" and not flag("darkFiled"):
 		g.flags.darkFiled=true;g.realmChoices.dark="confront";credit_reward+=35
 	g.credits+=credit_reward;g.battle=null
-	note("The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
-	return {"ok":true,"won":true,"bound":bound,"xp":experience,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p).ready}
+	note("The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
+	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","bound":bound,"xp":experience,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p).ready}
 func break_technique_chain(b:Dictionary):
+	if b.kind=="last_call":b.last_call.chain=0
 	# This is consecutive active-partner history, not accumulated research.
 	# A different entity or an intervening non-technique action ends the chain.
 	b.last="";b.recent_repeat=false
@@ -1707,7 +1873,9 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 			b.charging=false;b.turn+=1;age_enemy_status(b);note(msg+" · The carrier cannot tune under suppression.");return {"ok":true,"enemy_action":"interrupted"}
 		b.charging=true;b.turn+=1;age_enemy_status(b);note(msg+" · "+en.name+" gathers resonance.");return {"ok":true,"enemy_action":"charge"}
 	var h=Rules.enemy_damage(data,b,p,int(g.active),name,intent)
-	var amount=int(h.amount);var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
+	var amount=int(h.amount)
+	if b.kind=="last_call":amount=maxi(1,roundi(amount*float(LastCall.definition().routes[g.lastCall.route].incoming_scale)))
+	var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
 	if not b.first_hits.has(int(g.active)):b.first_hits.append(int(g.active))
 	if Rules.modern(b):
 		if enemy.pp.has(name) or data.moves[name].has("pp"):enemy.pp[name]=maxi(0,int(enemy.pp.get(name,data.moves[name].get("pp",99)))-1)
@@ -1728,6 +1896,8 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 			g.flags.rival=true;g.rheaEvaluation="lost";recover()
 			note("Rhea ends the exercise and calls for recovery. The supervised evaluation is complete; Field Operations is cleared.")
 			present.evaluation_completed=true
+		elif b.kind=="last_call":
+			visit("relay");g.x=17;g.y=4;recover();note("Merrin helps you back to Relay 06. Rest, then return to the listening house.")
 		elif str(g.map).begins_with("dark_") or str(g.map).begins_with("astral"):
 			visit("expedition");g.x=12;g.y=12;recover();note("Your return tether pulls you back to the expedition chamber. Rest, then try again.")
 		else:
@@ -1750,12 +1920,22 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	var b=g.battle
 	if b==null:return {"ok":false}
 	var p=g.party[int(g.active)];var e=data.entities[b.enemy.id];var announced=enemy_intent()
+	if kind=="last_call":
+		if b.kind!="last_call" or arg!="release" or int(b.last_call.cycles)!=2:return {"ok":false}
+		g.lastCall.outcome="release";learn(e.id,1)
+		var result=victory(false);result.last_call_release=true;note("The two cycles agree. The voice releases the carrier without another attack.");return result
 	if kind=="calibrate":
 		if arg!="complete" or not training_details().get("ready",false):return {"ok":false}
 		var result=victory(false);g.flags.trainingCalibrated=true;result.training_calibrated=true
 		note("Vale: You observed, aligned and guarded. Scribbit remains unharmed by the exercise's procedures. Knowing when to stop is part of the job." if b.enemy.hp==b.enemy.maxHp else "Vale: You observed, aligned and guarded. You stopped before forcing the drawing apart. That's part of the job.")
 		return result
 	if kind=="carrier":
+		if arg=="isolate":
+			if not carrier_protocol().isolate_ready:return {"ok":false}
+			b.observed=false;b.synced=false;b.scanned=false
+			var shifted=shift_boss_phase(b);shifted.isolated=true
+			note("The three experiments identify the intruding signal. Your partner isolates it. The carrier inverts; observe the exposed signal and reconcile again.")
+			return shifted
 		if arg!="separate" or not carrier_protocol().ready:return {"ok":false}
 		g.flags.carrierSeparated=true
 		learn(e.id,1)
@@ -1817,6 +1997,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		"repeat":b.repeat=true
 	if ef in ["observe","sync","suppress","guard","field","repeat","mark","fear"]:learn(e.id);g.research[e.id].proof[ef]=true
 	advance_training(b,arg)
+	if b.kind=="last_call":LastCall.advance(b,arg)
 	var before=int(b.enemy.hp);b.enemy.hp=maxi(0,before-amount)
 	var healed=0
 	if ef=="drain":
@@ -1867,6 +2048,10 @@ func save_case(path=SAVE_PATH)->bool:
 			if DirAccess.copy_absolute(to,to+".pre-realm-levels")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("rheaMotivation") and not FileAccess.file_exists(path+".pre-return-relation"):
 			if DirAccess.copy_absolute(to,to+".pre-return-relation")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("lastCall") and not FileAccess.file_exists(path+".pre-last-call"):
+			if DirAccess.copy_absolute(to,to+".pre-last-call")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("countyLayoutSchema") and not FileAccess.file_exists(path+".pre-county-layout"):
+			if DirAccess.copy_absolute(to,to+".pre-county-layout")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("worldLayoutSchema") and not FileAccess.file_exists(path+".pre-world-layout"):
 			if DirAccess.copy_absolute(to,to+".pre-world-layout")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("witnessCase") and not FileAccess.file_exists(path+".pre-guest-rooms"):
@@ -1934,6 +2119,8 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.get("rituals",{}) is Dictionary or not Traversal.valid(traversal_definitions,c.traversal,data,c.get("rituals",{}),c.flags):return false
 	if not c.has("antechamber"):c.antechamber="unseen"
 	if not c.antechamber is String or not c.antechamber in ["unseen","open","filed"]:return false
+	if not c.has("lastCall"):c.lastCall=LastCall.fresh()
+	if not LastCall.valid(c):return false
 	var m=data.maps[c.map];var pos=Vector2i(int(c.get("x",-1)),int(c.get("y",-1)))
 	# Old positions can land on a newly constructed partition. A migration is
 	# permitted only at exactly one of those authored former walkable cells;
@@ -1950,7 +2137,25 @@ func load_case(path=SAVE_PATH)->bool:
 		if legal.x<0:return false
 		pos=legal;c.x=pos.x;c.y=pos.y
 	c.worldLayoutSchema=1
-	if pos.x<0 or pos.y<0 or pos.x>=m.width or pos.y>=m.height or (not m.walk[pos.y*int(m.width)+pos.x] and not Traversal.extra_cell(traversal_definitions,c.traversal,str(c.map),pos) and not (c.map=="guest12" and c.antechamber in ["open","filed"] and pos==Vector2i(14,3))):return false
+	# Only exact former walkable cells/now-physical entrances of the verified
+	# older topology migrate. Unknown schemas and arbitrary invalid cells fail.
+	var old_county=not c.has("countyLayoutSchema")
+	if not old_county and c.countyLayoutSchema not in [1,1.0]:return false
+	if old_county and m.has("countyLayout"):
+		var county=m.countyLayout
+		var newly_blocked=county.formerWalkable.any(func(cell):return Vector2i(int(cell[0]),int(cell[1]))==pos)
+		var newly_door=m.doors.any(func(row):return Vector2i(int(row.x),int(row.y))==pos)
+		if newly_blocked or newly_door:
+			var nearest=Vector2i(-1,-1);var distance=9999
+			for y in range(int(m.height)):
+				for x in range(int(m.width)):
+					if not m.walk[y*int(m.width)+x] or m.points.any(func(q):return int(q.x)==x and int(q.y)==y) or m.doors.any(func(q):return int(q.x)==x and int(q.y)==y):continue
+					var k=absi(x-pos.x)+absi(y-pos.y)
+					if k<distance:distance=k;nearest=Vector2i(x,y)
+			if nearest.x<0:return false
+			pos=nearest;c.x=pos.x;c.y=pos.y
+	c.countyLayoutSchema=1
+	if pos.x<0 or pos.y<0 or pos.x>=m.width or pos.y>=m.height or (not m.walk[pos.y*int(m.width)+pos.x] and not Traversal.extra_cell(traversal_definitions,c.traversal,str(c.map),pos) and not LastCall.extra_cell(c,str(c.map),pos) and not (c.map=="guest12" and c.antechamber in ["open","filed"] and pos==Vector2i(14,3))):return false
 	if not c.get("observations") is Array or not c.get("evidence") is Array or not c.get("visited") is Array:return false
 	if c.antechamber!="unseen" and (not c.flags.get("deployed",false) or c.party.is_empty() or not c.observations.has(antechamber_definition.meal) or not c.observations.has(antechamber_definition.bird)):return false
 	if not c.has("recordingTrial"):c.recordingTrial=RecordingTrial.fresh()
@@ -2101,3 +2306,59 @@ func load_case(path=SAVE_PATH)->bool:
 	if c.flags.get("orientation",false) and c.orientationEvent is Dictionary and c.orientationEvent.get("stage")=="unseen":c.orientationEvent=InteractivePrologue.legacy()
 	if not InteractivePrologue.valid(c.orientationEvent,interactive_prologue_definition,c.flags,c.observations):return false
 	cancel_starter_experiment();g=c;last_message="Case restored.";return true
+
+func last_call_interaction(id:String)->Dictionary:
+	var r=g.lastCall;var spec=LastCall.definition()
+	if id=="lastcall-merrin":
+		if g.map!="relay":return {}
+		if r.reported:
+			return witness_pages("MERRIN","merrin",spec.contact_dialogue.reported)
+		if r.outcome!=null:
+			return {"kind":"lastCallChoice","message":spec.contact_dialogue[r.outcome]}
+		if not r.accepted:
+			r.accepted=true
+			var opening=spec.contact_dialogue.opening.duplicate()
+			if g.rheaCase.choice!=null:opening.insert(1,spec.contact_dialogue.ward_connection)
+			if g.witnessCase.reported:opening.append(spec.contact_dialogue.motel_connection)
+			return witness_pages("MERRIN","merrin",opening)
+		return witness_pages("MERRIN","merrin",spec.contact_dialogue.waiting)
+	if not r.accepted:return {}
+	match id:
+		"lastcall-wire","lastcall-log","lastcall-memory","lastcall-console":
+			var record=data.environmentStories[id];var key=id.trim_prefix("lastcall-")
+			if key in ["wire","log"] and g.map!=LastCall.GORGE or key in ["memory","console"] and (g.map!=LastCall.VAULT or r.route==null):return {}
+			if not r[key]:r[key]=true;g.observations.append(id)
+			var response=note(record.text);response.observation={"id":id,"title":record.title,"asset":record.asset,"first":true};return response
+		"lastcall-ground","lastcall-echo":
+			if g.map!=LastCall.GORGE:return {}
+			if r.route!=null:return note("The "+r.route+" crossing is stable. Follow the bridge north.")
+			if not r.wire or not r.log:return note("The cable and watch log disagree with the live signal. Examine both before you commit a route.")
+			var mode=id.trim_prefix("lastcall-")
+			return {"kind":"lastCallRoute","mode":mode,"message":spec.routes[mode].prompt}
+		"lastcall-carrier":
+			if g.map!=LastCall.VAULT or r.route==null:return {}
+			if not r.memory or not r.console:return note("The returned voice is unstable. Read the original tape and inspect the receiver before approaching.")
+			if r.outcome!=null:return note("The receiver is quiet.")
+			if not begin_battle(str(spec.encounter.entity),"last_call","Broadcast Interference",true):return note("Your partners need recovery at Relay 06.")
+			var b=g.battle;b.enemy.hp=int(spec.encounter.hp);b.enemy.maxHp=int(spec.encounter.hp);b.modern=true;b.last_call=LastCall.battle_fresh()
+			var result=witness_pages("THE RETURNED VOICE","tech",spec.encounter.opening);result.kind="battle";return result
+		"lastcall-record":
+			if r.outcome!=null:return note("The original recording can be returned to Merrin. The receiver is no longer repeating it.")
+	return {}
+func choose_last_call_route(mode:String)->Dictionary:
+	var r=g.lastCall
+	if g.battle!=null or g.map!=LastCall.GORGE or not r.wire or not r.log or r.route!=null or mode not in ["ground","echo"] or not nearby("lastcall-"+mode):return {"ok":false}
+	r.route=mode
+	var result=note(LastCall.definition().routes[mode].result)
+	result.ok=true;return result
+func finish_last_call(choice:String)->Dictionary:
+	var r=g.lastCall
+	if g.battle!=null or g.map!="relay" or not nearby("lastcall-merrin") or r.outcome==null or r.reported or choice not in ["keep","erase"] or g.credits>99999965 or g.anchors.Isolation>=10000:return {"ok":false}
+	var spec=LastCall.definition();r.choice=choice;r.reported=true;g.credits+=int(spec.reward.credits);g.anchors[spec.reward.anchor]+=int(spec.reward.quantity)
+	var line=spec.contact_dialogue[choice]
+	var result=witness_pages("MERRIN","merrin",[line,spec.contact_dialogue.ending]);result.ok=true
+	note("The Last Call resolved. +35 CR and one Isolation Anchor.");return result
+func last_call_combat()->Dictionary:
+	if g.battle==null or g.battle.kind!="last_call":return {}
+	var b=g.battle;var expected=LastCall.expected(b)
+	return {"cycles":int(b.last_call.cycles),"chain":int(b.last_call.chain),"expected":expected,"ready":expected=="RELEASE","hint":"Two complete cycles: sample, withstand, reconcile. NEXT: "+expected.to_upper()+(" / DISRUPT" if expected=="Guard" else "")}

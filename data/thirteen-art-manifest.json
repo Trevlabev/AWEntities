@@ -1,0 +1,16 @@
+[
+  {
+    "asset": "assets/world/dressing/chapter-thirteen-tension.webp",
+    "sha256": "c4184a0c5996a4a095a77376c140da60b1793c2046c3f6dba3eaaa50616e70a6",
+    "source": "production/author_thirteen.py",
+    "state": "tension",
+    "rights": "first-party original composition"
+  },
+  {
+    "asset": "assets/world/dressing/chapter-thirteen-settled.webp",
+    "sha256": "03fb8fa159b648772eb4d5263f53a24674dcbf0ca569939414cf940b5fd6a21e",
+    "source": "production/author_thirteen.py",
+    "state": "settled",
+    "rights": "first-party original composition"
+  }
+]

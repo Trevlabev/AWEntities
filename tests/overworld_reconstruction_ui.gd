@@ -28,7 +28,7 @@ func run():
 				break
 		else:ck(false,"field visual hit testing")
 		ck(g.state.g==before,id+" visual composition never alters canonical facts")
-	g.state.visit("road");g.state.g.x=17;g.state.g.y=6;g.load_map();await process_frame
-	await g.do_step(Vector2i.RIGHT);await process_frame
+	g.state.visit("road");g.state.g.x=22;g.state.g.y=5;g.load_map();await process_frame
+	await g.do_step(Vector2i.UP);await process_frame
 	ck(g.state.g.map=="motel","actual physical access transition enters Motel, no duplicate authority")
 	g.queue_free();await process_frame;quit(1 if failures else 0)

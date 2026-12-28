@@ -24,7 +24,7 @@ func run():
 	check(not s.submit_case_theory("00-13","hostile"),"completed case cannot rewrite provisional record")
 	s.visit("operations");pt=s.map_data().points.filter(func(p):return p.id=="certify")[0];s.g.x=int(pt.x)-1;s.g.y=int(pt.y)
 	r=s.interact("certify")
-	check(s.g.completed and r.pages[0].text.contains("protective threshold") and r.pages.size()==3,"actual certification recognizes investigation")
+	check(s.g.completed and r.pages[0].text.contains("protective threshold") and r.pages.size()>=3 and r.pages.all(func(p):return p.text.length()<=180),"actual certification recognizes investigation")
 	var path="user://resonance-case-"+str(Time.get_ticks_usec())+".json"
 	check(s.save_case(path),"save narrative case")
 	var loaded=State.new();check(loaded.load_case(path) and loaded.g.caseTheories["00-13"].conclusion=="protective" and loaded.g.caseTheories["00-13"].revision==2 and loaded.g.completed,"restore case decision and revision")

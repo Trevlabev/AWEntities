@@ -28,7 +28,7 @@ func fight(s):
 	check(tries<40,"battle resolves")
 func _initialize():
 	var s=State.new()
-	check(s.data.maps.size()==25 and s.data.entities.size()==151,"recovered reference, guest rooms and seven independent expedition maps")
+	check(s.data.maps.size()==27 and s.data.maps.has("listening_gorge") and s.data.maps.has("listening_vault") and s.data.entities.size()==151,"recovered reference, guest rooms, expeditions and two connected listening house maps")
 	for id in s.data.maps:
 		var node=load("res://scenes/Map_"+id+".tscn").instantiate()
 		check(node.get_node("Ground") is TileMapLayer and node.get_node("Ground").get_used_cells().size()==int(s.data.maps[id].width*s.data.maps[id].height),"actual editable scene "+id)
@@ -44,8 +44,8 @@ func _initialize():
 	visit(s,"starter4");check(s.choose("AWE-004"),"native partner selection");visit(s,"training");fight(s);check(s.flag("training"),"training flag")
 	visit(s,"heal");visit(s,"rival");fight(s);check(s.flag("rival"),"rival flag");go(s,Vector2i(18,6));visit(s,"deploy");go(s,Vector2i(18,6));check(s.g.map=="road","field deployment")
 	check(not s.valid_cell(Vector2i(4,14),s.map_data()) and s.valid_cell(Vector2i(12,14),s.map_data()),"actual creek/bridge collision")
-	visit(s,"mile-zero");visit(s,"mile-receiver");visit(s,"mile-culvert");go(s,Vector2i(10,2));visit(s,"mile-survey");go(s,Vector2i(10,10));visit(s,"mile-zero");check(s.flag("mileFiled"),"connected native Mile Zero")
-	go(s,Vector2i(18,6));visit(s,"story-keyrack");check(s.g.observations.has("story-keyrack") and s.g.evidence.is_empty(),"independent environmental observation")
+	visit(s,"mile-zero");visit(s,"mile-receiver");visit(s,"mile-culvert");go(s,Vector2i(10,2));visit(s,"mile-survey");go(s,Vector2i(10,18));visit(s,"mile-zero");check(s.flag("mileFiled"),"connected native Mile Zero")
+	go(s,Vector2i(22,4));visit(s,"story-keyrack");check(s.g.observations.has("story-keyrack") and s.g.evidence.is_empty(),"independent environmental observation")
 	visit(s,"clerk");visit(s,"registerClue");go(s,Vector2i(18,6));visit(s,"broadcastClue");check(s.flag("roomAccess"),"canonical three-record threshold")
 	go(s,Vector2i(18,6));visit(s,"occupant");visit(s,"benediction");fight(s);check(s.flag("boss"),"native boss encounter")
 	visit(s,"resolve");check(s.resolve("protect"),"sanctuary decision");go(s,Vector2i(1,6));go(s,Vector2i(1,6));go(s,Vector2i(1,6));go(s,Vector2i(1,6));visit(s,"certify");check(s.g.completed,"native complete main episode")

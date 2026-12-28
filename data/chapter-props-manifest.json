@@ -1,0 +1,115 @@
+{
+  "source": "production/chapter-masters/twelve-pines-props-atlas.png",
+  "master_sha256": "610d19b7d1f6a2714f0338af288ef6c8a77d3ed49e504229adf2ffd253b4c6ab",
+  "provenance": "original generated GreenKappa Labs development assets",
+  "items": [
+    {
+      "id": "writing-bureau",
+      "source_crop": [
+        0,
+        0,
+        512,
+        530
+      ],
+      "alpha_bounds": [
+        104,
+        62,
+        472,
+        503
+      ],
+      "runtime": "assets/world/dressing/chapter-writing-bureau.png",
+      "sha256": "a8e2edd1dd9c6056f9746d20a7267866c99791ffadefde6f9ff9b1896eccf221",
+      "status": "runtime derivative"
+    },
+    {
+      "id": "open-suitcase",
+      "source_crop": [
+        512,
+        0,
+        1024,
+        530
+      ],
+      "alpha_bounds": [
+        81,
+        91,
+        430,
+        490
+      ],
+      "runtime": "assets/world/dressing/chapter-open-suitcase.png",
+      "sha256": "8f685d70f025e8405ffdaa2cc49e1ac9dbde54a14d99045cda1c6b1862a113b5",
+      "status": "runtime derivative"
+    },
+    {
+      "id": "tea-table",
+      "source_crop": [
+        1024,
+        0,
+        1536,
+        530
+      ],
+      "alpha_bounds": [
+        79,
+        69,
+        375,
+        501
+      ],
+      "runtime": "assets/world/dressing/chapter-tea-table.png",
+      "sha256": "ab44880f8c9595d313fb0e649cae8592bf6c91936957a8459b50935b08226b8e",
+      "status": "runtime derivative"
+    },
+    {
+      "id": "cassette-recorder",
+      "source_crop": [
+        0,
+        550,
+        512,
+        1024
+      ],
+      "alpha_bounds": [
+        54,
+        91,
+        477,
+        383
+      ],
+      "runtime": "assets/world/dressing/chapter-cassette-recorder.png",
+      "sha256": "81270829ac149ba84e1a004058eccc5bcece966055344611b89d28be8b846526",
+      "status": "runtime derivative"
+    },
+    {
+      "id": "disconnected-tv",
+      "source_crop": [
+        512,
+        550,
+        1024,
+        1024
+      ],
+      "alpha_bounds": [
+        48,
+        23,
+        434,
+        394
+      ],
+      "runtime": "assets/world/dressing/chapter-disconnected-tv.png",
+      "sha256": "0279a5f60cfd4b63b215ef2da4f77718fa82081bf1be8600c97b4bf2e31189c1",
+      "status": "runtime derivative"
+    },
+    {
+      "id": "breakfast-table",
+      "source_crop": [
+        1000,
+        550,
+        1536,
+        1024
+      ],
+      "alpha_bounds": [
+        10,
+        48,
+        491,
+        394
+      ],
+      "runtime": "assets/world/dressing/chapter-memory-table.png",
+      "sha256": "0219a04222cc97e4a6cd87be98c0cbfd65827297feeff26114edb5734ef97e79",
+      "status": "retained-memory projection, visible only after shared-refuge state opens; never a physical item"
+    }
+  ]
+}

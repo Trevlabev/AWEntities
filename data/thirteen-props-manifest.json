@@ -1,0 +1,70 @@
+[
+  {
+    "asset": "assets/world/dressing/chapter-carrier-radio.png",
+    "sha256": "a6b48650e7946f63f0c418409a2cd764a63c1b09cb1cb8a92bcdeb4aee7d8b8e",
+    "master": "production/chapter-masters/thirteen-prop-atlas.png",
+    "masterSha256": "08a5be8bda8710e708cb15c3d00f6dcb82cbe21afc570c1c0c9096bf5142add0",
+    "crop": [
+      0,
+      0,
+      656,
+      599
+    ],
+    "rights": "original GreenKappa commissioned image generation",
+    "size": [
+      240,
+      222
+    ]
+  },
+  {
+    "asset": "assets/world/dressing/chapter-shelter-table.png",
+    "sha256": "07ffe76630beeb3ab47753ab23f685adf15c4c2b97444f611ff916ccc996344c",
+    "master": "production/chapter-masters/thirteen-prop-atlas.png",
+    "masterSha256": "08a5be8bda8710e708cb15c3d00f6dcb82cbe21afc570c1c0c9096bf5142add0",
+    "crop": [
+      656,
+      0,
+      1312,
+      599
+    ],
+    "rights": "original GreenKappa commissioned image generation",
+    "size": [
+      240,
+      234
+    ]
+  },
+  {
+    "asset": "assets/world/dressing/chapter-coat-bench.png",
+    "sha256": "131bf0e92fdb686eef817c57e2d38de6cd344014097324f3dad38c78b9ee94bd",
+    "master": "production/chapter-masters/thirteen-prop-atlas.png",
+    "masterSha256": "08a5be8bda8710e708cb15c3d00f6dcb82cbe21afc570c1c0c9096bf5142add0",
+    "crop": [
+      0,
+      599,
+      656,
+      1199
+    ],
+    "rights": "original GreenKappa commissioned image generation",
+    "size": [
+      211,
+      240
+    ]
+  },
+  {
+    "asset": "assets/world/dressing/chapter-shelter-anchor.png",
+    "sha256": "160b7b0e4fd13fb41f937e33b540fef26a3c88d9b17c31df283631b9de244f05",
+    "master": "production/chapter-masters/thirteen-prop-atlas.png",
+    "masterSha256": "08a5be8bda8710e708cb15c3d00f6dcb82cbe21afc570c1c0c9096bf5142add0",
+    "crop": [
+      656,
+      599,
+      1312,
+      1199
+    ],
+    "rights": "original GreenKappa commissioned image generation",
+    "size": [
+      121,
+      240
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "asset": "assets/world/dressing/lastcall-gorge.webp",
+    "sha256": "6bbe78e91d3797ab8c63d390bff745210113c31b0a2c08c815c37555e561d585",
+    "source": "original procedural studio composition; existing first-party textures"
+  },
+  {
+    "asset": "assets/world/dressing/floor-listening-vault.webp",
+    "sha256": "b43e7552eb3475e94f272e091895388a0a2cfff0d5778f8a112411caa0765a99",
+    "source": "original procedural studio composition; existing first-party textures"
+  },
+  {
+    "asset": "assets/world/dressing/lastcall-house.png",
+    "sha256": "fda0009be8d38a19abbf895d99bbc1fe12703829d4ce0663deecb47150adcd4b",
+    "source": "original procedural studio composition; existing first-party textures"
+  },
+  {
+    "asset": "assets/encounter/arenas/battle-lastcall.webp",
+    "sha256": "9deb81a3518aee8d2587daf3d53cda8f6be63b2b526c6644e213b256a8979c33",
+    "source": "first-party authored industrial battle arena"
+  },
+  {
+    "asset": "assets/world/dressing/route-lastcall-gorge-v2.png",
+    "sha256": "29657ca7368f3ff20a728860da3ac3d6ff2745799bc138a426e2c23182bab831",
+    "source": "first-party route signage"
+  },
+  {
+    "asset": "assets/world/dressing/route-lastcall-relay-v2.png",
+    "sha256": "d2609aa3dba4e4b565641dd7ed6fa4491e1b1dd51c363e4f2a43a3420fe829d2",
+    "source": "first-party route signage"
+  }
+]

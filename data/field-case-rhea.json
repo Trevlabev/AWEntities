@@ -9,13 +9,13 @@
   "objectX": 30,
   "objectY": 8,
   "offer": [
-    "Remember the emergency contact line? Personnel returned one of my forms. They said somebody completed it for me.",
-    "The carbon copy fell out of the field pouch at the receiver turnout, east of the county sign. Would you bring it to me? If the receiver repeats anything, let your partner listen (Q).",
-    "Please don't file it before I've seen it. I want to know what I wrote, not what the Directorate thinks I wrote."
+    "Before we go to the motel, can I ask you something? A name disappeared from my emergency contact record. Everyone keeps telling me I wrote it wrong.",
+    "I dropped the original carbon copy near the old receiver, east of Twelve Pines. If the receiver is still clicking with its cable disconnected, ask your partner to listen (Q). Follow what it finds.",
+    "I’m going to wait here. Bring the paper back to me, not Personnel. I want to read it myself."
   ],
   "objectText": "A carbon copy of a personnel form, still warm under the wet leaves. The signature reads Rhea; the recipient of the emergency call is E. Ward. On the reverse: If the line comes back empty, somebody will know I tried.",
   "waiting": "The old receiver turnout is past the county sign. Please bring the copy back here if you find it.",
-  "decisionPrompt": "RHEA: E. Ward. I remember her handwriting, but not her face. She taught me how to hear the difference between a voice and a thing imitating it. Her name went missing from my records. You found it. Can we keep the original together? We can also file a sealed copy if I authorize it.",
+  "decisionPrompt": "E. Ward. I remember her handwriting, not her face. She taught me to recognize voices that weren’t real. May I keep the original? We can seal a copy if you want.",
   "responses": {
     "private": [
       "I think I need to keep this for a while. Not all evidence belongs to the people who wrote the filing rules.",

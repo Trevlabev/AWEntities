@@ -12,6 +12,13 @@ func _process(dt):
 func cell(p:Vector2i)->Vector2:return Vector2(p)*24+Vector2(12,17)
 func _draw():
  if state==null:return
+ # The physical receiver continues to twitch even when the optional case
+ # was skipped. Only an earned trace reveals its hidden path.
+ var meter=cell(Vector2i(27,6))+Vector2(3,-30)
+ var phase=.6 if reduced else (sin(elapsed*9.0)+1.0)*.5
+ draw_circle(meter,1.9,Color(.88,.68,.33,.55+.45*phase),true,-1,true)
+ draw_line(meter+Vector2(-5,3),meter+Vector2(4,3),Color(.77,.78,.52,.7),.8,true)
+ if state.g.rheaCase.found:return
  var d=state.receiver_trace_details()
  if d.is_empty() or state.position().distance_to(Vector2i(27,7))>7:return
  var stage=int(d.stage)
@@ -25,6 +32,7 @@ func _draw():
    var u=float(j)/7.0;var p=a.lerp(b,u)+Vector2(sin(u*PI)*4,-sin(u*PI)*4)
    draw_circle(p,1.0,Color(brass.r,brass.g,brass.b,.43),true,-1,true)
  if stage==3:
+  if state.g.rheaCase.found:return
   draw_polyline(PackedVector2Array([current+Vector2(-7,0),current+Vector2(-2,5),current+Vector2(8,-6)]),ghost,1.7,true)
   return
  # A distinctive trace on the ground, not a UI overlay or automatic movement.

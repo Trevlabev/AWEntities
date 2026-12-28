@@ -1,0 +1,102 @@
+{
+  "id": "00-06B",
+  "name": "The Last Call",
+  "contact": "lastcall-merrin",
+  "contact_map": "relay",
+  "reward": {
+    "credits": 35,
+    "anchor": "Isolation",
+    "quantity": 1
+  },
+  "contact_dialogue": {
+    "opening": [
+      "My sister Lena worked at the listening house. The night she vanished, I heard her voice coming down a line that had been cut.",
+      "I kept answering, even when the voice started asking me to come out alone. I don't think it was her.",
+      "Will you follow the line? Find the watch log and the cut cable in the gorge. I need to know what I have been listening to."
+    ],
+    "waiting": [
+      "The trail is east of Relay 06. You can cross the gorge once you understand the signal. Please don't mistake a voice for a person."
+    ],
+    "release": "You found her last recording. It belongs to me, not the station. Can we keep it somewhere quiet, or let it go?",
+    "overpower": "The echo is gone. You brought back the original tape. I need to decide what happens to it, not the station.",
+    "keep": "I want to keep the original in my house. Not on the station’s line.",
+    "erase": "I know what she wanted now. I don't need the station to remember it for me.",
+    "ending": "Thank you for giving me a choice. I’m going to turn the radio off.",
+    "reported": [
+      "I still miss Lena. But when I turn off the lights tonight, the station won’t call me back."
+    ],
+    "ward_connection": "You found Ward’s original form? She used to say we should never confuse a voice with the person who spoke it. That’s why I need you to check this line.",
+    "motel_connection": "Mara told me the missing guests are safe. I’m glad you gave her something real to hold on to."
+  },
+  "routes": {
+    "ground": {
+      "prompt": "Ground the severed line. The near maintenance deck will stabilize, and the carrier pulse will weaken.",
+      "result": "The west maintenance crossing stabilizes. The ground line will soften the pulse.",
+      "damage_during_pulse": 0.55,
+      "incoming_scale": 0.7
+    },
+    "echo": {
+      "prompt": "Follow the echo instead. The far reflection becomes a crossing, but the carrier remains at full strength.",
+      "result": "The east reflected crossing becomes solid. The echo remains stronger.",
+      "damage_during_pulse": 0.3,
+      "incoming_scale": 1.0
+    }
+  },
+  "encounter": {
+    "entity": "AWE-039",
+    "hp": 44,
+    "vulnerability": 1.4,
+    "opening": [
+      "Merrin? Are you there?",
+      "The same phrase comes back, then breaks into a pulse. Observe the first sample, guard or interrupt the pulse, and reconcile the silence. The second cycle needs a field scan."
+    ],
+    "cadence": [
+      [
+        {
+          "action": "Observe",
+          "intent": "charge",
+          "caption": "SAMPLE / OBSERVE THE VOICE"
+        },
+        {
+          "action": "Guard",
+          "alternatives": [
+            "Disrupt"
+          ],
+          "intent": "attack",
+          "move": "Strike",
+          "caption": "PULSE / GUARD OR DISRUPT"
+        },
+        {
+          "action": "Reconcile",
+          "intent": "settle",
+          "caption": "QUIET / RECONCILE THE SIGNAL"
+        }
+      ],
+      [
+        {
+          "action": "Scan Field",
+          "intent": "charge",
+          "caption": "SAMPLE / SCAN THE SOURCE"
+        },
+        {
+          "action": "Guard",
+          "alternatives": [
+            "Disrupt"
+          ],
+          "intent": "attack",
+          "move": "Strike",
+          "caption": "PULSE / GUARD OR DISRUPT"
+        },
+        {
+          "action": "Reconcile",
+          "intent": "settle",
+          "caption": "QUIET / RECONCILE THE SIGNAL"
+        }
+      ]
+    ]
+  },
+  "rhea_midpoint": {
+    "release": "You heard Merrin’s echo and stopped it without destroying the carrier. This room deserves the same patience. Let’s find out what the guests actually want.",
+    "overpower": "Merrin’s receiver is quiet, but the voice was still only a recording. I don’t want to mistake what this room remembers for what its guests want now."
+  }
+}

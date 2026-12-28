@@ -23,7 +23,7 @@ static func resolve(running:bool,map_id:String,flags:Dictionary,has_partner:bool
 	if prelude and context=="rival_theme":return context
 	if battle!=null:
 		if map_id.begins_with("astral"):return "astral_guardian" if battle.kind=="astral_guardian" else "astral_wild"
-		if battle.kind in ["boss","dark_guardian"]:return "boss"
+		if battle.kind in ["boss","dark_guardian","last_call"]:return "boss"
 		return "agent" if battle.trainer else "wild"
 	if not context.is_empty():return context
 	return region(map_id,flags,has_partner)

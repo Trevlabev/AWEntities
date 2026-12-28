@@ -15,7 +15,16 @@ func run():
 	var choice=m.layer.find_children("*","Button",true,false).filter(func(b):return b.text=="HOLD SILENCE")
 	ck(choice.size()==1,"actual silence button")
 	if choice.size()==1:choice[0].pressed.emit();await process_frame
-	ck(not m.modal and m.state.recording_status()=="armed","committed choice exits modal and changes objective")
+	ck(m.modal and m.state.recording_status()=="unseen" and m.layer.name=="RecordingSilence","no premature record during observation")
+	var stop=m.layer.find_children("*","Button",true,false).filter(func(b):return b.text=="CANCEL TEST")
+	ck(stop.size()==1,"explicit safe cancellation")
+	if stop.size()==1:stop[0].pressed.emit();await process_frame
+	ck(m.state.recording_status()=="unseen","cancelled test cannot forge result")
+	m.handle(m.state.interact("story-guest-eight-screen"));await process_frame
+	choice=m.layer.find_children("*","Button",true,false).filter(func(b):return b.text=="HOLD SILENCE")
+	if choice.size()==1:choice[0].pressed.emit();await process_frame
+	await create_timer(10.5).timeout
+	ck(not m.modal and m.state.recording_status()=="armed","actual ten-second observation commits once and changes objective")
 	var signal_node=m.world.get_node("Objects/Point_story-guest-eight-screen/RetainedVoice")
 	ck(not signal_node.visible,"no fake response before inspection")
 	m.handle(m.state.interact("story-guest-eight-screen"));await process_frame

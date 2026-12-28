@@ -1,0 +1,68 @@
+{
+  "authority": "presentation of existing map and two canonical crossings; no independent truth",
+  "assets": [
+    {
+      "file": "assets/world/dressing/routework-bridge.png",
+      "sha256": "4fb8ed1799055928ecb8820767a846c8ed2109b0cd49b6c43bc930dfea6356e1",
+      "dimensions": [
+        96,
+        288
+      ],
+      "source": "original GreenKappa art and hand-authored procedural composition, production/author_living_routes.py"
+    },
+    {
+      "file": "assets/world/dressing/routework-clearing.webp",
+      "sha256": "c477d74e7b0e792f9950dc705704b175d69b4639f026352e687f676909620569",
+      "dimensions": [
+        1440,
+        960
+      ],
+      "source": "original GreenKappa art and hand-authored procedural composition, production/author_living_routes.py"
+    },
+    {
+      "file": "assets/world/dressing/routework-ledger.png",
+      "sha256": "e77e346f4f9da0d90380bcd4e6ab491d093432408ce8a1497554f84dc2c297e8",
+      "dimensions": [
+        126,
+        129
+      ],
+      "source": "original GreenKappa art and hand-authored procedural composition, production/author_living_routes.py"
+    },
+    {
+      "file": "assets/world/dressing/routework-monument.png",
+      "sha256": "74c18cf561eb2ad4d2a625477d00161bf9862bc36f58d48481379490618e53c6",
+      "dimensions": [
+        142,
+        119
+      ],
+      "source": "original GreenKappa art and hand-authored procedural composition, production/author_living_routes.py"
+    },
+    {
+      "file": "assets/world/dressing/routework-receiver.png",
+      "sha256": "7265d281174d137c0ebe2bde8f61ec62006217f22cda9aa4d64ac2a000b08497",
+      "dimensions": [
+        164,
+        154
+      ],
+      "source": "original GreenKappa art and hand-authored procedural composition, production/author_living_routes.py"
+    },
+    {
+      "file": "assets/world/dressing/routework-road.webp",
+      "sha256": "b204ba17f4f3dbadeb0fcb08f6e9a87a204a6905c1c87fc14fd55093f1cae0ca",
+      "dimensions": [
+        1632,
+        1056
+      ],
+      "source": "original GreenKappa art and hand-authored procedural composition, production/author_living_routes.py"
+    },
+    {
+      "file": "assets/world/dressing/routework-survey.png",
+      "sha256": "96b4f307b9bde6247cd59d7b4391f83e3265b42b0ed5689be32db4c231989487",
+      "dimensions": [
+        151,
+        139
+      ],
+      "source": "original GreenKappa art and hand-authored procedural composition, production/author_living_routes.py"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "asset": "assets/world/dressing/county-layout-road.webp",
+    "sha256": "ed3ed94a97ff3aed35177ce83c71b8bc9fdbf2393bb30ab660ca037f68a5ee8b",
+    "size": [
+      1632,
+      1056
+    ],
+    "source": "GreenKappa original terrain atlas + authored county route geometry"
+  },
+  {
+    "asset": "assets/world/dressing/county-layout-clearing.webp",
+    "sha256": "800154f02e91e57d8278c6737137d5e67da608073ad2e36b76cf204a451c585b",
+    "size": [
+      1440,
+      960
+    ],
+    "source": "GreenKappa original terrain atlas + authored county route geometry"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "asset": "assets/world/dressing/chapter-guest04.webp",
+    "sha256": "659608613eb9f6159ffa2f46b8cf72555b6a0229107a071e3d66fbb60bd6a8d6",
+    "original": "production/author_twelve_pines_chapter.py",
+    "room": "guest04",
+    "rights": "first-party original deterministic material; existing furniture and collision unchanged"
+  },
+  {
+    "asset": "assets/world/dressing/chapter-guest08.webp",
+    "sha256": "83d91627ddee64ba9b093ee6d3def13f92bd27a0a94470dee86aea98ad82ac87",
+    "original": "production/author_twelve_pines_chapter.py",
+    "room": "guest08",
+    "rights": "first-party original deterministic material; existing furniture and collision unchanged"
+  },
+  {
+    "asset": "assets/world/dressing/chapter-guest12.webp",
+    "sha256": "b49cf83a3a41e897a5069ef835947334e2147483aa448ea2fbf1909c2b3ac60e",
+    "original": "production/author_twelve_pines_chapter.py",
+    "room": "guest12",
+    "rights": "first-party original deterministic material; existing furniture and collision unchanged"
+  }
+]

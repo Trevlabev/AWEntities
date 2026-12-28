@@ -18,7 +18,7 @@ func run():
  var bays=m.world.get_node("FloorDetails/CompatibilityArchitecture")
  for id in ["starter1","starter4","starter7"]:
   var bay=bays.get_node("Bay_"+id);var plate=bay.get_node("SpecimenStatus")
-  ck(not bay.get_node("BayNumber").visible and plate.visible and plate.z_index==4,"visible non-overlapped lab nameplate "+id)
+  ck(not bay.get_node("BayNumber").visible and plate.visible and plate.z_index==0 and m.world.get_node("FloorDetails").get_index()<m.world.get_node("Objects").get_index() and m.player.z_index==0,"visible nameplate paints behind recruit "+id)
  ck(m.world.get_node("Objects/PortalLabel_operations").text=="FIELD OPS","clear lab exit sign")
  ck(not m.state.field_objectives().any(func(x):return x.id=="operations"),"locked lab exit not promoted")
  for a in m.find_children("*","AudioStreamPlayer",true,false):a.stop()

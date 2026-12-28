@@ -32,5 +32,5 @@ func run():
  s.evidence("broadcast");s.g.flags.roomAccess=true;ck("thirteen" in ids(s),"Room XIII known only after clearance")
  s.visit("thirteen");s.g.x=2;s.g.y=6;ck(ids(s)==["occupant"],"witness before carrier")
  s.g.flags.spoke=true;ck("benediction" in ids(s),"carrier revealed after witness")
- s.g.flags.boss=true;ck(ids(s)==["resolve"],"actual resolution control")
+ s.g.flags.boss=true;ck("resolve" in ids(s) and "rhea-thirteen" in ids(s),"actual resolution control and optional Rhea conversation")
  print("GUIDANCE FAILURES ",fail);quit(1 if fail else 0)

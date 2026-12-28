@@ -10,13 +10,18 @@ func near(m,id):
 func run():
 	var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
 	m.start_case();m.state.choose("AWE-004");m.state.g.flags.deployed=true;m.state.visit("guest04");near(m,"story-guest-four-card");m.load_map()
-	m.handle(m.state.interact("story-guest-four-card"));m.close_panel()
+	m.handle(m.state.interact("story-guest-four-card"));await process_frame
+	var pickup=m.layer.find_children("*","Button",true,false).filter(func(n):return n.text=="CARRY POSTCARD")
+	check(pickup.size()==1,"actual optional pickup at writing desk")
+	if pickup.size()==1:pickup[0].pressed.emit();await process_frame
+	check(m.attachment_carry and m.state.attachment_status()=="unseen" and is_instance_valid(m.player.get_node_or_null("CarriedPostcard")),"visible uncommitted carry")
+	check(not m.world.get_node("Objects/Point_story-guest-four-card").visible,"card leaves table while carried")
 	near(m,"story-guest-four-case");m.handle(m.state.interact("story-guest-four-case"));await process_frame
 	var btn=m.layer.find_children("*","Button",true,false).filter(func(n):return n.text=="PLACE IT IN THE POCKET")
 	check(btn.size()==1,"actual physical test offered after examination")
 	if btn.size()==1:btn[0].pressed.emit();await process_frame
 	var objs=m.world.get_node("Objects")
-	check(m.state.attachment_status()=="placed" and not objs.get_node("Point_story-guest-four-card").visible and objs.get_node("DisplacedPostcard").visible,"actual postcard relocates visually")
+	check(not m.attachment_carry and m.state.attachment_status()=="placed" and not objs.get_node("Point_story-guest-four-card").visible and objs.get_node("DisplacedPostcard").visible,"actual postcard relocates visually")
 	m.close_panel();m.state.visit("hall");m.state.visit("guest04");near(m,"story-guest-four-card");m.load_map();await process_frame
 	objs=m.world.get_node("Objects")
 	check(objs.get_node("Point_story-guest-four-card").visible and not objs.get_node("DisplacedPostcard").visible and objs.get_node("RestoredPostcardSignal").visible,"actual room restoration visible after return")

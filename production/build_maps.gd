@@ -201,8 +201,8 @@ func _initialize():
 		if not material.is_empty():
 			var plate=Sprite2D.new();plate.name="ContinuousFloor";plate.texture=load("res://assets/world/dressing/floor-"+material+".webp");plate.centered=false
 			plate.scale=Vector2(float(m.width)*CELL/plate.texture.get_width(),float(m.height)*CELL/plate.texture.get_height());plate.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;attach(root,root,plate)
-		if id in ["road","clearing"]:
-			var terrain=Sprite2D.new();terrain.name="OutdoorTerrain";terrain.texture=load("res://assets/world/dressing/outdoor-"+id+".webp");terrain.centered=false;terrain.scale=Vector2(.5,.5);terrain.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;attach(root,root,terrain)
+		if id in ["road","clearing","listening_gorge"]:
+			var terrain=Sprite2D.new();terrain.name="OutdoorTerrain";terrain.texture=load("res://assets/world/dressing/lastcall-gorge.webp" if id=="listening_gorge" else "res://assets/world/dressing/outdoor-"+id+".webp");terrain.centered=false;terrain.scale=Vector2(.5,.5);terrain.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;attach(root,root,terrain)
 		var deco=Node2D.new();deco.name="FloorDetails";attach(root,root,deco)
 		if id=="lab":compatibility_architecture(root,deco,m)
 		if not profiles[id].walls.is_empty():
@@ -232,10 +232,15 @@ func _initialize():
 			var o=m.obstacles[i];var foot=Vector2((o.x+o.w/2.0)*CELL,(o.y+o.h)*CELL)
 			if m.theme=="forest" and o.asset=="fir":
 				for j in range(int(o.w)):
-					var key=["forest-hemlock","pine","forest-cedar","forest-dead-snag","evergreen"][(i+j)%5];prop(root,objects,key,Vector2((o.x+j+.5)*CELL,foot.y),Vector2(52,67+maxf(0,o.h-1)*12),"Tree_%d_%d"%[i,j])
+					var key=["forest-hemlock","pine","forest-cedar","forest-dead-snag","evergreen"][(i+j)%5]
+					var extent=Vector2(52,67+maxf(0,o.h-1)*12)
+					if o.get("county_authored",false):
+						key=["forest-hemlock","forest-cedar","forest-moss-boulder","forest-hemlock","forest-basalt-outcrop","forest-dead-snag"][int(o.x+j*3+o.y*7)%6]
+						extent=Vector2(43,32) if key in ["forest-moss-boulder","forest-basalt-outcrop"] else Vector2(47,62+(i+j)%4*5)
+					prop(root,objects,key,Vector2((o.x+j+.5)*CELL,foot.y),extent,"Tree_%d_%d"%[i,j])
 			else:
 				prop(root,objects,o.asset,foot,Vector2(o.w*CELL+5,maxf(34,o.h*CELL+24)),"Obstacle_%d"%i)
-		if id in ["road","clearing"]:forest_understory(root,objects,m,id)
+		if id in ["road","clearing","listening_gorge"]:forest_understory(root,objects,m,id)
 		for d in m.doors:
 			var key="map-open"
 			if d.has("gate"):key="map-locked"
@@ -254,6 +259,7 @@ func _initialize():
 			caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.set_meta("portal_label",d);attach(root,objects,caption)
 			# Actual authored destination, not a fabricated scene connection.
 		for p in m.points:
+			if id=="road" and p.id in ["field-wagon","rhea-field","rhea-form"]:continue # dynamic existing field projections
 			var feet=Vector2(p.x*CELL+12,p.y*CELL+21)
 			var size=Vector2(29,38) if p.kind=="npc" else Vector2(38,46) if p.kind=="pod" else Vector2(42,48) if p.kind=="story" else Vector2(33,37)
 			var tabletop=id.begins_with("guest") and str(p.asset) in ["guest-postcard","guest-tape","guest-bird"]

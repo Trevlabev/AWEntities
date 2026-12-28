@@ -64,6 +64,7 @@ func run():
 	await m.do_step(Vector2i.DOWN);await cue(m,"return");check(m.state.g.map=="expedition","return cue fires on actual committed expedition exit")
 	await create_timer(9.1).timeout;await cue(m,"hq");check(m.music_one_shot.is_empty(),"return natural completion restores expedition hub cue")
 	m.state.visit("operations");m.state.g.flags.resolved=true;m.state.g.x=14;m.state.g.y=7;m.load_map();m.handle(m.state.interact("certify"));await cue(m,"ending")
-	m.advance_page();m.advance_page();m.advance_page();await cue(m,"hq")
+	while not m.page_queue.is_empty():m.advance_page()
+	m.advance_page();await cue(m,"hq")
 	for player in m.find_children("*","AudioStreamPlayer",true,false):player.stop()
 	await create_timer(.8).timeout;m.queue_free();await process_frame;print("MUSIC DIRECTOR FAILURES ",failures);quit(1 if failures else 0)

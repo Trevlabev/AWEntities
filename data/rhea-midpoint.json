@@ -4,37 +4,37 @@
   "x": 16,
   "y": 8,
   "opening": [
-    "I heard Cal's voice on the radio. The hallway gets shorter each time it plays.",
-    "Inez, Cal and Noor could still be in there. We can't risk letting anyone else walk into this.",
-    "I'll block the entrance if you want. But do you think we should leave the door alone until we find out what's behind it?"
+    "That was Cal’s voice on the radio. Did you see the hallway move?",
+    "Inez, Cal and Noor might be behind that door. I don’t want to trap them in there.",
+    "I can keep the corridor clear. What do you think we should do?"
   ],
   "choices": {
     "secure": {
       "label": "SECURE THE WING",
-      "description": "Prioritize witness safety before escalating the investigation.",
+      "description": "Keep the guests safe. Stop anyone else entering.",
       "reply": [
         "I'll keep everyone else out of the corridor. You find the guests.",
         "Take your partner with you. Call me if you need help."
       ],
-      "boss": "Rhea has cleared the corridor. Stop the transmitter without closing the shelter."
+      "boss": "Rhea stays at the entrance until you call."
     },
     "understand": {
       "label": "UNDERSTAND FIRST",
-      "description": "Resolve what the room is preserving before deciding how to contain it.",
+      "description": "Find out what the room is trying to do.",
       "reply": [
         "All right. I'll wait here. Find out what the room is doing before we touch it.",
         "If the radio starts again, get away from the door. I'll be here."
       ],
-      "boss": "Rhea is waiting near the entrance. Find out what the radio is doing."
+      "boss": "Rhea leaves the door open while you investigate."
     },
     "uncertain": {
       "label": "WE NEED BOTH",
-      "description": "Do not choose between safety and inquiry before the evidence supports it.",
+      "description": "Keep people safe while we learn what is happening.",
       "reply": [
         "I'll keep the corridor clear and leave the door alone.",
         "Go ahead. I'll be right here if the hallway changes again."
       ],
-      "boss": "Rhea has secured the corridor. The door is untouched."
+      "boss": "Rhea keeps the corridor clear, leaving the door alone."
     }
   }
 }

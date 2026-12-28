@@ -382,16 +382,16 @@
     ],
     "lights": [
       [
-        8,
-        8
+        6,
+        5
       ],
       [
-        18,
+        22,
+        4
+      ],
+      [
+        27,
         6
-      ],
-      [
-        25,
-        18
       ]
     ],
     "atmosphere": "mist",
@@ -686,8 +686,8 @@
         5
       ],
       [
-        15,
-        9
+        21,
+        12
       ],
       [
         24,
@@ -1734,5 +1734,59 @@
     "atmosphere": "mist",
     "battle": "dark",
     "floor": "dark-platform"
+  },
+  "listening_gorge": {
+    "label": "LISTENING GORGE",
+    "ink": "#a4c2bf",
+    "tint": "#8193a6",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [
+      [
+        5,
+        18
+      ],
+      [
+        8,
+        12
+      ],
+      [
+        21,
+        12
+      ],
+      [
+        14,
+        2
+      ]
+    ],
+    "atmosphere": "mist",
+    "battle": "",
+    "floor": ""
+  },
+  "listening_vault": {
+    "label": "LISTENING HOUSE",
+    "ink": "#a6b6a7",
+    "tint": "#8d9fb2",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [
+      [
+        5,
+        4
+      ],
+      [
+        21,
+        4
+      ],
+      [
+        13,
+        5
+      ]
+    ],
+    "atmosphere": "",
+    "battle": "lastcall",
+    "floor": "listening-vault"
   }
 }
