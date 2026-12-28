@@ -4,29 +4,29 @@
     {
       "speaker": "CASE OFFICER",
       "role": "officer",
-      "text": "Mara at Twelve Pines called us at midnight. Three guests are missing. Her register lists twelve rooms, but a key marked thirteen keeps coming back."
+      "text": "You have two cases you can investigate. Three guests at Twelve Pines vanished last night. June is still missing after her Astral test."
     },
     {
       "speaker": "CASE OFFICER",
       "role": "officer",
-      "text": "The radio is copying the guests' voices and asking her to open doors. She knows it isn't them."
+      "text": "At Twelve Pines, Mara has thirteen keys for twelve rooms. The radio copies the missing guests' voices. Help her find the real people."
     },
     {
       "speaker": "CASE OFFICER",
       "role": "officer",
-      "text": "Speak to Mara, look at her register and check the corridor radio. Find out whether the guests are safe before you try to contain anything."
+      "text": "Speak to Mara, read her register and check the corridor radio. Find out whether the guests are safe before trying to contain anything."
     },
     {
       "speaker": "AGENT RHEA",
       "role": "rhea",
       "pose": "talk",
       "sceneAction": "rhea_dispatch",
-      "text": "I'll check the road. Meet me outside. Mara has been on her own all night."
+      "text": "I'll check the road. Meet me outside if you choose Twelve Pines. Mara's been on her own all night."
     },
     {
       "speaker": "CASE OFFICER",
       "role": "officer",
-      "text": "Your partner is ready. Stillwater is east. The new door north leads to Expeditions. If you want to help find June, speak to the technician there."
+      "text": "Twelve Pines is east. To find June, go north to Bureau Expeditions and speak with the technician. You can investigate either case first."
     }
   ]
 }

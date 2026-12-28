@@ -1,8 +1,44 @@
 [
- {"speaker":"INSTRUCTOR VALE","role":"vale","pose":"talk","sceneAction":"lab_overview","text":"Welcome to Applied Phenomena. Nothing in this room has been cleared because it is harmless. Each enclosure was designed around what its occupant actually does."},
- {"speaker":"INSTRUCTOR VALE","role":"vale","pose":"talk","sceneAction":"lab_memetic","text":"Whisplet answers a voice before imitating it. We removed every recorded voice from this chamber. It still calls for someone."},
- {"speaker":"INSTRUCTOR VALE","role":"vale","pose":"talk","sceneAction":"lab_patterned","text":"Motif repeats the shapes it observes. If you stand still, it settles. It does not want a command. It wants a pattern it understands."},
- {"speaker":"INSTRUCTOR VALE","role":"vale","pose":"concern","sceneAction":"lab_astral","text":"Facet appears in two places at once. We stopped measuring which one is real. That was the first useful decision we made."},
- {"speaker":"AGENT RHEA","role":"rhea","pose":"talk","sceneAction":"lab_rhea","text":"See the way they're waiting? Maybe we're being assessed, not the other way around."},
- {"speaker":"INSTRUCTOR VALE","role":"vale","pose":"talk","sceneAction":"lab_overview","text":"Observe each chamber. Choose the relationship you can take responsibility for, not the one you think you can control."}
+  {
+    "speaker": "INSTRUCTOR VALE",
+    "role": "vale",
+    "pose": "talk",
+    "sceneAction": "lab_overview",
+    "text": "June's search is open, but we need a partner to follow phenomena we can't sense. Meet three candidates. None of them have to go with you."
+  },
+  {
+    "speaker": "INSTRUCTOR VALE",
+    "role": "vale",
+    "pose": "talk",
+    "sceneAction": "lab_memetic",
+    "text": "Whisplet answers your voice. Try an echo, or listen and let it call back."
+  },
+  {
+    "speaker": "INSTRUCTOR VALE",
+    "role": "vale",
+    "pose": "talk",
+    "sceneAction": "lab_patterned",
+    "text": "Motif responds to pattern. Trace one for it and see what changes."
+  },
+  {
+    "speaker": "INSTRUCTOR VALE",
+    "role": "vale",
+    "pose": "concern",
+    "sceneAction": "lab_astral",
+    "text": "Facet occupies two places at once. Try lining up its reflection."
+  },
+  {
+    "speaker": "AGENT RHEA",
+    "role": "rhea",
+    "pose": "talk",
+    "sceneAction": "lab_rhea",
+    "text": "I want to find June. I'll be ready to go when you are. Meet Vale for practice once you've chosen."
+  },
+  {
+    "speaker": "INSTRUCTOR VALE",
+    "role": "vale",
+    "pose": "talk",
+    "sceneAction": "lab_overview",
+    "text": "Choose a partner, then meet me at the middle station. We'll practice Observe, Reconcile and Guard. Then Rhea will help with a supervised match."
+  }
 ]

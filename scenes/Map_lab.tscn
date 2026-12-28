@@ -18,7 +18,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/AWE-004-front.png" id="16_f0u4x"]
 [ext_resource type="Texture2D" path="res://assets/sprites/AWE-007-front.png" id="17_34sjm"]
 [ext_resource type="Texture2D" path="res://assets/sprites/map-console.png" id="18_q8ram"]
-[ext_resource type="Texture2D" path="res://assets/sprites/map-officer.png" id="19_whyon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/map-vale.png" id="19_whyon"]
 [ext_resource type="Texture2D" path="res://assets/sprites/map-rhea.png" id="20_h2yte"]
 [ext_resource type="Texture2D" path="res://assets/world/bureau-transfer.png" id="21_7rhfs"]
 
@@ -1447,10 +1447,10 @@ scale = Vector2(0.19791667, 0.19791667)
 texture = ExtResource("19_whyon")
 offset = Vector2(0, -96)
 metadata/point = {
-"asset": "map-officer",
+"asset": "map-vale",
 "id": "training",
 "kind": "npc",
-"label": "TRAINING",
+"label": "INSTRUCTOR VALE",
 "x": 10.0,
 "y": 9.0
 }

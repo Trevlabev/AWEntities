@@ -601,7 +601,13 @@ func requisition(id:String)->bool:
 	return true
 func main_assignment()->Dictionary:
 	var result=Cases.main_assignment(case_definitions,g.flags)
-	if flag("register") and g.orientationDebrief==null and g.map in ["reception","orientation"]:result.description=attendance_objective()
+	if flag("register") and g.orientationDebrief==null and g.map in ["reception","orientation"] and not g.visited.has("lab"):
+		result.title="The Missing Attendance";result.location="Reception and Briefing";result.description=attendance_objective()
+		# Orientation incident and the attendance report are separate steps;
+		# the dossier must not show Compatibility before the report is filed.
+		result.done=1
+	elif g.map in ["lab","operations"] and not flag("resolved"):
+		result.description=room_objective()
 	return result
 # Both the HUD and case file project the same existing evidence ledger.
 func attendance_objective()->String:
@@ -637,6 +643,10 @@ func register_recruit(name_in:String)->Dictionary:
 	g.name=cleaned;g.flags.register=true
 	var result=witness_pages("PERSONNEL OFFICER","officer",["Welcome, "+cleaned+". Your instructor is Vale. We expected three recruits today; June hasn't returned from a test.","Before Briefing, help Rhea check June's punch clock on the east side and her mail on the west shelf. Take what you find to Vale."]);result.ok=true
 	note("Personnel registration recorded for "+cleaned+".");return result
+func lab_intro_pages()->Array:
+	var pages=JSON.parse_string(FileAccess.get_file_as_string("res://data/lab-reveal.json"))
+	if g.orientationDebrief==null:pages[0].text="To investigate phenomena safely, you'll need a partner who can sense things we miss. Meet three candidates. None of them are being ordered to go with you."
+	return pages
 func prologue_objective()->String:
 	return InteractivePrologue.objective(g.orientationEvent,interactive_prologue_definition)
 func prologue_response_target()->String:
@@ -1050,7 +1060,17 @@ func room_objective()->String:
 	if g.map=="dark_station":return "Return south to Last Street." if flag("darkFiled") else "Platform three is north." if flag("darkStationCleared") else "Read the departures board and talk to June."
 	if g.map=="dark_platform":return "Return south when ready." if flag("darkFiled") else "Find the signal switch and the loudspeaker."
 
-	if g.map=="lab" and flag("rival") and g.rheaMotivation==null and not flag("deployed"):return "Field Operations is east. Rhea would like a word before departure (optional)."
+	if g.map=="lab":
+		if g.party.is_empty():return "Meet a partner at one of the three chambers."
+		if not flag("training"):return "Speak to Vale at the middle station for training."
+		if not flag("rival"):return "Meet Rhea at the right station for evaluation."
+		if g.rheaMotivation==null and not flag("deployed"):return "Talk to Rhea, or go east to Field Operations."
+		return "Field Operations is east."
+	if g.map=="operations":
+		if flag("resolved"):return "File your report at Certification." if not flag("certification") else "Speak with Rhea." if g.closingChoice==null else "Preliminary certification complete."
+		if not flag("deployed"):return "Speak to the case officer for field clearance."
+		if flag("darkFiled"):return "East: Twelve Pines. June is safe." if flag("darkReunited") else "East: Twelve Pines. North: meet June at Expeditions."
+		return "Choose an investigation — east: Twelve Pines; north: June."
 	if g.map=="road":
 		if flag("resolved"):return "Return west to Field Operations for certification."
 		if g.rheaCase.offered and g.rheaCase.found and g.rheaCase.choice==null:return "Return the form to Rhea, or travel east to Twelve Pines."
@@ -1933,7 +1953,7 @@ func training_details()->Dictionary:
 	var b=g.battle
 	if b==null or b.kind!="training" or not b.has("calibration_step"):return {}
 	var stage=int(b.calibration_step)
-	var prompts=["Open Protocol. Observe the drawing.","Reconcile to establish resonance.","Guard before the next response.","Finish the lesson. No attack is needed."]
+	var prompts=["Observe to read the drawing.","Reconcile to establish resonance.","Guard to brace your partner.","Finish the lesson; no attack needed."]
 	return {"stage":stage,"ready":stage==3 and b.observed and b.synced and b.guard,"prompt":prompts[stage],"next":["Observe","Reconcile","Guard",""][stage]}
 func advance_training(b:Dictionary,arg:String):
 	if b.kind!="training" or not b.has("calibration_step"):return

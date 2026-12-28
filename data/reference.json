@@ -1262,9 +1262,9 @@
           "x": 10,
           "y": 9,
           "id": "training",
-          "label": "TRAINING",
+          "label": "INSTRUCTOR VALE",
           "kind": "npc",
-          "asset": "map-officer"
+          "asset": "map-vale"
         },
         {
           "x": 15,

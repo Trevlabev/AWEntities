@@ -236,7 +236,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.28 ALPHA  /  MISSING ATTENDANCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.29 ALPHA  /  FIELD CLEARANCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -763,6 +763,13 @@ func refresh_field_objects():
 	if incident:incident.refresh()
 	var objects=world.get_node("Objects")
 	refresh_key_environment(objects)
+	if state.g.map=="lab":
+		var bays=world.get_node_or_null("FloorDetails/CompatibilityArchitecture")
+		if bays:
+			var vale_sign=bays.get_node_or_null("Zone_training") as Label
+			var rhea_sign=bays.get_node_or_null("Zone_rival") as Label
+			if vale_sign:vale_sign.text="VALE / CLEARED" if state.flag("training") else "VALE / PRACTICE"
+			if rhea_sign:rhea_sign.text="RHEA / CLEARED" if state.flag("rival") else "RHEA / MATCH"
 	if state.g.map=="reception":
 		var actor=objects.get_node_or_null("Point_rhea-reception") as Sprite2D
 		if actor==null:
@@ -1008,11 +1015,7 @@ func refresh_hud():
 	var objective=state.room_objective()
 	if m.map in ["reception","orientation"]:
 		objective=state.attendance_objective() if not m.visited.has("lab") or m.orientationDebrief!=null else "Compatibility lab is east."
-	if m.map=="lab":
-		objective="Meet any of the three partners." if m.party.is_empty() else "Meet Vale at the middle station for training." if not state.flag("training") else "Meet Rhea at the right station (heal first if needed)." if not state.flag("rival") else state.room_objective() if m.rheaMotivation==null and not state.flag("deployed") else "Field Operations is east."
-	if m.map=="operations" and not state.flag("deployed"):objective="Speak to the Case Officer for your assignment."
-	if m.map=="operations" and state.flag("deployed"):objective="East: Twelve Pines. North: find June."
-	if m.map=="operations" and state.flag("resolved"):objective="File your report at Certification." if not state.flag("certification") else "Speak with Rhea." if m.closingChoice==null else "Preliminary certification complete."
+	if m.map in ["lab","operations"]:objective=state.room_objective()
 	if m.map=="thirteen" and state.flag("resolved"):objective=state.room_objective()
 	if m.map=="thirteen" and state.flag("boss") and not state.flag("resolved"):objective="Resolve the Room Anchor."
 	if m.map=="annex":objective=state.annex_objective()
@@ -1881,8 +1884,7 @@ func show_orientation_debrief():
 	layer.add_child(button("NOT YET",Vector2(19,251),Vector2(438,23),close_panel))
 func show_lab_intro():
 	if not state.lab_intro_pending():return
-	var pages=JSON.parse_string(FileAccess.get_file_as_string("res://data/lab-reveal.json"))
-	show_pages(pages,finish_lab_intro)
+	show_pages(state.lab_intro_pages(),finish_lab_intro)
 func finish_lab_intro():
 	if state.complete_lab_intro():state.save_case()
 	close_panel()
@@ -1897,11 +1899,11 @@ func show_compatibility_dossier(id:String):
 	if reduced_scene_motion:field.settle()
 	var subject=image(layer,texture(id+"-front"),Vector2(27,58),Vector2(158,158));subject.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(label(id+"   /   CLEARED",Vector2(28,218),Vector2(160,15),10,GOLD))
-	var relation={"AWE-001":"A voice looking for another voice. Let Whisplet answer before asking it to speak.","AWE-004":"A pattern that responds to patience. Motif repeats a gesture when it feels understood.","AWE-007":"Facet keeps one foot in a place we cannot reach. It opens a path when it trusts you."}
+	var relation={"AWE-001":"Whisplet listens for a response. Echo its call to meet it. Its Pulse can help you learn how a signal behaves.","AWE-004":"Motif repeats shapes it sees. Trace its pattern to meet it. Tessellate is its own patterned attack.","AWE-007":"Facet appears in two places at once. Align its reflection to meet it. It attacks with Fold."}
 	layer.add_child(label(data_name(id).to_upper(),Vector2(207,52),Vector2(251,26),20,PAPER))
 	layer.add_child(label(affinity.to_upper()+"  /  LEVEL "+str(int(u.level)),Vector2(208,79),Vector2(250,16),11,affinity_tint(affinity)))
 	var profile=label(str(int(u.maxHp))+" HP   ·   "+str(u.moves[0]),Vector2(208,105),Vector2(251,18),13,GOLD);profile.name="StarterCombatProfile";layer.add_child(profile)
-	var desc=label(str(e.concept)+". "+str(relation.get(id,"")),Vector2(208,132),Vector2(252,65),12,PAPER);desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(desc)
+	var desc=label(str(relation.get(id,e.concept)),Vector2(208,132),Vector2(252,65),12,PAPER);desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(desc)
 	var contact=state.starter_contact_details(id)
 	var meet=button("MEET "+data_name(id).to_upper() if contact.choice.is_empty() else "FIRST CONTACT / REVISIT",Vector2(208,207),Vector2(250,27),func():show_starter_contact(id));meet.name="MeetStarter";layer.add_child(meet)
 	var bind=button("BIND PARTNER",Vector2(19,251),Vector2(260,24),func():
@@ -3090,20 +3092,33 @@ func render_battle_controls(mode:String="commands"):
 	if mode=="commands":
 		# The first surface is the actual action surface, not a nested list of
 		# commands. All owned ordinary techniques are one press away.
-		battle_controls.add_child(label("QUICK TECHNIQUES",Vector2(10,189),Vector2(235,15),10,GOLD))
+		var calibration=state.training_details()
+		battle_controls.add_child(label("GUIDED PRACTICE" if not calibration.is_empty() else "QUICK TECHNIQUES",Vector2(10,189),Vector2(235,15),10,GOLD))
 		battle_controls.add_child(label("FIELD OPERATIONS",Vector2(257,189),Vector2(211,15),10,GOLD))
-		var names=state.g.party[int(state.g.active)].moves.filter(func(n):return n!="Guard")
-		for i in range(mini(6,names.size())):
-			var name=str(names[i]);var d=state.move_details(name)
-			var c=battle_button(name+"  ·  "+str(d.pp),Vector2(8+(i%2)*121,205+floor(i/2.0)*20),Vector2(117,18),func():battle_use("move",name))
-			decorate_command(c,"technique",affinity_tint(d.type));c.name="Quick_"+name.validate_node_name();c.set_meta("quick_move",name);c.set_meta("move_id",name);c.disabled=not d.allowed;c.tooltip_text=move_hint(d);c.add_theme_font_size_override("font_size",9)
-			c.mouse_entered.connect(func():set_battle_detail(move_hint(d)));c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
-		var guidance=State.Phenomena.hint(b)
+		if not calibration.is_empty():
+			# Present the three real procedural actions immediately. Players can
+			# still open full techniques and practice damaging moves if desired.
+			var lesson_actions=["Observe","Reconcile","Guard"]
+			var lesson_labels=["Observe · read response","Reconcile · build resonance","Guard · brace partner"]
+			for i in range(3):
+				var name=lesson_actions[i];var d=state.move_details(name)
+				var c=battle_button(lesson_labels[i],Vector2(8,205+i*20),Vector2(238,18),func():battle_use("move",name))
+				c.name="Lesson_"+name;c.set_meta("move_id",name);c.disabled=not d.allowed
+				decorate_command(c,"protocol",GOLD if name==calibration.next else BureauTheme.STABLE if i<int(calibration.stage) else BureauTheme.STEEL,name==calibration.next)
+				c.add_theme_font_size_override("font_size",10);c.tooltip_text=move_hint(d)
+				c.mouse_entered.connect(func():set_battle_detail(move_hint(d)));c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
+		else:
+			var names=state.g.party[int(state.g.active)].moves.filter(func(n):return n!="Guard")
+			for i in range(mini(6,names.size())):
+				var name=str(names[i]);var d=state.move_details(name)
+				var c=battle_button(name+"  ·  "+str(d.pp),Vector2(8+(i%2)*121,205+floor(i/2.0)*20),Vector2(117,18),func():battle_use("move",name))
+				decorate_command(c,"technique",affinity_tint(d.type));c.name="Quick_"+name.validate_node_name();c.set_meta("quick_move",name);c.set_meta("move_id",name);c.disabled=not d.allowed;c.tooltip_text=move_hint(d);c.add_theme_font_size_override("font_size",9)
+				c.mouse_entered.connect(func():set_battle_detail(move_hint(d)));c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
+		var guidance=calibration.prompt if not calibration.is_empty() else State.Phenomena.hint(b)
 		var signal_case=state.last_call_combat()
 		if not signal_case.is_empty():guidance=signal_case.hint
 		battle_detail=label(guidance if not guidance.is_empty() else "Select a technique or review its effect.",Vector2(9,266),Vector2(239,19),9,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
 		var choices=[["PROTOCOL","protocol",func():render_battle_controls("protocol")],["BIND","bind",func():render_battle_controls("bind")],["FIELD KIT","bind",func():render_battle_controls("items")],["PARTY","party",show_battle_switch],["DOSSIER","dossier",func():render_battle_controls("dossier")],["WITHDRAW","withdraw",func():battle_use("retreat","")],["TECHNIQUES","technique",func():render_battle_controls("techniques")],["LOG","dossier",func():render_battle_controls("log")]]
-		var calibration=state.training_details()
 		if not calibration.is_empty():choices[5]=["FINISH LESSON","protocol",func():battle_use("calibrate","complete")]
 		if not signal_case.is_empty():choices[5]=["RELEASE SIGNAL","protocol",func():battle_use("last_call","release")]
 		for i in range(choices.size()):

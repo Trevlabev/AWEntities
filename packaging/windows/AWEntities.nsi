@@ -1,22 +1,22 @@
 Unicode true
 !include "MUI2.nsh"
 Name "AWEntities: IRREGULAR"
-OutFile "AWEntities-IRREGULAR-0.28-Setup.exe"
+OutFile "AWEntities-IRREGULAR-0.29-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\GreenKappaLabs\AWEntities"
 InstallDirRegKey HKCU "Software\GreenKappaLabs\AWEntities" "InstallDir"
 RequestExecutionLevel user
 SetCompressor zlib
-VIProductVersion "0.28.0.0"
+VIProductVersion "0.29.0.0"
 VIAddVersionKey "ProductName" "AWEntities: IRREGULAR"
 VIAddVersionKey "CompanyName" "GreenKappa Labs"
 VIAddVersionKey "FileDescription" "AWEntities: IRREGULAR Windows installer"
-VIAddVersionKey "FileVersion" "0.28.0.0"
+VIAddVersionKey "FileVersion" "0.29.0.0"
 VIAddVersionKey "LegalCopyright" "GreenKappa Labs"
 !define MUI_ICON "installer.ico"
 !define MUI_UNICON "installer.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "AWEntities: IRREGULAR"
-!define MUI_WELCOMEPAGE_TEXT "Install Episode Zero: THE MISSING ATTENDANCE (0.28 Alpha). The game runs locally and preserves its saved cases in your Windows user data."
+!define MUI_WELCOMEPAGE_TEXT "Install Episode Zero: FIELD CLEARANCE (0.29 Alpha). The game runs locally and preserves its saved cases in your Windows user data."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\AWEntities.exe"
 !define MUI_FINISHPAGE_RUN_NOTCHECKED
 !insertmacro MUI_PAGE_WELCOME
@@ -39,7 +39,7 @@ Section "AWEntities game (required)" SEC_CORE
  CreateShortcut "$SMPROGRAMS\GreenKappa Labs\AWEntities IRREGULAR.lnk" "$INSTDIR\AWEntities.exe"
  WriteRegStr HKCU "Software\GreenKappaLabs\AWEntities" "InstallDir" "$INSTDIR"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GreenKappaLabs.AWEntities" "DisplayName" "AWEntities: IRREGULAR"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GreenKappaLabs.AWEntities" "DisplayVersion" "0.28"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GreenKappaLabs.AWEntities" "DisplayVersion" "0.29"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GreenKappaLabs.AWEntities" "Publisher" "GreenKappa Labs"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GreenKappaLabs.AWEntities" "DisplayIcon" "$INSTDIR\AWEntities.exe"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GreenKappaLabs.AWEntities" "UninstallString" '"$INSTDIR\Uninstall.exe"'
