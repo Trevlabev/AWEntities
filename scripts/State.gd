@@ -989,8 +989,8 @@ func enter_realm(id:String)->Dictionary:
 		var lines=["The return tether holds. June is safely back at the Bureau. The old lights are still here; you can investigate what happened without looking for her."] if id=="astral" else ["The street is quiet. June is back at the Bureau. The train no longer calls her name."]
 		var recap=realm_page("RECRUIT","",lines);recap.ok=true;return recap
 	var r=realm_page("JUNE","june",realm_story[id].arrival);r.pages[0].speaker="ARRIVAL";r.pages[0].role="";r.pages[0].erase("sceneAction");r.ok=true;return r
-func realm_page(speaker:String,role:String,lines:Array)->Dictionary:
-	var r=witness_pages(speaker,role,lines)
+func realm_page(speaker:String,role:String,lines:Array,expression:String="neutral")->Dictionary:
+	var r=witness_pages(speaker,role,lines,expression)
 	for p in r.pages:
 		p.pose="talk"
 		if role=="june":p.sceneAction="june_realm"
@@ -1013,7 +1013,7 @@ func resolve_dark(choice:String)->Dictionary:
 		r.kind="battle";r.ok=true;return r
 	if not flag("darkSignal") or g.credits>99999965:return {"ok":false}
 	g.flags.darkFiled=true;g.realmChoices.dark="silence";g.credits+=35
-	var r=realm_page("JUNE","june",realm_story.dark.silence)
+	var r=realm_page("JUNE","june",realm_story.dark.silence,"relieved")
 	var growth=award_field_growth(4)
 	r.pages.append({"speaker":"FIELD RECORD","role":"","asset":"realm-signal","text":"The Dark Place expedition is complete. +35 CR. "+growth});r.ok=true;return r
 func realm_interaction(id:String)->Dictionary:
@@ -1031,13 +1031,13 @@ func realm_interaction(id:String)->Dictionary:
 		"realm-june-return":
 			if not flag("darkFiled"):return {}
 			g.flags.darkReunited=true
-			return realm_page("JUNE","june",realm_story.dark.reunion[str(g.realmChoices.dark)])
-		"dark-june-platform":return realm_page("JUNE","june",realm_story.dark.platform_june)
+			return realm_page("JUNE","june",realm_story.dark.reunion[str(g.realmChoices.dark)],"relieved")
+		"dark-june-platform":return realm_page("JUNE","june",realm_story.dark.platform_june,"concern")
 		"realm-return-desk":
 			if flag("darkFiled"):return realm_page("FIELD TECHNICIAN","",["June came through! Vale has been sitting with her. She's over by the return desk.", "Go talk to her. She asked me to thank you."])
 			if flag("astralFiled"):return realm_page("FIELD TECHNICIAN","",["You brought back a ticket from the Astral Plane? Let me see. Platform three, 11:17. That's the call we heard last night.", "The other array will take you to that street. Go when you're ready."])
 			return realm_page("FIELD TECHNICIAN","",["The return tether will bring you here. If your partner needs rest, the recovery case is in Field Operations."])
-		"astral-guide":return realm_page("JUNE","june",realm_story.astral.guide)
+		"astral-guide":return realm_page("JUNE","june",realm_story.astral.guide,"concern")
 		"astral-approach-west","astral-approach-east":
 			var key="astralLampWest" if id.ends_with("west") else "astralLampEast"
 			var r=realm_observe(id,key)
@@ -1058,7 +1058,7 @@ func realm_interaction(id:String)->Dictionary:
 		"dark-ticket":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["The ticket is still stamped 11:17. The paper has dried, even in the rain."])
 			realm_observe(id,"darkTicket");return realm_page("JUNE","june",realm_story.dark.ticket)
-		"dark-june-street":return realm_page("JUNE","june",realm_story.dark.street_june)
+		"dark-june-street":return realm_page("JUNE","june",realm_story.dark.street_june,"concern")
 		"dark-board":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["Every departure now reads CANCELLED. The last train is finally gone."])
 			realm_observe(id,"darkBoard");return realm_page("JUNE","june",realm_story.dark.board)
@@ -1066,7 +1066,7 @@ func realm_interaction(id:String)->Dictionary:
 			g.flags.darkJune=true;return realm_page("JUNE","june",realm_story.dark.june)
 		"dark-signal":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["The signal is quiet. The exit light is still on."])
-			realm_observe(id,"darkSignal");return realm_page("JUNE","june",realm_story.dark.signal)
+			realm_observe(id,"darkSignal");return realm_page("JUNE","june",realm_story.dark.signal,"focused")
 		"dark-speaker":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["The speaker is silent. The platform is empty. Follow the stairs south to the waiting room."])
 			return {"kind":"darkResolution","message":realm_story.dark.resolution,"can_silence":flag("darkSignal")}
@@ -1657,9 +1657,9 @@ func witness_status()->Dictionary:
 	for id in WITNESS_RECORDS:
 		if g.observations.has(id):found+=1
 	return {"found":found,"eligible":found==3 or (flag("resolved") and Aftercare.ORDER.all(func(id):return aftercare_status(id)==3)),"offered":g.witnessCase.offered,"choice":g.witnessCase.choice,"reported":g.witnessCase.reported}
-func witness_pages(speaker:String,role:String,lines:Array)->Dictionary:
+func witness_pages(speaker:String,role:String,lines:Array,expression:String="neutral")->Dictionary:
 	var pages=[]
-	for line in lines:pages.append({"speaker":speaker,"role":role,"text":line})
+	for line in lines:pages.append({"speaker":speaker,"role":role,"text":line,"expression":expression})
 	note(speaker+": "+str(lines[-1]))
 	return {"kind":"dialogue","message":str(lines[-1]),"pages":pages}
 func choose_witness(choice:String)->bool:
@@ -1670,17 +1670,17 @@ func choose_witness(choice:String)->bool:
 func mara_witness_dialogue()->Dictionary:
 	var status=witness_status()
 	if status.reported:
-		return witness_pages("MARA","mara",["I left the radio unplugged. The guests can return whenever they want, or not at all.","Their rooms will stay as they left them until I hear otherwise. Thank you."])
+		return witness_pages("MARA","mara",["I left the radio unplugged. The guests can return whenever they want, or not at all.","Their rooms will stay as they left them until I hear otherwise. Thank you."],"relieved")
 	if status.choice!=null:
 		if g.credits>99999965 or int(g.anchors.Material)>=10000:return note("Make room for the field requisition before handing in the witness record.")
 		g.witnessCase.reported=true;g.credits+=35;g.anchors.Material+=1
 		if status.choice=="private":
-			return witness_pages("MARA","mara",["All three? Thank goodness. I kept checking the parking lot. I won't ask where they are.","Inez's sister’s name, Cal's broken radio, Noor's little bird... I understand why none of them came back. I'll keep the front desk quiet.","You can file the case without names. Take these supplies. Please come back if they need anything. +35 CR / one Material Anchor."])
-		return witness_pages("MARA","mara",["A note. 'All three are safe.' That's all it says. That's enough.","I don't need the room number. I’ll put it under the desk where nobody can read it but me.","Take these supplies. And thank you for not making their story public. +35 CR / one Material Anchor."])
+			return witness_pages("MARA","mara",["All three? Thank goodness. I kept checking the parking lot. I won't ask where they are.","Inez's sister’s name, Cal's broken radio, Noor's little bird... I understand why none of them came back. I'll keep the front desk quiet.","You can file the case without names. Take these supplies. Please come back if they need anything. +35 CR / one Material Anchor."],"relieved")
+		return witness_pages("MARA","mara",["A note. 'All three are safe.' That's all it says. That's enough.","I don't need the room number. I’ll put it under the desk where nobody can read it but me.","Take these supplies. And thank you for not making their story public. +35 CR / one Material Anchor."],"relieved")
 	if status.eligible:
-		return witness_pages("MARA","mara",["Inez, Cal and Noor. They all came down in the same minute, each carrying something different.","If you find them, ask what they want me to know. Please don't announce their names over the radio."])
+		return witness_pages("MARA","mara",["Inez, Cal and Noor. They all came down in the same minute, each carrying something different.","If you find them, ask what they want me to know. Please don't announce their names over the radio."],"focused")
 	if flag("resolved"):
-		return witness_pages("MARA","mara",["The radio stopped. I was so used to hearing it that the quiet startled me.","You don't have to tell me where the guests are, or what they said. Just knowing they have somewhere safe is enough.","I'll leave their cups here. When they're ready, they know where to find me. Thank you for coming back."])
+		return witness_pages("MARA","mara",["The radio stopped. I was so used to hearing it that the quiet startled me.","You don't have to tell me where the guests are, or what they said. Just knowing they have somewhere safe is enough.","I'll leave their cups here. When they're ready, they know where to find me. Thank you for coming back."],"relieved")
 	return interview_details("clerk")
 func interview_details(id:String)->Dictionary:
 	if not witness_interviews.has(id) or not nearby(id) or not point_available(id) or g.battle!=null:return {}

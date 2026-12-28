@@ -12,6 +12,7 @@
       "role": "rhea",
       "pose": "concern",
       "sceneAction": "carrier_signal",
+      "expression": "focused",
       "text": "See how the doorway closes every time the radio speaks? The room is trying to keep that voice outside. We need to stop the transmission, not the room."
     },
     {
@@ -74,6 +75,7 @@
       "role": "rhea",
       "pose": "talk",
       "sceneAction": "rhea_closing",
+      "expression": "relieved",
       "text": "Mara called. Noor came downstairs for tea. Inez started writing again. Cal is waiting for her to say she’s ready. I think they’ll be all right."
     },
     {

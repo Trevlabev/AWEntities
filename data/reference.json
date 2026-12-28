@@ -34145,6 +34145,7 @@
         {
           "speaker": "MARA",
           "role": "mara",
+          "expression": "concern",
           "text": "Please find them. Read the register here, then check that radio in the corridor. Their three old rooms are empty; you can look inside, but don't take their things. I need to know they're safe.",
           "sceneAction": "mara_desk",
           "pose": "concern"

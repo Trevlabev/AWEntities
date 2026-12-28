@@ -91,3 +91,9 @@ Character Creator is integrated into Personnel registration and the field termin
 - Restores full-resolution 128×192 recruit walking sprites across eight looks: original frames for the default and newly authored whole-character idle/walk art for the other seven. Existing customization and saved identities remain intact. Right profiles are reflected from the matching authored left views.
 - Four location-specific 960×576 encounter stages for Compatibility Lab, Access Road, Logging Cut and Listening Gorge.
 - Twelve original anticipation/action poses for Whisplet, Motif and Facet, selected during canonical battle presentation; existing art remains the idle and reduced-motion fallback.
+
+## 0.33.0 Alpha — Case Records
+
+- Nine original item illustrations: all three field supplies and the three attendance records and three Missing Room records.
+- Case-file and debrief inspection opens original full record text and art only when discovery is earned. Inspecting a record does not alter case state.
+- Nine portrait-expression variants for Rhea, Mara and June, selected by explicitly authored existing scene beats. Neutral portraits and static reduced-motion presentation remain available.

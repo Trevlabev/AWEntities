@@ -1,0 +1,290 @@
+[
+  {
+    "key": "supply-salve",
+    "runtime": "res://assets/ui/evidence/supply-salve.png",
+    "master_sha256": "ade88dba63e4d10e9a5e3b50579418b89d197e21664b75e4dd3886d1696e41a0",
+    "crop": [
+      36,
+      43,
+      474,
+      333
+    ],
+    "sha256": "8fd82b088d5fecae81eded7fc8a452bc6fdf905160526fd5a2344585e565d529",
+    "size": [
+      340,
+      340
+    ]
+  },
+  {
+    "key": "supply-cell",
+    "runtime": "res://assets/ui/evidence/supply-cell.png",
+    "master_sha256": "ade88dba63e4d10e9a5e3b50579418b89d197e21664b75e4dd3886d1696e41a0",
+    "crop": [
+      619,
+      5,
+      834,
+      334
+    ],
+    "sha256": "21301ace741a4f6a8b0bca275860f4ee14f5be931b418056da99db17ac4557d9",
+    "size": [
+      340,
+      340
+    ]
+  },
+  {
+    "key": "supply-buffer",
+    "runtime": "res://assets/ui/evidence/supply-buffer.png",
+    "master_sha256": "ade88dba63e4d10e9a5e3b50579418b89d197e21664b75e4dd3886d1696e41a0",
+    "crop": [
+      974,
+      28,
+      1418,
+      338
+    ],
+    "sha256": "f914e3b530393cad26df7b32b9a35712cfa7328a997e98e8852d3f35512d1fb7",
+    "size": [
+      340,
+      340
+    ]
+  },
+  {
+    "key": "record-punchcards",
+    "runtime": "res://assets/ui/evidence/record-punchcards.png",
+    "master_sha256": "ade88dba63e4d10e9a5e3b50579418b89d197e21664b75e4dd3886d1696e41a0",
+    "crop": [
+      27,
+      373,
+      477,
+      695
+    ],
+    "sha256": "feb8a61cf112410b2c4e747cf6868ba85c95545af147357942b9ae595d8b1b9e",
+    "size": [
+      340,
+      340
+    ]
+  },
+  {
+    "key": "record-mail",
+    "runtime": "res://assets/ui/evidence/record-mail.png",
+    "master_sha256": "ade88dba63e4d10e9a5e3b50579418b89d197e21664b75e4dd3886d1696e41a0",
+    "crop": [
+      519,
+      360,
+      919,
+      684
+    ],
+    "sha256": "7be55845bc471552baeb2f49f0ce24a2bded3684ceb85f37dea3cc465fcaad34",
+    "size": [
+      340,
+      340
+    ]
+  },
+  {
+    "key": "record-telephone",
+    "runtime": "res://assets/ui/evidence/record-telephone.png",
+    "master_sha256": "ade88dba63e4d10e9a5e3b50579418b89d197e21664b75e4dd3886d1696e41a0",
+    "crop": [
+      949,
+      382,
+      1433,
+      696
+    ],
+    "sha256": "899eec9026b537cebf26185406880c91cba9cd807b29216d18a94602b7e9679e",
+    "size": [
+      340,
+      340
+    ]
+  },
+  {
+    "key": "record-testimony",
+    "runtime": "res://assets/ui/evidence/record-testimony.png",
+    "master_sha256": "ade88dba63e4d10e9a5e3b50579418b89d197e21664b75e4dd3886d1696e41a0",
+    "crop": [
+      37,
+      713,
+      433,
+      1078
+    ],
+    "sha256": "b5cc733e773082784eda12abcb59d71c6f2f315cc3887837ee3a3987aca62201",
+    "size": [
+      340,
+      340
+    ]
+  },
+  {
+    "key": "record-register",
+    "runtime": "res://assets/ui/evidence/record-register.png",
+    "master_sha256": "ade88dba63e4d10e9a5e3b50579418b89d197e21664b75e4dd3886d1696e41a0",
+    "crop": [
+      469,
+      738,
+      946,
+      1074
+    ],
+    "sha256": "31bc127ee49d2cf405d3203fa2c451988f82096a61f77c20e6741b37b1058aff",
+    "size": [
+      340,
+      340
+    ]
+  },
+  {
+    "key": "record-signal",
+    "runtime": "res://assets/ui/evidence/record-signal.png",
+    "master_sha256": "ade88dba63e4d10e9a5e3b50579418b89d197e21664b75e4dd3886d1696e41a0",
+    "crop": [
+      1005,
+      707,
+      1411,
+      1082
+    ],
+    "sha256": "1a77f3ebe236856d20e5aeba6cc5d93f0dc15b04e633a96659016b108b10025b",
+    "size": [
+      340,
+      340
+    ]
+  },
+  {
+    "key": "rhea-concern",
+    "runtime": "res://assets/cinematic/portraits/expressions/rhea-concern.webp",
+    "master_sha256": "0c4281d863ba76078faa880b762bbaeef6f7c972814f0a207d90e47269d0e76e",
+    "crop": [
+      1,
+      1,
+      419,
+      415
+    ],
+    "sha256": "a0c69c7a48fb72a79c3689fe0696755b132edb9141da6d1b4097bd8148c0286d",
+    "size": [
+      400,
+      400
+    ]
+  },
+  {
+    "key": "rhea-relieved",
+    "runtime": "res://assets/cinematic/portraits/expressions/rhea-relieved.webp",
+    "master_sha256": "0c4281d863ba76078faa880b762bbaeef6f7c972814f0a207d90e47269d0e76e",
+    "crop": [
+      421,
+      1,
+      840,
+      415
+    ],
+    "sha256": "60b0602c3543363385d9a9dbb13e406b2fc82cd279e228d8d0b5dff702020843",
+    "size": [
+      400,
+      400
+    ]
+  },
+  {
+    "key": "rhea-focused",
+    "runtime": "res://assets/cinematic/portraits/expressions/rhea-focused.webp",
+    "master_sha256": "0c4281d863ba76078faa880b762bbaeef6f7c972814f0a207d90e47269d0e76e",
+    "crop": [
+      842,
+      1,
+      1260,
+      415
+    ],
+    "sha256": "df84b11124196c21a5028a56f2afefc3f041e7eb4e36219f13cade7872089afc",
+    "size": [
+      400,
+      400
+    ]
+  },
+  {
+    "key": "mara-concern",
+    "runtime": "res://assets/cinematic/portraits/expressions/mara-concern.webp",
+    "master_sha256": "0c4281d863ba76078faa880b762bbaeef6f7c972814f0a207d90e47269d0e76e",
+    "crop": [
+      1,
+      417,
+      419,
+      830
+    ],
+    "sha256": "5b210c3b5615478cd309f4c2a5d74e7eaca39044ddb87b9cbb027562379bbf3b",
+    "size": [
+      400,
+      400
+    ]
+  },
+  {
+    "key": "mara-relieved",
+    "runtime": "res://assets/cinematic/portraits/expressions/mara-relieved.webp",
+    "master_sha256": "0c4281d863ba76078faa880b762bbaeef6f7c972814f0a207d90e47269d0e76e",
+    "crop": [
+      421,
+      417,
+      840,
+      830
+    ],
+    "sha256": "2c55eb40a4c081c34be2b4776e4b85fdc3dc4cb8161fe06771fa0bea231b9330",
+    "size": [
+      400,
+      400
+    ]
+  },
+  {
+    "key": "mara-focused",
+    "runtime": "res://assets/cinematic/portraits/expressions/mara-focused.webp",
+    "master_sha256": "0c4281d863ba76078faa880b762bbaeef6f7c972814f0a207d90e47269d0e76e",
+    "crop": [
+      842,
+      417,
+      1260,
+      830
+    ],
+    "sha256": "719f3eaacc8a7a9d83583bfad6884b11e0171e43403c8c2d7cc0f313fda558be",
+    "size": [
+      400,
+      400
+    ]
+  },
+  {
+    "key": "june-concern",
+    "runtime": "res://assets/cinematic/portraits/expressions/june-concern.webp",
+    "master_sha256": "0c4281d863ba76078faa880b762bbaeef6f7c972814f0a207d90e47269d0e76e",
+    "crop": [
+      1,
+      832,
+      419,
+      1246
+    ],
+    "sha256": "e537d7a0cf8767a272eb4cd4e0d50b8a1aa6687bbe103be6ed08d74040cc56ea",
+    "size": [
+      400,
+      400
+    ]
+  },
+  {
+    "key": "june-relieved",
+    "runtime": "res://assets/cinematic/portraits/expressions/june-relieved.webp",
+    "master_sha256": "0c4281d863ba76078faa880b762bbaeef6f7c972814f0a207d90e47269d0e76e",
+    "crop": [
+      421,
+      832,
+      840,
+      1246
+    ],
+    "sha256": "7a674280dfe1ce4a3872124603401fee893324e95c016ae7b9caccb7e6d98447",
+    "size": [
+      400,
+      400
+    ]
+  },
+  {
+    "key": "june-focused",
+    "runtime": "res://assets/cinematic/portraits/expressions/june-focused.webp",
+    "master_sha256": "0c4281d863ba76078faa880b762bbaeef6f7c972814f0a207d90e47269d0e76e",
+    "crop": [
+      842,
+      832,
+      1260,
+      1246
+    ],
+    "sha256": "e0fbc67578701f614b7eec6198e581a4ced78c3bdd259efc349e7515e5cf1798",
+    "size": [
+      400,
+      400
+    ]
+  }
+]

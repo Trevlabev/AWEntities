@@ -179,7 +179,7 @@ func clear(node):
 	if is_instance_valid(node):
 		node.queue_free()
 func texture(key:String)->Texture2D:
-	for path in ["res://assets/world/dressing/"+key+".svg","res://assets/world/dressing/"+key+".png","res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
+	for path in ["res://assets/ui/evidence/"+key+".png","res://assets/world/dressing/"+key+".svg","res://assets/world/dressing/"+key+".png","res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
 		if ResourceLoader.exists(path):return load(path)
 	return load("res://assets/sprites/map-console.png")
 # Configure minimum-size-affecting properties before assigning authored
@@ -237,7 +237,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.32 ALPHA  /  FIELD ART",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.33 ALPHA  /  CASE RECORDS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -1927,6 +1927,26 @@ func show_attendance_phone(record:Dictionary):
 func finish_attendance_incident():
 	if state.orientation_details().can_file:show_orientation_debrief()
 	else:close_panel()
+# Evidence illustrations are presentation-only; the recorded discovery is
+# still the canonical source, and hidden information never becomes visible.
+const EVIDENCE_ART={"story-punchclock":"record-punchcards","story-quality-misdirected-mail":"record-mail","call":"record-telephone","clerk":"record-testimony","register":"record-register","broadcast":"record-signal"}
+func inspect_case_evidence(id:String,back:Callable):
+	var discovered=state.g.observations.has(id) or state.g.evidence.has(id)
+	if not discovered or not EVIDENCE_ART.has(id):return
+	var title="";var body=""
+	if state.data.environmentStories.has(id):
+		var record=state.data.environmentStories[id];title=record.title;body=record.text
+	elif state.data.caseEvidence.has(id):
+		title={"clerk":"Mara’s testimony","register":"Guest register","broadcast":"Recorded signal"}.get(id,id);body=state.data.caseEvidence[id]
+	else:return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FiledEvidenceInspection"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,34)
+	layer.add_child(label("FILED EVIDENCE / "+title.to_upper(),Vector2(22,17),Vector2(436,22),14,GOLD))
+	rect(layer,Vector2(22,48),Vector2(182,181),Color("#203039"))
+	var art=image(layer,texture(EVIDENCE_ART[id]),Vector2(27,53),Vector2(172,171));art.name="EvidenceArtwork";art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var sc=ScrollContainer.new();sc.position=Vector2(215,52);sc.size=Vector2(241,175);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var note=Label.new();note.text=body;note.custom_minimum_size.x=231;note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;note.add_theme_font_size_override("font_size",13);note.add_theme_color_override("font_color",PAPER);sc.add_child(note)
+	layer.add_child(button("BACK TO FILE",Vector2(22,242),Vector2(436,24),back))
 func show_orientation_debrief():
 	var d=state.orientation_details()
 	if not d.can_file:close_panel();return
@@ -1934,6 +1954,14 @@ func show_orientation_debrief():
 	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),31)
 	layer.add_child(label("FILE 00-00 / THE MISSING ATTENDANCE",Vector2(19,15),Vector2(440,20),14,GOLD))
 	var portrait=image(layer,speaker_portrait("vale"),Vector2(19,54),Vector2(114,114),true);portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var record_ids=["story-punchclock","story-quality-misdirected-mail","call"]
+	var record_labels=["CLOCK","MAIL","CALL"]
+	for i in range(record_ids.size()):
+		var id=record_ids[i]
+		if not state.g.observations.has(id):continue
+		var btn=button("",Vector2(19+i*38,174),Vector2(35,40),func():inspect_case_evidence(id,show_orientation_debrief))
+		btn.name="InspectAttendance_"+str(i);btn.icon=texture(EVIDENCE_ART[id]);btn.expand_icon=true;btn.tooltip_text="Inspect filed "+record_labels[i].to_lower()+" record";btn.add_theme_constant_override("icon_max_width",28);layer.add_child(btn)
+		layer.add_child(label(record_labels[i],Vector2(20+i*38,215),Vector2(34,14),8,GOLD))
 	var text=label(str(d.prompt),Vector2(147,51),Vector2(310,62),12,PAPER);text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(text)
 	layer.add_child(label("3 / 3  RECORDS RECOVERED   ·   VALE",Vector2(147,114),Vector2(310,15),10,GOLD))
 	var row=0
@@ -2248,9 +2276,12 @@ func show_scene_choice(speaker:String,role:String,body:String,choices:Array):
 		var b=button(choices[i][0],Vector2(12+i*width,262),Vector2(width-4,22),choices[i][1]);b.set_meta("preferred_focus",i==0);layer.add_child(b)
 func show_pages(pages:Array,done:Callable):
 	page_queue=pages.duplicate(true);panel_done=done;advance_page()
-func speaker_portrait(role:String)->Texture2D:
+func speaker_portrait(role:String,expression:String="neutral")->Texture2D:
 	if role=="recruit" and RecruitAppearance.valid(state.g.get("recruitAppearance")):
 		return RecruitAppearance.portrait_texture(state.recruit_appearance())
+	if expression in ["concern","relieved","focused"]:
+		var expressive="res://assets/cinematic/portraits/expressions/"+role+"-"+expression+".webp"
+		if ResourceLoader.exists(expressive):return load(expressive)
 	var path="res://assets/cinematic/portraits/"+role+".webp"
 	return load(path) if ResourceLoader.exists(path) else null
 func animate_speaker(icon:TextureRect,role:String,expression:String="talk"):
@@ -2316,7 +2347,9 @@ func advance_page():
 		role="recruit";p.speaker=state.g.name
 	var portrait="map-"+role
 	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
-	var face=speaker_portrait(role)
+	var expression=str(p.get("expression","neutral"))
+	if expression=="neutral" and p.get("pose","")=="concern":expression="concern"
+	var face=speaker_portrait(role,expression)
 	if face!=null:show_speaker_page(p,role,face)
 	else:show_panel(p.speaker,p.text,[["CONTINUE",advance_page]],str(p.get("asset",portrait)))
 func close_panel():
@@ -2808,13 +2841,24 @@ func show_case_theory(id:String):
 	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),31)
 	layer.add_child(label("CASE "+id+"  /  "+str(d.title).to_upper(),Vector2(20,18),Vector2(330,22),15,GOLD))
 	if d.has("findings"):layer.add_child(button("OPTIONAL "+str(d.findings.filter(func(f):return f.filed).size())+"/3",Vector2(360,14),Vector2(100,24),show_case_findings))
-	layer.add_child(label("EVIDENCE  /  "+str(d.found)+"/"+str(d.required.size()),Vector2(20,44),Vector2(204,15),10,GOLD))
+	layer.add_child(label("EVIDENCE  /  "+str(d.found)+"/"+str(d.required.size())+" · SELECT IMAGE",Vector2(20,44),Vector2(204,15),10,GOLD))
 	layer.add_child(label("PROVISIONAL UNDERSTANDING",Vector2(248,44),Vector2(212,15),10,GOLD))
 	var y=64
 	for e in d.evidence:
 		rect(layer,Vector2(20,y),Vector2(204,55),Color("#23383b") if e.available else Color("#192a30"))
-		layer.add_child(label(str(e.label)+( " / FILED" if e.available else " / MISSING"),Vector2(26,y+4),Vector2(192,15),10,GOLD))
-		var t=label(str(e.summary),Vector2(26,y+20),Vector2(192,32),9,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t);y+=61
+		var key=str(e.id)
+		if e.available and EVIDENCE_ART.has(key):
+			var btn=button("",Vector2(25,y+3),Vector2(48,48),func():inspect_case_evidence(key,func():show_case_theory(id)))
+			btn.name="InspectEvidence_"+key;btn.icon=texture(EVIDENCE_ART[key]);btn.expand_icon=true;btn.add_theme_constant_override("icon_max_width",41);btn.tooltip_text="Inspect filed "+str(e.label).to_lower();layer.add_child(btn)
+			layer.add_child(label(str(e.label),Vector2(79,y+4),Vector2(141,15),10,GOLD))
+			# Short complete captions fit the two-line board. The original
+			# record remains intact in the inspection view.
+			var captions={"clerk":"Guests sought refuge before Key XIII appeared.","register":"Reverse: Safe. Do not retrieve.","broadcast":"Copied voices. Door followed the signal."}
+			var summary=label(str(captions.get(key,e.summary)),Vector2(79,y+20),Vector2(141,33),9,PAPER);summary.name="EvidenceCaption_"+key;summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(summary)
+		else:
+			layer.add_child(label(str(e.label)+" / MISSING",Vector2(26,y+4),Vector2(192,15),10,GOLD))
+			var t=label(str(e.summary),Vector2(26,y+20),Vector2(192,32),9,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
+		y+=61
 	y=64
 	for c in d.conclusions:
 		var choice=str(c.id)
@@ -2893,7 +2937,7 @@ func show_journal(mode:String="assignments"):
 		if state.g.observations.is_empty():dossier_line(list,"NO OBSERVATIONS FILED","Examine unusual objects while exploring. Your discoveries appear here.")
 		for id in state.g.observations:
 			if not state.data.environmentStories.has(id):continue
-			var o=state.data.environmentStories[id];dossier_line(list,o.title.to_upper()+" · "+str(state.data.maps[o.map].name),o.text,o.asset,"Observation_"+id)
+			var o=state.data.environmentStories[id];dossier_line(list,o.title.to_upper()+" · "+str(state.data.maps[o.map].name),o.text,str(EVIDENCE_ART.get(id,o.asset)),"Observation_"+id)
 	elif mode=="entities":
 		if state.g.research.is_empty():dossier_line(list,"NO ENTITY RECORDS","Meet your first compatibility partner to create a field record.")
 		for id in state.g.research:
@@ -2954,7 +2998,7 @@ func show_journal(mode:String="assignments"):
 			if local_missing and not state.flag("resolved"):list.move_child(list.get_node("MissingRoomJourney"),0)
 		if state.flag("deployed"):
 			for id in state.data.caseEvidence:
-				dossier_line(list,id.to_upper(),state.data.caseEvidence[id] if state.g.evidence.has(id) else "Awaiting evidence.")
+				dossier_line(list,id.to_upper(),state.data.caseEvidence[id] if state.g.evidence.has(id) else "Awaiting evidence.",str(EVIDENCE_ART.get(id,"")) if state.g.evidence.has(id) else "")
 		for id in state.data.cases:
 			var status=state.quest_status(id)
 			var q=state.data.cases[id];var details=state.quest_details(id)
