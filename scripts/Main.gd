@@ -237,7 +237,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.31 ALPHA  /  PERSONNEL FILE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.32 ALPHA  /  FIELD ART",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -3008,6 +3008,7 @@ func battle_actor_texture(key:String)->Texture2D:
 	battle_sprite_views[key]=view
 	return view
 func configure_creature_pose(node,id:String):
+	node.set_meta("CreatureArtId",id)
 	# Cache by actual source region, never by cached presentation state.
 	var profile=ENTITY_MOTION_PROFILES.get(id,[])
 	if profile.is_empty():
@@ -3041,8 +3042,23 @@ func animate_creature_idle(view:TextureRect,phase:float,charge:bool):
 	# The silhouette shifts very slightly, while the actual anatomy does the
 	# expressive work. Anchor contact and telemetry remain stable.
 	view.scale=Vector2.ONE*(1.0+sin(phase*2.0)*.009)
+# The state machine has already committed the action. These original illustrated
+# poses are only presentation; they never modify HP, status, or roll outcomes.
+func select_battle_pose(view:TextureRect,pose:String)->bool:
+	if not is_instance_valid(view):return false
+	var id=str(view.get_meta("CreatureArtId",""))
+	var side="front" if view==enemy_view else "back"
+	var path="res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png"
+	if not ResourceLoader.exists(path):return false
+	if not battle_sprite_views.has(path):battle_sprite_views[path]=load(path)
+	view.texture=battle_sprite_views[path];configure_creature_pose(view,id)
+	view.set_meta("AuthoredBattlePose",pose)
+	return true
 func actor_gesture(view:TextureRect,kind:String,direction:float):
-	if not is_instance_valid(view):return
+	if not is_instance_valid(view) or reduced_scene_motion:return
+	var original_texture=view.texture
+	var original_id=str(view.get_meta("CreatureArtId",""))
+	var has_pose=select_battle_pose(view,"alert")
 	var home=view.position
 	var family=int(view.material.get_shader_parameter("family")) if view.material is ShaderMaterial else 0
 	var reach=18.0 if family==3 else 11.0 if family==2 else 15.0
@@ -3051,8 +3067,10 @@ func actor_gesture(view:TextureRect,kind:String,direction:float):
 	if kind=="strike":
 		t.tween_property(view,"position",home+Vector2(-direction*5,2),.10).set_trans(Tween.TRANS_SINE)
 		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),0.0,-.6,.10)
-		t.tween_property(view,"position",home+Vector2(direction*reach,-lift),.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),-.6,1.0,.13)
+		if has_pose:
+			t.tween_callback(func():select_battle_pose(view,"action"))
+		t.tween_property(view,"position",home+Vector2(direction*reach,-lift),.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),-.6,1.0,.18)
 		t.tween_property(view,"position",home,.20).set_trans(Tween.TRANS_SINE)
 		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),1.0,0.0,.20)
 	elif kind=="recoil":
@@ -3064,6 +3082,9 @@ func actor_gesture(view:TextureRect,kind:String,direction:float):
 		t.tween_method(func(v:float):set_creature_drive(view,v,direction),0.0,.7,.13)
 		t.tween_method(func(v:float):set_creature_drive(view,v,direction),.7,0.0,.20)
 	await t.finished
+	if not is_instance_valid(view):return
+	if has_pose:
+		view.texture=original_texture;configure_creature_pose(view,original_id);view.remove_meta("AuthoredBattlePose")
 	view.position=home;set_creature_drive(view,0.0,direction)
 func show_battle():
 	refresh_ambience()

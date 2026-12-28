@@ -3,8 +3,8 @@
   "sourceAtlasSha256": "74e94e90c1c84455b9e9679f3bd5016da6fa960e67d9f551274d72cd40634c3a",
   "portraitSize": 400,
   "spriteFrame": [
-    32,
-    48
+    128,
+    192
   ],
   "directions": [
     "down",
@@ -23,11 +23,11 @@
         "eyes": "#130f10"
       },
       "sprite": {
-        "skin": "#a96f53",
-        "hair": "#433738",
-        "jacket": "#444141",
-        "shirt": "#616356",
-        "eyes": "#130f10"
+        "skin": "#efaf90",
+        "hair": "#453b3e",
+        "jacket": "#494d4c",
+        "shirt": "#403d3b",
+        "eyes": "#110a0c"
       }
     },
     {
@@ -40,11 +40,11 @@
         "eyes": "#161011"
       },
       "sprite": {
-        "skin": "#d49678",
-        "hair": "#5b3736",
-        "jacket": "#464141",
-        "shirt": "#616356",
-        "eyes": "#161011"
+        "skin": "#e2a587",
+        "hair": "#58312d",
+        "jacket": "#48403d",
+        "shirt": "#3e3532",
+        "eyes": "#563734"
       }
     },
     {
@@ -57,11 +57,11 @@
         "eyes": "#0f1011"
       },
       "sprite": {
-        "skin": "#be8a6c",
-        "hair": "#3c3539",
-        "jacket": "#444141",
-        "shirt": "#616356",
-        "eyes": "#0f1011"
+        "skin": "#dcab8d",
+        "hair": "#393030",
+        "jacket": "#483f3d",
+        "shirt": "#413734",
+        "eyes": "#1d1717"
       }
     },
     {
@@ -74,11 +74,11 @@
         "eyes": "#0c0a0b"
       },
       "sprite": {
-        "skin": "#7f5343",
-        "hair": "#403434",
-        "jacket": "#464141",
-        "shirt": "#616356",
-        "eyes": "#0c0a0b"
+        "skin": "#ab6c4e",
+        "hair": "#362826",
+        "jacket": "#473f3d",
+        "shirt": "#423532",
+        "eyes": "#744432"
       }
     },
     {
@@ -91,11 +91,11 @@
         "eyes": "#141010"
       },
       "sprite": {
-        "skin": "#b7795b",
-        "hair": "#483735",
-        "jacket": "#444141",
-        "shirt": "#616356",
-        "eyes": "#141010"
+        "skin": "#c99171",
+        "hair": "#46322d",
+        "jacket": "#443b38",
+        "shirt": "#413633",
+        "eyes": "#472d28"
       }
     },
     {
@@ -108,11 +108,11 @@
         "eyes": "#121011"
       },
       "sprite": {
-        "skin": "#d7a285",
-        "hair": "#876d5f",
-        "jacket": "#454141",
-        "shirt": "#616356",
-        "eyes": "#121011"
+        "skin": "#d9a384",
+        "hair": "#7b6052",
+        "jacket": "#473e3c",
+        "shirt": "#3d3331",
+        "eyes": "#3e2d24"
       }
     },
     {
@@ -125,11 +125,11 @@
         "eyes": "#1d1613"
       },
       "sprite": {
-        "skin": "#bc8263",
-        "hair": "#473836",
-        "jacket": "#444141",
-        "shirt": "#616356",
-        "eyes": "#1d1613"
+        "skin": "#c68f70",
+        "hair": "#46322d",
+        "jacket": "#463d3b",
+        "shirt": "#3d3331",
+        "eyes": "#5b392d"
       }
     },
     {
@@ -142,12 +142,18 @@
         "eyes": "#100e0d"
       },
       "sprite": {
-        "skin": "#845443",
-        "hair": "#3f3332",
-        "jacket": "#464141",
-        "shirt": "#616356",
-        "eyes": "#100e0d"
+        "skin": "#9c624b",
+        "hair": "#3a2a27",
+        "jacket": "#463e3c",
+        "shirt": "#413833",
+        "eyes": "#4f3025"
       }
     }
+  ],
+  "spriteAtlasSources": [
+    "f1446983c17c85da028f2aac22b5405d2a6d19fd1c469beb4d3dab604b5b0ccb",
+    "a7b2b8fe598cbf2867dd7d5e4a2c853c1343ca2da72e26d45914e8d0df255140",
+    "61930e2be764ca553f2694956668354880be1064b1a66b7ced6f329e22481b4d",
+    "d341e494c710dd22b7e5110a7372efa1d96ac57305b89426182e29323773ce91"
   ]
 }

@@ -231,7 +231,7 @@
       ]
     ],
     "atmosphere": "motes",
-    "battle": "",
+    "battle": "lab",
     "floor": "epoxy"
   },
   "operations": {
@@ -395,7 +395,7 @@
       ]
     ],
     "atmosphere": "mist",
-    "battle": "",
+    "battle": "road",
     "floor": ""
   },
   "motel": {
@@ -695,7 +695,7 @@
       ]
     ],
     "atmosphere": "mist",
-    "battle": "",
+    "battle": "clearing",
     "floor": ""
   },
   "office": {
@@ -1761,7 +1761,7 @@
       ]
     ],
     "atmosphere": "mist",
-    "battle": "",
+    "battle": "listening-gorge",
     "floor": ""
   },
   "listening_vault": {

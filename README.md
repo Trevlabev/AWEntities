@@ -85,3 +85,9 @@ Twelve Pines now has a continuous case record from Mara’s testimony to the gue
 
 ## 0.31.0 Alpha — Personnel File
 Character Creator is integrated into Personnel registration and the field terminal's Edit Recruit option, including existing saves. Eight original rendered base looks have corresponding four-direction, four-frame walking sprites. Independently selectable skin, hair and eye palettes, jacket and shirt treatments, and facial details (including eyewear and earpiece) use one validated cosmetic profile and live paired preview. Base looks combine face and hairstyle; they are not yet independent geometry sliders. A recruit's selected portrait and sprite also appear in authored dialogue. Edits are reversible before confirmation, stored with the case and portable record, and do not alter combat stats, identities or campaign state. Legacy records without appearance remain valid and retain the original sprite until edited. No AI provider or account is required. This is an incremental alpha; existing campaign content remains intact.
+
+## 0.32.0 Alpha — Field Art
+
+- Restores full-resolution 128×192 recruit walking sprites across eight looks: original frames for the default and newly authored whole-character idle/walk art for the other seven. Existing customization and saved identities remain intact. Right profiles are reflected from the matching authored left views.
+- Four location-specific 960×576 encounter stages for Compatibility Lab, Access Road, Logging Cut and Listening Gorge.
+- Twelve original anticipation/action poses for Whisplet, Motif and Facet, selected during canonical battle presentation; existing art remains the idle and reduced-motion fallback.

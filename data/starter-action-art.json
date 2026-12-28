@@ -1,0 +1,302 @@
+[
+  {
+    "species": "AWE-001",
+    "side": "front",
+    "pose": "alert",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "crop": [
+      90,
+      67,
+      284,
+      307
+    ],
+    "runtime": "res://assets/sprites/action/AWE-001-front-alert.png",
+    "sha256": "52d78e7807ae3e3fcfb570f40a6f1981167c6f514d6e0f911ba2e7d67e2d8e6b",
+    "size": [
+      194,
+      240
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-001",
+    "side": "front",
+    "pose": "action",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "crop": [
+      64,
+      88,
+      318,
+      307
+    ],
+    "runtime": "res://assets/sprites/action/AWE-001-front-action.png",
+    "sha256": "f46fb8ce9d9f43374e53f147624bb43e8a99f674892dcb3bba2a82b4bcd0cd30",
+    "size": [
+      254,
+      219
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-001",
+    "side": "back",
+    "pose": "alert",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "crop": [
+      74,
+      75,
+      255,
+      304
+    ],
+    "runtime": "res://assets/sprites/action/AWE-001-back-alert.png",
+    "sha256": "197879272101a818a79a3b647e25aa15123fe56c539bf2166589a4fde258273c",
+    "size": [
+      181,
+      229
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-001",
+    "side": "back",
+    "pose": "action",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "crop": [
+      51,
+      97,
+      302,
+      301
+    ],
+    "runtime": "res://assets/sprites/action/AWE-001-back-action.png",
+    "sha256": "82bde1f6898c97d11adce038540fced096ec54ad3f570a567154681e1559a6b7",
+    "size": [
+      251,
+      204
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-004",
+    "side": "front",
+    "pose": "alert",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "crop": [
+      77,
+      68,
+      291,
+      277
+    ],
+    "runtime": "res://assets/sprites/action/AWE-004-front-alert.png",
+    "sha256": "f324e108a175c68cb407170966723bbe87eefdded720bd452e2ffdbc1432d48e",
+    "size": [
+      214,
+      209
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-004",
+    "side": "front",
+    "pose": "action",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "crop": [
+      57,
+      63,
+      315,
+      277
+    ],
+    "runtime": "res://assets/sprites/action/AWE-004-front-action.png",
+    "sha256": "c06d55c71fa38f97f20c05dd22e3e9b6c177e7483c03da40226d5f43922c10e1",
+    "size": [
+      258,
+      214
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-004",
+    "side": "back",
+    "pose": "alert",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "crop": [
+      59,
+      71,
+      272,
+      279
+    ],
+    "runtime": "res://assets/sprites/action/AWE-004-back-alert.png",
+    "sha256": "7db8471715f94c5548f5b86dbbf8d2ac189d26af513ed67b5be9d92a1575a1e5",
+    "size": [
+      213,
+      208
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-004",
+    "side": "back",
+    "pose": "action",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "crop": [
+      41,
+      71,
+      311,
+      281
+    ],
+    "runtime": "res://assets/sprites/action/AWE-004-back-action.png",
+    "sha256": "8fc6e4a2603d3cf18f53aa9f6eb26e8f8a28cff5b665a12446ee419eee8d84a8",
+    "size": [
+      270,
+      210
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-007",
+    "side": "front",
+    "pose": "alert",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "crop": [
+      78,
+      33,
+      277,
+      287
+    ],
+    "runtime": "res://assets/sprites/action/AWE-007-front-alert.png",
+    "sha256": "aa6dc8dc143a0308920f66a6e22c57750805a0c01a7188510f8fb55dcdea8d8e",
+    "size": [
+      199,
+      254
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-007",
+    "side": "front",
+    "pose": "action",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "crop": [
+      32,
+      38,
+      289,
+      294
+    ],
+    "runtime": "res://assets/sprites/action/AWE-007-front-action.png",
+    "sha256": "ad5a52acbf1c23f67bec6af5218862870687f9c6317a6456ec5aaa31a6c222b0",
+    "size": [
+      257,
+      256
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-007",
+    "side": "back",
+    "pose": "alert",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "crop": [
+      83,
+      38,
+      268,
+      285
+    ],
+    "runtime": "res://assets/sprites/action/AWE-007-back-alert.png",
+    "sha256": "d58919c3052000a01184dc4a04e061c508380832ae57d9e62e8999d3e4965da4",
+    "size": [
+      185,
+      247
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  },
+  {
+    "species": "AWE-007",
+    "side": "back",
+    "pose": "action",
+    "source_sha256": "721eb2591f778356d5954695b7cec0f8a5b41766e1790906bda937ac9d48710f",
+    "source_cell": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "crop": [
+      46,
+      38,
+      297,
+      299
+    ],
+    "runtime": "res://assets/sprites/action/AWE-007-back-action.png",
+    "sha256": "b3dc246423a018ac73afd5b234d94d7930fd5483e187365c3d5aba1bccca0f04",
+    "size": [
+      251,
+      261
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs anatomical pose reference"
+  }
+]

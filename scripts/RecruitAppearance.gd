@@ -52,7 +52,8 @@ static func sprite_texture(profile:Dictionary,dir:String="down",frame:int=0)->Te
  if art_cache.has(key):return art_cache[key]
  var atlas=art_texture(art_path(profile,false)+".png")
  if atlas==null:return null
- var t=AtlasTexture.new();t.atlas=atlas;t.region=Rect2(clampi(frame,0,3)*32,maxi(0,DIRECTIONS.find(dir))*48,32,48);t.filter_clip=true;art_cache[key]=t
+ var frame_size=Vector2(128,192)
+ var t=AtlasTexture.new();t.atlas=atlas;t.region=Rect2(Vector2(clampi(frame,0,3)*frame_size.x,maxi(0,DIRECTIONS.find(dir))*frame_size.y),frame_size);t.filter_clip=true;art_cache[key]=t
  return t
 static func material(profile:Dictionary,portrait:bool)->ShaderMaterial:
  var d=asset_data();var p=art_path(profile,portrait)
@@ -66,7 +67,7 @@ static func material(profile:Dictionary,portrait:bool)->ShaderMaterial:
   var option=int(profile[k]);var target=ref
   if option>0:
    target=Color(PALETTE[k][option])
-   # Sprite colors are perceptually lifted for legibility at 32 pixels.
+   # Preserve hand-painted highlights on the full-resolution sprite.
    if not portrait and k in ["skin","hair","jacket","shirt"]:
     var lift=.058 if k=="skin" else .065 if k=="hair" or k=="jacket" else .047
     target=target.lightened(lift)

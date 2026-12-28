@@ -1,0 +1,70 @@
+[
+  {
+    "id": "lab",
+    "source_sha256": "62b345dca077b073c5681da2bba0cbd57deac76bdcaa33566ac099236d8ab5f0",
+    "crop": [
+      3,
+      3,
+      721,
+      434
+    ],
+    "runtime": "res://assets/encounter/arenas/battle-lab.webp",
+    "runtime_sha256": "5115cb961fd9d886749771ce7ad5460403edb2b6a0fe5c85e8436e593db13472",
+    "dimensions": [
+      960,
+      576
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field environment art"
+  },
+  {
+    "id": "road",
+    "source_sha256": "62b345dca077b073c5681da2bba0cbd57deac76bdcaa33566ac099236d8ab5f0",
+    "crop": [
+      727,
+      3,
+      1445,
+      434
+    ],
+    "runtime": "res://assets/encounter/arenas/battle-road.webp",
+    "runtime_sha256": "f3563820c9aad074e4fe0c7d3a20bda1ff945d44cdefd6e79fe9d378d64769af",
+    "dimensions": [
+      960,
+      576
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field environment art"
+  },
+  {
+    "id": "clearing",
+    "source_sha256": "62b345dca077b073c5681da2bba0cbd57deac76bdcaa33566ac099236d8ab5f0",
+    "crop": [
+      3,
+      546,
+      721,
+      977
+    ],
+    "runtime": "res://assets/encounter/arenas/battle-clearing.webp",
+    "runtime_sha256": "8fdcaffb804ece38385b9f372123846967c1a01d9dd95c96644f1ec6d5187324",
+    "dimensions": [
+      960,
+      576
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field environment art"
+  },
+  {
+    "id": "listening-gorge",
+    "source_sha256": "62b345dca077b073c5681da2bba0cbd57deac76bdcaa33566ac099236d8ab5f0",
+    "crop": [
+      727,
+      546,
+      1445,
+      977
+    ],
+    "runtime": "res://assets/encounter/arenas/battle-listening-gorge.webp",
+    "runtime_sha256": "30e19bce121b85b64e4d90341bcd5af474810fc7a9e228c7ced2970bf276fdc7",
+    "dimensions": [
+      960,
+      576
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field environment art"
+  }
+]
