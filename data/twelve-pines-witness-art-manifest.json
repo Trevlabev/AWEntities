@@ -12,31 +12,46 @@
       "path": "assets/sprites/map-inez.png",
       "role": "inez",
       "kind": "field sprite",
-      "sha256": "37c621d84c32293425c4025b1d6cab88a0d595ab4c0ee1cea1ac834d2ce71921"
+      "sha256": "c4252b5365fcce445927c956a87560817b40a5e2b819935ece1448add86beb84",
+      "historicalSha256": "37c621d84c32293425c4025b1d6cab88a0d595ab4c0ee1cea1ac834d2ce71921",
+      "replacementSourceSha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+      "supersededBy": "data/witness-full-resolution-art.json"
     },
     {
       "path": "assets/sprites/actors/inez-idle.png",
       "role": "inez",
       "kind": "derived expression idle",
-      "sha256": "37c621d84c32293425c4025b1d6cab88a0d595ab4c0ee1cea1ac834d2ce71921"
+      "sha256": "c4252b5365fcce445927c956a87560817b40a5e2b819935ece1448add86beb84",
+      "historicalSha256": "37c621d84c32293425c4025b1d6cab88a0d595ab4c0ee1cea1ac834d2ce71921",
+      "replacementSourceSha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+      "supersededBy": "data/witness-full-resolution-art.json"
     },
     {
       "path": "assets/sprites/actors/inez-talk.png",
       "role": "inez",
       "kind": "derived expression talk",
-      "sha256": "d4880464b232e27646e3ba1815383f2a46a05bc70baf1c1bd5fdc20ef22d33f0"
+      "sha256": "626bfe38a0b7b4260ad1dd46c8d093cf76b6433243e9592c11ae9300aae28966",
+      "historicalSha256": "d4880464b232e27646e3ba1815383f2a46a05bc70baf1c1bd5fdc20ef22d33f0",
+      "replacementSourceSha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+      "supersededBy": "data/witness-full-resolution-art.json"
     },
     {
       "path": "assets/sprites/actors/inez-concern.png",
       "role": "inez",
       "kind": "derived expression concern",
-      "sha256": "c944bfdde1ed4f28657a6714239cb3260491c552170dcfbe00c166e6026f215e"
+      "sha256": "84f2b8c16c5f7b3661cb79431c10b7be0836ccde33fefc330b49a564ca0afee3",
+      "historicalSha256": "c944bfdde1ed4f28657a6714239cb3260491c552170dcfbe00c166e6026f215e",
+      "replacementSourceSha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+      "supersededBy": "data/witness-full-resolution-art.json"
     },
     {
       "path": "assets/sprites/actors/inez-step.png",
       "role": "inez",
       "kind": "derived expression step",
-      "sha256": "6ed238bcb0c9ab8e30081e93dc4c745d19a7217d3637f8c46300202c9a741979"
+      "sha256": "6bedb2edbe538729885990dbb043b26f26e13aa47a040542bff83efbefb0ca32",
+      "historicalSha256": "6ed238bcb0c9ab8e30081e93dc4c745d19a7217d3637f8c46300202c9a741979",
+      "replacementSourceSha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+      "supersededBy": "data/witness-full-resolution-art.json"
     },
     {
       "path": "assets/cinematic/portraits/cal.webp",
@@ -48,31 +63,46 @@
       "path": "assets/sprites/map-cal.png",
       "role": "cal",
       "kind": "field sprite",
-      "sha256": "13f335e28d2448600e11a61ee994c9b1b1cd9f764e2c89c988731a7071844bc0"
+      "sha256": "200f2ba39d7cf1364a0e1fc832c979447166c6661d634a195792edaa4fb760bb",
+      "historicalSha256": "13f335e28d2448600e11a61ee994c9b1b1cd9f764e2c89c988731a7071844bc0",
+      "replacementSourceSha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+      "supersededBy": "data/witness-full-resolution-art.json"
     },
     {
       "path": "assets/sprites/actors/cal-idle.png",
       "role": "cal",
       "kind": "derived expression idle",
-      "sha256": "13f335e28d2448600e11a61ee994c9b1b1cd9f764e2c89c988731a7071844bc0"
+      "sha256": "200f2ba39d7cf1364a0e1fc832c979447166c6661d634a195792edaa4fb760bb",
+      "historicalSha256": "13f335e28d2448600e11a61ee994c9b1b1cd9f764e2c89c988731a7071844bc0",
+      "replacementSourceSha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+      "supersededBy": "data/witness-full-resolution-art.json"
     },
     {
       "path": "assets/sprites/actors/cal-talk.png",
       "role": "cal",
       "kind": "derived expression talk",
-      "sha256": "ae31988377cc4e8c9d49ff9200ff36ccc6bc6c15a7bc79df437bd60bb829b6ea"
+      "sha256": "72800180b23d10cd5ad31176cd2d6f0fcf8cb8d636f3491d82e74f650550a49b",
+      "historicalSha256": "ae31988377cc4e8c9d49ff9200ff36ccc6bc6c15a7bc79df437bd60bb829b6ea",
+      "replacementSourceSha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+      "supersededBy": "data/witness-full-resolution-art.json"
     },
     {
       "path": "assets/sprites/actors/cal-concern.png",
       "role": "cal",
       "kind": "derived expression concern",
-      "sha256": "517245401411938f869d66abdf32cf4e29cd5dd9bea1f0386b5f41bc7f5c35e0"
+      "sha256": "e41aa80732c06a4f17b749b8ba31c5f6261630fd72d7b522b1da880b4e5fab38",
+      "historicalSha256": "517245401411938f869d66abdf32cf4e29cd5dd9bea1f0386b5f41bc7f5c35e0",
+      "replacementSourceSha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+      "supersededBy": "data/witness-full-resolution-art.json"
     },
     {
       "path": "assets/sprites/actors/cal-step.png",
       "role": "cal",
       "kind": "derived expression step",
-      "sha256": "6caed7f470bf44c50ceafcc88030813a21e2e0048076c42db6189661cb25f858"
+      "sha256": "f7ce0057fba2d45a77eca9f7581202bb11f370ce07172e3b25470266bfa0fc98",
+      "historicalSha256": "6caed7f470bf44c50ceafcc88030813a21e2e0048076c42db6189661cb25f858",
+      "replacementSourceSha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+      "supersededBy": "data/witness-full-resolution-art.json"
     }
   ]
 }

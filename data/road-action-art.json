@@ -1,0 +1,306 @@
+[
+  {
+    "species": "AWE-010",
+    "side": "front",
+    "pose": "alert",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      61,
+      50,
+      253,
+      274
+    ],
+    "runtime": "res://assets/sprites/action/AWE-010-front-alert.png",
+    "runtime_sha256": "48ae581eb24917309ffe8e75fc02ff73748f89a343506ebd3fc2d0494c8b440d",
+    "size": [
+      192,
+      224
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-010",
+    "side": "front",
+    "pose": "action",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      296,
+      70,
+      561,
+      270
+    ],
+    "runtime": "res://assets/sprites/action/AWE-010-front-action.png",
+    "runtime_sha256": "846053603abc347eaeaa5a62820d9a10d64f3068ab21357096ef062237426b32",
+    "size": [
+      265,
+      200
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-010",
+    "side": "back",
+    "pose": "alert",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      649,
+      49,
+      832,
+      274
+    ],
+    "runtime": "res://assets/sprites/action/AWE-010-back-alert.png",
+    "runtime_sha256": "52a70716516f8381a9f3e6cbcb42875be047b4cfa28c30bb15272af076eb74b1",
+    "size": [
+      183,
+      225
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-010",
+    "side": "back",
+    "pose": "action",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      890,
+      75,
+      1165,
+      270
+    ],
+    "runtime": "res://assets/sprites/action/AWE-010-back-action.png",
+    "runtime_sha256": "01438ebc0ec5cd2ebcf5437356a26b7cbd134297b1b8cf3d39ce91869505ea7c",
+    "size": [
+      275,
+      195
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-013",
+    "side": "front",
+    "pose": "alert",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      30,
+      385,
+      254,
+      565
+    ],
+    "runtime": "res://assets/sprites/action/AWE-013-front-alert.png",
+    "runtime_sha256": "56613f5c4f108b7dcc355b3038af59907444039c0b222c3f3d966592e192b127",
+    "size": [
+      224,
+      180
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-013",
+    "side": "front",
+    "pose": "action",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      285,
+      375,
+      582,
+      563
+    ],
+    "runtime": "res://assets/sprites/action/AWE-013-front-action.png",
+    "runtime_sha256": "cba855840202b8d523afe21426e0792270c307e3c24a705675cec09eea54ee6f",
+    "size": [
+      297,
+      188
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-013",
+    "side": "back",
+    "pose": "alert",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      625,
+      377,
+      821,
+      568
+    ],
+    "runtime": "res://assets/sprites/action/AWE-013-back-alert.png",
+    "runtime_sha256": "223bf03a7feaad44b4ac47aa142ac1cc34f3d5c1fd0c55389dc6572002395e55",
+    "size": [
+      196,
+      191
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-013",
+    "side": "back",
+    "pose": "action",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      883,
+      370,
+      1173,
+      570
+    ],
+    "runtime": "res://assets/sprites/action/AWE-013-back-action.png",
+    "runtime_sha256": "f47c5efb0832879a51d388e8114639fda2908f87028cb4b03e6798626b10eec2",
+    "size": [
+      290,
+      200
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-028",
+    "side": "front",
+    "pose": "alert",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      52,
+      657,
+      252,
+      904
+    ],
+    "runtime": "res://assets/sprites/action/AWE-028-front-alert.png",
+    "runtime_sha256": "9ade48254d1634703e67b8a0c5f2bfb07fdc5d13ef7cf9ad4cd87dda72f6043e",
+    "size": [
+      200,
+      247
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-028",
+    "side": "front",
+    "pose": "action",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      305,
+      645,
+      580,
+      880
+    ],
+    "runtime": "res://assets/sprites/action/AWE-028-front-action.png",
+    "runtime_sha256": "29841f45147594c4c8b6cc99cac91d9af54943f3531f121392c921b05aaee379",
+    "size": [
+      275,
+      235
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-028",
+    "side": "back",
+    "pose": "alert",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      638,
+      655,
+      838,
+      901
+    ],
+    "runtime": "res://assets/sprites/action/AWE-028-back-alert.png",
+    "runtime_sha256": "4c91b236fe65bb05da73ba83c36f563edc528926224081d4e98441ff0b007e77",
+    "size": [
+      200,
+      246
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-028",
+    "side": "back",
+    "pose": "action",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      891,
+      647,
+      1174,
+      896
+    ],
+    "runtime": "res://assets/sprites/action/AWE-028-back-action.png",
+    "runtime_sha256": "8009dd92fcbb884e7da8b4cc56aca49f40fb14f37a40528bfa5fd020c2b8883a",
+    "size": [
+      283,
+      249
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-037",
+    "side": "front",
+    "pose": "alert",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      32,
+      995,
+      267,
+      1227
+    ],
+    "runtime": "res://assets/sprites/action/AWE-037-front-alert.png",
+    "runtime_sha256": "4471e1cf29fdad3d07f6c00ea926ad2ef8bc30d49bfcd9090325546e79006f72",
+    "size": [
+      235,
+      232
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-037",
+    "side": "front",
+    "pose": "action",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      291,
+      1007,
+      573,
+      1226
+    ],
+    "runtime": "res://assets/sprites/action/AWE-037-front-action.png",
+    "runtime_sha256": "a5e61d3618f82e074db02c2093cc57512f1b8c469dfdc2d4abf4ba5bab918d10",
+    "size": [
+      282,
+      219
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-037",
+    "side": "back",
+    "pose": "alert",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      617,
+      997,
+      832,
+      1232
+    ],
+    "runtime": "res://assets/sprites/action/AWE-037-back-alert.png",
+    "runtime_sha256": "a7b26663dd7611512f0bc42730236f08dc732ba6382a135cd1da88438f99100c",
+    "size": [
+      215,
+      235
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  },
+  {
+    "species": "AWE-037",
+    "side": "back",
+    "pose": "action",
+    "source_sha256": "6f1944421417befdc9f6b9b7e3be3d93265dfc31765c2542ab4fb5cfb60fe3ca",
+    "crop": [
+      905,
+      999,
+      1166,
+      1234
+    ],
+    "runtime": "res://assets/sprites/action/AWE-037-back-action.png",
+    "runtime_sha256": "515f489364940f9b2d7477e8e0c02e2f93bd972ccedaca4dacecb9ed80b5de87",
+    "size": [
+      261,
+      235
+    ],
+    "provenance": "Original first-party AI-assisted GreenKappa Labs field entity action art"
+  }
+]

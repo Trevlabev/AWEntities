@@ -2,7 +2,8 @@
   "provenance": "GreenKappa Labs original procedural level plates and props; original AI-assisted cinematic and portrait; source masters preserved separately",
   "sourceMasters": {
     "dark-place-original-image.png": "54b05452f8cb0897d563cc4d4942dec9f4ea9bd71d251d29877ae971659e419a",
-    "june-original.png": "01ef614bdbd835c706969333c8641e717f3b46a71857261dde870a46fac4a859"
+    "june-original.png": "01ef614bdbd835c706969333c8641e717f3b46a71857261dde870a46fac4a859",
+    "june-witness-full-resolution-atlas.png": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f"
   },
   "runtime": {
     "assets/world/dressing/floor-expedition.webp": "576bbae145cf72cb71317d3ce2d43f3e27738a3cebbd2f47aebc54b6cff45bde",
@@ -23,11 +24,11 @@
     "assets/cinematic/dark-arrival.webp": "6a2d98070681753915658c44be808e5abb53521237597a6acae1a117873d0b2c",
     "assets/encounter/arenas/battle-dark.webp": "64f89d384a35c8a5ab4dcdd901a4b537cde8258bc722206ecfea98f59f07b7c2",
     "assets/cinematic/portraits/june.webp": "82fdcb4efb86ffe25d821759932bd3cb6ed8fc2a6889965a4a696b337ae5f4e9",
-    "assets/sprites/map-june.png": "5a595669b5ab1a99dd81a4b46f9e624833ba785d2d22643d417ee990e63af6b5",
-    "assets/sprites/actors/june-step.png": "5f7db944b3f055507a374d3fa51754b2786a7cfbc8bcaffba610a221aab4eedb",
-    "assets/sprites/actors/june-concern.png": "0ffa43018bb89dc01df0f42662e2342f36f90b95a67b9def17c8d7d69873545a",
-    "assets/sprites/actors/june-talk.png": "deb47bf3568328c7a6e156d796e1d96f23365212b67d46ef732bc71736725e71",
-    "assets/sprites/actors/june-idle.png": "5a595669b5ab1a99dd81a4b46f9e624833ba785d2d22643d417ee990e63af6b5",
+    "assets/sprites/map-june.png": "ec6e7c81d2fa2408ab61b8d769e9e1357848bcc3528dbec892820eb6801c20fa",
+    "assets/sprites/actors/june-step.png": "7190cfa730de4d740b802dcdfd9c2ca5742ea09aa714331f017935e87b1f993b",
+    "assets/sprites/actors/june-concern.png": "37243ce60eebafbf7315d039a20bbda24b5012e25e50aad6a06e2b499b284f33",
+    "assets/sprites/actors/june-talk.png": "633631c86f7cafcfbbb0c5d890919be1600a2827c89dae4cb370219a11ebbe17",
+    "assets/sprites/actors/june-idle.png": "ec6e7c81d2fa2408ab61b8d769e9e1357848bcc3528dbec892820eb6801c20fa",
     "assets/world/dressing/street-lantern.svg": "4997a4cf49996186745b106c1376be121baadf5be61cd53b6533918ab9ed0543",
     "assets/world/dressing/station-seat.svg": "8f31acdd49f795256420f00447fc76dfd312fe2fe9a1b09406700d0b829fbed8",
     "assets/world/dressing/station-train.svg": "6bd6858a02c5e330d76ad592f35012eb059925be6ed3acb5e521995ff35acb8d",
@@ -48,5 +49,12 @@
   "architectureMasters": {
     "street": "996e71a64a40f8990382b962fc2afb70711a5f9abc7e56cf188561a40146bf63",
     "astral": "7d14bdf142f220acfd21f4c4df12d147b246be526adef5c49d43f28b8374168b"
+  },
+  "historicalRuntime": {
+    "assets/sprites/map-june.png": "5a595669b5ab1a99dd81a4b46f9e624833ba785d2d22643d417ee990e63af6b5",
+    "assets/sprites/actors/june-step.png": "5f7db944b3f055507a374d3fa51754b2786a7cfbc8bcaffba610a221aab4eedb",
+    "assets/sprites/actors/june-concern.png": "0ffa43018bb89dc01df0f42662e2342f36f90b95a67b9def17c8d7d69873545a",
+    "assets/sprites/actors/june-talk.png": "deb47bf3568328c7a6e156d796e1d96f23365212b67d46ef732bc71736725e71",
+    "assets/sprites/actors/june-idle.png": "5a595669b5ab1a99dd81a4b46f9e624833ba785d2d22643d417ee990e63af6b5"
   }
 }

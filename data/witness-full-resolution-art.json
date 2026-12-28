@@ -1,0 +1,311 @@
+[
+  {
+    "role": "june",
+    "pose": "idle",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "crop": [
+      152,
+      14,
+      288,
+      349
+    ],
+    "runtime": "res://assets/sprites/actors/june-idle.png",
+    "runtime_sha256": "ec6e7c81d2fa2408ab61b8d769e9e1357848bcc3528dbec892820eb6801c20fa",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "june",
+    "pose": "overworld",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "runtime": "res://assets/sprites/map-june.png",
+    "runtime_sha256": "ec6e7c81d2fa2408ab61b8d769e9e1357848bcc3528dbec892820eb6801c20fa",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "june",
+    "pose": "talk",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "crop": [
+      119,
+      14,
+      286,
+      350
+    ],
+    "runtime": "res://assets/sprites/actors/june-talk.png",
+    "runtime_sha256": "633631c86f7cafcfbbb0c5d890919be1600a2827c89dae4cb370219a11ebbe17",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "june",
+    "pose": "step",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "crop": [
+      91,
+      14,
+      248,
+      351
+    ],
+    "runtime": "res://assets/sprites/actors/june-step.png",
+    "runtime_sha256": "7190cfa730de4d740b802dcdfd9c2ca5742ea09aa714331f017935e87b1f993b",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "june",
+    "pose": "concern",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "crop": [
+      98,
+      17,
+      229,
+      349
+    ],
+    "runtime": "res://assets/sprites/actors/june-concern.png",
+    "runtime_sha256": "37243ce60eebafbf7315d039a20bbda24b5012e25e50aad6a06e2b499b284f33",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "inez",
+    "pose": "idle",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "crop": [
+      143,
+      11,
+      268,
+      350
+    ],
+    "runtime": "res://assets/sprites/actors/inez-idle.png",
+    "runtime_sha256": "c4252b5365fcce445927c956a87560817b40a5e2b819935ece1448add86beb84",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "inez",
+    "pose": "overworld",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "runtime": "res://assets/sprites/map-inez.png",
+    "runtime_sha256": "c4252b5365fcce445927c956a87560817b40a5e2b819935ece1448add86beb84",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "inez",
+    "pose": "talk",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "crop": [
+      113,
+      12,
+      285,
+      350
+    ],
+    "runtime": "res://assets/sprites/actors/inez-talk.png",
+    "runtime_sha256": "626bfe38a0b7b4260ad1dd46c8d093cf76b6433243e9592c11ae9300aae28966",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "inez",
+    "pose": "step",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "crop": [
+      107,
+      11,
+      247,
+      352
+    ],
+    "runtime": "res://assets/sprites/actors/inez-step.png",
+    "runtime_sha256": "6bedb2edbe538729885990dbb043b26f26e13aa47a040542bff83efbefb0ca32",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "inez",
+    "pose": "concern",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "crop": [
+      99,
+      15,
+      222,
+      348
+    ],
+    "runtime": "res://assets/sprites/actors/inez-concern.png",
+    "runtime_sha256": "84f2b8c16c5f7b3661cb79431c10b7be0836ccde33fefc330b49a564ca0afee3",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "cal",
+    "pose": "idle",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "crop": [
+      149,
+      7,
+      286,
+      353
+    ],
+    "runtime": "res://assets/sprites/actors/cal-idle.png",
+    "runtime_sha256": "200f2ba39d7cf1364a0e1fc832c979447166c6661d634a195792edaa4fb760bb",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "cal",
+    "pose": "overworld",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "runtime": "res://assets/sprites/map-cal.png",
+    "runtime_sha256": "200f2ba39d7cf1364a0e1fc832c979447166c6661d634a195792edaa4fb760bb",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "cal",
+    "pose": "talk",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "crop": [
+      111,
+      6,
+      287,
+      353
+    ],
+    "runtime": "res://assets/sprites/actors/cal-talk.png",
+    "runtime_sha256": "72800180b23d10cd5ad31176cd2d6f0fcf8cb8d636f3491d82e74f650550a49b",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "cal",
+    "pose": "step",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "crop": [
+      90,
+      8,
+      249,
+      357
+    ],
+    "runtime": "res://assets/sprites/actors/cal-step.png",
+    "runtime_sha256": "f7ce0057fba2d45a77eca9f7581202bb11f370ce07172e3b25470266bfa0fc98",
+    "size": [
+      144,
+      200
+    ]
+  },
+  {
+    "role": "cal",
+    "pose": "concern",
+    "source_sha256": "d2ab3c0707921cbfc447f0c1ce0e52cfc4403fad8f78ee6df031b394daecbc7f",
+    "cell": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "crop": [
+      99,
+      9,
+      234,
+      353
+    ],
+    "runtime": "res://assets/sprites/actors/cal-concern.png",
+    "runtime_sha256": "e41aa80732c06a4f17b749b8ba31c5f6261630fd72d7b522b1da880b4e5fab38",
+    "size": [
+      144,
+      200
+    ]
+  }
+]

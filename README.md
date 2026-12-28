@@ -97,3 +97,8 @@ Character Creator is integrated into Personnel registration and the field termin
 - Nine original item illustrations: all three field supplies and the three attendance records and three Missing Room records.
 - Case-file and debrief inspection opens original full record text and art only when discovery is earned. Inspecting a record does not alter case state.
 - Nine portrait-expression variants for Rhea, Mara and June, selected by explicitly authored existing scene beats. Neutral portraits and static reduced-motion presentation remain available.
+
+## 0.34.0 Alpha — Living Subjects
+
+- Replaces inconsistent low-resolution June, Inez and Cal overworld art with 12 distinct original 144×200 native actor poses and three idle map derivatives, preserving existing roles and gameplay.
+- Adds sixteen original front/rear anticipation and action poses for four actual early-game encounter species, Scribbit, Sporelet, Wispup and Staticub, consumed by the canonical battle presentation.

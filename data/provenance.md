@@ -20,3 +20,9 @@ Three original starter entity families received twelve hand-drawn-style, AI-assi
 
 ### Evidence and expressive portraits
 Original first-party AI-assisted art for the three existing field supplies and six already-defined case records, plus nine expression variants of the existing Rhea, Mara and June portraits. No new case facts or rewards are depicted. Inspection is gated by saved discovery state and uses the complete original evidence text. Mood changes are explicitly authored on existing scene beats; no inferred microphone, identity, or mechanical state. Source master SHA-256 and derivatives are recorded in data/evidence-expression-art.json.
+
+### Full-resolution witness sprites
+Twelve independently painted idle, talk, step and concern poses for June, Inez and Cal, plus three map idle derivatives, replace the inconsistent 64px-wide older resources. Each native 144×200 pose is cropped from an original AI-assisted GreenKappa Labs master, with consistent feet and same role/wardrobe. Existing SceneEventDirector and ActorPoseLibrary consume these actual assets; no story data, collision, or gameplay behavior is changed. See data/witness-full-resolution-art.json and production/actors/prepare_witness_poses.py.
+
+### Road entity action art
+Sixteen original first-party illustrated poses for existing playable and encounter species Scribbit, Sporelet, Wispup and Staticub (front/back, anticipation/action), reusing canonical sprite identities and actual battle action presentation. Source crop and output digests recorded in data/road-action-art.json. Existing independent mechanical phenomena and idle artwork remain unchanged.

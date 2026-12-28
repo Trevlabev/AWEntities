@@ -237,7 +237,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.33 ALPHA  /  CASE RECORDS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.34 ALPHA  /  LIVING SUBJECTS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -566,6 +566,7 @@ func load_map():
 	draw_traversal_field()
 	draw_rhea_field()
 	draw_additional_witnesses()
+	project_full_resolution_witnesses(objects)
 	if state.g.map=="orientation":
 		var attendance=preload("res://scripts/AttendanceCaseField.gd").new();attendance.name="AttendanceCaseField";objects.add_child(attendance);attendance.configure(state,objects)
 		var phone=objects.get_node_or_null("Point_call")
@@ -636,6 +637,17 @@ func draw_rhea_field():
 	folder.visible=not state.g.rheaCase.found
 	for point in state.map_data().points:
 		if point.id==d.object:folder.set_meta("point",point)
+# Historic map .tscn files store scale/offset based on older 64px-wide
+# character textures. Reproject the same 38-unit world height from actual
+# texture dimensions, retaining canonical positions and collision ownership.
+func project_full_resolution_witnesses(objects:Node):
+	for n in objects.get_children():
+		if not n is Sprite2D or not n.has_meta("point") or n.texture==null:continue
+		var point=n.get_meta("point")
+		if str(point.get("asset","")) not in ["map-june","map-inez","map-cal"]:continue
+		n.scale=Vector2.ONE*(38.0/float(n.texture.get_height()))
+		n.offset=Vector2(0,-n.texture.get_height()/2.0)
+		n.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 func draw_additional_witnesses():
 	if state.g.map!="thirteen":return
 	var objects=world.get_node("Objects")
