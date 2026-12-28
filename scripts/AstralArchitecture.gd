@@ -9,9 +9,9 @@ var east=false
 var filed=false
 func configure(m:Dictionary,reduce:bool,id:String="astral"):
 	name="AstralArchitecture";reduced=reduce;set_process(not reduced)
-	var layout=[["astral-folded-structure",Vector2i(5,2),103.0,"west"],["astral-suspended-stack",Vector2i(24,2),96.0,"east"],["astral-fractured-terraces",Vector2i(5,15),99.0,"west"],["astral-facet-cluster",Vector2i(24,15),109.0,"east"],["astral-facet-cluster",Vector2i(9,2),42.0,"west"],["astral-folded-structure",Vector2i(20,17),44.0,"east"]]
-	if id=="astral_approach":layout=[["astral-folded-structure",Vector2i(5,5),105.0,"west"],["astral-suspended-stack",Vector2i(25,5),96.0,"east"],["astral-fractured-terraces",Vector2i(4,21),104.0,"west"],["astral-facet-cluster",Vector2i(27,21),105.0,"east"]]
-	if id=="astral_vault":layout=[["astral-folded-structure",Vector2i(4,3),92.0,"west"],["astral-suspended-stack",Vector2i(24,3),96.0,"east"],["astral-fractured-terraces",Vector2i(4,14),97.0,"west"],["astral-facet-cluster",Vector2i(25,14),104.0,"east"]]
+	var layout=[["expedition-folded-stair",Vector2i(5,2),130.0,"west"],["expedition-terraced-ring",Vector2i(24,2),122.0,"east"],["expedition-observatory",Vector2i(5,15),125.0,"west"],["expedition-fractured-sculpture",Vector2i(24,15),127.0,"east"],["expedition-fractured-sculpture",Vector2i(9,2),42.0,"west"],["expedition-folded-stair",Vector2i(20,17),44.0,"east"]]
+	if id=="astral_approach":layout=[["expedition-folded-stair",Vector2i(5,5),132.0,"west"],["expedition-terraced-ring",Vector2i(25,5),122.0,"east"],["expedition-observatory",Vector2i(4,21),128.0,"west"],["expedition-fractured-sculpture",Vector2i(27,21),132.0,"east"]]
+	if id=="astral_vault":layout=[["expedition-folded-stair",Vector2i(4,3),118.0,"west"],["expedition-terraced-ring",Vector2i(24,3),122.0,"east"],["expedition-observatory",Vector2i(4,14),122.0,"west"],["expedition-fractured-sculpture",Vector2i(25,14),128.0,"east"]]
 
 	for i in range(layout.size()):
 		var row=layout[i];var q:Vector2i=row[1];assert(not m.walk[q.y*int(m.width)+q.x]);var tex:Texture2D=load("res://assets/world/dressing/"+row[0]+".png")
@@ -30,3 +30,7 @@ func project(time:float):
 		var angle=0.0 if locked or reduced else .045*sin(time*.34+phase)
 		node.rotation=angle if reduced else lerpf(node.rotation,angle,.08)
 		node.modulate.r=1.0;node.modulate.g=.96 if locked else 1.0;node.modulate.b=.82 if locked else 1.0
+
+func set_reduced(value:bool):
+	reduced=value;set_process(not value)
+	if value:project(0.0)

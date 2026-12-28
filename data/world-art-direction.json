@@ -1546,16 +1546,28 @@
     "walls": [],
     "dressing": [
       [
-        "street-shop",
-        7,
+        "expedition-brick-shop",
         5,
-        104
+        6,
+        148
       ],
       [
-        "street-shop",
-        26,
-        5,
-        104
+        "expedition-brick-shop",
+        11,
+        6,
+        116
+      ],
+      [
+        "expedition-brick-shop",
+        23,
+        6,
+        145
+      ],
+      [
+        "expedition-news-kiosk",
+        29,
+        6,
+        76
       ],
       [
         "street-lantern",
@@ -1570,16 +1582,16 @@
         65
       ],
       [
-        "street-shop",
+        "expedition-news-kiosk",
         9,
-        19,
-        110
+        17,
+        78
       ],
       [
-        "street-shop",
+        "expedition-brick-shop",
         25,
         19,
-        110
+        132
       ]
     ],
     "zones": [],
@@ -1612,28 +1624,28 @@
     "walls": [],
     "dressing": [
       [
-        "station-seat",
+        "expedition-station-bench",
         7,
-        5,
-        60
-      ],
-      [
-        "station-seat",
-        22,
-        5,
-        60
-      ],
-      [
-        "station-seat",
         6,
-        11,
-        60
+        90
       ],
       [
-        "station-seat",
+        "expedition-station-bench",
+        22,
+        6,
+        90
+      ],
+      [
+        "expedition-station-bench",
+        6,
+        12,
+        90
+      ],
+      [
+        "expedition-station-bench",
         23,
-        11,
-        60
+        12,
+        90
       ]
     ],
     "zones": [],
@@ -1662,27 +1674,33 @@
     "walls": [],
     "dressing": [
       [
-        "station-train",
+        "expedition-railcar",
         6,
-        5,
+        6,
         126
       ],
       [
-        "station-train",
+        "expedition-railcar",
         11,
-        5,
+        6,
         126
       ],
       [
-        "station-train",
+        "expedition-railcar",
         16,
-        5,
+        6,
         126
       ],
       [
-        "station-train",
+        "expedition-railcar",
         21,
-        5,
+        6,
+        126
+      ],
+      [
+        "expedition-railcar",
+        26,
+        6,
         126
       ],
       [

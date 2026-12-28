@@ -128,7 +128,7 @@ func point_available(id:String)->bool:
 	if id=="key-staff-ledger":return flag("keyPassage")
 	if id=="rhea-closing":return flag("certification")
 	if id=="realm-june-return":return flag("darkFiled")
-	if id=="dark-june-platform":return not flag("darkFiled")
+	if id in ["dark-june-platform","dark-june-street","dark-june"]:return not flag("darkFiled")
 	if id=="traversal-astral-fold":return flag("astralWest")
 	if id=="traversal-astral-approach":return flag("astralLamps")
 	if id==antechamber_definition.memory:return g.antechamber in ["open","filed"]
@@ -699,18 +699,22 @@ func realm_interaction(id:String)->Dictionary:
 			if flag("astralFiled"):return realm_page("JUNE","june",["The gate back is still open. The ticket says 11:17. See if you can find the station."])
 			return {"kind":"astralHeart","message":realm_story.astral.heart}
 		"dark-phone":
+			if flag("darkFiled"):return realm_page("RECRUIT","",["The receiver is silent. June is already on her way back. The tether is at the south end of the street."])
 			realm_observe(id,"darkPhone");return realm_page("JUNE / TELEPHONE","june",realm_story.dark.phone)
 		"dark-ticket":
+			if flag("darkFiled"):return realm_page("RECRUIT","",["The ticket is still stamped 11:17. The paper has dried, even in the rain."])
 			realm_observe(id,"darkTicket");return realm_page("JUNE","june",realm_story.dark.ticket)
 		"dark-june-street":return realm_page("JUNE","june",realm_story.dark.street_june)
 		"dark-board":
+			if flag("darkFiled"):return realm_page("RECRUIT","",["Every departure now reads CANCELLED. The last train is finally gone."])
 			realm_observe(id,"darkBoard");return realm_page("JUNE","june",realm_story.dark.board)
 		"dark-june":
 			g.flags.darkJune=true;return realm_page("JUNE","june",realm_story.dark.june)
 		"dark-signal":
+			if flag("darkFiled"):return realm_page("RECRUIT","",["The signal is quiet. The exit light is still on."])
 			realm_observe(id,"darkSignal");return realm_page("JUNE","june",realm_story.dark.signal)
 		"dark-speaker":
-			if flag("darkFiled"):return realm_page("JUNE","june",realm_story.dark.confront if g.realmChoices.dark=="confront" else realm_story.dark.after)
+			if flag("darkFiled"):return realm_page("RECRUIT","",["The speaker is silent. The platform is empty. Follow the stairs south to the waiting room."])
 			return {"kind":"darkResolution","message":realm_story.dark.resolution,"can_silence":flag("darkSignal")}
 	return {}
 func room_objective()->String:

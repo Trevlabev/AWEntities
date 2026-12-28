@@ -230,7 +230,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.23 ALPHA  /  EXPEDITIONS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.24 ALPHA  /  AFTERIMAGE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -538,7 +538,7 @@ func load_map():
 	if field_stage<0:camera.zoom=Vector2(1.68,1.68) if (state.g.map in ["road","clearing","expedition"] or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_")) else Vector2(2,2)
 	idle_field.clear()
 	var m_data=state.map_data()
-	var atmosphere=LivingAtmosphere.new();atmosphere.configure(art_profiles.get(state.g.map,{}),Vector2(float(m_data.width)*24,float(m_data.height)*24));world.add_child(atmosphere)
+	var atmosphere=LivingAtmosphere.new();atmosphere.configure(art_profiles.get(state.g.map,{}),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion);world.add_child(atmosphere)
 	var objects=world.get_node("Objects")
 	var composition=SpatialComposition.new();composition.configure(world,m_data,str(state.g.map),art_profiles.get(state.g.map,{}));world.add_child(composition);world.move_child(composition,world.get_node("FloorDetails").get_index())
 	wayfinding=FieldWayfinding.new();wayfinding.name="FieldWayfinding";world.add_child(wayfinding)
@@ -825,7 +825,7 @@ func refresh_field_objects():
 					signal_line.add_point(Vector2(-72+115*v,-172+y))
 				trace.add_child(signal_line)
 			trace.visible=state.recording_status() in ["observed","filed"]
-	for id in ["realm-june-return","dark-june-platform"]:
+	for id in ["realm-june-return","dark-june-platform","dark-june-street","dark-june"]:
 		for prefix in ["Point_","Marker_"]:
 			var actor=objects.get_node_or_null(prefix+id)
 			if is_instance_valid(actor):actor.visible=state.point_available(id)
@@ -1273,7 +1273,9 @@ func _unhandled_input(event:InputEvent):
 		var p=field_pick_cell(get_global_mouse_position())
 		var r=state.route(p)
 		if not r.is_empty():queue=r.steps;wanted_point=r.point
-		elif is_instance_valid(wayfinding):
+		else:
+			queue.clear();wanted_point={}
+			if not is_instance_valid(wayfinding):return
 			var door=state.door_at(p)
 			if not door.is_empty() and door.has("gate") and not state.flag(door.gate):wayfinding.notify_at(foot(p),"PASSAGE NOT CLEARED")
 			else:wayfinding.notify_at(foot(p),"NO ROUTE")
@@ -1294,7 +1296,7 @@ func field_pick_cell(at:Vector2)->Vector2i:
 		elif node.has_meta("portal"):meta=node.get_meta("portal")
 		else:continue
 		var box:Rect2=node.get_rect();var local:Vector2=node.to_local(at)
-		if not box.has_point(local):continue
+		if not box.has_point(local) or not node.is_pixel_opaque(local):continue
 		var dist=node.to_global(box.get_center()).distance_squared_to(at)
 		if dist<nearest:nearest=dist;hit=Vector2i(int(meta.x),int(meta.y))
 	return hit
@@ -1986,6 +1988,10 @@ func toggle_field_motion():
 	reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences()
 	var phenomena=world.get_node_or_null("FieldPhenomena") if is_instance_valid(world) else null
 	if phenomena:phenomena.reduced=reduced_scene_motion
+	if is_instance_valid(world):
+		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere"]:
+			var node=world.get_node_or_null(visual)
+			if node:node.set_reduced(reduced_scene_motion)
 	show_presentation_settings()
 func show_presentation_settings():
 	if not running or battle_animating or state.g.battle!=null:return

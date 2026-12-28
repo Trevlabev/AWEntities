@@ -14,3 +14,6 @@ func _draw():
   var x=fposmod(float(i*139)+elapsed*34.0,bounds.x)
   var y=fposmod(float(i*83)+elapsed*144.0,bounds.y)
   draw_line(Vector2(x,y),Vector2(x-4,y+12),Color("#adc4d644"),.65)
+
+func set_reduced(value:bool):
+ reduced=value;set_process(not value);queue_redraw()

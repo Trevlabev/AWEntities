@@ -6,11 +6,11 @@
   },
   "runtime": {
     "assets/world/dressing/floor-expedition.webp": "576bbae145cf72cb71317d3ce2d43f3e27738a3cebbd2f47aebc54b6cff45bde",
-    "assets/world/dressing/floor-astral-approach.webp": "4116426b64ebc4520778e86c3a009166e344809310ee32a813c5f6be2e62a012",
-    "assets/world/dressing/floor-astral-vault.webp": "beb7f1cdee53ea65fb3718918d9148757540c12cbb98e6b7521ebc7a2385d9d4",
-    "assets/world/dressing/floor-dark-street.webp": "17929971d61c0a9fcd4707a9dcb8fd1e1d88515b5b88fb307631d5fb715658f5",
-    "assets/world/dressing/floor-dark-station.webp": "dec454de92e6196c1fda8632c83ab0574755cdb1fface772fc7804a6668e6521",
-    "assets/world/dressing/floor-dark-platform.webp": "a9210e5cdf1feb3734cbed526baf5851ba5c3c825fd6fdafeeb629fb4d3aed9d",
+    "assets/world/dressing/floor-astral-approach.webp": "d29cc0018620e57d1af0356951749de8dc24bc325fda1c65572731f3f24b73af",
+    "assets/world/dressing/floor-astral-vault.webp": "f69d193c95befccabbeb4881077e7f72729b29fb52c4d7bd809db14d25f4bd76",
+    "assets/world/dressing/floor-dark-street.webp": "1679f93273365d31589cc60275158eabdae23e37183127dff825922bc8432c77",
+    "assets/world/dressing/floor-dark-station.webp": "4bf4467cc1db0fcb9271e117243bb84f5027cd4bafdf65e4f505ad91cf26c4a0",
+    "assets/world/dressing/floor-dark-platform.webp": "d1021bc3cb5f24a00b1c42db5ddb26dd41b026e0e57efe4be349125e6c0b514f",
     "assets/world/dressing/realm-astral-array.svg": "d093cbad723f08314929c4d0b940789170237be29acebbb2ff77774b3b31e567",
     "assets/world/dressing/realm-dark-array.svg": "59539e585c19519db705fea32bb27964fec23404fa63e2b2d9434ec92480ae8a",
     "assets/world/dressing/realm-astral-beacon.svg": "b9c0640db4672d92c731af3f37fa92d1b75704c3a4609bebbac0d0c715bbb5b8",
@@ -33,6 +33,20 @@
     "assets/world/dressing/station-train.svg": "6bd6858a02c5e330d76ad592f35012eb059925be6ed3acb5e521995ff35acb8d",
     "assets/world/dressing/street-shop.svg": "c1bc905611e81d04481dc40811cc8347c32abecd30488aae2e8a7430f6ae3226",
     "assets/world/dressing/astral-marker.svg": "55276e9d963e4c111c6250d83668747a9bc05c7e4feb2c016b7320756c04ff83",
-    "assets/world/dressing/expedition-pillar.svg": "4f3eb1d53beff7de27003e12bdbebab4539e0ac4ee878a654c90873bae23ae91"
+    "assets/world/dressing/expedition-pillar.svg": "4f3eb1d53beff7de27003e12bdbebab4539e0ac4ee878a654c90873bae23ae91",
+    "assets/world/dressing/floor-astral.webp": "1ba2e0a6fed9d18191d02caa33224a0a1f7ca3ebadd655c69b855de9a392948a",
+    "assets/world/dressing/expedition-brick-shop.png": "4d90fd699079fa18d3540851f1327ca3f651cf105cc8ea8942fb361c455b1b50",
+    "assets/world/dressing/expedition-news-kiosk.png": "7f1e4f0b8d866cee19f7ff3572b14e01f86074b3c8176684243ec382dad0adf5",
+    "assets/world/dressing/expedition-railcar.png": "6b0d24f994fd4d5998ac55554c2737a9b758f16c6efa0a799c7c5d2e4799effe",
+    "assets/world/dressing/expedition-station-bench.png": "a6b479a6ebba543ee351d259a355fb117e9997d8f737a2923fa959d2fbff9e6f",
+    "assets/world/dressing/expedition-folded-stair.png": "5e6210d5941058d78e5c96b29f2bf48effc38b193dddf13d20b1a71d853ab586",
+    "assets/world/dressing/expedition-terraced-ring.png": "3a38b140a2683a28695afef5170d1e325b03d8c9ace3735c239fb005042f6662",
+    "assets/world/dressing/expedition-fractured-sculpture.png": "d77b449963c09b80b645731b6d59680f6597d990df71f10dc1706bf71b9e2dd6",
+    "assets/world/dressing/expedition-observatory.png": "dc0084c3691c0397df97d20b09af818601e01cb9e9666ea65b09d6c8a8a1efc7"
+  },
+  "materialRevision": "Deterministic original paving, weathered facades, rails, reflections, and layered suspended terraces; same six canonical walk masks.",
+  "architectureMasters": {
+    "street": "996e71a64a40f8990382b962fc2afb70711a5f9abc7e56cf188561a40146bf63",
+    "astral": "7d14bdf142f220acfd21f4c4df12d147b246be526adef5c49d43f28b8374168b"
   }
 }

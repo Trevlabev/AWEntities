@@ -4,9 +4,10 @@ extends Node2D
 var profile:Dictionary
 var extent:Vector2
 var elapsed=0.0
+var reduced=false
 var samples:Array=[]
-func configure(spec:Dictionary,world_extent:Vector2):
-	profile=spec;extent=world_extent
+func configure(spec:Dictionary,world_extent:Vector2,reduce:bool=false):
+	profile=spec;extent=world_extent;reduced=reduce;set_process(not reduced)
 func _ready():
 	name="LivingAtmosphere";z_index=3
 	var tint=Color(profile.get("tint","#78967b"))
@@ -59,3 +60,9 @@ func _process(delta):
 			var dy=cos(elapsed*.46+phase)*(3.0 if atmosphere=="mist" else 6.0)
 			n.position=row.origin+Vector2(dx,dy)
 			n.modulate.a=.38+.20*sin(elapsed*.72+phase)
+
+func set_reduced(value:bool):
+	reduced=value;set_process(not value)
+	if value:
+		for row in samples:
+			row.node.position=row.origin;row.node.rotation=0.0

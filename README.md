@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.23.0 Alpha — Expeditions.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.24.0 Alpha — Afterimage.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 This release expands the actual field experience and narrative consequences of 0.21's rebuilt environments, cinematic, battle, binding and six manifestation sequences.
 
@@ -24,3 +24,11 @@ This is an alpha, not the completed definitive edition. Human creative acceptanc
 The north door of Field Operations leads to Bureau Expeditions after the first assignment. The Astral Plane has three areas: Landing, Crossing and Heart. The Dark Place has Last Street, Waiting Room and Platform Three. Both are optional, with dedicated return routes. June's story connects their investigation and ends with a reunion at the expedition chamber. The old motel/archive shortcut has been removed. Existing saves in the Astral Crossing return safely to the new chamber; completed legacy expeditions do not award the same reward twice.
 
 Original level plates, environment assets, dialogue, an original cinematic street image and recruit portrait are recorded in the realm art manifest. Original full-resolution portrait and cinematic masters are preserved separately from the runtime project.
+
+## 0.24 Alpha — Afterimage
+
+The Astral Plane and Dark Place remain independent multi-area expeditions. Six original material plates now give them distinct construction: suspended stone terraces and recessed inlays, wet street paving and reflections, a paneled railway station, and actual railcar scenery. Eight original architectural assets replace the earlier flat placeholder-like shop, train, bench and floating-structure drawings. The ticket clue is now a physical kiosk. Navigation, gates and encounter authority still use the existing canonical walk masks.
+
+Transparent sprite regions no longer capture field movement clicks. Reduced scene motion now takes effect immediately in an active expedition. After the rescue, June and her interaction markers disappear from her old locations; the telephone, departures board, ticket and speaker acknowledge the actual story outcome instead of replaying the original crisis. No new progression authority or incompatible save schema was introduced.
+
+Original atlas masters are preserved privately; source crops, material tooling, and the manifest are included in this editable project.

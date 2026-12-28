@@ -26,8 +26,17 @@ func run():
  press(m,"ENTER DARK PLACE");await process_frame
  ck(m.state.g.map=="dark_street" and m.world.get_node("ContinuousFloor").texture.resource_path.ends_with("floor-dark-street.webp"),"actual Dark Place launch UI")
  ck(m.world.has_node("RealmAtmosphere"),"nighttime environment is animated")
+ ck(m.world.get_node("FloorDetails/ArtDirection/Dressing_00").texture.resource_path.ends_with("expedition-brick-shop.png"),"textured street architecture rendered")
+ ck(m.world.get_node("Objects/Point_dark-ticket").texture.resource_path.ends_with("expedition-news-kiosk.png"),"ticket clue is a physical kiosk")
+ m.close_panel();m.reduced_scene_motion=false;m.toggle_field_motion()
+ ck(not m.world.get_node("RealmAtmosphere").is_processing() and not m.world.get_node("LivingAtmosphere").is_processing(),"reduced motion stops existing atmospheric animations")
+ m.toggle_field_motion()
+ ck(m.world.get_node("RealmAtmosphere").is_processing() and m.world.get_node("LivingAtmosphere").is_processing(),"standard motion restores atmospheric animations")
  m.close_panel()
  for id in ["dark_station","dark_platform","astral_vault"]:
   m.state.visit(id);m.state.g.x=15;m.state.g.y=15;m.load_map();await process_frame
   ck(m.world.get_node("ContinuousFloor").texture.resource_path.ends_with("floor-"+id.replace("_","-")+".webp"),id+" actual map renders")
+ m.state.visit("dark_station");m.state.g.flags.darkFiled=true;m.load_map();await process_frame
+ ck(not m.world.get_node("Objects/Point_dark-june").visible,"rescued June is absent from old station")
+ ck(not m.world.get_node("Objects/Marker_dark-june").visible,"old station interaction marker removed")
  m.queue_free();await process_frame;quit(1 if fails else 0)
