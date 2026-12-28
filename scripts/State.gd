@@ -608,7 +608,28 @@ func main_assignment()->Dictionary:
 		result.done=1
 	elif g.map in ["lab","operations"] and not flag("resolved"):
 		result.description=room_objective()
+	elif flag("deployed") and g.map in ["road","motel","hall","guest04","guest08","guest12","thirteen"] and not flag("certification"):
+		# The filed case and field guidance share the real scene and committed evidence.
+		result.description=room_objective()
 	return result
+# Read-only narrative progression. No new flags or second evidence ledger.
+func missing_room_progress()->Dictionary:
+	var stage="locate";var title="Find the missing guests";var next="Travel east along the county road to Twelve Pines. Speak with Mara at reception."
+	if not flag("deployed"):
+		stage="unassigned";title="Not yet assigned";next="Complete field evaluation and speak with the case officer."
+	elif flag("certification"):
+		stage="closed";title="Case filed";next="The radio is silent and the guests are safe. Your report records their choice. Return for optional personal requests or follow the separate search for June."
+	elif flag("resolved"):
+		stage="report";title="The guests are safe";next="You stopped the transmission. If you wish, reassure Mara at reception without revealing private testimony. Return west to Field Operations and speak to Certification."
+	elif flag("boss"):
+		stage="decision";title="The radio is quiet";next="Ask how to keep the guests safe at the Room Anchor in Room XIII. Do not leave before choosing a resolution."
+	elif flag("spoke"):
+		stage="carrier";title="The room is sheltering them";next="Speak with Inez and Cal if you wish, then approach Benediction. The carrier is repeating their voices; stop that signal, not the shelter."
+	elif flag("roomAccess"):
+		stage="threshold";title="The missing doorway is real";next="Enter Room XIII at the east end and talk to Noor. Optional: investigate former Rooms 04, 08 and 12 first to learn a non-destructive way to separate the signal."
+	elif g.evidence.has("clerk"):
+		stage="records";title="Find the missing doorway";next="Go through the east door into the guest corridor. Inspect the radio." if g.evidence.has("register") else "Read the register beside Mara’s desk. Then follow the radio into the guest corridor."
+	return {"stage":stage,"title":title,"next":next,"records":g.evidence.size(),"findings":case_findings().filter(func(f):return f.filed).size()}
 # Both the HUD and case file project the same existing evidence ledger.
 func attendance_objective()->String:
 	if g.orientationDebrief!=null:return "Attendance case filed. Go east to the compatibility lab."
@@ -1377,7 +1398,9 @@ func interact(id: String) -> Dictionary:
 			return mara_witness_dialogue()
 		"registerClue":evidence("register");return dialogue(id)
 		"broadcastClue":
+			var already_open=flag("roomAccess")
 			evidence("broadcast");var r=dialogue(id)
+			if flag("roomAccess"):r.theory="00-13";r.threshold_revealed=not already_open
 			if artifact_details("phone").can_use:r.artifact_use="phone"
 			return r
 		"doorClue":
@@ -1647,6 +1670,8 @@ func mara_witness_dialogue()->Dictionary:
 		return witness_pages("MARA","mara",["A note. 'All three are safe.' That's all it says. That's enough.","I don't need the room number. I’ll put it under the desk where nobody can read it but me.","Take these supplies. And thank you for not making their story public. +35 CR / one Material Anchor."])
 	if status.eligible:
 		return witness_pages("MARA","mara",["Inez, Cal and Noor. They all came down in the same minute, each carrying something different.","If you find them, ask what they want me to know. Please don't announce their names over the radio."])
+	if flag("resolved"):
+		return witness_pages("MARA","mara",["The radio stopped. I was so used to hearing it that the quiet startled me.","You don't have to tell me where the guests are, or what they said. Just knowing they have somewhere safe is enough.","I'll leave their cups here. When they're ready, they know where to find me. Thank you for coming back."])
 	return interview_details("clerk")
 func interview_details(id:String)->Dictionary:
 	if not witness_interviews.has(id) or not nearby(id) or not point_available(id) or g.battle!=null:return {}

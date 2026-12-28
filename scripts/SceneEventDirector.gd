@@ -114,6 +114,14 @@ func play(action:String):
 					,0.0,1.0,.55).set_trans(Tween.TRANS_SINE)
 			Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(18,8),2.3)
 			motion.tween_property(light,"color",Color("#c8b6a4") if action=="rhea_carrier" else Color("#e0ddd0"),.65)
+		"room_reveal":
+			# The gameplay threshold is already unlocked by the actual third clue.
+			# Present that physical doorway, not a fabricated location or cutscene flag.
+			for obj in objects.get_children():
+				if obj is Node2D and obj.has_meta("portal") and obj.get_meta("portal").to=="thirteen":
+					focus(obj.position+Vector2(-28,18),2.2)
+					break
+			if not reduce_motion:motion.tween_property(light,"color",Color("#e4d5c2"),.4).from(Color("#9b8b9f"))
 		"carrier_signal":
 			var obj=objects.get_node_or_null("Point_benediction") as Node2D
 			if is_instance_valid(obj):focus(obj.position+Vector2(0,12),2.65)

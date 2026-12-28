@@ -106,7 +106,7 @@
         {
           "id": "uncertain",
           "label": "INSUFFICIENT CERTAINTY",
-          "description": "The records are incomplete. Hear the occupants first."
+          "description": "The clues locate the guests, not their intentions. Hear them first."
         }
       ]
     }

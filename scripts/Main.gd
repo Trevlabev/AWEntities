@@ -236,7 +236,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.29 ALPHA  /  FIELD CLEARANCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.30 ALPHA  /  THE MISSING ROOM",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -1713,7 +1713,17 @@ func handle(r:Dictionary):
 				else:show_panel(r.observation.title,str(r.message),[["CONTINUE",close_panel]],r.observation.asset)
 			elif r.has("artifact_visual"):show_panel("FIELD RECORD",str(r.message),[["CONTINUE",close_panel]],r.artifact_visual)
 			elif r.has("theory"):
-				show_panel("FIELD RECORD",str(r.message),[["OPEN CASE BOARD",func():show_case_theory(str(r.theory))],["CONTINUE",close_panel]])
+				var choices=[["OPEN CASE BOARD",func():show_case_theory(str(r.theory))]]
+				if r.has("artifact_use"):
+					var artifact=state.artifact_details(str(r.artifact_use))
+					choices.append([artifact.consult_label,func():consult_artifact(artifact.id,close_panel)])
+				choices.append(["RETURN TO FIELD",close_panel])
+				if r.get("threshold_revealed",false) and is_instance_valid(world):
+					refresh_field_objects()
+					if not is_instance_valid(scene_director):
+						scene_director=SceneDirector.new();world.add_child(scene_director);scene_director.configure(camera,world.get_node("Objects"),reduced_scene_motion)
+					scene_director.play("room_reveal")
+				show_panel("CASE 00-13 / THE MISSING ROOM",str(r.message),choices)
 			elif r.has("artifact_use"):
 				var artifact=state.artifact_details(str(r.artifact_use))
 				show_panel("ALTERED ITEM / RESONANCE AVAILABLE",str(r.message),[[artifact.consult_label,func():consult_artifact(artifact.id,close_panel)],["CONTINUE",close_panel]])
@@ -2735,7 +2745,7 @@ func show_case_theory(id:String):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="CaseTheoryBoard"
 	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),31)
 	layer.add_child(label("CASE "+id+"  /  "+str(d.title).to_upper(),Vector2(20,18),Vector2(330,22),15,GOLD))
-	if d.has("findings"):layer.add_child(button("FINDINGS "+str(d.findings.filter(func(f):return f.filed).size())+"/3",Vector2(360,14),Vector2(100,24),show_case_findings))
+	if d.has("findings"):layer.add_child(button("OPTIONAL "+str(d.findings.filter(func(f):return f.filed).size())+"/3",Vector2(360,14),Vector2(100,24),show_case_findings))
 	layer.add_child(label("EVIDENCE  /  "+str(d.found)+"/"+str(d.required.size()),Vector2(20,44),Vector2(204,15),10,GOLD))
 	layer.add_child(label("PROVISIONAL UNDERSTANDING",Vector2(248,44),Vector2(212,15),10,GOLD))
 	var y=64
@@ -2833,7 +2843,8 @@ func show_journal(mode:String="assignments"):
 			dossier_line(list,e.name.to_upper()+"  /  "+id,details,id+"-front","Entity_"+id)
 	else:
 		var main=state.main_assignment()
-		dossier_line(list,"EPISODE 0 / "+str(main.done)+"/"+str(main.total)+" · "+main.title.to_upper(),main.location+"\n"+main.description)
+		var local_missing=state.flag("deployed") and state.g.map in ["road","motel","hall","guest04","guest08","guest12","thirteen"]
+		if not local_missing:dossier_line(list,"EPISODE 0 / "+str(main.done)+"/"+str(main.total)+" · "+main.title.to_upper(),main.location+"\n"+main.description)
 		if state.g.lastCall.accepted:
 			dossier_line(list,"THE LAST CALL / "+("COMPLETE" if state.g.lastCall.reported else "FIELD INVESTIGATION"),State.LastCall.objective(state.g),"routework-receiver","LastCallAssignment")
 			if State.LastCall.is_map(str(state.g.map)):list.move_child(list.get_node("LastCallAssignment"),0)
@@ -2873,7 +2884,12 @@ func show_journal(mode:String="assignments"):
 			dossier_line(list,"AI-0003 / THE KEY THAT RETURNS · "+("STABILIZED" if key_record.record.traced else "PROCEDURE"),key_record.progress_text,"key-thirteen","KeyProcedure")
 		if state.g.observations.has("story-guest-four-card") and not state.flag("resolved") and state.attachment_status()!="filed":dossier_line(list,"ROOM 04 / CONTROLLED TEST", "Compare the postcard and suitcase. Move the postcard, leave, and return." if state.attachment_status()=="unseen" else "Return to Room 04 to compare the postcard with the suitcase.","guest-postcard")
 		if state.g.observations.has("story-guest-eight-tape") and not state.flag("resolved") and state.recording_status()!="filed":dossier_line(list,"ROOM 08 / CONTROLLED TEST","Inspect the disconnected television and compare its response with Cal’s tape.","guest-tape")
-		if state.flag("deployed") and not state.flag("roomAccess"):dossier_line(list,"CASE 00-13 · "+str(state.g.evidence.size())+"/3 RECORDS","Speak with Mara, inspect the room register, and investigate the guest corridor recording.")
+		if state.flag("deployed"):
+			var missing=state.missing_room_progress()
+			var progress=str(missing.records)+"/3 clues · "+str(missing.findings)+"/3 optional findings."
+			if local_missing:progress+=" Episode 0: "+str(main.done)+"/"+str(main.total)+"."
+			dossier_line(list,"CASE 00-13 / "+str(missing.title).to_upper(),str(missing.next)+"\n"+progress,"","MissingRoomJourney")
+			if local_missing and not state.flag("resolved"):list.move_child(list.get_node("MissingRoomJourney"),0)
 		if state.flag("deployed"):
 			for id in state.data.caseEvidence:
 				dossier_line(list,id.to_upper(),state.data.caseEvidence[id] if state.g.evidence.has(id) else "Awaiting evidence.")

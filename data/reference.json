@@ -34145,7 +34145,7 @@
         {
           "speaker": "MARA",
           "role": "mara",
-          "text": "Please find them. The register is here and the radio is in the corridor. If you need to test the spare key, use the empty dish. Please leave the guests' doors alone.",
+          "text": "Please find them. Read the register here, then check that radio in the corridor. Their three old rooms are empty; you can look inside, but don't take their things. I need to know they're safe.",
           "sceneAction": "mara_desk",
           "pose": "concern"
         }
@@ -34178,7 +34178,7 @@
     },
     "hall:broadcastClue": {
       "kind": "dialogue",
-      "message": "The radio is copying the guests' voices. The extra door appeared after the broadcasts began. Could the room be protecting them?",
+      "message": "Three voices. One plea for help. The radio spoke before the new door appeared. Room XIII is east. Find the guests; their old rooms may reveal how to silence it.",
       "pages": [],
       "entity": null
     },
