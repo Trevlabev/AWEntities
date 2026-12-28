@@ -6,54 +6,27 @@
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_briefing",
-      "text": "You're in June's seat. Sorry. She was supposed to start with you. She disappeared from yesterday's Astral test."
-    },
-    {
-      "speaker": "INSTRUCTOR VALE",
-      "role": "vale",
-      "pose": "talk",
-      "sceneAction": "vale_briefing",
-      "text": "Before we begin, if that telephone rings, leave it on the hook. It hasn't had a cord for years."
-    },
-    {
-      "speaker": "PERSONNEL / EXTENSION 000",
-      "role": "phone",
-      "sceneAction": "phone_ring",
-      "text": "The telephone rings. The lights go out. For a moment, the door is gone."
+      "text": "June sat here yesterday. She disappeared during an Astral test."
     },
     {
       "speaker": "UNKNOWN CALLER",
       "role": "phone",
       "sceneAction": "phone_ring",
-      "text": "Vale? The station says boarding. Which door takes me back to the training room?"
-    },
-    {
-      "speaker": "INSTRUCTOR VALE",
-      "role": "vale",
-      "pose": "concern",
-      "sceneAction": "vale_concern",
-      "text": "That sounds like June. We never told her to catch a train. Something else is giving her directions."
+      "text": "The disconnected phone rings. A woman gasps: Vale? The station says boarding. Which door takes me home?"
     },
     {
       "speaker": "AGENT RHEA",
       "role": "rhea",
       "pose": "step",
       "sceneAction": "rhea_enter",
-      "text": "Vale? The hallway just disappeared. Recruit, are you all right?"
-    },
-    {
-      "speaker": "AGENT RHEA",
-      "role": "rhea",
-      "pose": "concern",
-      "sceneAction": "rhea_concern",
-      "text": "Stay with me. I can still see the exit. We'll get you out of here."
+      "text": "The hallway just vanished. You okay? Stay with me."
     },
     {
       "speaker": "INSTRUCTOR VALE",
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_concern",
-      "text": "Check the handset. If someone answers, don't give them your name. Then we'll decide what to do."
+      "text": "That sounds like June. Check the handset, but don't give it your name."
     }
   ],
   "choices": {

@@ -31,12 +31,11 @@ func run():
 	check(a.position.x<x,"Rhea moves across real room")
 	m.advance_opening();await process_frame
 	check(is_instance_valid(m.world.get_node_or_null("Objects/PrologueSignal")),"clock anomaly staged at canonical prop")
-	m.advance_opening();await process_frame
 	check(m.state.g==initial_state,"cutscene never changes canonical game state")
 	while m.field_stage>=0:m.advance_opening()
 	await process_frame
 	check(m.running and m.state.position()==Vector2i(5,8) and m.camera.zoom==Vector2(2,2),"clean control handoff at canonical starting tile")
-	check(not is_instance_valid(m.world.get_node_or_null("Objects/PrologueRhea")),"temporary actors do not persist")
+	check(not is_instance_valid(m.world.get_node_or_null("Objects/PrologueRhea")) and is_instance_valid(m.world.get_node_or_null("Objects/Point_rhea-reception")),"temporary actor becomes a real world character")
 	check(not m.state.flag("register") and m.state.g.observations.is_empty(),"registration and clue remain playable")
 	m.show_title();await process_frame;m.begin_opening()
 	for i in range(m.opening_shots.size()):m.advance_opening()

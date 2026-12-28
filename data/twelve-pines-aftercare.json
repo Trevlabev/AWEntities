@@ -1,0 +1,35 @@
+{
+  "inez": {
+    "speaker": "INEZ", "role": "inez", "witness": "inez", "room": "guest04", "point": "story-guest-four-card", "recipient": "inez", "recipient_map": "thirteen", "asset": "guest-postcard",
+    "request": ["Did you see the postcard on the writing desk in Room 04? It's addressed to my sister. I started writing it the night she died.", "I used to think if I finished it, I'd have nothing left to say to her. Would you bring it to me? Please don't read the back."],
+    "awaiting": "Room 04. The postcard was underneath the lamp. Please bring it back without reading it.",
+    "action": "You slide the postcard into a protective sleeve without turning it over. Inez is waiting in Room Thirteen.",
+    "return": ["Thank you. I haven't held this in weeks without hearing her voice come from somewhere else.", "I think I'll finish it. And keep it. I don't have to send it anywhere to be allowed to say goodbye."],
+    "done": "There's more room on the back than I remembered. I'm going to write one good thing about her before I sleep.",
+    "unasked": "Inez's postcard is still hers. Leave it here until she asks for it.",
+    "retrieve_objective": "Room 04: bring Inez her postcard.", "return_objective": "Return the postcard to Inez in Room XIII.", "label": "Inez’s postcard",
+    "action_asset": "aftercare-empty-sleeve", "action_label": "EMPTY POSTCARD SLEEVE"
+  },
+  "cal": {
+    "speaker": "CAL", "role": "cal", "witness": "cal", "room": "guest08", "point": "story-guest-eight-tape", "recipient": "cal", "recipient_map": "thirteen", "asset": "guest-tape",
+    "request": ["I heard the tape playing my apology every time Inez walked past. The worst part was knowing she never got to decide whether she wanted to hear it.", "Would you rewind the cassette in Room 08 and put it back in its case? Leave it there. I'll ask her in person, if she'll let me."],
+    "awaiting": "Room 08. Rewind the cassette and leave it in its case, please.",
+    "action": "You rewind the cassette to the leader and close its case. It stays silent. Cal asked you to leave it here.",
+    "return": ["It's stopped? Good. I've been rehearsing that conversation for so long.", "I'll ask Inez if she has a minute. If she doesn't, that's all right. I can wait without making her listen."],
+    "done": "I asked if she wanted to talk. She said tomorrow. For once, tomorrow is enough.",
+    "unasked": "The cassette is still in Cal's recorder. The room is quiet now. Ask him before touching it.",
+    "retrieve_objective": "Room 08: rewind and put away Cal’s cassette.", "return_objective": "Tell Cal his cassette is quiet (Room XIII).", "label": "Cal’s cassette",
+    "action_asset": "aftercare-cassette-case", "action_label": "CASSETTE PUT AWAY"
+  },
+  "noor": {
+    "speaker": "NOOR", "role": "occupant", "witness": "occupant", "room": "guest12", "point": "story-guest-twelve-bird", "recipient": "clerk", "recipient_map": "motel", "asset": "guest-bird",
+    "request": ["Mara made tea for us every night. I folded a bird out of the checkout instructions to leave her when we went home.", "Could you bring it from Room 12 to the front desk? No report, no explanation. Just tell her it is from me."],
+    "awaiting": "The paper bird is in Room 12. Mara will know what it means.",
+    "action": "You lift the folded bird carefully so its wings don't crease. Take it to Mara at the reception desk.",
+    "return": ["Oh. Noor used to fold these while waiting for the kettle.", "I'll put it on my desk. Tomorrow I'll make fresh tea. They can come downstairs whenever they're ready."],
+    "done": "There it is. I'll keep it by the kettle. Thank you.",
+    "unasked": "Noor's paper bird has stopped trembling. Leave it for Noor to decide what to do with it.",
+    "retrieve_objective": "Room 12: collect Noor’s paper bird.", "return_objective": "Take Noor’s bird to Mara at reception.", "label": "Noor’s paper bird",
+    "action_asset": "aftercare-folded-note", "action_label": "BIRD TAKEN TO MARA"
+  }
+}

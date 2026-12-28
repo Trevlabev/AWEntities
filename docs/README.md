@@ -1,1 +1,1 @@
-AWEntities: IRREGULAR 0.24.0 Alpha — Afterimage, native Godot web export.
+AWEntities: IRREGULAR 0.26.0 Alpha — Project PLAYABLE, native Godot web export.

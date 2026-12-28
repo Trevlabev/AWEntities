@@ -57,6 +57,10 @@ func _draw():
 		var p=origin+(Vector2(q.target)+Vector2(.5,.5))*cell
 		var r=cell*.28
 		draw_colored_polygon(PackedVector2Array([p+Vector2(0,-r),p+Vector2(r,0),p+Vector2(0,r),p+Vector2(-r,0)]),Color("#d2be8b"))
+	for q in survey.get("objectives",[]):
+		var p=origin+(Vector2(q.target)+Vector2(.5,.5))*cell
+		var ink=Color("#ceb783") if q.optional else Color("#abf1d4")
+		draw_arc(p,cell*.44,0,TAU,20,ink,1.5,true)
 	var pts=PackedVector2Array([origin+(Vector2(survey.position)+Vector2(.5,.5))*cell])
 	var cursor=survey.position
 	for v in path:cursor+=v;pts.append(origin+(Vector2(cursor)+Vector2(.5,.5))*cell)

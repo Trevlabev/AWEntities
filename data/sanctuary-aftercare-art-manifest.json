@@ -1,0 +1,34 @@
+[
+  {
+    "asset": "assets/world/dressing/floor-sanctuary-tension.webp",
+    "sha256": "25b1ac34f646bc77e8654eb5a995fc6f516f8a5a636138eb6a6d935ea425953a",
+    "source": "production/author_sanctuary_material.py",
+    "description": "Three joined floors; misaligned seams during case escalation.",
+    "rights": "Original first-party GreenKappa Labs candidate; deterministic procedural texture."
+  },
+  {
+    "asset": "assets/world/dressing/floor-sanctuary-settled.webp",
+    "sha256": "4b825eaa1e324d53dc7e6b527fc1fdc8c7f48d2967b3d343262250114eba83fb",
+    "source": "production/author_sanctuary_material.py",
+    "description": "Three joined floors; settled seams persist as deliberate physical trim.",
+    "rights": "Original first-party GreenKappa Labs candidate; deterministic procedural texture."
+  },
+  {
+    "asset": "assets/world/dressing/aftercare-empty-sleeve.svg",
+    "sha256": "76830967640954036a4dca0a0b9e67edfcbdc01d0ef31febd3735119a0f86dab",
+    "source": "Editable original SVG master",
+    "rights": "First-party GreenKappa Labs candidate; no external assets."
+  },
+  {
+    "asset": "assets/world/dressing/aftercare-cassette-case.svg",
+    "sha256": "ac8d4d95fad0b4e9160ecd475a71149c75f263f5062393cd14af32cf5486a1b5",
+    "source": "Editable original SVG master",
+    "rights": "First-party GreenKappa Labs candidate; no external assets."
+  },
+  {
+    "asset": "assets/world/dressing/aftercare-folded-note.svg",
+    "sha256": "7bc3d0a782eae66f80d5fbe7f5f7e827e5d2fcf76d6a42b35072c55cfe0ffa63",
+    "source": "Editable original SVG master",
+    "rights": "First-party GreenKappa Labs candidate; no external assets."
+  }
+]

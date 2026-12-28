@@ -11,7 +11,7 @@ func run():
 	check(m.layer.find_child("ConversationPortrait",true,false)!=null,"actual high-detail Vale portrait")
 	var sprite=m.layer.find_child("SpeakerSprite",true,false)
 	check(sprite!=null and sprite.texture.resource_path.contains("/actors/vale-"),"actual distinct Vale speech asset")
-	for i in range(5):m.advance_page();await process_frame
+	for i in range(2):m.advance_page();await process_frame
 	check(m.world.find_child("CinematicRhea",true,false)!=null,"Rhea physically arrives in actual map")
 	await create_timer(.4).timeout
 	check(m.camera.zoom.x>2.0,"actual camera reframes the authored incident")

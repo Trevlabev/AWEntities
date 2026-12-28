@@ -1,5 +1,10 @@
 extends RefCounted
 # Native state authority. All presentation consumes committed state.
+const ReceiverTrace=preload("res://scripts/ReceiverTrace.gd")
+const StarterExperiment=preload("res://scripts/StarterExperiment.gd")
+const StarterContact=preload("res://scripts/StarterContact.gd")
+const Reception=preload("res://scripts/ReceptionClock.gd")
+const Aftercare=preload("res://scripts/TwelvePinesAftercare.gd")
 const ElevatorTransit=preload("res://scripts/ElevatorTransit.gd")
 const RecordingTrial=preload("res://scripts/RecordingTrial.gd")
 const AttachmentTrial=preload("res://scripts/AttachmentTrial.gd")
@@ -9,6 +14,7 @@ const Orientation=preload("res://scripts/OrientationRules.gd")
 const Traversal=preload("res://scripts/TraversalRules.gd")
 const Cases=preload("res://scripts/CaseRules.gd")
 const Artifacts=preload("res://scripts/ArtifactRituals.gd")
+const Phenomena=preload("res://scripts/EncounterPhenomena.gd")
 const Rules=preload("res://scripts/BattleRules.gd")
 const Progression=preload("res://scripts/EntityProgression.gd")
 var data: Dictionary
@@ -29,7 +35,9 @@ var midpoint_definition:Dictionary
 var witness_interviews:Dictionary
 var field_phenomena:Dictionary
 var realm_story:Dictionary
+var aftercare_definition:Dictionary
 var g: Dictionary
+var starter_trial:Dictionary={}
 var last_message = ""
 const SAVE_PATH = "user://native-case-v1.json"
 const WITNESS_RECORDS=["story-guest-four-card","story-guest-eight-tape","story-guest-twelve-bird"]
@@ -76,8 +84,14 @@ func _init():
 	witness_interviews=JSON.parse_string(FileAccess.get_file_as_string("res://data/witness-interviews.json"))
 	field_phenomena=JSON.parse_string(FileAccess.get_file_as_string("res://data/field-phenomena.json"))
 	realm_story=JSON.parse_string(FileAccess.get_file_as_string("res://data/realm-story.json"))
+	aftercare_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/twelve-pines-aftercare.json"))
+	Aftercare.register_records(data,aftercare_definition)
+	Reception.register_records(data)
+	StarterContact.register_records(data)
+	ReceiverTrace.register_records(data)
 	new_case()
 func new_case():
+	cancel_starter_experiment()
 	g = data.initial.duplicate(true)
 	g.supplies=INITIAL_SUPPLIES.duplicate(true)
 	g.progressionSchema=2
@@ -124,6 +138,7 @@ func position() -> Vector2i: return Vector2i(int(g.x),int(g.y))
 func valid_cell(pos: Vector2i, m: Dictionary) -> bool:
 	return pos.x>=0 and pos.y>=0 and pos.x<int(m.width) and pos.y<int(m.height) and (m.walk[pos.y*int(m.width)+pos.x] or (g.map=="guest12" and str(m.get("name"))==str(map_data().name) and g.antechamber in ["open","filed"] and pos in [Vector2i(14,3),Vector2i(15,3)]) or (str(m.get("name"))==str(map_data().name) and Traversal.extra_cell(traversal_definitions,g.traversal,str(g.map),pos))) and not (g.map=="annex" and pos==Vector2i(9,6) and not flag("annexSolved"))
 func point_available(id:String)->bool:
+	if id==Reception.CONTACT:return not g.visited.has("orientation")
 	if id in ["inez","cal"]:return flag("roomAccess") and flag("spoke")
 	if id=="key-staff-ledger":return flag("keyPassage")
 	if id=="rhea-closing":return flag("certification")
@@ -144,7 +159,7 @@ func door_at(pos: Vector2i) -> Dictionary:
 	return {}
 func visit(map_id: String):
 	g.attachmentTrial=AttachmentTrial.moved(g.attachmentTrial,str(g.map),map_id,attachment_definition)
-	g.map=map_id
+	cancel_starter_experiment();g.map=map_id
 	if not g.visited.has(map_id):g.visited.append(map_id)
 func step(dx: int,dy: int) -> bool:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending() or abs(dx)+abs(dy)!=1:return false
@@ -176,9 +191,83 @@ func property_phase()->int:
 	if flag("roomAccess"):return 2
 	if not g.evidence.is_empty() or g.observations.any(func(id):return str(id).begins_with("story-guest-")):return 1
 	return 0
+# Wayfinding presents only explicit current-case objectives. It never unlocks
+# a door, reads a clue, starts an encounter, or changes a committed selection.
+func field_objectives()->Array:
+	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return []
+	var ids=[];var exits=[];var optional=[]
+	match str(g.map):
+		"reception":
+			if not flag("register"):ids=["register"]
+			else:exits=["orientation"]
+			match reception_clock_stage():
+				"unseen":optional=[Reception.CLOCK,Reception.CONTACT]
+				"seeking":optional=[Reception.MAIL]
+				"listened","compared":optional=[Reception.CONTACT]
+		"orientation":
+			if flag("orientation"):exits=["lab"]
+			else:
+				match str(g.orientationEvent.stage):
+					"breach","choice":ids=["call"]
+					"responding":ids=[prologue_response_target()]
+					_:ids=["briefing"]
+		"lab":
+			if g.party.is_empty():ids=["starter1","starter4","starter7"]
+			elif not flag("training"):ids=["training"]
+			elif not flag("rival"):
+				ids=["rival"]
+				if g.party[0].hp<g.party[0].maxHp:optional=["heal"]
+			else:
+				exits=["operations"]
+				if g.rheaMotivation==null and not flag("deployed"):optional=["rival"]
+		"operations":
+			if flag("resolved") and not flag("certification"):ids=["certify"]
+			elif flag("certification") and g.closingChoice==null:ids=["rhea-closing"]
+			elif not flag("deployed"):ids=["deploy"]
+			else:exits=["road","expedition"]
+		"road":
+			if flag("resolved"):exits=["operations"]
+			else:
+				exits=["motel"]
+				if not g.rheaCase.offered or (g.rheaCase.found and g.rheaCase.choice==null):optional=["rhea-field"]
+				elif g.rheaCase.choice==null and not g.rheaCase.found:optional=["mile-receiver","rhea-form"]
+		"motel":
+			if not g.evidence.has("clerk"):ids=["clerk"]
+			elif not g.evidence.has("register"):ids=["registerClue"]
+			else:exits=["hall"]
+		"hall":
+			if not g.evidence.has("broadcast"):ids=["broadcastClue"]
+			elif flag("roomAccess"):
+				exits=["thirteen"]
+				# Guest rooms are explicitly named by the motel objective.
+				optional=["rhea-midpoint"]
+			elif not g.evidence.has("clerk") or not g.evidence.has("register"):exits=["motel"]
+			else:ids=["doorClue"]
+		"thirteen":
+			if flag("resolved"):exits=["hall"]
+			elif not flag("spoke"):ids=["occupant"]
+			elif not flag("boss"):ids=["benediction"];optional=["inez","cal"]
+			else:ids=["resolve"]
+	var result=[]
+	for p in map_data().points:
+		if (p.id in ids or p.id in optional) and point_available(str(p.id)):
+			result.append({"id":str(p.id),"target":Vector2i(p.x,p.y),"label":str(p.label),"kind":"point","optional":p.id in optional})
+	for dest in exits:
+		for d in map_data().doors:
+			if d.to==dest and (not d.has("gate") or flag(d.gate)):
+				result.append({"id":str(dest),"target":Vector2i(d.x,d.y),"label":str(d.get("label",data.maps[dest].name)),"kind":"exit","optional":dest=="expedition" and g.map=="operations" and not flag("resolved")})
+	return result
+func objective_guide()->Dictionary:
+	var chosen={}
+	for row in field_objectives():
+		if row.optional:continue
+		var r=route(row.target)
+		if r.is_empty():continue
+		if chosen.is_empty() or r.steps.size()<chosen.steps.size():chosen={"target":row.target,"steps":r.steps,"label":row.label}
+	return chosen
 func local_map_details()->Dictionary:
 	var m=map_data()
-	var cells=[];var exits=[];var points=[]
+	var cells=[];var exits=[];var points=[];var objectives=field_objectives()
 	for y in range(int(m.height)):
 		for x in range(int(m.width)):cells.append(valid_cell(Vector2i(x,y),m))
 	for d in m.doors:
@@ -191,9 +280,9 @@ func local_map_details()->Dictionary:
 	for p in m.points:
 		var id=str(p.id)
 		if not point_available(id):continue
-		var known=g.observations.has(id) or nearby(id) or (id=="clerk" and g.evidence.has("clerk")) or (id=="registerClue" and g.evidence.has("register")) or (id=="broadcastClue" and g.evidence.has("broadcast")) or (id=="occupant" and flag("spoke"))
+		var known=objectives.any(func(o):return o.kind=="point" and o.id==id) or g.observations.has(id) or nearby(id) or (id=="clerk" and g.evidence.has("clerk")) or (id=="registerClue" and g.evidence.has("register")) or (id=="broadcastClue" and g.evidence.has("broadcast")) or (id=="occupant" and flag("spoke"))
 		if known:points.append({"id":id,"target":Vector2i(p.x,p.y),"label":p.label})
-	return {"id":g.map,"name":m.name,"position":position(),"width":int(m.width),"height":int(m.height),"cells":cells,"terrain":m.tiles.duplicate(),"exits":exits,"points":points}
+	return {"id":g.map,"name":m.name,"position":position(),"width":int(m.width),"height":int(m.height),"cells":cells,"terrain":m.tiles.duplicate(),"exits":exits,"points":points,"objectives":objectives}
 func map_route(target:Vector2i)->Dictionary:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return {}
 	var d=local_map_details()
@@ -277,10 +366,43 @@ func registry_entries(filter:String="observed",query:String="")->Array:
 func learn(id: String,amount=0,bound=false):
 	var r=g.research.get(id,{"seen":true,"bound":false,"level":0,"proof":{}})
 	r.seen=true;r.bound=r.bound or bound;r.level=clampi(int(r.level)+amount,0,5);g.research[id]=r
+func starter_contact_details(id:String)->Dictionary:
+	if not StarterContact.PROFILES.has(id):return {}
+	var p=StarterContact.PROFILES[id].duplicate(true);p.choice=StarterContact.choice(g,id);return p
+func can_meet_starter(id:String,choice:String)->bool:
+	if g.map!="lab" or g.battle!=null or lab_intro_pending() or not g.party.is_empty() or not StarterContact.PROFILES.has(id) or not StarterContact.PROFILES[id].options.has(choice) or not StarterContact.choice(g,id).is_empty():return false
+	for p in map_data().points:
+		if p.get("entity","")==id and p.kind=="pod":return nearby(str(p.id))
+	return false
+func begin_starter_experiment(id:String,choice:String)->Dictionary:
+	if not can_meet_starter(id,choice):return {"ok":false}
+	starter_trial=StarterExperiment.fresh(id,choice)
+	return {"ok":true,"complete":false}
+func cancel_starter_experiment():
+	starter_trial={}
+func starter_trial_details()->Dictionary:return starter_trial.duplicate(true)
+func starter_experiment_input(action_id:String)->Dictionary:
+	if starter_trial.is_empty() or not can_meet_starter(starter_trial.id,starter_trial.choice):
+		cancel_starter_experiment();return {"ok":false,"complete":false}
+	if not StarterExperiment.action(starter_trial,action_id):return {"ok":false,"complete":false}
+	if starter_trial.complete:return meet_starter(starter_trial.id,starter_trial.choice)
+	return {"ok":true,"complete":false}
+func starter_experiment_tick(delta:float)->Dictionary:
+	if starter_trial.is_empty() or not can_meet_starter(starter_trial.id,starter_trial.choice):
+		cancel_starter_experiment();return {"ok":false,"complete":false}
+	if not StarterExperiment.tick(starter_trial,delta):return {"ok":false,"complete":false}
+	if starter_trial.complete:return meet_starter(starter_trial.id,starter_trial.choice)
+	return {"ok":true,"complete":false}
+func meet_starter(id:String,choice:String)->Dictionary:
+	if not can_meet_starter(id,choice) or starter_trial.is_empty() or starter_trial.id!=id or starter_trial.choice!=choice or not starter_trial.complete:return {"ok":false,"complete":false}
+	var r=StarterContact.PROFILES[id].options[choice]
+	cancel_starter_experiment()
+	g.observations.append(StarterContact.record_id(id,choice));learn(id,1)
+	var result=note(r.text);result.ok=true;result.complete=true;return result
 func choose(id: String) -> bool:
 	if lab_intro_pending():return false
 	if not g.party.is_empty() or not data.starters.has(id):return false
-	g.party.append(unit(id));learn(id,1,true);g.flags.starter=true;note(data.entities[id].name+" is now your partner.");return true
+	cancel_starter_experiment();g.party.append(unit(id));learn(id,1,true);g.flags.starter=true;note(data.entities[id].name+" is now your partner.");return true
 func set_field_lead(index:int)->bool:
 	if g.battle!=null or index<0 or index>=g.party.size() or g.party[index].hp<=0:return false
 	if index==0:return true
@@ -354,6 +476,19 @@ func main_assignment()->Dictionary:
 	var result=Cases.main_assignment(case_definitions,g.flags)
 	if flag("register") and not flag("orientation"):result.description=prologue_objective()
 	return result
+func reception_clock_stage()->String:return Reception.stage(g)
+func reception_objective()->String:return Reception.objective(g)
+func choose_reception_clock(choice:String)->Dictionary:
+	if g.battle!=null or g.map!="reception" or flag("orientation") or not g.party.is_empty() or not nearby(Reception.CLOCK) or not g.observations.has(Reception.CLOCK) or Reception.stage(g)!="unseen" or choice not in ["listen","compare"]:return {"ok":false}
+	var key=Reception.LISTEN if choice=="listen" else Reception.SEEK
+	g.observations.append(key)
+	var r=note(Reception.RECORDS[key].text);r.ok=true;r.observation={"id":key,"title":Reception.RECORDS[key].title,"asset":"bureau-clock","first":true};return r
+func reception_rhea()->Dictionary:
+	var result=Reception.result(g)
+	if result.is_empty():
+		return witness_pages("RHEA","rhea",["I was meant to train with June. That clock still ticks but the hands never move. Try listening, or compare its cards with the mail. I'll wait here."])
+	if not g.observations.has(Reception.TOLD):g.observations.append(Reception.TOLD)
+	return witness_pages("RHEA","rhea",["Ten ticks and two stamps? Then the sound isn't a clock. I'm glad you didn't try to fix it." if result=="listen" else "Same signature, different dates. So the machine can disagree about when without changing who. That's worth telling Vale.","June should be more than a name on a form. Let's find out what happened to her. I'll meet you at the lab."])
 func register_recruit(name_in:String)->Dictionary:
 	if flag("register") or g.battle!=null or g.map!="reception" or not nearby("register"):return {"ok":false}
 	var cleaned=name_in.strip_edges()
@@ -379,7 +514,8 @@ func orientation_incident()->Dictionary:
 		"unseen":
 			r.stage="breach";note("The telephone rang during briefing. Establish one reliable observation.")
 			var pages=interactive_prologue_definition.opening.duplicate(true)
-			if g.elevatorEvent.observations.has("reflection"):pages[0].text="Your reflection delayed in the lift? June noticed that too. She vanished during yesterday's Astral test. You're sitting in her place."
+			if not Reception.result(g).is_empty():pages[0].text="Rhea was right about that clock. June noticed the same thing yesterday, before she disappeared during an Astral test."
+			elif g.elevatorEvent.observations.has("reflection"):pages[0].text="Your reflection delayed in the lift? June noticed that too. She vanished during yesterday's Astral test. You're sitting in her place."
 			elif g.elevatorEvent.observations.has("phone"):pages[0].text="A call from the elevator, before you lifted the receiver? June vanished during yesterday's Astral test. I wonder if that voice was hers. You're sitting in her place."
 			return {"kind":"dialogue","pages":pages,"message":last_message}
 		"breach","choice","responding":return witness_pages("INSTRUCTOR VALE","vale",[prologue_objective(),"One observation at a time. You and Rhea need to leave this room safely."])
@@ -553,10 +689,29 @@ func resolve_rhea_motivation(choice:String)->Dictionary:
 	var r=witness_pages("AGENT RHEA","rhea",[rhea_personal_definition.choices[choice].reply,"Field Operations is through the east door. I'll see you out there."])
 	for page in r.pages:page.sceneAction="lab_rhea";page.pose="talk"
 	r.ok=true;r.music_cue="rival_theme";return r
+func receiver_trace_details()->Dictionary:
+	if g.map!="road" or g.battle!=null or not flag("deployed") or not g.rheaCase.offered or g.party.is_empty():return {}
+	var stage=ReceiverTrace.stage(g)
+	if g.rheaCase.found and stage<3:return {}
+	var target=ReceiverTrace.TARGETS[mini(stage,2)]
+	var can_act=stage<3 and g.party[0].hp>0 and (nearby("mile-receiver") if stage==0 else position()==target)
+	var hint=["Unpowered receiver: ask your partner to listen (Q).","Follow the lit mark across the gravel. Stand on it, then Q.","Follow the last echo. Stand on the lit mark, then Q.","The trail ends at the folded form. Inspect it (E)."][stage]
+	return {"stage":stage,"target":target,"can_act":can_act,"hint":hint}
+func advance_receiver_trace()->Dictionary:
+	var d=receiver_trace_details()
+	if d.is_empty() or not d.can_act:return {}
+	var stage=int(d.stage);var species=data.entities[g.party[0].id]
+	var family=str(species.affinities[0]);var act=ReceiverTrace.FAMILY.get(family,["detects a distinct pulse","tracks the displaced mark","steadies the last echo"])[stage]
+	g.observations.append(ReceiverTrace.RECORDS[stage])
+	var msg=str(species.name)+" "+act+". "+ReceiverTrace.TEXTS[stage]
+	if stage==2:
+		var growth=award_field_growth(4)
+		if not growth.is_empty():msg+=" "+growth
+	var r=note(msg);r.ok=true;r.stage=stage+1;return r
 func rhea_case_details()->Dictionary:
 	var r=g.rheaCase
 	var status="unassigned" if not r.offered else "search" if not r.found else "return" if r.choice==null else "resolved"
-	var objective="Speak to Agent Rhea on the Access Road." if status=="unassigned" else "Recover the folded form at the receiver turnout." if status=="search" else "Return the form to Rhea at the western Access Road." if status=="return" else "Rhea's original is preserved; a sealed copy was authorized." if r.choice=="sealed" else "Rhea retained the original privately."
+	var objective="Speak to Agent Rhea on the Access Road." if status=="unassigned" else ("Follow the receiver trace with your partner." if ReceiverTrace.stage(g) in [1,2] else "Recover the folded form at the receiver turnout.") if status=="search" else "Return the form to Rhea at the western Access Road." if status=="return" else "Rhea's original is preserved; a sealed copy was authorized." if r.choice=="sealed" else "Rhea retained the original privately."
 	return {"status":status,"objective":objective,"found":r.found,"choice":r.choice}
 func rhea_field_interaction(id:String)->Dictionary:
 	if not flag("deployed") or g.map!=rhea_definition.map or not nearby(id):return {}
@@ -564,7 +719,7 @@ func rhea_field_interaction(id:String)->Dictionary:
 	if id==rhea_definition.object:
 		if r.found:return {}
 		r.found=true
-		var result=note(rhea_definition.objectText);result.artifact_visual="decor-folded-form";return result
+		var result=note(rhea_definition.objectText+(" Your partner traced the interrupted call to this original, not a copy." if ReceiverTrace.stage(g)==3 else ""));result.artifact_visual="decor-folded-form";return result
 	if r.choice!=null:
 		return witness_pages("AGENT RHEA","rhea",[rhea_definition.responses[r.choice][-1]])
 	if not r.offered:
@@ -572,11 +727,13 @@ func rhea_field_interaction(id:String)->Dictionary:
 		var result=witness_pages("AGENT RHEA","rhea",rhea_definition.offer);result.music_cue="rival_theme";return result
 	if not r.found:
 		return witness_pages("AGENT RHEA","rhea",[rhea_definition.waiting])
-	return {"kind":"rheaCaseChoice","message":rhea_definition.decisionPrompt,"music_cue":"rival_theme"}
+	return {"kind":"rheaCaseChoice","message":("That trace you followed was her last attempt to reach someone. It led to the paper, not to a caller. " if ReceiverTrace.stage(g)==3 else "")+rhea_definition.decisionPrompt,"music_cue":"rival_theme"}
 func resolve_rhea_case(choice:String)->Dictionary:
 	if g.battle!=null or g.map!=rhea_definition.map or not nearby(rhea_definition.contact) or not g.rheaCase.offered or not g.rheaCase.found or g.rheaCase.choice!=null or not rhea_definition.responses.has(choice):return {}
 	g.rheaCase.choice=choice
-	var result=witness_pages("AGENT RHEA","rhea",rhea_definition.responses[choice]);result.music_cue="rival_theme";return result
+	var lines=rhea_definition.responses[choice].duplicate()
+	if ReceiverTrace.stage(g)==3:lines.append("Ward taught me to find a voice without making it speak again. You and your partner just did that. I wish she could have seen it.")
+	var result=witness_pages("AGENT RHEA","rhea",lines);result.music_cue="rival_theme";return result
 func resolve_rhea_midpoint(choice:String)->Dictionary:
 	if g.battle!=null or g.map!=midpoint_definition.map or not point_available(midpoint_definition.point) or not nearby(midpoint_definition.point) or g.midpointChoice!=null or not midpoint_definition.choices.has(choice):return {"ok":false}
 	g.midpointChoice=choice
@@ -608,11 +765,11 @@ func complete_elevator()->bool:
 	g.elevatorEvent.stage="arrived";note("Personnel & Training. The floor indicator has returned to an ordinary number.");return true
 func attachment_status()->String:return str(g.attachmentTrial)
 func place_attachment_card()->bool:
-	if g.battle!=null or g.map!=attachment_definition.map or not nearby(attachment_definition.destination) or g.attachmentTrial!="unseen":return false
+	if flag("resolved") or g.battle!=null or g.map!=attachment_definition.map or not nearby(attachment_definition.destination) or g.attachmentTrial!="unseen":return false
 	if not g.observations.has(attachment_definition.object) or not g.observations.has(attachment_definition.destination):return false
 	g.attachmentTrial="placed";note(attachment_definition.placed);return true
 func attachment_interaction(id:String,r:Dictionary)->Dictionary:
-	if g.map!=attachment_definition.map:return r
+	if flag("resolved") or g.map!=attachment_definition.map:return r
 	if id==attachment_definition.destination and g.attachmentTrial=="unseen" and g.observations.has(attachment_definition.object):
 		r.kind="attachmentTrial";r.message=attachment_definition.prompt
 	elif id==attachment_definition.object and g.attachmentTrial=="placed":r.message=attachment_definition.empty
@@ -623,18 +780,18 @@ func attachment_interaction(id:String,r:Dictionary)->Dictionary:
 	return r
 func recording_status()->String:return str(g.recordingTrial.stage)
 func start_recording_trial(stimulus:String)->bool:
-	if g.battle!=null or not flag("deployed") or g.map!=recording_definition.map or not nearby(recording_definition.screen) or recording_status()!="unseen":return false
+	if flag("resolved") or g.battle!=null or not flag("deployed") or g.map!=recording_definition.map or not nearby(recording_definition.screen) or recording_status()!="unseen":return false
 	if not recording_definition.stimuli.has(stimulus) or not g.observations.has(recording_definition.tape) or not g.observations.has(recording_definition.screen):return false
 	g.recordingTrial={"stage":"armed","stimulus":stimulus}
 	note("Stimulus recorded. Inspect the unpowered screen for an independent reading.");return true
 func open_antechamber(choice:String)->bool:
 	var d=antechamber_definition
-	if g.battle!=null or g.map!=d.map or g.party.is_empty() or not flag("deployed") or not nearby(d.bird) or g.antechamber!="unseen" or not g.observations.has(d.bird) or not g.observations.has(d.meal):return false
+	if flag("resolved") or g.battle!=null or g.map!=d.map or g.party.is_empty() or not flag("deployed") or not nearby(d.bird) or g.antechamber!="unseen" or not g.observations.has(d.bird) or not g.observations.has(d.meal):return false
 	if choice!="share":return false
 	g.antechamber="open";note(d.open);return true
 func antechamber_interaction(id:String,r:Dictionary)->Dictionary:
 	var d=antechamber_definition
-	if g.map!=d.map or not flag("deployed"):return r
+	if flag("resolved") or g.map!=d.map or not flag("deployed"):return r
 	if id==d.bird and g.antechamber=="unseen" and g.observations.has(d.meal):
 		r.kind="antechamberChoice";r.message=d.prompt
 	return r
@@ -730,6 +887,8 @@ func realm_interaction(id:String)->Dictionary:
 			return {"kind":"darkResolution","message":realm_story.dark.resolution,"can_silence":flag("darkSignal")}
 	return {}
 func room_objective()->String:
+	var aftermath=Aftercare.objective(g,aftercare_definition)
+	if not aftermath.is_empty():return aftermath
 	if g.map=="expedition":
 		if flag("darkFiled"):return "June is safe. Return south to Field Operations." if flag("darkReunited") else "June is back. Speak with her by the return desk."
 		if flag("astralFiled"):return "11:17 • Platform Three. Enter the Dark Place (east array)."
@@ -747,14 +906,15 @@ func room_objective()->String:
 	if g.map=="lab" and flag("rival") and g.rheaMotivation==null and not flag("deployed"):return "Field Operations is east. Rhea would like a word before departure (optional)."
 	if g.map=="road":
 		if flag("resolved"):return "Return west to Field Operations for certification."
-		if not g.visited.has("motel"):return "Meet Rhea near the transfer vehicle; follow signs east to Twelve Pines."
+		if g.rheaCase.offered and g.rheaCase.found and g.rheaCase.choice==null:return "Return the form to Rhea, or travel east to Twelve Pines."
+		if not g.visited.has("motel"):return "Twelve Pines is east. Rhea is available near the transfer wagon."
 		return "Twelve Pines is east. The marked forest and survey trails are optional."
 	if g.map=="motel":
 		if not g.evidence.has("clerk"):return "Speak with Mara at the reception desk."
 		if not g.evidence.has("register"):return "Inspect the room register beside the desk."
 		return "Enter the guest corridor. Rooms 04, 08 and 12 hold independent traces."
 	if g.map=="hall":
-		if not g.evidence.has("broadcast"):return "Investigate the radio recording, then compare the room records."
+		if not g.evidence.has("broadcast"):return "Investigate the radio recording."
 		if flag("roomAccess"):return "Investigate the guest rooms; Room XIII is at the eastern end."
 		return "Inspect the room-number discrepancy and return to Mara if needed."
 	if g.map=="thirteen" and not flag("spoke"):return "Speak to Noor before approaching the carrier."
@@ -776,7 +936,7 @@ func room_objective()->String:
 		if g.observations.has(antechamber_definition.meal):return "Compare the paper bird with the three places."
 	return str(map_data().objective)
 func recording_interaction(id:String,r:Dictionary)->Dictionary:
-	if g.map!=recording_definition.map or not flag("deployed"):return r
+	if flag("resolved") or g.map!=recording_definition.map or not flag("deployed"):return r
 	var d=recording_definition
 	if id==d.screen:
 		if recording_status()=="unseen" and g.observations.has(d.tape):
@@ -836,6 +996,64 @@ func valid_field_readings(c:Dictionary)->bool:
 		if not evidence_record is Dictionary or not bound_record is Dictionary or not evidence_record.get("proof",{}) is Dictionary:return false
 		if not evidence_record.get("seen",false) or not evidence_record.get("proof",{}).get("field_observation",false) or not bound_record.get("bound",false):return false
 	return true
+func aftercare_status(id:String)->int:
+	return Aftercare.stage(g,id) if aftercare_definition.has(id) else 0
+func aftercare_tasks()->Array:
+	return Aftercare.active(g,aftercare_definition)
+func aftercare_action_label(id:String)->String:
+	if not flag("resolved"):return ""
+	for who in Aftercare.ORDER:
+		var d=aftercare_definition[who]
+		if d.point==id and g.map==d.room and aftercare_status(who)==1:return "REWIND" if who=="cal" else "TAKE"
+	return ""
+func aftercare_interaction(id:String)->Dictionary:
+	if not flag("resolved") or not flag("spoke"):return {}
+	for who in Aftercare.ORDER:
+		var d=aftercare_definition[who];var n=aftercare_status(who)
+		if id==d.point and g.map==d.room:
+			if n==0:
+				# An original observation remains readable after the crisis,
+				# but an owner has not requested any physical change yet.
+				if not g.observations.has(id):g.observations.append(id)
+				return note(str(data.environmentStories[id].text)+" "+d.unasked)
+			if n==1:
+				g.observations.append(Aftercare.key(who,"action"))
+				var r=note(d.action);r.observation={"id":Aftercare.key(who,"action"),"title":d.label,"asset":d.asset,"first":true};return r
+			return note("The cassette is closed and silent." if who=="cal" else "The item is no longer here. "+(d.return_objective if n==2 else "It has been returned."))
+		if id==d.recipient and g.map==d.recipient_map and n==2:
+			g.observations.append(Aftercare.key(who,"close"))
+			return witness_pages("MARA" if who=="noor" else d.speaker,"mara" if who=="noor" else d.role,d.return)
+		if id==d.witness and g.map=="thirteen":
+			# Preserve Noor's existing consent-led message procedure.
+			if who=="noor" and witness_status().eligible and g.evidence.has("clerk") and g.witnessCase.choice==null:return {}
+			if n==0:
+				g.observations.append(Aftercare.key(who,"request"))
+				var lines=d.request.duplicate()
+				if who=="noor":
+					var option=climax_definition.options.filter(func(o):return o.id==g.decision)
+					if not option.is_empty():lines.push_front(option[0].witness)
+				return witness_pages(d.speaker,d.role,lines)
+			if n==1:return witness_pages(d.speaker,d.role,[d.awaiting])
+			if n==2 and who=="noor":return witness_pages(d.speaker,d.role,["Mara will recognize it. You don't have to tell her where we are."])
+			if n==3:return witness_pages(d.speaker,d.role,[d.done if who!="noor" else "She got it? I'm glad. I can fold another one before we leave."])
+	if id=="clerk" and g.map=="motel" and aftercare_status("noor")==3 and g.witnessCase.choice==null:
+		return witness_pages("MARA","mara",[aftercare_definition.noor.done])
+	return {}
+# Return-board copy is a read-only interpretation of the same case, never a
+# second journal or authority. Witness names and private testimony stay off it.
+func field_board_message()->String:
+	var text="Three photographs of the same motel, taken on different dates. The board has buildings, not people. The case officer at the center desk has your assignment."
+	if flag("deployed") and not flag("resolved"):
+		text="Twelve Pines is the motel east along the county road. Start with Mara at the desk; find out whether anyone is in danger."
+		if g.evidence.has("register"):text="The register puts the same guests in rooms on different dates. Their names matter more than the dates."
+		if g.evidence.has("broadcast"):text+=" The broadcast repeats something someone cannot let go of. Compare it with the guests' belongings before deciding what to do."
+	if flag("resolved"):
+		text="You chose to "+("secure the unstable room" if g.decision=="secure" else "monitor the room while it settles" if g.decision=="monitor" else "protect the guests and the room")+". The rooms have changed; the people still get to decide what happens to their belongings."
+		if flag("certification"):text="Your report is filed. "+text
+		if Aftercare.ORDER.all(func(who):return aftercare_status(who)==3):text+=" Three small things were returned where their owners asked. None were taken for research."
+	if flag("darkFiled"):text+=" June is back from the station. Her return belongs to a separate investigation."
+	return text
+
 func interact(id: String) -> Dictionary:
 	if elevator_in_transit() or lab_intro_pending():return {}
 	if g.battle!=null or not point_available(id):return {}
@@ -843,6 +1061,9 @@ func interact(id: String) -> Dictionary:
 	for candidate in map_data().points:
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
+	if id==Reception.CONTACT:return reception_rhea()
+	var aftercare=aftercare_interaction(id)
+	if not aftercare.is_empty():return aftercare
 	if id in [rhea_definition.contact,rhea_definition.object]:return rhea_field_interaction(id)
 	var realm=realm_interaction(id)
 	if not realm.is_empty():return realm
@@ -858,7 +1079,12 @@ func interact(id: String) -> Dictionary:
 		var first=not g.observations.has(id)
 		if first:g.observations.append(id)
 		var o=data.environmentStories[id]
-		var r=note(o.text);r.observation={"id":id,"title":o.title,"asset":o.asset,"first":first}
+		var r=note(field_board_message() if id=="story-caseboard" else o.text);r.observation={"id":id,"title":o.title,"asset":o.asset,"first":first}
+		if g.map=="reception" and not flag("orientation") and g.party.is_empty():
+			if id==Reception.CLOCK and Reception.stage(g)=="unseen":
+				r.kind="receptionClock";r.message="The hands are stopped at ten. Two cards with different dates bear the same signature. The machine ticks anyway. What do you want to check?"
+			elif id==Reception.MAIL and Reception.stage(g)=="seeking":
+				g.observations.append(Reception.COMPARE);r=note(Reception.RECORDS[Reception.COMPARE].text);r.observation={"id":Reception.COMPARE,"title":Reception.RECORDS[Reception.COMPARE].title,"asset":o.asset,"first":true}
 		if g.map=="orientation" and not flag("orientation"):
 			if id=="call" and g.orientationEvent.stage in ["breach","choice"]:
 				g.orientationEvent.stage="choice";r.kind="orientationResponse";r.message="The line is breathing. Vale asks for one reliable observation. You can ground the room or trace the voice."
@@ -915,7 +1141,8 @@ func interact(id: String) -> Dictionary:
 			if g.party.is_empty():return note("Select a compatibility partner first.")
 			if flag("training"):
 				return witness_pages("INSTRUCTOR VALE","vale",["That was not a test of aggression. It was a test of your ability to stop.", "Rhea is waiting. She has been asking whether the Directorate teaches judgment, or merely obedience. Give her an answer."])
-			begin_battle("AWE-010","training","Harmonic Chamber",true);return {"kind":"battle"}
+			if not begin_battle("AWE-010","training","Harmonic Chamber",true):return note("Recover your partner before practicing.")
+			g.battle.calibration_step=0;return {"kind":"battle"}
 		"rival":
 			if not flag("training"):return note("RHEA: Training first.")
 			if flag("rival"):
@@ -933,7 +1160,9 @@ func interact(id: String) -> Dictionary:
 			begin_battle(g.rivalPartner,"rival","Standard Environment",true)
 			var opening="I've been watching the compatibility tests. They measure how closely a thing responds to commands, not why it responds."
 			if g.orientationEvent.stage=="resolved":opening=interactive_prologue_definition.choices[g.orientationEvent.choice].rival
-			var r=witness_pages("AGENT RHEA","rhea",[opening,"Let's try something different. Don't just tell your partner to win. Find out what it can do."])
+			if g.observations.has(Reception.TOLD):opening="Remember the clock? Pressing harder would never have told us what was wrong. Try bringing that same curiosity into our match."
+			var challenge="Vale says you read the drawing and stopped without breaking it. Good. Let's see what your partner can do when I'm not holding still." if flag("trainingCalibrated") else "Let's try something different. Don't just tell your partner to win. Find out what it can do."
+			var r=witness_pages("AGENT RHEA","rhea",[opening,challenge])
 			r.kind="battle";r.music_cue="rival_theme";return r
 		"deploy":
 			var first=not flag("deployed")
@@ -962,7 +1191,7 @@ func interact(id: String) -> Dictionary:
 			if flag("roomAccess"):r.theory="00-13"
 			return r
 		"occupant":
-			if flag("resolved") and not (witness_status().found==3 and g.evidence.has("clerk") and g.witnessCase.choice==null):
+			if flag("resolved") and not (witness_status().eligible and g.evidence.has("clerk") and g.witnessCase.choice==null):
 				var option=climax_definition.options.filter(func(o):return o.id==g.decision)
 				if not option.is_empty():
 					var aftermath=witness_pages("NOOR","occupant",[option[0].witness,"I thought if I could keep everything exactly where it was, nothing else would disappear. I think I stopped noticing what was still here."])
@@ -978,7 +1207,7 @@ func interact(id: String) -> Dictionary:
 				elif theory=="hostile":r.pages[0].text="You came looking for something dangerous. I understand. Please listen before you make that decision. "+r.pages[0].text
 				elif theory=="uncertain":r.pages[0].text="I'm glad you came with questions instead of orders. "+r.pages[0].text
 				return r
-			if witness_status().found==3 and g.evidence.has("clerk"):
+			if witness_status().eligible and g.evidence.has("clerk"):
 				if g.witnessCase.choice!=null:
 					return witness_pages("NOOR","occupant",["Mara has our thanks. You carried our words without taking away our choice."])
 				g.witnessCase.offered=true
@@ -1041,6 +1270,9 @@ func interact(id: String) -> Dictionary:
 		var a=data.entities[p.entity].affinities
 		var field="Astral Plane" if str(g.map).begins_with("astral") else "Encroaching Darkness" if str(g.map).begins_with("dark_") else "Threshold Intersection" if g.map=="thirteen" or a.has("Threshold") else "Broadcast Interference" if a.has("Memetic") else "Mycelial Network" if a.has("Mold") else "Encroaching Darkness" if a.has("Darkness") else "Standard Environment"
 		if not begin_battle(p.entity,"wild",field,false):return note("Recover your partner before approaching.")
+		var site=str(g.map)+":"+id
+		if Phenomena.SITES.get(site,"")==p.entity:
+			g.battle.field_site=site;g.battle.field_rules=2
 		prepare_field_encounter(id);return {"kind":"battle"}
 	if id.begins_with("quest-"):return quest_interaction(id.trim_prefix("quest-"))
 	if id.begins_with("relay-"):return relay_interaction(id)
@@ -1187,14 +1419,14 @@ func witness_status()->Dictionary:
 	var found=0
 	for id in WITNESS_RECORDS:
 		if g.observations.has(id):found+=1
-	return {"found":found,"offered":g.witnessCase.offered,"choice":g.witnessCase.choice,"reported":g.witnessCase.reported}
+	return {"found":found,"eligible":found==3 or (flag("resolved") and Aftercare.ORDER.all(func(id):return aftercare_status(id)==3)),"offered":g.witnessCase.offered,"choice":g.witnessCase.choice,"reported":g.witnessCase.reported}
 func witness_pages(speaker:String,role:String,lines:Array)->Dictionary:
 	var pages=[]
 	for line in lines:pages.append({"speaker":speaker,"role":role,"text":line})
 	note(speaker+": "+str(lines[-1]))
 	return {"kind":"dialogue","message":str(lines[-1]),"pages":pages}
 func choose_witness(choice:String)->bool:
-	if g.battle!=null or g.map!="thirteen" or not nearby("occupant") or not flag("roomAccess") or not flag("spoke") or not g.witnessCase.offered or g.witnessCase.choice!=null or not ["private","anonymous"].has(choice) or witness_status().found!=3:return false
+	if g.battle!=null or g.map!="thirteen" or not nearby("occupant") or not flag("roomAccess") or not flag("spoke") or not g.witnessCase.offered or g.witnessCase.choice!=null or not ["private","anonymous"].has(choice) or not witness_status().eligible:return false
 	g.witnessCase.choice=choice
 	note("NOOR: Tell Mara privately that all three of us are safe. No names on the radio." if choice=="private" else "NOOR: Please leave the note. No names, only the words 'all three are safe.'")
 	return true
@@ -1208,7 +1440,7 @@ func mara_witness_dialogue()->Dictionary:
 		if status.choice=="private":
 			return witness_pages("MARA","mara",["All three? Thank goodness. I kept checking the parking lot. I won't ask where they are.","Inez's sister’s name, Cal's broken radio, Noor's little bird... I understand why none of them came back. I'll keep the front desk quiet.","You can file the case without names. Take these supplies. Please come back if they need anything. +35 CR / one Material Anchor."])
 		return witness_pages("MARA","mara",["A note. 'All three are safe.' That's all it says. That's enough.","I don't need the room number. I’ll put it under the desk where nobody can read it but me.","Take these supplies. And thank you for not making their story public. +35 CR / one Material Anchor."])
-	if status.found==3:
+	if status.eligible:
 		return witness_pages("MARA","mara",["Inez, Cal and Noor. They all came down in the same minute, each carrying something different.","If you find them, ask what they want me to know. Please don't announce their names over the radio."])
 	return interview_details("clerk")
 func interview_details(id:String)->Dictionary:
@@ -1235,8 +1467,7 @@ func valid_witness(c:Dictionary)->bool:
 	if w.reported and w.choice==null:return false
 	if w.offered:
 		if not c.flags.get("spoke",false) or not c.flags.get("roomAccess",false) or not c.evidence.has("clerk"):return false
-		for id in WITNESS_RECORDS:
-			if not c.observations.has(id):return false
+		if not (WITNESS_RECORDS.all(func(id):return c.observations.has(id)) or (c.flags.get("resolved",false) and Aftercare.ORDER.all(func(id):return Aftercare.stage(c,id)==3))):return false
 	return true
 func correlation_status()->Dictionary:
 	var found=0
@@ -1374,6 +1605,7 @@ func commit_enemy_effect(b:Dictionary,name:String,amount:int)->int:
 	return 0
 func protocol_ready()->bool:
 	var b=g.battle
+	if not Phenomena.id(b).is_empty():return Phenomena.ready(b)
 	match data.entities[b.enemy.id].protocol:
 		"Synchronization":return b.synced or b.repeat
 		"Suppression":return b.suppressed
@@ -1388,6 +1620,8 @@ func bind_chance(anchor:String)->float:
 	if b==null or b.trainer or not ANCHOR_AFFINITY.has(anchor):return 0.0
 	var e=data.entities[b.enemy.id];var ready=protocol_ready()
 	if ["Suppression","Narrative"].has(e.protocol) and not ready:return 0.0
+	if Phenomena.guaranteed_anchor(b)==anchor:return 1.0
+	if not Phenomena.id(b).is_empty() and not ready:return minf(.25,.26*(1.0+.1*int(g.research.get(e.id,{}).get("level",0))))
 	var match_aff=false
 	for a in e.affinities:match_aff=match_aff or ANCHOR_AFFINITY[anchor].has(a)
 	var ratio=float(b.enemy.hp)/b.enemy.maxHp
@@ -1411,7 +1645,7 @@ func bind_details(anchor:String)->Dictionary:
 	var b=g.battle;var e=data.entities[b.enemy.id];var match_aff=false
 	for a in e.affinities:match_aff=match_aff or ANCHOR_AFFINITY[anchor].has(a)
 	var chance=bind_chance(anchor);var quantity=int(g.anchors.get(anchor,0))
-	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":e.protocol,"hint":e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
+	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":Phenomena.protocol_label(b,str(e.protocol)),"hint":Phenomena.hint(b) if not Phenomena.id(b).is_empty() else e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
 func enemy_intent()->Dictionary:
 	return {} if g.battle==null else Rules.intent(data,g.battle)
 func forecast()->String:
@@ -1448,17 +1682,29 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 		note(msg+" · "+en.name+" responds to the established protocol without attacking.")
 		return {"ok":true,"enemy_action":"settle","enemy_response":str(plan.caption)}
 	if intent=="ward":
-		var blocked=Rules.timer(b,"suppression")>0
+		var blocked=Rules.timer(b,"suppression")>0 or (not str(plan.get("counter","")).is_empty() and b.last==plan.counter)
 		if not blocked:b.status.enemy_guard=1
 		b.charging=false;b.turn+=1;age_enemy_status(b)
-		note(msg+(" · Suppression prevents the ward." if blocked else " · Opposition establishes a ward."))
+		note(msg+(" · The ward cannot form." if blocked else " · Opposition establishes a ward."))
 		return {"ok":true,"enemy_action":"ward_blocked" if blocked else "ward"}
+	if intent in ["reframe","reconnect"]:
+		var counter="Observe" if intent=="reframe" else "Scan Field"
+		var blocked=Rules.timer(b,"suppression")>0 or b.last==counter
+		if not blocked:
+			if intent=="reframe":b.observed=false;b.synced=false
+			else:b.scanned=false
+		b.charging=false;b.turn+=1;age_enemy_status(b)
+		note(msg+(" · "+counter+" protects the established reading." if blocked else " · The outline shifts; observe again." if intent=="reframe" else " · Roots reconnect; scan again."))
+		return {"ok":true,"enemy_action":intent+("_blocked" if blocked else "")}
 	if intent=="recover":
-		var restored=0 if Rules.timer(b,"suppression")>0 else mini(5,int(b.enemy.maxHp-b.enemy.hp))
+		var mapped=Phenomena.id(b)=="AWE-013" and b.scanned
+		var restored=0 if Rules.timer(b,"suppression")>0 or mapped else mini((12 if b.difficulty=="Critical" else 10 if b.difficulty=="Operational" else 8) if Phenomena.id(b)=="AWE-013" and Phenomena.revised(b) else 8 if Phenomena.id(b)=="AWE-013" else 5,int(b.enemy.maxHp-b.enemy.hp))
 		b.enemy.hp+=restored;b.charging=false;b.turn+=1;age_enemy_status(b)
-		note(msg+(" · Carrier restoration +"+str(restored)+" HP." if restored>0 else " · Suppression prevents reconstruction."))
+		note(msg+(" · Network restoration +"+str(restored)+" HP." if restored>0 else " · Mapped roots cannot regenerate." if mapped else " · Suppression prevents reconstruction."))
 		return {"ok":true,"enemy_action":"recover","recovery_attempt":true,"enemy_healed":restored}
 	if intent=="charge":
+		if Phenomena.revised(b) and Phenomena.id(b)=="AWE-037" and Rules.timer(b,"suppression")>0:
+			b.charging=false;b.turn+=1;age_enemy_status(b);note(msg+" · The carrier cannot tune under suppression.");return {"ok":true,"enemy_action":"interrupted"}
 		b.charging=true;b.turn+=1;age_enemy_status(b);note(msg+" · "+en.name+" gathers resonance.");return {"ok":true,"enemy_action":"charge"}
 	var h=Rules.enemy_damage(data,b,p,int(g.active),name,intent)
 	var amount=int(h.amount);var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
@@ -1473,7 +1719,10 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	var present={"ok":true,"enemy_action":"attack","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":actual,"enemy_healed":healed}
 	if p.hp==0:
 		for i in range(g.party.size()):
-			if g.party[i].hp>0:g.active=i;b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b);return present
+			if g.party[i].hp>0:
+				g.active=i;b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
+				if b.has("calibration_step"):b.calibration_step=0
+				return present
 		g.battle=null
 		if b.kind=="rival" and g.map=="lab" and flag("training"):
 			g.flags.rival=true;g.rheaEvaluation="lost";recover()
@@ -1485,10 +1734,27 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 			visit("lab");g.x=5;g.y=8;recover();note("Field recovery: returned to laboratory.")
 		present.lost=true;return present
 	return present
+# New physical training interactions offer a voluntary non-damage lesson.
+# The existing damage-based exercise and in-progress historical battles remain valid.
+func training_details()->Dictionary:
+	var b=g.battle
+	if b==null or b.kind!="training" or not b.has("calibration_step"):return {}
+	var stage=int(b.calibration_step)
+	var prompts=["Open Protocol. Observe the drawing.","Reconcile to establish resonance.","Guard before the next response.","Finish the lesson. No attack is needed."]
+	return {"stage":stage,"ready":stage==3 and b.observed and b.synced and b.guard,"prompt":prompts[stage],"next":["Observe","Reconcile","Guard",""][stage]}
+func advance_training(b:Dictionary,arg:String):
+	if b.kind!="training" or not b.has("calibration_step"):return
+	var step=int(b.calibration_step)
+	if step<3 and arg==["Observe","Reconcile","Guard"][step]:b.calibration_step=step+1
 func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	var b=g.battle
 	if b==null:return {"ok":false}
 	var p=g.party[int(g.active)];var e=data.entities[b.enemy.id];var announced=enemy_intent()
+	if kind=="calibrate":
+		if arg!="complete" or not training_details().get("ready",false):return {"ok":false}
+		var result=victory(false);g.flags.trainingCalibrated=true;result.training_calibrated=true
+		note("Vale: You observed, aligned and guarded. Scribbit remains unharmed by the exercise's procedures. Knowing when to stop is part of the job." if b.enemy.hp==b.enemy.maxHp else "Vale: You observed, aligned and guarded. You stopped before forcing the drawing apart. That's part of the job.")
+		return result
 	if kind=="carrier":
 		if arg!="separate" or not carrier_protocol().ready:return {"ok":false}
 		g.flags.carrierSeparated=true
@@ -1502,7 +1768,9 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	if kind=="switch":
 		var i=int(arg)
 		if i<0 or i>=g.party.size() or i==g.active or g.party[i].hp<=0:return {"ok":false}
-		prepare_turn(b);g.active=i;b.guard=false;b.status.guard=0;b.observed=false;break_technique_chain(b);return enemy_turn("Partner switched",false,announced)
+		prepare_turn(b);g.active=i;b.guard=false;b.status.guard=0;b.observed=false;break_technique_chain(b)
+		if b.has("calibration_step"):b.calibration_step=0
+		return enemy_turn("Partner switched",false,announced)
 	if kind=="item":
 		var r=consume_supply(arg,int(g.active))
 		if not r.ok:return r
@@ -1532,6 +1800,9 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		p.pp[arg]-=1
 	var repeated=b.last==arg;b.recent_repeat=repeated;var ef=m.get("effect","")
 	var amount=int(move_details(arg).damage)
+	if Phenomena.id(b) in ["AWE-028","AWE-125"] and int(m.get("power",0))>0:
+		b.guard=false;b.status.guard=0
+		if Phenomena.id(b)=="AWE-125":b.synced=false
 	prepare_turn(b,int(m.get("power",0)))
 	if repeated:b.repeat=true;learn(e.id);g.research[e.id].proof.repeat=true
 	b.last=arg
@@ -1545,6 +1816,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		"fear":b.feared=true;b.status.fear=2
 		"repeat":b.repeat=true
 	if ef in ["observe","sync","suppress","guard","field","repeat","mark","fear"]:learn(e.id);g.research[e.id].proof[ef]=true
+	advance_training(b,arg)
 	var before=int(b.enemy.hp);b.enemy.hp=maxi(0,before-amount)
 	var healed=0
 	if ef=="drain":
@@ -1698,7 +1970,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if c.flags.get("carrierSeparated",false) and (not c.flags.get("boss",false) or c.attachmentTrial!="filed" or c.recordingTrial.stage!="filed" or c.antechamber!="filed"):return false
 	for id in c.observations:
 		if not data.environmentStories.has(id):return false
-	if not valid_correlation(c) or not valid_witness(c):return false
+	if not valid_correlation(c) or not valid_witness(c) or not Aftercare.valid(c,aftercare_definition) or not Reception.valid(c) or not StarterContact.valid(c):return false
 	if not c.has("realmChoices"):c.realmChoices={"astral":"legacy" if c.flags.get("astralFiled",false) else null,"dark":null}
 	if not c.realmChoices is Dictionary or c.realmChoices.size()!=2 or not c.realmChoices.has("astral") or not c.realmChoices.has("dark"):return false
 	if c.realmChoices.astral not in [null,"legacy","listen","return"] or c.realmChoices.dark not in [null,"silence","confront"]:return false
@@ -1746,6 +2018,13 @@ func load_case(path=SAVE_PATH)->bool:
 	if c.battle!=null:
 		var b=c.battle
 		if not b is Dictionary or not b.get("enemy") is Dictionary or not data.entities.has(b.enemy.get("id")):return false
+		if not Phenomena.valid(b,str(c.map)):return false
+		if b.has("calibration_step"):
+			var stage=b.calibration_step
+			if b.kind!="training" or c.map!="lab" or not b.get("trainer",false) or b.enemy.id!="AWE-010" or c.flags.get("training",false):return false
+			if not (stage is int or stage is float) or stage!=int(stage) or stage<0 or stage>3 or int(b.get("turn",0))<int(stage):return false
+			if (stage>=1 and not b.get("observed",false)) or (stage>=2 and not b.get("synced",false)) or (stage>=3 and not b.get("guard",false)):return false
+			b.calibration_step=int(stage)
 		if not b.has("difficulty"):b.difficulty=c.difficulty
 		if b.difficulty!=c.difficulty:return false
 		if not b.has("recent_repeat"):b.recent_repeat=false
@@ -1804,6 +2083,7 @@ func load_case(path=SAVE_PATH)->bool:
 		c.caseTheories[id].revision=int(c.caseTheories[id].revision)
 	if not c.has("fieldReadings"):c.fieldReadings={}
 	if not valid_field_readings(c):return false
+	if c.flags.has("trainingCalibrated") and (not c.flags.trainingCalibrated is bool or (c.flags.trainingCalibrated and not c.flags.get("training",false))):return false
 	if not c.has("rheaEvaluation"):c.rheaEvaluation="legacy" if c.flags.get("rival",false) else null
 	if not c.has("rheaMotivation"):c.rheaMotivation=null
 	if c.rheaEvaluation!=null and (not c.rheaEvaluation is String or c.rheaEvaluation not in ["legacy","won","lost"] or not c.flags.get("rival",false)):return false
@@ -1813,10 +2093,11 @@ func load_case(path=SAVE_PATH)->bool:
 	if not r is Dictionary or r.size()!=3 or not r.get("offered") is bool or not r.get("found") is bool or not r.has("choice"):return false
 	if (r.offered or r.found) and not c.flags.get("deployed",false):return false
 	if r.choice!=null and (not r.offered or not r.found or not rhea_definition.responses.has(r.choice)):return false
+	if not ReceiverTrace.valid(c):return false
 	if not c.has("orientationDebrief"):c.orientationDebrief=null
 	if not Orientation.valid(orientation_definition,c.orientationDebrief,c.flags,c.observations):return false
 	if not c.has("orientationEvent"):c.orientationEvent=InteractivePrologue.legacy() if c.flags.get("orientation",false) else InteractivePrologue.fresh()
 	# An old fixture or imported case with established clearance is not forced to replay orientation.
 	if c.flags.get("orientation",false) and c.orientationEvent is Dictionary and c.orientationEvent.get("stage")=="unseen":c.orientationEvent=InteractivePrologue.legacy()
 	if not InteractivePrologue.valid(c.orientationEvent,interactive_prologue_definition,c.flags,c.observations):return false
-	g=c;last_message="Case restored.";return true
+	cancel_starter_experiment();g=c;last_message="Case restored.";return true

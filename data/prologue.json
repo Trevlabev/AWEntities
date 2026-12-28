@@ -4,83 +4,20 @@
     "portrait": "map-officer",
     "section": "DIRECTORATE / RECEPTION",
     "action": "arrival",
-    "text": "First day? I'm the intake officer. Sign your name at my desk, then I'll send you over to Instructor Vale."
+    "text": "New recruit? Find me at the desk when you're ready."
   },
   {
     "speaker": "AGENT RHEA",
     "portrait": "map-rhea",
     "section": "PERSONNEL & TRAINING",
     "action": "rhea_entry",
-    "text": "You're the other candidate. I'm Rhea. Temporary credentials? Same as mine."
+    "text": "Hey, I'm Rhea. There was a third candidate, June. Her chair's empty."
   },
   {
     "speaker": "AGENT RHEA",
     "portrait": "map-rhea",
     "section": "RECEPTION / MINOR IRREGULARITY",
     "action": "clock",
-    "text": "Listen. That clock has been stuck at ten for a while. It still ticks. I stopped trying to fix it."
-  },
-  {
-    "speaker": "PERSONNEL OFFICER",
-    "portrait": "map-officer",
-    "section": "PROVISIONAL REGISTRATION",
-    "action": "officer",
-    "text": "You can ask me for help if anything in the building feels wrong. The clocks have been unreliable since yesterday."
-  },
-  {
-    "speaker": "AGENT RHEA",
-    "portrait": "map-rhea",
-    "section": "AGENT RHEA / FIELD EVALUATION",
-    "action": "rhea_close",
-    "text": "There was another name on the training list yesterday. June. I don't know her, but they haven't said where she went."
-  },
-  {
-    "speaker": "AGENT RHEA",
-    "portrait": "map-rhea",
-    "section": "AGENT RHEA / A PERSONAL RECORD",
-    "action": "rhea_close",
-    "text": "I watched them move her chair into the corner. Nobody wanted to talk about it."
-  },
-  {
-    "speaker": "AGENT RHEA",
-    "portrait": "map-rhea",
-    "section": "AGENT RHEA / PROVISIONAL PERSONNEL FILE",
-    "action": "rhea_close",
-    "text": "I don't want that to happen to either of us. Let's look out for each other, okay?"
-  },
-  {
-    "speaker": "PERSONNEL OFFICER",
-    "portrait": "map-officer",
-    "section": "RECEPTION / MISSING ATTENDANCE",
-    "action": "officer",
-    "text": "There’s also an envelope on the shelf that nobody can deliver. If you find a clue, bring it to Vale."
-  },
-  {
-    "speaker": "AGENT RHEA",
-    "portrait": "map-rhea",
-    "section": "FIELD EVALUATION / UNOFFICIAL ADVICE",
-    "action": "rhea_close",
-    "text": "One more thing. My old mentor taught me: if a voice calls for help, check who's really there before you reach for an Anchor."
-  },
-  {
-    "speaker": "AGENT RHEA",
-    "portrait": "map-rhea",
-    "section": "COMPATIBILITY LAB / STANDBY",
-    "action": "rhea_exit",
-    "text": "I'll see you at the compatibility lab. Try not to get ahead of me."
-  },
-  {
-    "speaker": "PERSONNEL OFFICER",
-    "portrait": "map-officer",
-    "section": "FIELD AUTHORIZATION / FIRST ASSIGNMENT",
-    "action": "handoff",
-    "text": "Sign the record here, then follow the east passage to Personnel & Training."
-  },
-  {
-    "speaker": "PERSONNEL OFFICER",
-    "portrait": "map-officer",
-    "section": "ORIENTATION / CONTROL AUTHORIZED",
-    "action": "handoff",
-    "text": "Welcome, Recruit. Your first day begins when you're ready."
+    "text": "That clock hasn't moved, but it's still ticking. Want to see why? Or we can sign in first."
   }
 ]

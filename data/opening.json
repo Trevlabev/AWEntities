@@ -1,42 +1,34 @@
 [
   {
-    "kind": "ident",
-    "art": "bureau.png",
-    "tag": "DIRECTORATE / PERSONNEL TRANSMISSION",
-    "line": "A new recruit has been assigned to the Bureau.",
-    "duration": 10.0,
-    "zoom": 1.0
-  },
-  {
-    "kind": "street",
-    "art": "street.webp",
-    "tag": "06:42 / CENTRAL DIRECTORATE",
-    "line": "Your bus arrives outside the Directorate. It's your first day.",
-    "duration": 15.0,
-    "zoom": 1.035
-  },
-  {
     "kind": "motel_night",
     "art": "motel.png",
     "tag": "INCIDENT 00-13 / THE PREVIOUS NIGHT",
-    "line": "Last night Mara called for help from Twelve Pines Motel.",
-    "duration": 6.5,
+    "line": "Last night at Twelve Pines Motel, the radio called for Mara.",
+    "duration": 3.5,
     "zoom": 1.04
   },
   {
     "kind": "motel_desk",
     "art": "mara-night.webp",
     "tag": "TWELVE PINES / RECEPTION",
-    "line": "Inez, Cal and Noor never came down for breakfast.",
-    "duration": 13.0,
+    "line": "Three guests never came downstairs. Their spare key just reappeared.",
+    "duration": 6.0,
     "zoom": 1.0
+  },
+  {
+    "kind": "street",
+    "art": "street.webp",
+    "tag": "06:42 / CENTRAL DIRECTORATE",
+    "line": "Morning. A new recruit arrives at the Directorate.",
+    "duration": 4.0,
+    "zoom": 1.035
   },
   {
     "kind": "entry",
     "art": "arrival.webp",
     "tag": "PROVISIONAL APPOINTMENT",
-    "line": "You have one hour before your first field assignment.",
-    "duration": 8.5,
+    "line": "One hour before your first assignment.",
+    "duration": 2.5,
     "zoom": 1.07
   }
 ]

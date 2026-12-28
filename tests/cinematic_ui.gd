@@ -17,14 +17,12 @@ func run():
 	var art=m.opening_layer.get_children().filter(func(n):return n is TextureRect)[0]
 	check(art.texture.get_width()>=1600 and art.texture.get_height()>=900,"original high-resolution Bureau cinema art")
 	m.advance_opening();await process_frame
+	check(m.opening_index==1 and m.opening_layer.get_node_or_null("CounterKey")!=null and m.opening_layer.get_node_or_null("ReturnedKey")!=null,"Mara scene uses independent animated anomaly props")
+	m.advance_opening();await process_frame
 	art=m.opening_layer.get_children().filter(func(n):return n is TextureRect)[0]
-	check(m.opening_index==1 and art.texture.resource_path.ends_with("street.webp") and m.opening_layer.get_node_or_null("StreetTraffic_0")!=null and m.opening_layer.get_node_or_null("CinematicRain")!=null,"layered ordinary world cinematic with actual traffic and rain")
+	check(m.opening_index==2 and art.texture.resource_path.ends_with("street.webp") and m.opening_layer.get_node_or_null("StreetTraffic_0")!=null and m.opening_layer.get_node_or_null("CinematicRain")!=null,"layered ordinary world cinematic with actual traffic and rain")
 	m.advance_opening();await process_frame
-	check(m.opening_index==2 and m.opening_shots.size()==5,"expanded directed opening includes actual Twelve Pines prelude")
-	m.advance_opening();await process_frame
-	check(m.opening_layer.get_node_or_null("CounterKey")!=null and m.opening_layer.get_node_or_null("ReturnedKey")!=null,"Mara scene uses independent animated anomaly props")
-	m.advance_opening();await process_frame
-	check(m.opening_index==4,"cinematic returns to recruitment after the witness prelude")
+	check(m.opening_index==3 and m.opening_shots.size()==4,"cold open returns directly to recruit arrival")
 	m.finish_opening();await process_frame
 	check(m.running and m.opening_index==-1 and m.state.g.map=="reception","skip transfers to actual playable case")
 	check(m.world.get_node("Ground").tile_set.tile_size==Vector2i(48,48) and m.world.get_node("Ground").scale==Vector2(.5,.5),"48px real terrain cells preserve 24-unit movement")

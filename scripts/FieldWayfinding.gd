@@ -8,11 +8,16 @@ var adjacent=Vector2i(-1,-1)
 var notice=""
 var notice_pos=Vector2.ZERO
 var remain=0.0
+var guide_steps:Array=[]
+var guide_targets:Array=[]
 func _ready():z_index=6
 func update_field(pos:Vector2i,steps:Array,point:Dictionary,target:Vector2i):
 	var end=Vector2i(int(point.x),int(point.y)) if point.has("x") and point.has("y") else Vector2i(-1,-1)
 	if current==pos and path==steps and destination==end and adjacent==target:return
 	current=pos;path=steps.duplicate();destination=end;adjacent=target;queue_redraw()
+func set_guidance(targets:Array,steps:Array):
+	if guide_targets==targets and guide_steps==steps:return
+	guide_targets=targets.duplicate(true);guide_steps=steps.duplicate();queue_redraw()
 func notify_at(pos:Vector2,text:String):
 	notice=text;notice_pos=pos;remain=1.4;queue_redraw()
 func _process(delta:float):
@@ -20,6 +25,19 @@ func _process(delta:float):
 		remain=maxf(0,remain-delta);queue_redraw()
 func center(p:Vector2i)->Vector2:return Vector2(p)*24+Vector2(12,15)
 func _draw():
+	# Guide marks are separate from the player's committed click-to-walk queue.
+	for row in guide_targets:
+		var c=center(row.target)+Vector2(0,7);var ink=Color("#c9bb8b92") if row.optional else Color("#ddf3d5e0")
+		draw_arc(c,10,0,TAU,24,ink,1.3,true)
+		if not row.optional:
+			var pin=PackedVector2Array([c+Vector2(-5,-14),c+Vector2(0,-9),c+Vector2(5,-14)])
+			draw_polyline(pin,ink,1.6,true)
+	if path.is_empty() and not guide_steps.is_empty():
+		var cursor=current
+		for i in range(mini(guide_steps.size(),24)):
+			cursor+=Vector2i(guide_steps[i])
+			var at=center(cursor)+Vector2(0,4)
+			draw_circle(at,1.65,Color("#b1e0caad"),true,-1,true)
 	if not path.is_empty():
 		var cursor=current;var accent=Color("#e4d4a9b0")
 		for i in range(mini(path.size(),35)):

@@ -17,6 +17,7 @@ const MusicPolicy=preload("res://scripts/MusicPolicy.gd")
 const LivingAtmosphere=preload("res://scripts/LivingAtmosphere.gd")
 const SpatialComposition=preload("res://scripts/WorldComposition.gd")
 const FieldWayfinding=preload("res://scripts/FieldWayfinding.gd")
+const ReceiverTraceField=preload("res://scripts/ReceiverTraceField.gd")
 const FieldPhenomena=preload("res://scripts/FieldPhenomena.gd")
 const InputBindings=preload("res://scripts/InputBindings.gd")
 const OutdoorWeather=preload("res://scripts/OutdoorWeather.gd")
@@ -119,6 +120,8 @@ var loc:Label
 var log_line:Label
 var action_button:Button
 var observation_button:Button
+var guide_button:Button
+var guide_active=false
 var party_button:Button
 var movement_dirty=false
 var movement_idle=0.0
@@ -217,6 +220,7 @@ func image(parent:Control,im:Texture2D,p:Vector2,s:Vector2,cover=false)->Texture
 	node.texture=im;parent.add_child(node);node.position=p;node.size=s
 	return node
 func show_title():
+	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
 	if is_instance_valid(ambience):ambience.stop();ambience_key=""
 	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;running=false;modal=false;clear(world);clear(hud);clear(layer);clear(battle_layer);clear(title_layer)
 	world=null;hud=null;layer=null;battle_layer=null;title_layer=null;loc=null;hint=null;log_line=null;action_button=null;party_button=null
@@ -230,7 +234,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.25 ALPHA  /  THE RETURN",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.26 CANDIDATE  /  AFTER THE RADIO",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -368,8 +372,8 @@ func render_opening():
 				var start=Vector2(-160,160) if i==0 else Vector2(515,202)
 				var finish=Vector2(540,232) if i==0 else Vector2(-175,166)
 				var car=image(opening_layer,load("res://assets/cinematic/"+key+".png"),start,Vector2(123,54));car.name="StreetTraffic_"+str(i);car.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-				opening_motion.tween_property(car,"position",finish,8.7+float(i)*1.7).set_delay(float(i)*2.9+.4).set_trans(Tween.TRANS_LINEAR)
-				opening_motion.tween_property(car,"scale",Vector2(1.18,1.18) if i==0 else Vector2(.76,.76),8.7+float(i)*1.7).set_delay(float(i)*2.9+.4)
+				opening_motion.tween_property(car,"position",finish,3.3+float(i)*.4).set_delay(float(i)*.9+.1).set_trans(Tween.TRANS_LINEAR)
+				opening_motion.tween_property(car,"scale",Vector2(1.18,1.18) if i==0 else Vector2(.76,.76),3.3+float(i)*.4).set_delay(float(i)*.9+.1)
 		if kind in ["street","entry","motel_night"] and not reduced_scene_motion:
 			var weather=CinematicRain.new();weather.name="CinematicRain";weather.size=Vector2(480,288);weather.mouse_filter=Control.MOUSE_FILTER_IGNORE;opening_layer.add_child(weather)
 		rect(opening_layer,Vector2(0,0),Vector2(480,22),Color("#10171cdd"))
@@ -383,15 +387,15 @@ func render_opening():
 			var counter_key=image(opening_layer,key_art,Vector2(354,190),Vector2(35,20));counter_key.name="CounterKey";counter_key.rotation=-.65;counter_key.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 			var rack_key=image(opening_layer,key_art,Vector2(282,69),Vector2(10,17));rack_key.name="ReturnedKey";rack_key.modulate.a=0.0
 			if not reduced_scene_motion:
-				opening_motion.tween_property(counter_key,"modulate:a",0.0,.35).set_delay(5.2)
-				opening_motion.tween_property(rack_key,"modulate:a",1.0,.42).set_delay(5.65)
+				opening_motion.tween_property(counter_key,"modulate:a",0.0,.35).set_delay(1.9)
+				opening_motion.tween_property(rack_key,"modulate:a",1.0,.42).set_delay(2.25)
 			else:
 				counter_key.hide();rack_key.modulate.a=1.0
-			opening_motion.tween_callback(func():if is_instance_valid(subtitle):subtitle.text="Mara sets the spare key aside. Then the rack is no longer empty.").set_delay(3.8)
-			opening_motion.tween_callback(func():if is_instance_valid(subtitle):subtitle.text="The radio whispers a name. She leaves the lamp on.").set_delay(8.7)
+			opening_motion.tween_callback(func():if is_instance_valid(subtitle):subtitle.text="Mara sets the spare key aside. Then the rack is no longer empty.").set_delay(1.2)
+			opening_motion.tween_callback(func():if is_instance_valid(subtitle):subtitle.text="The radio whispers a name. She leaves the lamp on.").set_delay(4.0)
 
-	opening_layer.add_child(button("NEXT  /  "+str(opening_index+1)+"/"+str(opening_shots.size()),Vector2(15,263 if kind=="ident" else 223),Vector2(114,20),advance_opening))
-	opening_layer.add_child(button("SKIP INTRO",Vector2(355,263 if kind=="ident" else 223),Vector2(110,20),finish_opening))
+	opening_layer.add_child(button("NEXT  /  "+str(opening_index+1)+"/"+str(opening_shots.size()),Vector2(15,223),Vector2(114,20),advance_opening))
+	opening_layer.add_child(button("SKIP INTRO",Vector2(355,223),Vector2(110,20),finish_opening))
 	await get_tree().create_timer(shot.duration).timeout
 	if epoch==opening_epoch and opening_index>=0:advance_opening()
 func advance_opening():
@@ -520,7 +524,8 @@ func build_hud():
 	clear(hud);hud=Control.new();hud.name="HUD";hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);hud.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(hud)
 	rect(hud,Vector2.ZERO,Vector2(480,28),Color("#151719e8"));rect(hud,Vector2(0,27),Vector2(480,1),Color("#454b50"))
 	loc=label("",Vector2(7,2),Vector2(360,13),11,GOLD);hud.add_child(loc)
-	hint=label("",Vector2(7,15),Vector2(410,12),10,PAPER);hud.add_child(hint)
+	hint=label("",Vector2(7,15),Vector2(359,12),10,PAPER);hint.clip_text=true;hud.add_child(hint)
+	guide_button=button("GUIDE",Vector2(369,4),Vector2(55,19),toggle_guide);guide_button.name="GuideButton";guide_button.tooltip_text="Show a walking path to a known objective. No automatic movement.";hud.add_child(guide_button)
 	hud.add_child(button("MENU",Vector2(429,4),Vector2(44,19),show_menu))
 	rect(hud,Vector2(0,258),Vector2(480,30),Color("#151719f0"));rect(hud,Vector2(0,258),Vector2(480,1),Color("#454b50"))
 	var journal_button=button("CASE FILE  ·  J",Vector2(7,261),Vector2(96,23),show_journal);journal_button.name="CaseFileButton";hud.add_child(journal_button)
@@ -551,6 +556,8 @@ func load_map():
 	if state.g.map in ["motel","hall","guest04","guest08","guest12","thirteen"]:
 		var property=load("res://scripts/CaseEnvironment.gd").new();property.configure(Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion);world.add_child(property)
 	var phenomena=FieldPhenomena.new();phenomena.configure(state,reduced_scene_motion);world.add_child(phenomena)
+	if state.g.map=="road":
+		var receiver_trace=ReceiverTraceField.new();receiver_trace.configure(state,reduced_scene_motion);world.add_child(receiver_trace)
 	draw_traversal_field()
 	draw_rhea_field()
 	draw_additional_witnesses()
@@ -735,11 +742,36 @@ func refresh_key_environment(objects:Node2D):
 	else:
 		var ledger=objects.get_node_or_null("Point_key-staff-ledger")
 		if is_instance_valid(ledger):ledger.visible=open
+const AftercareField=preload("res://scripts/AftercareField.gd")
 func refresh_field_objects():
 	if not is_instance_valid(world):return
 	var objects=world.get_node("Objects")
 	refresh_key_environment(objects)
+	if state.g.map=="reception":
+		var actor=objects.get_node_or_null("Point_rhea-reception") as Sprite2D
+		if actor==null:
+			for point in state.map_data().points:
+				if point.id!="rhea-reception":continue
+				actor=Sprite2D.new();actor.name="Point_rhea-reception";actor.position=foot(Vector2i(point.x,point.y));actor.set_meta("point",point);objects.add_child(actor);PoseLibrary.set_world_pose(actor,"rhea","idle")
+				var mark=ObjectiveSignal.new();mark.name="ClockInvitation";mark.position=actor.position+Vector2(0,-34);objects.add_child(mark)
+		if actor:
+			actor.visible=state.point_available("rhea-reception") and field_stage<0
+			var marker=objects.get_node_or_null("ClockInvitation")
+			if marker:marker.visible=actor.visible and state.reception_clock_stage()!="told"
+		var clock_node=objects.get_node_or_null("Point_story-punchclock") as Sprite2D
+		if clock_node:
+			var display=objects.get_node_or_null("ReceptionClockField")
+			if display==null:
+				display=load("res://scripts/ReceptionClockField.gd").new();display.configure(clock_node.position+Vector2(-4,-26),reduced_scene_motion);display.z_index=2;objects.add_child(display)
+			display.update_stage(state.reception_clock_stage())
 	if state.g.map=="operations":
+		var board=objects.get_node_or_null("Point_story-caseboard") as Sprite2D
+		if board:
+			for item in [["ReturnReport","field-board-report",Vector2(42,-61),"resolved"],["JuneReturnSlip","field-board-return-slip",Vector2(-50,-178),"darkFiled"]]:
+				var slip=board.get_node_or_null(item[0]) as Sprite2D
+				if slip==null:
+					slip=Sprite2D.new();slip.name=item[0];slip.texture=load("res://assets/world/dressing/"+item[1]+".svg");slip.position=item[2];slip.z_index=1;slip.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;board.add_child(slip)
+				slip.visible=state.flag(item[3])
 		var closer=objects.get_node_or_null("Point_rhea-closing") as Sprite2D
 		if not is_instance_valid(closer):
 			closer=Sprite2D.new();closer.name="Point_rhea-closing";closer.position=foot(Vector2i(12,5));objects.add_child(closer);PoseLibrary.set_world_pose(closer,"rhea","idle")
@@ -758,6 +790,11 @@ func refresh_field_objects():
 			returned=Sprite2D.new();returned.name="MaraWitnessNote";returned.texture=texture("decor-folded-form");returned.position=cups.position+Vector2(9,7);returned.scale=Vector2.ONE*13.0/returned.texture.get_height();returned.offset=Vector2(0,-returned.texture.get_height()/2.0);returned.z_index=3;objects.add_child(returned)
 		returned.visible=state.g.witnessCase.reported;cups.modulate=Color("#dce8d0") if state.g.witnessCase.reported else Color.WHITE
 	if state.g.map=="thirteen":
+		var floor=world.get_node_or_null("ContinuousFloor") as Sprite2D
+		if is_instance_valid(floor):
+			var room_material="floor-sanctuary-settled" if state.flag("resolved") else "floor-sanctuary-tension"
+			var art=load("res://assets/world/dressing/"+room_material+".webp") as Texture2D
+			if floor.texture!=art:floor.texture=art;floor.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 		draw_additional_witnesses()
 		var anchor=objects.get_node_or_null("Point_resolve") as Sprite2D
 		var carrier=objects.get_node_or_null("Point_benediction") as Sprite2D
@@ -854,7 +891,7 @@ func refresh_field_objects():
 	for n in objects.get_children():
 		if n is Polygon2D and str(n.name).begins_with("Marker_story-guest-"):
 			n.visible=not state.g.observations.has(str(n.name).trim_prefix("Marker_"))
-		if n is Polygon2D and n.name=="Marker_occupant" and witness.found==3 and witness.choice==null:n.color=Color("#8fe4ca")
+		if n is Polygon2D and n.name=="Marker_occupant" and witness.eligible and witness.choice==null:n.color=Color("#8fe4ca")
 		if n is Polygon2D and n.name=="Marker_clerk" and witness.choice!=null:n.color=Color("#81b8a4") if witness.reported else Color("#8fe4ca")
 		if n.has_meta("portal"):
 			var d=n.get_meta("portal")
@@ -884,6 +921,7 @@ func refresh_field_objects():
 		if n.has_meta("annex_seal_label"):
 			var aligned=int(n.get_meta("annex_seal_label"))<int(state.g.annexProgress)
 			n.add_theme_color_override("font_color",Color("#b9e8b0") if aligned else GOLD)
+	AftercareField.project(objects,state,texture,reduced_scene_motion)
 func foot(p:Vector2i)->Vector2:return Vector2(p.x*24+12,p.y*24+24)
 func set_player_frame(i:int):
 	if not is_instance_valid(player):return
@@ -904,6 +942,9 @@ func set_partner():
 	partner.scale=Vector2.ONE*minf(29.0/used.size.x,25.0/used.size.y);partner.offset=Vector2(0,-used.size.y/2.0)
 	partner.flip_h=dir=="left"
 	configure_creature_pose(partner,str(state.g.party[0].id))
+func toggle_guide():
+	guide_active=not guide_active
+	refresh_hud()
 func refresh_hud():
 	if not is_instance_valid(loc):return
 	refresh_field_objects()
@@ -912,22 +953,34 @@ func refresh_hud():
 		loc.text+="  /  "+["INITIAL","OBSERVATION","ESCALATION","INTERFERENCE","SETTLED"][state.property_phase()]
 	var m=state.g
 	var objective=state.room_objective()
-	if m.map=="reception" and state.flag("register"):objective="Proceed east to Personnel & Training."
+	if m.map=="reception":
+		var clock_hint=state.reception_objective()
+		objective="East to Personnel & Training." if state.flag("register") else "Sign in at the desk. " + clock_hint if clock_hint.begins_with("Optional") else clock_hint if not clock_hint.is_empty() else "Sign in at the desk."
+		if state.flag("register") and clock_hint.begins_with("Optional"):objective=clock_hint+" East to Vale."
 	if m.map=="orientation":objective=state.prologue_objective() if not state.flag("orientation") else "Compatibility lab is east."
 	if m.map=="lab":
-		objective="Examine the three compatibility partners." if m.party.is_empty() else "Speak to Vale for training." if not state.flag("training") else "Meet Agent Rhea." if not state.flag("rival") else state.room_objective() if m.rheaMotivation==null and not state.flag("deployed") else "Field Operations is east."
+		objective="Meet any of the three partners." if m.party.is_empty() else "Meet Vale at the middle station for training." if not state.flag("training") else "Meet Rhea at the right station (heal first if needed)." if not state.flag("rival") else state.room_objective() if m.rheaMotivation==null and not state.flag("deployed") else "Field Operations is east."
 	if m.map=="operations" and not state.flag("deployed"):objective="Speak to the Case Officer for your assignment."
-	if m.map=="operations" and state.flag("deployed"):objective="East: Stillwater. North: Expeditions."
+	if m.map=="operations" and state.flag("deployed"):objective="East: Twelve Pines. North: find June."
 	if m.map=="operations" and state.flag("resolved"):objective="File your report at Certification." if not state.flag("certification") else "Speak with Rhea." if m.closingChoice==null else "Preliminary certification complete."
-	if m.map=="thirteen" and state.flag("resolved"):objective="Speak to Noor, then return to Field Operations."
+	if m.map=="thirteen" and state.flag("resolved"):objective=state.room_objective()
 	if m.map=="thirteen" and state.flag("boss") and not state.flag("resolved"):objective="Resolve the Room Anchor."
 	if m.map=="annex":objective=state.annex_objective()
 	if m.map=="archive" and state.flag("astralAccess"):objective="Astral expeditions launch from Field Operations."
 	if m.map=="relay" and state.relay_status().state!="unread":objective="ARRAY 06 / "+state.phase_text()
-	hint.text=objective
+	var trace=state.receiver_trace_details()
+	if not trace.is_empty() and state.position().distance_to(Vector2i(27,7))<=7 and not state.g.rheaCase.found:objective=str(trace.hint)
+	hint.text=objective;hint.tooltip_text=objective
+	if is_instance_valid(guide_button):
+		var targets=state.field_objectives()
+		guide_button.visible=not targets.is_empty()
+		guide_button.text="GUIDE ON" if guide_active else "GUIDE"
+		if is_instance_valid(wayfinding):
+			wayfinding.update_field(state.position(),queue,wanted_point,Vector2i(-1,-1))
+			wayfinding.set_guidance(targets if guide_active else [],state.objective_guide().get("steps",[]) if guide_active else [])
 	log_line.text=str(int(m.credits))+" CR"+(" · NOT SAVED" if movement_dirty and movement_unwritten>=8 else "")
 	if is_instance_valid(party_button):party_button.text="PARTY  "+str(m.party.size())+"/6" if not m.party.is_empty() else "PARTY  ·  P"
-	var p=state.adjacent_point();var exit=nearby_realm_exit() if p.is_empty() else {};action_button.visible=(not p.is_empty() or not exit.is_empty()) and not modal and state.g.battle==null
+	var p=state.adjacent_point();var exit=nearby_field_exit() if p.is_empty() else {};action_button.visible=(not p.is_empty() or not exit.is_empty()) and not modal and state.g.battle==null
 	var field_info=state.field_phenomenon_details(str(p.get("id",""))) if not p.is_empty() and p.kind=="wild" else {}
 	var scan=not field_info.is_empty() and not modal and state.g.battle==null
 	var passage=false
@@ -935,14 +988,24 @@ func refresh_hud():
 		for id in state.traversal_definitions:
 			if state.traversal_details(id).can_activate:passage=true;break
 	if is_instance_valid(observation_button):
-		observation_button.visible=scan or passage;observation_button.text="Q · PARTNER" if passage else "Q · READING" if scan and field_info.recorded else "Q · OBSERVE";log_line.visible=not (scan or passage)
+		var tracing=not modal and trace.get("can_act",false)
+		observation_button.visible=scan or passage or tracing;observation_button.text="Q · TRACE" if tracing else "Q · PARTNER" if passage else "Q · READING" if scan and field_info.recorded else "Q · OBSERVE";log_line.visible=not (scan or passage or tracing)
 	if not p.is_empty():
 		var verb={"npc":"SPEAK","story":"INSPECT","sign":"INSPECT","terminal":"EXAMINE","pod":"MEET","wild":"APPROACH"}.get(str(p.kind),"INTERACT")
 		if str(p.id).begins_with("traversal-"):verb="PARTNER / Q"
-		action_button.text="E · "+verb+" / "+str(p.label);action_button.tooltip_text=str(p.label)
+		if str(p.id).begins_with("starter") and not m.party.is_empty():verb="INSPECT"
+		var requested_action=state.aftercare_action_label(str(p.id))
+		if not requested_action.is_empty():verb=requested_action
+		var point_label=str(p.label)
+		if state.flag("resolved"):
+			for id in state.aftercare_definition:
+				var record=state.aftercare_definition[id]
+				if record.point==p.id and state.aftercare_status(id)>=2:point_label=record.action_label
+		action_button.text="E · "+verb+" / "+point_label;action_button.tooltip_text=point_label
 	elif not exit.is_empty():
-		var destination=str(exit.get("label",state.data.maps[exit.to].name))
-		action_button.text="E · ENTER / "+destination.to_upper();action_button.tooltip_text=destination
+		var destination=str(state.data.maps[exit.to].name)
+		var short_name=str(exit.get("label",destination.get_slice(" / ",destination.get_slice_count(" / ")-1)))
+		action_button.text="E · ENTER / "+short_name.to_upper();action_button.tooltip_text=destination
 
 func load_audio_preferences():
 	var cfg=ConfigFile.new()
@@ -1082,6 +1145,13 @@ func flush_movement():
 	else:movement_idle=0.0
 func _process(delta):
 	world_time+=delta
+	if is_instance_valid(layer) and layer.name=="StarterExperiment" and state.starter_trial.get("choice","") in ["listen","wait"]:
+		var id=str(state.starter_trial.id)
+		var result=state.starter_experiment_tick(delta)
+		if result.get("complete",false):
+			state.save_case();show_starter_contact(id)
+		else:refresh_starter_experiment()
+
 	if running and movement_dirty and not busy:
 		movement_idle+=delta
 		if movement_idle>=.55:flush_movement()
@@ -1205,7 +1275,34 @@ func do_step(d:Vector2i):
 	await motion.finished
 	busy=false;refresh_hud()
 	if int(state.g.annexProgress)!=prev_progress or movement_unwritten>=8:flush_movement()
+var starter_trace_drag=false
+var starter_trace_last=""
+func trace_node_at(pos:Vector2)->String:
+	if not is_instance_valid(layer) or layer.name!="StarterExperiment":return ""
+	for item in layer.find_children("*","Button",true,false):
+		if not item.has_meta("trace_node"):continue
+		var local=item.get_global_transform_with_canvas().affine_inverse()*pos
+		if Rect2(Vector2.ZERO,item.size).has_point(local):return str(item.get_meta("trace_node"))
+	return ""
 func _input(event:InputEvent):
+	# Pointer tracing and discrete focused node presses share the same procedure.
+	if is_instance_valid(layer) and layer.name=="StarterExperiment" and state.starter_trial.get("choice","")=="trace":
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				var id=trace_node_at(event.position)
+				if not id.is_empty():
+					starter_trace_drag=true;starter_trace_last=id
+					get_viewport().set_input_as_handled();starter_experiment_action(id);return
+			elif starter_trace_drag:
+				starter_trace_drag=false;starter_trace_last="";get_viewport().set_input_as_handled();return
+		elif event is InputEventMouseMotion and starter_trace_drag:
+			if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+				starter_trace_drag=false;starter_trace_last=""
+			else:
+				var id=trace_node_at(event.position)
+				if not id.is_empty() and id!=starter_trace_last:
+					starter_trace_last=id;starter_experiment_action(id)
+				get_viewport().set_input_as_handled();return
 	if running and not modal and not battle_animating and not field_transitioning and state.g.battle==null:
 		var direction=InputBindings.move_from_event(event)
 		if direction!=Vector2i.ZERO:buffered_step=direction
@@ -1372,6 +1469,17 @@ func show_field_reading(id:String,feedback:String=""):
 	layer.add_child(button("LEAVE",Vector2(345,248),Vector2(113,23),close_panel))
 func partner_action():
 	if not running or modal or busy or battle_animating or state.g.battle!=null or state.g.party.is_empty():return
+	var trace=state.receiver_trace_details()
+	if trace.get("can_act",false):
+		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+		var response=state.advance_receiver_trace()
+		if response.get("ok",false):
+			state.save_case();play_action_effect("field-scan")
+			if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),["SIGNAL FOUND","SIGNATURE FOUND","SOURCE LOCATED"][int(response.stage)-1])
+			if is_instance_valid(partner) and not reduced_scene_motion:
+				var home=partner.position;var tm=partner.create_tween();tm.tween_property(partner,"position",foot(trace.target)+Vector2(0,-5),.18);tm.tween_property(partner,"position",home,.18)
+			refresh_hud()
+		return
 	var p=state.adjacent_point()
 	for id in state.traversal_definitions:
 		var candidate=state.traversal_details(id)
@@ -1384,9 +1492,7 @@ func partner_action():
 	if is_instance_valid(wayfinding):wayfinding.notify_at(partner.position,nm.to_upper()+" / "+("ATTENTIVE" if not p.is_empty() else "STAYING CLOSE"))
 	if not reduced_scene_motion:
 		var home=partner.position;var tm=partner.create_tween();tm.tween_property(partner,"position",home+Vector2(0,-4),.12);tm.tween_property(partner,"position",home,.15)
-func nearby_realm_exit()->Dictionary:
-	var map_id=str(state.g.map)
-	if map_id!="expedition" and not map_id.begins_with("astral") and not map_id.begins_with("dark_"):return {}
+func nearby_field_exit()->Dictionary:
 	for d in state.map_data().doors:
 		var offset=Vector2i(int(d.x),int(d.y))-state.position()
 		if abs(offset.x)+abs(offset.y)==1 and (not d.has("gate") or state.flag(str(d.gate))):return d
@@ -1398,7 +1504,7 @@ func use_near():
 	var p=state.adjacent_point()
 	if not p.is_empty():handle(state.interact(p.id))
 	else:
-		var exit=nearby_realm_exit()
+		var exit=nearby_field_exit()
 		if not exit.is_empty():do_step(Vector2i(int(exit.x),int(exit.y))-state.position())
 func handle(r:Dictionary):
 	if r.is_empty():return
@@ -1422,6 +1528,11 @@ func handle(r:Dictionary):
 			choices.append(["LEAVE",close_panel])
 			show_panel("JUNE / THE LAST TRAIN",r.message,choices,"realm-platform-speaker")
 		"registration":show_registration()
+		"receptionClock":
+			show_panel("THE STOPPED CLOCK",r.message,[["LISTEN & COUNT",func():commit_reception_clock("listen")],["COMPARE DATES",func():commit_reception_clock("compare")],["LEAVE",close_panel]],"bureau-clock")
+			for b in layer.find_children("*","Button",true,false):
+				if b.text=="LISTEN & COUNT":b.name="ClockListen"
+				elif b.text=="COMPARE DATES":b.name="ClockCompare"
 		"witnessInterview":show_witness_interview(r)
 		"rheaMidpoint":show_pages(r.pages,show_rhea_midpoint_choice)
 		"rheaPersonal":show_pages(r.pages,show_rhea_personal_choice)
@@ -1476,6 +1587,13 @@ func handle(r:Dictionary):
 				show_panel("ALTERED ITEM / RESONANCE AVAILABLE",str(r.message),[[artifact.consult_label,func():consult_artifact(artifact.id,close_panel)],["CONTINUE",close_panel]])
 			else:show_panel("FIELD RECORD",str(r.get("message","")),[["CONTINUE",close_panel]])
 	refresh_hud()
+func commit_reception_clock(choice:String):
+	var r=state.choose_reception_clock(choice)
+	if r.get("ok",false):
+		state.save_case()
+		if choice=="listen":handle(r)
+		else:close_panel();refresh_hud()
+	else:close_panel()
 func show_witness_interview(d:Dictionary):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="WitnessInterview"
 	# An intimate scene-level conversation, not another full-screen administrative form.
@@ -1644,6 +1762,7 @@ func show_compatibility_dossier(id:String):
 	layer.add_child(label("COMPATIBILITY DIVISION   /   VOLUNTARY RELATION",Vector2(19,14),Vector2(440,19),12,GOLD))
 	rect(layer,Vector2(19,48),Vector2(174,190),Color("#21353b"))
 	var field=ManifestationBackdrop.new();field.position=Vector2(19,48);field.size=Vector2(174,190);field.clip_contents=true;field.configure(affinity,5.0);layer.add_child(field)
+	if reduced_scene_motion:field.settle()
 	var subject=image(layer,texture(id+"-front"),Vector2(27,58),Vector2(158,158));subject.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(label(id+"   /   CLEARED",Vector2(28,218),Vector2(160,15),10,GOLD))
 	var relation={"AWE-001":"A voice looking for another voice. Let Whisplet answer before asking it to speak.","AWE-004":"A pattern that responds to patience. Motif repeats a gesture when it feels understood.","AWE-007":"Facet keeps one foot in a place we cannot reach. It opens a path when it trusts you."}
@@ -1651,10 +1770,93 @@ func show_compatibility_dossier(id:String):
 	layer.add_child(label(affinity.to_upper()+"  /  LEVEL "+str(int(u.level)),Vector2(208,79),Vector2(250,16),11,affinity_tint(affinity)))
 	var profile=label(str(int(u.maxHp))+" HP   ·   "+str(u.moves[0]),Vector2(208,105),Vector2(251,18),13,GOLD);profile.name="StarterCombatProfile";layer.add_child(profile)
 	var desc=label(str(e.concept)+". "+str(relation.get(id,"")),Vector2(208,132),Vector2(252,65),12,PAPER);desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(desc)
-	var advice=label("VALE: Choose the relation, not the strongest weapon.",Vector2(208,201),Vector2(250,31),10,PAPER);advice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(advice)
+	var contact=state.starter_contact_details(id)
+	var meet=button("MEET "+data_name(id).to_upper() if contact.choice.is_empty() else "FIRST CONTACT / REVISIT",Vector2(208,207),Vector2(250,27),func():show_starter_contact(id));meet.name="MeetStarter";layer.add_child(meet)
 	var bind=button("BIND PARTNER",Vector2(19,251),Vector2(260,24),func():
 		if state.choose(id):state.save_case();close_panel();load_map();present_initial_bond(id));bind.set_meta("preferred_focus",true);layer.add_child(bind)
 	layer.add_child(button("NOT YET",Vector2(289,251),Vector2(172,24),close_panel))
+func show_starter_contact(id:String):
+	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
+	var contact=state.starter_contact_details(id)
+	if contact.is_empty():show_compatibility_dossier(id);return
+	modal=true;new_layer();layer.name="StarterContact"
+	bureau_surface(layer,Vector2(12,12),Vector2(456,264),affinity_tint(contact.affinity),34)
+	layer.add_child(label("MEET "+data_name(id).to_upper(),Vector2(24,20),Vector2(432,22),18,PAPER))
+	var field=ManifestationBackdrop.new();field.position=Vector2(24,52);field.size=Vector2(192,177);field.clip_contents=true;field.configure(contact.affinity,4.0);layer.add_child(field)
+	if reduced_scene_motion:field.settle()
+	if not contact.choice.is_empty():
+		var response=load("res://scripts/StarterContactResponse.gd").new();response.position=Vector2(24,52);response.size=Vector2(192,177);response.configure(contact.choice,affinity_tint(contact.affinity),reduced_scene_motion);layer.add_child(response)
+	var subject=image(layer,texture(id+"-front"),Vector2(30,64),Vector2(180,158));subject.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;subject.pivot_offset=subject.size*.5
+	var description=label(contact.prompt if contact.choice.is_empty() else contact.options[contact.choice].text,Vector2(230,59),Vector2(216,95),13,PAPER);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(description)
+	if contact.choice.is_empty():
+		var idx=0
+		for key in contact.options:
+			var choice=str(key);var b=button(contact.options[key].label,Vector2(230,168+idx*34),Vector2(214,29),func():
+				var r=state.begin_starter_experiment(id,choice)
+				if r.ok:show_starter_experiment(id,choice))
+			b.name="StarterGesture_"+choice;layer.add_child(b);idx+=1
+	else:
+		layer.add_child(label("FIRST CONTACT RECORDED",Vector2(230,190),Vector2(216,24),11,GOLD))
+		if not reduced_scene_motion:
+			var motion=subject.create_tween()
+			match contact.affinity:
+				"Memetic":motion.tween_property(subject,"scale",Vector2(1.05,.95),.24);motion.tween_property(subject,"scale",Vector2(.97,1.04),.23);motion.tween_property(subject,"scale",Vector2.ONE,.3)
+				"Patterned":motion.tween_property(subject,"rotation",.09,.2);motion.tween_property(subject,"rotation",-.09,.38);motion.tween_property(subject,"rotation",0.0,.2)
+				"Astral":motion.tween_property(subject,"position:x",subject.position.x+13,.3);motion.tween_property(subject,"position:x",subject.position.x,.4)
+	if contact.choice.is_empty():
+		layer.add_child(button("BACK TO PARTNER",Vector2(24,241),Vector2(432,23),func():show_compatibility_dossier(id)))
+	else:
+		var bind=button("BIND PARTNER",Vector2(24,241),Vector2(208,23),func():
+			if state.choose(id):state.save_case();close_panel();load_map();present_initial_bond(id));bind.name="BindAfterContact";layer.add_child(bind)
+		var back=button("BACK TO PARTNER",Vector2(244,241),Vector2(212,23),func():show_compatibility_dossier(id));back.set_meta("preferred_focus",true);layer.add_child(back)
+func starter_experiment_action(input_id:String):
+	if not is_instance_valid(layer) or layer.name!="StarterExperiment" or state.starter_trial.is_empty():return
+	var id=str(state.starter_trial.id)
+	var result=state.starter_experiment_input(input_id)
+	if result.get("complete",false):
+		state.save_case();play_action_effect("field-scan");show_starter_contact(id)
+	elif result.get("ok",false):refresh_starter_experiment()
+func refresh_starter_experiment():
+	if not is_instance_valid(layer) or layer.name!="StarterExperiment" or state.starter_trial.is_empty():return
+	var d=state.starter_trial_details()
+	var field=layer.get_node_or_null("TrialGeometry")
+	if is_instance_valid(field):field.update_model(d)
+	var line=layer.get_node_or_null("TrialFeedback") as Label
+	if is_instance_valid(line):
+		var caption={"trace":"Trace each numbered mark. Click or drag; no time limit.","echo":"Echo the visible pattern: 2 / 1 / 2.","reflect":"Match the marked reflector tip, then align.","angle":"Move until both silhouettes meet, then inspect.","listen":"Stay quiet. Let the smaller voice answer.","wait":"Stay still. Let the shell make its own pattern."}[d.choice]
+		line.text=str(d.feedback) if not str(d.feedback).is_empty() else caption
+		if d.choice in ["listen","wait"]:line.text=caption+"  "+str(roundi(100.0*float(d.elapsed)/2.4))+"%"
+	var creature=layer.get_node_or_null("TrialSpecimen")
+	if is_instance_valid(creature):
+		match str(d.choice):
+			"echo":creature.scale=Vector2(1.0+.025*int(d.progress),1.0)
+			"trace":creature.rotation=float(d.progress)*.045 if not reduced_scene_motion else 0.0
+			"reflect":creature.rotation=float(d.index)*PI/32.0 if not reduced_scene_motion else 0.0
+			"angle":creature.position.x=25+int(d.index)*7 if not reduced_scene_motion else 25
+func show_starter_experiment(id:String,choice:String):
+	var contact=state.starter_contact_details(id)
+	if state.starter_trial.is_empty():show_starter_contact(id);return
+	modal=true;new_layer();layer.name="StarterExperiment"
+	var hue=affinity_tint(contact.affinity)
+	bureau_surface(layer,Vector2(12,12),Vector2(456,264),hue,34)
+	layer.add_child(label(data_name(id).to_upper()+" / "+str(contact.options[choice].label),Vector2(24,20),Vector2(432,22),17,PAPER))
+	rect(layer,Vector2(24,54),Vector2(168,168),Color("#1c3037"))
+	var subject=image(layer,texture(id+"-front"),Vector2(25,62),Vector2(165,155));subject.name="TrialSpecimen";subject.pivot_offset=subject.size*.5;subject.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var field=load("res://scripts/StarterExperimentField.gd").new();field.name="TrialGeometry";field.position=Vector2(211,54);field.size=Vector2(232,130);field.configure(state.starter_trial_details(),hue,reduced_scene_motion);layer.add_child(field)
+	var line=label("",Vector2(211,187),Vector2(232,52),11,PAPER);line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;line.name="TrialFeedback";layer.add_child(line)
+	if choice=="trace":
+		for i in range(field.TRACE.size()):
+			var node_id="node_"+str(i);var b=button(str(i+1),field.position+field.TRACE[i]-Vector2(12,12),Vector2(24,24),func():starter_experiment_action(node_id));b.name="TrialNode_"+str(i);b.set_meta("trace_node",node_id);b.set_meta("preferred_focus",i==0);layer.add_child(b)
+	elif choice=="echo":
+		for i in range(2):
+			var code="tap_left" if i==0 else "tap_right";var b=button(str(i+1),field.position+field.WAVE[i]-Vector2(19,15),Vector2(38,30),func():starter_experiment_action(code));b.name="TrialEcho_"+str(i);b.set_meta("preferred_focus",i==1);layer.add_child(b)
+	elif choice in ["reflect","angle"]:
+		var controls=[["TURN LEFT" if choice=="reflect" else "STEP LEFT","rotate_left" if choice=="reflect" else "step_left"],["TURN RIGHT" if choice=="reflect" else "STEP RIGHT","rotate_right" if choice=="reflect" else "step_right"],["ALIGN" if choice=="reflect" else "INSPECT","align" if choice=="reflect" else "inspect"]]
+		for i in range(3):
+			var action_id=str(controls[i][1]);var b=button(str(controls[i][0]),Vector2(210+i*79,213),Vector2(76,24),func():starter_experiment_action(action_id));b.name="TrialAction_"+action_id;b.set_meta("preferred_focus",i==1);layer.add_child(b)
+		line.position.y=184;line.size.y=29
+	layer.add_child(button("RETURN WITHOUT RECORDING",Vector2(24,245),Vector2(432,20),func():show_starter_contact(id)))
+	refresh_starter_experiment()
 func present_initial_bond(id:String):
 	if not is_instance_valid(world) or not is_instance_valid(partner):return
 	var pod:Dictionary={}
@@ -1893,6 +2095,7 @@ func advance_page():
 	if face!=null:show_speaker_page(p,role,face)
 	else:show_panel(p.speaker,p.text,[["CONTINUE",advance_page]],str(p.get("asset",portrait)))
 func close_panel():
+	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
 	clear_portable_overlay()
 	if battle_animating or bond_animating or state.elevator_in_transit():return
 	if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
@@ -1937,6 +2140,11 @@ func show_local_map():
 	var info=label("CURRENT POSITION",Vector2(339,65),Vector2(118,22),11,BureauTheme.AMBER);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(info)
 	var routes=ScrollContainer.new();routes.position=Vector2(338,88);routes.size=Vector2(121,74);routes.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(routes)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=106;list.add_theme_constant_override("separation",2);routes.add_child(list)
+	for o in d.get("objectives",[]):
+		if o.kind!="point":continue
+		var target:Vector2i=o.target
+		var short_label={"register":"PERSONNEL","story-punchclock":"CLOCK","story-quality-misdirected-mail":"MAIL SHELF","rhea-reception":"RHEA","rhea-field":"RHEA","rhea-form":"FOLDED FORM","mile-receiver":"RECEIVER","story-quality-empty-queue":"EMPTY QUEUE","registerClue":"REGISTER","broadcastClue":"RADIO","rhea-midpoint":"RHEA","rhea-closing":"RHEA","training":"VALE","story-notice":"NOTICE"}.get(str(o.id),str(o.label))
+		var dest=button(("OPT " if o.optional else "GOAL ")+str(short_label).to_upper(),Vector2.ZERO,Vector2(103,20),func():map_control.select_target(target));dest.custom_minimum_size=Vector2(103,19);dest.tooltip_text=str(o.label);list.add_child(dest)
 	for e in d.exits:
 		var target:Vector2i=e.target;var short=str(e.label).get_slice(" / ",str(e.label).get_slice_count(" / ")-1)
 		var dest=button(short.to_upper(),Vector2.ZERO,Vector2(103,20),func():map_control.select_target(target));dest.custom_minimum_size=Vector2(103,19);dest.disabled=not e.open;dest.tooltip_text=str(e.label);list.add_child(dest)
@@ -1947,7 +2155,20 @@ func show_local_map():
 		close_panel();queue=route.steps;wanted_point={})
 	marker.name="WalkToMapMark";marker.disabled=true;layer.add_child(marker)
 	# Legend remains on the surveyed map itself; exits and route details stay separate.
-	layer.add_child(label("YOU  ●     EXIT  □     KNOWN RECORD  ◇",Vector2(27,222),Vector2(292,12),8,GOLD))
+	var legend=Control.new();legend.name="MapLegend";legend.position=Vector2(27,222);legend.size=Vector2(292,12);legend.mouse_filter=Control.MOUSE_FILTER_IGNORE;layer.add_child(legend)
+	for item in [[0,"YOU",Color("#b7ffe2")],[48,"EXIT",Color("#d2be8b")],[97,"KNOWN RECORD",Color("#d2be8b")],[197,"GOAL",Color("#abf1d4")]]:
+		var x=float(item[0]);var shape=Polygon2D.new();shape.position=Vector2(x+5,6);shape.color=item[2]
+		if item[1]=="YOU":
+			var points=PackedVector2Array()
+			for j in range(16):points.append(Vector2(cos(j*TAU/16),sin(j*TAU/16))*3.3)
+			shape.polygon=points
+		elif item[1]=="GOAL":
+			var ring=Line2D.new();ring.position=shape.position;ring.default_color=item[2];ring.width=1.2;ring.closed=true
+			for j in range(20):ring.add_point(Vector2(cos(j*TAU/20),sin(j*TAU/20))*3.8)
+			legend.add_child(ring);shape.polygon=PackedVector2Array()
+		elif item[1]=="EXIT":shape.polygon=PackedVector2Array([Vector2(-3,-3),Vector2(3,-3),Vector2(3,3),Vector2(-3,3)])
+		else:shape.polygon=PackedVector2Array([Vector2(0,-4),Vector2(4,0),Vector2(0,4),Vector2(-4,0)])
+		legend.add_child(shape);legend.add_child(label(item[1],Vector2(x+12,0),Vector2(80,12),8,GOLD))
 	map_control.target_selected.connect(func(target:Vector2i):
 		var r=state.map_route(target);map_control.set_path(r.get("steps",[]));marker.disabled=r.is_empty() or r.steps.is_empty()
 		info.text="MARK "+str(target.x).pad_zeros(2)+":"+str(target.y).pad_zeros(2)
@@ -2002,10 +2223,14 @@ func toggle_field_motion():
 	reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences()
 	var phenomena=world.get_node_or_null("FieldPhenomena") if is_instance_valid(world) else null
 	if phenomena:phenomena.reduced=reduced_scene_motion
+	var trace=world.get_node_or_null("ReceiverTraceField") if is_instance_valid(world) else null
+	if trace:trace.reduced=reduced_scene_motion
 	if is_instance_valid(world):
 		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere"]:
 			var node=world.get_node_or_null(visual)
 			if node:node.set_reduced(reduced_scene_motion)
+		var clock=world.get_node_or_null("Objects/ReceptionClockField")
+		if clock:clock.set_reduced(reduced_scene_motion)
 	show_presentation_settings()
 func show_presentation_settings():
 	if not running or battle_animating or state.g.battle!=null:return
@@ -2453,6 +2678,17 @@ func show_journal(mode:String="assignments"):
 	else:
 		var main=state.main_assignment()
 		dossier_line(list,"EPISODE 0 / "+str(main.done)+"/"+str(main.total)+" · "+main.title.to_upper(),main.location+"\n"+main.description)
+		if state.flag("resolved"):
+			var tasks=state.aftercare_tasks()
+			var local=state.g.map in ["motel","hall","guest04","guest08","guest12","thirteen"]
+			var promote_index=0
+			for task in tasks:
+				dossier_line(list,task.title.to_upper()+" / "+("COMPLETE" if task.stage==3 else "A PERSONAL REQUEST"),task.objective,task.asset,"Aftercare_"+task.id)
+				if local and task.stage<3:
+					list.move_child(list.get_node("Aftercare_"+task.id),promote_index);promote_index+=1
+			if tasks.is_empty() and local:
+				dossier_line(list,"AFTER THE RADIO","Talk to Inez, Cal and Noor before leaving. Their requests are optional.","guest-bird","AftercareIntro")
+				list.move_child(list.get_node("AftercareIntro"),0)
 		if state.flag("orientation"):
 			var d=state.orientation_details()
 			dossier_line(list,"FILE 00-00 / THE MISSING ATTENDANCE  ·  "+("FILED" if d.choice!=null else str(d.found)+"/3"),str(d.choices[d.choice].label) if d.choice!=null else "Inspect the reception clock, misdirected mail and the briefing telephone; return to Vale.","map-vale")
@@ -2475,8 +2711,8 @@ func show_journal(mode:String="assignments"):
 		if state.g.observations.has("story-keyrack"):
 			var key_record=state.artifact_details("key")
 			dossier_line(list,"AI-0003 / THE KEY THAT RETURNS · "+("STABILIZED" if key_record.record.traced else "PROCEDURE"),key_record.progress_text,"key-thirteen","KeyProcedure")
-		if state.g.observations.has("story-guest-four-card") and state.attachment_status()!="filed":dossier_line(list,"ROOM 04 / CONTROLLED TEST", "Compare the postcard and suitcase. Move the postcard, leave, and return." if state.attachment_status()=="unseen" else "Return to Room 04 to compare the postcard with the suitcase.","guest-postcard")
-		if state.g.observations.has("story-guest-eight-tape") and state.recording_status()!="filed":dossier_line(list,"ROOM 08 / CONTROLLED TEST","Inspect the disconnected television and compare its response with Cal’s tape.","guest-tape")
+		if state.g.observations.has("story-guest-four-card") and not state.flag("resolved") and state.attachment_status()!="filed":dossier_line(list,"ROOM 04 / CONTROLLED TEST", "Compare the postcard and suitcase. Move the postcard, leave, and return." if state.attachment_status()=="unseen" else "Return to Room 04 to compare the postcard with the suitcase.","guest-postcard")
+		if state.g.observations.has("story-guest-eight-tape") and not state.flag("resolved") and state.recording_status()!="filed":dossier_line(list,"ROOM 08 / CONTROLLED TEST","Inspect the disconnected television and compare its response with Cal’s tape.","guest-tape")
 		if state.flag("deployed") and not state.flag("roomAccess"):dossier_line(list,"CASE 00-13 · "+str(state.g.evidence.size())+"/3 RECORDS","Speak with Mara, inspect the room register, and investigate the guest corridor recording.")
 		for id in state.data.caseEvidence:
 			dossier_line(list,id.to_upper(),state.data.caseEvidence[id] if state.g.evidence.has(id) else "Awaiting evidence.")
@@ -2498,7 +2734,7 @@ func show_journal(mode:String="assignments"):
 		var witness=state.witness_status()
 		if state.g.evidence.has("clerk") or witness.found>0:
 			var message="Inspect Rooms 04, 08 and 12 off the guest corridor."
-			if witness.found==3:message="Speak to the occupant in Room Thirteen and ask their permission."
+			if witness.eligible:message="Speak to the occupant in Room Thirteen and ask their permission."
 			if witness.choice!=null:message="Return to Mara with the "+("private message." if witness.choice=="private" else "anonymous note.")
 			if witness.reported:message="Mara received the guests’ authorized message. Their privacy remains protected."
 			dossier_line(list,"THREE ROOMS, ONE SHELTER / "+("CLOSED" if witness.reported else str(witness.found)+"/3 RECORDS"),message,"guest-bird")
@@ -2612,12 +2848,16 @@ func build_battle():
 		var shadow=Polygon2D.new();shadow.position=stand[0];var points=PackedVector2Array()
 		for j in range(33):points.append(Vector2(cos(float(j)*TAU/32)*stand[1].x,sin(float(j)*TAU/32)*stand[1].y))
 		shadow.polygon=points;shadow.color=Color("#08141a75");battle_layer.add_child(shadow)
+	if not State.Phenomena.id(b).is_empty():
+		var field_visual=load("res://scripts/EncounterFieldVisual.gd").new();field_visual.configure(b,reduced_scene_motion);battle_layer.add_child(field_visual)
 	enemy_view=image(battle_layer,battle_actor_texture(e.id+"-front"),Vector2(260,66),Vector2(214,102))
 	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(7,67),Vector2(218,105))
 	enemy_view.pivot_offset=enemy_view.size*.5;ally_view.pivot_offset=ally_view.size*.5
 	configure_creature_pose(enemy_view,str(e.id));configure_creature_pose(ally_view,str(p.id))
 	battle_art(battle_layer,"incident-header",Vector2.ZERO,Vector2(480,24))
 	var header="FIELD ENCOUNTER  /  "+str(b.field).to_upper()
+	if b.kind=="training":header="SUPERVISED PRACTICE / CALIBRATION"
+	elif b.kind=="rival":header="RHEA / PARTNER EVALUATION"
 	if int(b.get("phase_cap",1))>1:header="BENEDICTION / PHASE "+str(b.get("phase",1))+"/"+str(b.phase_cap)+(" · PRESERVATION" if int(b.phase)==1 else " · ESCALATION")
 	elif int(b.get("opponent_count",1))>1:header="RIVAL EVALUATION  /  PARTNER "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
 	battle_layer.add_child(label(header,Vector2(12,4),Vector2(362,15),10,GOLD))
@@ -2626,7 +2866,7 @@ func build_battle():
 	# right instrument to the opposition, directly above the unobscured stage.
 	var enemy_panel=battle_art(battle_layer,"field-enemy-telemetry",Vector2(254,24),Vector2(220,44));enemy_panel.name="enemy-telemetry"
 	battle_layer.add_child(label(data_name(e.id).to_upper()+"  ·  LV "+str(int(e.level)),Vector2(264,25),Vector2(200,17),13,Color("#f2dcc3")))
-	battle_layer.add_child(label(" / ".join(state.data.entities[e.id].affinities)+" · "+state.data.entities[e.id].protocol,Vector2(264,42),Vector2(198,11),9,Color("#d3b4a7")))
+	battle_layer.add_child(label(" / ".join(state.data.entities[e.id].affinities)+" · "+State.Phenomena.protocol_label(b,str(state.data.entities[e.id].protocol)),Vector2(264,42),Vector2(198,11),9,Color("#d3b4a7")))
 	battle_enemy_hp=hp_bar(battle_layer,Vector2(264,54),Vector2(198,5),e.hp,e.maxHp)
 	battle_enemy_health=label(str(int(e.hp))+"/"+str(int(e.maxHp))+" HP",Vector2(264,59),Vector2(198,9),8);battle_layer.add_child(battle_enemy_health)
 	var ally_panel=battle_art(battle_layer,"field-ally-telemetry",Vector2(6,24),Vector2(220,44));ally_panel.name="ally-telemetry"
@@ -2646,6 +2886,13 @@ func build_battle():
 	if not statuses.is_empty():
 		var condition=label("STATUS  /  "+" · ".join(statuses),Vector2(255,174),Vector2(219,12),8,PAPER);condition.name="EncounterConditions";battle_layer.add_child(condition)
 
+	var calibration=state.training_details()
+	if not calibration.is_empty():
+		var badge=label("PRACTICE "+str(calibration.stage)+"/3",Vector2(166,72),Vector2(148,14),10,Color("#b8e9c8") if calibration.ready else GOLD);badge.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;badge.name="CalibrationStage";badge.tooltip_text=calibration.prompt;battle_layer.add_child(badge)
+		var cue=label(calibration.prompt,Vector2(112,87),Vector2(256,14),9,PAPER);cue.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;cue.name="CalibrationPrompt";battle_layer.add_child(cue)
+	var phenomenon=State.Phenomena.hint(b)
+	if not phenomenon.is_empty():
+		var indicator=label("BINDING OPEN" if state.protocol_ready() else "FIELD UNSTABLE",Vector2(181,72),Vector2(118,14),9,Color("#b8e9c8") if state.protocol_ready() else GOLD);indicator.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;indicator.name="PhenomenonState";indicator.tooltip_text=phenomenon;battle_layer.add_child(indicator)
 	battle_effects=Node2D.new();battle_effects.name="BattleEffects";battle_effects.z_index=4;battle_layer.add_child(battle_effects)
 	render_battle_controls(battle_menu_mode)
 func hp_bar(parent:Control,p:Vector2,s:Vector2,h:float,maxhp:float)->ColorRect:
@@ -2689,12 +2936,16 @@ func render_battle_controls(mode:String="commands"):
 			var c=battle_button(name+"  ·  "+str(d.pp),Vector2(8+(i%2)*121,205+floor(i/2.0)*20),Vector2(117,18),func():battle_use("move",name))
 			decorate_command(c,"technique",affinity_tint(d.type));c.name="Quick_"+name.validate_node_name();c.set_meta("quick_move",name);c.set_meta("move_id",name);c.disabled=not d.allowed;c.tooltip_text=move_hint(d);c.add_theme_font_size_override("font_size",9)
 			c.mouse_entered.connect(func():set_battle_detail(move_hint(d)));c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
-		battle_detail=label("Select a technique or review its effect.",Vector2(9,266),Vector2(239,19),9,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
+		var guidance=State.Phenomena.hint(b)
+		battle_detail=label(guidance if not guidance.is_empty() else "Select a technique or review its effect.",Vector2(9,266),Vector2(239,19),9,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
 		var choices=[["PROTOCOL","protocol",func():render_battle_controls("protocol")],["BIND","bind",func():render_battle_controls("bind")],["FIELD KIT","bind",func():render_battle_controls("items")],["PARTY","party",show_battle_switch],["DOSSIER","dossier",func():render_battle_controls("dossier")],["WITHDRAW","withdraw",func():battle_use("retreat","")],["TECHNIQUES","technique",func():render_battle_controls("techniques")],["LOG","dossier",func():render_battle_controls("log")]]
+		var calibration=state.training_details()
+		if not calibration.is_empty():choices[5]=["FINISH LESSON","protocol",func():battle_use("calibrate","complete")]
 		for i in range(choices.size()):
 			var c=battle_button(choices[i][0],Vector2(255+(i%2)*109,205+floor(i/2.0)*20),Vector2(105,18),choices[i][2]);decorate_command(c,choices[i][1],Color("#dfc080") if choices[i][0]=="BIND" else Color("#9fcab5"));c.add_theme_font_size_override("font_size",9)
 			if choices[i][0] in ["BIND","WITHDRAW"]:c.disabled=b.trainer
 			if choices[i][0]=="PARTY":c.disabled=state.g.party.size()<2
+			if choices[i][0]=="FINISH LESSON":c.name="CalibrationComplete";c.disabled=not calibration.ready;c.tooltip_text=calibration.prompt
 		return
 	if mode=="log":
 		battle_controls.add_child(label("FIELD OPERATIONS  /  RECENT EVENTS",Vector2(10,191),Vector2(350,16),11,GOLD))
@@ -2721,8 +2972,15 @@ func render_battle_controls(mode:String="commands"):
 		if mode=="techniques":names=names.filter(func(n):return n!="Guard")
 		battle_controls.add_child(label("TECHNIQUES" if mode=="techniques" else "CONTAINMENT PROCEDURES",Vector2(12,194),Vector2(320,16),11,GOLD))
 		battle_button("BACK",Vector2(403,191),Vector2(68,20),func():render_battle_controls())
-		battle_detail=label(move_hint(state.move_details(names[0])) if not names.is_empty() else "No techniques available",Vector2(12,212),Vector2(458,14),10,PAPER);battle_controls.add_child(battle_detail)
+		var field_hint=State.Phenomena.hint(b)
+		var calibration=state.training_details()
+		if not calibration.is_empty():field_hint=calibration.prompt
+		battle_detail=label(field_hint if mode=="protocol" and not field_hint.is_empty() else move_hint(state.move_details(names[0])) if not names.is_empty() else "No techniques available",Vector2(12,212),Vector2(458,14),10,PAPER);battle_controls.add_child(battle_detail)
+		if mode=="protocol" and not field_hint.is_empty() and calibration.is_empty():
+			var field_tip=label(field_hint,Vector2(12,266),Vector2(455,17),10,GOLD);field_tip.name="PhenomenonGuidance";battle_controls.add_child(field_tip)
 		for i in range(mini(6,names.size())):battle_move_button(names[i],i,mode=="protocol")
+		if mode=="protocol" and not calibration.is_empty():
+			var finish=battle_button("FINISH LESSON  ·  "+str(calibration.stage)+"/3",Vector2(9,266),Vector2(462,19),func():battle_use("calibrate","complete"));finish.name="CalibrationComplete";finish.disabled=not calibration.ready;finish.tooltip_text=calibration.prompt;decorate_command(finish,"protocol",BureauTheme.STABLE,calibration.ready)
 		if mode=="protocol" and b.kind=="boss":
 			var evidence=state.carrier_protocol()
 			var c=battle_button("SEPARATE SIGNAL · "+str(evidence.count)+"/3",Vector2(9,266),Vector2(462,19),func():battle_use("carrier","separate"));c.disabled=not evidence.ready;c.tooltip_text=evidence.reason
@@ -2734,7 +2992,7 @@ func render_battle_controls(mode:String="commands"):
 		battle_button("BACK",Vector2(403,202),Vector2(68,20),func():render_battle_controls())
 		var info=label("Affinity: "+" / ".join(e.affinities)+"   ·   Research "+str(d.research)+"/5
 Protocol: "+d.protocol+" · "+("READY" if d.ready else "NOT YET READY")+"
-"+e.hint,Vector2(9,222),Vector2(461,58),11,PAPER);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(info)
+"+d.hint,Vector2(9,222),Vector2(461,58),11,PAPER);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(info)
 		return
 	if mode=="bind":
 		var d=state.bind_details(selected_anchor)
@@ -2921,6 +3179,8 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			var effect_art={"observe":"Memetic","sync":"Resonance","field":"Broadcast","guard":"Altered"}.get(str(visual.get("effect","")),"Neutral")
 			await actor_gesture(ally_view,"focus",1.0)
 			await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper(),effect_art)
+	elif kind=="calibrate":
+		play_action_effect("field-scan");await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b9e9cd"),"LESSON COMPLETE","Resonance")
 	elif kind=="carrier":
 		await actor_gesture(ally_view,"focus",1.0)
 		var carrier_field=battle_layer.get_node_or_null("CarrierPreservationField")
@@ -2962,6 +3222,8 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	if r.get("enemy_action","")=="settle":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e8cf"),"PROTOCOL RESPONSE","Resonance")
 	if r.get("enemy_action","")=="ward":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#c6d7a9"),"WARD ESTABLISHED","Patterned")
 	if r.get("enemy_action","")=="ward_blocked":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e0b0a0"),"WARD PREVENTED","Entropy")
+	if r.get("enemy_action","") in ["reframe","reconnect"]:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#efb37f"),"OUTLINE SHIFTED" if r.enemy_action=="reframe" else "ROOTS RECONNECTED","Patterned" if r.enemy_action=="reframe" else "Mold")
+	if r.get("enemy_action","") in ["reframe_blocked","reconnect_blocked"]:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e8cf"),"READING PRESERVED","Resonance")
 	if r.get("recovery_attempt",false) and int(r.get("enemy_healed",0))==0:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e0b0a0"),"RECONSTRUCTION BLOCKED","Entropy")
 	if r.get("enemy_healed",0)>0 and state.g.battle!=null:
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b7e3ba"),"+"+str(r.enemy_healed)+" HP","Mold")
@@ -2975,7 +3237,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 	clear(battle_layer);battle_layer=null;battle_controls=null;modal=false;if shown_map!=state.g.map:load_map()
 	set_partner();refresh_music();refresh_ambience()
-	var title="EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
+	var title="CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
 	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)
 	else:
 		var report=state.last_message

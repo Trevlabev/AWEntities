@@ -1,0 +1,129 @@
+extends RefCounted
+# Authored field encounters. This module only describes the consequence of
+# canonical, already committed observations and battle state. State owns writes.
+const SITES={
+ "road:wild10":"AWE-010",
+ "road:wild13":"AWE-013",
+ "road:wild37":"AWE-037",
+ "road:wild28":"AWE-028",
+ "motel:wild61":"AWE-061",
+ "hall:wild22":"AWE-022",
+ "thirteen:wild125":"AWE-125"
+}
+static func revised(b:Dictionary)->bool:
+ return int(b.get("field_rules",1))==2 and b.has("field_site")
+static func id(b:Dictionary)->String:
+ var site=str(b.get("field_site",""))
+ if site not in ["road:wild10","road:wild13","road:wild37","road:wild28"] and not revised(b):return ""
+ return str(SITES.get(site,"")) if b.get("kind","")=="wild" and not b.get("trainer",false) and SITES.get(site,"") == b.enemy.id else ""
+static func valid(b:Dictionary,map_id:String)->bool:
+ if not b.has("field_site"):return not b.has("field_rules") # legacy encounter
+ if b.has("field_rules") and (not (b.field_rules is int or b.field_rules is float) or b.field_rules!=2):return false
+ return b.field_site is String and not id(b).is_empty() and b.field_site.begins_with(map_id+":")
+static func ready(b:Dictionary)->bool:
+ match id(b):
+  "AWE-010":return b.observed and (b.synced or b.enemy.hp*2<=b.enemy.maxHp)
+  "AWE-013":return b.scanned
+  "AWE-037":return b.observed and int(b.status.suppression)>0
+  "AWE-028":return b.guard
+  "AWE-061":return b.observed and b.repeat
+  "AWE-022":return b.observed
+  "AWE-125":return b.guard and b.synced
+ return false
+static func hint(b:Dictionary)->String:
+ match id(b):
+  "AWE-010":return "Observe its outline, then Reconcile or weaken it." if not ready(b) else "Outline stable. Material anchor can bind safely."
+  "AWE-013":return "Scan Field to disconnect the colony's regenerating roots." if not ready(b) else "Roots mapped. Material anchor can bind safely."
+  "AWE-037":return "Observe the carrier, then Disrupt and bind before it returns." if not ready(b) else "Carrier damped NOW. Use an Isolation anchor."
+  "AWE-028":return "Guard and leave space; attacking breaks its trust." if not ready(b) else "It trusts your stillness. Standard anchor can bind safely."
+  "AWE-061":return "Observe, then repeat the same procedure to answer its cadence." if not ready(b) else "Call answered. Material anchor can bind safely."
+  "AWE-022":return "Observe the doorway before trying to force it." if not ready(b) else "Boundary confirmed. Dimensional anchor can bind safely."
+  "AWE-125":return "Guard, then Reconcile without attacking." if not ready(b) else "It accepts your presence. Dimensional anchor can bind safely."
+ return ""
+static func protocol_label(b:Dictionary,fallback:String)->String:
+ return {"AWE-010":"Outline","AWE-013":"Network","AWE-037":"Suppression","AWE-028":"Appeasement","AWE-061":"Recursion","AWE-022":"Boundary","AWE-125":"Trust"}.get(id(b),fallback)
+static func guaranteed_anchor(b:Dictionary)->String:
+ if not ready(b):return ""
+ return {"AWE-010":"Material","AWE-013":"Material","AWE-037":"Isolation","AWE-028":"Standard","AWE-061":"Material","AWE-022":"Dimensional","AWE-125":"Dimensional"}.get(id(b),"")
+static func damage_scale(b:Dictionary,name:String,m:Dictionary)->float:
+ match id(b):
+  "AWE-010":
+   if not b.observed:return .35 if b.difficulty!="Narrative" else .6
+  "AWE-013":
+   if not b.scanned:return .5 if b.difficulty!="Narrative" else .75
+  "AWE-037":
+   if b.last==name and int(b.status.suppression)==0 and m.get("effect")!="suppress":return .35 if b.difficulty!="Narrative" else .6
+  "AWE-061":
+   if not b.repeat:return .48 if b.difficulty!="Narrative" else .75
+  "AWE-022":
+   if not b.observed:return .42 if b.difficulty!="Narrative" else .65
+  "AWE-125":
+   if not b.guard:return .72 if b.difficulty!="Narrative" else .9
+ return 1.0
+# Forecast from the previous committed action, never from the current command.
+static func aggressive(b:Dictionary)->bool:
+ return not str(b.last) in ["","Observe","Reconcile","Scan Field","Guard","Soothe"]
+static func plan(b:Dictionary)->Dictionary:
+ if not revised(b):return legacy_plan(b)
+ var phenotype=id(b);var turn=int(b.turn)
+ if phenotype.is_empty():return {}
+ var advanced=b.difficulty in ["Operational","Critical"]
+ var critical=b.difficulty=="Critical"
+ var suppressed=int(b.status.suppression)>0
+ var repeated=critical and b.recent_repeat and aggressive(b) and not suppressed
+ if b.charging:
+  return {"kind":"surge","move":"Dead Air","caption":"CARRIER SURGE / Disrupt"} if phenotype=="AWE-037" else {}
+ match phenotype:
+  "AWE-010":
+   if repeated and b.observed:return {"kind":"reframe","move":"","caption":"OUTLINE SHIFTS / Observe"}
+   if advanced and not b.observed and turn%3==0:return {"kind":"ward","move":"","caption":"INK WARD / Observe","counter":"Observe"}
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"OUTLINE STABLE / Material anchor"}
+   return {"kind":"attack","move":"Chromatic Sweep" if not b.observed else "Strike","caption":"SHIFTING OUTLINE / Observe" if not b.observed else "OUTLINE EXPOSED / Reconcile"}
+  "AWE-013":
+   if repeated and b.scanned:return {"kind":"reconnect","move":"","caption":"ROOTS RECONNECT / Scan Field"}
+   if b.scanned and not aggressive(b):return {"kind":"settle","move":"","caption":"ROOTS MAPPED / Material anchor"}
+   if not b.scanned and b.enemy.hp<b.enemy.maxHp:return {"kind":"recover","move":"","caption":"ROOTS REGENERATE / Scan Field"}
+   return {"kind":"attack","move":"Hyphal Touch","caption":"ROOTS DEFEND / Scan Field" if b.scanned else "CONNECTED ROOTS / Scan Field"}
+  "AWE-037":
+   if suppressed:return {"kind":"settle","move":"","caption":"CARRIER DAMPED / Isolation anchor"}
+   if turn%(2 if advanced else 3)==0 or repeated:return {"kind":"charge","move":"","caption":"TUNING CARRIER / Disrupt"}
+   return {"kind":"attack","move":"Dead Air","caption":"ECHO INTERFERENCE / Vary or Disrupt"}
+  "AWE-028":
+   if b.guard:return {"kind":"settle","move":"","caption":"WISPUP CALMS / Standard anchor"}
+   if repeated:return {"kind":"surge","move":"Umbra Bite","caption":"PANIC SURGE / Guard"}
+   return {"kind":"pounce","move":"Umbra Bite","caption":"FEAR RESPONSE / Guard"}
+  "AWE-061":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"CALL ANSWERED / Material anchor"}
+   if not b.observed or turn%2==0:return {"kind":"attack","move":"Ring Back","caption":"CALL REPEATS / Observe twice"}
+   return {"kind":"test","move":"Strike","caption":"AWAITING ECHO / Repeat procedure"}
+  "AWE-022":
+   if repeated and b.observed:return {"kind":"reframe","move":"","caption":"APERTURE SHIFTS / Observe"}
+   if not b.observed and (advanced or turn%2==0):return {"kind":"ward","move":"","caption":"BOUNDARY WARD / Observe","counter":"Observe"}
+   if b.observed and not aggressive(b):return {"kind":"settle","move":"","caption":"BOUNDARY HELD / Dimensional anchor"}
+   return {"kind":"attack","move":"Hinge Snap","caption":"FRAME STRIKE / Re-observe"}
+  "AWE-125":
+   if b.guard:return {"kind":"settle","move":"","caption":"PRESENCE ACCEPTED / Reconcile" if not b.synced else "QUIET OPENING / Dimensional anchor"}
+   if repeated:return {"kind":"surge","move":"Void Touch","caption":"ABSENCE SURGES / Guard"}
+   return {"kind":"attack","move":"Void Touch","caption":"GRASPING ABSENCE / Guard"}
+ return {}
+static func legacy_plan(b:Dictionary)->Dictionary:
+ var phenotype=id(b);var turn=int(b.turn)
+ if phenotype.is_empty():return {}
+ if b.charging:return {"kind":"surge","move":"Dead Air","caption":"CARRIER SURGE / Disrupt"} if phenotype=="AWE-037" else {}
+ match phenotype:
+  "AWE-010":
+   if ready(b):return {"kind":"settle","move":"","caption":"OUTLINE STABLE / Material anchor"}
+   if not b.observed:return {"kind":"attack","move":"Chromatic Sweep","caption":"SHIFTING OUTLINE / Observe"}
+   return {"kind":"attack","move":"Strike","caption":"OUTLINE EXPOSED / Reconcile or weaken"}
+  "AWE-013":
+   if b.scanned:return {"kind":"settle","move":"","caption":"ROOTS MAPPED / Material anchor"}
+   if b.enemy.hp<b.enemy.maxHp:return {"kind":"recover","move":"","caption":"ROOTS REGENERATE / Scan Field"}
+   return {"kind":"attack","move":"Hyphal Touch","caption":"CONNECTED ROOTS / Scan Field"}
+  "AWE-037":
+   if int(b.status.suppression)>0:return {"kind":"settle","move":"","caption":"CARRIER DAMPED / Isolation anchor"}
+   if turn%3==0:return {"kind":"charge","move":"","caption":"TUNING CARRIER / Observe, then Disrupt"}
+   return {"kind":"attack","move":"Dead Air","caption":"ECHO INTERFERENCE / Vary or Disrupt"}
+  "AWE-028":
+   if b.guard:return {"kind":"settle","move":"","caption":"WISPUP CALMS / Standard anchor"}
+   return {"kind":"pounce","move":"Umbra Bite","caption":"FEAR RESPONSE / Guard"}
+ return {}

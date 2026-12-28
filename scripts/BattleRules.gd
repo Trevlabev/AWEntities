@@ -2,6 +2,7 @@ extends RefCounted
 # Deterministic, read-only combat rules. State alone commits health, PP, timers,
 # evidence, inventory, turns, and encounter resolution.
 const Difficulty=preload("res://scripts/DifficultyRules.gd")
+const Phenomena=preload("res://scripts/EncounterPhenomena.gd")
 const Growth=preload("res://scripts/EntityProgression.gd")
 const STATUSES={"guard":0,"suppression":0,"fear":0,"mark":0,"player_suppression":0,"player_fear":0,"player_mark":0,"enemy_guard":0}
 static func effect(data:Dictionary,p:Dictionary)->String:return data.abilities[p.id].effect
@@ -51,6 +52,11 @@ static func alignment_opening(data:Dictionary,b:Dictionary)->Dictionary:
 	return {"kind":"settle","move":"","caption":caption,"factor":0.0}
 static func intent(data:Dictionary,b:Dictionary)->Dictionary:
 	var e=data.entities[b.enemy.id];var turn=int(b.turn);var cycle=turn%4
+	var authored=Phenomena.plan(b)
+	if not authored.is_empty():
+		if not str(authored.move).is_empty() and int(b.enemy.pp.get(authored.move,data.moves[authored.move].get("pp",99)))<=0:
+			authored.move="Strike";authored.caption="EXHAUSTED / Strike"
+		return authored
 	if b.kind=="boss" and not b.charging:
 		if int(b.phase)==1 and turn%3==1:return {"kind":"ward","move":"","caption":"PRESERVATION / WARD · Suppress or pierce"}
 		if int(b.phase)==2 and turn%3==0 and int(b.enemy.hp)<int(b.enemy.maxHp)-8:return {"kind":"recover","move":"","caption":"RESTORE PRIOR STATE · Suppress the carrier"}
@@ -85,7 +91,7 @@ static func player_multiplier(data:Dictionary,p:Dictionary,b:Dictionary,name:Str
 	if timer(b,"enemy_guard")>0 and not (Difficulty.advanced(b) and m.get("effect","") in ["suppress","pierce"]):mult*=.62
 	if timer(b,"player_suppression")>0:mult*=.85
 	if timer(b,"player_fear")>0:mult*=.8
-	return mult
+	return mult*Phenomena.damage_scale(b,name,m)
 static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,name:String,kind:String)->Dictionary:
 	var en=data.entities[b.enemy.id];var hit=damage(data,b.enemy,p,data.moves[name],b.field,b.kind=="training")
 	var surge=kind=="surge";var factor=1.7 if surge else .75 if kind=="test" else 1.3 if kind=="pounce" else 1.0

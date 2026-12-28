@@ -1,0 +1,240 @@
+[
+  {
+    "asset": "assets/world/dressing/interior-reception.webp",
+    "sha256": "7b42175d97d81cacb84194020cf3582972c94675c88ebd131ba96eb32380d73d",
+    "seed": 101,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-orientation.webp",
+    "sha256": "7ac5646c572cedd5b68ad58abcd2370d4fe58f16dc8fc834732cfdc7bd06b8fc",
+    "seed": 102,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-lab.webp",
+    "sha256": "de3984e8fe993a5ca68f2bf9f0ac134324131cb9d2c6fe320d83d843bc957f2a",
+    "seed": 103,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-operations.webp",
+    "sha256": "392d5295ad5a8d1c4dcd4045c9ca822399adbc627f79bfb11fbc750eed2f879f",
+    "seed": 104,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-motel.webp",
+    "sha256": "4f3c46e89766ad67bd22ebba28e3f7c15c678b419e6649ad01fb52efb49885ae",
+    "seed": 105,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-hall.webp",
+    "sha256": "a8e8eddf08d339eb56053e8d5b38b2a93b31ec11238ba2b00cd3d45f4460970a",
+    "seed": 106,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-office.webp",
+    "sha256": "951f91a5d4382481d4903eab8c5638492c63d68f22bc455bfa89f9f71daf9b1b",
+    "seed": 107,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-service.webp",
+    "sha256": "36d26ea6067da62429209116e54c86e09b1f7a0144c60490ccc22206ad9bc6dc",
+    "seed": 108,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-relay.webp",
+    "sha256": "60b7f1975c8240c7823239391a3b471506e1edf33ce293cc84e305aec61879f5",
+    "seed": 109,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-reservoir.webp",
+    "sha256": "89f4da4aff6ea74824735448b96d94b827417eea527e10aaf995a9647fcc6d04",
+    "seed": 110,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-archive.webp",
+    "sha256": "aec84b1af39e5097921bdb4821a95cd81a79b1dda8daff0422edac0f3fc031a9",
+    "seed": 111,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/interior-annex.webp",
+    "sha256": "2e789d31a5e1f96f66787c25ee33dfd90023bd2dc03cb0dd7741b346f8444adc",
+    "seed": 112,
+    "type": "room material plate",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/cutaway-bureau-west-open.png",
+    "sha256": "c0c90bf03703e773ca60082baeb9106923b6923fe78949a4377b3f1cc2f3c1ba",
+    "seed": 0,
+    "type": "wall integrated portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/cutaway-bureau-east-open.png",
+    "sha256": "a1a45baf2cf1bb49a1bec3e9cd3459d2c4ce01d274c207b758c1543bad95b7eb",
+    "seed": 0,
+    "type": "wall integrated portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/cutaway-bureau-west-secured.png",
+    "sha256": "568260e6b8b993b1fda6b47eec82cfb50a9c37a8ea6778f41777ff27023acd2f",
+    "seed": 0,
+    "type": "wall integrated portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/cutaway-bureau-east-secured.png",
+    "sha256": "3d238e9b95021818040c949dc5a2258ad01ba776e4cd96b1cd949963aa806d74",
+    "seed": 0,
+    "type": "wall integrated portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/cutaway-motel-west-open.png",
+    "sha256": "86edb3b65ec34431ec258a31844f611fb19a71800b3ea8fd1d86c04ab7fc43e0",
+    "seed": 0,
+    "type": "wall integrated portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/cutaway-motel-east-open.png",
+    "sha256": "cbcebb9e6a4a6292cb772e411589146cd5521cfbc6ba5773b7432f3aad2d1658",
+    "seed": 0,
+    "type": "wall integrated portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/cutaway-motel-west-secured.png",
+    "sha256": "c919388a5e39c986c9824ff554318569fa2dd3289232a9f731b73be95ae80c69",
+    "seed": 0,
+    "type": "wall integrated portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/cutaway-motel-east-secured.png",
+    "sha256": "ab8daf99fed868bc548e86f67df722a32072233978054e49d05258934e351d10",
+    "seed": 0,
+    "type": "wall integrated portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/recessed-bureau-north-open.png",
+    "sha256": "00fa0a062fa8a8a82ef14e6710d7690e085bd0285e5ac0654f92cb71dc28683d",
+    "seed": 0,
+    "type": "rear wall recessed portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/recessed-bureau-south-open.png",
+    "sha256": "aacb8aafe07898a0617edd2ddb8fa9690ea59042c66a8bfa685b2c005e661994",
+    "seed": 0,
+    "type": "front cutaway portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/recessed-bureau-north-secured.png",
+    "sha256": "39cd667573320b59fdf8604dbfd5893ac8b4ca1beb4e923fdb592d37490ae143",
+    "seed": 0,
+    "type": "rear wall recessed portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/recessed-bureau-south-secured.png",
+    "sha256": "6fa0ada13592a7cd2d0880771838d163df14ffeab95ede7e4c4ed22f5d4db8b1",
+    "seed": 0,
+    "type": "front cutaway portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/recessed-motel-north-open.png",
+    "sha256": "8b8a7226a38fe9a3a1940c36758136dff69ea9c51f906ed366e81cfe34d81635",
+    "seed": 0,
+    "type": "rear wall recessed portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/recessed-motel-south-open.png",
+    "sha256": "b2614cbebfa580eb13d45cd7f78ce048e0049f112ff74c699d9083dec5a1c57b",
+    "seed": 0,
+    "type": "front cutaway portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/recessed-motel-north-secured.png",
+    "sha256": "aa62e570d5aae7d344f2e57c96075df432f0ada59384489667ca2a6cfc15cf9a",
+    "seed": 0,
+    "type": "rear wall recessed portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/recessed-motel-south-secured.png",
+    "sha256": "a52fc94ff5fe14d0528f7f030378b5c51b8a4aabf6080d169f23b4c1308310bc",
+    "seed": 0,
+    "type": "front cutaway portal",
+    "source": "production/author_ordinary_interiors.py",
+    "rights": "first-party original GreenKappa Labs procedural source"
+  },
+  {
+    "asset": "assets/world/dressing/field-board-report.svg",
+    "source": "assets/world/dressing/field-board-report.svg",
+    "sha256": "36f72e79b02ab90411985f80b63204841224185e0f4a6f3cc2f4d73884aceadb",
+    "type": "editable original case-board state note",
+    "rights": "first-party GreenKappa Labs"
+  },
+  {
+    "asset": "assets/world/dressing/field-board-return-slip.svg",
+    "source": "assets/world/dressing/field-board-return-slip.svg",
+    "sha256": "cce9d295ef6e4c1d419c4b8b12c7d7f3e421b9f31ec450050ff46d0db80020db",
+    "type": "editable original case-board state note",
+    "rights": "first-party GreenKappa Labs"
+  }
+]

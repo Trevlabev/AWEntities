@@ -2,9 +2,9 @@ extends RefCounted
 # Recovered from verified private 0.8 core.mjs, adapted to modern native State.
 const MODES={
 	"Narrative":"Gentler incoming damage; all protocols and rewards preserved.",
-	"Standard":"Current balanced native encounter behavior.",
-	"Operational":"Affinity-specific tactical responses: wards, recovery, charges and pursuit.",
-	"Critical":"Operational tactics plus announced counters to previously repeated actions."
+	"Standard":"Balanced encounters. Read the phenomenon and find its binding opening.",
+	"Operational":"Telegraphed wards, reconstruction and more frequent carrier charges.",
+	"Critical":"Operational tactics plus announced adaptive counterplay against repeated attacks."
 }
 static func advanced(b:Dictionary)->bool:
 	return str(b.get("difficulty","Standard")) in ["Operational","Critical"] and b.kind!="training"

@@ -10,7 +10,7 @@ func run():
 	s.g.flags.register=true
 	s.visit("orientation");s.g.x=10;s.g.y=5
 	var first=s.interact("briefing")
-	check(not s.flag("orientation") and first.pages.size()==8,"expanded briefing begins physical response")
+	check(not s.flag("orientation") and first.pages.size()==4,"concise briefing begins physical response")
 	s.g.x=14;s.g.y=5
 	var call=s.interact("call")
 	check(call.has("observation") and s.g.observations.has("call"),"telephone can be investigated as durable evidence")

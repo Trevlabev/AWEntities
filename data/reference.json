@@ -46,6 +46,14 @@
           "label": "MISDIRECTED MAIL",
           "kind": "story",
           "asset": "decor-mail-shelf"
+        },
+        {
+          "id": "rhea-reception",
+          "x": 10,
+          "y": 7,
+          "label": "AGENT RHEA",
+          "kind": "npc",
+          "asset": "map-rhea"
         }
       ],
       "width": 20,

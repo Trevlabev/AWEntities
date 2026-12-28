@@ -1,0 +1,30 @@
+extends SceneTree
+var fails=0
+func ck(v:bool,m:String):
+ if v:print("PASS "+m)
+ else:fails+=1;push_error("FAIL "+m)
+func _initialize():call_deferred("run")
+func run():
+ var g=load("res://scenes/Main.tscn").instantiate();root.add_child(g);await process_frame
+ g.start_case();g.state.choose("AWE-004");g.state.visit("operations");g.state.g.x=4;g.state.g.y=6;g.load_map()
+ var point=g.world.get_node("Objects/Point_story-caseboard")
+ var initial=g.state.interact("story-caseboard")
+ ck(initial.message.contains("case officer") and not initial.message.contains("June is back"),"initial board points player to actual assignment and does not reveal future events")
+ ck(not point.has_node("ReturnReport") or not point.get_node("ReturnReport").visible,"no report before resolution")
+ g.state.g.flags.deployed=true;g.state.evidence("clerk");g.state.evidence("register");g.state.evidence("broadcast")
+ var current=g.state.interact("story-caseboard")
+ ck(current.message.contains("register") and current.message.contains("broadcast"),"board recognizes actual investigation evidence")
+ g.state.g.flags.boss=true;g.state.g.flags.spoke=true;g.state.visit("thirteen");g.state.resolve("monitor");g.state.visit("operations");g.state.g.x=4;g.state.g.y=6;g.load_map()
+ point=g.world.get_node("Objects/Point_story-caseboard")
+ ck(point.has_node("ReturnReport") and point.get_node("ReturnReport").visible,"resolved case physically adds returned report")
+ var outcome=g.state.interact("story-caseboard")
+ ck(outcome.message.contains("monitor") and not outcome.message.contains("filed"),"unfiled report reflects exact chosen disposition")
+ g.state.g.flags.certification=true;g.state.g.flags.darkFiled=true;g.state.g.flags.darkReunited=true;g.refresh_hud()
+ ck(point.has_node("JuneReturnSlip") and point.get_node("JuneReturnSlip").visible,"safe return visibly adds separate note")
+ var prior=g.state.g.duplicate(true);var final=g.state.interact("story-caseboard")
+ ck(final.message.contains("filed") and final.message.contains("June is back"),"filed report and reunion reflected in meaningful text")
+ ck(not final.message.contains("Inez") and not final.message.contains("Cal") and not final.message.contains("Noor"),"public board never exposes witness identities")
+ var later=g.state.g.duplicate(true);later.erase("log");prior.erase("log")
+ ck(later==prior,"reinspection only describes committed state, aside from ordinary activity log")
+ for a in g.find_children("*","AudioStreamPlayer",true,false):a.stop()
+ g.queue_free();await process_frame;quit(1 if fails else 0)

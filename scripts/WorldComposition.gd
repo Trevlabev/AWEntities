@@ -3,6 +3,7 @@ extends Node2D
 # collision, story flags, discoveries, routing or durable campaign state.
 const CELL=24.0
 const ROOT="res://assets/world/dressing/"
+const INTERIOR_PLATES=["reception","orientation","lab","operations","motel","hall","office","service","relay","reservoir","archive","annex"]
 const EXTERNAL={"road":{"operations":"county-transfer","motel":"motel-access","clearing":"logging-trail"},"clearing":{"road":"county-return","relay":"relay-trail"}}
 var area:Dictionary={}
 var region=""
@@ -24,6 +25,8 @@ static func threshold_texture(meta:Dictionary,open:bool)->Texture2D:
 	if str(meta.direction)=="outdoor":return load(ROOT+"route-"+str(meta.route)+"-v2.png")
 	if str(meta.direction)=="astral":return load(ROOT+"astral-monolith.svg") if open else load(ROOT+"realm-astral-beacon.svg")
 	if str(meta.direction)=="dark":return load(ROOT+"threshold-motel-north-"+("open" if open else "secured")+".png")
+	if meta.get("recessed",false):return load(ROOT+"recessed-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
+	if meta.get("cutaway",false):return load(ROOT+"cutaway-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
 	return load(ROOT+"threshold-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
 static func refresh_portal(s:Sprite2D,open:bool):
 	if not s.has_meta("physical_threshold"):return
@@ -32,14 +35,22 @@ static func refresh_portal(s:Sprite2D,open:bool):
 	if tex==null:return
 	if s.texture!=tex:s.texture=tex
 	# Each authored resource has fixed source dimensions; preserve its foot anchor.
-	var h=42.0 if met.direction=="outdoor" else 38.0 if met.direction=="astral" else 41.0
+	var h=42.0 if met.direction=="outdoor" else 38.0 if met.direction=="astral" else 50.0 if met.get("recessed",false) and met.direction=="north" else 48.0 if met.get("recessed",false) else 41.0
 	s.scale=Vector2.ONE*h/tex.get_height()
-	s.offset=Vector2(0,-tex.get_height()/2.0)
+	s.offset=Vector2.ZERO if met.get("recessed",false) and met.direction=="south" else Vector2(0,-tex.get_height()/2.0)
 func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 	name="SpatialComposition";area=m;region=id;theme_family=family(id);accent=Color(profile.get("ink","#958469"));thresholds=m.doors
 	# The original collision map and editor-native floor are retained. New art
 	# is layered between the floor and y-sorted actors. Replaces debug stencils.
 	var floor=world.get_node("FloorDetails")
+	if id in INTERIOR_PLATES:
+		var surface=world.get_node("ContinuousFloor") as Sprite2D
+		surface.texture=load(ROOT+"interior-"+id+".webp")
+		# The new woven mats are integrated into the floor plan. Hide only the
+		# old stretched instances, not unrelated furniture or interactive props.
+		if id=="motel":
+			for n in floor.get_children():
+				if n is Sprite2D and n.texture and n.texture.resource_path.ends_with("material-motel-rug.png"):n.hide()
 	var deco=floor.get_node_or_null("ArtDirection")
 	if deco:
 		for n in deco.get_children():
@@ -60,15 +71,68 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 			var n=Label.new();n.name="PortalLabel_"+str(d.to);n.text=str(d.get("label","STAFF"));n.position=portal.position+Vector2(-33,-47);n.size=Vector2(66,15);n.clip_text=true;n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;n.add_theme_font_size_override("font_size",7);n.add_theme_color_override("font_color",Color("#d5cbb3"));n.z_index=6;n.set_meta("portal_label",d);objects.add_child(n)
 		if portal==null:continue
 		var direction="north" if d.get("created_with","")=="convergence-022" and id=="office" else orientation_for(id,d,m)
-		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family})
+		var integrated=direction in ["west","east"] and int(d.x) in [1,int(m.width)-2] and not id in ["road","clearing","expedition"]
+		var recessed=(direction=="north" and int(d.y)==2 or direction=="south" and int(d.y)==int(m.height)-2) and not id in ["road","clearing","expedition"]
+		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed})
 		refresh_portal(portal,not d.has("gate"))
 		var caption=objects.get_node_or_null("PortalLabel_"+str(d.to)) as Label
+		if caption and integrated:
+			caption.clip_text=true
+			caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			caption.position=Vector2(7 if direction=="west" else float(m.width)*CELL-123,portal.position.y+2)
+			caption.size=Vector2(116,14)
+			caption.z_index=3
+			caption.add_theme_font_size_override("font_size",8)
 		if caption and direction=="outdoor":caption.hide() # wordmark printed on the roadside sign itself
-		if caption and direction not in ["outdoor","astral","dark"] and id!="hall" and not id.begins_with("guest"):
+		if caption and recessed and direction=="south" and not id.begins_with("guest"):
+			caption.position=portal.position+Vector2(-43,-31);caption.clip_text=true;caption.size=Vector2(86,14);caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.z_index=3
+		if caption and not integrated and not recessed and direction not in ["outdoor","astral","dark"] and id!="hall" and not id.begins_with("guest"):
 			caption.position=portal.position+Vector2(-42,2);caption.clip_text=true;caption.size=Vector2(84,14)
+	if id=="lab":refine_lab_signage(world,objects)
+	if id=="orientation":
+		var caption=objects.get_node_or_null("PortalLabel_lab") as Label
+		if caption:
+			caption.text="LAB";caption.position=Vector2(410,174);caption.size=Vector2(62,15);caption.z_index=7;caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;caption.add_theme_stylebox_override("normal",lab_plate())
 	if id in ["road","clearing"]:install_landmarks(objects,id,m)
 	if not m.get("reconstruction",[]).is_empty():install_partitions(world,objects,m)
 	install_narrative_props(objects,m)
+func refine_lab_signage(world:Node2D,objects:Node2D):
+	var bays=world.get_node_or_null("FloorDetails/CompatibilityArchitecture")
+	if bays:
+		for n in bays.get_children():
+			if not str(n.name).begins_with("Bay_"):continue
+			var title=n.get_node_or_null("BayNumber") as Label
+			if title:
+				title.hide() # occluded by authored chamber glass
+			var plate=n.get_node_or_null("SpecimenStatus") as Label
+			if not plate:continue
+			plate.z_index=4
+			plate.add_theme_font_size_override("font_size",9)
+			plate.add_theme_stylebox_override("normal",lab_plate())
+			plate.position.y=125
+			plate.size.y=13
+			plate.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	if bays:
+		for station in ["heal","training","rival"]:
+			var mark=bays.get_node_or_null("Zone_"+station) as Label
+			if not mark:continue
+			mark.text={"heal":"RECOVERY","training":"VALE / PRACTICE","rival":"RHEA / MATCH"}[station]
+			mark.position.y=244;mark.size=Vector2(72,14);mark.z_index=7;mark.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+			mark.add_theme_font_size_override("font_size",8);mark.add_theme_stylebox_override("normal",lab_plate())
+	for id in ["orientation","operations"]:
+		var caption=objects.get_node_or_null("PortalLabel_"+id) as Label
+		var door=objects.get_node_or_null("Door_"+id)
+		if not caption or not door:continue
+		caption.text="BRIEFING" if id=="orientation" else "FIELD OPS"
+		caption.position=Vector2(8 if id=="orientation" else 400,door.position.y+6)
+		caption.size=Vector2(72,15)
+		caption.z_index=7
+		caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		caption.add_theme_stylebox_override("normal",lab_plate())
+func lab_plate()->StyleBoxFlat:
+	var surface=StyleBoxFlat.new()
+	surface.bg_color=Color("#19272cf2");surface.border_color=Color("#86958a");surface.set_border_width_all(1)
+	return surface
 func install_narrative_props(objects:Node2D,m:Dictionary):
 	for p in m.points:
 		if p.get("created_with","") not in ["convergence-021","convergence-022"] or objects.has_node("Point_"+str(p.id)):continue
@@ -112,8 +176,8 @@ func install_landmarks(objects:Node2D,id:String,m:Dictionary):
 		a.set_meta("blocked_footprint",Rect2i(20,8,3,4))
 func gap(y:int,x:int)->bool:
 	for d in thresholds:
-		if orientation_for(region,d,area)=="west" and x==0 and absi(y-int(d.y))<=1:return true
-		if orientation_for(region,d,area)=="east" and x==int(area.width)-1 and absi(y-int(d.y))<=1:return true
+		if orientation_for(region,d,area)=="west" and x==0 and absi(y-int(d.y))==0:return true
+		if orientation_for(region,d,area)=="east" and x==int(area.width)-1 and absi(y-int(d.y))==0:return true
 	return false
 func _draw():
 	if area.is_empty() or region.begins_with("astral") or region.begins_with("dark_") or region=="expedition" or region in ["road","clearing"]:return
@@ -149,13 +213,13 @@ func _draw():
 		draw_rect(Rect2(x0,h-12,CELL,12),dark)
 		draw_rect(Rect2(x0,h-12,CELL,3),trim)
 	# Plan-led materials rather than repeated debug bounding boxes.
-	if region in ["reception","orientation","lab","operations","service","relay","reservoir","archive","annex"]:
+	if region not in INTERIOR_PLATES and region in ["reception","orientation","lab","operations","service","relay","reservoir","archive","annex"]:
 		var muted=Color(accent.r,accent.g,accent.b,.22)
 		var transverse=Rect2(24,6*CELL-4,w-48,24)
 		draw_rect(transverse,Color("#1823274c"));draw_line(transverse.position,transverse.position+Vector2(transverse.size.x,0),muted,1.8)
 		draw_line(transverse.end-Vector2(transverse.size.x,0),transverse.end,muted,1.8)
 		for x in range(30,int(w)-25,38):draw_line(Vector2(x,6*CELL+8),Vector2(x+8,6*CELL+8),muted,1.2)
-	if region=="hall":
+	if region=="hall" and region not in INTERIOR_PLATES:
 		# The hallway runner reads as a contiguous physical passage between guest rooms.
 		var r=Rect2(41,5*CELL+7,w-82,44);draw_rect(r,Color("#352d2ba8"));draw_rect(r.grow(-3),Color("#ae8b5b5e"),false,1.1)
 		for x in range(46,int(w)-46,25):draw_line(Vector2(x,r.position.y+7),Vector2(x+8,r.position.y+7),Color("#a98d5e6b"),1.3)
