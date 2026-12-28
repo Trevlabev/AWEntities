@@ -4,7 +4,7 @@
     "portrait": "map-officer",
     "section": "DIRECTORATE / RECEPTION",
     "action": "arrival",
-    "text": "First day? Yes, I can tell. Follow the markings to Personnel Intake. Visitors don't usually arrive with an empty badge holder."
+    "text": "First day? I'm the intake officer. Sign your name at my desk, then I'll send you over to Instructor Vale."
   },
   {
     "speaker": "AGENT RHEA",
@@ -25,42 +25,42 @@
     "portrait": "map-officer",
     "section": "PROVISIONAL REGISTRATION",
     "action": "officer",
-    "text": "If your photograph changes, bring the badge back. Don't correct the record yourself. We need to know when something changes."
+    "text": "You can ask me for help if anything in the building feels wrong. The clocks have been unreliable since yesterday."
   },
   {
     "speaker": "AGENT RHEA",
     "portrait": "map-rhea",
     "section": "AGENT RHEA / FIELD EVALUATION",
     "action": "rhea_close",
-    "text": "I’ve read the program packet twice. They didn't explain why we're allowed to choose what we're exposed to."
+    "text": "There was another name on the training list yesterday. June. I don't know her, but they haven't said where she went."
   },
   {
     "speaker": "AGENT RHEA",
     "portrait": "map-rhea",
     "section": "AGENT RHEA / A PERSONAL RECORD",
     "action": "rhea_close",
-    "text": "So either we're very lucky, or they already know something we don't."
+    "text": "I watched them move her chair into the corner. Nobody wanted to talk about it."
   },
   {
     "speaker": "AGENT RHEA",
     "portrait": "map-rhea",
     "section": "AGENT RHEA / PROVISIONAL PERSONNEL FILE",
     "action": "rhea_close",
-    "text": "I want to be sure we get through this the way we came in. All of us."
+    "text": "I don't want that to happen to either of us. Let's look out for each other, okay?"
   },
   {
     "speaker": "PERSONNEL OFFICER",
     "portrait": "map-officer",
     "section": "RECEPTION / MISSING ATTENDANCE",
     "action": "officer",
-    "text": "The clock, the mail, the attendance sheet. One employee is missing from all three. If you see anything odd, record it."
+    "text": "There’s also an envelope on the shelf that nobody can deliver. If you find a clue, bring it to Vale."
   },
   {
     "speaker": "AGENT RHEA",
     "portrait": "map-rhea",
     "section": "FIELD EVALUATION / UNOFFICIAL ADVICE",
     "action": "rhea_close",
-    "text": "One unofficial rule: if someone is behind a door, ask their name before you reach for an Anchor."
+    "text": "One more thing. My old mentor taught me: if a voice calls for help, check who's really there before you reach for an Anchor."
   },
   {
     "speaker": "AGENT RHEA",

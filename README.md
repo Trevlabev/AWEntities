@@ -32,3 +32,11 @@ The Astral Plane and Dark Place remain independent multi-area expeditions. Six o
 Transparent sprite regions no longer capture field movement clicks. Reduced scene motion now takes effect immediately in an active expedition. After the rescue, June and her interaction markers disappear from her old locations; the telephone, departures board, ticket and speaker acknowledge the actual story outcome instead of replaying the original crisis. No new progression authority or incompatible save schema was introduced.
 
 Original atlas masters are preserved privately; source crops, material tooling, and the manifest are included in this editable project.
+
+## 0.25 Alpha candidate — The Return
+
+June is now an explicit, persistent missing-person case from reception onward. The case file identifies the expedition chamber before launch, follows the 11:17 ticket to the east array, and recognizes June's safe return. The HUD and technician dialogue use the same committed state. Returning to the Astral Plane after rescue shows evidence rather than an impossible second crisis; Dark-first exploration remains valid and the Astral evidence can still be recorded. The restored June no longer appears in the old Astral scenes. The orientation conversation now identifies June consistently even after optional elevator observations; Rhea's first meeting meaningfully introduces their shared stakes. This candidate does not add maps, change save schema, or modify approved soundtrack recordings.
+
+The editable source now preserves the three font import profiles (MSDF, light hinting, subpixel positioning). A clean Godot reimport must retain the same scalable typography as the accepted 0.24 public build.
+
+The active expedition now occupies the top journal row. After the ticket and rescue, returning through the Crossing, Waiting Room, or Last Street points south instead of repeating the completed objective. An adjacent, unlocked expedition exit also appears as an explicit interaction button, so touch-only navigation never depends on a portal partly hidden under the HUD.

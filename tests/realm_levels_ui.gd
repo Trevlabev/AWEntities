@@ -39,4 +39,8 @@ func run():
  m.state.visit("dark_station");m.state.g.flags.darkFiled=true;m.load_map();await process_frame
  ck(not m.world.get_node("Objects/Point_dark-june").visible,"rescued June is absent from old station")
  ck(not m.world.get_node("Objects/Marker_dark-june").visible,"old station interaction marker removed")
+ m.state.visit("astral_vault");m.state.g.x=15;m.state.g.y=17;m.load_map();await process_frame
+ ck(m.action_button.visible and m.action_button.text.contains("CROSSING"),"return tether is accessible by explicit touch action above HUD")
+ m.action_button.pressed.emit();await process_frame
+ ck(m.state.g.map=="astral","touch return uses canonical door transition")
  m.queue_free();await process_frame;quit(1 if fails else 0)

@@ -230,7 +230,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.24 ALPHA  /  AFTERIMAGE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.25 ALPHA  /  THE RETURN",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -923,14 +923,11 @@ func refresh_hud():
 	if m.map=="thirteen" and state.flag("boss") and not state.flag("resolved"):objective="Resolve the Room Anchor."
 	if m.map=="annex":objective=state.annex_objective()
 	if m.map=="archive" and state.flag("astralAccess"):objective="Astral expeditions launch from Field Operations."
-	if m.map=="astral":
-		var count=int(state.flag("astralWest"))+int(state.flag("astralEast"))
-		objective="Astral expedition • "+str(count)+"/2 plinths. "+("Head north to the heart." if count==2 else "Explore west and east.")
 	if m.map=="relay" and state.relay_status().state!="unread":objective="ARRAY 06 / "+state.phase_text()
 	hint.text=objective
 	log_line.text=str(int(m.credits))+" CR"+(" · NOT SAVED" if movement_dirty and movement_unwritten>=8 else "")
 	if is_instance_valid(party_button):party_button.text="PARTY  "+str(m.party.size())+"/6" if not m.party.is_empty() else "PARTY  ·  P"
-	var p=state.adjacent_point();action_button.visible=not p.is_empty() and not modal and state.g.battle==null
+	var p=state.adjacent_point();var exit=nearby_realm_exit() if p.is_empty() else {};action_button.visible=(not p.is_empty() or not exit.is_empty()) and not modal and state.g.battle==null
 	var field_info=state.field_phenomenon_details(str(p.get("id",""))) if not p.is_empty() and p.kind=="wild" else {}
 	var scan=not field_info.is_empty() and not modal and state.g.battle==null
 	var passage=false
@@ -943,6 +940,10 @@ func refresh_hud():
 		var verb={"npc":"SPEAK","story":"INSPECT","sign":"INSPECT","terminal":"EXAMINE","pod":"MEET","wild":"APPROACH"}.get(str(p.kind),"INTERACT")
 		if str(p.id).begins_with("traversal-"):verb="PARTNER / Q"
 		action_button.text="E · "+verb+" / "+str(p.label);action_button.tooltip_text=str(p.label)
+	elif not exit.is_empty():
+		var destination=str(exit.get("label",state.data.maps[exit.to].name))
+		action_button.text="E · ENTER / "+destination.to_upper();action_button.tooltip_text=destination
+
 func load_audio_preferences():
 	var cfg=ConfigFile.new()
 	if cfg.load(AUDIO_SETTINGS)==OK:
@@ -1383,11 +1384,22 @@ func partner_action():
 	if is_instance_valid(wayfinding):wayfinding.notify_at(partner.position,nm.to_upper()+" / "+("ATTENTIVE" if not p.is_empty() else "STAYING CLOSE"))
 	if not reduced_scene_motion:
 		var home=partner.position;var tm=partner.create_tween();tm.tween_property(partner,"position",home+Vector2(0,-4),.12);tm.tween_property(partner,"position",home,.15)
+func nearby_realm_exit()->Dictionary:
+	var map_id=str(state.g.map)
+	if map_id!="expedition" and not map_id.begins_with("astral") and not map_id.begins_with("dark_"):return {}
+	for d in state.map_data().doors:
+		var offset=Vector2i(int(d.x),int(d.y))-state.position()
+		if abs(offset.x)+abs(offset.y)==1 and (not d.has("gate") or state.flag(str(d.gate))):return d
+	return {}
 func use_near():
 	if bond_animating:return
 	if not running or modal or busy or battle_animating or state.g.battle!=null:return
 	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
-	var p=state.adjacent_point();if not p.is_empty():handle(state.interact(p.id))
+	var p=state.adjacent_point()
+	if not p.is_empty():handle(state.interact(p.id))
+	else:
+		var exit=nearby_realm_exit()
+		if not exit.is_empty():do_step(Vector2i(int(exit.x),int(exit.y))-state.position())
 func handle(r:Dictionary):
 	if r.is_empty():return
 	state.save_case()
@@ -1400,7 +1412,9 @@ func handle(r:Dictionary):
 	match r.kind:
 		"realmLaunch":show_realm_launch(str(r.realm),str(r.message))
 		"astralHeart":
-			show_panel("JUNE / THE HEART",r.message,[["CALL TO JUNE",func():finish_realm("astral","listen")],["KEEP THE TICKET",func():finish_realm("astral","return")],["LEAVE",close_panel]],"realm-ticket")
+			if state.flag("darkFiled"):
+				show_panel("THE HEART / JUNE'S TICKET",r.message,[["RECORD THE TRACE",func():finish_realm("astral","return")],["LEAVE",close_panel]],"realm-ticket")
+			else:show_panel("JUNE / THE HEART",r.message,[["CALL TO JUNE",func():finish_realm("astral","listen")],["KEEP THE TICKET",func():finish_realm("astral","return")],["LEAVE",close_panel]],"realm-ticket")
 		"darkResolution":
 			var choices=[]
 			if r.can_silence:choices.append(["CUT THE SPEAKER",func():finish_realm("dark","silence")])
@@ -1578,7 +1592,7 @@ func show_orientation_response(record:Dictionary):
 	var still=image(layer,load("res://assets/cinematic/attendance.webp"),Vector2.ZERO,Vector2(480,288),true);still.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	rect(layer,Vector2.ZERO,Vector2(480,23),Color("#101b24ed"));layer.add_child(label("ORIENTATION / THE UNCONNECTED TELEPHONE",Vector2(12,4),Vector2(452,15),11,GOLD))
 	bureau_surface(layer,Vector2(10,150),Vector2(460,130),Color("#ba564b"),26)
-	layer.add_child(label("THE VOICE ASKS YOU TO COUNT THE PEOPLE.",Vector2(21,155),Vector2(434,17),12,GOLD))
+	layer.add_child(label("CHOOSE HOW TO CHECK WHAT IS REAL.",Vector2(21,155),Vector2(434,17),12,GOLD))
 	for idx in range(2):
 		var choice=["ground","trace"][idx];var row=state.interactive_prologue_definition.choices[choice];var x=21+idx*222
 		var c=button(row.label,Vector2(x,185),Vector2(213,27),func():
@@ -2444,6 +2458,19 @@ func show_journal(mode:String="assignments"):
 			dossier_line(list,"FILE 00-00 / THE MISSING ATTENDANCE  ·  "+("FILED" if d.choice!=null else str(d.found)+"/3"),str(d.choices[d.choice].label) if d.choice!=null else "Inspect the reception clock, misdirected mail and the briefing telephone; return to Vale.","map-vale")
 		if state.g.rheaMotivation!=null:dossier_line(list,"RHEA / PERSONAL CONVERSATION",state.rhea_personal_definition.choices[state.g.rheaMotivation].label,"map-rhea")
 		if state.flag("deployed"):
+			var rescue_title="MISSING RECRUIT / JUNE"
+			var rescue_body="June disappeared during the Astral test. Visit Bureau Expeditions, north of Field Operations, and speak to the technician. Start with the west array."
+			if state.flag("darkFiled"):
+				rescue_title="JUNE / RESCUED"
+				rescue_body="June is safe at the Bureau." if state.flag("darkReunited") else "June returned through the tether. Meet her next to the return desk in Bureau Expeditions."
+			elif state.flag("astralFiled"):
+				rescue_title="MISSING RECRUIT / THE LAST TRAIN"
+				rescue_body="The ticket reads Platform Three, 11:17. The east array in Bureau Expeditions reaches the Dark Place. Follow the telephone and ticket to the station."
+			elif state.flag("darkAccess"):
+				rescue_body="Follow the telephone and ticket through the Dark Place to find June. Return south via the tether whenever you need."
+			dossier_line(list,rescue_title,rescue_body,"realm-ticket","JuneRescue")
+			if state.g.map=="expedition" or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_"):
+				list.move_child(list.get_node("JuneRescue"),0)
 			var personal=state.rhea_case_details();dossier_line(list,"FIELD FILE 00-14 / EMERGENCY CONTACT · "+str(personal.status).to_upper(),personal.objective,"map-rhea")
 		if state.g.observations.has("story-keyrack"):
 			var key_record=state.artifact_details("key")
@@ -2465,7 +2492,7 @@ func show_journal(mode:String="assignments"):
 		if state.flag("annexAccess"):dossier_line(list,"UNFILED ROOM",state.annex_objective())
 		if state.flag("astralAccess"):
 			var count=int(state.flag("astralWest"))+int(state.flag("astralEast"))
-			dossier_line(list,"THE UNASSIGNED GEOMETRY · "+("CLOSED" if state.flag("astralFiled") else str(count)+"/2 PLINTHS"),"Case 00-10 / Astral Plane. Return through the crossing to Bureau Expeditions." if state.flag("astralFiled") else "Launch from the expedition chamber north of Field Operations. Align the landing bridge, light both crossing plinths, and find June at the heart.","astral-transcript")
+			dossier_line(list,"THE UNASSIGNED GEOMETRY · "+("CLOSED" if state.flag("astralFiled") else str(count)+"/2 PLINTHS"),"Case 00-10 / Astral Plane. Return through the crossing to Bureau Expeditions." if state.flag("astralFiled") else "Align the landing bridge, light both crossing plinths, and record the ticket at the heart." if state.flag("darkFiled") else "Launch from the expedition chamber north of Field Operations. Align the landing bridge, light both crossing plinths, and find June at the heart.","astral-transcript")
 		if state.flag("darkAccess"):
 			dossier_line(list,"THE DARK PLACE · "+("CLOSED" if state.flag("darkFiled") else "LAST TRAIN"),"The speaker is silent. Return through the station to Bureau Expeditions." if state.flag("darkFiled") else "Follow the telephone and ticket to the station. Find June and the source of the repeated announcement.","realm-ticket")
 		var witness=state.witness_status()
