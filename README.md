@@ -1,7 +1,7 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.24.0 Alpha — Afterimage.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.36.0 Alpha — Genesis.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
-This release expands the actual field experience and narrative consequences of 0.21's rebuilt environments, cinematic, battle, binding and six manifestation sequences.
+The current alpha includes Liminal’s connected three-chapter arc and Genesis’s original ORC affinity system. Historical release records follow.
 
 - **Key XIII / Return Relation:** investigate Mara's key and register, place the physical object in an enamel dish, travel to the staff latch, return and attest the anomaly, then use the recorded relation to open a genuine staff passage. Discover the optional departure ledger. The ritual uses no combat anchors; progress and the physical shortcut survive save/reopen.
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
@@ -113,3 +113,11 @@ Character Creator is integrated into Personnel registration and the field termin
 ### PROJECT LIMINAL — Chapter Renaissance
 
 Episode Zero now presents a connected prologue and three ordered chapters: **The Missing Room**, **Geometry Without Matter**, and **The Last Departure**. Fresh investigations hear the guests, resolve Channel Zero, reassure Mara, file the report and follow the surviving signal to the Astral Plane. The Fold changes real walkable cells; Phantaxis has distinct peaceful and combat resolutions. The Dark Place returns the player to the telephone once, then opens a side alley and a newly authored Lost Property room. The independent exit circuit admits both peaceful and combat rescue. June's reunion and a joint debrief resolve the arc. Existing saves retain their previously available routes and choices. Canonical State.gd remains the only gameplay authority.
+
+
+## 0.36.0 Alpha — GENESIS / Ontological Resonance Classification
+
+- Fifteen first-party geometric affinity glyphs in five SVG variants, with normalized production tooling and documented ontology. The canonical affinity order and effectiveness matrix are unchanged.
+- Rebuilt combat decision surface: independent affinity symbols, named physical/special/support categories, PP reserves, exact known single/dual affinity multipliers and a contextual inspector. The current discovery gate prevents unrevealed projections on advanced difficulty. Neutral and Procedure remain outside the ORC taxonomy.
+- Separate identity and effectiveness colors; focused inspection never resolves an attack. Existing procedures, binding, party switching, boss encounters and motions remain functional. Known classifications appear in dossiers, party profiles, registry filters and a reference of the actual effectiveness relationships.
+- Original Liminal story, save compatibility and authorized soundtrack recordings are preserved. Project GENESIS is an incremental alpha; physical Windows/operator and human creative acceptance are separate.

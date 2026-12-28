@@ -1,4 +1,5 @@
 extends Node2D
+const ORC=preload("res://scripts/AffinityPresentation.gd")
 const BondField=preload("res://scripts/PartnerBondField.gd")
 const PoseLibrary=preload("res://scripts/ActorPoseLibrary.gd")
 const CinematicRain=preload("res://scripts/CinematicRain.gd")
@@ -237,7 +238,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.35 ALPHA  /  LIMINAL",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.36 ALPHA  /  GENESIS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -2069,7 +2070,8 @@ func show_compatibility_dossier(id:String):
 	layer.add_child(label(id+"   /   CLEARED",Vector2(28,218),Vector2(160,15),10,GOLD))
 	var relation={"AWE-001":"Whisplet listens for a response. Echo its call to meet it. Its Pulse can help you learn how a signal behaves.","AWE-004":"Motif repeats shapes it sees. Trace its pattern to meet it. Tessellate is its own patterned attack.","AWE-007":"Facet appears in two places at once. Align its reflection to meet it. It attacks with Fold."}
 	layer.add_child(label(data_name(id).to_upper(),Vector2(207,52),Vector2(251,26),20,PAPER))
-	layer.add_child(label(affinity.to_upper()+"  /  LEVEL "+str(int(u.level)),Vector2(208,79),Vector2(250,16),11,affinity_tint(affinity)))
+	orc_row(layer,e.affinities,Vector2(208,79),"ORCStarter",18)
+	layer.add_child(label("LEVEL "+str(int(u.level)),Vector2(345,79),Vector2(112,16),11,PAPER))
 	var profile=label(str(int(u.maxHp))+" HP   ·   "+str(u.moves[0]),Vector2(208,105),Vector2(251,18),13,GOLD);profile.name="StarterCombatProfile";layer.add_child(profile)
 	var desc=label(str(relation.get(id,e.concept)),Vector2(208,132),Vector2(252,65),12,PAPER);desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(desc)
 	var contact=state.starter_contact_details(id)
@@ -2740,8 +2742,9 @@ func show_party():
 		var lead=party[0];var lead_art=image(layer,battle_actor_texture(lead.id+"-front"),Vector2(24,51),Vector2(141,113));lead_art.name="FieldLeadPortrait";lead_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 		layer.add_child(label("LEAD / "+str(lead.id),Vector2(28,166),Vector2(137,15),9,GOLD))
 		layer.add_child(label(data_name(lead.id).to_upper()+" · LV "+str(int(lead.level)),Vector2(27,183),Vector2(138,18),11,PAPER))
-		hp_bar(layer,Vector2(28,203),Vector2(132,5),lead.hp,lead.maxHp)
-		layer.add_child(label(str(int(lead.hp))+"/"+str(int(lead.maxHp))+" HP  ·  "+str(int(lead.xp))+" XP",Vector2(27,211),Vector2(139,15),9,PAPER))
+		orc_row(layer,state.data.entities[lead.id].affinities,Vector2(27,195),"ORCLeadAffinities",10)
+		hp_bar(layer,Vector2(28,207),Vector2(132,5),lead.hp,lead.maxHp)
+		layer.add_child(label(str(int(lead.hp))+"/"+str(int(lead.maxHp))+" HP  ·  "+str(int(lead.xp))+" XP",Vector2(27,215),Vector2(139,15),9,PAPER))
 	else:layer.add_child(label("NO ASSIGNED PARTNER",Vector2(27,117),Vector2(133,24),10,PAPER))
 	var sc=ScrollContainer.new();sc.position=Vector2(177,48);sc.size=Vector2(281,183);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=263;list.add_theme_constant_override("separation",3);sc.add_child(list)
@@ -2751,6 +2754,7 @@ func show_party():
 		var name_box=VBoxContainer.new();name_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(name_box)
 		var t=Label.new();t.text=data_name(u.id)+" · "+str(int(u.level));t.clip_text=true;t.add_theme_font_size_override("font_size",11);name_box.add_child(t)
 		var info=Label.new();info.text=str(int(u.hp))+"/"+str(int(u.maxHp))+" HP"+(" · READY" if state.manifestation_details(i,false).ready else "");info.add_theme_font_size_override("font_size",9);info.add_theme_color_override("font_color",BureauTheme.STEEL);name_box.add_child(info)
+		name_box.add_child(ORC.row(state.data.entities[u.id].affinities,11,true))
 		var index=i;var actions=VBoxContainer.new();actions.add_theme_constant_override("separation",2);row.add_child(actions)
 		var inspect=button("DETAILS",Vector2.ZERO,Vector2(79,20),func():show_partner_details(index,false));inspect.custom_minimum_size=Vector2(79,20);actions.add_child(inspect)
 		var b=button("FIELD LEAD" if i==0 else "SET LEAD",Vector2.ZERO,Vector2(79,20),func():
@@ -2766,7 +2770,7 @@ func show_partner_details(index:int,in_reserve:bool):
 	layer.add_child(label(data_name(u.id).to_upper()+"  /  "+str(u.id),Vector2(22,17),Vector2(430,23),16,GOLD))
 	rect(layer,Vector2(22,45),Vector2(150,152),Color("#20353a"))
 	var art=image(layer,texture(u.id+"-front"),Vector2(28,49),Vector2(138,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	layer.add_child(label(" / ".join(e.affinities),Vector2(29,177),Vector2(138,16),11,GOLD))
+	orc_row(layer,e.affinities,Vector2(29,177),"ORCPartnerProfile",14)
 	layer.add_child(label("LV "+str(int(u.level))+"     HP "+str(int(u.hp))+"/"+str(int(u.maxHp)),Vector2(22,201),Vector2(151,18),12,PAPER))
 	hp_bar(layer,Vector2(22,222),Vector2(150,7),u.hp,u.maxHp)
 	layer.add_child(label("XP "+str(int(u.xp))+"/14",Vector2(22,232),Vector2(151,15),10,PAPER))
@@ -2789,7 +2793,8 @@ func show_partner_details(index:int,in_reserve:bool):
 		var row=PanelContainer.new();row.custom_minimum_size=Vector2(256,38);row.add_theme_stylebox_override("panel",style(Color("#20353a"),Color("#496b68")));list.add_child(row)
 		var contents=VBoxContainer.new();contents.add_theme_constant_override("separation",2);row.add_child(contents)
 		var heading=Label.new();heading.text=name+"    "+str(pp)+"/"+str(int(move.get("pp",99)))+" PP";heading.add_theme_font_size_override("font_size",12);heading.add_theme_color_override("font_color",GOLD);contents.add_child(heading)
-		var sub=Label.new();sub.text=str(move.get("type","Procedure"))+"   ·   "+(str(int(move.get("power",0)))+" POWER" if int(move.get("power",0))>0 else str(move.get("effect","Support")).capitalize());sub.add_theme_font_size_override("font_size",10);sub.add_theme_color_override("font_color",PAPER);contents.add_child(sub)
+		var details=ORC.row([str(move.get("type","Procedure"))],14,true);contents.add_child(details)
+		var sub=Label.new();sub.text=" · "+(str(int(move.get("power",0)))+" PWR · "+str(move.get("kind","support")).capitalize() if int(move.get("power",0))>0 else str(move.get("effect","Support")).capitalize());sub.add_theme_font_size_override("font_size",10);sub.add_theme_color_override("font_color",PAPER);details.add_child(sub)
 	layer.add_child(button("BACK",Vector2(22,252),Vector2(214 if in_reserve else 436,22),show_reserve if in_reserve else show_party))
 	if in_reserve:layer.add_child(button("MOVE TO PARTY",Vector2(244,252),Vector2(214,22),func():reserve_selected=index;show_exchange()))
 func confirm_manifestation(index:int,in_reserve:bool):
@@ -2808,7 +2813,10 @@ func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
 	for row in manifest:
 		if row.get("key")=="manifestation":reveal_at=clampf(float(row.get("marker",{}).get("revealSec",4.08)),.1,8.0)
 	var effect=ManifestationBackdrop.new();effect.name="ManifestationField";effect.size=Vector2(480,245);panel.add_child(effect);effect.configure(affinity,reveal_at)
-	panel.add_child(label("MANIFESTATION  /  "+affinity.to_upper(),Vector2(23,19),Vector2(435,20),13,GOLD))
+	panel.add_child(label("MANIFESTATION",Vector2(23,19),Vector2(230,20),13,GOLD))
+	var from_aff=state.data.entities[result.from].affinities;var to_aff=state.data.entities[result.to].affinities
+	orc_row(panel,to_aff,Vector2(282,16),"ORCManifestation",20)
+	panel.add_child(label("AFFINITY RETAINED" if from_aff==to_aff else "AFFINITY TRANSFORMED",Vector2(365,40),Vector2(100,13),8,PAPER))
 	var stage=label("01 / RECOGNITION",Vector2(22,40),Vector2(270,16),10,PAPER);stage.name="ManifestationStage";panel.add_child(stage)
 	var before=image(panel,texture(result.from+"-front"),Vector2(128,48),Vector2(224,184));before.name="PreviousForm";before.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var after=image(panel,texture(result.to+"-front"),Vector2(128,48),Vector2(224,184));after.name="ManifestedForm";after.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;after.modulate.a=0.0
@@ -2869,6 +2877,7 @@ func show_reserve():
 		var u=state.g.reserve[i];var index=i
 		var b=button(data_name(u.id)+"  ·  LV "+str(int(u.level))+"  ·  HP "+str(int(u.hp))+"/"+str(int(u.maxHp)),Vector2.ZERO,Vector2(400,32),func():show_partner_details(index,true))
 		b.custom_minimum_size=Vector2(400,32);b.icon=texture(u.id+"-icon");b.expand_icon=true;b.add_theme_constant_override("icon_max_width",24);list.add_child(b)
+		orc_row(b,state.data.entities[u.id].affinities,Vector2(282,8),"ORCReserveAffinity",14,true)
 	layer.add_child(button("BACK TO PARTY",Vector2(28,239),Vector2(424,26),show_party))
 func show_exchange():
 	if reserve_selected<0 or reserve_selected>=state.g.reserve.size():show_reserve();return
@@ -2891,6 +2900,7 @@ func show_battle_switch():
 		var b=button(data_name(u.id)+"  /  HP "+str(int(u.hp))+"/"+str(int(u.maxHp))+( "   ACTIVE" if i==int(state.g.active) else ""),Vector2(45,58+i*26),Vector2(390,23),func():
 			clear(layer);layer=null;modal=true;battle_use("switch",str(index)))
 		b.disabled=i==int(state.g.active) or u.hp<=0;layer.add_child(b)
+		orc_row(b,state.data.entities[u.id].affinities,Vector2(265,4),"ORCSwitchAffinity",14,true)
 	layer.add_child(button("KEEP ACTIVE",Vector2(45,230),Vector2(390,21),func():clear(layer);layer=null;modal=true;if is_instance_valid(battle_controls):battle_controls.show()))
 	call_deferred("focus_battle_commands",layer)
 func dossier_line(parent:VBoxContainer,heading:String,body:String,asset:String="",row_name:String="Record"):
@@ -2954,16 +2964,21 @@ func show_registry(filter:String="observed",query:String="",selected:String=""):
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.RED,34)
 	layer.add_child(label("DIRECTORATE / ENTITY REGISTRY",Vector2(22,17),Vector2(310,22),16,PAPER))
 	layer.add_child(label(str(state.registry_entries("observed").size())+" / "+str(state.data.entities.size())+" IDENTIFIED",Vector2(342,19),Vector2(116,18),10,BureauTheme.STEEL))
-	var search=LineEdit.new();search.name="RegistrySearch";search.placeholder_text="Search known name or ID";search.text=query;search.position=Vector2(22,47);search.size=Vector2(190,24);search.add_theme_font_size_override("font_size",12);layer.add_child(search)
+	var search=LineEdit.new();search.name="RegistrySearch";search.placeholder_text="Name, ID or affinity";search.text=query;search.position=Vector2(22,47);search.size=Vector2(190,24);search.add_theme_font_size_override("font_size",12);layer.add_child(search)
 	var filters=["observed","bound","all"];var tabs=Control.new();tabs.position=Vector2(22,76);tabs.size=Vector2(190,20);layer.add_child(tabs)
 	for i in range(filters.size()):
 		var f=filters[i];var tab=button(f.to_upper(),Vector2(i*64,0),Vector2(62,20),func():show_registry(f,search.text,""));decorate_command(tab,"",BureauTheme.STABLE,f==filter);tabs.add_child(tab)
-	var scroll=ScrollContainer.new();scroll.position=Vector2(22,101);scroll.size=Vector2(190,137);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(scroll)
+	var affinity_filter=OptionButton.new();affinity_filter.name="ORCAffinityFilter";affinity_filter.position=Vector2(22,101);affinity_filter.size=Vector2(190,20);affinity_filter.add_theme_font_size_override("font_size",10);affinity_filter.add_item("All affinities")
+	for id in ORC.ids():affinity_filter.add_item(id)
+	affinity_filter.select(0);affinity_filter.fit_to_longest_item=false;affinity_filter.accessibility_name="Filter identified records by affinity";affinity_filter.add_theme_font_override("font",BureauTheme.HEAD);affinity_filter.add_theme_color_override("font_color",PAPER);affinity_filter.add_theme_color_override("font_hover_color",PAPER);affinity_filter.add_theme_stylebox_override("normal",style(BureauTheme.CHARCOAL,BureauTheme.DIVIDER));affinity_filter.add_theme_stylebox_override("hover",style(BureauTheme.CHARCOAL,GOLD));affinity_filter.add_theme_stylebox_override("pressed",style(BureauTheme.CHARCOAL,GOLD));layer.add_child(affinity_filter);affinity_filter.set_deferred("size",Vector2(190,20))
+	var scroll=ScrollContainer.new();scroll.position=Vector2(22,125);scroll.size=Vector2(190,113);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(scroll)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=175;list.add_theme_constant_override("separation",3);scroll.add_child(list)
 	var detail=Control.new();detail.name="RegistryDetails";detail.position=Vector2(225,47);detail.size=Vector2(233,191);layer.add_child(detail)
 	var refresh=func():
 		for old in list.get_children():list.remove_child(old);old.queue_free()
 		var rows=state.registry_entries(filter,search.text)
+		if affinity_filter.selected>0:
+			var affinity_id=ORC.ids()[affinity_filter.selected-1];rows=rows.filter(func(rec):return rec.known and state.registry_details(rec.id).get("affinities",[]).has(affinity_id))
 		for rec in rows:
 			var record_id=str(rec.id)
 			var text=record_id+"  "+(str(rec.name) if rec.known else "UNOBSERVED")
@@ -2973,9 +2988,40 @@ func show_registry(filter:String="observed",query:String="",selected:String=""):
 		var first=selected if rows.any(func(r):return r.id==selected) else str(rows[0].id) if not rows.is_empty() else ""
 		render_registry_detail(detail,first)
 	search.text_changed.connect(func(_text):refresh.call())
+	affinity_filter.item_selected.connect(func(_index):refresh.call())
 	refresh.call()
-	layer.add_child(button("BACK TO DOSSIER",Vector2(22,244),Vector2(214,24),func():show_journal("entities")))
+	layer.add_child(button("BACK TO DOSSIER",Vector2(22,244),Vector2(142,24),func():show_journal("entities")))
+	layer.add_child(button("ORC REFERENCE",Vector2(170,244),Vector2(142,24),show_orc_reference))
+	layer.add_child(button("RETURN TO FIELD",Vector2(318,244),Vector2(140,24),close_panel))
+func show_orc_reference():
+	if not running or state.g.battle!=null:return
+	modal=true;new_layer();layer.name="ORCReference";bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.RED,34)
+	layer.add_child(label("ONTOLOGICAL RESONANCE CLASSIFICATION",Vector2(22,17),Vector2(432,22),15,PAPER))
+	var scroll=ScrollContainer.new();scroll.position=Vector2(22,50);scroll.size=Vector2(170,184);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(scroll)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=154;list.add_theme_constant_override("separation",3);scroll.add_child(list)
+	var detail=Control.new();detail.position=Vector2(202,50);detail.size=Vector2(255,184);layer.add_child(detail)
+	for id in ORC.ids():
+		var d=ORC.record(id)
+		var entry=button(d.orc_id+"  "+id,Vector2.ZERO,Vector2(154,23),func():render_orc_reference(detail,id))
+		entry.custom_minimum_size=Vector2(154,23);entry.icon=ORC.icon(id);entry.expand_icon=true;entry.add_theme_constant_override("icon_max_width",18);entry.alignment=HORIZONTAL_ALIGNMENT_LEFT;list.add_child(entry)
+	render_orc_reference(detail,ORC.ids()[0])
+	layer.add_child(button("BACK TO REGISTRY",Vector2(22,244),Vector2(215,24),show_registry))
 	layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
+func render_orc_reference(detail:Control,id:String):
+	for child in detail.get_children():detail.remove_child(child);child.queue_free()
+	var d=ORC.record(id)
+	rect(detail,Vector2.ZERO,Vector2(255,184),Color("#191F26"))
+	orc_row(detail,[id],Vector2(8,6),"ORCReferenceGlyph",28)
+	detail.add_child(label(d.symbol,Vector2(8,38),Vector2(239,16),12,PAPER))
+	var description=label(d.ontology,Vector2(8,56),Vector2(239,24),10,PAPER);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail.add_child(description)
+	var strengths:Array=[];var resistances:Array=[]
+	for target in ORC.ids():
+		var f=ORC.forecast(state.data,id,[target],true,true)
+		if f.status=="effective":strengths.append(target)
+		elif f.status=="resisted":resistances.append(target)
+	var strength=label("ATTACK / 2× AGAINST "+(" · ".join(strengths) if not strengths.is_empty() else "NONE"),Vector2(8,84),Vector2(239,32),10,Color("#8ED6AE"));strength.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail.add_child(strength)
+	var resist=label("ATTACK / ½× AGAINST "+(" · ".join(resistances) if not resistances.is_empty() else "NONE"),Vector2(8,119),Vector2(239,32),10,Color("#E6A17F"));resist.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail.add_child(resist)
+	var note=label("Other single affinities: 1×. Dual factors multiply. Damage also depends on technique and combat state.",Vector2(8,150),Vector2(239,32),8,PAPER);note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail.add_child(note)
 func render_registry_detail(panel:Control,id:String):
 	for n in panel.get_children():panel.remove_child(n);n.queue_free()
 	rect(panel,Vector2.ZERO,Vector2(233,191),BureauTheme.CHARCOAL)
@@ -2987,7 +3033,7 @@ func render_registry_detail(panel:Control,id:String):
 		var msg=label("Observe or encounter this entity to establish its record.",Vector2(10,77),Vector2(212,55),12,PAPER);msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;panel.add_child(msg);return
 	var art=image(panel,texture(id+"-front"),Vector2(7,32),Vector2(105,102));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	panel.add_child(label(d.name.to_upper(),Vector2(115,32),Vector2(110,23),15,PAPER))
-	var aff=label(" / ".join(d.affinities),Vector2(115,59),Vector2(110,31),11,GOLD);aff.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;panel.add_child(aff)
+	for i in range(d.affinities.size()):orc_row(panel,[d.affinities[i]],Vector2(115,57+i*17),"ORCRegistry"+str(i),15)
 	panel.add_child(label("BOUND" if d.bound else "OBSERVED",Vector2(115,95),Vector2(110,16),11,BureauTheme.STABLE if d.bound else BureauTheme.STEEL))
 	panel.add_child(label("RESEARCH "+str(d.level)+"/5",Vector2(115,113),Vector2(110,14),10,PAPER))
 	for i in range(5):rect(panel,Vector2(115+i*21,130),Vector2(18,4),BureauTheme.STABLE if i<d.level else BureauTheme.DIVIDER)
@@ -3251,7 +3297,7 @@ func build_battle():
 	if b.kind=="training":header="SUPERVISED PRACTICE / CALIBRATION"
 	elif b.kind=="rival":header="RHEA / PARTNER EVALUATION"
 	elif b.kind=="last_call":header="THE LAST CALL  /  CARRIER FEEDBACK"
-	if int(b.get("phase_cap",1))>1:header="BENEDICTION / PHASE "+str(b.get("phase",1))+"/"+str(b.phase_cap)+(" · PRESERVATION" if int(b.phase)==1 else " · ESCALATION")
+	if int(b.get("phase_cap",1))>1:header="CHANNEL ZERO / PRESERVATION" if int(b.phase)==1 else "CHANNEL ZERO / PHASE "+str(b.phase)+"/"+str(b.phase_cap)+" · ESCALATION"
 	elif int(b.get("opponent_count",1))>1:header="RIVAL EVALUATION  /  PARTNER "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
 	battle_layer.add_child(label(header,Vector2(12,4),Vector2(362,15),10,GOLD))
 	battle_layer.add_child(label("ROUND "+str(int(b.turn)+1),Vector2(400,3),Vector2(76,15),10,PAPER))
@@ -3259,12 +3305,12 @@ func build_battle():
 	# right instrument to the opposition, directly above the unobscured stage.
 	var enemy_panel=battle_art(battle_layer,"field-enemy-telemetry",Vector2(254,24),Vector2(220,44));enemy_panel.name="enemy-telemetry"
 	battle_layer.add_child(label(data_name(e.id).to_upper()+"  ·  LV "+str(int(e.level)),Vector2(264,25),Vector2(200,17),13,Color("#f2dcc3")))
-	battle_layer.add_child(label(" / ".join(state.data.entities[e.id].affinities)+" · "+State.Phenomena.protocol_label(b,str(state.data.entities[e.id].protocol)),Vector2(264,42),Vector2(198,11),9,Color("#d3b4a7")))
+	orc_row(battle_layer,state.registry_details(e.id).get("affinities",[]),Vector2(264,40),"ORCEnemyAffinities",13)
 	battle_enemy_hp=hp_bar(battle_layer,Vector2(264,54),Vector2(198,5),e.hp,e.maxHp)
 	battle_enemy_health=label(str(int(e.hp))+"/"+str(int(e.maxHp))+" HP",Vector2(264,59),Vector2(198,9),8);battle_layer.add_child(battle_enemy_health)
 	var ally_panel=battle_art(battle_layer,"field-ally-telemetry",Vector2(6,24),Vector2(220,44));ally_panel.name="ally-telemetry"
 	battle_layer.add_child(label(data_name(p.id).to_upper()+"  ·  LV "+str(int(p.level)),Vector2(17,25),Vector2(200,17),13,Color("#d9edce")))
-	battle_layer.add_child(label(" / ".join(state.data.entities[p.id].affinities)+" · PARTNER",Vector2(17,42),Vector2(198,11),9,Color("#b8d4c7")))
+	orc_row(battle_layer,state.data.entities[p.id].affinities,Vector2(17,40),"ORCPartnerAffinities",13)
 	battle_ally_hp=hp_bar(battle_layer,Vector2(17,54),Vector2(197,5),p.hp,p.maxHp)
 	battle_ally_health=label(str(int(p.hp))+"/"+str(int(p.maxHp))+" HP  ·  "+str(int(p.xp))+" XP",Vector2(17,59),Vector2(196,9),8);battle_layer.add_child(battle_ally_health)
 	var status=state.encounter_status();var statuses=[]
@@ -3277,7 +3323,7 @@ func build_battle():
 	rect(battle_layer,Vector2(0,173),Vector2(480,14),Color("#152127ed"))
 	var forecast=label("INTENT  /  "+state.forecast(),Vector2(8,174),Vector2(247 if not statuses.is_empty() else 464,12),9,GOLD);forecast.name="EnemyIntent";battle_layer.add_child(forecast)
 	if not statuses.is_empty():
-		var condition=label("STATUS  /  "+" · ".join(statuses),Vector2(255,174),Vector2(219,12),8,PAPER);condition.name="EncounterConditions";battle_layer.add_child(condition)
+		var condition=label("STATUS  /  "+" · ".join(statuses),Vector2(255,174),Vector2(219,12),8,PAPER);condition.name="EncounterConditions";condition.accessibility_name=condition.text;condition.tooltip_text=condition.text;battle_layer.add_child(condition)
 
 	var calibration=state.training_details()
 	if not calibration.is_empty():
@@ -3295,20 +3341,54 @@ func battle_button(text:String,p:Vector2,s:Vector2,cb:Callable)->Button:
 	var c=button(text,p,s,cb);decorate_command(c,"");battle_controls.add_child(c);return c
 func set_battle_detail(text:String):
 	if is_instance_valid(battle_detail):battle_detail.text=text
+func orc_row(parent:Control,affinities:Array,at:Vector2,node_name:String,extent:float=13.0,with_names:bool=true)->HBoxContainer:
+	var row=ORC.row(affinities,extent,with_names);row.name=node_name;row.position=at;parent.add_child(row);return row
+func battle_affinity_forecast(d:Dictionary)->Dictionary:
+	var b=state.g.battle
+	var known=state.g.difficulty in ["Narrative","Standard"] or int(state.g.research.get(b.enemy.id,{}).get("level",0))>=2
+	return ORC.forecast(state.data,str(d.type),state.registry_details(b.enemy.id).get("affinities",[]),known,int(d.power)>0)
+func move_effect_text(d:Dictionary)->String:
+	var effects={"observe":"Observe response; advance research","sync":"Synchronize resonance","field":"Scan environment; advance research","guard":"Brace for next hit; appease","suppress":"Suppress response for two turns; interrupt surge","mark":"Mark for next damaging technique","fear":"Weaken two responses","repeat":"Establish recursion","drain":"Restore HP from damage","pierce":"Bypass part of defense"}
+	return str(effects.get(d.effect,"Damaging technique" if int(d.power)>0 else "Support procedure"))
 func move_hint(d:Dictionary)->String:
-	var effects={"observe":"Research + observation","sync":"Synchronize resonance","field":"Scan environment","guard":"Brace for next hit; appease","suppress":"Suppress response for two turns; interrupt a surge","mark":"Mark for next damaging technique","fear":"Weaken two responses","repeat":"Establish recursion","drain":"Restore HP from damage","pierce":"Bypass part of defense"}
-	if d.power>0:
-		var known=state.g.difficulty in ["Narrative","Standard"] or int(state.g.research.get(state.g.battle.enemy.id,{}).get("level",0))>=2
-		var effect_text=(" · "+effects.get(d.effect,"")) if effects.has(d.effect) else ""
-		return "%s · %s PWR · ×%s affinity · %s projected damage%s"%[d.type,d.power,snappedf(d.effectiveness,.01),d.damage,effect_text] if known else "%s · %s PWR · effectiveness unconfirmed; Observe to research%s"%[d.type,d.power,effect_text]
-	return effects.get(d.effect,"Support procedure")+" · resolves one enemy turn"
-func battle_move_button(name:String,index:int,protocol=false):
+	var f=battle_affinity_forecast(d)
+	var category=str(d.kind).capitalize()
+	var pp="Unlimited" if d.utility else str(d.pp)+"/"+str(d.max_pp)+" PP · cost 1"
+	var status="UNAVAILABLE · No remaining PP" if not d.allowed and int(d.pp)<=0 else "UNAVAILABLE · Not equipped" if not d.allowed else ""
+	if int(d.power)>0:
+		return "%s / %s · %s PWR · %s\n%s · %s%s"%[d.type,category,d.power,f.caption,pp,move_effect_text(d),(" · "+status) if not status.is_empty() else ""]
+	return "%s · %s · %s%s"%[category,pp,move_effect_text(d),(" · "+status) if not status.is_empty() else ""]
+func configure_orc_move(c:Button,d:Dictionary,quick:bool=false,show_forecast:bool=true):
+	var f=battle_affinity_forecast(d)
+	c.set_meta("move_id",d.name);c.set_meta("affinity_forecast",f);c.set_meta("affinity_id",d.type)
+	var glyph=ORC.icon(str(d.type))
+	decorate_command(c,"protocol" if int(d.power)==0 else "technique" if glyph==null else "",ORC.tint(str(d.type)))
+	if glyph!=null:
+		c.icon=glyph;c.expand_icon=true;c.add_theme_constant_override("icon_max_width",14);c.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	c.disabled=not d.allowed;c.tooltip_text=move_hint(d)
+	c.accessibility_name=str(d.name)+" · "+str(d.type)+" · "+str(d.kind)+" · "+str(f.caption)
+	c.accessibility_description=move_hint(d)
+	c.add_theme_font_size_override("font_size",9 if quick else 10);c.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	c.mouse_entered.connect(func():set_battle_detail(move_hint(d)))
+	c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
+	if show_forecast:
+		var short=str(f.short) if int(d.power)>0 else "—"
+		var badge_width=26.0
+		for key in ["normal","hover","pressed","disabled"]:
+			var st=c.get_theme_stylebox(key).duplicate();st.content_margin_right=badge_width+3;c.add_theme_stylebox_override(key,st)
+		var indicator=Label.new();indicator.text=short;indicator.name="ORCEffectiveness";indicator.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		indicator.add_theme_font_override("font",BureauTheme.font_for(10,short));indicator.add_theme_font_size_override("font_size",10);indicator.add_theme_color_override("font_color",Color(f.color));indicator.clip_text=true
+		indicator.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;indicator.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;indicator.accessibility_name=str(f.caption);c.add_child(indicator)
+		indicator.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE);indicator.offset_left=-badge_width;indicator.offset_right=-2;indicator.offset_top=0;indicator.offset_bottom=0
+		c.set_meta("forecast_text",short)
+func battle_move_button(name:String,index:int,protocol=false,compact=false):
 	var d=state.move_details(name);if d.is_empty():return
+	var f=battle_affinity_forecast(d)
 	var short={"Observe":"Observe · research","Reconcile":"Reconcile · sync","Scan Field":"Scan Field · trace","Guard":"Guard · brace"}
-	var txt=short.get(name,name) if protocol else name+"  ·  "+d.type+"  ·  "+str(d.pp)+"/"+str(d.max_pp)
-	var c=battle_button(txt,Vector2(9+(index%2)*234,226+floor(index/2.0)*20),Vector2(228,19),func():battle_use("move",name))
-	decorate_command(c,"protocol" if protocol else "technique",affinity_tint(d.type));c.set_meta("move_id",name);c.disabled=not d.allowed;c.tooltip_text=move_hint(d)
-	c.mouse_entered.connect(func():set_battle_detail(move_hint(d)));c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
+	var txt=short.get(name,name) if protocol else "%s · %s · %s · %s/%s PP"%[name,d.type,"PHY" if d.kind=="physical" else "SP" if d.kind=="special" else "SUP",d.pp,d.max_pp]
+	var row_height=20.0 if protocol or compact else 24.0
+	var c=battle_button(txt,Vector2(9+(index%2)*234,(226 if protocol or compact else 236)+floor(index/2.0)*row_height),Vector2(228,row_height-1),func():battle_use("move",name))
+	configure_orc_move(c,d,false,not protocol)
 func render_battle_controls(mode:String="commands"):
 	if state.g.battle==null or battle_animating:return
 	battle_menu_mode=mode
@@ -3322,8 +3402,8 @@ func render_battle_controls(mode:String="commands"):
 		# The first surface is the actual action surface, not a nested list of
 		# commands. All owned ordinary techniques are one press away.
 		var calibration=state.training_details()
-		battle_controls.add_child(label("GUIDED PRACTICE" if not calibration.is_empty() else "QUICK TECHNIQUES",Vector2(10,189),Vector2(235,15),10,GOLD))
-		battle_controls.add_child(label("FIELD OPERATIONS",Vector2(257,189),Vector2(211,15),10,GOLD))
+		battle_controls.add_child(label("GUIDED PRACTICE" if not calibration.is_empty() else "QUICK TECHNIQUES",Vector2(10,189),Vector2(294,15),10,GOLD))
+		battle_controls.add_child(label("FIELD OPERATIONS",Vector2(312,189),Vector2(158,15),10,GOLD))
 		if not calibration.is_empty():
 			# Present the three real procedural actions immediately. Players can
 			# still open full techniques and practice damaging moves if desired.
@@ -3331,29 +3411,33 @@ func render_battle_controls(mode:String="commands"):
 			var lesson_labels=["Observe · read response","Reconcile · build resonance","Guard · brace partner"]
 			for i in range(3):
 				var name=lesson_actions[i];var d=state.move_details(name)
-				var c=battle_button(lesson_labels[i],Vector2(8,205+i*20),Vector2(238,18),func():battle_use("move",name))
+				var c=battle_button(lesson_labels[i],Vector2(8,204+i*20),Vector2(296,18),func():battle_use("move",name))
 				c.name="Lesson_"+name;c.set_meta("move_id",name);c.disabled=not d.allowed
 				decorate_command(c,"protocol",GOLD if name==calibration.next else BureauTheme.STABLE if i<int(calibration.stage) else BureauTheme.STEEL,name==calibration.next)
 				c.add_theme_font_size_override("font_size",10);c.tooltip_text=move_hint(d)
 				c.mouse_entered.connect(func():set_battle_detail(move_hint(d)));c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
 		else:
 			var names=state.g.party[int(state.g.active)].moves.filter(func(n):return n!="Guard")
+			var tall=names.size()<=4
 			for i in range(mini(6,names.size())):
 				var name=str(names[i]);var d=state.move_details(name)
-				var c=battle_button(name+"  ·  "+str(d.pp),Vector2(8+(i%2)*121,205+floor(i/2.0)*20),Vector2(117,18),func():battle_use("move",name))
-				decorate_command(c,"technique",affinity_tint(d.type));c.name="Quick_"+name.validate_node_name();c.set_meta("quick_move",name);c.set_meta("move_id",name);c.disabled=not d.allowed;c.tooltip_text=move_hint(d);c.add_theme_font_size_override("font_size",9)
-				c.mouse_entered.connect(func():set_battle_detail(move_hint(d)));c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
+				var f=battle_affinity_forecast(d)
+				var category="PHY" if d.kind=="physical" else "SP" if d.kind=="special" else "SUP"
+				var text=("%s\n%s · %s · %s/%s PP"%[name,d.type,category,d.pp,d.max_pp]) if tall else "%s · %s PP"%[name,d.pp] if int(d.power)>0 else name+" · SUPPORT"
+				var row_height=26.0 if tall else 20.0
+				var c=battle_button(text,Vector2(8+(i%2)*149,204+floor(i/2.0)*row_height),Vector2(145,row_height-1),func():battle_use("move",name))
+				configure_orc_move(c,d,true);c.name="Quick_"+name.validate_node_name();c.set_meta("quick_move",name)
 		var guidance=calibration.prompt if not calibration.is_empty() else State.Phenomena.hint(b)
 		var signal_case=state.last_call_combat()
 		if not signal_case.is_empty():guidance=signal_case.hint
-		battle_detail=label(guidance if not guidance.is_empty() else "Select a technique or review its effect.",Vector2(9,266),Vector2(239,19),9,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
+		battle_detail=label(guidance if not guidance.is_empty() else "Select a technique or review its effect.",Vector2(9,257 if not calibration.is_empty() or state.g.party[int(state.g.active)].moves.filter(func(n):return n!="Guard").size()<=4 else 265),Vector2(295,30 if not calibration.is_empty() or state.g.party[int(state.g.active)].moves.filter(func(n):return n!="Guard").size()<=4 else 22),9,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
 		var choices=[["PROTOCOL","protocol",func():render_battle_controls("protocol")],["BIND","bind",func():render_battle_controls("bind")],["FIELD KIT","bind",func():render_battle_controls("items")],["PARTY","party",show_battle_switch],["DOSSIER","dossier",func():render_battle_controls("dossier")],["WITHDRAW","withdraw",func():battle_use("retreat","")],["TECHNIQUES","technique",func():render_battle_controls("techniques")],["LOG","dossier",func():render_battle_controls("log")]]
 		if not calibration.is_empty():choices[5]=["FINISH LESSON","protocol",func():battle_use("calibrate","complete")]
 		if not signal_case.is_empty():choices[5]=["RELEASE SIGNAL","protocol",func():battle_use("last_call","release")]
 		for i in range(choices.size()):
-			var c=battle_button(choices[i][0],Vector2(255+(i%2)*109,205+floor(i/2.0)*20),Vector2(105,18),choices[i][2]);decorate_command(c,choices[i][1],Color("#dfc080") if choices[i][0]=="BIND" else Color("#9fcab5"));c.add_theme_font_size_override("font_size",9)
-			if choices[i][0] in ["BIND","WITHDRAW"]:c.disabled=b.trainer
-			if choices[i][0]=="PARTY":c.disabled=state.g.party.size()<2
+			var c=battle_button(choices[i][0],Vector2(310+(i%2)*83,204+floor(i/2.0)*20),Vector2(80,19),choices[i][2]);decorate_command(c,choices[i][1],Color("#dfc080") if choices[i][0]=="BIND" else Color("#9fcab5"));c.add_theme_font_size_override("font_size",9)
+			if choices[i][0] in ["BIND","WITHDRAW"]:c.disabled=b.trainer;c.tooltip_text="Unavailable during a supervised or formal encounter." if c.disabled else c.text
+			if choices[i][0]=="PARTY":c.disabled=state.g.party.size()<2;c.tooltip_text="No other partner in the party." if c.disabled else c.text
 			if choices[i][0]=="FINISH LESSON":c.name="CalibrationComplete";c.disabled=not calibration.ready;c.tooltip_text=calibration.prompt
 			if choices[i][0]=="RELEASE SIGNAL":c.name="LastCallRelease";c.disabled=not signal_case.ready;c.tooltip_text=signal_case.hint
 		return
@@ -3380,15 +3464,15 @@ func render_battle_controls(mode:String="commands"):
 	if mode=="techniques" or mode=="protocol":
 		var names=state.g.party[int(state.g.active)].moves.duplicate() if mode=="techniques" else ["Observe","Reconcile","Scan Field","Guard"]
 		if mode=="techniques":names=names.filter(func(n):return n!="Guard")
-		battle_controls.add_child(label("TECHNIQUES" if mode=="techniques" else "CONTAINMENT PROCEDURES",Vector2(12,194),Vector2(320,16),11,GOLD))
+		battle_controls.add_child(label("TECHNIQUES" if mode=="techniques" else "CONTAINMENT PROCEDURES",Vector2(12,190),Vector2(320,15),11,GOLD))
 		battle_button("BACK",Vector2(403,191),Vector2(68,20),func():render_battle_controls())
 		var field_hint=State.Phenomena.hint(b)
 		var calibration=state.training_details()
 		if not calibration.is_empty():field_hint=calibration.prompt
-		battle_detail=label(field_hint if mode=="protocol" and not field_hint.is_empty() else move_hint(state.move_details(names[0])) if not names.is_empty() else "No techniques available",Vector2(12,212),Vector2(458,14),10,PAPER);battle_controls.add_child(battle_detail)
+		battle_detail=label(field_hint if mode=="protocol" and not field_hint.is_empty() else move_hint(state.move_details(names[0])) if not names.is_empty() else "No techniques available",Vector2(12,211 if mode=="protocol" or names.size()>4 else 205),Vector2(458 if mode=="protocol" or names.size()>4 else 380,14 if mode=="protocol" or names.size()>4 else 30),9,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
 		if mode=="protocol" and not field_hint.is_empty() and calibration.is_empty():
-			var field_tip=label(field_hint,Vector2(12,266),Vector2(455,17),10,GOLD);field_tip.name="PhenomenonGuidance";battle_controls.add_child(field_tip)
-		for i in range(mini(6,names.size())):battle_move_button(names[i],i,mode=="protocol")
+			var field_tip=label(field_hint,Vector2(12,269),Vector2(455,17),9,GOLD);field_tip.name="PhenomenonGuidance";battle_controls.add_child(field_tip)
+		for i in range(mini(6,names.size())):battle_move_button(names[i],i,mode=="protocol",names.size()>4)
 		if mode=="protocol" and not calibration.is_empty():
 			var finish=battle_button("FINISH LESSON  ·  "+str(calibration.stage)+"/3",Vector2(9,266),Vector2(462,19),func():battle_use("calibrate","complete"));finish.name="CalibrationComplete";finish.disabled=not calibration.ready;finish.tooltip_text=calibration.prompt;decorate_command(finish,"protocol",BureauTheme.STABLE,calibration.ready)
 		if mode=="protocol" and b.kind=="last_call":
@@ -3423,9 +3507,14 @@ func render_battle_controls(mode:String="commands"):
 		var e=state.data.entities[b.enemy.id];var d=state.bind_details("Standard")
 		battle_controls.add_child(label("FIELD DOSSIER / "+e.name.to_upper(),Vector2(9,203),Vector2(385,16),11,GOLD))
 		battle_button("BACK",Vector2(403,202),Vector2(68,20),func():render_battle_controls())
-		var info=label("Affinity: "+" / ".join(e.affinities)+"   ·   Research "+str(d.research)+"/5
-Protocol: "+d.protocol+" · "+("READY" if d.ready else "NOT YET READY")+"
-"+d.hint,Vector2(9,222),Vector2(461,58),11,PAPER);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(info)
+		orc_row(battle_controls,state.registry_details(e.id).get("affinities",[]),Vector2(10,220),"ORCAnalysisAffinities",16)
+		battle_controls.add_child(label("RESEARCH "+str(d.research)+"/5 · "+d.protocol+" · "+("READY" if d.ready else "NOT YET READY"),Vector2(10,238),Vector2(460,14),10,PAPER))
+		var info=label(d.hint,Vector2(10,252),Vector2(460,20),9,PAPER);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;info.accessibility_name=d.hint;battle_controls.add_child(info)
+		var preview=state.g.party[int(state.g.active)].moves.filter(func(n):return int(state.data.moves[n].get("power",0))>0)
+		var relation:Array=[]
+		for name in preview:
+			var f=battle_affinity_forecast(state.move_details(name));relation.append(name+" "+str(f.short))
+		var text=label("AFFINITY / "+" · ".join(relation),Vector2(10,271),Vector2(460,14),9,Color("#B8C2CC"));battle_controls.add_child(text)
 		return
 	if mode=="bind":
 		var d=state.bind_details(selected_anchor)
@@ -3438,7 +3527,8 @@ Protocol: "+d.protocol+" · "+("READY" if d.ready else "NOT YET READY")+"
 			battle_controls.add_child(label("SELECTED ANCHOR",Vector2(189,98),Vector2(92,12),8,Color("#b3e5bf")))
 		battle_controls.add_child(label("CONTAINMENT / "+data_name(b.enemy.id).to_upper(),Vector2(12,175),Vector2(298,16),12,GOLD))
 		var req=label(status+" · "+d.protocol.to_upper(),Vector2(12,192),Vector2(298,12),9,Color("#a6e5c8") if d.ready else Color("#ebbc91"));req.name="BindingRequirements";battle_controls.add_child(req)
-		var research=label("RESEARCH "+str(d.research)+"/5 · TARGET HP "+str(roundi(100.0*float(b.enemy.hp)/b.enemy.maxHp))+"%",Vector2(12,205),Vector2(290,12),9,PAPER);research.name="BindingResearch";battle_controls.add_child(research)
+		var research=label("RESEARCH "+str(d.research)+"/5 · TARGET HP "+str(roundi(100.0*float(b.enemy.hp)/b.enemy.maxHp))+"%",Vector2(12,205),Vector2(210,12),9,PAPER);research.name="BindingResearch";battle_controls.add_child(research)
+		orc_row(battle_controls,state.registry_details(b.enemy.id).get("affinities",[]),Vector2(234,201),"ORCBindingAffinity",16,false)
 		var case_art=encounter_asset("anchor","Case")
 		if case_art!=null:
 			var vault=image(battle_controls,case_art,Vector2(315,176),Vector2(37,37));vault.name="AnchorCaseArtifact";vault.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -3484,8 +3574,8 @@ func encounter_sprite(parent:Node,group:String,id:String,visual_size:float)->Spr
 	if tex==null:return null
 	var sprite=Sprite2D.new();sprite.name=(group+"_"+id).validate_node_name();sprite.texture=tex;sprite.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;sprite.scale=Vector2.ONE*(visual_size/maxf(tex.get_width(),tex.get_height()));parent.add_child(sprite);return sprite
 func affinity_tint(affinity:String)->Color:
-	var palette={"Memetic":"#b9a6f0","Patterned":"#d5c083","Astral":"#8dbfe9","Art":"#eda7b4","Mold":"#a7d58d","Threshold":"#a0e0cc","Darkness":"#b0a0d5","Altered":"#edac8b","Entropy":"#ef8f87","Broadcast":"#8dc8de","Light":"#f3e9b3","Telekinetic":"#e7a5e7","Temporal":"#e8b178","Dream":"#b4addd","Paranatural":"#9edbca","Paradox":"#f0b2dd"}
-	return Color(palette.get(affinity,"#e1d4b4"))
+	if not ORC.record(affinity).is_empty():return ORC.tint(affinity)
+	return Color("#9edbca") if affinity in ["Resonance","Broadcast"] else Color("#e1d4b4")
 func begin_signature(move:String,origin:Vector2,target:Vector2,tint:Color)->Node2D:
 	if not SignatureTechnique.TECHNIQUES.has(move):return null
 	var fx=SignatureTechnique.new();fx.configure(move,origin,target,tint,reduced_scene_motion);battle_effects.add_child(fx);return fx
@@ -3495,6 +3585,8 @@ func finish_signature(fx:Node2D):
 func battle_fx(origin:Vector2,destination:Vector2,tint:Color,anchor=false,visual_id:String="Neutral")->Node2D:
 	var fx=Node2D.new();fx.name="AnchorFlight" if anchor else "TechniquePulse";fx.position=origin;battle_effects.add_child(fx)
 	var asset=encounter_sprite(fx,"anchor" if anchor else "vfx",visual_id,42 if anchor else 49)
+	if asset==null and not anchor and ORC.icon(visual_id)!=null:
+		asset=Sprite2D.new();asset.texture=ORC.icon(visual_id);asset.scale=Vector2.ONE*.40;fx.add_child(asset)
 	if asset==null:
 		var diamond=Polygon2D.new();diamond.polygon=PackedVector2Array([Vector2(0,-7),Vector2(6,0),Vector2(0,7),Vector2(-6,0)]);diamond.color=tint;fx.add_child(diamond)
 	var ring=Line2D.new();var points=PackedVector2Array();for j in range(25):points.append(Vector2(cos(float(j)*TAU/24),sin(float(j)*TAU/24))*9)
@@ -3509,6 +3601,7 @@ func battle_fx(origin:Vector2,destination:Vector2,tint:Color,anchor=false,visual
 	t.tween_method(func(progress:float):
 		if not is_instance_valid(fx):return
 		var position_now=origin.lerp(destination,progress)+Vector2(0,-sin(progress*PI)*arc)
+		if not anchor and not reduced_scene_motion:position_now+=ORC.motion_offset(visual_id,progress)
 		fx.position=position_now;path_points.append(position_now)
 		if path_points.size()>7:path_points.pop_front()
 		var local=PackedVector2Array()
@@ -3528,7 +3621,7 @@ func battle_pulse(at:Vector2,tint:Color,caption:String,visual_id:String="Neutral
 	var msg=label(caption,Vector2(-86,-28),Vector2(172,18),10,tint);msg.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;fx.add_child(msg)
 	var shards=Node2D.new();shards.name="ImpactShards";fx.add_child(shards)
 	var t=create_tween().set_parallel(true)
-	var count=10 if visual_id in ["Patterned","Resonance","Astral"] else 7
+	var count=0 if reduced_scene_motion else 10 if visual_id in ["Patterned","Resonance","Astral"] else 7
 	for i in range(count):
 		var direction=Vector2.from_angle(float(i)*TAU/count+0.27)
 		var shard=Polygon2D.new();shard.color=tint;shard.polygon=PackedVector2Array([Vector2(0,-3),Vector2(1.4,0),Vector2(0,3),Vector2(-1.4,0)])
@@ -3550,6 +3643,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	var b=state.g.battle;var e=b.enemy;var p=state.g.party[int(state.g.active)]
 	if kind=="switch" and int(arg)>=0 and int(arg)<state.g.party.size():p=state.g.party[int(arg)]
 	var enemy_before=int(e.hp);var ally_before=int(p.hp);var enemy_id=str(e.id)
+	var committed_forecast=battle_affinity_forecast(state.move_details(arg)) if kind=="move" and state.data.moves.has(arg) else {}
 	# Lock before the single mechanical resolution; animations never roll or
 	# spend anything. Capture the committed result for its presentation.
 	battle_animating=true
@@ -3605,7 +3699,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 				var hit=await battle_fx(ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,tint,false,str(visual.get("type","Neutral")));clear(hit)
 			if committed_enemy<enemy_before:
 				play_action_effect("field-impact")
-				enemy_view.modulate=Color("#ffc7a8");await actor_gesture(enemy_view,"recoil",1.0);await battle_pulse(enemy_view.position+enemy_view.size*.5,tint,"-"+str(enemy_before-committed_enemy)+" HP",str(visual.get("type","Neutral")));enemy_view.modulate=Color.WHITE
+				enemy_view.modulate=Color("#ffc7a8");await actor_gesture(enemy_view,"recoil",1.0);await battle_pulse(enemy_view.position+enemy_view.size*.5,tint,"-"+str(enemy_before-committed_enemy)+" HP"+(" · "+str(committed_forecast.short) if committed_forecast.get("status","") in ["effective","resisted"] else ""),str(visual.get("type","Neutral")));enemy_view.modulate=Color.WHITE
 				await animate_health(battle_enemy_hp,battle_enemy_health,committed_enemy,e.maxHp,198)
 		else:
 			play_action_effect("field-scan")
@@ -3712,7 +3806,7 @@ func show_containment_report(id:String,result:Dictionary={}):
 	var creature=image(layer,texture(id+"-front"),Vector2(44,62),Vector2(152,152));creature.name="ConfirmedSpecimen"
 	layer.add_child(label("RESONANCE ESTABLISHED",Vector2(225,41),Vector2(230,28),18,Color("#c8efd0")))
 	layer.add_child(label(id+" / "+data_name(id).to_upper(),Vector2(225,73),Vector2(221,24),15,GOLD))
-	layer.add_child(label(" / ".join(state.data.entities[id].affinities),Vector2(225,101),Vector2(220,17),11,PAPER))
+	orc_row(layer,state.data.entities[id].affinities,Vector2(225,101),"ORCConfirmedAffinity",17)
 	var in_party=str(result.get("bound_destination",""))=="party" if result.has("bound_destination") else state.g.party.any(func(p):return p.id==id)
 	layer.add_child(label("RECORD UPDATED  /  "+("PARTY" if in_party else "RESERVE"),Vector2(225,128),Vector2(220,21),12,Color("#a6e5c8")))
 	var growth_note="\nLearned "+", ".join(result.get("learned",[])) if not result.get("learned",[]).is_empty() else ""

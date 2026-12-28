@@ -1,0 +1,1434 @@
+{
+  "canonical_count": 15,
+  "svg_variants": 75,
+  "raster_exports": 105,
+  "distinct_monochrome_alpha_shapes": 15,
+  "records": [
+    {
+      "id": "Memetic",
+      "orc_id": "ORC-01",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_memetic.svg",
+          "sha256": "fa091340c73e77128120fce7d55209742b2d59f4a43888d60018e7402622e38c"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_memetic_mono.svg",
+          "sha256": "c3c9e4f1205b10d0400913fb1f60afb5db757d2ff7bbcac558e007dcdc3d6149"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_memetic_dark.svg",
+          "sha256": "96a430e92c68cc4a15d7cfa9d4f408a16281164ec1d761ffe645d35c6eb49023"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_memetic_light.svg",
+          "sha256": "3e118f8e6a357d130894a229e5ff73a7fe63d48772254651d7cdee08b603dccc"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_memetic_micro.svg",
+          "sha256": "96a430e92c68cc4a15d7cfa9d4f408a16281164ec1d761ffe645d35c6eb49023"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "0649fab55579f39f4b62b9650feb69f1fb14e97ac6a2acf757f96e09571ec6bb",
+          "alpha_bounds": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "24": {
+          "sha256": "ab8066a020b453aad9be4d9eb6ba2ebd2336f201b46b08a876e925cdebef54e7",
+          "alpha_bounds": [
+            0,
+            1,
+            24,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "3edbbcd1a4db06553588cc61007c1bc172d9b2091a214fbee222343cb52ef666",
+          "alpha_bounds": [
+            0,
+            2,
+            32,
+            32
+          ]
+        },
+        "48": {
+          "sha256": "8e669445568a318b3bd45afbab48000f2cb3973cca2461c4d8ecd9fc46591980",
+          "alpha_bounds": [
+            2,
+            4,
+            46,
+            47
+          ]
+        },
+        "64": {
+          "sha256": "e47c5f9f480ded97c27b14eb4473180fcbed02650caefed998e1dd1fe1705de3",
+          "alpha_bounds": [
+            3,
+            6,
+            61,
+            62
+          ]
+        },
+        "128": {
+          "sha256": "5283851e5b484a459671865be84e8727c65be89cdba6c1dad930939397350e76",
+          "alpha_bounds": [
+            8,
+            15,
+            120,
+            122
+          ]
+        },
+        "256": {
+          "sha256": "8c4cc5eddf2c40a8d5ba77d2943aa91ce8c3e76e7b157fea63906235f3fdd439",
+          "alpha_bounds": [
+            20,
+            33,
+            235,
+            240
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 4.55991288607772,
+        "light": 4.5403278271931935
+      }
+    },
+    {
+      "id": "Patterned",
+      "orc_id": "ORC-02",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_patterned.svg",
+          "sha256": "7be6cd00a3ad10222bcfba23a72a11236a9e86021f10a9060ab0bf4d534e9da9"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_patterned_mono.svg",
+          "sha256": "5bec9858c3c5390e46e1d836294203309ea036bc4d6c66c27998b62eb4fa56cd"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_patterned_dark.svg",
+          "sha256": "f956df8be8ec079821bc3b1dad483c128c7f41d3d7d718c3781f922c749bdbdb"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_patterned_light.svg",
+          "sha256": "c00df05601a4b8749b26976fe965c9b31f10df40e98d451afa9bf2f51a448c7d"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_patterned_micro.svg",
+          "sha256": "dcadf48ab6adfe14678cfafe2558ee1e14cefbf114610965511ad62e891d2cb1"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "c8c822949b69b996d10d809af93d434467376d8791c68b84ff0812787ab22673",
+          "alpha_bounds": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "24": {
+          "sha256": "d9302a0927564cc12a038d4d25ded0a0778b11ad1ee6e09fa16865d3781fe411",
+          "alpha_bounds": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "7883aeb365371420d86b9eda44089f2355fb5863b9dc5a50ff2160cfbea13a8f",
+          "alpha_bounds": [
+            0,
+            0,
+            32,
+            32
+          ]
+        },
+        "48": {
+          "sha256": "e389abbaefc6286b7e39d7cdf42a26d6f6df3a68eab3c325afe432d82c46fdb9",
+          "alpha_bounds": [
+            2,
+            2,
+            46,
+            46
+          ]
+        },
+        "64": {
+          "sha256": "e58f2b4f47ef5a996598c8c3feda9390c12be0d047724ddbba25151adb525683",
+          "alpha_bounds": [
+            3,
+            3,
+            61,
+            61
+          ]
+        },
+        "128": {
+          "sha256": "cf1fc30321aee3d39cf400a5f2e9f733d5d42a055220ce056ec4e36692296a17",
+          "alpha_bounds": [
+            10,
+            10,
+            118,
+            118
+          ]
+        },
+        "256": {
+          "sha256": "df4c0a21e750765f095be93750bdccf60548b12de1c428b6ec553b71ba4fcf05",
+          "alpha_bounds": [
+            24,
+            24,
+            232,
+            232
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 4.548327695736852,
+        "light": 4.59602849056125
+      }
+    },
+    {
+      "id": "Astral",
+      "orc_id": "ORC-03",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_astral.svg",
+          "sha256": "aa9b62d978df1df7ea361819e97fa7122680b751b74cc937d1bec350075a1ce5"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_astral_mono.svg",
+          "sha256": "a440406f86add6aaed78e3b20a14e0782288bd776eb3c4f06a0d487b9eb5ef22"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_astral_dark.svg",
+          "sha256": "aa9b62d978df1df7ea361819e97fa7122680b751b74cc937d1bec350075a1ce5"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_astral_light.svg",
+          "sha256": "fc4f1e05e549201387864a9a43acc40d60d1dedc09ee74619668a4697811baa5"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_astral_micro.svg",
+          "sha256": "e1b80b4f724b8d4e493d8547f608d54c181b42fd0702935146067aca565fdadf"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "bb3d25ad5ba29406d006fdd8de2e77da4ecdc5ba80cd84f381db675576ab5aee",
+          "alpha_bounds": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "24": {
+          "sha256": "c0c8d4fe1e57be18d6ee138f4be688e5e5756dc7224bc05b4d560952634c0c32",
+          "alpha_bounds": [
+            1,
+            0,
+            23,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "258db9251d8d89c6b9ff94da5427472556aa125a5654c04450e6763e41f52f51",
+          "alpha_bounds": [
+            3,
+            0,
+            29,
+            32
+          ]
+        },
+        "48": {
+          "sha256": "f24536ab88eb8598eec1642424b898dd3b35ab236f72897a638f3b50fe7d92aa",
+          "alpha_bounds": [
+            5,
+            0,
+            43,
+            48
+          ]
+        },
+        "64": {
+          "sha256": "36030f7d718cf92e2488ec74d8a33606379e49513900292dda58e1323b5094c9",
+          "alpha_bounds": [
+            8,
+            0,
+            56,
+            64
+          ]
+        },
+        "128": {
+          "sha256": "4d880305cfe600cddc42168d9cae9cc3019eb1df44c3d455f35a649393960b37",
+          "alpha_bounds": [
+            18,
+            3,
+            110,
+            125
+          ]
+        },
+        "256": {
+          "sha256": "fea0d7d2512c62fc4cea78bad1ba6b6069039e83ee9c97626f1ec212a57e5451",
+          "alpha_bounds": [
+            40,
+            10,
+            216,
+            246
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 5.572640283918863,
+        "light": 4.510939541953551
+      }
+    },
+    {
+      "id": "Darkness",
+      "orc_id": "ORC-04",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_darkness.svg",
+          "sha256": "95b4894216ab195f599dd52d46bcc930bc8d941511c8f2be2963fb7a2c5f5d4f"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_darkness_mono.svg",
+          "sha256": "285194cf95c0afcfdff0fa5068671837a0223c50959037dec5e7474253ff867c"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_darkness_dark.svg",
+          "sha256": "3140cfaac9e3c5795db35710870735b88c6b261de42081c310e70ef85fe129a0"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_darkness_light.svg",
+          "sha256": "5dbaf0bf7fad8af5fea5a64e77d1c3ac5ea1c31ee8b7e4a115793ad52b965728"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_darkness_micro.svg",
+          "sha256": "525ca5d005ec5140a824189ee0111a195d50db41e0bc223b59a6b52de57e39fe"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "4cb8de3eb3329c4cb05c98fc84acdd212888a85f7e6d9924eb7a5eb73f15634e",
+          "alpha_bounds": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "24": {
+          "sha256": "c973e9976eb36f329104853fc66f8dbe3b7bfadb07ab170af49fa64c481b211b",
+          "alpha_bounds": [
+            1,
+            0,
+            24,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "72c6178e48ca23c264dd3253a861fed1879c1dfa944fd8e50fae49e8bd95c977",
+          "alpha_bounds": [
+            2,
+            0,
+            31,
+            31
+          ]
+        },
+        "48": {
+          "sha256": "c9a26625e5d60db5d52f9013b4aa05e878c9c9b4376a72d8b68782ea9177ca20",
+          "alpha_bounds": [
+            4,
+            2,
+            45,
+            45
+          ]
+        },
+        "64": {
+          "sha256": "40518270529659c22d2e0b7b88cb50d7894fa2f6a053a2d20a40479b0347149e",
+          "alpha_bounds": [
+            6,
+            3,
+            59,
+            59
+          ]
+        },
+        "128": {
+          "sha256": "8c3f325ec23e444cf879d0925a877d94c2fb1a13cfbcfff559d62652dc364263",
+          "alpha_bounds": [
+            14,
+            9,
+            117,
+            115
+          ]
+        },
+        "256": {
+          "sha256": "080eb968cd8422f26da630c54f90bab0d45896d9e2715af32e49337a6f871184",
+          "alpha_bounds": [
+            34,
+            24,
+            228,
+            225
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 4.545869452217661,
+        "light": 6.285813100784197
+      }
+    },
+    {
+      "id": "Light",
+      "orc_id": "ORC-05",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_light.svg",
+          "sha256": "09b26c7f56017d2bc07bc78bdf17186e715bae9c5c67f6602b5a72e3b4baac03"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_light_mono.svg",
+          "sha256": "2e53bea15146b4d16b9608620b4b472386c775e36ab788c6d7f05dc19d18a323"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_light_dark.svg",
+          "sha256": "09b26c7f56017d2bc07bc78bdf17186e715bae9c5c67f6602b5a72e3b4baac03"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_light_light.svg",
+          "sha256": "6af698b37017c2239bc7bb92fbc5ade1b678050ad16d3429152ea2b0047f3157"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_light_micro.svg",
+          "sha256": "0aea00ce74b9ebdb0c2192ec7bcd2081a89b5620fe5f79eeab2ba35a0f6d0fd9"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "afebfa24ce6ae2d68335719b8158ad5b442fbd97112f9bb33bc1a9ea1b3010c4",
+          "alpha_bounds": [
+            0,
+            1,
+            16,
+            15
+          ]
+        },
+        "24": {
+          "sha256": "7fc74ce11219b6ab69f3b70eeca87fa713a91170054479e818de84880e452c43",
+          "alpha_bounds": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "d1866b2e0591d34772afe195be64484a245c3d46a1496cc2f90d89989fae0147",
+          "alpha_bounds": [
+            0,
+            0,
+            32,
+            32
+          ]
+        },
+        "48": {
+          "sha256": "e542deeec75315efaa7b3eba444ff5fc059b61baa83b72badc38faf8a73a7c7d",
+          "alpha_bounds": [
+            2,
+            3,
+            46,
+            45
+          ]
+        },
+        "64": {
+          "sha256": "f506ed84606714b599a3931db1d9e57b2543435a187e4d6ea9099a1b294d923e",
+          "alpha_bounds": [
+            3,
+            3,
+            61,
+            61
+          ]
+        },
+        "128": {
+          "sha256": "8e2718e5ee799661591296491ed9b9d91ef1d0f295e011b16cab0082ccc3e1e1",
+          "alpha_bounds": [
+            8,
+            8,
+            120,
+            120
+          ]
+        },
+        "256": {
+          "sha256": "73309f3f87ffcaf666594815d4c5ba7d736d887f6f8253390098f7147cb71080",
+          "alpha_bounds": [
+            20,
+            20,
+            236,
+            236
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 10.614274376572745,
+        "light": 4.581563974216352
+      }
+    },
+    {
+      "id": "Art",
+      "orc_id": "ORC-06",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_art.svg",
+          "sha256": "a4faa7918e7c3fe832b3e38e4101f4a597c0babfaf5a18c345b332fa38dae196"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_art_mono.svg",
+          "sha256": "f2713d2a27991e1e418803c7da5bfcee2c189c8c471702fefbeab5b81958b1fa"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_art_dark.svg",
+          "sha256": "657606d0874f77770ac4c9bbf3a6f866a3953a473ed29beb381dcbbfde6a11d0"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_art_light.svg",
+          "sha256": "d28e36669466de38dfa6f37b28c587265aeea0e54e7eb5b3965518433635c771"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_art_micro.svg",
+          "sha256": "67aadf2b38da324045fae4ba150f73cfdc02ef65a887457c80187a3ed726b15d"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "37829a91fd3978204f8206d6114793f540d7b048ee5969769f43e3f33909cbfc",
+          "alpha_bounds": [
+            1,
+            0,
+            16,
+            15
+          ]
+        },
+        "24": {
+          "sha256": "39c9bd39f718bfd06727133b9219a7388fd133eeb84cabfd2ff26bc0785fc7a6",
+          "alpha_bounds": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "f4824a155a8eb3de2edd50eba28a2766b8d355b6d98c8e3ed9604af5c1abb7e2",
+          "alpha_bounds": [
+            1,
+            0,
+            31,
+            31
+          ]
+        },
+        "48": {
+          "sha256": "9be25b845f265abb5aebc5d91bfb8c199a7d93b5a7163f9144be7ac0de704d86",
+          "alpha_bounds": [
+            2,
+            1,
+            45,
+            46
+          ]
+        },
+        "64": {
+          "sha256": "65096d4ee9bdb11a66b3cba9d40f9e01c308660d0282dca194f477e42505fbf2",
+          "alpha_bounds": [
+            4,
+            3,
+            59,
+            60
+          ]
+        },
+        "128": {
+          "sha256": "e299544870b71c1a724dea0913dc120884160f0852c787e4e5adb9723956fbbd",
+          "alpha_bounds": [
+            11,
+            8,
+            115,
+            117
+          ]
+        },
+        "256": {
+          "sha256": "3206cff5072dd86aeda6d42c680507412b59a9e6884c4718e62429b69e374b73",
+          "alpha_bounds": [
+            27,
+            20,
+            224,
+            229
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 4.516404810532421,
+        "light": 4.518975380033559
+      }
+    },
+    {
+      "id": "Telekinetic",
+      "orc_id": "ORC-07",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_telekinetic.svg",
+          "sha256": "9aefc2ca2b08a347b7309c7d8083fc3548112a5e34c8cebcb1646f56a2df7f8b"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_telekinetic_mono.svg",
+          "sha256": "35acb9ba0cb0d0f3e035dd0bc7e4f4fa11c1eccd5ad037fb48b480ffcc459a37"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_telekinetic_dark.svg",
+          "sha256": "b8b152ca3828c60b02db8ceee4cae3561eb1aec579ba513f400a34283809569b"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_telekinetic_light.svg",
+          "sha256": "aa1df0a07f3edfe9a829c51b3dca3293fa2db5b2d386ce8f75e4105a4b7ae5f1"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_telekinetic_micro.svg",
+          "sha256": "0a60117e616523a377b344f0296d17d44aff08a10d6d17226f2cc204665dff6a"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "9426ad40404be9b619b4362ee1c161e289f2c14be4ebd75c1b9ead143220a78e",
+          "alpha_bounds": [
+            0,
+            1,
+            16,
+            15
+          ]
+        },
+        "24": {
+          "sha256": "5b72d6d262618370ba8591787212cc114f3ba3962b4264de6737295d65c1e7b5",
+          "alpha_bounds": [
+            0,
+            2,
+            24,
+            22
+          ]
+        },
+        "32": {
+          "sha256": "871183f997a1e316197a07a5dfbf706d8f94ec61b4b682ee6be5764fa11546cc",
+          "alpha_bounds": [
+            0,
+            4,
+            32,
+            28
+          ]
+        },
+        "48": {
+          "sha256": "d4c7fd1f02d4a72f274a84c87c9db3031bf08097c9fc28edf609435358976910",
+          "alpha_bounds": [
+            2,
+            7,
+            46,
+            41
+          ]
+        },
+        "64": {
+          "sha256": "85d7ca1859177ceadcda72670be74fc07d7f00ea788e771615f6106c1f1f2f64",
+          "alpha_bounds": [
+            3,
+            10,
+            61,
+            54
+          ]
+        },
+        "128": {
+          "sha256": "57300dbdccb7257b4ee992f048a3bdbaf0fb6c4c3716974c3ed55458f2305778",
+          "alpha_bounds": [
+            9,
+            22,
+            119,
+            106
+          ]
+        },
+        "256": {
+          "sha256": "ba152a99a1712745e3b82e526b1395ebf8850864c71d1825c974809562954ad3",
+          "alpha_bounds": [
+            24,
+            48,
+            232,
+            208
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 4.5312277610989575,
+        "light": 4.504079708510239
+      }
+    },
+    {
+      "id": "Mold",
+      "orc_id": "ORC-08",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_mold.svg",
+          "sha256": "21239cf93be09d3df3586a6afa3b5f15078da7413896962a1eabea3bac27febe"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_mold_mono.svg",
+          "sha256": "ff0b8f3003b4740dd150b01a2b664c84ee07f459034bd1d5142dee61a0982102"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_mold_dark.svg",
+          "sha256": "21239cf93be09d3df3586a6afa3b5f15078da7413896962a1eabea3bac27febe"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_mold_light.svg",
+          "sha256": "d582f292960501cff9a3bf77d65cf7846061258e00ff0e32f887d8b82ee7df06"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_mold_micro.svg",
+          "sha256": "9f0736e4f93c13531aca3d459b179591c363a4e9ea86c41f0368400abb743805"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "f9c108a887ae67035ef3e47a35ff2cda500bec8974abd91cbab491fda35340be",
+          "alpha_bounds": [
+            0,
+            0,
+            16,
+            15
+          ]
+        },
+        "24": {
+          "sha256": "894540d3a2b89412fc824ee935dfb6cb3b801f99c8d4336a8b63c4e5d9ad7d72",
+          "alpha_bounds": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "e15bc259ff09fd3edd7fe7859183765cd5bb7a08bd094f86a87dce2378d4e0ea",
+          "alpha_bounds": [
+            0,
+            0,
+            32,
+            32
+          ]
+        },
+        "48": {
+          "sha256": "115fa7bb4ac6cdfd242a7dfd5c61e9ae414677b437968bf40dbebea6ed3ae638",
+          "alpha_bounds": [
+            1,
+            0,
+            46,
+            46
+          ]
+        },
+        "64": {
+          "sha256": "2f3a911fb984dc3fd6c6edf013109059c2915a2a5dd248b7a73bf4c3f654b65c",
+          "alpha_bounds": [
+            2,
+            1,
+            61,
+            61
+          ]
+        },
+        "128": {
+          "sha256": "fd91641a98eeb861ced57d42a337d9b4f05a30fc1cea69733ad6aacb67a14175",
+          "alpha_bounds": [
+            7,
+            5,
+            119,
+            120
+          ]
+        },
+        "256": {
+          "sha256": "53dd39030c198137be3b8e8fffc0318646ab2113e8c9aa1b47fdd34716055cb2",
+          "alpha_bounds": [
+            20,
+            16,
+            232,
+            234
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 5.677042535855529,
+        "light": 4.554414824992311
+      }
+    },
+    {
+      "id": "Threshold",
+      "orc_id": "ORC-09",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_threshold.svg",
+          "sha256": "353a17424ebf164e62eeb20c67f9967ac9bd8d582e59acace5f27fc81f043c1f"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_threshold_mono.svg",
+          "sha256": "5a8ae914d65e5cfd2deb44051969672685d8490dd441affb334a83456d551d36"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_threshold_dark.svg",
+          "sha256": "353a17424ebf164e62eeb20c67f9967ac9bd8d582e59acace5f27fc81f043c1f"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_threshold_light.svg",
+          "sha256": "e3bcf614d300f1df695cc376933be785d504e84f189012d1b032cbbb788c3401"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_threshold_micro.svg",
+          "sha256": "f96c073d9326d05a82b2d39d7c1c60c8ff283c63194e537755dff255409a338e"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "4e79892f1510847b035bcf4f24f620121a4058f9e4cca9fa5489811d86736840",
+          "alpha_bounds": [
+            1,
+            1,
+            15,
+            16
+          ]
+        },
+        "24": {
+          "sha256": "b8415bc36262e2f6e88441117475de994bd4142ba243aea44ed4efeae5ca88ef",
+          "alpha_bounds": [
+            2,
+            2,
+            22,
+            23
+          ]
+        },
+        "32": {
+          "sha256": "d38a4ef2200a26380e95fe6ba54e11f1cf51e0e13ece1de807c85aae562fbbfb",
+          "alpha_bounds": [
+            0,
+            0,
+            32,
+            32
+          ]
+        },
+        "48": {
+          "sha256": "af7d9a41f33a65ff25d666f335accb8aa12ed3870fe6f17cbf258232f6bcf3b9",
+          "alpha_bounds": [
+            2,
+            2,
+            46,
+            47
+          ]
+        },
+        "64": {
+          "sha256": "7113486893558a99b741fd34f5f9953c3a21d3b54d7b84706b8420684aadf7d7",
+          "alpha_bounds": [
+            3,
+            3,
+            61,
+            62
+          ]
+        },
+        "128": {
+          "sha256": "86c3a88eeb79ea3cb0f1b5fe3bc7c7a8331a79d6dc39b8d2227273f0d76c6abb",
+          "alpha_bounds": [
+            9,
+            9,
+            119,
+            121
+          ]
+        },
+        "256": {
+          "sha256": "d7033d14fb992efe5d0996c09cc861cdcdfe7c245c52cc71d83ecf1394861fce",
+          "alpha_bounds": [
+            23,
+            23,
+            233,
+            236
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 5.219128983973872,
+        "light": 4.538756749260566
+      }
+    },
+    {
+      "id": "Temporal",
+      "orc_id": "ORC-10",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_temporal.svg",
+          "sha256": "a5a7b7f303a141df4d5b83e3d1ac017387af941898f53b993599527abbb46e86"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_temporal_mono.svg",
+          "sha256": "5b6c10451ff4c0fc3f7fe14704b535c9ca86f21c25167adf2d80bf36c9de5c0f"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_temporal_dark.svg",
+          "sha256": "a5a7b7f303a141df4d5b83e3d1ac017387af941898f53b993599527abbb46e86"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_temporal_light.svg",
+          "sha256": "96922f971bf206a963da9fc3ce97e85c20d9474b2f0e3378dd51a0d619e3ac40"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_temporal_micro.svg",
+          "sha256": "f5ddbb0a31983228c571f10a4f11f1e445dc337384d6f1280aaee58a5871500e"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "f77f58b34c2435e27b292e3f747b70a5e0b8c36406b1fb201f18fe50c3d9c2a4",
+          "alpha_bounds": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "24": {
+          "sha256": "9b95c857ada3af804d7adae4bb9a0065b40157d27179edbe27fcff5049913497",
+          "alpha_bounds": [
+            1,
+            0,
+            24,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "8afe797fc17cb9a6316ff5afbfe4691e41ebc0dbea4a61bd1266b1fd796a9e08",
+          "alpha_bounds": [
+            2,
+            0,
+            32,
+            32
+          ]
+        },
+        "48": {
+          "sha256": "b726d045462ec25c1c3bf8635cc3b4c6f00c53c9ce26f6936c67fe9811801596",
+          "alpha_bounds": [
+            4,
+            2,
+            48,
+            47
+          ]
+        },
+        "64": {
+          "sha256": "6ac8da2521d3b0ff832d1b99b89f7c56f1b7bed929789b5b36dd119d75a78049",
+          "alpha_bounds": [
+            6,
+            3,
+            64,
+            61
+          ]
+        },
+        "128": {
+          "sha256": "0e396816f7641ef7bbfec720e852425afd4f7f2b8a04aab3f38760b189c41c21",
+          "alpha_bounds": [
+            14,
+            8,
+            127,
+            120
+          ]
+        },
+        "256": {
+          "sha256": "5f18cf4e968561f31a95cc97deb347652add94ec62f427378dba786a201883ed",
+          "alpha_bounds": [
+            33,
+            22,
+            249,
+            236
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 5.9687593498585425,
+        "light": 4.50006348519455
+      }
+    },
+    {
+      "id": "Altered",
+      "orc_id": "ORC-11",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_altered.svg",
+          "sha256": "146569308edff510401f1cea93f8d00b42692a5faf611a25badaa9420503ec82"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_altered_mono.svg",
+          "sha256": "05c5826fc5a443b2c809c436e68dd1893c1b25be1671482c4dd22ce446bd6b91"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_altered_dark.svg",
+          "sha256": "146569308edff510401f1cea93f8d00b42692a5faf611a25badaa9420503ec82"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_altered_light.svg",
+          "sha256": "82c915dfcf486e5b96b9f9cebc809af9661c537f3a430f8b461eeacf279acca1"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_altered_micro.svg",
+          "sha256": "8e8ec46fedbe0e87467cc791424200310b6e2510cf871a0e6dffe60836a09ec8"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "ea7cba011b9a83ea910d7ac39dc9fb9eafffdcd72b71a4f14446d0f229424ac6",
+          "alpha_bounds": [
+            1,
+            0,
+            16,
+            16
+          ]
+        },
+        "24": {
+          "sha256": "4559b604494fcf573ad7bddf1fc045b900fc9991813f6424b7d172f840470b92",
+          "alpha_bounds": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "439ce26af7c6b8788b8065e248c11579d93f5e5c66e74a882b173516f08e63bc",
+          "alpha_bounds": [
+            1,
+            0,
+            32,
+            31
+          ]
+        },
+        "48": {
+          "sha256": "a591aa01418a16ecf73df5ea107024f1a4f6f11932e9635be887b287c9bd65cc",
+          "alpha_bounds": [
+            3,
+            2,
+            47,
+            45
+          ]
+        },
+        "64": {
+          "sha256": "cda3ac740a1b718c280af3f601c5d1f400e8f11566b40918eaa04af41de17a18",
+          "alpha_bounds": [
+            5,
+            3,
+            61,
+            59
+          ]
+        },
+        "128": {
+          "sha256": "f57c6e777b73e5a57467998a7f6fc79cfb5da34d5464af619bc696c3764e02bf",
+          "alpha_bounds": [
+            13,
+            9,
+            120,
+            115
+          ]
+        },
+        "256": {
+          "sha256": "5c40434d475f713665616a61ceec073d06e77307727de31a58bf35eeb34a9ad3",
+          "alpha_bounds": [
+            32,
+            24,
+            236,
+            224
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 4.6835125553286545,
+        "light": 4.556182813815301
+      }
+    },
+    {
+      "id": "Entropy",
+      "orc_id": "ORC-12",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_entropy.svg",
+          "sha256": "83db89ae8d509f81d4985d87150f069f1757a884c469ab325c5e59eb25bece5c"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_entropy_mono.svg",
+          "sha256": "633aae477fc0e87495946029cf2302a7e62b6d3e5d50a538445ba9da998a73b2"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_entropy_dark.svg",
+          "sha256": "8c08779f7ef0dd39eb35f8a03e239b20afd05e11fbd41ebf821c6e421816afc2"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_entropy_light.svg",
+          "sha256": "5cd7db7b5d39b2ae7ea4428eccc620189ab366deedacb5ff39346c0fd9c94b8a"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_entropy_micro.svg",
+          "sha256": "666ef7add7aa0013f3a6ae93d6689bd7e5678ac0279d8d1b49ec579eb93d915a"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "4d65c565e06a1fced6b9868338e844c97f68f9673b166b16e7ef4065dc12252a",
+          "alpha_bounds": [
+            1,
+            0,
+            16,
+            16
+          ]
+        },
+        "24": {
+          "sha256": "919569e1a9682d27f7882068fea5b784e3ffee40e15c3404abd7d8366b882405",
+          "alpha_bounds": [
+            0,
+            1,
+            24,
+            23
+          ]
+        },
+        "32": {
+          "sha256": "77219a838f11580208cd8d20c3a9a1e69103804a3f4ac2a0008df063384047c6",
+          "alpha_bounds": [
+            1,
+            2,
+            32,
+            30
+          ]
+        },
+        "48": {
+          "sha256": "d62708be0a64e4e9a608cbc118a37410d398643e7b5cede329527576c853f199",
+          "alpha_bounds": [
+            3,
+            4,
+            47,
+            44
+          ]
+        },
+        "64": {
+          "sha256": "e72774a805d16fc01d149936d04108082169099ffbd190ada1ccaf8870acb525",
+          "alpha_bounds": [
+            5,
+            6,
+            62,
+            58
+          ]
+        },
+        "128": {
+          "sha256": "c1646b0a087c40588dfa97513df3132f24251693f1421b26761d8958080b4760",
+          "alpha_bounds": [
+            13,
+            15,
+            121,
+            113
+          ]
+        },
+        "256": {
+          "sha256": "4778be0ff7474c5fb8b0518b338012980580172406acc8f5f1af3e0aed34ab62",
+          "alpha_bounds": [
+            32,
+            36,
+            236,
+            220
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 4.536509950868824,
+        "light": 4.5428685015285675
+      }
+    },
+    {
+      "id": "Dream",
+      "orc_id": "ORC-13",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_dream.svg",
+          "sha256": "55392838e310b2dde2206805cd9453ee52f287c125cfaec27b580fa1e95247be"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_dream_mono.svg",
+          "sha256": "ada770cf51b246b7b0329fbbc8ac7f6505541d1897aedfa4d8638454b2be8e35"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_dream_dark.svg",
+          "sha256": "55392838e310b2dde2206805cd9453ee52f287c125cfaec27b580fa1e95247be"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_dream_light.svg",
+          "sha256": "89817710a61035d7fdfe75b6d09942aca65b5a18db2ff1e68939f156e638b022"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_dream_micro.svg",
+          "sha256": "8d5cd641e9c895175462b802304e94df5c580ef3a0f1d78e4475a6e4711e71d5"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "5f4bf9f4cd7e25b056fb9d17d9bff81a8e031e3eb5c5f2487b7dbdbeff89ae61",
+          "alpha_bounds": [
+            0,
+            1,
+            16,
+            15
+          ]
+        },
+        "24": {
+          "sha256": "b2ac60e772b62db433c098737fd048367760bd2fadf19d2beb662d9e50c417f0",
+          "alpha_bounds": [
+            0,
+            3,
+            24,
+            21
+          ]
+        },
+        "32": {
+          "sha256": "b082b7c1f8ce78504e1b8ab914e6ce1395b1fc67e39e5b75dcc8eb19ce1c7e2a",
+          "alpha_bounds": [
+            0,
+            5,
+            32,
+            27
+          ]
+        },
+        "48": {
+          "sha256": "aac723ab5f9154f74565c51e95d3be79dd40f7b3eae9e0c07a8c6defda3ea20e",
+          "alpha_bounds": [
+            0,
+            9,
+            48,
+            39
+          ]
+        },
+        "64": {
+          "sha256": "438f58b41e79ab476203ac2c4671ef505fa0be507ad39b385a0e3b44b5ad2381",
+          "alpha_bounds": [
+            1,
+            12,
+            63,
+            52
+          ]
+        },
+        "128": {
+          "sha256": "24b84a069b031711f54fb876cadf24fa3ba4a57885b507d525267e255308836e",
+          "alpha_bounds": [
+            5,
+            27,
+            123,
+            101
+          ]
+        },
+        "256": {
+          "sha256": "406bf679bd044672a7001ee1b71cf4f0bf5c50792e10e9724bb68ad5eb6708cc",
+          "alpha_bounds": [
+            16,
+            60,
+            240,
+            196
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 4.588851710550436,
+        "light": 4.508343793134824
+      }
+    },
+    {
+      "id": "Paranatural",
+      "orc_id": "ORC-14",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_paranatural.svg",
+          "sha256": "83d4210073445e9230f0599ae6fdf04dcda35d0309fef409ddde960a33cb32d9"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_paranatural_mono.svg",
+          "sha256": "4fe9c74026c15bff5eab75eb5a52af60d2b0206e0c6c38c12560c31b4896a8ac"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_paranatural_dark.svg",
+          "sha256": "83d4210073445e9230f0599ae6fdf04dcda35d0309fef409ddde960a33cb32d9"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_paranatural_light.svg",
+          "sha256": "3b2e27f80721538d55165e18b80044581cf61e327f2a227450f15b58e0c94e7d"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_paranatural_micro.svg",
+          "sha256": "9e8d9556111ff348828dfaee09bf46a4a4ee78ce8a3a7e5bb149ea7c5b0d61dd"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "28acaa5ccc8e830e6382895cdfab98cfc895b51ec6b518e091fd1d293e183a6c",
+          "alpha_bounds": [
+            1,
+            0,
+            15,
+            15
+          ]
+        },
+        "24": {
+          "sha256": "8f43238d6b975bc15d9bcf5304ec13d00069622da42251cd0d7a79f99eda967f",
+          "alpha_bounds": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "32319b7d579bad84bc0c7162375739cb8a475e8f36de2286811ea252d8d53f04",
+          "alpha_bounds": [
+            0,
+            1,
+            32,
+            31
+          ]
+        },
+        "48": {
+          "sha256": "266be9f9dbd8c7bc8a0b2b0b589b9279ba4bf724c072e4ff798cc6a5fe01233f",
+          "alpha_bounds": [
+            2,
+            3,
+            46,
+            45
+          ]
+        },
+        "64": {
+          "sha256": "b62e0e4ba216262f2fef52206c4056cd45dda3a1a146464328be9c1fba6bb19b",
+          "alpha_bounds": [
+            3,
+            4,
+            61,
+            60
+          ]
+        },
+        "128": {
+          "sha256": "d94efd005970dd7d457e941b03d1663c8addd44e5ebd2e183773d87fad8c374e",
+          "alpha_bounds": [
+            9,
+            11,
+            119,
+            117
+          ]
+        },
+        "256": {
+          "sha256": "3bf1980fd99098d42c442d4477d11def5e9f61471cc7ec8e14b1ea6d0e5d913c",
+          "alpha_bounds": [
+            24,
+            28,
+            232,
+            228
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 6.983678547200777,
+        "light": 4.54379135476603
+      }
+    },
+    {
+      "id": "Paradox",
+      "orc_id": "ORC-15",
+      "variants": {
+        "color": {
+          "path": "assets/ui/affinities/svg/affinity_paradox.svg",
+          "sha256": "6d4399a09cb735ca213b4b937027607b51000d4d5baebbcdf5d681e4e5db3546"
+        },
+        "mono": {
+          "path": "assets/ui/affinities/svg/affinity_paradox_mono.svg",
+          "sha256": "d29bddbb235dc116ceed162a33d6210cadefa258d181ac1228ed745bff13cbeb"
+        },
+        "dark": {
+          "path": "assets/ui/affinities/svg/affinity_paradox_dark.svg",
+          "sha256": "b887fd32800f79a14bd2359bb93edb3e47584e853cbff49fab207efdb6e2f3b1"
+        },
+        "light": {
+          "path": "assets/ui/affinities/svg/affinity_paradox_light.svg",
+          "sha256": "83e5ffe7bb1ee204c84cc9232cf374dfde206c43f1d4613019a900e07af406bd"
+        },
+        "micro": {
+          "path": "assets/ui/affinities/svg/affinity_paradox_micro.svg",
+          "sha256": "405c7f18a8cfd5de2d8cec37eda158523b975d0bfa17a4342872bf392f1629b2"
+        }
+      },
+      "rasters": {
+        "16": {
+          "sha256": "7e447d20f8d9ebd8d7af52fa87edc3ce83f096039c32c629bdd7d4ebf227739e",
+          "alpha_bounds": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "24": {
+          "sha256": "673c75605da9ee2e65a4417be990a815aa534aeb42ac58bca667cba3ef612512",
+          "alpha_bounds": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        "32": {
+          "sha256": "29b868aafc62fd14bc8e5e3114915c3fe211c0aacec4650887718cc5d54b3938",
+          "alpha_bounds": [
+            0,
+            0,
+            32,
+            31
+          ]
+        },
+        "48": {
+          "sha256": "f3d0763a6523d6103f79969a474ab3e7c0d36ecab4c35575b215bb6bf158eb6f",
+          "alpha_bounds": [
+            1,
+            1,
+            47,
+            45
+          ]
+        },
+        "64": {
+          "sha256": "499e8f578e0ddeb82546db23cf86b4a707eec558224342501f3c9d5e1ab3282f",
+          "alpha_bounds": [
+            3,
+            3,
+            61,
+            60
+          ]
+        },
+        "128": {
+          "sha256": "7ee8e277bb8a9fb6d12d0a2b7f269314281d2dfa38f07b26bfa4e3033c641b2c",
+          "alpha_bounds": [
+            7,
+            8,
+            120,
+            117
+          ]
+        },
+        "256": {
+          "sha256": "87c78a3744334894c13a64eacff00023a956e43d617ff3ff08f1f9c5ce248a78",
+          "alpha_bounds": [
+            20,
+            20,
+            236,
+            228
+          ]
+        }
+      },
+      "contrast": {
+        "dark": 4.554025270193557,
+        "light": 4.563309894134081
+      }
+    }
+  ],
+  "notes": "Contrast for palette foregrounds is measured against specified neutral surfaces; color-vision proofs are visual approximations."
+}

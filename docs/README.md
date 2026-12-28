@@ -1,1 +1,3 @@
-AWEntities: IRREGULAR 0.35.0 Alpha — LIMINAL. Native Godot web export. Immutable verified 0.27 base; no recursive patch dependencies.
+# AWEntities: IRREGULAR — 0.36 Alpha / Genesis
+
+The public build uses the exact verified base and update parts. Play in a current WebGL2 browser. Existing saves are preserved.

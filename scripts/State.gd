@@ -535,7 +535,7 @@ func registry_entries(filter:String="observed",query:String="")->Array:
 		if filter=="observed" and not d.known:continue
 		if filter=="bound" and not d.bound:continue
 		if filter=="unknown" and d.known:continue
-		if not term.is_empty() and not str(id).to_lower().contains(term) and not (d.known and str(d.name).to_lower().contains(term)):continue
+		if not term.is_empty() and not str(id).to_lower().contains(term) and not (d.known and (str(d.name).to_lower().contains(term) or d.affinities.any(func(a):return str(a).to_lower()==term))):continue
 		results.append(d)
 	return results
 func learn(id: String,amount=0,bound=false):
