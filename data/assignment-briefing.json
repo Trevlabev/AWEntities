@@ -2,19 +2,19 @@
   "title": "CASE 00-13 / INITIAL FIELD ASSIGNMENT",
   "pages": [
     {
-      "speaker": "CASE OFFICER",
+      "speaker": "ADRIAN MERCER",
       "role": "officer",
       "text": "You have two cases you can investigate. Three guests at Twelve Pines vanished last night. June is still missing after her Astral test."
     },
     {
-      "speaker": "CASE OFFICER",
+      "speaker": "ADRIAN MERCER",
       "role": "officer",
-      "text": "Mara, the night clerk, has thirteen keys for twelve rooms. She heard the missing guests on the corridor radio."
+      "text": "Clerk's name is Mara. Thirteen keys, twelve rooms. She's hearing the missing guests on the corridor radio. She's had a hell of a night."
     },
     {
-      "speaker": "CASE OFFICER",
+      "speaker": "ADRIAN MERCER",
       "role": "officer",
-      "text": "Start with Mara. Check the register and radio. Locate the guests before you attempt containment."
+      "text": "Talk to Mara first. Check the register and radio. Find the people before you start trying to contain anything."
     },
     {
       "speaker": "AGENT RHEA",
@@ -24,7 +24,7 @@
       "text": "I'll check the road. Meet me outside if you choose Twelve Pines. Mara's been on her own all night."
     },
     {
-      "speaker": "CASE OFFICER",
+      "speaker": "ADRIAN MERCER",
       "role": "officer",
       "text": "Twelve Pines is east. To find June, go north to Bureau Expeditions and speak with the technician. You can investigate either case first."
     }

@@ -1,0 +1,333 @@
+{
+  "baseline": 2270,
+  "candidate": 2270,
+  "changed": [
+    {
+      "key": [
+        "opening",
+        "motel",
+        "Objects/KeyEnamelDish"
+      ],
+      "old": "res://assets/world/dressing/key-enamel-tray.svg",
+      "new": "res://assets/world/dressing/keepsake-mara-enamel-dish.png",
+      "anchor": [
+        350.0,
+        131.0
+      ],
+      "extent": [
+        19.0,
+        11.0545454025269
+      ]
+    },
+    {
+      "key": [
+        "opening",
+        "motel",
+        "Objects/PhysicalGuestKey"
+      ],
+      "old": "res://assets/world/dressing/key-thirteen.svg",
+      "new": "res://assets/world/dressing/keepsake-motel-key-xiii.png",
+      "anchor": [
+        384.0,
+        128.0
+      ],
+      "extent": [
+        12.0,
+        15.0
+      ]
+    },
+    {
+      "key": [
+        "opening",
+        "guest04",
+        "Objects/Point_story-guest-four-card"
+      ],
+      "old": "res://assets/world/dressing/guest-postcard.svg",
+      "new": "res://assets/world/dressing/keepsake-inez-postcard.png",
+      "anchor": [
+        300.0,
+        141.0
+      ],
+      "extent": [
+        18.0,
+        13.5
+      ]
+    },
+    {
+      "key": [
+        "opening",
+        "guest04",
+        "Objects/Point_room04-bus-schedule"
+      ],
+      "old": "res://assets/world/dressing/guest-bus-schedule.svg",
+      "new": "res://assets/world/dressing/keepsake-inez-bus-schedule.png",
+      "anchor": [
+        84.0,
+        168.0
+      ],
+      "extent": [
+        22.8571434020996,
+        20.0
+      ]
+    },
+    {
+      "key": [
+        "opening",
+        "guest08",
+        "Objects/Point_room08-power-plug"
+      ],
+      "old": "res://assets/world/dressing/guest-power-lead.svg",
+      "new": "res://assets/world/dressing/keepsake-cal-disconnected-lead.png",
+      "anchor": [
+        372.0,
+        216.0
+      ],
+      "extent": [
+        25.0,
+        19.6428565979004
+      ]
+    },
+    {
+      "key": [
+        "opening",
+        "guest12",
+        "Objects/Point_story-guest-twelve-bird"
+      ],
+      "old": "res://assets/world/dressing/guest-bird.svg",
+      "new": "res://assets/world/dressing/keepsake-noor-folded-bird.png",
+      "anchor": [
+        324.0,
+        165.0
+      ],
+      "extent": [
+        26.2857151031494,
+        23.0
+      ]
+    },
+    {
+      "key": [
+        "opening",
+        "guest12",
+        "Objects/Point_room12-spare-receipt"
+      ],
+      "old": "res://assets/world/dressing/guest-breakfast-receipt.svg",
+      "new": "res://assets/world/dressing/keepsake-noor-breakfast-receipt.png",
+      "anchor": [
+        180.0,
+        216.0
+      ],
+      "extent": [
+        18.518518447876,
+        20.0
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "operations",
+        "Objects/Point_story-caseboard/ReturnReport"
+      ],
+      "old": "res://assets/world/dressing/field-board-report.svg",
+      "new": "res://assets/world/dressing/keepsake-operations-field-report.png",
+      "anchor": [
+        42.0,
+        -61.0
+      ],
+      "extent": [
+        106.0,
+        76.0
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "operations",
+        "Objects/Point_story-caseboard/JuneReturnSlip"
+      ],
+      "old": "res://assets/world/dressing/field-board-return-slip.svg",
+      "new": "res://assets/world/dressing/keepsake-operations-june-return-slip.png",
+      "anchor": [
+        -50.0,
+        -178.0
+      ],
+      "extent": [
+        82.0,
+        55.0
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "motel",
+        "Objects/KeyEnamelDish"
+      ],
+      "old": "res://assets/world/dressing/key-enamel-tray.svg",
+      "new": "res://assets/world/dressing/keepsake-mara-enamel-dish.png",
+      "anchor": [
+        350.0,
+        131.0
+      ],
+      "extent": [
+        19.0,
+        11.0545454025269
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "motel",
+        "Objects/PhysicalGuestKey"
+      ],
+      "old": "res://assets/world/dressing/key-thirteen.svg",
+      "new": "res://assets/world/dressing/keepsake-motel-key-xiii.png",
+      "anchor": [
+        384.0,
+        128.0
+      ],
+      "extent": [
+        12.0,
+        15.0
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "motel",
+        "Objects/AftercareMaraBird"
+      ],
+      "old": "res://assets/world/dressing/guest-bird.svg",
+      "new": "res://assets/world/dressing/keepsake-noor-folded-bird.png",
+      "anchor": [
+        133.0,
+        67.0
+      ],
+      "extent": [
+        16.0,
+        14.0
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "thirteen",
+        "Objects/AftercareInezPostcard"
+      ],
+      "old": "res://assets/world/dressing/guest-postcard.svg",
+      "new": "res://assets/world/dressing/keepsake-inez-postcard.png",
+      "anchor": [
+        187.0,
+        177.0
+      ],
+      "extent": [
+        11.0,
+        8.25
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "guest04",
+        "Objects/Point_story-guest-four-card"
+      ],
+      "old": "res://assets/world/dressing/aftercare-empty-sleeve.svg",
+      "new": "res://assets/world/dressing/keepsake-inez-empty-sleeve.png",
+      "anchor": [
+        300.0,
+        141.0
+      ],
+      "extent": [
+        18.0,
+        13.5
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "guest04",
+        "Objects/Point_room04-bus-schedule"
+      ],
+      "old": "res://assets/world/dressing/guest-bus-schedule.svg",
+      "new": "res://assets/world/dressing/keepsake-inez-bus-schedule.png",
+      "anchor": [
+        84.0,
+        168.0
+      ],
+      "extent": [
+        22.8571434020996,
+        20.0
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "guest08",
+        "Objects/Point_room08-power-plug"
+      ],
+      "old": "res://assets/world/dressing/guest-power-lead.svg",
+      "new": "res://assets/world/dressing/keepsake-cal-disconnected-lead.png",
+      "anchor": [
+        372.0,
+        216.0
+      ],
+      "extent": [
+        25.0,
+        19.6428565979004
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "guest08",
+        "Objects/QuietCassetteCase"
+      ],
+      "old": "res://assets/world/dressing/aftercare-cassette-case.svg",
+      "new": "res://assets/world/dressing/keepsake-cal-cassette-case.png",
+      "anchor": [
+        147.0,
+        134.0
+      ],
+      "extent": [
+        17.0,
+        12.75
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "guest12",
+        "Objects/Point_story-guest-twelve-bird"
+      ],
+      "old": "res://assets/world/dressing/aftercare-folded-note.svg",
+      "new": "res://assets/world/dressing/keepsake-noor-folded-note.png",
+      "anchor": [
+        324.0,
+        165.0
+      ],
+      "extent": [
+        16.0,
+        14.0
+      ]
+    },
+    {
+      "key": [
+        "resolved",
+        "guest12",
+        "Objects/Point_room12-spare-receipt"
+      ],
+      "old": "res://assets/world/dressing/guest-breakfast-receipt.svg",
+      "new": "res://assets/world/dressing/keepsake-noor-breakfast-receipt.png",
+      "anchor": [
+        180.0,
+        216.0
+      ],
+      "extent": [
+        18.518518447876,
+        20.0
+      ]
+    }
+  ],
+  "unchanged": 2225,
+  "existing_animation_phase_count": 26,
+  "max_animation_delta": 0.0035673273596193134,
+  "unexpected": []
+}

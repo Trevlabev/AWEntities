@@ -375,15 +375,15 @@
     ],
     "d.epilogue": [
       {
-        "speaker": "OFFICER",
+        "speaker": "ADRIAN MERCER",
         "role": "officer",
-        "text": "June is back. Twelve Pines remains stable. Both field reports are complete.",
+        "text": "June's back. Twelve Pines is stable. Both reports are in. That's a good day, as far as I'm concerned.",
         "pose": "talk"
       },
       {
         "speaker": "VALE",
         "role": "vale",
-        "text": "The original test route was changed. We can demonstrate that much, but not what caused it.",
+        "text": "We can demonstrate that the original route changed. The cause is still open. I'd very much like to know why.",
         "pose": "talk"
       },
       {
@@ -396,7 +396,7 @@
       {
         "speaker": "VALE",
         "role": "vale",
-        "text": "We should find out whether the signal was a warning, a lure, or something we haven’t learned to recognize.",
+        "text": "Was that signal trying to warn us? Or get us to follow it? I don't think we have enough to say yet.",
         "pose": "talk"
       },
       {
@@ -431,7 +431,7 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "See the gold marks on each edge? Turn the faces toward each other. The stones should line up even though they’re separated.",
+        "text": "See those gold marks? Try turning the faces toward each other. I want to see whether the edges line up across the gap.",
         "pose": "talk"
       },
       {
@@ -457,7 +457,7 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "Same sequence, exactly. This is a trace of her test, not proof she’s standing here.",
+        "text": "Exactly the same sequence. That's a trace of her test. We can't assume she's actually there.",
         "pose": "talk"
       },
       {
@@ -685,7 +685,7 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "The station is on her ticket, just as it was on the call. Keep a copy. We can test that address when you're back.",
+        "text": "A station, just like the call. Keep a copy of that ticket. I'd like to test the address when you're back.",
         "pose": "talk"
       },
       {

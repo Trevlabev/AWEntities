@@ -281,7 +281,12 @@ func retry_media_admission():
 func clear(node):
 	if is_instance_valid(node):
 		node.queue_free()
+const EvidenceProps=preload("res://scripts/EvidenceProps.gd")
 func texture(key:String)->Texture2D:
+	var existing_evidence="res://assets/ui/evidence/"+key+".png"
+	if ResourceLoader.exists(existing_evidence):return load(existing_evidence)
+	var physical=EvidenceProps.art(key)
+	if physical!=null:return physical
 	# The original semantic keys remain stable for save and narrative records.
 	var station_alias={"realm-platform-speaker":"station-speaker-silent" if state.flag("darkFiled") else "station-speaker-active","realm-departures":"station-departures-cancelled" if state.flag("darkFiled") else "station-departures","realm-dark-ticket":"station-ticket-booth","lost-property-shelves":"station-lost-shelves"}
 	if station_alias.has(key):
@@ -345,7 +350,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.62 ALPHA  /  MATERIAL MEMORY",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.63 ALPHA  /  PERSONHOOD",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -1019,6 +1024,7 @@ func refresh_field_objects():
 	refresh_authored_population(objects)
 	refresh_station_realization(objects)
 	PhysicalProps.project(objects,state)
+	EvidenceProps.project(objects,state)
 	if state.g.map=="expedition":
 		var dressing=world.get_node_or_null("FloorDetails/ArtDirection")
 		if dressing:
@@ -1145,7 +1151,7 @@ func refresh_field_objects():
 			card.visible=not displaced and not attachment_carry
 			var pocket=objects.get_node_or_null("DisplacedPostcard") as Sprite2D
 			if not is_instance_valid(pocket):
-				pocket=Sprite2D.new();pocket.name="DisplacedPostcard";pocket.texture=card.texture;pocket.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;pocket.scale=card.scale*.58;pocket.z_index=6;objects.add_child(pocket);pocket.position=case_prop.position+(Vector2(0,-12) if case_prop.has_meta("chapter_art") else Vector2(7,-16))
+				pocket=Sprite2D.new();pocket.name="DisplacedPostcard";pocket.texture=card.texture;pocket.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;pocket.scale=card.scale*.58;pocket.z_index=6;objects.add_child(pocket);pocket.position=case_prop.position+(Vector2(0,-12) if case_prop.has_meta("chapter_art") else Vector2(7,-16))
 			pocket.visible=displaced
 			project_carried_postcard()
 			var marker=objects.get_node_or_null("Marker_story-guest-four-card")
@@ -1260,6 +1266,7 @@ func refresh_field_objects():
 			var aligned=int(n.get_meta("annex_seal_label"))<int(state.g.annexProgress)
 			n.add_theme_color_override("font_color",Color("#b9e8b0") if aligned else GOLD)
 	AftercareField.project(objects,state,texture,reduced_scene_motion)
+	EvidenceProps.project(objects,state)
 	draw_astral_topology_field()
 	draw_dark_topology_field()
 func draw_dark_topology_field(animate:bool=false):
@@ -1359,7 +1366,7 @@ func project_carried_postcard():
 	var held_card=player.get_node_or_null("CarriedPostcard") as Sprite2D
 	if attachment_carry and state.g.map=="guest04" and state.attachment_status()=="unseen":
 		if held_card==null:
-			held_card=Sprite2D.new();held_card.name="CarriedPostcard";held_card.texture=texture("guest-postcard");held_card.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;held_card.z_index=1;player.add_child(held_card)
+			held_card=Sprite2D.new();held_card.name="CarriedPostcard";held_card.texture=texture("guest-postcard");held_card.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;held_card.z_index=1;player.add_child(held_card)
 		held_card.position=Vector2(11,-18)/player.scale
 		held_card.scale=Vector2.ONE*(14.0/held_card.texture.get_width())/player.scale
 		held_card.show()
@@ -1682,7 +1689,7 @@ func _process(delta):
 	if not queue.is_empty():
 		var v:Vector2i=queue.pop_front();do_step(v);return
 	if not wanted_point.is_empty():
-		var id=wanted_point.id;wanted_point={};handle(state.interact(id));return
+		var id=wanted_point.id;wanted_point={};interact_world(str(id));return
 func show_departure_title():
 	# World remains interactive. Presentation never commits travel twice.
 	var card=Control.new();card.name="DepartureTitle";card.mouse_filter=Control.MOUSE_FILTER_IGNORE;hud.add_child(card)
@@ -2078,7 +2085,7 @@ func use_near():
 	if not running or modal or busy or battle_animating or field_transitioning or state.g.battle!=null:return
 	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
 	var context=field_context_action();var p:Dictionary=context.point;var exit:Dictionary=context.exit
-	if not p.is_empty():handle(state.interact(p.id))
+	if not p.is_empty():interact_world(str(p.id))
 	elif not exit.is_empty():do_step(Vector2i(int(exit.x),int(exit.y))-state.position())
 func handle(r:Dictionary):
 	if r.is_empty():return
@@ -3053,6 +3060,7 @@ func advance_page():
 		show_panel(p.speaker,p.text,actions,str(p.get("asset",portrait)))
 func close_panel():
 	if state.direct_exposure_active():return
+	clear_personhood_guest()
 	if is_instance_valid(recording_silence_timer):recording_silence_timer.stop();recording_silence_timer=null
 	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
 	clear_portable_overlay()
@@ -5171,3 +5179,86 @@ func show_coherence_survey_result(site:Dictionary,point:String,species:String):
 	layer.add_child(label(data_name(species)+" / "+str(site.capability).to_upper(),Vector2(24,212),Vector2(426,18),11,GOLD))
 	play_coherence_sound("alignment","field-scan")
 	layer.add_child(button("RETURN TO STUDIES",Vector2(22,246),Vector2(436,25),func():show_coherence_offers(point)))
+
+# HUMANITY III: characters are the entry point, not the optional study terminal.
+func interact_world(point:String):
+	if not state.personhood_topics(point).is_empty():
+		show_personhood_topics(point)
+	else:handle(state.interact(point))
+func personhood_contact_role(point:String)->String:
+	match point:
+		"briefing","training":return "vale"
+		"deploy":return "officer"
+		"return-june","realm-june-return":return "june"
+		"clerk":return "mara"
+		"occupant":return "occupant"
+		"inez","cal":return point
+		"rival","rhea-field","rhea-closing","rhea-thirteen","rhea-midpoint":return "rhea"
+	return ""
+func personhood_contact_name(point:String)->String:
+	var role=personhood_contact_role(point)
+	return {"vale":"VALE","officer":"ADRIAN MERCER","june":"JUNE","mara":"MARA","occupant":"NOOR","inez":"INEZ","cal":"CAL","rhea":"RHEA"}.get(role,"PERSONNEL")
+func clear_personhood_guest():
+	if not is_instance_valid(world):return
+	var container=world.get_node_or_null("Objects")
+	if not is_instance_valid(container):return
+	var old=container.get_node_or_null("PersonhoodGuest")
+	if is_instance_valid(old):container.remove_child(old);old.queue_free()
+func personhood_guest(role:String)->bool:
+	clear_personhood_guest()
+	if role.is_empty():return true
+	if not is_instance_valid(world):return false
+	var choices:Array=[]
+	if role=="officer" and state.g.map=="lab":choices=[Vector2i(12,9),Vector2i(12,8),Vector2i(11,8)]
+	elif role=="vale" and state.g.map=="operations":choices=[Vector2i(8,5),Vector2i(9,5),Vector2i(13,5)]
+	elif role=="vale" and state.g.map=="expedition":return false
+	else:return false
+	for cell in choices:
+		if cell==state.position() or not state.valid_cell(cell,state.map_data()) or not state.point_at(cell).is_empty() or not state.door_at(cell).is_empty():continue
+		var spot=foot(cell)
+		if is_instance_valid(partner) and partner.position.distance_to(spot)<10.0:continue
+		var actor=Sprite2D.new();actor.name="PersonhoodGuest";actor.position=spot;actor.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		world.get_node("Objects").add_child(actor)
+		if PoseLibrary.has(role):PoseLibrary.set_world_pose(actor,role,"idle",38.0,reduced_scene_motion)
+		else:
+			actor.texture=texture("map-"+role)
+			actor.scale=Vector2.ONE*38.0/actor.texture.get_height();actor.offset=Vector2(0,-actor.texture.get_height()*.5)
+		return true
+	return false
+func show_personhood_topics(point:String):
+	clear_personhood_guest()
+	var offers=state.personhood_topics(point)
+	if offers.is_empty():close_panel();return
+	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;new_layer();layer.name="PersonhoodTopics"
+	var role=personhood_contact_role(point)
+	bureau_surface(layer,Vector2(8,126),Vector2(464,158),Color("#819f98"),28)
+	var face=speaker_portrait(role,"neutral")
+	if face!=null:
+		var portrait=image(layer,face,Vector2(18,137),Vector2(116,116),true);portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	elif not role.is_empty():
+		image(layer,texture("map-"+role),Vector2(36,152),Vector2(76,94),true)
+	layer.add_child(label(personhood_contact_name(point),Vector2(146,134),Vector2(309,18),14,GOLD))
+	layer.add_child(label("What would you like to talk about?",Vector2(146,155),Vector2(310,15),10,PAPER))
+	var sc=ScrollContainer.new();sc.position=Vector2(146,174);sc.size=Vector2(310,77);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=292;list.add_theme_constant_override("separation",3);sc.add_child(list)
+	for i in range(offers.size()):
+		var row:Dictionary=offers[i]
+		# Joint scenes require their visiting character to be physically present in the existing scene.
+		if row.get("guest","")=="vale" and state.g.map=="expedition":continue
+		var b=button(str(row.label).to_upper(),Vector2.ZERO,Vector2(292,24),func():play_personhood_topic(point,str(row.id),str(row.token)))
+		b.custom_minimum_size=Vector2(292,24);b.set_meta("preferred_focus",i==0);list.add_child(b)
+	layer.add_child(button("CASE BUSINESS",Vector2(18,258),Vector2(218,22),func():clear_personhood_guest();handle(state.interact(point))))
+	layer.add_child(button("LEAVE",Vector2(244,258),Vector2(210,22),close_panel))
+func play_personhood_topic(point:String,id:String,token:String):
+	for row in state.personhood_topics(point):
+		if row.id!=id or row.token!=token:continue
+		if not personhood_guest(str(row.get("guest",""))):
+			show_panel("NOT AVAILABLE","They are not both available here yet.",[["BACK",func():show_personhood_topics(point)]])
+			return
+		var pages=row.pages.duplicate(true)
+		show_pages(pages,func():
+			clear_personhood_guest()
+			if state.personhood_complete(point,id,token):show_personhood_topics(point)
+			else:close_panel())
+		return
+	close_panel()

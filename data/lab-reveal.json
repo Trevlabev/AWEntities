@@ -4,28 +4,28 @@
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_overview",
-    "text": "I can't send you into the field without a partner. These three notice things we miss, each in a different way. Take your time. See which one responds to you."
+    "text": "Right! Partners. These three notice things we can't, and they do it in completely different ways. Take your time. See which one takes an interest in you."
   },
   {
     "speaker": "INSTRUCTOR VALE",
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_memetic",
-    "text": "Whisplet likes voices. Try an echo, or listen and see whether it calls back. We still don't know which part of it remembers."
+    "text": "Whisplet likes voices. Try an echo. Or listen first. We still haven't worked out which part of it remembers. Isn't that wonderful?"
   },
   {
     "speaker": "INSTRUCTOR VALE",
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_patterned",
-    "text": "Look at Motif's shapes. They're repeating, but watch the one that changes when you trace a pattern."
+    "text": "Look at Motif. See that repeating shape? Trace the pattern and watch which part changes. I could spend all afternoon doing this."
   },
   {
     "speaker": "INSTRUCTOR VALE",
     "role": "vale",
     "pose": "concern",
     "sceneAction": "lab_astral",
-    "text": "Facet appears to occupy two places at once. Try lining up its reflection. That's one of the things we haven't managed to explain."
+    "text": "Facet seems to occupy two places at once. Try lining up its reflection. We still can't explain that one."
   },
   {
     "speaker": "AGENT RHEA",
@@ -39,6 +39,6 @@
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_overview",
-    "text": "Choose a partner, then come to the middle station. We'll practice Observe, Reconcile and Guard. Rhea's agreed to a supervised match."
+    "text": "Once you've chosen, come to the middle station. We'll practice Observe, Reconcile and Guard. Rhea's volunteered for a supervised match. Don't worry, I'll be watching."
   }
 ]

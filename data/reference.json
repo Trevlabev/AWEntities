@@ -3256,7 +3256,7 @@
           "x": 10,
           "y": 4,
           "id": "deploy",
-          "label": "CASE OFFICER",
+          "label": "ADRIAN MERCER",
           "kind": "npc",
           "asset": "map-officer"
         },
@@ -45936,12 +45936,12 @@
       "message": "CASE 00-13: Twelve Pines Motel, Stillwater. Three missing civilians, twelve registered rooms, a thirteenth key. Speak with the clerk. Establish a hypothesis before containment.",
       "pages": [
         {
-          "speaker": "CASE OFFICER",
+          "speaker": "ADRIAN MERCER",
           "role": "officer",
           "text": "Your first field case: Twelve Pines Motel, Stillwater County. Three missing civilians. Twelve legal rooms. Thirteen keys on the clerk’s board."
         },
         {
-          "speaker": "CASE OFFICER",
+          "speaker": "ADRIAN MERCER",
           "role": "officer",
           "text": "Official hypothesis: a hostile spatial entity. Unofficial advice: hypotheses are not orders. Bring us evidence before you decide what needs containing. Your field kit has been replenished."
         }

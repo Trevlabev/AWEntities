@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.62.0 Alpha — MATERIAL MEMORY.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.63.0 Alpha — PERSONHOOD.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -7,6 +7,13 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 - **Field observation:** the prior 21 encounter species and both new base species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.63 Alpha — PERSONHOOD / KEEPSAKES
+
+- HUMANITY III: 52 authored dialogue refinements anchored to the current source; five explicitly reconciled to preserve the fresh search-team, guest-safety, retained-echo and interview chronology. Adrian Mercer is the canonical Case Officer display name; Personnel Officer and internal role IDs remain intact.
+- 38 state-guarded contextual topics, one-shot milestones, natural greetings, actual starter-family and evolution recognition, optional joint scenes and institutional employee exchanges accessible directly through existing characters. Mandatory progression remains first; case business remains available. Seen history is presentation-only, committed after completion, and migrated from existing saves without altering gameplay authority.
+- Twelve original editable 2.5D evidence assets: Inez's postcard, folded schedule and empty sleeve; Cal's coiled power lead and cassette case; Noor's origami bird, breakfast receipt and note; Mara's enamel dish and Key XIII; two physical Operations records. Actual audit found 19 targeted placements and unchanged point anchors/extent. State-based aftercare and return flags retain priority.
+- Native campaign 732 checks, contextual conversation 50 checks, key 27 and environment 164 checks; exact browser transport validated. This remains an alpha, not human-certified consumer readiness.
 
 ## 0.62 Alpha — MATERIAL MEMORY
 

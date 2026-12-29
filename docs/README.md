@@ -1,3 +1,3 @@
-# AWEntities: IRREGULAR — 0.62 Alpha / MATERIAL MEMORY
+# AWEntities: IRREGULAR — 0.63 Alpha / PERSONHOOD
 
-Seven original 2.5D hand-authored physical prop families with state-aware chalk and signal variants, perspective-correct runtime displays and evidence inspection. Preserves authored map coordinates, collision, canonical state and save routes.
+HUMANITY III contextual NPC topics, original Mercer/Vale characterization, and twelve individually authored guest evidence assets. Preserves canonical state, optional conversations, existing map coordinates, and save routes.

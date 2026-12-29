@@ -12,20 +12,20 @@
       "label": "Share the lead only",
       "description": "Search for June without circulating her personal records.",
       "response": [
-        "The attendance card and the envelope both say tomorrow. And the voice mentioned a station. At least we have somewhere to start.",
-        "I'll send the station lead without circulating June's private records. Her search stays open. Head east to the lab."
+        "Tomorrow. Both the card and the envelope. Two independent records! And that station on the call. We finally have something to investigate.",
+        "I'll send the station lead, not her private records. We're still looking for June. Go east to the lab; I'll get you set up."
       ],
-      "dispatch": "Vale has sent the station lead with June's records restricted. Your first field assignment is Twelve Pines."
+      "dispatch": "Vale sent us the station lead. June's records stay restricted. In the meantime, I've got a job for you at Twelve Pines."
     },
     "witness": {
       "label": "Share the witness record",
       "description": "Let the authorized search team see her call and records.",
       "response": [
-        "The attendance card and the envelope both say tomorrow. And the voice mentioned a station. At least we have somewhere to start.",
-        "I'll send the complete record to the authorized search team. June stays on the missing list until she is back. Head east to the lab."
+        "Tomorrow. Both the card and the envelope. Two independent records! And that station on the call. We finally have something to investigate.",
+        "I'll send the full record to the authorized team. June stays on the missing list until she's back. Come on, the lab's east of here."
       ],
-      "dispatch": "Vale has sent June's records to the authorized search team. Your first field assignment is Twelve Pines."
+      "dispatch": "Vale sent the records to our search team. They're authorized to see them. Your first field job is Twelve Pines."
     }
   },
-  "waiting": "I still need the attendance cards, mail and telephone record. Check Reception to the west, then come back."
+  "waiting": "Still missing the attendance cards, mail and phone record. Reception, west of here. I'll be here when you get back."
 }

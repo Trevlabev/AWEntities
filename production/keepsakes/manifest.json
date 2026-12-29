@@ -1,0 +1,317 @@
+{
+  "source_baseline": "b900dfc63a882722745836d11d4576ab58089fc9",
+  "assets": [
+    {
+      "id": "inez-postcard",
+      "semantic_key": "guest-postcard",
+      "aspect_source": [
+        128,
+        96
+      ],
+      "source": "source/inez-postcard.blend",
+      "source_sha256": "818adffc59e5c4fac8d079b088d230d01bcd398ed109ee42579b579db7ccaad5",
+      "render": "renders/inez-postcard.png",
+      "render_sha256": "f1da0a033c66419971f3a5c77c255354613db46bdcdd71823f83ddcf5b130804",
+      "runtime": "integration/assets/world/dressing/keepsake-inez-postcard.png",
+      "runtime_sha256": "b5174a3fb38867325c619e239308734eca9373d07e2e6e247a3ee04bfdb7a3ad",
+      "size": [
+        384,
+        288
+      ],
+      "runtime_bytes": 80841,
+      "alpha_bbox": [
+        6,
+        61,
+        378,
+        227
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "inez-bus-schedule",
+      "semantic_key": "guest-bus-schedule",
+      "aspect_source": [
+        128,
+        112
+      ],
+      "source": "source/inez-bus-schedule.blend",
+      "source_sha256": "f7fa063e79b4bfa7f7133f3747ba39f9139175d4b5464a58df835b6f3502b431",
+      "render": "renders/inez-bus-schedule.png",
+      "render_sha256": "85721374bb7b98060ffb6fc89f454fa0fdf6f9b80d897b1a9467a47396ebe4f6",
+      "runtime": "integration/assets/world/dressing/keepsake-inez-bus-schedule.png",
+      "runtime_sha256": "e0eed06e19f97762a333af79e6c1bc5218816c8b7f109e0764d669767a6efe28",
+      "size": [
+        384,
+        336
+      ],
+      "runtime_bytes": 83550,
+      "alpha_bbox": [
+        6,
+        81,
+        378,
+        255
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "cal-disconnected-lead",
+      "semantic_key": "guest-power-lead",
+      "aspect_source": [
+        112,
+        88
+      ],
+      "source": "source/cal-disconnected-lead.blend",
+      "source_sha256": "5e0b4f82a673d05c252ce6213c4ae3203a45964bbe82bf42adb268e6c0d96863",
+      "render": "renders/cal-disconnected-lead.png",
+      "render_sha256": "f0cfb5818abcbc2931b852a509a587cbf27dfe6bac623ffc84a5631418262423",
+      "runtime": "integration/assets/world/dressing/keepsake-cal-disconnected-lead.png",
+      "runtime_sha256": "7f73762d01a60c01fee9884d5ffa4dfa57dc59498c97816476b5274558d0d704",
+      "size": [
+        336,
+        264
+      ],
+      "runtime_bytes": 30641,
+      "alpha_bbox": [
+        6,
+        85,
+        330,
+        179
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "noor-folded-bird",
+      "semantic_key": "guest-bird",
+      "aspect_source": [
+        128,
+        112
+      ],
+      "source": "source/noor-folded-bird.blend",
+      "source_sha256": "bda0e7d06cf51b72f3b0b9ec7d0f10c32e2c53b30b77d894bd2c8529953c3d1c",
+      "render": "renders/noor-folded-bird.png",
+      "render_sha256": "462a7c39fc45390f20c2281080b0fc1c17a0da881fe63cc96d07571f6b67d13e",
+      "runtime": "integration/assets/world/dressing/keepsake-noor-folded-bird.png",
+      "runtime_sha256": "57df3d781e50ca58f11733af748c4b5e20ee719923cf34fde355702309784af6",
+      "size": [
+        384,
+        336
+      ],
+      "runtime_bytes": 39288,
+      "alpha_bbox": [
+        6,
+        75,
+        378,
+        260
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "noor-breakfast-receipt",
+      "semantic_key": "guest-breakfast-receipt",
+      "aspect_source": [
+        100,
+        108
+      ],
+      "source": "source/noor-breakfast-receipt.blend",
+      "source_sha256": "e33fe2f8c0cbceec676c63bd98c752e42ac5a68a979935a4de00c7255bbde8f8",
+      "render": "renders/noor-breakfast-receipt.png",
+      "render_sha256": "ff95e6cbe257f8b2e919d5571b383fc973132acc98898dd0a493e49606d48b51",
+      "runtime": "integration/assets/world/dressing/keepsake-noor-breakfast-receipt.png",
+      "runtime_sha256": "2b2351d7cc12869b722417a917e10a253ddb702e17fa7bd63bb3381253c6dd95",
+      "size": [
+        300,
+        324
+      ],
+      "runtime_bytes": 101647,
+      "alpha_bbox": [
+        6,
+        31,
+        294,
+        293
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "inez-empty-sleeve",
+      "semantic_key": "aftercare-empty-sleeve",
+      "aspect_source": [
+        128,
+        96
+      ],
+      "source": "source/inez-empty-sleeve.blend",
+      "source_sha256": "9b200d76759237e18496382a318c773c5933ab2771741a70d452489657c107d0",
+      "render": "renders/inez-empty-sleeve.png",
+      "render_sha256": "91560bd6aa32daa6448ab9f933cf0519965ae889fcad41807b38499b9abfb8e0",
+      "runtime": "integration/assets/world/dressing/keepsake-inez-empty-sleeve.png",
+      "runtime_sha256": "ff5ebde54edfa4eb734ae8c51b91c777b7697295bd35f7437c2ed4a9d3552139",
+      "size": [
+        384,
+        288
+      ],
+      "runtime_bytes": 67768,
+      "alpha_bbox": [
+        6,
+        62,
+        378,
+        226
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "noor-folded-note",
+      "semantic_key": "aftercare-folded-note",
+      "aspect_source": [
+        128,
+        112
+      ],
+      "source": "source/noor-folded-note.blend",
+      "source_sha256": "2e51059ebf2e8edca87d0a5d6aae34521f44990f9cbeb01b65a04615b161f3ef",
+      "render": "renders/noor-folded-note.png",
+      "render_sha256": "57b7addc3accfa3bda125205498582f4992fcb2b61a46478e6c36cbe532e0301",
+      "runtime": "integration/assets/world/dressing/keepsake-noor-folded-note.png",
+      "runtime_sha256": "06e98295f43e77b3a919c243eabb6aac511c41d535451ff0e8863a48cc0d0520",
+      "size": [
+        384,
+        336
+      ],
+      "runtime_bytes": 74485,
+      "alpha_bbox": [
+        6,
+        77,
+        378,
+        259
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "cal-cassette-case",
+      "semantic_key": "aftercare-cassette-case",
+      "aspect_source": [
+        128,
+        96
+      ],
+      "source": "source/cal-cassette-case.blend",
+      "source_sha256": "ae4577e3b51cca83ef2a775180520c068f17eaa65c1a25463d16d5a42c20e1ff",
+      "render": "renders/cal-cassette-case.png",
+      "render_sha256": "bacb9758816891dc85b6537b4b50b838ceda9a37c76af547d4c808808dbdeb94",
+      "runtime": "integration/assets/world/dressing/keepsake-cal-cassette-case.png",
+      "runtime_sha256": "7ef78e894dbe9c00f17fdbc74b755d7e3253f78e182a12dda0e630eb89976a25",
+      "size": [
+        384,
+        288
+      ],
+      "runtime_bytes": 97028,
+      "alpha_bbox": [
+        6,
+        48,
+        378,
+        239
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "mara-enamel-dish",
+      "semantic_key": "key-enamel-tray",
+      "aspect_source": [
+        220,
+        128
+      ],
+      "source": "source/mara-enamel-dish.blend",
+      "source_sha256": "6f8dd44e08db2d039c9572ec277edfda71fcb5cb05d3c32afcc8b519afa69977",
+      "render": "renders/mara-enamel-dish.png",
+      "render_sha256": "3df6bc041442bbe7b1e9ac40ebf361569c573518b20189e1a2d6c1b7dd6bb701",
+      "runtime": "integration/assets/world/dressing/keepsake-mara-enamel-dish.png",
+      "runtime_sha256": "a4ded79eac99b610b75b2bed732d37d0986baa50ba1cefe9219709f5b5acffae",
+      "size": [
+        220,
+        128
+      ],
+      "runtime_bytes": 26995,
+      "alpha_bbox": [
+        6,
+        18,
+        214,
+        110
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "motel-key-xiii",
+      "semantic_key": "key-thirteen",
+      "aspect_source": [
+        96,
+        120
+      ],
+      "source": "source/motel-key-xiii.blend",
+      "source_sha256": "43532281172c00d31cc6cf91f74b4573fdcb39a1990f0e8d98923da64da2dc0a",
+      "render": "renders/motel-key-xiii.png",
+      "render_sha256": "aae9d234eced947fb0739b3aafabb373d59743c5ad1ac0d4e2acc3e31fee7ae9",
+      "runtime": "integration/assets/world/dressing/keepsake-motel-key-xiii.png",
+      "runtime_sha256": "708e42e858e9943fc1b1239cb7f1776c2b028d2a5ad795deb7af82b097b47313",
+      "size": [
+        288,
+        360
+      ],
+      "runtime_bytes": 70685,
+      "alpha_bbox": [
+        64,
+        6,
+        223,
+        354
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "operations-field-report",
+      "semantic_key": "field-board-report",
+      "aspect_source": [
+        106,
+        76
+      ],
+      "source": "source/operations-field-report.blend",
+      "source_sha256": "88c7d78d3265552645cebfb63bda0c7566a07257774e13555159fe7673d506a2",
+      "render": "renders/operations-field-report.png",
+      "render_sha256": "52194dab006c3fa024c462f1de7362ca812d644b18018eff3711acf34ae291a8",
+      "runtime": "integration/assets/world/dressing/keepsake-operations-field-report.png",
+      "runtime_sha256": "b9594cfdce8f37c87bd61cc7285908f13d8c52d4113840f2c05c0ab1f6901224",
+      "size": [
+        318,
+        228
+      ],
+      "runtime_bytes": 64542,
+      "alpha_bbox": [
+        6,
+        26,
+        312,
+        201
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    },
+    {
+      "id": "operations-june-return-slip",
+      "semantic_key": "field-board-return-slip",
+      "aspect_source": [
+        82,
+        55
+      ],
+      "source": "source/operations-june-return-slip.blend",
+      "source_sha256": "6948d7c8c3694418707fedd28d27fe55a80fdaad0f02ba659c1abe8575a05d78",
+      "render": "renders/operations-june-return-slip.png",
+      "render_sha256": "5f750c1010625da74f81b1d3679e72487d233dd84b62f735725c19b8e090afbc",
+      "runtime": "integration/assets/world/dressing/keepsake-operations-june-return-slip.png",
+      "runtime_sha256": "e5c428a9b40dd8d479156c2f35ef705a45adc22f6cb44631ddae0e95b3c9774e",
+      "size": [
+        410,
+        275
+      ],
+      "runtime_bytes": 115530,
+      "alpha_bbox": [
+        6,
+        38,
+        404,
+        236
+      ],
+      "provenance": "Original GreenKappa Labs Blender geometry and physically printed detail. No external art."
+    }
+  ]
+}

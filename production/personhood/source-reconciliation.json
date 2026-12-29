@@ -1,0 +1,500 @@
+{
+  "baseline": "b900dfc63a882722745836d11d4576ab58089fc9",
+  "source_replacements": [
+    {
+      "id": "H2-0011",
+      "file": "data/orientation-prologue.json",
+      "anchor": "/opening/0/text",
+      "old": "Yesterday's Astral test ended normally. We went to release June from the apparatus. The chair was empty.",
+      "new": "We ran June's test yesterday. Everything on the monitor looked normal. Then we went to unfasten her harness, and there was nobody in the chair.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0014",
+      "file": "data/orientation-prologue.json",
+      "anchor": "/opening/3/text",
+      "old": "Rhea! Back away from the light. Now. Recruit, check the phone. We need to close that doorway without going through it.",
+      "new": "Rhea, back away. Now. Recruit, check the phone. Nobody goes through that light.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0021",
+      "file": "data/orientation-prologue.json",
+      "anchor": "/choices/ground/resolution/0/text",
+      "old": "Three of us. The light closed when you counted. That is a result, not an explanation. I'll check the attendance record.",
+      "new": "Three of us. And the light went out when you counted. That's interesting. Not reassuring, necessarily, but interesting. Let me check the attendance record.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0023",
+      "file": "data/orientation-prologue.json",
+      "anchor": "/choices/ground/resolution/2/text",
+      "old": "Bring me the clock, the mail and the telephone record. The voice mentioned a station. That's something our search team can investigate.",
+      "new": "Could you bring me the clock, the mail and the telephone record? A station! That's at least something our search team can investigate.",
+      "adapted": true
+    },
+    {
+      "id": "H2-0030",
+      "file": "data/orientation-prologue.json",
+      "anchor": "/choices/trace/resolution/0/text",
+      "old": "June's attendance tag. The light closed when you found it. I don't know why yet.",
+      "new": "That's June's tag! The light went out when you found it. I wish I knew why.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0032",
+      "file": "data/orientation-prologue.json",
+      "anchor": "/choices/trace/resolution/2/text",
+      "old": "Bring me the clock, the mail and the telephone record. The voice mentioned a station. That's something our search team can investigate.",
+      "new": "Could you bring me the clock, the mail and the telephone record? A station! That's at least something our search team can investigate.",
+      "adapted": true
+    },
+    {
+      "id": "H2-0034",
+      "file": "data/orientation-case.json",
+      "anchor": "/waiting",
+      "old": "I still need the attendance cards, mail and telephone record. Check Reception to the west, then come back.",
+      "new": "Still missing the attendance cards, mail and phone record. Reception, west of here. I'll be here when you get back.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0037",
+      "file": "data/orientation-case.json",
+      "anchor": "/choices/restricted/response/0",
+      "old": "The attendance card and the envelope both say tomorrow. And the voice mentioned a station. At least we have somewhere to start.",
+      "new": "Tomorrow. Both the card and the envelope. Two independent records! And that station on the call. We finally have something to investigate.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0038",
+      "file": "data/orientation-case.json",
+      "anchor": "/choices/restricted/response/1",
+      "old": "I'll send the station lead without circulating June's private records. Her search stays open. Head east to the lab.",
+      "new": "I'll send the station lead, not her private records. We're still looking for June. Go east to the lab; I'll get you set up.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0039",
+      "file": "data/orientation-case.json",
+      "anchor": "/choices/restricted/dispatch",
+      "old": "Vale has sent the station lead with June's records restricted. Your first field assignment is Twelve Pines.",
+      "new": "Vale sent us the station lead. June's records stay restricted. In the meantime, I've got a job for you at Twelve Pines.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0042",
+      "file": "data/orientation-case.json",
+      "anchor": "/choices/witness/response/0",
+      "old": "The attendance card and the envelope both say tomorrow. And the voice mentioned a station. At least we have somewhere to start.",
+      "new": "Tomorrow. Both the card and the envelope. Two independent records! And that station on the call. We finally have something to investigate.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0043",
+      "file": "data/orientation-case.json",
+      "anchor": "/choices/witness/response/1",
+      "old": "I'll send the complete record to the authorized search team. June stays on the missing list until she is back. Head east to the lab.",
+      "new": "I'll send the full record to the authorized team. June stays on the missing list until she's back. Come on, the lab's east of here.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0044",
+      "file": "data/orientation-case.json",
+      "anchor": "/choices/witness/dispatch",
+      "old": "Vale has sent June's records to the authorized search team. Your first field assignment is Twelve Pines.",
+      "new": "Vale sent the records to our search team. They're authorized to see them. Your first field job is Twelve Pines.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0047",
+      "file": "data/lab-reveal.json",
+      "anchor": "/0/text",
+      "old": "I can't send you into the field without a partner. These three notice things we miss, each in a different way. Take your time. See which one responds to you.",
+      "new": "Right! Partners. These three notice things we can't, and they do it in completely different ways. Take your time. See which one takes an interest in you.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0048",
+      "file": "data/lab-reveal.json",
+      "anchor": "/1/text",
+      "old": "Whisplet likes voices. Try an echo, or listen and see whether it calls back. We still don't know which part of it remembers.",
+      "new": "Whisplet likes voices. Try an echo. Or listen first. We still haven't worked out which part of it remembers. Isn't that wonderful?",
+      "adapted": false
+    },
+    {
+      "id": "H2-0049",
+      "file": "data/lab-reveal.json",
+      "anchor": "/2/text",
+      "old": "Look at Motif's shapes. They're repeating, but watch the one that changes when you trace a pattern.",
+      "new": "Look at Motif. See that repeating shape? Trace the pattern and watch which part changes. I could spend all afternoon doing this.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0050",
+      "file": "data/lab-reveal.json",
+      "anchor": "/3/text",
+      "old": "Facet appears to occupy two places at once. Try lining up its reflection. That's one of the things we haven't managed to explain.",
+      "new": "Facet seems to occupy two places at once. Try lining up its reflection. We still can't explain that one.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0052",
+      "file": "data/lab-reveal.json",
+      "anchor": "/5/text",
+      "old": "Choose a partner, then come to the middle station. We'll practice Observe, Reconcile and Guard. Rhea's agreed to a supervised match.",
+      "new": "Once you've chosen, come to the middle station. We'll practice Observe, Reconcile and Guard. Rhea's volunteered for a supervised match. Don't worry, I'll be watching.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0068",
+      "file": "scripts/State.gd",
+      "anchor": "interact",
+      "old": "Three guests disappeared at Twelve Pines last night. Vale is working on June's call. Until she has a safe route, we have a case we can reach.",
+      "new": "Three guests went missing at Twelve Pines last night. Vale's working on June's call. Until we have a safe way to reach her, we've got three other people to find.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0069",
+      "file": "data/assignment-briefing.json",
+      "anchor": "/pages/1/text",
+      "old": "Mara, the night clerk, has thirteen keys for twelve rooms. She heard the missing guests on the corridor radio.",
+      "new": "Clerk's name is Mara. Thirteen keys, twelve rooms. She's hearing the missing guests on the corridor radio. She's had a hell of a night.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0070",
+      "file": "data/assignment-briefing.json",
+      "anchor": "/pages/2/text",
+      "old": "Start with Mara. Check the register and radio. Locate the guests before you attempt containment.",
+      "new": "Talk to Mara first. Check the register and radio. Find the people before you start trying to contain anything.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0072",
+      "file": "scripts/State.gd",
+      "anchor": "interact",
+      "old": "Take the east road to Twelve Pines. Tell Mara when the guests are safe, then report in on Rhea’s radio at reception. We'll tell you what Vale has found out.",
+      "new": "East road. Meet Rhea on the way. When the guests are safe, tell Mara. Then call me on Rhea's radio at reception. I'll let you know what Vale's found.",
+      "adapted": true
+    },
+    {
+      "id": "H2-0200",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "I expected a containment report. Instead, you found a place protecting people from something we had mistaken for a message.",
+      "new": "I was expecting a containment report. Sounds like that room was keeping those people safe. Good thing you took a closer look.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0201",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "You identified a protective threshold before entering. You listened to the witnesses instead of treating the room as evidence to be seized. That is a good field report.",
+      "new": "You checked the threshold before going in, then listened to the guests. That's good fieldwork.",
+      "adapted": true
+    },
+    {
+      "id": "H2-0202",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "Your initial report suspected a hostile threshold. You changed your understanding when the witnesses spoke. Do not underestimate how difficult that can be.",
+      "new": "You thought the room was hostile, then the witnesses changed your mind. Good. Better to change your mind than lose somebody.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0203",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "You left the cause open until you had evidence. That's a good report.",
+      "new": "You didn't guess when you didn't know. I appreciate that in a report.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0204",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "Inez’s letter returned, but her luggage didn’t. The room was holding on to a memory she wasn't ready to lose.",
+      "new": "The postcard came back, the luggage didn't. Make sure Research gets that distinction.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0205",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "Cal’s television repeated his apology even with the power disconnected. Now he can decide when to say it himself.",
+      "new": "Same apology with the power disconnected. Let's leave Cal to decide what he wants to say now.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0206",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "You found where the three guests meant to sit together. It was their refuge, not a prison.",
+      "new": "So they wanted somewhere to sit together. Not a cell. That matters.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0207",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "Mara left their names in the register. She never gave up on them.",
+      "new": "Mara kept their names in the register. Remind me to thank her.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0208",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "Mara knows they’re safe. Your private witness statement stays sealed.",
+      "new": "Mara knows they're safe. Your private witness statement stays sealed.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0209",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "Their identities stay private.",
+      "new": "Their names stay out of the public report. I'll see to it.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0210",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "Inez and Cal told you what they need. We’ll respect that.",
+      "new": "Inez and Cal told you what they need. We'll stick to that.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0211",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "Three people located, carrier quiet, refuge stable. You completed this field assignment and earned junior field certification.",
+      "new": "Three people found, carrier quiet, refuge stable. Nice work. I'm signing off your junior field certification.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0212",
+      "file": "scripts/State.gd",
+      "anchor": "certify_case",
+      "old": "Vale has been comparing the signal with June’s call. ",
+      "new": "Vale's been comparing the signal with June's call. I'll put her on.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0215",
+      "file": "scripts/State.gd",
+      "anchor": "interact",
+      "old": "Report received. Wait. The motel transmitter is disconnected, but the test array is receiving the same pulse.",
+      "new": "Hang on. That's odd. The motel transmitter's disconnected, isn't it? We're getting the same pulse on the test array.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0227",
+      "file": "data/liminal-story.json",
+      "anchor": "/pages/a.fold/0/text",
+      "old": "See the gold marks on each edge? Turn the faces toward each other. The stones should line up even though they’re separated.",
+      "new": "See those gold marks? Try turning the faces toward each other. I want to see whether the edges line up across the gap.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0231",
+      "file": "data/liminal-story.json",
+      "anchor": "/pages/a.witness/1/text",
+      "old": "Same sequence, exactly. This is a trace of her test, not proof she’s standing here.",
+      "new": "Exactly the same sequence. That's a trace of her test. We can't assume she's actually there.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0233",
+      "file": "scripts/State.gd",
+      "anchor": "astral_puzzle_action",
+      "old": "Wait. The first address is our lab. The second is a station. Same departure number. The destination changed during June's test. I don't know how yet.",
+      "new": "Wait! That's our lab. And that's a station. Same departure number, different destination. Something changed during June's test.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0237",
+      "file": "scripts/State.gd",
+      "anchor": "interact",
+      "old": "That’s the same moment twice. We’re hearing a retained echo, not speaking to June. Compare the two readings.",
+      "new": "Same moment, twice. A retained echo, not June speaking to us. Can you compare the two readings? There might be enough there to locate where it was recorded.",
+      "adapted": true
+    },
+    {
+      "id": "H2-0239",
+      "file": "scripts/State.gd",
+      "anchor": "interact",
+      "old": "It's asking you to destroy one of the records. Before you do anything, look at the origin and destination markers on the opposite terraces.",
+      "new": "It's asking you to destroy a record. Hold off a moment. Look at the origin and destination markers on the opposite terraces.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0248",
+      "file": "scripts/State.gd",
+      "anchor": "astral_puzzle_action",
+      "old": "The passage is open. There might be something up there that can take us where she went.",
+      "new": "It's open! There might be something up there that can take us where June went.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0251",
+      "file": "data/liminal-story.json",
+      "anchor": "/pages/a.heart/2/text",
+      "old": "The station is on her ticket, just as it was on the call. Keep a copy. We can test that address when you're back.",
+      "new": "A station, just like the call. Keep a copy of that ticket. I'd like to test the address when you're back.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0257",
+      "file": "scripts/State.gd",
+      "anchor": "return_from_heart",
+      "old": "You returned somewhere that wasn't your departure point. We need to examine that switch.",
+      "new": "You came back somewhere other than where you left. And you brought a switch. Can I see it?",
+      "adapted": false
+    },
+    {
+      "id": "H2-0258",
+      "file": "scripts/State.gd",
+      "anchor": "interact",
+      "old": "June's test was supposed to return her here. The lab and the station have the same departure number. We can show the destination changed, but not who changed it.",
+      "new": "June should have returned here. Look, the lab and station share a departure number. We can show the destination changed. What we can't show yet is who changed it.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0262",
+      "file": "scripts/State.gd",
+      "anchor": "return_switch_action",
+      "old": "The lamp didn't light. Look: the doorway reflection changed instead.",
+      "new": "No light from the lamp. But look at the doorway reflection! Did you see it change?",
+      "adapted": false
+    },
+    {
+      "id": "H2-0264",
+      "file": "scripts/State.gd",
+      "anchor": "return_switch_action",
+      "old": "Platform Three, 11:17. Select that address. The socket keeps this end in the lab while we test the doorway.",
+      "new": "Platform Three, 11:17. Select that address. The socket will keep this end in the lab while we test the doorway.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0265",
+      "file": "scripts/State.gd",
+      "anchor": "return_switch_action",
+      "old": "The exit light is independent of the station. Follow it, not the speaker.",
+      "new": "The exit light is independent of the station. Follow that light. Not the speaker. Understood?",
+      "adapted": false
+    },
+    {
+      "id": "H2-0317",
+      "file": "data/liminal-story.json",
+      "anchor": "/pages/d.epilogue/0/text",
+      "old": "June is back. Twelve Pines remains stable. Both field reports are complete.",
+      "new": "June's back. Twelve Pines is stable. Both reports are in. That's a good day, as far as I'm concerned.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0318",
+      "file": "data/liminal-story.json",
+      "anchor": "/pages/d.epilogue/1/text",
+      "old": "The original test route was changed. We can demonstrate that much, but not what caused it.",
+      "new": "We can demonstrate that the original route changed. The cause is still open. I'd very much like to know why.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0320",
+      "file": "data/liminal-story.json",
+      "anchor": "/pages/d.epilogue/3/text",
+      "old": "We should find out whether the signal was a warning, a lure, or something we haven’t learned to recognize.",
+      "new": "Was that signal trying to warn us? Or get us to follow it? I don't think we have enough to say yet.",
+      "adapted": false
+    },
+    {
+      "id": "H2-0323",
+      "file": "scripts/State.gd",
+      "anchor": "interact",
+      "old": "We know when it printed. We don't know why tomorrow's date is on it. Leave it here. I'll log it.",
+      "new": "We know when it printed. Tomorrow's date is the part I can't explain. Leave it with me. I'll log it.",
+      "adapted": false
+    }
+  ],
+  "display_labels": [
+    [
+      "data/assignment-briefing.json",
+      "/pages/0/speaker",
+      "CASE OFFICER",
+      "ADRIAN MERCER"
+    ],
+    [
+      "data/assignment-briefing.json",
+      "/pages/4/speaker",
+      "CASE OFFICER",
+      "ADRIAN MERCER"
+    ],
+    [
+      "data/reference.json",
+      "/maps/operations/points/0/label",
+      "CASE OFFICER",
+      "ADRIAN MERCER"
+    ],
+    [
+      "data/reference.json",
+      "/dialogue/operations:deploy/pages/0/speaker",
+      "CASE OFFICER",
+      "ADRIAN MERCER"
+    ],
+    [
+      "data/reference.json",
+      "/dialogue/operations:deploy/pages/1/speaker",
+      "CASE OFFICER",
+      "ADRIAN MERCER"
+    ],
+    [
+      "data/humanity-scenes.json",
+      "/scenes/A002/1/speaker",
+      "CASE OFFICER",
+      "ADRIAN MERCER"
+    ],
+    [
+      "data/humanity-scenes.json",
+      "/scenes/A002/2/speaker",
+      "CASE OFFICER",
+      "ADRIAN MERCER"
+    ],
+    [
+      "data/humanity-scenes.json",
+      "/scenes/A002/4/speaker",
+      "CASE OFFICER",
+      "ADRIAN MERCER"
+    ],
+    [
+      "data/humanity-scenes.json",
+      "/scenes/A006/0/speaker",
+      "CASE OFFICER / COMMS",
+      "MERCER / COMMS"
+    ],
+    [
+      "data/humanity-scenes.json",
+      "/scenes/A006/2/speaker",
+      "CASE OFFICER / COMMS",
+      "MERCER / COMMS"
+    ],
+    [
+      "data/humanity-scenes.json",
+      "/scenes/A011/0/speaker",
+      "CASE OFFICER",
+      "ADRIAN MERCER"
+    ],
+    [
+      "data/humanity-scenes.json",
+      "/scenes/A011/2/speaker",
+      "CASE OFFICER",
+      "ADRIAN MERCER"
+    ]
+  ],
+  "held_legacy": [
+    "H2-0073",
+    "H2-0075"
+  ],
+  "count": 52
+}

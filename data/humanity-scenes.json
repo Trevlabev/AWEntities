@@ -45,7 +45,7 @@
         "humanityScene": "A002"
       },
       {
-        "speaker": "CASE OFFICER",
+        "speaker": "ADRIAN MERCER",
         "role": "officer",
         "expression": "focused",
         "pose": "talk",
@@ -53,7 +53,7 @@
         "humanityScene": "A002"
       },
       {
-        "speaker": "CASE OFFICER",
+        "speaker": "ADRIAN MERCER",
         "role": "officer",
         "expression": "neutral",
         "pose": "talk",
@@ -69,7 +69,7 @@
         "humanityScene": "A002"
       },
       {
-        "speaker": "CASE OFFICER",
+        "speaker": "ADRIAN MERCER",
         "role": "officer",
         "expression": "neutral",
         "pose": "talk",
@@ -189,7 +189,7 @@
     ],
     "A006": [
       {
-        "speaker": "CASE OFFICER / COMMS",
+        "speaker": "MERCER / COMMS",
         "role": "officer",
         "expression": "focused",
         "pose": "talk",
@@ -205,7 +205,7 @@
         "humanityScene": "A006"
       },
       {
-        "speaker": "CASE OFFICER / COMMS",
+        "speaker": "MERCER / COMMS",
         "role": "officer",
         "expression": "focused",
         "pose": "talk",
@@ -415,7 +415,7 @@
     ],
     "A011": [
       {
-        "speaker": "CASE OFFICER",
+        "speaker": "ADRIAN MERCER",
         "role": "officer",
         "expression": "focused",
         "pose": "talk",
@@ -431,7 +431,7 @@
         "humanityScene": "A011"
       },
       {
-        "speaker": "CASE OFFICER",
+        "speaker": "ADRIAN MERCER",
         "role": "officer",
         "expression": "focused",
         "pose": "talk",

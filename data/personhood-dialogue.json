@@ -1,0 +1,927 @@
+{
+  "schema": 1,
+  "source": "HUMANITY III authored contextual supplement, current 062 semantic binding",
+  "intro": {
+    "id": "officer_intro",
+    "role": "officer",
+    "points": [
+      "deploy"
+    ],
+    "guard": "intro",
+    "label": "Introduction",
+    "policy": "once",
+    "pages": [
+      {
+        "speaker": "ADRIAN MERCER",
+        "role": "officer",
+        "text": "Adrian Mercer. Field Operations. Most people just call me Mercer. Vale get you sorted out?",
+        "pose": "talk",
+        "expression": "neutral"
+      }
+    ]
+  },
+  "topics": [
+    {
+      "id": "vale_orientation_predeploy",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "orientation_predeploy",
+      "label": "First assignment",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Oh, before you go. If something speaks through a radio, try to establish whether it's answering you or repeating a recording. There's a rather important difference.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vale_base_whisplet",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "base_whisplet",
+      "label": "Whisplet",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "How's Whisplet settling in? If it starts repeating something you didn't say, write it down. I'd love to know where it heard it.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vale_base_motif",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "base_motif",
+      "label": "Motif",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Have you noticed which parts of Motif repeat? I keep finding new ones. Let me know if you spot something I missed.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vale_base_facet",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "base_facet",
+      "label": "Facet",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Facet's a particularly interesting one. Don't worry if you can't describe what you're seeing. Draw it instead. Sometimes that's more useful.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vale_starter_evolved",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "starter_evolved",
+      "label": "Partner development",
+      "policy": "evolution",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Wait. Is that your original partner? Oh, that's remarkable. May I take a closer look? Only if you're both comfortable with it.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vale_astral_return",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "astral_return",
+      "label": "Return",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "You crossed the gap and came back here. I have about fourteen questions. Let's start with the switch.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vale_switch_examined",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "switch_examined",
+      "label": "Help",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "The lamp didn't respond, but the doorway did. Let's work from what actually changed.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vale_reunited",
+      "role": "vale",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "debriefed",
+      "label": "Vale's examination",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "I had an entire examination prepared. Cognitive assessment, temporal displacement, all of it. It can wait. June, would you like something to eat?",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ],
+      "guest": "vale"
+    },
+    {
+      "id": "vale_debriefed",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "debriefed",
+      "label": "Research",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "The frustrating thing about a good experiment is that it usually leaves you with more questions than you started with. That's also my favorite thing about it.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vale_always",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "always",
+      "label": "Greeting",
+      "policy": "greeting",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Hello again! What have you found?",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vale_always_2",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "always",
+      "label": "Greeting",
+      "policy": "greeting",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Sorry, I was thinking about something. What can I do for you?",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "officer_before_motel",
+      "role": "officer",
+      "points": [
+        "deploy"
+      ],
+      "guard": "before_motel",
+      "label": "Advice",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Rhea's good. Stick with her. If something feels wrong, say so. You don't get extra credit for keeping quiet.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "officer_blackout",
+      "role": "officer",
+      "points": [
+        "deploy"
+      ],
+      "guard": "blackout",
+      "label": "Welfare",
+      "policy": "blackout",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Hey. There you are. Before you start apologizing, don't. Tell me what happened. We'll figure out how to keep it from happening again.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "officer_certified",
+      "role": "officer",
+      "points": [
+        "deploy"
+      ],
+      "guard": "certified",
+      "label": "Fieldwork",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Three people are going home because you went looking for them. Don't let the paperwork make that sound ordinary.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "officer_reunited",
+      "role": "officer",
+      "points": [
+        "deploy"
+      ],
+      "guard": "reunited",
+      "label": "Reunion",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Well, look who it is. You gave us quite a scare. Your locker is still yours. I made sure of that.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "officer_always",
+      "role": "officer",
+      "points": [
+        "deploy"
+      ],
+      "guard": "always",
+      "label": "Directorate",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Good people, mostly. Complicated building. If you ever get two contradictory orders, come find me before you follow either one.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "officer_always_2",
+      "role": "officer",
+      "points": [
+        "deploy"
+      ],
+      "guard": "always",
+      "label": "Greeting",
+      "policy": "greeting",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Hey. You doing all right out there?",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "officer_always_3",
+      "role": "officer",
+      "points": [
+        "deploy"
+      ],
+      "guard": "always",
+      "label": "Greeting",
+      "policy": "greeting",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Got a minute if you need one.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "rhea_before_motel",
+      "role": "rhea",
+      "points": [
+        "rival",
+        "rhea-field",
+        "rhea-closing",
+        "rhea-thirteen",
+        "rhea-midpoint"
+      ],
+      "guard": "before_motel",
+      "label": "First assignment",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "I'm glad you're coming. It's easier to notice when something's wrong if there's someone else there to disagree with you.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "rhea_resolved",
+      "role": "rhea",
+      "points": [
+        "rival",
+        "rhea-field",
+        "rhea-closing",
+        "rhea-thirteen",
+        "rhea-midpoint"
+      ],
+      "guard": "resolved",
+      "label": "Aftercare",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "I keep thinking about Mara. She had every reason to leave and she stayed. I hope somebody's looking after her now.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "rhea_astral_return",
+      "role": "rhea",
+      "points": [
+        "rival",
+        "rhea-field",
+        "rhea-closing",
+        "rhea-thirteen",
+        "rhea-midpoint"
+      ],
+      "guard": "astral_return",
+      "label": "June",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "You heard her again? Tell me what you remember. It doesn't have to make sense yet.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "rhea_debriefed",
+      "role": "rhea",
+      "points": [
+        "rival",
+        "rhea-field",
+        "rhea-closing",
+        "rhea-thirteen",
+        "rhea-midpoint"
+      ],
+      "guard": "debriefed",
+      "label": "Afterward",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "I keep expecting the phone to ring. It's strange how long it takes to stop waiting for bad news.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "june_debriefed",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "debriefed",
+      "label": "Recovery",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Everybody keeps asking how long I was gone. I don't know. I'd rather talk about something that happened today.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "june_reunited",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "reunited",
+      "label": "Partner",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Can I meet your partner properly? I feel like I owe you both a thank-you.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "june_reunited_2",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "reunited",
+      "label": "Greeting",
+      "policy": "greeting",
+      "pages": [
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Hey! It's nice to see a familiar face somewhere normal. Well, normal-ish.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "mara_guests_missing",
+      "role": "mara",
+      "points": [
+        "clerk"
+      ],
+      "guard": "guests_missing",
+      "label": "Staying",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "What if they came back? Somebody needs to be here when they come downstairs.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "mara_resolved",
+      "role": "mara",
+      "points": [
+        "clerk"
+      ],
+      "guard": "resolved",
+      "label": "Aftercare",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "I made a fresh pot of coffee. First time all night I haven't forgotten to drink any.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "mara_protected",
+      "role": "mara",
+      "points": [
+        "clerk"
+      ],
+      "guard": "protected",
+      "label": "Room XIII",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "They know where to find me if they need anything. I'm not going to make them explain themselves every time they come downstairs.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "occupant_resolved",
+      "role": "occupant",
+      "points": [
+        "occupant"
+      ],
+      "guard": "resolved",
+      "label": "Radio",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "NOOR",
+          "role": "occupant",
+          "text": "It sounded like someone I knew. I knew it wasn't them. That didn't make it any easier to ignore.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "occupant_resolved_2",
+      "role": "occupant",
+      "points": [
+        "occupant"
+      ],
+      "guard": "resolved",
+      "label": "Today",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "NOOR",
+          "role": "occupant",
+          "text": "I'd like to have a conversation that isn't about what happened in that room. Is that all right?",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "inez_resolved",
+      "role": "inez",
+      "points": [
+        "inez"
+      ],
+      "guard": "resolved",
+      "label": "Writing",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "INEZ",
+          "role": "inez",
+          "text": "I think I'll finish the postcard when I'm ready. It's nice to have that choice again.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "cal_resolved",
+      "role": "cal",
+      "points": [
+        "cal"
+      ],
+      "guard": "resolved",
+      "label": "Recording",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "CAL",
+          "role": "cal",
+          "text": "I don't want to hear that tape again. If there's something I need to say, I'll say it myself.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "joint_a",
+      "role": "vale",
+      "points": [
+        "training"
+      ],
+      "guard": "joint_lab",
+      "label": "Talk with Mercer",
+      "policy": "once",
+      "guest": "officer",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Mercer, come look at this.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Is it going to do something?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Hopefully.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "That's not what I wanted to hear.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "The lamp isn't responding. The doorway is.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Can it get June back?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Possibly. I need to test the address.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "All right. What do you need?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Time.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "I'll see what I can do.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "joint_b",
+      "role": "officer",
+      "points": [
+        "deploy"
+      ],
+      "guard": "debriefed",
+      "label": "Talk with Vale",
+      "policy": "once",
+      "guest": "vale",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "I'd like to run a few tests when she's ready.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Tomorrow?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "There could be delayed effects.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "I know. Ask her what she needs first.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Right. Yes. Of course.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "ambient_personnel",
+      "role": "ambient",
+      "points": [
+        "register"
+      ],
+      "guard": "ambient_reception",
+      "label": "Overhear personnel staff",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "PERSONNEL EMPLOYEE ONE",
+          "role": "",
+          "text": "Did you submit your timesheet?",
+          "pose": "talk"
+        },
+        {
+          "speaker": "PERSONNEL EMPLOYEE TWO",
+          "role": "",
+          "text": "Twice.",
+          "pose": "talk"
+        },
+        {
+          "speaker": "PERSONNEL EMPLOYEE ONE",
+          "role": "",
+          "text": "Why twice?",
+          "pose": "talk"
+        },
+        {
+          "speaker": "PERSONNEL EMPLOYEE TWO",
+          "role": "",
+          "text": "Apparently I worked next Thursday.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "ambient_research",
+      "role": "ambient",
+      "points": [
+        "training"
+      ],
+      "guard": "ambient_lab",
+      "label": "Overhear research staff",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "RESEARCH EMPLOYEE ONE",
+          "role": "",
+          "text": "It likes the blue ones.",
+          "pose": "talk"
+        },
+        {
+          "speaker": "RESEARCH EMPLOYEE TWO",
+          "role": "",
+          "text": "We don't know that it likes anything.",
+          "pose": "talk"
+        },
+        {
+          "speaker": "RESEARCH EMPLOYEE ONE",
+          "role": "",
+          "text": "Then it has a statistically significant preference for the blue ones.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "ambient_operations",
+      "role": "ambient",
+      "points": [
+        "deploy"
+      ],
+      "guard": "ambient_operations",
+      "label": "Overhear operations staff",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "OPERATIONS EMPLOYEE ONE",
+          "role": "",
+          "text": "They want us to use the south stairwell.",
+          "pose": "talk"
+        },
+        {
+          "speaker": "OPERATIONS EMPLOYEE TWO",
+          "role": "",
+          "text": "The one that goes down?",
+          "pose": "talk"
+        },
+        {
+          "speaker": "OPERATIONS EMPLOYEE ONE",
+          "role": "",
+          "text": "Usually.",
+          "pose": "talk"
+        },
+        {
+          "speaker": "OPERATIONS EMPLOYEE TWO",
+          "role": "",
+          "text": "Take the elevator.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "ambient_maintenance",
+      "role": "ambient",
+      "points": [
+        "training"
+      ],
+      "guard": "ambient_lab",
+      "label": "Overhear maintenance staff",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "MAINTENANCE EMPLOYEE ONE",
+          "role": "",
+          "text": "The door's working again.",
+          "pose": "talk"
+        },
+        {
+          "speaker": "MAINTENANCE EMPLOYEE TWO",
+          "role": "",
+          "text": "Which side?",
+          "pose": "talk"
+        },
+        {
+          "speaker": "MAINTENANCE EMPLOYEE ONE",
+          "role": "",
+          "text": "That's what I'm trying to establish.",
+          "pose": "talk"
+        }
+      ]
+    }
+  ]
+}
