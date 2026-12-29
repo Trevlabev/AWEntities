@@ -1,0 +1,489 @@
+{
+  "baseline": "be3cbfbbaf9c98e221f7a595064280ebbd8c500d",
+  "profiles": {
+    "AWE-001": {
+      "name": "Whisplet",
+      "zone": "autonomous",
+      "mode": "hover",
+      "cycle": 5.4,
+      "amplitude": 2.1,
+      "ambient": "Wisps gather, then trail behind the body.",
+      "canonical_experiment": "observe-relation"
+    },
+    "AWE-004": {
+      "name": "Motif",
+      "zone": "autonomous",
+      "mode": "rock",
+      "cycle": 5.7,
+      "amplitude": 1.1,
+      "ambient": "The spiral rocks through a measured interval, then holds.",
+      "canonical_experiment": "pattern-stimulus"
+    },
+    "AWE-007": {
+      "name": "Facet",
+      "zone": "autonomous",
+      "mode": "facet",
+      "cycle": 7.4,
+      "amplitude": 0.6,
+      "ambient": "One edge of the crystal catches the light; its base remains fixed.",
+      "canonical_experiment": "angle-response"
+    },
+    "AWE-061": {
+      "name": "Ringring",
+      "zone": "object",
+      "mode": "signal",
+      "cycle": 7.5,
+      "amplitude": 0.7,
+      "ambient": "The handset appears to shift in a short, rhythmic vibration.",
+      "canonical_experiment": "transmission-response"
+    },
+    "AWE-063": {
+      "name": "Channelit",
+      "zone": "object",
+      "mode": "signal",
+      "cycle": 6.2,
+      "amplitude": 0.8,
+      "ambient": "The screen pulses briefly and is still again.",
+      "canonical_experiment": "carrier-response"
+    },
+    "AWE-022": {
+      "name": "Knocket",
+      "zone": "spatial",
+      "mode": "hinge",
+      "cycle": 6.0,
+      "amplitude": 1.0,
+      "ambient": "Its frame pivots toward the nearest edge of its bay.",
+      "canonical_experiment": "frame-relation"
+    },
+    "AWE-002": {
+      "name": "Choralis",
+      "zone": "autonomous",
+      "mode": "signal",
+      "cycle": 6.9,
+      "amplitude": 1.6,
+      "ambient": "A second tremor follows the first after a long pause.",
+      "canonical_experiment": "chorus-delay"
+    },
+    "AWE-003": {
+      "name": "Omnivox",
+      "zone": "autonomous",
+      "mode": "pulse",
+      "cycle": 8.1,
+      "amplitude": 1.2,
+      "ambient": "Several small pulses settle into one rhythm.",
+      "canonical_experiment": "many-voices"
+    },
+    "AWE-005": {
+      "name": "Lattix",
+      "zone": "autonomous",
+      "mode": "orbit",
+      "cycle": 7.7,
+      "amplitude": 1.3,
+      "ambient": "The rings make a slow partial turn and become still.",
+      "canonical_experiment": "pattern-lattice"
+    },
+    "AWE-006": {
+      "name": "Aurehedron",
+      "zone": "autonomous",
+      "mode": "orbit",
+      "cycle": 9.6,
+      "amplitude": 0.8,
+      "ambient": "Outer geometry shifts after the inner shape settles.",
+      "canonical_experiment": "golden-ratio"
+    },
+    "AWE-008": {
+      "name": "Vesperon",
+      "zone": "autonomous",
+      "mode": "facet",
+      "cycle": 6.8,
+      "amplitude": 1.4,
+      "ambient": "The upper facets tilt slightly before the lower ones follow.",
+      "canonical_experiment": "reflected-angle"
+    },
+    "AWE-009": {
+      "name": "Archonate",
+      "zone": "autonomous",
+      "mode": "fold",
+      "cycle": 10.0,
+      "amplitude": 0.8,
+      "ambient": "The outer planes draw in, then settle square to the ground.",
+      "canonical_experiment": "folded-plane"
+    },
+    "AWE-010": {
+      "name": "Scribbit",
+      "zone": "autonomous",
+      "mode": "hop",
+      "cycle": 4.9,
+      "amplitude": 2.7,
+      "ambient": "A quick hop ends in a short, precise pause.",
+      "canonical_experiment": "contour-response"
+    },
+    "AWE-011": {
+      "name": "Inkling",
+      "zone": "autonomous",
+      "mode": "sketch",
+      "cycle": 6.1,
+      "amplitude": 2.2,
+      "ambient": "Its silhouette leans forward and then eases back.",
+      "canonical_experiment": "retained-contour"
+    },
+    "AWE-012": {
+      "name": "Palimorph",
+      "zone": "autonomous",
+      "mode": "fold",
+      "cycle": 9.2,
+      "amplitude": 1.4,
+      "ambient": "An old contour appears to shift beneath the newer outline.",
+      "canonical_experiment": "old-lines"
+    },
+    "AWE-013": {
+      "name": "Sporelet",
+      "zone": "autonomous",
+      "mode": "root",
+      "cycle": 5.4,
+      "amplitude": 1.2,
+      "ambient": "The cap bows gently before returning upright.",
+      "canonical_experiment": "colony-response"
+    },
+    "AWE-014": {
+      "name": "Mycelisk",
+      "zone": "autonomous",
+      "mode": "root",
+      "cycle": 7.2,
+      "amplitude": 1.4,
+      "ambient": "A delayed ripple runs from one side of the root mass to the other.",
+      "canonical_experiment": "network-response"
+    },
+    "AWE-015": {
+      "name": "Mycelord",
+      "zone": "autonomous",
+      "mode": "root",
+      "cycle": 10.8,
+      "amplitude": 0.9,
+      "ambient": "The larger root structure rocks almost imperceptibly, then rests.",
+      "canonical_experiment": "branch-harmony"
+    },
+    "AWE-016": {
+      "name": "Flickit",
+      "zone": "autonomous",
+      "mode": "flutter",
+      "cycle": 4.5,
+      "amplitude": 2.5,
+      "ambient": "A short flutter breaks an otherwise quiet hover.",
+      "canonical_experiment": "future-glint"
+    },
+    "AWE-017": {
+      "name": "Flickerwing",
+      "zone": "autonomous",
+      "mode": "flutter",
+      "cycle": 5.8,
+      "amplitude": 2.8,
+      "ambient": "Two quick winglike tilts are followed by a long rest.",
+      "canonical_experiment": "ahead-of-light"
+    },
+    "AWE-018": {
+      "name": "Luminarch",
+      "zone": "autonomous",
+      "mode": "orbit",
+      "cycle": 8.4,
+      "amplitude": 1.5,
+      "ambient": "A slow turn resolves in a bright, settled silhouette.",
+      "canonical_experiment": "two-light-instants"
+    },
+    "AWE-023": {
+      "name": "Latchling",
+      "zone": "spatial",
+      "mode": "hinge",
+      "cycle": 7.1,
+      "amplitude": 1.5,
+      "ambient": "The frame opens into a brief sideways tilt, then closes.",
+      "canonical_experiment": "hinge-angle"
+    },
+    "AWE-024": {
+      "name": "Portallax",
+      "zone": "spatial",
+      "mode": "fold",
+      "cycle": 9.0,
+      "amplitude": 1.1,
+      "ambient": "The outline seems to turn inward, without leaving its bay.",
+      "canonical_experiment": "nested-route"
+    },
+    "AWE-028": {
+      "name": "Wispup",
+      "zone": "autonomous",
+      "mode": "approach",
+      "cycle": 5.2,
+      "amplitude": 3.5,
+      "ambient": "It takes a cautious half-step toward a nearby visitor, then waits.",
+      "canonical_experiment": "calm-shadow"
+    },
+    "AWE-029": {
+      "name": "Gloamhound",
+      "zone": "autonomous",
+      "mode": "approach",
+      "cycle": 7.0,
+      "amplitude": 3.0,
+      "ambient": "It lowers its silhouette as a visitor nears and relaxes after a pause.",
+      "canonical_experiment": "shadow-distance"
+    },
+    "AWE-030": {
+      "name": "Noctivane",
+      "zone": "autonomous",
+      "mode": "hover",
+      "cycle": 9.2,
+      "amplitude": 1.9,
+      "ambient": "The shadowed body drifts in a slow, unhurried arc.",
+      "canonical_experiment": "night-memory"
+    },
+    "AWE-037": {
+      "name": "Staticub",
+      "zone": "autonomous",
+      "mode": "signal",
+      "cycle": 4.8,
+      "amplitude": 1.8,
+      "ambient": "Short tremors interrupt a moment of perfect stillness.",
+      "canonical_experiment": "signal-gap"
+    },
+    "AWE-038": {
+      "name": "Interferret",
+      "zone": "autonomous",
+      "mode": "signal",
+      "cycle": 6.5,
+      "amplitude": 2.0,
+      "ambient": "A paired signal twitch is separated by a long quiet interval.",
+      "canonical_experiment": "second-carrier"
+    },
+    "AWE-039": {
+      "name": "Broadcastor",
+      "zone": "object",
+      "mode": "signal",
+      "cycle": 9.5,
+      "amplitude": 0.8,
+      "ambient": "The receiver casing gives a low tremor and becomes steady.",
+      "canonical_experiment": "carrier-interruption"
+    },
+    "AWE-062": {
+      "name": "Dialgeist",
+      "zone": "object",
+      "mode": "hinge",
+      "cycle": 8.8,
+      "amplitude": 1.1,
+      "ambient": "A measured turn stops at the same resting position.",
+      "canonical_experiment": "dial-response"
+    },
+    "AWE-064": {
+      "name": "Channel Zero",
+      "zone": "object",
+      "mode": "signal",
+      "cycle": 10.6,
+      "amplitude": 0.5,
+      "ambient": "A single faint flicker interrupts its otherwise fixed pose.",
+      "canonical_experiment": "closed-carrier"
+    },
+    "AWE-085": {
+      "name": "Lanternit",
+      "zone": "autonomous",
+      "mode": "glow",
+      "cycle": 6.1,
+      "amplitude": 2.1,
+      "ambient": "It lifts its light-bearing body in a small arc.",
+      "canonical_experiment": "passage-response"
+    },
+    "AWE-086": {
+      "name": "Lucerna",
+      "zone": "spatial",
+      "mode": "hinge",
+      "cycle": 8.2,
+      "amplitude": 1.7,
+      "ambient": "The light-bearing outline swings toward the edge of the bay.",
+      "canonical_experiment": "light-threshold"
+    },
+    "AWE-093": {
+      "name": "Vantling",
+      "zone": "autonomous",
+      "mode": "approach",
+      "cycle": 6.1,
+      "amplitude": 3.2,
+      "ambient": "It noses toward the boundary of a nearby shadow, then retreats.",
+      "canonical_experiment": "shadow-boundary"
+    },
+    "AWE-094": {
+      "name": "Vantamaw",
+      "zone": "autonomous",
+      "mode": "fold",
+      "cycle": 9.5,
+      "amplitude": 1.4,
+      "ambient": "Its mass contracts towards its own footprint and relaxes.",
+      "canonical_experiment": "shadow-restoration"
+    },
+    "AWE-109": {
+      "name": "Glimph",
+      "zone": "spatial",
+      "mode": "orbit",
+      "cycle": 7.6,
+      "amplitude": 1.2,
+      "ambient": "The silhouette makes a slow offset arc around its own anchor.",
+      "canonical_experiment": "oblique-reflection"
+    },
+    "AWE-110": {
+      "name": "Phantaxis",
+      "zone": "spatial",
+      "mode": "facet",
+      "cycle": 10.2,
+      "amplitude": 0.9,
+      "ambient": "Two slight angular shifts settle into a single axis.",
+      "canonical_experiment": "convergent-angle"
+    },
+    "AWE-125": {
+      "name": "Pocket Absence",
+      "zone": "spatial",
+      "mode": "vacancy",
+      "cycle": 9.4,
+      "amplitude": 1.3,
+      "ambient": "A faint movement leaves an interval of apparently empty space.",
+      "canonical_experiment": "unoccupied-space"
+    },
+    "AWE-129": {
+      "name": "Room Thirteen",
+      "zone": "spatial",
+      "mode": "fold",
+      "cycle": 11.8,
+      "amplitude": 0.5,
+      "ambient": "The interior-facing silhouette briefly changes alignment, never its location.",
+      "canonical_experiment": "room-scale"
+    },
+    "AWE-101": {
+      "name": "Hingelet",
+      "zone": "spatial",
+      "mode": "hinge",
+      "cycle": 6.8,
+      "amplitude": 1.2,
+      "ambient": "The shell leans to one side as though testing a hinge.",
+      "canonical_experiment": "intent-door"
+    },
+    "AWE-102": {
+      "name": "Elsewhere",
+      "zone": "spatial",
+      "mode": "fold",
+      "cycle": 9.8,
+      "amplitude": 1.0,
+      "ambient": "Its tall aperture tilts into alignment with the bay.",
+      "canonical_experiment": "two-departures"
+    },
+    "AWE-083": {
+      "name": "Unlit",
+      "zone": "autonomous",
+      "mode": "glow",
+      "cycle": 5.6,
+      "amplitude": 1.3,
+      "ambient": "The silhouette turns where the bay light falls, then settles.",
+      "canonical_experiment": "inverse-flame-study"
+    },
+    "AWE-084": {
+      "name": "Blackwick",
+      "zone": "autonomous",
+      "mode": "glow",
+      "cycle": 8.6,
+      "amplitude": 1.0,
+      "ambient": "Its silhouette dims and recovers in a deliberate rhythm.",
+      "canonical_experiment": "hollow-flame-study"
+    }
+  },
+  "social_pairs": [
+    {
+      "a": "AWE-001",
+      "b": "AWE-002",
+      "motif": "echo"
+    },
+    {
+      "a": "AWE-002",
+      "b": "AWE-003",
+      "motif": "echo"
+    },
+    {
+      "a": "AWE-004",
+      "b": "AWE-005",
+      "motif": "align"
+    },
+    {
+      "a": "AWE-005",
+      "b": "AWE-006",
+      "motif": "align"
+    },
+    {
+      "a": "AWE-007",
+      "b": "AWE-008",
+      "motif": "align"
+    },
+    {
+      "a": "AWE-008",
+      "b": "AWE-009",
+      "motif": "align"
+    },
+    {
+      "a": "AWE-010",
+      "b": "AWE-011",
+      "motif": "echo"
+    },
+    {
+      "a": "AWE-013",
+      "b": "AWE-014",
+      "motif": "echo"
+    },
+    {
+      "a": "AWE-014",
+      "b": "AWE-015",
+      "motif": "echo"
+    },
+    {
+      "a": "AWE-016",
+      "b": "AWE-017",
+      "motif": "echo"
+    },
+    {
+      "a": "AWE-028",
+      "b": "AWE-029",
+      "motif": "approach"
+    },
+    {
+      "a": "AWE-037",
+      "b": "AWE-038",
+      "motif": "echo"
+    },
+    {
+      "a": "AWE-061",
+      "b": "AWE-062",
+      "motif": "echo"
+    },
+    {
+      "a": "AWE-063",
+      "b": "AWE-064",
+      "motif": "echo"
+    },
+    {
+      "a": "AWE-022",
+      "b": "AWE-023",
+      "motif": "align"
+    },
+    {
+      "a": "AWE-023",
+      "b": "AWE-024",
+      "motif": "align"
+    },
+    {
+      "a": "AWE-101",
+      "b": "AWE-102",
+      "motif": "align"
+    },
+    {
+      "a": "AWE-109",
+      "b": "AWE-110",
+      "motif": "align"
+    },
+    {
+      "a": "AWE-083",
+      "b": "AWE-084",
+      "motif": "echo"
+    }
+  ]
+}

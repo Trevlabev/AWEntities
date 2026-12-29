@@ -1,0 +1,1013 @@
+{
+  "source_commit": "be3cbfbbaf9c98e221f7a595064280ebbd8c500d",
+  "maps": {
+    "interstice": {
+      "contact": "assets/interstice-contact.webp",
+      "incidence": "assets/interstice-incidence.webp",
+      "world_size": [
+        696,
+        552
+      ],
+      "raster_size": [
+        928,
+        736
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          176.0,
+          176.0
+        ],
+        [
+          752.0,
+          176.0
+        ],
+        [
+          176.0,
+          496.0
+        ],
+        [
+          752.0,
+          496.0
+        ],
+        [
+          464.0,
+          528.0
+        ]
+      ],
+      "material": "interstice",
+      "glossy": true
+    },
+    "reception": {
+      "contact": "assets/reception-contact.webp",
+      "incidence": "assets/reception-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 4,
+      "lights": [
+        [
+          208.0,
+          144.0
+        ],
+        [
+          464.0,
+          144.0
+        ],
+        [
+          560.0,
+          304.0
+        ]
+      ],
+      "material": "marble",
+      "glossy": true
+    },
+    "orientation": {
+      "contact": "assets/orientation-contact.webp",
+      "incidence": "assets/orientation-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 4,
+      "lights": [
+        [
+          336.0,
+          112.0
+        ],
+        [
+          144.0,
+          240.0
+        ],
+        [
+          496.0,
+          240.0
+        ]
+      ],
+      "material": "terrazzo",
+      "glossy": true
+    },
+    "lab": {
+      "contact": "assets/lab-contact.webp",
+      "incidence": "assets/lab-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 5,
+      "lights": [
+        [
+          176.0,
+          144.0
+        ],
+        [
+          336.0,
+          144.0
+        ],
+        [
+          496.0,
+          144.0
+        ]
+      ],
+      "material": "epoxy",
+      "glossy": true
+    },
+    "operations": {
+      "contact": "assets/operations-contact.webp",
+      "incidence": "assets/operations-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 4,
+      "lights": [
+        [
+          336.0,
+          112.0
+        ],
+        [
+          144.0,
+          272.0
+        ],
+        [
+          496.0,
+          272.0
+        ]
+      ],
+      "material": "terrazzo",
+      "glossy": true
+    },
+    "road": {
+      "contact": "assets/road-contact.webp",
+      "incidence": "assets/road-incidence.webp",
+      "world_size": [
+        816,
+        528
+      ],
+      "raster_size": [
+        1088,
+        704
+      ],
+      "obstacles": 50,
+      "lights": [
+        [
+          208.0,
+          176.0
+        ],
+        [
+          720.0,
+          144.0
+        ],
+        [
+          880.0,
+          208.0
+        ]
+      ],
+      "material": "",
+      "glossy": false
+    },
+    "motel": {
+      "contact": "assets/motel-contact.webp",
+      "incidence": "assets/motel-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 4,
+      "lights": [
+        [
+          176.0,
+          112.0
+        ],
+        [
+          432.0,
+          144.0
+        ],
+        [
+          336.0,
+          336.0
+        ]
+      ],
+      "material": "wood",
+      "glossy": false
+    },
+    "hall": {
+      "contact": "assets/hall-contact.webp",
+      "incidence": "assets/hall-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 3,
+      "lights": [
+        [
+          208.0,
+          144.0
+        ],
+        [
+          432.0,
+          240.0
+        ],
+        [
+          560.0,
+          208.0
+        ]
+      ],
+      "material": "guest-hall",
+      "glossy": false
+    },
+    "thirteen": {
+      "contact": "assets/thirteen-contact.webp",
+      "incidence": "assets/thirteen-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 4,
+      "lights": [
+        [
+          176.0,
+          144.0
+        ],
+        [
+          464.0,
+          304.0
+        ],
+        [
+          368.0,
+          208.0
+        ]
+      ],
+      "material": "carpet",
+      "glossy": false
+    },
+    "clearing": {
+      "contact": "assets/clearing-contact.webp",
+      "incidence": "assets/clearing-incidence.webp",
+      "world_size": [
+        720,
+        480
+      ],
+      "raster_size": [
+        960,
+        640
+      ],
+      "obstacles": 51,
+      "lights": [
+        [
+          176.0,
+          176.0
+        ],
+        [
+          688.0,
+          400.0
+        ],
+        [
+          784.0,
+          496.0
+        ]
+      ],
+      "material": "",
+      "glossy": false
+    },
+    "office": {
+      "contact": "assets/office-contact.webp",
+      "incidence": "assets/office-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 3,
+      "lights": [
+        [
+          176.0,
+          176.0
+        ],
+        [
+          336.0,
+          176.0
+        ],
+        [
+          496.0,
+          176.0
+        ]
+      ],
+      "material": "wood",
+      "glossy": false
+    },
+    "service": {
+      "contact": "assets/service-contact.webp",
+      "incidence": "assets/service-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 3,
+      "lights": [
+        [
+          176.0,
+          176.0
+        ],
+        [
+          464.0,
+          176.0
+        ],
+        [
+          144.0,
+          240.0
+        ]
+      ],
+      "material": "archival",
+      "glossy": false
+    },
+    "relay": {
+      "contact": "assets/relay-contact.webp",
+      "incidence": "assets/relay-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 5,
+      "lights": [
+        [
+          144.0,
+          240.0
+        ],
+        [
+          336.0,
+          240.0
+        ],
+        [
+          528.0,
+          240.0
+        ]
+      ],
+      "material": "epoxy",
+      "glossy": true
+    },
+    "reservoir": {
+      "contact": "assets/reservoir-contact.webp",
+      "incidence": "assets/reservoir-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 5,
+      "lights": [
+        [
+          176.0,
+          144.0
+        ],
+        [
+          464.0,
+          144.0
+        ],
+        [
+          336.0,
+          272.0
+        ]
+      ],
+      "material": "epoxy",
+      "glossy": true
+    },
+    "archive": {
+      "contact": "assets/archive-contact.webp",
+      "incidence": "assets/archive-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 5,
+      "lights": [
+        [
+          176.0,
+          144.0
+        ],
+        [
+          464.0,
+          144.0
+        ],
+        [
+          528.0,
+          208.0
+        ]
+      ],
+      "material": "archival",
+      "glossy": false
+    },
+    "annex": {
+      "contact": "assets/annex-contact.webp",
+      "incidence": "assets/annex-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 6,
+      "lights": [
+        [
+          112.0,
+          112.0
+        ],
+        [
+          464.0,
+          144.0
+        ],
+        [
+          528.0,
+          272.0
+        ]
+      ],
+      "material": "archival",
+      "glossy": false
+    },
+    "guest04": {
+      "contact": "assets/guest04-contact.webp",
+      "incidence": "assets/guest04-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 6,
+      "lights": [
+        [
+          176.0,
+          144.0
+        ],
+        [
+          464.0,
+          144.0
+        ],
+        [
+          336.0,
+          304.0
+        ]
+      ],
+      "material": "guest04",
+      "glossy": false
+    },
+    "guest08": {
+      "contact": "assets/guest08-contact.webp",
+      "incidence": "assets/guest08-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 6,
+      "lights": [
+        [
+          176.0,
+          176.0
+        ],
+        [
+          496.0,
+          144.0
+        ],
+        [
+          368.0,
+          272.0
+        ]
+      ],
+      "material": "guest08",
+      "glossy": false
+    },
+    "guest12": {
+      "contact": "assets/guest12-contact.webp",
+      "incidence": "assets/guest12-incidence.webp",
+      "world_size": [
+        480,
+        288
+      ],
+      "raster_size": [
+        640,
+        384
+      ],
+      "obstacles": 6,
+      "lights": [
+        [
+          208.0,
+          144.0
+        ],
+        [
+          432.0,
+          208.0
+        ],
+        [
+          336.0,
+          304.0
+        ]
+      ],
+      "material": "guest12",
+      "glossy": false
+    },
+    "astral": {
+      "contact": "assets/astral-contact.webp",
+      "incidence": "assets/astral-incidence.webp",
+      "world_size": [
+        720,
+        480
+      ],
+      "raster_size": [
+        960,
+        640
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          144.0,
+          240.0
+        ],
+        [
+          816.0,
+          240.0
+        ],
+        [
+          464.0,
+          144.0
+        ]
+      ],
+      "material": "astral",
+      "glossy": true
+    },
+    "expedition": {
+      "contact": "assets/expedition-contact.webp",
+      "incidence": "assets/expedition-incidence.webp",
+      "world_size": [
+        600,
+        360
+      ],
+      "raster_size": [
+        800,
+        480
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          208.0,
+          176.0
+        ],
+        [
+          592.0,
+          176.0
+        ],
+        [
+          400.0,
+          336.0
+        ]
+      ],
+      "material": "expedition",
+      "glossy": false
+    },
+    "astral_approach": {
+      "contact": "assets/astral_approach-contact.webp",
+      "incidence": "assets/astral_approach-incidence.webp",
+      "world_size": [
+        768,
+        576
+      ],
+      "raster_size": [
+        1024,
+        768
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          176.0,
+          464.0
+        ],
+        [
+          848.0,
+          464.0
+        ],
+        [
+          496.0,
+          656.0
+        ]
+      ],
+      "material": "astral-approach",
+      "glossy": true
+    },
+    "astral_vault": {
+      "contact": "assets/astral_vault-contact.webp",
+      "incidence": "assets/astral_vault-incidence.webp",
+      "world_size": [
+        720,
+        480
+      ],
+      "raster_size": [
+        960,
+        640
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          336.0,
+          272.0
+        ],
+        [
+          496.0,
+          176.0
+        ],
+        [
+          752.0,
+          272.0
+        ]
+      ],
+      "material": "astral-vault",
+      "glossy": true
+    },
+    "dark_street": {
+      "contact": "assets/dark_street-contact.webp",
+      "incidence": "assets/dark_street-incidence.webp",
+      "world_size": [
+        816,
+        528
+      ],
+      "raster_size": [
+        1088,
+        704
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          240.0,
+          400.0
+        ],
+        [
+          816.0,
+          336.0
+        ],
+        [
+          528.0,
+          272.0
+        ],
+        [
+          528.0,
+          112.0
+        ]
+      ],
+      "material": "dark-street",
+      "glossy": true
+    },
+    "dark_station": {
+      "contact": "assets/dark_station-contact.webp",
+      "incidence": "assets/dark_station-incidence.webp",
+      "world_size": [
+        720,
+        432
+      ],
+      "raster_size": [
+        960,
+        576
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          304.0,
+          240.0
+        ],
+        [
+          624.0,
+          240.0
+        ],
+        [
+          496.0,
+          112.0
+        ]
+      ],
+      "material": "dark-station",
+      "glossy": true
+    },
+    "dark_platform": {
+      "contact": "assets/dark_platform-contact.webp",
+      "incidence": "assets/dark_platform-incidence.webp",
+      "world_size": [
+        768,
+        480
+      ],
+      "raster_size": [
+        1024,
+        640
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          528.0,
+          304.0
+        ],
+        [
+          816.0,
+          336.0
+        ],
+        [
+          272.0,
+          336.0
+        ]
+      ],
+      "material": "dark-platform",
+      "glossy": true
+    },
+    "listening_gorge": {
+      "contact": "assets/listening_gorge-contact.webp",
+      "incidence": "assets/listening_gorge-incidence.webp",
+      "world_size": [
+        720,
+        552
+      ],
+      "raster_size": [
+        960,
+        736
+      ],
+      "obstacles": 17,
+      "lights": [
+        [
+          176.0,
+          592.0
+        ],
+        [
+          272.0,
+          400.0
+        ],
+        [
+          688.0,
+          400.0
+        ],
+        [
+          464.0,
+          80.0
+        ]
+      ],
+      "material": "",
+      "glossy": false
+    },
+    "listening_vault": {
+      "contact": "assets/listening_vault-contact.webp",
+      "incidence": "assets/listening_vault-incidence.webp",
+      "world_size": [
+        648,
+        384
+      ],
+      "raster_size": [
+        864,
+        512
+      ],
+      "obstacles": 8,
+      "lights": [
+        [
+          176.0,
+          144.0
+        ],
+        [
+          688.0,
+          144.0
+        ],
+        [
+          432.0,
+          176.0
+        ]
+      ],
+      "material": "listening-vault",
+      "glossy": false
+    },
+    "dark_lost_property": {
+      "contact": "assets/dark_lost_property-contact.webp",
+      "incidence": "assets/dark_lost_property-incidence.webp",
+      "world_size": [
+        456,
+        336
+      ],
+      "raster_size": [
+        608,
+        448
+      ],
+      "obstacles": 4,
+      "lights": [
+        [
+          304.0,
+          176.0
+        ],
+        [
+          304.0,
+          336.0
+        ]
+      ],
+      "material": "dark-lost-property",
+      "glossy": true
+    },
+    "astral_archive": {
+      "contact": "assets/astral_archive-contact.webp",
+      "incidence": "assets/astral_archive-incidence.webp",
+      "world_size": [
+        864,
+        600
+      ],
+      "raster_size": [
+        1152,
+        800
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          272.0,
+          432.0
+        ],
+        [
+          880.0,
+          432.0
+        ],
+        [
+          592.0,
+          304.0
+        ]
+      ],
+      "material": "astral-archive",
+      "glossy": true
+    },
+    "astral_gallery": {
+      "contact": "assets/astral_gallery-contact.webp",
+      "incidence": "assets/astral_gallery-incidence.webp",
+      "world_size": [
+        864,
+        624
+      ],
+      "raster_size": [
+        1152,
+        832
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          240.0,
+          592.0
+        ],
+        [
+          336.0,
+          272.0
+        ],
+        [
+          816.0,
+          240.0
+        ]
+      ],
+      "material": "astral-gallery",
+      "glossy": true
+    },
+    "astral_tribunal": {
+      "contact": "assets/astral_tribunal-contact.webp",
+      "incidence": "assets/astral_tribunal-incidence.webp",
+      "world_size": [
+        912,
+        648
+      ],
+      "raster_size": [
+        1216,
+        864
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          240.0,
+          464.0
+        ],
+        [
+          976.0,
+          464.0
+        ],
+        [
+          592.0,
+          272.0
+        ]
+      ],
+      "material": "astral-tribunal",
+      "glossy": true
+    },
+    "dark_underpass": {
+      "contact": "assets/dark_underpass-contact.webp",
+      "incidence": "assets/dark_underpass-incidence.webp",
+      "world_size": [
+        840,
+        576
+      ],
+      "raster_size": [
+        1120,
+        768
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          368.0,
+          592.0
+        ],
+        [
+          240.0,
+          272.0
+        ],
+        [
+          464.0,
+          464.0
+        ],
+        [
+          880.0,
+          240.0
+        ]
+      ],
+      "material": "dark-underpass",
+      "glossy": true
+    },
+    "dark_signal_house": {
+      "contact": "assets/dark_signal_house-contact.webp",
+      "incidence": "assets/dark_signal_house-incidence.webp",
+      "world_size": [
+        792,
+        600
+      ],
+      "raster_size": [
+        1056,
+        800
+      ],
+      "obstacles": 0,
+      "lights": [
+        [
+          240.0,
+          272.0
+        ],
+        [
+          816.0,
+          272.0
+        ],
+        [
+          496.0,
+          336.0
+        ],
+        [
+          496.0,
+          656.0
+        ]
+      ],
+      "material": "dark-signal-house",
+      "glossy": true
+    }
+  },
+  "cell_world": 24,
+  "pixels_per_cell": 32
+}

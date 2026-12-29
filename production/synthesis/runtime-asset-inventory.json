@@ -1,0 +1,825 @@
+{
+  "baseline": "be3cbfbbaf9c98e221f7a595064280ebbd8c500d",
+  "integrated_onto": "4a845bde4181fc88dc74e6f4a0707ce63da785c5",
+  "files": [
+    {
+      "path": "assets/cinematic/portraits/expressions/cal-concern.webp",
+      "sha256": "6f87068256fdc6f64b83e2c2a0ba40892e07f4a32d499f7783fb8ba644fef40c",
+      "supplied_sha256": "6f87068256fdc6f64b83e2c2a0ba40892e07f4a32d499f7783fb8ba644fef40c",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/cal-focused.webp",
+      "sha256": "c56a33924debeabd3c0c3bec35b9e5746d54d2d7b25daf4836e98939cdead0f9",
+      "supplied_sha256": "c56a33924debeabd3c0c3bec35b9e5746d54d2d7b25daf4836e98939cdead0f9",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/cal-relieved.webp",
+      "sha256": "c58e9bcbd1983b67d60cde30831e9885bf7bc086f4fdcb638c5fb6f56ae0a8f6",
+      "supplied_sha256": "c58e9bcbd1983b67d60cde30831e9885bf7bc086f4fdcb638c5fb6f56ae0a8f6",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/inez-concern.webp",
+      "sha256": "8b5d10132674c40915a0b199bf2690c8121124a9614e6531d07cc5bf1208eaef",
+      "supplied_sha256": "8b5d10132674c40915a0b199bf2690c8121124a9614e6531d07cc5bf1208eaef",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/inez-focused.webp",
+      "sha256": "8ed5132f79f674a7bf8f739d6a9c7a449bba312d600f8e0b53fed084a1500514",
+      "supplied_sha256": "8ed5132f79f674a7bf8f739d6a9c7a449bba312d600f8e0b53fed084a1500514",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/inez-relieved.webp",
+      "sha256": "f74f7eefa1acc8f48c46cba165818799ab9cc146e1b153aa73a445913d2f4518",
+      "supplied_sha256": "f74f7eefa1acc8f48c46cba165818799ab9cc146e1b153aa73a445913d2f4518",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/occupant-concern.webp",
+      "sha256": "89278cf295c477bd3358b461d5ff10071a9f58c1c5b32e5f18a8da2884c736e2",
+      "supplied_sha256": "89278cf295c477bd3358b461d5ff10071a9f58c1c5b32e5f18a8da2884c736e2",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/occupant-focused.webp",
+      "sha256": "0e52f9beec7627bf333db60810bb2808f0a49955cfb34702a9edab1665b0ebf0",
+      "supplied_sha256": "0e52f9beec7627bf333db60810bb2808f0a49955cfb34702a9edab1665b0ebf0",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/occupant-relieved.webp",
+      "sha256": "84fe720629e331d2082e5f03bdb58c8874ffa010f6114c070afead3183509b2f",
+      "supplied_sha256": "84fe720629e331d2082e5f03bdb58c8874ffa010f6114c070afead3183509b2f",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/vale-concern.webp",
+      "sha256": "8e6277d31c7759089c09a787d8720fdd353491ffc3f6c2240125603ba66d17e1",
+      "supplied_sha256": "8e6277d31c7759089c09a787d8720fdd353491ffc3f6c2240125603ba66d17e1",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/vale-focused.webp",
+      "sha256": "73af154f56de87a8e7277c38cfc2b341ee7ba420ea2acbb786dfec16aa59009e",
+      "supplied_sha256": "73af154f56de87a8e7277c38cfc2b341ee7ba420ea2acbb786dfec16aa59009e",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/cinematic/portraits/expressions/vale-relieved.webp",
+      "sha256": "1a5454b6407818b083041b15c41bcaf6134cc63493540e39c56b2365c9c92cf8",
+      "supplied_sha256": "1a5454b6407818b083041b15c41bcaf6134cc63493540e39c56b2365c9c92cf8",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-010-to-011.png",
+      "sha256": "458ccb9c91b6f0790e16a9444688d7bf072cd8566a4c494a0384a81cdb4eddc8",
+      "supplied_sha256": "458ccb9c91b6f0790e16a9444688d7bf072cd8566a4c494a0384a81cdb4eddc8",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-011-to-012.png",
+      "sha256": "13d8050a0adb47412990a906defa9c7522a3937d0bcb8d49dd2fdb1e09d52447",
+      "supplied_sha256": "13d8050a0adb47412990a906defa9c7522a3937d0bcb8d49dd2fdb1e09d52447",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-013-to-014.png",
+      "sha256": "f562cffc14fb9aa57c0268d42aca1ab2345bf3679ae32218512b4044c24abe2d",
+      "supplied_sha256": "f562cffc14fb9aa57c0268d42aca1ab2345bf3679ae32218512b4044c24abe2d",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-014-to-015.png",
+      "sha256": "c804d42be8ff00501166a0e5c467d3a3ebdf76c06c5f167d4e4773da9271d301",
+      "supplied_sha256": "c804d42be8ff00501166a0e5c467d3a3ebdf76c06c5f167d4e4773da9271d301",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-016-to-017.png",
+      "sha256": "a7ee6cdf4914e4ac97037e94adba928753ed44c69b8e46844cb4d1a2d9cc00fd",
+      "supplied_sha256": "a7ee6cdf4914e4ac97037e94adba928753ed44c69b8e46844cb4d1a2d9cc00fd",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-017-to-018.png",
+      "sha256": "d3e68e6429db4aefa8256f446bdbe7e093df9d78499acfa9c3bdc199b69a37b9",
+      "supplied_sha256": "d3e68e6429db4aefa8256f446bdbe7e093df9d78499acfa9c3bdc199b69a37b9",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-022-to-023.png",
+      "sha256": "9f049feb832e0d0b01af2b13af06550382e7ced3abfcee5f590b615cc64721e9",
+      "supplied_sha256": "9f049feb832e0d0b01af2b13af06550382e7ced3abfcee5f590b615cc64721e9",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-023-to-024.png",
+      "sha256": "3ac9a5457400290baf0ca86024bab22085b0dc8df5324315d07d87dbc3e4e1c3",
+      "supplied_sha256": "3ac9a5457400290baf0ca86024bab22085b0dc8df5324315d07d87dbc3e4e1c3",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-028-to-029.png",
+      "sha256": "eb359f75309af62e8e9c6cd7341d76fd0e742ec3dee54694cd50900f6ce3c1d8",
+      "supplied_sha256": "eb359f75309af62e8e9c6cd7341d76fd0e742ec3dee54694cd50900f6ce3c1d8",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-029-to-030.png",
+      "sha256": "33e928bf88688578c543906538cb76d219da5ae37286fc9dcf417c51345ac6da",
+      "supplied_sha256": "33e928bf88688578c543906538cb76d219da5ae37286fc9dcf417c51345ac6da",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-037-to-038.png",
+      "sha256": "4b1a844e2869663da974c682277bf525e2482d1f62ca1067cff97ef4c9ab2e5d",
+      "supplied_sha256": "4b1a844e2869663da974c682277bf525e2482d1f62ca1067cff97ef4c9ab2e5d",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-038-to-039.png",
+      "sha256": "fde5a0c742bf8e34373368406b72db2e4a48dbb97a96113335fa5cbf0921cac2",
+      "supplied_sha256": "fde5a0c742bf8e34373368406b72db2e4a48dbb97a96113335fa5cbf0921cac2",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-061-to-062.png",
+      "sha256": "d397c1e816299467e67c7a72bda734f468119d3c42e0abf2902035d38fad918f",
+      "supplied_sha256": "d397c1e816299467e67c7a72bda734f468119d3c42e0abf2902035d38fad918f",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-063-to-064.png",
+      "sha256": "7570530e76c6290de991d3f83b89e99d4287fe50d622adec42e323508a97803f",
+      "supplied_sha256": "7570530e76c6290de991d3f83b89e99d4287fe50d622adec42e323508a97803f",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-083-to-084.png",
+      "sha256": "a1b157b318c1a95a2308c213e2296599249a54cd454db93340c972eb13329728",
+      "supplied_sha256": "a1b157b318c1a95a2308c213e2296599249a54cd454db93340c972eb13329728",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-085-to-086.png",
+      "sha256": "623bf1e6637c5961ce75e847fb0e614cd06d8584e7ddd8e1d893138dc1083b2e",
+      "supplied_sha256": "623bf1e6637c5961ce75e847fb0e614cd06d8584e7ddd8e1d893138dc1083b2e",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-093-to-094.png",
+      "sha256": "8a5a349823a6e1eaca31720dd65b02669ff759bb5445041ee2cd39cfc88dfce9",
+      "supplied_sha256": "8a5a349823a6e1eaca31720dd65b02669ff759bb5445041ee2cd39cfc88dfce9",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-101-to-102.png",
+      "sha256": "05f901e23c322f30f4a2b80df194ba716a1ce60596efb086592c62450574b808",
+      "supplied_sha256": "05f901e23c322f30f4a2b80df194ba716a1ce60596efb086592c62450574b808",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/sprites/manifestation/AWE-109-to-110.png",
+      "sha256": "4652bbff25145f176ae8211485532ebd2c6fcea3617d45ac4262c26f243821fa",
+      "supplied_sha256": "4652bbff25145f176ae8211485532ebd2c6fcea3617d45ac4262c26f243821fa",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/annex-contact.webp",
+      "sha256": "f8b4984d14fea6387a5de58b3bb0269be19b344261ba1ad33e7aecc99955a6d4",
+      "supplied_sha256": "f8b4984d14fea6387a5de58b3bb0269be19b344261ba1ad33e7aecc99955a6d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/annex-incidence.webp",
+      "sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "supplied_sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/archive-contact.webp",
+      "sha256": "852b9363597401d40bdd380e2fd8eac055a88ca4808988d5cca1b2a7ba5d3b14",
+      "supplied_sha256": "852b9363597401d40bdd380e2fd8eac055a88ca4808988d5cca1b2a7ba5d3b14",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/archive-incidence.webp",
+      "sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "supplied_sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral-contact.webp",
+      "sha256": "e37e9bcb225e3c195ace0a8c2123e3ad836183224edd377ab552a14cba81e007",
+      "supplied_sha256": "e37e9bcb225e3c195ace0a8c2123e3ad836183224edd377ab552a14cba81e007",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral-incidence.webp",
+      "sha256": "d31ce2dd04d7146564c1328634c92d1d1f1c6a7c1627987bfae16bb921e00e4b",
+      "supplied_sha256": "d31ce2dd04d7146564c1328634c92d1d1f1c6a7c1627987bfae16bb921e00e4b",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral_approach-contact.webp",
+      "sha256": "3feb83ad266f2a15f19586bc96519ba5feac0aae50951c59ad07daa94d76322b",
+      "supplied_sha256": "3feb83ad266f2a15f19586bc96519ba5feac0aae50951c59ad07daa94d76322b",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral_approach-incidence.webp",
+      "sha256": "91fa9753c5868461601582f7b5e478fbaa6a1c039e69c8cb9fb1bb8d564779fd",
+      "supplied_sha256": "91fa9753c5868461601582f7b5e478fbaa6a1c039e69c8cb9fb1bb8d564779fd",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral_archive-contact.webp",
+      "sha256": "9e54cadb79d7778bd6919dc634afa46d65316e4defe5d0dd2e0bd666657cf760",
+      "supplied_sha256": "9e54cadb79d7778bd6919dc634afa46d65316e4defe5d0dd2e0bd666657cf760",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral_archive-incidence.webp",
+      "sha256": "00f6109797a3ffd3a5ed6daf54ab41333a29f557c796bc4d5a6991a414c163a0",
+      "supplied_sha256": "00f6109797a3ffd3a5ed6daf54ab41333a29f557c796bc4d5a6991a414c163a0",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral_gallery-contact.webp",
+      "sha256": "d1a48a5592e79455014476dbc94f7d1fb4030ed39ea0864021b99154c701cd7d",
+      "supplied_sha256": "d1a48a5592e79455014476dbc94f7d1fb4030ed39ea0864021b99154c701cd7d",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral_gallery-incidence.webp",
+      "sha256": "d5c01809d2446642931e38c8908d8f45ca2ffe3d2dcf59cb9f0102cd7c7d941e",
+      "supplied_sha256": "d5c01809d2446642931e38c8908d8f45ca2ffe3d2dcf59cb9f0102cd7c7d941e",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral_tribunal-contact.webp",
+      "sha256": "68e05bd8520eab39b5f3600a6a708826c4663b5254702a388bfee332d8d1b982",
+      "supplied_sha256": "68e05bd8520eab39b5f3600a6a708826c4663b5254702a388bfee332d8d1b982",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral_tribunal-incidence.webp",
+      "sha256": "dac125a8011a36bb10037e02f9247fd48e659e8b4b1cc314a87e3afbb3b371cd",
+      "supplied_sha256": "dac125a8011a36bb10037e02f9247fd48e659e8b4b1cc314a87e3afbb3b371cd",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral_vault-contact.webp",
+      "sha256": "a1b0e6fc261bcc29018664f89ce3042f260b919afd588ca5305e7248d448fc5f",
+      "supplied_sha256": "a1b0e6fc261bcc29018664f89ce3042f260b919afd588ca5305e7248d448fc5f",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/astral_vault-incidence.webp",
+      "sha256": "e1ed3814c6bc14c189a7f33dd92ccf2e55131d55fd3caf2ad3a9cf733fa810c3",
+      "supplied_sha256": "e1ed3814c6bc14c189a7f33dd92ccf2e55131d55fd3caf2ad3a9cf733fa810c3",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/clearing-contact.webp",
+      "sha256": "154eaa5c949471c3b2ab95f542cfd28185dff6d64803fbf128d758007a532f1b",
+      "supplied_sha256": "154eaa5c949471c3b2ab95f542cfd28185dff6d64803fbf128d758007a532f1b",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/clearing-incidence.webp",
+      "sha256": "f62ae104aa3f0d68045dc20a6f805382f4e054c4d27eae07b2feec092f4751cf",
+      "supplied_sha256": "f62ae104aa3f0d68045dc20a6f805382f4e054c4d27eae07b2feec092f4751cf",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_lost_property-contact.webp",
+      "sha256": "c8cc97a01874a8fa31f1d93c08ad801b19d4d97983d8d45df63b986f43dbe112",
+      "supplied_sha256": "c8cc97a01874a8fa31f1d93c08ad801b19d4d97983d8d45df63b986f43dbe112",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_lost_property-incidence.webp",
+      "sha256": "077ca7156be739d2d0b17ab5b313df290c049279de21a9a2ce53f83cf8fb9628",
+      "supplied_sha256": "077ca7156be739d2d0b17ab5b313df290c049279de21a9a2ce53f83cf8fb9628",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_platform-contact.webp",
+      "sha256": "d8c97866d621bcb5f49d4078e82c3d73f0291296ccb460dc9eabad2f81579237",
+      "supplied_sha256": "d8c97866d621bcb5f49d4078e82c3d73f0291296ccb460dc9eabad2f81579237",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_platform-incidence.webp",
+      "sha256": "d769dbec215cd1340bac371c4e4cb863469ec4726b8bf50ed950f9c9209547c7",
+      "supplied_sha256": "d769dbec215cd1340bac371c4e4cb863469ec4726b8bf50ed950f9c9209547c7",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_signal_house-contact.webp",
+      "sha256": "2af2091303ed7f75be9a92f36255b3d12fe9f1edf151182b2ed11f4549f27c6a",
+      "supplied_sha256": "2af2091303ed7f75be9a92f36255b3d12fe9f1edf151182b2ed11f4549f27c6a",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_signal_house-incidence.webp",
+      "sha256": "0bc2d0da2fc90218f5318437d655bd43613caa79d33674069a926039b31de434",
+      "supplied_sha256": "0bc2d0da2fc90218f5318437d655bd43613caa79d33674069a926039b31de434",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_station-contact.webp",
+      "sha256": "2473fae40dc6fadb153952107adf3defc0e9a0db456ed8139885841f9a62d67f",
+      "supplied_sha256": "2473fae40dc6fadb153952107adf3defc0e9a0db456ed8139885841f9a62d67f",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_station-incidence.webp",
+      "sha256": "66165f123cc1c81aa6365d534d6426e784f2a85d2349edfa035dcb1a51cef229",
+      "supplied_sha256": "66165f123cc1c81aa6365d534d6426e784f2a85d2349edfa035dcb1a51cef229",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_street-contact.webp",
+      "sha256": "103ac4c1719b47667e08acd17d001a229a2f5c0efe7164f5f745621193a37b28",
+      "supplied_sha256": "103ac4c1719b47667e08acd17d001a229a2f5c0efe7164f5f745621193a37b28",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_street-incidence.webp",
+      "sha256": "dd53410d6876b6e5496c3a14a71be74f74d8d445e14cbb8277d38a081d43447c",
+      "supplied_sha256": "dd53410d6876b6e5496c3a14a71be74f74d8d445e14cbb8277d38a081d43447c",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_underpass-contact.webp",
+      "sha256": "d3df9cadf1cc65af45b582117641f1db36c40a95e9b10ee967211e7b82c5a0c8",
+      "supplied_sha256": "d3df9cadf1cc65af45b582117641f1db36c40a95e9b10ee967211e7b82c5a0c8",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/dark_underpass-incidence.webp",
+      "sha256": "2fdc137fe05d0dc4990a0161857cde3b4ad856f6a39589c8d65f72d37e052d1c",
+      "supplied_sha256": "2fdc137fe05d0dc4990a0161857cde3b4ad856f6a39589c8d65f72d37e052d1c",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/expedition-contact.webp",
+      "sha256": "e330fdf06c3da4900e6b898c727874b7208d4cce7d1c78f13786c6a5cc5d3885",
+      "supplied_sha256": "e330fdf06c3da4900e6b898c727874b7208d4cce7d1c78f13786c6a5cc5d3885",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/expedition-incidence.webp",
+      "sha256": "8bc3c5860e2442d0af8b8e2a35ee2e7901ecd78780b5b28c5dbc849df8de96b8",
+      "supplied_sha256": "8bc3c5860e2442d0af8b8e2a35ee2e7901ecd78780b5b28c5dbc849df8de96b8",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/guest04-contact.webp",
+      "sha256": "e5421f450bdc62fa172fe7de01197cbac75b66eeb3867c59c25ad273ca75dccd",
+      "supplied_sha256": "e5421f450bdc62fa172fe7de01197cbac75b66eeb3867c59c25ad273ca75dccd",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/guest04-incidence.webp",
+      "sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "supplied_sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/guest08-contact.webp",
+      "sha256": "3aeca16b5324d96e9f03c2abc2fe67c29dee9d4355c7cbb1eab9b81546972fec",
+      "supplied_sha256": "3aeca16b5324d96e9f03c2abc2fe67c29dee9d4355c7cbb1eab9b81546972fec",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/guest08-incidence.webp",
+      "sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "supplied_sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/guest12-contact.webp",
+      "sha256": "8d301b065a418c614778ef6ac56d0ded896e86f08382f7a55e0f1f0c1b7a73a4",
+      "supplied_sha256": "8d301b065a418c614778ef6ac56d0ded896e86f08382f7a55e0f1f0c1b7a73a4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/guest12-incidence.webp",
+      "sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "supplied_sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/hall-contact.webp",
+      "sha256": "f4a5ef7d67fbae19b665ef8f9f852bbb18baf761841c0e1f6ede19c48e0236ad",
+      "supplied_sha256": "f4a5ef7d67fbae19b665ef8f9f852bbb18baf761841c0e1f6ede19c48e0236ad",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/hall-incidence.webp",
+      "sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "supplied_sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/interstice-contact.webp",
+      "sha256": "50c274b9a04e6525d48ea143c12821ef117597def1e9f723771a6ac9cc3b3c15",
+      "supplied_sha256": "50c274b9a04e6525d48ea143c12821ef117597def1e9f723771a6ac9cc3b3c15",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/interstice-incidence.webp",
+      "sha256": "3b11b43b1203f9538d0eea23892c8b48ab29b7b30902f77621813806a0da98fe",
+      "supplied_sha256": "3b11b43b1203f9538d0eea23892c8b48ab29b7b30902f77621813806a0da98fe",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/lab-contact.webp",
+      "sha256": "bf224849b3dd57a35ef534916773f1a3bed561c343ad3ec35ecba2b614874e9e",
+      "supplied_sha256": "bf224849b3dd57a35ef534916773f1a3bed561c343ad3ec35ecba2b614874e9e",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/lab-incidence.webp",
+      "sha256": "a346c2634730955ccb6bf88b1ac10390f37529617db18fae3aa378efb49d2011",
+      "supplied_sha256": "a346c2634730955ccb6bf88b1ac10390f37529617db18fae3aa378efb49d2011",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/listening_gorge-contact.webp",
+      "sha256": "214ebf4cd9da90fcb07d95764101c02409b1b19e5634be60830b31707dae2c42",
+      "supplied_sha256": "214ebf4cd9da90fcb07d95764101c02409b1b19e5634be60830b31707dae2c42",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/listening_gorge-incidence.webp",
+      "sha256": "db4cfb16ec456fea32043b831a3e407a51492c49bb343adaec5702d9ebcef23c",
+      "supplied_sha256": "db4cfb16ec456fea32043b831a3e407a51492c49bb343adaec5702d9ebcef23c",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/listening_vault-contact.webp",
+      "sha256": "e4510c114f8a4f0f5e432f35d265787665bb769243b55c577822dea22c9282db",
+      "supplied_sha256": "e4510c114f8a4f0f5e432f35d265787665bb769243b55c577822dea22c9282db",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/listening_vault-incidence.webp",
+      "sha256": "02d3a8c93b6430ea31953efdf206b8eca69fa3fa03c0378faba15db18264b30d",
+      "supplied_sha256": "02d3a8c93b6430ea31953efdf206b8eca69fa3fa03c0378faba15db18264b30d",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/motel-contact.webp",
+      "sha256": "38f4fab045daeb7dc4a67ae686d73fb3dfa42648c8f7a3995304fe152cc4b1a4",
+      "supplied_sha256": "38f4fab045daeb7dc4a67ae686d73fb3dfa42648c8f7a3995304fe152cc4b1a4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/motel-incidence.webp",
+      "sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "supplied_sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/office-contact.webp",
+      "sha256": "30615c514e60a4086b3a4af48e2cf5fb00f7cf9b9a2f87188d6a1f17486b31eb",
+      "supplied_sha256": "30615c514e60a4086b3a4af48e2cf5fb00f7cf9b9a2f87188d6a1f17486b31eb",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/office-incidence.webp",
+      "sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "supplied_sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/operations-contact.webp",
+      "sha256": "3afe1995979b72b9ec47888574bf04422ddb53e68275c49e2ec4411347b046bc",
+      "supplied_sha256": "3afe1995979b72b9ec47888574bf04422ddb53e68275c49e2ec4411347b046bc",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/operations-incidence.webp",
+      "sha256": "e5eaa2da82f2b9c95b27364af39affe0760783721e4362c9f0549ec30b3d9130",
+      "supplied_sha256": "e5eaa2da82f2b9c95b27364af39affe0760783721e4362c9f0549ec30b3d9130",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/orientation-contact.webp",
+      "sha256": "6fad04151d02d40f75887d8c41c8e5c5024e68841e3f3f84cbb84778babde52d",
+      "supplied_sha256": "6fad04151d02d40f75887d8c41c8e5c5024e68841e3f3f84cbb84778babde52d",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/orientation-incidence.webp",
+      "sha256": "37fd2aec29a207b3ea97d4102f40dd108a98528dce801346b91f7525313c8276",
+      "supplied_sha256": "37fd2aec29a207b3ea97d4102f40dd108a98528dce801346b91f7525313c8276",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/reception-contact.webp",
+      "sha256": "ec6574e48eadef8b3625d4b342ecd4774fb99e4430a94e16c0cb248260d93899",
+      "supplied_sha256": "ec6574e48eadef8b3625d4b342ecd4774fb99e4430a94e16c0cb248260d93899",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/reception-incidence.webp",
+      "sha256": "d8c41749b61052aa2c1717d3a77eac8771b38e391d5755b59fa06e6664d19531",
+      "supplied_sha256": "d8c41749b61052aa2c1717d3a77eac8771b38e391d5755b59fa06e6664d19531",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/relay-contact.webp",
+      "sha256": "1aa344e22f9f934e08b35055856409bb17715bed46535f0067a4b8286036a0f6",
+      "supplied_sha256": "1aa344e22f9f934e08b35055856409bb17715bed46535f0067a4b8286036a0f6",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/relay-incidence.webp",
+      "sha256": "4b21fd2c21c0cba0b2141518b228051b30e0317672460ba40a5069e5145232a2",
+      "supplied_sha256": "4b21fd2c21c0cba0b2141518b228051b30e0317672460ba40a5069e5145232a2",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/reservoir-contact.webp",
+      "sha256": "7078c1d8cd8c6bf259549eab3ca35794d5c565eb9e3265a8598e01425c39c28f",
+      "supplied_sha256": "7078c1d8cd8c6bf259549eab3ca35794d5c565eb9e3265a8598e01425c39c28f",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/reservoir-incidence.webp",
+      "sha256": "46de370ae49db6891295aacb6d9e4dae07948f141081679c5137238231a79f49",
+      "supplied_sha256": "46de370ae49db6891295aacb6d9e4dae07948f141081679c5137238231a79f49",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/road-contact.webp",
+      "sha256": "5503221d1bfc3875e40c30cf0922a8bd9515760bb69dd077c5e17d3b59837e3a",
+      "supplied_sha256": "5503221d1bfc3875e40c30cf0922a8bd9515760bb69dd077c5e17d3b59837e3a",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/road-incidence.webp",
+      "sha256": "62dd11ee6337f84329df41e189d7e62c8bdd0dae8fed0e0582daeddbef392697",
+      "supplied_sha256": "62dd11ee6337f84329df41e189d7e62c8bdd0dae8fed0e0582daeddbef392697",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/service-contact.webp",
+      "sha256": "0a12d7d9a0f213d80f9fa0e2e7717162e2bd6d9087f70694fa86000e1ce422af",
+      "supplied_sha256": "0a12d7d9a0f213d80f9fa0e2e7717162e2bd6d9087f70694fa86000e1ce422af",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/service-incidence.webp",
+      "sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "supplied_sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/thirteen-contact.webp",
+      "sha256": "f16a63af06b5b0cc2a9495f2e5651f35f748ed713f703a6c047953d0ad4a2653",
+      "supplied_sha256": "f16a63af06b5b0cc2a9495f2e5651f35f748ed713f703a6c047953d0ad4a2653",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/assets/thirteen-incidence.webp",
+      "sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "supplied_sha256": "4fb99d40f20c19732eede36f0c8a757f3dc6b37a2794897b896da0746a05e7d4",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/atmos/manifest.json",
+      "sha256": "a77700ac755b530d62c82ece638a72845de2b9f5e427de0b7433795e23565f9b",
+      "supplied_sha256": "a77700ac755b530d62c82ece638a72845de2b9f5e427de0b7433795e23565f9b",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/persona/cal-neutral-life.webp",
+      "sha256": "e1d2b40427fd88ee903fdfdd0e837b5a4b1f2650cb9ed7941a277d9b68c8bc89",
+      "supplied_sha256": "e1d2b40427fd88ee903fdfdd0e837b5a4b1f2650cb9ed7941a277d9b68c8bc89",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/persona/inez-neutral-life.webp",
+      "sha256": "fee1f9c1034f8a51a83abb164be7ea1ad72dc7b1ae9ca64d5eb503d05ab2ac40",
+      "supplied_sha256": "fee1f9c1034f8a51a83abb164be7ea1ad72dc7b1ae9ca64d5eb503d05ab2ac40",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/persona/june-neutral-life.webp",
+      "sha256": "516e30eba62a68ab449005fdf93f7f8122d0b06951d3e7712661e3c9b75d1616",
+      "supplied_sha256": "516e30eba62a68ab449005fdf93f7f8122d0b06951d3e7712661e3c9b75d1616",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/persona/lena-neutral-life.webp",
+      "sha256": "00e7491a5c943eee5ed567245776fd2f654befc49190be57824b92db67f0fb93",
+      "supplied_sha256": "00e7491a5c943eee5ed567245776fd2f654befc49190be57824b92db67f0fb93",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/persona/mara-neutral-life.webp",
+      "sha256": "6d5b8babac2ad734d77a7ccc14593a65231fe27b8940d283c677d3e3ebb20297",
+      "supplied_sha256": "6d5b8babac2ad734d77a7ccc14593a65231fe27b8940d283c677d3e3ebb20297",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/persona/occupant-neutral-life.webp",
+      "sha256": "a4b1552df45c5ef6ef8f38c205e4bd508f05ec5c72c53428271e965fccc42b93",
+      "supplied_sha256": "a4b1552df45c5ef6ef8f38c205e4bd508f05ec5c72c53428271e965fccc42b93",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/persona/officer-neutral-life.webp",
+      "sha256": "f42a40fbef5cbf2030714e5907a8928183f2e4cc1dd298a30078fc22f5d0218c",
+      "supplied_sha256": "f42a40fbef5cbf2030714e5907a8928183f2e4cc1dd298a30078fc22f5d0218c",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/persona/rhea-neutral-life.webp",
+      "sha256": "9ec83db328a902cef1c8c02acb9fa69558279381fa849ed57f3fa1b0201f370d",
+      "supplied_sha256": "9ec83db328a902cef1c8c02acb9fa69558279381fa849ed57f3fa1b0201f370d",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "assets/synthesis/persona/vale-neutral-life.webp",
+      "sha256": "d50d75fd8a2de10b961aa868b6c8bb87d08d570c5a130ff82a999a70bd19b9bb",
+      "supplied_sha256": "d50d75fd8a2de10b961aa868b6c8bb87d08d570c5a130ff82a999a70bd19b9bb",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "data/synthesis/archivist-records.json",
+      "sha256": "9d979200e325a5f78dd5e136af384ff29b9eb5ec6962d2ad86c62d6bb11625ad",
+      "supplied_sha256": "9d979200e325a5f78dd5e136af384ff29b9eb5ec6962d2ad86c62d6bb11625ad",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "data/synthesis/ethology-profiles.json",
+      "sha256": "ca5129c074610483a08584a2982bf1c21413d300f54b94b1ed770457e24282af",
+      "supplied_sha256": "ca5129c074610483a08584a2982bf1c21413d300f54b94b1ed770457e24282af",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "data/synthesis/persona-cues.json",
+      "sha256": "e55c7cedf1228e0082792464514cc6769f27744e0213a1b9bc7149b0d487ae4e",
+      "supplied_sha256": "e55c7cedf1228e0082792464514cc6769f27744e0213a1b9bc7149b0d487ae4e",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "scripts/synthesis/EvidenceWorkbench.gd",
+      "sha256": "d022bdbcfa1c89d7dc543e12cadffbd4865be3e4e4113df9ad518b69bfa7c43c",
+      "supplied_sha256": "ccaf6d106178a3f9892c068b541f9a8c2e78975f8915db7ac5d726e0d05c86e9",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": true
+    },
+    {
+      "path": "scripts/synthesis/Lightfield.gd",
+      "sha256": "9be39ec778689600e6d2b0fffcab1cbac000f412fe219f88120216772ebdf217",
+      "supplied_sha256": "efc70b308de17a13e522e828ca528999825dd4c44e0d6231894e2b3145a3eee6",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": true
+    },
+    {
+      "path": "scripts/synthesis/PersonaCues.gd",
+      "sha256": "da85983a33229711a06e36dbd6e3ce3ceda9e705eaa00a352c1534a9e88babdc",
+      "supplied_sha256": "da85983a33229711a06e36dbd6e3ce3ceda9e705eaa00a352c1534a9e88babdc",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    },
+    {
+      "path": "scripts/synthesis/PersonaMotion.gd",
+      "sha256": "5d2a4a949b8ccc42dffe2bca9c5b5d0e6a8fdb86ccde252a7bf1b04a5c6f18cd",
+      "supplied_sha256": "d0d6e1c81f77e4b42f1aa02eb4449822bd6149e7ac09b9c093ca4e1e6611f9d3",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": true
+    },
+    {
+      "path": "scripts/synthesis/ReserveEthology.gd",
+      "sha256": "7eed65cb743d05a100d3a562b4c55932478f6819176a00ec6c9d3682ed8e5ff3",
+      "supplied_sha256": "7eed65cb743d05a100d3a562b4c55932478f6819176a00ec6c9d3682ed8e5ff3",
+      "provenance": "GreenKappa Labs / PROJECT SYNTHESIS",
+      "modified_after_reconciliation": false
+    }
+  ]
+}

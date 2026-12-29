@@ -27,6 +27,11 @@ const InputBindings=preload("res://scripts/InputBindings.gd")
 const OutdoorWeather=preload("res://scripts/OutdoorWeather.gd")
 const AstralArchitecture=preload("res://scripts/AstralArchitecture.gd")
 const CreatureMotionShader=preload("res://scripts/CreatureMotion.gdshader")
+const SynthesisPersonaMotion=preload("res://scripts/synthesis/PersonaMotion.gd")
+const SynthesisPersonaCues=preload("res://scripts/synthesis/PersonaCues.gd")
+const SynthesisLightfield=preload("res://scripts/synthesis/Lightfield.gd")
+const SynthesisEvidence=preload("res://scripts/synthesis/EvidenceWorkbench.gd")
+const SynthesisEthology=preload("res://scripts/synthesis/ReserveEthology.gd")
 const KinesisBank=preload("res://scripts/KinesisMotionBank.gd")
 const KinesisActors=preload("res://scripts/KinesisActorBank.gd")
 const KinesisOverlay=preload("res://scripts/KinesisOverlay.gd")
@@ -139,6 +144,9 @@ var action_button:Button
 var observation_button:Button
 var projection_button:Button
 var interstice_occupants:Array=[]
+var synthesis_persona_cues:Dictionary={}
+var synthesis_evidence_data:Dictionary={}
+var synthesis_ethology=SynthesisEthology.new()
 var interstice_roster_signature=""
 var projection_tween:Tween
 var projection_skip=false
@@ -190,6 +198,10 @@ func _ready():
 	alternate.finished.connect(func():music_finished(alternate))
 	load_audio_preferences()
 	load_presentation_preferences()
+	# Cues are optional: install the reviewed JSON only after art/cue acceptance.
+	synthesis_persona_cues=SynthesisPersonaCues.read("res://data/synthesis/persona-cues.json")
+	synthesis_evidence_data=SynthesisPersonaCues.read("res://data/synthesis/archivist-records.json")
+	synthesis_ethology.configure(SynthesisPersonaCues.read("res://data/synthesis/ethology-profiles.json"))
 	manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/soundtrack-manifest.json"))
 	for row in manifest:
 		var key=str(row.get("key",""))
@@ -263,7 +275,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.52 ALPHA  /  KINESIS III",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.53 ALPHA  /  SYNTHESIS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -577,6 +589,7 @@ func load_map():
 	var atmosphere=LivingAtmosphere.new();atmosphere.configure(art_profiles.get(state.g.map,{}),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion);world.add_child(atmosphere)
 	var objects=world.get_node("Objects")
 	var composition=SpatialComposition.new();composition.configure(world,m_data,str(state.g.map),art_profiles.get(state.g.map,{}));world.add_child(composition);world.move_child(composition,world.get_node("FloorDetails").get_index())
+	SynthesisLightfield.install(world,str(state.g.map),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion)
 	wayfinding=FieldWayfinding.new();wayfinding.name="FieldWayfinding";world.add_child(wayfinding)
 	if state.g.map in ["road","clearing","listening_gorge"]:
 		var weather=OutdoorWeather.new();weather.configure(world,m_data,reduced_scene_motion);world.add_child(weather);world.move_child(weather,objects.get_index())
@@ -1529,16 +1542,12 @@ func _process(delta):
 				"AWE-007":
 					specimen.position.y=base_y+sin(phase*.95)*9.0;specimen.position.x=sin(phase*.85)*4.0;specimen.modulate.a=.68+.32*absf(sin(phase*1.3))
 			set_creature_phase(specimen,phase)
+	if not interstice_occupants.is_empty():
+		synthesis_ethology.apply_occupants(interstice_occupants,world_time,player.position if is_instance_valid(player) else Vector2(-10000,-10000),reduced_scene_motion or modal)
 	for row in interstice_occupants:
 		if not is_instance_valid(row.node):continue
 		var n:Sprite2D=row.node;var phase=world_time+float(row.phase)
-		n.position=row.home
-		n.modulate=Color.WHITE
-		if not reduced_scene_motion:
-			if row.zone=="autonomous":n.position+=Vector2(sin(phase*.8)*3.0,sin(phase*1.9)*2.1)
-			elif row.zone=="object":n.rotation=sin(phase*1.25)*.028
-			else:n.position.y+=sin(phase*1.1)*4.5;n.modulate.a=.82+.18*sin(phase*.8)
-		set_creature_phase(n,0.0 if reduced_scene_motion else phase)
+		set_creature_phase(n,0.0 if reduced_scene_motion or modal else phase)
 	if is_instance_valid(partner) and partner.visible:
 		set_creature_phase(partner,world_time*1.25 if walk_active else world_time)
 		set_creature_drive(partner,.35 if walk_active else 0.0,-1.0 if state.g.dir=="left" else 1.0)
@@ -2467,7 +2476,31 @@ func inspect_case_evidence(id:String,back:Callable):
 	var art=image(layer,texture(EVIDENCE_ART[id]),Vector2(27,53),Vector2(172,171));art.name="EvidenceArtwork";art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var sc=ScrollContainer.new();sc.position=Vector2(215,52);sc.size=Vector2(241,175);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var note=Label.new();note.text=body;note.custom_minimum_size.x=231;note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;note.add_theme_font_size_override("font_size",13);note.add_theme_color_override("font_color",PAPER);sc.add_child(note)
-	layer.add_child(button("BACK TO FILE",Vector2(22,242),Vector2(436,24),back))
+	# Preserve the filed record as the default mode. Only native-known IDs reach the workbench.
+	var known:Array=[]
+	for key in synthesis_evidence_data.get("records",{}):
+		if state.g.observations.has(key) or state.g.evidence.has(key):known.append(key)
+	var examination=SynthesisEvidence.new()
+	if examination.setup(synthesis_evidence_data,id,known,texture(EVIDENCE_ART[id])):
+		examination.name="EvidenceWorkbench"
+		examination.position=Vector2(22,48)
+		layer.add_child(examination)
+		examination.hide()
+		var toggle=button("EXAMINE",Vector2(22,242),Vector2(212,24),func():pass)
+		toggle.name="EvidenceExamineToggle"
+		toggle.pressed.connect(func():
+			examination.visible=not examination.visible
+			art.visible=not examination.visible
+			sc.visible=not examination.visible
+			toggle.text="ORIGINAL RECORD" if examination.visible else "EXAMINE"
+			if examination.visible:
+				var target=examination.get_node_or_null("Hotspot_1")
+				if target:target.grab_focus())
+		layer.add_child(toggle)
+		layer.add_child(button("BACK TO FILE",Vector2(246,242),Vector2(212,24),back))
+	else:
+		examination.free()
+		layer.add_child(button("BACK TO FILE",Vector2(22,242),Vector2(436,24),back))
 func show_orientation_debrief():
 	var d=state.orientation_details()
 	if not d.can_file:close_panel();return
@@ -2855,7 +2888,9 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	var icon=image(layer,RecruitAppearance.sprite_texture(state.recruit_appearance()) if recruit_style else texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite"
 	if recruit_style:
 		portrait.material=RecruitAppearance.material(state.recruit_appearance(),true);icon.material=RecruitAppearance.material(state.recruit_appearance(),false)
-	else:animate_speaker(icon,role,str(p.get("pose","talk")))
+	else:
+		animate_speaker(icon,role,str(p.get("pose","talk")))
+		SynthesisPersonaMotion.attach(portrait,role,reduced_scene_motion)
 	layer.add_child(label(str(p.speaker).to_upper(),Vector2(153,152),Vector2(306,20),14,GOLD))
 	rect(layer,Vector2(153,174),Vector2(302,1),Color("#6b8179"))
 	var sc=ScrollContainer.new();sc.position=Vector2(153,178);sc.size=Vector2(304,74);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
@@ -2887,8 +2922,7 @@ func advance_page():
 		role="recruit";p.speaker=state.g.name
 	var portrait="map-"+role
 	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
-	var expression=str(p.get("expression","neutral"))
-	if expression=="neutral" and p.get("pose","")=="concern":expression="concern"
+	var expression=SynthesisPersonaCues.expression(p,role,synthesis_persona_cues)
 	var face=speaker_portrait(role,expression)
 	if face!=null:show_speaker_page(p,role,face)
 	else:show_panel(p.speaker,p.text,[["CONTINUE",advance_page]],str(p.get("asset",portrait)))
@@ -3030,7 +3064,7 @@ func toggle_field_motion():
 	var trace=world.get_node_or_null("ReceiverTraceField") if is_instance_valid(world) else null
 	if trace:trace.reduced=reduced_scene_motion
 	if is_instance_valid(world):
-		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere","OutdoorWeather","LastCallField"]:
+		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere","OutdoorWeather","LastCallField","SynthesisLightfield"]:
 			var node=world.get_node_or_null(visual)
 			if node:node.set_reduced(reduced_scene_motion)
 		var clock=world.get_node_or_null("Objects/ReceptionClockField")

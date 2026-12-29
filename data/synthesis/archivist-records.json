@@ -1,0 +1,191 @@
+{
+  "baseline": "be3cbfbbaf9c98e221f7a595064280ebbd8c500d",
+  "records": {
+    "story-punchclock": {
+      "title": "Punch clock",
+      "art": "record-punchcards",
+      "hotspots": [
+        {
+          "label": "Cards",
+          "x": 0.25,
+          "y": 0.51,
+          "observed": "Two cards bear June’s signature, with stamps for yesterday and tomorrow.",
+          "inference": "Look for a second independent record before blaming the clock."
+        },
+        {
+          "label": "Clock face",
+          "x": 0.64,
+          "y": 0.32,
+          "observed": "The clock is stuck at ten.",
+          "inference": "A stopped mechanism alone cannot establish where or when June is."
+        },
+        {
+          "label": "Slot",
+          "x": 0.83,
+          "y": 0.43,
+          "observed": "The machine retains physical records.",
+          "inference": "The card is evidence; the clock is not a witness."
+        }
+      ],
+      "canonical_record": "June’s name is printed on two punch cards. Both bear her signature: one stamped yesterday, the other tomorrow. The clock is stuck at ten. Her mail might tell us whether this is a clock fault or a real discrepancy.",
+      "canonical_meaning": {
+        "fact": "June’s card has anomalous timing.",
+        "inference": "A time record is unreliable; it does not establish location.",
+        "source": "reception"
+      }
+    },
+    "story-quality-misdirected-mail": {
+      "title": "Misdirected mail",
+      "art": "record-mail",
+      "hotspots": [
+        {
+          "label": "Address",
+          "x": 0.33,
+          "y": 0.46,
+          "observed": "The delivery address is crossed out; June’s name remains.",
+          "inference": "The intended destination is uncertain, not her identity."
+        },
+        {
+          "label": "Postmark",
+          "x": 0.79,
+          "y": 0.43,
+          "observed": "The envelope is dated tomorrow.",
+          "inference": "A separate timing discrepancy can corroborate the punch card."
+        }
+      ],
+      "canonical_record": "The envelope is addressed to June, care of Personnel. Its delivery address is crossed out, but her name is untouched. Like her punch card, the envelope is dated tomorrow. Two independent records disagree with today's date.",
+      "canonical_meaning": {
+        "fact": "June’s mail provides a separate inconsistent record.",
+        "inference": "The anomaly is not limited to a single clock.",
+        "source": "reception"
+      }
+    },
+    "call": {
+      "title": "Unconnected telephone",
+      "art": "record-telephone",
+      "hotspots": [
+        {
+          "label": "Handset",
+          "x": 0.4,
+          "y": 0.29,
+          "observed": "A disconnected handset carried a woman’s voice asking which door takes her home.",
+          "inference": "Rhea considers the voice possibly June’s; recognition is not identification."
+        },
+        {
+          "label": "Cable",
+          "x": 0.77,
+          "y": 0.57,
+          "observed": "The call was logged seventeen years earlier despite happening now.",
+          "inference": "The logged timestamp and experienced event conflict."
+        }
+      ],
+      "canonical_record": "The disconnected handset carries a woman's voice: ‘Vale? The station says boarding. Which door takes me home?’ The call is logged seventeen years earlier, despite happening now. Rhea recognizes the voice as possibly June's.",
+      "canonical_meaning": {}
+    },
+    "clerk": {
+      "title": "Mara’s testimony",
+      "art": "record-testimony",
+      "hotspots": [
+        {
+          "label": "Statement",
+          "x": 0.37,
+          "y": 0.42,
+          "observed": "The clerk reports three guests pursued by a voice on the radio.",
+          "inference": "Witness testimony is useful but should be weighed against material evidence."
+        },
+        {
+          "label": "Key",
+          "x": 0.83,
+          "y": 0.69,
+          "observed": "The clerk gave the guests a key marked 13 although twelve rooms were registered.",
+          "inference": "An extra room is plausible; the key alone cannot establish its purpose."
+        }
+      ],
+      "canonical_record": "Three guests were pursued by a voice on the radio. The clerk gave them a key marked 13 despite the motel having twelve registered rooms.",
+      "canonical_meaning": {
+        "fact": "Three guests are absent without checkout; thirteenth key appears.",
+        "inference": "An extra space may be involved.",
+        "source": "motel"
+      }
+    },
+    "register": {
+      "title": "Guest register",
+      "art": "record-register",
+      "hotspots": [
+        {
+          "label": "Entries",
+          "x": 0.3,
+          "y": 0.4,
+          "observed": "The register lists rooms 1–12; three names were crossed out.",
+          "inference": "An altered record does not prove departure."
+        },
+        {
+          "label": "Reverse",
+          "x": 0.73,
+          "y": 0.4,
+          "observed": "The names appear on the reverse with “Safe. Do not retrieve.”",
+          "inference": "This suggests a protective possibility, not proof of the writer’s identity."
+        }
+      ],
+      "canonical_record": "The register contains rooms 1–12. Three names are crossed out, then repeated on the reverse: “Safe. Do not retrieve.”",
+      "canonical_meaning": {
+        "fact": "Rooms 04, 08, 12 are assigned; no checkout recorded.",
+        "inference": "Missing guests did not formally leave.",
+        "source": "motel"
+      }
+    },
+    "broadcast": {
+      "title": "Recorded signal",
+      "art": "record-signal",
+      "hotspots": [
+        {
+          "label": "Receiver",
+          "x": 0.42,
+          "y": 0.47,
+          "observed": "A copied voice repeatedly urged guests to open their doors.",
+          "inference": "Repeated speech does not establish a present, living speaker."
+        },
+        {
+          "label": "Recording",
+          "x": 0.73,
+          "y": 0.83,
+          "observed": "Room Thirteen appeared after the threatening broadcast.",
+          "inference": "The sequence is consistent with protection, but causation remains uncertain."
+        }
+      ],
+      "canonical_record": "A copied voice exhorts guests to open their doors. Room Thirteen appeared after the threatening broadcast; the room may be protective.",
+      "canonical_meaning": {
+        "fact": "Identical phrases repeat from the corridor radio.",
+        "inference": "A retained message may not represent a current speaker.",
+        "source": "hall"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "a": "story-punchclock",
+      "b": "story-quality-misdirected-mail",
+      "note": "Two independent physical records are dated tomorrow. A single faulty clock cannot explain both. Their origin and June’s location remain unconfirmed."
+    },
+    {
+      "a": "story-quality-misdirected-mail",
+      "b": "call",
+      "note": "Mail and the call disagree with the present date in different ways. This supports an anomaly affecting records and communication, without proving the caller’s identity."
+    },
+    {
+      "a": "clerk",
+      "b": "register",
+      "note": "The key marked 13 and the register’s twelve rooms conflict. The absent guests did not formally check out; the evidence supports investigating an extra space."
+    },
+    {
+      "a": "clerk",
+      "b": "broadcast",
+      "note": "The witness reports a pursuing radio voice; the recording preserves repeated instructions. Neither alone proves the voice is a living speaker."
+    },
+    {
+      "a": "register",
+      "b": "broadcast",
+      "note": "The reverse note and threatening transmission support considering protection rather than capture. The evidence does not settle the room’s purpose or who wrote the note."
+    }
+  ]
+}
