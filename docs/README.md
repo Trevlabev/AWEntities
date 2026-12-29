@@ -1,9 +1,5 @@
-# AWEntities: IRREGULAR — 0.65 Alpha / THE RIGHT OF RETURN
+# AWEntities: IRREGULAR — 0.66 Alpha / CHIAROSCURO
 
-The earned future return record now presents the actual recruit identity, the unsettling date, a staged cinematic conversation and a replayable Episode Zero conclusion without introducing new campaign state.
+Official site: https://awentities.online/ · Play: https://awentities.online/play.html
 
-Official site: https://awentities.online/
-
-Play: https://awentities.online/play.html
-
-The website and game share the same directory and origin. Browser saves from the legacy GitHub Pages origin are not automatically migrated.
+Five new founder-scored 2.5D films preserve native gameplay state and provide accessible skipping; existing original interactive prologue and ending remain.

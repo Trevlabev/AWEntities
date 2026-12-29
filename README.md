@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.65.0 Alpha — THE RIGHT OF RETURN.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.66.0 Alpha — CHIAROSCURO.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -13,6 +13,10 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 [AWEntities.online](https://awentities.online/) · [Play in your browser](https://awentities.online/play.html)
 
 Browser saves are origin-specific; import an exported record when migrating from the former GitHub Pages address. The game remains an alpha.
+
+## 0.66 Alpha — CHIAROSCURO
+
+Five new founder-scored 2.5D cinematics use canonical entity art, layered Blender camera and practical-object animation, and the founder-provided scores. The opening hands off to the existing native prologue; each chosen starter film runs only after the native bond is saved; the ending coda follows the earned final return-entry scene. Reduced motion and explicit skip retain the existing native alternatives. No new gameplay state or outcome. The official website uses the original institutional red identity and canonical three starter artworks. The public Windows installer archive remains earlier than the latest browser build until the new package is qualified.
 
 ## 0.65 Alpha — THE RIGHT OF RETURN
 

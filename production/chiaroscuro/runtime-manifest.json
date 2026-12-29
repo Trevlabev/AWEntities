@@ -1,0 +1,57 @@
+{
+  "opening": {
+    "path": "assets/cinematics/hybrid/opening.ogv",
+    "duration": 60.0,
+    "scored": true,
+    "sha256": "d29236a2d7e947a5bbe2675f601d2e5150d3335d8b56923311df09d9310dbfb5",
+    "bytes": 8307109,
+    "source": "The Irregular (OPENING CINEMATIC).wav",
+    "sourceSha256": "c85712c3ee17ead9437884cd38ddfc330ec4c885b82a304bc12ecb91f26348d6",
+    "sourceStartSeconds": 0.0,
+    "processing": "volume=-3dB,afade=t=in:st=0:d=0.55,afade=t=out:st=58.0:d=2"
+  },
+  "return": {
+    "path": "assets/cinematics/hybrid/return.ogv",
+    "duration": 60.0,
+    "scored": true,
+    "sha256": "cf0b7a37f051e6ee80b90208d5c8bdc12f7c2ce3f7477bae4ed88937aa4e0c8c",
+    "bytes": 7659156,
+    "source": "The Things We Keep (CLOSING TRACK).wav",
+    "sourceSha256": "01bf69c2131b896a3f3b197c792b2cd0b7e448b068cd7214bcc850cab314830d",
+    "sourceStartSeconds": 117.0,
+    "processing": "volume=-3dB,afade=t=in:st=0:d=0.55,afade=t=out:st=58.0:d=2"
+  },
+  "whisplet": {
+    "path": "assets/cinematics/hybrid/whisplet.ogv",
+    "duration": 24.0,
+    "scored": true,
+    "sha256": "44d6b1b853db5e14a63255a381552ca639e9b4b43030006bf2c84b37e8073287",
+    "bytes": 4095229,
+    "source": "FIRST RESONANCE_ MEMETIC.wav",
+    "sourceSha256": "0d7482e32be849aa7b2d183047d8ce38d998174ed5a04fa95bd6e9e8e5e78b50",
+    "sourceStartSeconds": 32.0,
+    "processing": "volume=-3dB,afade=t=in:st=0:d=0.55,afade=t=out:st=22.0:d=2"
+  },
+  "motif": {
+    "path": "assets/cinematics/hybrid/motif.ogv",
+    "duration": 24.0,
+    "scored": true,
+    "sha256": "332d3838114f1684ad7b1ad678326eb6a8e19bb6a0c38a6ead44e2252df20cc3",
+    "bytes": 3870396,
+    "source": "FIRST RESONANCE - PATTERNED.wav",
+    "sourceSha256": "0d43ee65e4a14382a7bb770fa9580cf7c9053e17f466ada5e9d574d14a8ab08e",
+    "sourceStartSeconds": 2.0,
+    "processing": "volume=-3dB,afade=t=in:st=0:d=0.55,afade=t=out:st=22.0:d=2"
+  },
+  "facet": {
+    "path": "assets/cinematics/hybrid/facet.ogv",
+    "duration": 24.0,
+    "scored": true,
+    "sha256": "657c8b45b8eeb845a6a4eb5c48a783f6ecb1e78d9c8279f78f955132d501200f",
+    "bytes": 3885500,
+    "source": "FIRST RESONANCE_ ASTRAL.wav",
+    "sourceSha256": "e12d5251e571e03984c690517558e886a223cc14cd6a8ca3ba804c2fd1180e0f",
+    "sourceStartSeconds": 75.0,
+    "processing": "volume=-3dB,afade=t=in:st=0:d=0.55,afade=t=out:st=22.0:d=2"
+  }
+}

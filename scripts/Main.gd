@@ -55,6 +55,7 @@ var boss_reveal_timer:Timer
 signal story_film_finished
 var story_film_done:Callable
 var current_story_film:String=""
+var scored_story_film=false
 
 var state=State.new()
 var new_case_mode="Standard"
@@ -353,7 +354,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.65 ALPHA  /  THE RIGHT OF RETURN",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.66 ALPHA  /  CHIAROSCURO",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -467,7 +468,10 @@ func begin_opening():
 	if not media_ready or opening_index>=0:return
 	clear(title_layer);title_layer=null;running=false;state.new_case();state.set_difficulty(new_case_mode)
 	opening_shots=JSON.parse_string(FileAccess.get_file_as_string("res://data/opening.json"))
-	opening_index=0;render_opening()
+	opening_index=0
+	# The new-case state is already established; skip only the film, then retain the interactive prologue.
+	if start_story_film("hybrid_opening",begin_field_prologue):return
+	render_opening()
 func render_opening():
 	if opening_index<0:return
 	opening_epoch+=1
@@ -1516,7 +1520,9 @@ func refresh_ambience():
 func set_music_volume(db:float):
 	music_volume_db=clampf(db,-36.0,0.0)
 	if music_fade and music_fade.is_valid():music_fade.kill()
-	spare_music.stop();music.volume_db=music_volume_db if not muted else -80.0;save_audio_preferences()
+	spare_music.stop();music.volume_db=music_volume_db if not muted else -80.0
+	if scored_story_film and is_instance_valid(boss_video):boss_video.volume_db=-80.0 if muted else music_volume_db
+	save_audio_preferences()
 func set_master_volume(db:float):
 	master_volume_db=clampf(db,-36.0,0.0);AudioServer.set_bus_volume_db(0,master_volume_db);save_audio_preferences()
 func _notification(what):
@@ -1531,17 +1537,18 @@ func _notification(what):
 		if is_instance_valid(boss_reveal_timer):boss_reveal_timer.paused=true
 	elif what==NOTIFICATION_APPLICATION_FOCUS_IN:
 		audio_suspended=false
-		if is_instance_valid(music):music.stream_paused=false
-		if is_instance_valid(spare_music):spare_music.stream_paused=false
+		if is_instance_valid(music):music.stream_paused=scored_story_film
+		if is_instance_valid(spare_music):spare_music.stream_paused=scored_story_film
 		if is_instance_valid(binding_audio):binding_audio.stream_paused=false
 		if is_instance_valid(action_audio):action_audio.stream_paused=false
-		if is_instance_valid(ambience):ambience.stream_paused=false
+		if is_instance_valid(ambience):ambience.stream_paused=scored_story_film
 		if is_instance_valid(boss_video):boss_video.paused=false
 		if is_instance_valid(boss_reveal_timer):boss_reveal_timer.paused=false
 func toggle_music():
 	muted=not muted
 	if music_fade and music_fade.is_valid():music_fade.kill()
 	spare_music.stop();music.volume_db=-80.0 if muted else music_volume_db
+	if scored_story_film and is_instance_valid(boss_video):boss_video.volume_db=-80.0 if muted else music_volume_db
 	save_audio_preferences()
 # Godot reports playing=false for a stream paused by application focus.
 # Treat that current stream as active until focus resumes it.
@@ -1556,6 +1563,7 @@ func music_finished(player_in:AudioStreamPlayer):
 	if player_in!=music or music_one_shot.is_empty() or music_key!=music_one_shot:return
 	settle_music_one_shot();refresh_music()
 func refresh_music():
+	if scored_story_film:return
 	if not music_one_shot.is_empty():
 		if music_key==music_one_shot and current_music_active():return
 		# A failed/stopped player may never emit finished. Do not latch
@@ -1805,6 +1813,8 @@ func trace_node_at(pos:Vector2)->String:
 	return ""
 func _input(event:InputEvent):
 	if is_instance_valid(boss_reveal):
+		if scored_story_film and ((event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ENTER) or (event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_A)):
+			get_viewport().set_input_as_handled();finish_boss_reveal();return
 		if (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_SPACE]) or (event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_B):
 			get_viewport().set_input_as_handled();finish_boss_reveal();return
 		# Pointer/touch is reserved for the accessible Skip control.
@@ -2681,7 +2691,7 @@ func show_compatibility_dossier(id:String):
 	var contact=state.starter_contact_details(id)
 	var meet=button("MEET "+data_name(id).to_upper() if contact.choice.is_empty() else "FIRST CONTACT / REVISIT",Vector2(208,207),Vector2(250,27),func():show_starter_contact(id));meet.name="MeetStarter";layer.add_child(meet)
 	var bind=button("BIND PARTNER",Vector2(19,251),Vector2(260,24),func():
-		if state.choose(id):state.save_case();close_panel();load_map();present_initial_bond(id));bind.set_meta("preferred_focus",true);layer.add_child(bind)
+		commit_initial_partner(id));bind.set_meta("preferred_focus",true);layer.add_child(bind)
 	layer.add_child(button("NOT YET",Vector2(289,251),Vector2(172,24),close_panel))
 func show_starter_contact(id:String):
 	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
@@ -2715,7 +2725,7 @@ func show_starter_contact(id:String):
 		layer.add_child(button("BACK TO PARTNER",Vector2(24,241),Vector2(432,23),func():show_compatibility_dossier(id)))
 	else:
 		var bind=button("BIND PARTNER",Vector2(24,241),Vector2(208,23),func():
-			if state.choose(id):state.save_case();close_panel();load_map();present_initial_bond(id));bind.name="BindAfterContact";layer.add_child(bind)
+			commit_initial_partner(id));bind.name="BindAfterContact";layer.add_child(bind)
 		var back=button("BACK TO PARTNER",Vector2(244,241),Vector2(212,23),func():show_compatibility_dossier(id));back.set_meta("preferred_focus",true);layer.add_child(back)
 func starter_experiment_action(input_id:String):
 	if not is_instance_valid(layer) or layer.name!="StarterExperiment" or state.starter_trial.is_empty():return
@@ -2765,12 +2775,26 @@ func show_starter_experiment(id:String,choice:String):
 		line.position.y=184;line.size.y=29
 	layer.add_child(button("RETURN WITHOUT RECORDING",Vector2(24,245),Vector2(432,20),func():show_starter_contact(id)))
 	refresh_starter_experiment()
+func commit_initial_partner(id:String):
+	if not state.g.party.is_empty() or is_instance_valid(boss_reveal):return
+	var snapshot=state.g.duplicate(true);var previous=state.last_message;var trial=state.starter_trial.duplicate(true)
+	if not state.choose(id):return
+	if not state.save_case():
+		state.g=snapshot;state.last_message=previous;state.starter_trial=trial
+		show_panel("RECORD NOT SAVED","Your partner was not registered. Please retry.",[["RETURN",func():show_starter_contact(id)]])
+		return
+	close_panel();load_map();present_initial_bond(id)
 func present_initial_bond(id:String):
 	if not is_instance_valid(world) or not is_instance_valid(partner):return
+	var films={"AWE-001":"hybrid_whisplet","AWE-004":"hybrid_motif","AWE-007":"hybrid_facet"}
+	if films.has(id) and not state.g.party.is_empty() and str(state.g.party[0].id)==id:
+		bond_animating=true;modal=true
+		await play_story_film_wait(str(films[id]))
+		if not is_instance_valid(world) or not is_instance_valid(partner):bond_animating=false;modal=false;return
 	var pod:Dictionary={}
 	for point in state.map_data().points:
 		if point.get("entity","")==id and str(point.kind)=="pod":pod=point;break
-	if pod.is_empty():return
+	if pod.is_empty():bond_animating=false;modal=false;return
 	bond_animating=true;modal=true;queue.clear();wanted_point={}
 	var start=foot(Vector2i(pod.x,pod.y));var target=player.position+Vector2(-12,3);partner.position=start
 	var field=BondField.new();field.configure(str(state.data.entities[id].affinities[0]));field.position=start+Vector2(0,-18);world.add_child(field)
@@ -4343,8 +4367,8 @@ func commit_direct_exposure(command:String):
 			add_kinesis_overlay(layer,"exposure","exposure_binding_seal" if r.status=="bound" else "exposure_blackout",Vector2(240,119),150.0)
 
 # The caller must commit the associated native event before invoking this.
-# Only silent founder-authored excerpts are used; the current music director
-# remains the sole source of audio. No reward, progress, or save mutation.
+# Existing silent chapter excerpts retain the music director; scored HYBRID films
+# temporarily pause regional audio and respect the existing music/master preferences. No state mutation.
 func start_story_film(key:String,on_finish:Callable)->bool:
 	if reduced_scene_motion or DisplayServer.get_name()=="headless" or is_instance_valid(boss_reveal):return false
 	var raw=JSON.parse_string(FileAccess.get_file_as_string("res://data/kinesis-chapters.json"))
@@ -4354,10 +4378,20 @@ func start_story_film(key:String,on_finish:Callable)->bool:
 	var stream=load(path)
 	if not stream is VideoStream:return false
 	story_film_done=on_finish;current_story_film=key
+	scored_story_film=bool(row.get("scored",false))
+	if scored_story_film:
+		if music_fade and music_fade.is_valid():music_fade.kill()
+		if is_instance_valid(spare_music):spare_music.stop()
+		if is_instance_valid(music):music.stream_paused=true
+		if is_instance_valid(ambience):ambience.stream_paused=true
+		if is_instance_valid(binding_audio):binding_audio.stop()
+		if is_instance_valid(action_audio):action_audio.stop()
 	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
 	boss_reveal=Control.new();boss_reveal.name="ChapterFilm";boss_reveal.size=Vector2(480,288);boss_reveal.mouse_filter=Control.MOUSE_FILTER_STOP;screen.add_child(boss_reveal)
 	rect(boss_reveal,Vector2.ZERO,Vector2(480,288),Color.BLACK)
 	boss_video=VideoStreamPlayer.new();boss_video.name="ChapterFilmVideo";boss_video.stream=stream;boss_video.expand=true;boss_video.size=Vector2(480,288);boss_video.mouse_filter=Control.MOUSE_FILTER_IGNORE;boss_reveal.add_child(boss_video)
+	if scored_story_film:
+		boss_video.position=Vector2(0,9);boss_video.size=Vector2(480,270);boss_video.volume_db=-80.0 if muted else music_volume_db
 	var skip=button("SKIP  ·  ESC",Vector2(379,258),Vector2(93,23),finish_boss_reveal);skip.name="SkipChapterFilm";boss_reveal.add_child(skip);skip.grab_focus()
 	boss_reveal_timer=Timer.new();boss_reveal_timer.one_shot=true;boss_reveal_timer.wait_time=float(row.duration)+1.5;boss_reveal.add_child(boss_reveal_timer)
 	boss_video.finished.connect(finish_boss_reveal);boss_reveal_timer.timeout.connect(finish_boss_reveal)
@@ -4411,7 +4445,13 @@ func finish_boss_reveal():
 	if is_instance_valid(boss_video):boss_video.stop()
 	if is_instance_valid(boss_reveal_timer):boss_reveal_timer.stop()
 	boss_video=null;boss_reveal_timer=null;prior.queue_free()
-	var continuation=story_film_done;story_film_done=Callable();current_story_film=""
+	var continuation=story_film_done;story_film_done=Callable();var was_scored=scored_story_film;var completed_film=current_story_film;current_story_film="";scored_story_film=false
+	if was_scored:
+		if is_instance_valid(music):
+			music.stream_paused=audio_suspended;music.volume_db=-80.0 if muted else music_volume_db
+			if completed_film=="hybrid_return":
+				music.stop();music_one_shot="";music_key="";music_context_done=true
+		if is_instance_valid(ambience):ambience.stream_paused=audio_suspended
 	if continuation.is_valid():continuation.call();return
 	music_one_shot="";show_battle()
 func show_battle():
@@ -5318,7 +5358,11 @@ func show_episode_record():
 func show_episode_pages():
 	var pages=EpisodeConclusion.pages(state)
 	if pages.is_empty():close_panel();return
-	show_pages(pages,show_episode_summary)
+	show_pages(pages,play_episode_coda)
+func play_episode_coda():
+	if not EpisodeConclusion.ready(state):close_panel();return
+	if start_story_film("hybrid_return",show_episode_summary):return
+	show_episode_summary()
 func show_episode_summary():
 	if not EpisodeConclusion.ready(state):close_panel();return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="EpisodeZeroConclusion"
