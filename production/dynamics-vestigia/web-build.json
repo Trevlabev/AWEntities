@@ -1,0 +1,39 @@
+{
+  "changed": [
+    "title-core.89113489548d.part0",
+    "title-core.89113489548d.part1",
+    "title-core.89113489548d.part2",
+    "title-core.89113489548d.part3",
+    "title-core.89113489548d.part4",
+    "title-core.89113489548d.part5",
+    "title-core.89113489548d.part6",
+    "title-core.89113489548d.part7",
+    "title-core.89113489548d.part8",
+    "title-core.89113489548d.part9",
+    "title-core.89113489548d.part10",
+    "title-core.89113489548d.part11",
+    "title-core.89113489548d.part12",
+    "title-core.89113489548d.part13",
+    "title-core.89113489548d.part14",
+    "title-core.89113489548d.part15",
+    "title-core.89113489548d.part16",
+    "title-core.89113489548d.part17",
+    "title-core.89113489548d.part18",
+    "title-core.89113489548d.part19",
+    "title-core.89113489548d.part20",
+    "parts-manifest.json",
+    "pack-loader.193725b60bf9.js",
+    "play.html",
+    "index.html",
+    "README.md",
+    "pages-sha256.json"
+  ],
+  "title_sha256": "89113489548d47bd2f07d1e925abaf389125399ef0f31faa920d1ef5839c6654",
+  "title_size": 12115192,
+  "media_sha256": "d5b0ab179087326a40eb974b3ae7fdf41eeeb37f700c5de38f2125f5f4f15770",
+  "native": {
+    "bytes": 484776844,
+    "sha256": "bfa7ded8c37b69af7fa85a4d9eafb086a88218fa8e1542dc19c4fd013737cf1a"
+  },
+  "loader": "pack-loader.193725b60bf9.js"
+}

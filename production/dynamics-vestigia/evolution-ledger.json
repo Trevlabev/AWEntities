@@ -1,0 +1,384 @@
+[
+  {
+    "family": "FAM-001",
+    "from": "AWE-001",
+    "to": "AWE-002",
+    "minimum_level": 8,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-001",
+    "from": "AWE-002",
+    "to": "AWE-003",
+    "minimum_level": 14,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-002",
+    "from": "AWE-004",
+    "to": "AWE-005",
+    "minimum_level": 8,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-002",
+    "from": "AWE-005",
+    "to": "AWE-006",
+    "minimum_level": 14,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-003",
+    "from": "AWE-007",
+    "to": "AWE-008",
+    "minimum_level": 8,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-003",
+    "from": "AWE-008",
+    "to": "AWE-009",
+    "minimum_level": 14,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-004",
+    "from": "AWE-010",
+    "to": "AWE-011",
+    "minimum_level": 8,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-004",
+    "from": "AWE-011",
+    "to": "AWE-012",
+    "minimum_level": 13,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-005",
+    "from": "AWE-013",
+    "to": "AWE-014",
+    "minimum_level": 8,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-005",
+    "from": "AWE-014",
+    "to": "AWE-015",
+    "minimum_level": 13,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-008",
+    "from": "AWE-022",
+    "to": "AWE-023",
+    "minimum_level": 8,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-008",
+    "from": "AWE-023",
+    "to": "AWE-024",
+    "minimum_level": 13,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-023",
+      "discovery": "hinge-angle"
+    },
+    "hint": "In the Interstice, align two frames with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-010",
+    "from": "AWE-028",
+    "to": "AWE-029",
+    "minimum_level": 8,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-010",
+    "from": "AWE-029",
+    "to": "AWE-030",
+    "minimum_level": 13,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-013",
+    "from": "AWE-037",
+    "to": "AWE-038",
+    "minimum_level": 8,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-013",
+    "from": "AWE-038",
+    "to": "AWE-039",
+    "minimum_level": 13,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-021",
+    "from": "AWE-061",
+    "to": "AWE-062",
+    "minimum_level": 10,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-061",
+      "discovery": "transmission-response"
+    },
+    "hint": "In the Interstice, introduce return tone with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-022",
+    "from": "AWE-063",
+    "to": "AWE-064",
+    "minimum_level": 11,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-063",
+      "discovery": "carrier-response"
+    },
+    "hint": "In the Interstice, disconnect carrier with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-045",
+    "from": "AWE-109",
+    "to": "AWE-110",
+    "minimum_level": 10,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-109",
+      "discovery": "oblique-reflection"
+    },
+    "hint": "In the Interstice, look from the side with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-006",
+    "from": "AWE-016",
+    "to": "AWE-017",
+    "minimum_level": 8,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-006",
+    "from": "AWE-017",
+    "to": "AWE-018",
+    "minimum_level": 14,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-033",
+    "from": "AWE-085",
+    "to": "AWE-086",
+    "minimum_level": 10,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-037",
+    "from": "AWE-093",
+    "to": "AWE-094",
+    "minimum_level": 11,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-041",
+    "from": "AWE-101",
+    "to": "AWE-102",
+    "minimum_level": 12,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-101",
+      "discovery": "intent-door"
+    },
+    "hint": "In the Interstice, write an intended destination with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-032",
+    "from": "AWE-083",
+    "to": "AWE-084",
+    "minimum_level": 12,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-083",
+      "discovery": "inverse-flame-study",
+      "case_proof": "field_observation"
+    },
+    "hint": "Observe Unlit in the field, then in the Interstice dim the independent lamp for this specimen."
+  },
+  {
+    "family": "FAM-011",
+    "from": "AWE-031",
+    "to": "AWE-032",
+    "minimum_level": 9,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-011",
+    "from": "AWE-032",
+    "to": "AWE-033",
+    "minimum_level": 14,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-032",
+      "discovery": "align-orbit-study"
+    },
+    "hint": "In the Interstice, align the counterweight with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-015",
+    "from": "AWE-043",
+    "to": "AWE-044",
+    "minimum_level": 9,
+    "method": "level",
+    "exact_requirement": {},
+    "hint": ""
+  },
+  {
+    "family": "FAM-015",
+    "from": "AWE-044",
+    "to": "AWE-045",
+    "minimum_level": 14,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-044",
+      "discovery": "trace-double-step"
+    },
+    "hint": "In the Interstice, trace the two footprints with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-017",
+    "from": "AWE-049",
+    "to": "AWE-050",
+    "minimum_level": 9,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-049",
+      "discovery": "replayed-second-study"
+    },
+    "hint": "In the Interstice, wait through the second echo with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-017",
+    "from": "AWE-050",
+    "to": "AWE-051",
+    "minimum_level": 14,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-050",
+      "discovery": "recurro-interval-study"
+    },
+    "hint": "In the Interstice, offer two measured beats with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-019",
+    "from": "AWE-055",
+    "to": "AWE-056",
+    "minimum_level": 9,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-055",
+      "discovery": "contradictory-reflection-study"
+    },
+    "hint": "In the Interstice, offer two different reflections with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-019",
+    "from": "AWE-056",
+    "to": "AWE-057",
+    "minimum_level": 14,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-056",
+      "discovery": "erratick-surface-study"
+    },
+    "hint": "In the Interstice, offer two incompatible surfaces with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-007",
+    "from": "AWE-019",
+    "to": "AWE-020",
+    "minimum_level": 9,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-019",
+      "discovery": "silent-boundary-study"
+    },
+    "hint": "In the Interstice, listen without making a sound with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-007",
+    "from": "AWE-020",
+    "to": "AWE-021",
+    "minimum_level": 14,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-020",
+      "discovery": "echo-sink-study"
+    },
+    "hint": "In the Interstice, offer a single quiet tone with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-012",
+    "from": "AWE-034",
+    "to": "AWE-035",
+    "minimum_level": 9,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-034",
+      "discovery": "closed-bud-study"
+    },
+    "hint": "In the Interstice, wait beside the closed bud with this specimen. Record its response."
+  },
+  {
+    "family": "FAM-012",
+    "from": "AWE-035",
+    "to": "AWE-036",
+    "minimum_level": 14,
+    "method": "specimen_experiment",
+    "exact_requirement": {
+      "species": "AWE-035",
+      "discovery": "reverie-thread-study"
+    },
+    "hint": "In the Interstice, reduce the light with this specimen. Record its response."
+  }
+]

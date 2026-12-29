@@ -355,7 +355,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.69 ALPHA  /  COHERENT FORM",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.70 ALPHA  /  METAMORPH II",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -3171,14 +3171,16 @@ func show_menu():
 		rect(layer,Vector2(32+i*18,192),Vector2(15,5),BureauTheme.RED if i<int(q.done) else Color("#b9b9b2"))
 	layer.add_child(label(str(q.done)+"/"+str(q.total)+" MILESTONES    /    "+str(int(state.g.credits))+" CR",Vector2(32,201),Vector2(209,15),10,BureauTheme.INK))
 	var mode=button("FIELD MODE / "+str(state.g.difficulty).to_upper(),Vector2(32,218),Vector2(208,19),func():show_difficulty_options(false));layer.add_child(mode)
-	var commands=[["CASE FILE","dossier",show_journal],["PARTY","party",show_party],["EDIT RECRUIT / APPEARANCE","party",func():show_recruit_creator(false)],["FIELD KIT","bind",show_kit],["ALTERED ITEMS","protocol",show_artifacts],["LOCAL MAP","dossier",show_local_map],["SAVE","dossier",save_from_terminal],["RECORD","dossier",show_portable_records],["TITLE","withdraw",return_to_title]]
+	var commands=[["CASE FILE","dossier",show_journal],["PARTY","party",show_party],["EDIT RECRUIT / APPEARANCE","party",func():show_recruit_creator(false)],["FIELD KIT","bind",show_kit],["ALTERED ITEMS","protocol",show_artifacts],["FIELD MANUAL","dossier",show_field_manual],["LOCAL MAP","dossier",show_local_map],["SAVE","dossier",save_from_terminal],["RECORD","dossier",show_portable_records],["TITLE","withdraw",return_to_title]]
 	if state.g.map==State.Interstice.MAP or state.projection_available():commands.insert(2,["RETURN TO BODY" if state.g.map==State.Interstice.MAP else "ASTRAL PROJECTION","party",request_projection])
-	var step_size=18.6 if commands.size()>9 else 20.5
+	var step_size=minf(20.5,184.0/float(commands.size()))
 	for i in range(commands.size()):
-		var cmd=commands[i];var c=button(cmd[0],Vector2(264,55+i*step_size),Vector2(194,18 if commands.size()>9 else 19),cmd[2]);decorate_command(c,cmd[1],Color("#b7cdb6"));c.set_meta("preferred_focus",i==0)
+		var cmd=commands[i];var c=button(cmd[0],Vector2(264,55+i*step_size),Vector2(194,minf(19.0,step_size-1.0)),cmd[2]);decorate_command(c,cmd[1],Color("#b7cdb6"));c.set_meta("preferred_focus",i==0)
 		if cmd[0]=="EDIT RECRUIT / APPEARANCE":c.name="EditRecruit"
 		layer.add_child(c)
 	layer.add_child(button("RETURN TO FIELD",Vector2(23,244),Vector2(435,23),close_panel))
+func show_field_manual():
+	show_panel("FIELD MANUAL / PARTNER GROWTH","Defeat opponents or successfully bind entities to earn experience. Every 14 XP raises a partner one level, up to level 20 in this field assignment. The Party screen shows the next form and the actual minimum level. Most forms change through ordinary experience. A few require a particular individual observation: project to the Interstice, place that specimen in the appropriate habitat, and follow the action described in its profile. Another specimen’s discovery does not count. Returning from the Interstice or canceling a proposed manifestation never loses progress.\n\nManifestation is an explicit choice, not an automatic event. It preserves your partner’s identity, level, experience, discoveries, techniques and spent PP. Injuries remain proportional; an incapacitated partner remains incapacitated. Recover at the established recovery points. Experience Share includes conscious party members, not specimens in reserve.",[["RETURN TO TERMINAL",show_menu],["PARTY",show_party]])
 func show_local_map():
 	if not running or state.g.battle!=null or state.elevator_in_transit() or state.lab_intro_pending():return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldMapTerminal"
@@ -3675,11 +3677,11 @@ func show_partner_details(index:int,in_reserve:bool):
 	layer.add_child(label("ATK %d   DEF %d   SP %d   RES %d   SPD %d"%[st.atk,st.def,st.sp,st.res,st.spd],Vector2(184,93),Vector2(274,15),10,PAPER))
 	var form=state.manifestation_details(index,in_reserve)
 	if not form.next.is_empty():
-		var text="MANIFEST "+data_name(form.next).to_upper() if form.ready else ("NEXT FORM  /  LV "+str(form.minimum) if int(u.level)<form.minimum else "FIELD READING REQUIRED" if not form.evidence_ready else "PARTNER MUST BE CONSCIOUS")
+		var text="MANIFEST "+data_name(form.next).to_upper() if form.ready else ("NEXT FORM  /  LV "+str(form.minimum) if int(u.level)<form.minimum else "FIELD READING REQUIRED" if not form.evidence_ready else "FINISH CURRENT ENCOUNTER")
 		var evolve=button(text,Vector2(184,110),Vector2(274,22),func():confirm_manifestation(index,in_reserve));evolve.name="ManifestPartner";evolve.disabled=not form.ready;layer.add_child(evolve)
 		var requirement=str(form.requirement)
 		if not requirement.is_empty():
-			evolve.tooltip_text=requirement
+			evolve.tooltip_text=str(form.get("reason",requirement))
 			var hint=label("EVIDENCE RECORDED" if form.evidence_ready else requirement,Vector2(184,134),Vector2(274,32),8,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hint.clip_text=false;hint.name="ManifestationRequirement";layer.add_child(hint)
 	var expanded=not form.next.is_empty() and not str(form.get("requirement","")).is_empty()
 	var tech_y=170 if expanded else 136

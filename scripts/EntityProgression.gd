@@ -51,23 +51,19 @@ static func award(data:Dictionary,unit:Dictionary,experience:int)->Dictionary:
 static func meets_evidence(data:Dictionary,unit:Dictionary,case:Dictionary,key:String)->bool:
 	if key.is_empty():return true
 	var f=family(data,unit.id)
-	if f.is_empty():return false
 	var required=f.get("specimen_requirements",{}).get(key,{})
-	if not required.is_empty():
-		var discovery=str(required.get("discovery",""))
-		var species=str(required.get("species",""))
-		return (not discovery.is_empty() and not species.is_empty() and unit.get("ics",{}).get("discoveries",[]).has(discovery) and case.get("research",{}).get(species,{}).get("proof",{}).get("ics_"+discovery,false))
-	# Individual Interstice evidence is tied to the specimen across forms.
-	# Save validation verifies all such observations and their species proof.
-	if key=="inverse_flame_study":return unit.get("ics",{}).get("discoveries",[]).has("inverse-flame-study") and case.get("research",{}).get("AWE-083",{}).get("proof",{}).get("field_observation",false)
-	if not unit.get("ics",{}).get("discoveries",[]).is_empty():return true
-	if key=="lens_reading":return case.get("liminalChapter",{}).get("lens",false)
-	for id in f.forms:
-		var proof=case.get("research",{}).get(id,{}).get("proof",{})
-		if key in ["return_call","intention_route"]:
-			if proof.get("direct_ritual",false):return true
-		elif proof.get("field_observation",false):return true
-	return false
+	# Exact individual observation + the canonical proof written by the
+	# Interstice action. An unrelated discovery, another specimen's research,
+	# or generic species observation can never satisfy a special edge.
+	if required.is_empty():return false
+	var discovery=str(required.get("discovery",""))
+	var species=str(required.get("species",""))
+	if discovery.is_empty() or species!=str(unit.id):return false
+	if not unit.get("ics",{}).get("discoveries",[]).has(discovery):return false
+	var proof=case.get("research",{}).get(species,{}).get("proof",{})
+	if not bool(proof.get("ics_"+discovery,false)):return false
+	var extra=str(required.get("case_proof",""))
+	return extra.is_empty() or bool(proof.get(extra,false))
 static func manifestation(data:Dictionary,unit:Dictionary,case:Dictionary={})->Dictionary:
 	var f=family(data,unit.id)
 	var stage=f.get("forms",[]).find(unit.id)
@@ -75,12 +71,15 @@ static func manifestation(data:Dictionary,unit:Dictionary,case:Dictionary={})->D
 	var target=String(f.forms[stage+1])
 	var minimum=int(f.levels[stage]);var evidence=String(f.evidence[stage])
 	var valid=meets_evidence(data,unit,case,evidence)
-	return {"ready":int(unit.level)>=minimum and int(unit.hp)>0 and valid,"next":target,"minimum":minimum,"requirement":f.get("requirement_text",{}).get(evidence,""),"evidence_ready":valid,"role":f.get("role","")}
+	return {"ready":int(unit.level)>=minimum and valid,"next":target,"minimum":minimum,"requirement":f.get("requirement_text",{}).get(evidence,""),"evidence_ready":valid,"role":f.get("role","")}
 static func manifested(data:Dictionary,unit:Dictionary,case:Dictionary={})->Dictionary:
 	var d=manifestation(data,unit,case)
 	if not d.ready:return {}
 	var out=unit.duplicate(true);var gain=int(data.entities[d.next].hp)-int(data.entities[unit.id].hp)
-	out.id=d.next;out.maxHp=maxi(1,int(unit.maxHp)+gain);out.hp=clampi(int(unit.hp)+gain,1,int(out.maxHp))
+	out.id=d.next;out.maxHp=maxi(1,int(unit.maxHp)+gain)
+	# Evolution changes the body, not its injuries. Preserve fainted status
+	# and proportionally map remaining HP, with no free recovery.
+	out.hp=0 if int(unit.hp)==0 else clampi(roundi(float(unit.hp)*float(out.maxHp)/maxf(1.0,float(unit.maxHp))),1,int(out.maxHp))
 	var learned=reconcile(data,out)
 	return {"unit":out,"learned":learned,"from":unit.id,"to":out.id}
 

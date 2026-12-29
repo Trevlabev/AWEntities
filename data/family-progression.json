@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "Right of Return Integration Kit families.json; native starter profiles and existing signatures preserved; realized art-gated families only",
+  "source": "Right of Return Integration Kit families.json; native starter profiles and existing signatures preserved; realized art-gated families only; DYNAMICS METAMORPH II: explicit exact preexisting individual experiments, ordinary level-growth exceptions, no edge invented",
   "families": {
     "FAM-001": {
       "forms": [
@@ -32,7 +32,9 @@
         [],
         [],
         []
-      ]
+      ],
+      "specimen_requirements": {},
+      "requirement_text": {}
     },
     "FAM-002": {
       "forms": [
@@ -64,7 +66,9 @@
         [],
         [],
         []
-      ]
+      ],
+      "specimen_requirements": {},
+      "requirement_text": {}
     },
     "FAM-003": {
       "forms": [
@@ -96,7 +100,9 @@
         [],
         [],
         []
-      ]
+      ],
+      "specimen_requirements": {},
+      "requirement_text": {}
     },
     "FAM-004": {
       "forms": [
@@ -110,7 +116,7 @@
       ],
       "evidence": [
         "",
-        "art_reading"
+        ""
       ],
       "role": "contour/offense",
       "status": "realized",
@@ -134,9 +140,8 @@
           "Palimpsest"
         ]
       ],
-      "requirement_text": {
-        "art_reading": "Document an Art-family field phenomenon or a specimen contour experiment."
-      }
+      "requirement_text": {},
+      "specimen_requirements": {}
     },
     "FAM-005": {
       "forms": [
@@ -150,7 +155,7 @@
       ],
       "evidence": [
         "",
-        "colony_reading"
+        ""
       ],
       "role": "recovery/suppression",
       "status": "realized",
@@ -174,9 +179,8 @@
           "Colony Bloom"
         ]
       ],
-      "requirement_text": {
-        "colony_reading": "Map a Mold-family field phenomenon or observe its colony experiment in the Interstice."
-      }
+      "requirement_text": {},
+      "specimen_requirements": {}
     },
     "FAM-008": {
       "forms": [
@@ -215,7 +219,13 @@
         ]
       ],
       "requirement_text": {
-        "route_reading": "Document a Threshold-family boundary or its Interstice experiment."
+        "route_reading": "In the Interstice, align two frames with this specimen. Record its response."
+      },
+      "specimen_requirements": {
+        "route_reading": {
+          "species": "AWE-023",
+          "discovery": "hinge-angle"
+        }
       }
     },
     "FAM-010": {
@@ -230,7 +240,7 @@
       ],
       "evidence": [
         "",
-        "shadow_reading"
+        ""
       ],
       "role": "speed/appeasement",
       "status": "realized",
@@ -256,9 +266,8 @@
           "Lucid Drift"
         ]
       ],
-      "requirement_text": {
-        "shadow_reading": "Observe a Darkness-family shadow response in the field or Interstice."
-      }
+      "requirement_text": {},
+      "specimen_requirements": {}
     },
     "FAM-013": {
       "forms": [
@@ -272,7 +281,7 @@
       ],
       "evidence": [
         "",
-        "signal_reading"
+        ""
       ],
       "role": "interruption",
       "status": "realized",
@@ -298,9 +307,8 @@
           "Object Shift"
         ]
       ],
-      "requirement_text": {
-        "signal_reading": "Document a Memetic-family signal response in the field or Interstice."
-      }
+      "requirement_text": {},
+      "specimen_requirements": {}
     },
     "FAM-021": {
       "forms": [
@@ -333,7 +341,13 @@
         ]
       ],
       "requirement_text": {
-        "return_call": "Complete Ringring’s direct binding ritual or record its return-tone experiment."
+        "return_call": "In the Interstice, introduce return tone with this specimen. Record its response."
+      },
+      "specimen_requirements": {
+        "return_call": {
+          "species": "AWE-061",
+          "discovery": "transmission-response"
+        }
       }
     },
     "FAM-022": {
@@ -368,7 +382,13 @@
         ]
       ],
       "requirement_text": {
-        "carrier_reading": "Document a Channelit-family carrier response in the field or Interstice."
+        "carrier_reading": "In the Interstice, disconnect carrier with this specimen. Record its response."
+      },
+      "specimen_requirements": {
+        "carrier_reading": {
+          "species": "AWE-063",
+          "discovery": "carrier-response"
+        }
       }
     },
     "FAM-045": {
@@ -402,7 +422,13 @@
         ]
       ],
       "requirement_text": {
-        "lens_reading": "Resolve the Astral observation lens or observe a Glimph-family spatial experiment."
+        "lens_reading": "In the Interstice, look from the side with this specimen. Record its response."
+      },
+      "specimen_requirements": {
+        "lens_reading": {
+          "species": "AWE-109",
+          "discovery": "oblique-reflection"
+        }
       }
     },
     "FAM-006": {
@@ -443,7 +469,8 @@
           "Second Before"
         ]
       ],
-      "requirement_text": {}
+      "requirement_text": {},
+      "specimen_requirements": {}
     },
     "FAM-033": {
       "forms": [
@@ -454,7 +481,7 @@
         10
       ],
       "evidence": [
-        "light_reading"
+        ""
       ],
       "role": "revelation",
       "status": "realized",
@@ -476,9 +503,8 @@
           "Doorway Slip"
         ]
       ],
-      "requirement_text": {
-        "light_reading": "Observe a Lanternit-family passage or its Interstice light experiment."
-      }
+      "requirement_text": {},
+      "specimen_requirements": {}
     },
     "FAM-037": {
       "forms": [
@@ -511,7 +537,8 @@
           "Abyssal Collapse"
         ]
       ],
-      "requirement_text": {}
+      "requirement_text": {},
+      "specimen_requirements": {}
     },
     "FAM-041": {
       "forms": [
@@ -545,7 +572,13 @@
         ]
       ],
       "requirement_text": {
-        "intention_route": "Complete Hingelet’s direct ritual or document its individual Interstice route experiment."
+        "intention_route": "In the Interstice, write an intended destination with this specimen. Record its response."
+      },
+      "specimen_requirements": {
+        "intention_route": {
+          "species": "AWE-101",
+          "discovery": "intent-door"
+        }
       }
     },
     "FAM-032": {
@@ -579,9 +612,16 @@
         ]
       ],
       "requirement_text": {
-        "inverse_flame_study": "Document Unlit in the field, then conduct this specimen’s lamp experiment in the Interstice."
+        "inverse_flame_study": "Observe Unlit in the field, then in the Interstice dim the independent lamp for this specimen."
       },
-      "native_base_hp_progression": true
+      "native_base_hp_progression": true,
+      "specimen_requirements": {
+        "inverse_flame_study": {
+          "species": "AWE-083",
+          "discovery": "inverse-flame-study",
+          "case_proof": "field_observation"
+        }
+      }
     },
     "FAM-011": {
       "forms": [
@@ -594,7 +634,7 @@
         14
       ],
       "evidence": [
-        "gravity_reading",
+        "",
         "gravolt_orbit"
       ],
       "role": "gravity field / pressure",
@@ -624,8 +664,7 @@
         ]
       ],
       "requirement_text": {
-        "gravity_reading": "Document the gravity field at the reservoir or observe Pebblift’s weight experiment in the Interstice.",
-        "gravolt_orbit": "At the Interstice, align Gravolt’s counterweight and document the orbit."
+        "gravolt_orbit": "In the Interstice, align the counterweight with this specimen. Record its response."
       },
       "native_base_hp_progression": true,
       "specimen_requirements": {
@@ -646,7 +685,7 @@
         14
       ],
       "evidence": [
-        "premonition_reading",
+        "",
         "cryptusk_tracks"
       ],
       "role": "advance trace / physical initiative",
@@ -676,8 +715,7 @@
         ]
       ],
       "requirement_text": {
-        "premonition_reading": "Document the anticipatory footprints at Listening Gorge or observe Bristlet’s approach experiment in the Interstice.",
-        "cryptusk_tracks": "At the Interstice, trace Cryptusk’s double footprints and document the resulting anticipatory route."
+        "cryptusk_tracks": "In the Interstice, trace the two footprints with this specimen. Record its response."
       },
       "native_base_hp_progression": true,
       "specimen_requirements": {
@@ -728,8 +766,8 @@
         ]
       ],
       "requirement_text": {
-        "replay_observation": "In the Interstice, wait through Loopling’s second echo and document the same specimen’s response.",
-        "recurro_interval": "In the Interstice, offer Recurro two measured beats and record its returning interval."
+        "replay_observation": "In the Interstice, wait through the second echo with this specimen. Record its response.",
+        "recurro_interval": "In the Interstice, offer two measured beats with this specimen. Record its response."
       },
       "native_base_hp_progression": true,
       "specimen_requirements": {
@@ -784,8 +822,8 @@
         ]
       ],
       "requirement_text": {
-        "mutual_reflection": "In the Interstice, offer Misfit two contradictory reflections and document the same specimen’s response.",
-        "erratick_surface": "In the Interstice, let Erratick examine two incompatible surfaces and record its chosen orientation."
+        "mutual_reflection": "In the Interstice, offer two different reflections with this specimen. Record its response.",
+        "erratick_surface": "In the Interstice, offer two incompatible surfaces with this specimen. Record its response."
       },
       "native_base_hp_progression": true,
       "specimen_requirements": {
@@ -838,8 +876,8 @@
         ]
       ],
       "requirement_text": {
-        "silent_boundary": "Let Hushkit choose a moment of silence in the Interstice.",
-        "echo_sink": "Offer Muffle a quiet tone and record its voluntary release."
+        "silent_boundary": "In the Interstice, listen without making a sound with this specimen. Record its response.",
+        "echo_sink": "In the Interstice, offer a single quiet tone with this specimen. Record its response."
       },
       "native_base_hp_progression": true,
       "specimen_requirements": {
@@ -893,8 +931,8 @@
         ]
       ],
       "requirement_text": {
-        "closed_bud": "Wait beside Drowseed’s closed bud in the Interstice.",
-        "reverie_thread": "Reduce the light and record Somnibud’s voluntary reflection."
+        "closed_bud": "In the Interstice, wait beside the closed bud with this specimen. Record its response.",
+        "reverie_thread": "In the Interstice, reduce the light with this specimen. Record its response."
       },
       "native_base_hp_progression": true,
       "specimen_requirements": {

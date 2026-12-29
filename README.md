@@ -1,6 +1,10 @@
+# 0.70 Alpha — METAMORPH II / VESTIGIA
+
+All 37 existing evolution edges: 21 level-only, 16 specific individual observations. Explicit field manual and precise requirements; preserves injury ratios, identity, accumulated XP and PP. Anika Rao of Meridian appears on the mandatory return from the Astral Plane, introducing independent institutional evidence and cross-domain divergence without delaying June’s rescue. Includes the original campaign, all cinematics, and unchanged future-dated record. Native 274 evolution checks, 676 full three-starter journey checks, 13 encounter-earned nonstarter tests and 283 old-save checks. Further DYNAMICS/VESTIGIA development is ongoing.
+
 # 0.69 Alpha — COHERENT FORM
 
-15 revised entity forms, matching front/rear/action art and icons, unified speaker identity and scale, clean source expression sheets. The officially published 0.68 Windows installer remains available during candidate packaging.
+15 revised entity forms, matching front/rear/action art and icons, unified speaker identity and scale, clean source expression sheets. [Windows 0.69 installer](https://github.com/Trevlabev/AWEntities/releases/download/v0.69.0-alpha/AWEntities-IRREGULAR-0.69-Setup.exe) and [full 1080p60 trailer](https://github.com/Trevlabev/AWEntities/releases/download/v0.69.0-alpha/AWEntities-IRREGULAR-Episode-Zero-Trailer-1080p60.mp4) are publicly available.
 
 ## 0.68 Alpha — SPECIMENS
 

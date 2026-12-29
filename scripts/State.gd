@@ -753,7 +753,14 @@ func partner_stats(u:Dictionary)->Dictionary:
 func manifestation_details(index:int,in_reserve=false)->Dictionary:
 	var roster=g.reserve if in_reserve else g.party
 	if index<0 or index>=roster.size():return {"ready":false,"next":"","minimum":0}
-	var d=Progression.manifestation(data,roster[index],g);d.ready=d.ready and g.battle==null and not direct_exposure_active()
+	var u=roster[index];var d=Progression.manifestation(data,u,g)
+	var unavailable=g.battle!=null or direct_exposure_active()
+	d.ready=d.ready and not unavailable
+	if not d.next.is_empty():
+		if unavailable:d["reason"]="Finish the encounter or ritual first."
+		elif int(u.level)<int(d.minimum):d["reason"]="Reach level "+str(d.minimum)+"."
+		elif not d.evidence_ready:d["reason"]=str(d.requirement)
+		else:d["reason"]="Ready to manifest. The choice is yours."
 	return d
 func manifest_partner(index:int,in_reserve=false)->Dictionary:
 	if direct_exposure_active():return {"ok":false}
@@ -1114,11 +1121,14 @@ func register_recruit(name_in:String,profile:Variant=null)->Dictionary:
 	if profile!=null:g.recruitAppearance=RecruitAppearance.normalize(profile)
 	g.name=cleaned;g.flags.register=true
 	var result=witness_pages("ADRIAN MERCER","officer",["Good to meet you, "+cleaned+". Adrian Mercer. Normally I'd point you toward the coffee and leave you to Vale. Today's a little less normal. June, another recruit, didn't come back from yesterday's test.","Rhea has been staring at June's attendance records all morning. Give her a second set of eyes. Clock on the east side, mail on the west shelf. Take both to Vale in Briefing."]);result.ok=true
+	result.pages.insert(1,{"speaker":"ADRIAN MERCER","role":"officer","text":"One thing before you go. Your clearance came through before the identity check. Usually it's the other way around. I'll ask Personnel to look into it."})
 	if RecruitAppearance.valid(g.get("recruitAppearance")):result.pages.insert(1,{"speaker":cleaned,"role":"recruit","pose":"talk","text":"June? I'll check where she last signed in."})
 	note("Personnel registration recorded for "+cleaned+".");return result
 func lab_intro_pages()->Array:
 	var pages=JSON.parse_string(FileAccess.get_file_as_string("res://data/lab-reveal.json"))
 	if g.orientationDebrief==null:pages[0].text="This is my favorite room in the building. These three sense things we miss. Meet them individually. None of them is being ordered to go with you."
+	pages.insert(1,{"speaker":"VALE","role":"vale","pose":"talk","text":"An altered item generally depends on its object. An entity can maintain a manifestation of its own. That's a working distinction, not a law. Binding means maintaining a relationship, not taking ownership of a living thing."})
+	pages.append({"speaker":"VALE","role":"vale","pose":"talk","text":"Partners change as they grow. Look at their profile after an encounter. Most will be ready with experience; a few need something particular observed about them. The field manual has the details. Let them change when you both feel ready."})
 	return pages
 func prologue_objective()->String:
 	return InteractivePrologue.objective(g.orientationEvent,interactive_prologue_definition)
@@ -1325,7 +1335,7 @@ func astral_puzzle_action(kind:String,choice:String)->Dictionary:
 	match kind:
 		"archive":
 			g.astralTopology.archive=choice
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Wait! That's our lab. And that's a station. Same departure number, different destination. Something changed during June's test."},{"speaker":"THE UNCOUNTED","role":"","text":"<ONE ROUTE / ONE RETURN. DISCARD THE OTHER.>"}],"message":"The Archive gateway now leads to the Observation Gallery."}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Wait! That's our lab. And that's a station. Same departure number, different destination. Something changed during June's test."},{"speaker":"RECRUIT","role":"recruit","text":"So the route was valid. The destination was wrong."},{"speaker":"THE UNCOUNTED","role":"","text":"<ONE ROUTE / ONE RETURN. DISCARD THE OTHER.>"}],"message":"The Archive gateway now leads to the Observation Gallery."}
 		"gallery":
 			g.astralTopology.gallery=choice
 			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The stones are moving. I can see the far side now. The two images finally line up."},{"speaker":"RHEA / COMMS","role":"rhea","text":"I can see it too. One step at a time. I'm not losing both of you."}],"message":"The near and far observations reveal the physical bridge.","bridge":true}
@@ -1599,6 +1609,19 @@ func return_from_heart()->Dictionary:
 	if not first_astral_rupture() or g.battle!=null or g.map!="astral_vault" or not nearby("astral-heart") or not flag("astralFiled") or g.returnSpine.artifact!="recovered":return {"ok":false}
 	g.returnSpine.returned=true;visit("lab");g.x=12;g.y=7;g.dir="right";recover()
 	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"RHEA","role":"rhea","expression":"relieved","text":"I thought I'd lost you too."},{"speaker":"VALE","role":"vale","text":"You came back somewhere other than where you left. And you brought a switch. Can I see it?"}]+humanity_pages("A005"),"message":"Returned to Compatibility Lab","music_cue":"return"}
+# VESTIGIA S09 is part of the native Astral return acknowledgement.
+# No separate quest flag, disclosure of future lore, or gate on the rescue.
+func vestigia_return_pages()->Array:
+	return [
+		{"speaker":"VALE","role":"vale","text":"June should have returned here. The motel signal reached our array even after its transmitter stopped. Now our lab and that station share a departure number, but not a destination. Separate systems are failing to agree."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","text":"Our instruments recorded a route mismatch too. Anika Rao, Meridian. We need the technical trace."},
+		{"speaker":"ADRIAN MERCER","role":"officer","text":"You're not getting a missing employee's personnel file."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","text":"I asked for the trace, not the employee. If both institutions see this, neither should be the sole judge of it."},
+		{"speaker":"VALE","role":"vale","text":"We can compare anonymized observations after we establish a safe return. We don't know whether the incidents have the same cause yet."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","text":"Then record that I requested independent review."},
+		{"speaker":"ADRIAN MERCER","role":"officer","text":"Recorded. We still have someone to bring home."},
+		{"speaker":"RHEA","role":"rhea","text":"Her ticket and this switch might let us follow her. Let's see what the switch actually does first."}
+	]
 func return_switch_action(action:String)->Dictionary:
 	if not causal_return() or not g.returnSpine.returned or not g.liminalChapter.astral_return or g.battle!=null or direct_exposure_active() or g.map!="lab" or not nearby("return-switch"):return {"ok":false}
 	match action:
@@ -2013,7 +2036,7 @@ func interact(id: String) -> Dictionary:
 		if g.closingChoice==null:return {"kind":"closingChoice","pages":climax_definition.closing.duplicate(true),"message":"Rhea has the radio open.","music_cue":"rival_theme"}
 		return {"kind":"liminalHook","message":"The signal returns.","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Hang on. That's odd. The motel transmitter's disconnected, isn't it? We're getting the same pulse on the test array."},{"speaker":"JUNE / COMMS","role":"june","text":"Is someone there? I can see the training room. I can't get to it."},{"speaker":"RHEA","role":"rhea","text":"That's June. Stay with me. Don't follow the voice."},{"speaker":"FIELD RECORD","role":"","text":"All the windows turn white. The radio lifts from the desk. The floor drops away beneath you and your partner."}]}
 	if id=="return-switch":
-		if not g.liminalChapter.astral_return:return {"kind":"liminalAstralReturn","pages":[{"speaker":"VALE","role":"vale","text":"June should have returned here. Look, the lab and station share a departure number. We can show the destination changed. What we can't show yet is who changed it."},{"speaker":"RHEA","role":"rhea","text":"Her ticket and this switch might let us follow her. Let's see what the switch actually does first."}],"message":"Examine the artifact."}
+		if not g.liminalChapter.astral_return:return {"kind":"liminalAstralReturn","pages":vestigia_return_pages(),"message":"Examine the artifact."}
 		match g.returnSpine.artifact:
 			"recovered":return {"kind":"returnSwitch","stage":"test","message":"The switch has two positions. Test it against an independent lamp."}
 			"examined":return {"kind":"returnSwitch","stage":"socket","message":"The bulb did not light. The doorway changed. Select the address recorded on the ticket."}
