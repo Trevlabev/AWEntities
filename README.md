@@ -1,3 +1,7 @@
+# 0.73 Alpha — RITUALIS / EPISTEME
+
+Reconstruct three artifact relations as evidence-based submissions with safe retries and atomic persistence: Unlisted Extension cadence, Chronal Index alignment, Key XIII departure/return. New ordinary encounters no longer award repeat research for routine combat; ordinary containment relies on weakness and compatible anchors. Existing authored protocols, field evidence and old active battles remain valid. Neutral archival illustration replaces unrelated report image. Native 30 ritual, 18 research, 194 VESTIGIA, 283 old-save and 676 connected journey checks passed. Further DYNAMICS and narrative work remains underway.
+
 # 0.72 Alpha — VESTIGIA / Institutional Archive
 
 24 optional authored institutional records in 17 physical file packets, unlocked through actual narrative observations; public prose only, no future restricted appendices. Recover through existing field observation and case journal, with no rewards or mandatory progression gates. New compatible character context and correspondence dialogue, and a shorter mandatory crisis exchange; June’s genuine return and the future entry are preserved. 194 record, 676 three-starter journey, and 283 old-save checks passed.

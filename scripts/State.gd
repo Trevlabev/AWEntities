@@ -88,7 +88,7 @@ const SUPPLIES={
 }
 const INITIAL_SUPPLIES={"salve":2,"cell":1,"buffer":1}
 const ANCHOR_AFFINITY = {"Standard":[],"Harmonic":["Patterned"],"Isolation":["Memetic"],"Dimensional":["Astral","Threshold"],"Material":["Art","Mold","Altered"]}
-const VESTIGIA_RECORDS={"vestigia-vst-r01":{"id":"vestigia-vst-r01","title":"Appointment review","text":"Identity verification is pending manual reconciliation. Appointment remains valid.","map":"reception","gate":"registered","asset":"keepsake-operations-field-report"},"vestigia-vst-r02":{"id":"vestigia-vst-r02","title":"Memorial register","text":"Missing, deceased and return-unverified are distinct administrative statuses.","map":"reception","gate":"public","asset":"keepsake-operations-field-report"},"vestigia-vst-r03":{"id":"vestigia-vst-r03","title":"Regional survey","text":"Stillwater County incidents are assigned by access and civilian risk.","map":"reception","gate":"public","asset":"keepsake-operations-field-report"},"vestigia-vst-r04":{"id":"vestigia-vst-r04","title":"Phenomena primer","text":"Entities may sustain their own manifestations; altered items depend on a material substrate in the working model.","map":"lab","gate":"orientation","asset":"keepsake-operations-field-report"},"vestigia-vst-r05":{"id":"vestigia-vst-r05","title":"Binding principles","text":"Binding establishes persistent contact and operational responsibility.","map":"lab","gate":"orientation","asset":"keepsake-operations-field-report"},"vestigia-vst-r06":{"id":"vestigia-vst-r06","title":"Persistent correspondence","text":"Relationships may remain observable after their original physical conditions cease.","map":"lab","gate":"orientation","asset":"keepsake-operations-field-report"},"vestigia-vst-r07":{"id":"vestigia-vst-r07","title":"Compatibility review","text":"Multi-affinity responses require repeated observation before classification.","map":"lab","gate":"orientation","asset":"keepsake-operations-field-report"},"vestigia-vst-r08":{"id":"vestigia-vst-r08","title":"External correspondence","text":"Meridian requests comparison of anonymized threshold observations.","map":"lab","gate":"meridian","asset":"keepsake-operations-field-report"},"vestigia-vst-r20":{"id":"vestigia-vst-r20","title":"Return Switch","text":"The recovered switch affects a doorway under compatible conditions.","map":"lab","gate":"switch","asset":"keepsake-operations-field-report"},"vestigia-vst-r21":{"id":"vestigia-vst-r21","title":"Independent tether","text":"A return route must be verified separately from an outbound route.","map":"lab","gate":"tether","asset":"keepsake-operations-field-report"},"vestigia-vst-r09":{"id":"vestigia-vst-r09","title":"Qualification standards","text":"Field personnel must demonstrate safe intervention and partner care.","map":"operations","gate":"training","asset":"keepsake-operations-field-report"},"vestigia-vst-r10":{"id":"vestigia-vst-r10","title":"Incident 00-13","text":"Twelve Pines reports missing guests and contradictory occupancy evidence.","map":"operations","gate":"deployed","asset":"keepsake-operations-field-report"},"vestigia-vst-r11":{"id":"vestigia-vst-r11","title":"Missing attendance","text":"A recruit is absent following a test; records disagree with observed presence.","map":"operations","gate":"orientation","asset":"keepsake-operations-field-report"},"vestigia-vst-r12":{"id":"vestigia-vst-r12","title":"Regional circular","text":"Several regional observations require follow-up; no shared cause established.","map":"operations","gate":"deployed","asset":"keepsake-operations-field-report"},"vestigia-vst-r24":{"id":"vestigia-vst-r24","title":"Return entry","text":"A return entry bears the recruit’s identifier and a future date.","map":"operations","gate":"future","asset":"keepsake-operations-field-report"},"vestigia-vst-r13":{"id":"vestigia-vst-r13","title":"Previous motel contact","text":"Civilian reports should receive a clear follow-up contact.","map":"motel","gate":"motel","asset":"keepsake-operations-field-report"},"vestigia-vst-r14":{"id":"vestigia-vst-r14","title":"Site survey","text":"Key count and room count disagree.","map":"motel","gate":"occupancy","asset":"keepsake-operations-field-report"},"vestigia-vst-r16":{"id":"vestigia-vst-r16","title":"Signal persistence","text":"Information can be observed without a functioning conventional transmitter.","map":"motel","gate":"signal","asset":"keepsake-operations-field-report"},"vestigia-vst-r15":{"id":"vestigia-vst-r15","title":"Key XIII","text":"The key participates in a relationship involving occupancy and return.","map":"motel","gate":"key","asset":"keepsake-operations-field-report"},"vestigia-vst-r17":{"id":"vestigia-vst-r17","title":"Astral survey","text":"Accessible surfaces may depend on relational orientation.","map":"astral","gate":"astral","asset":"keepsake-operations-field-report"},"vestigia-vst-r18":{"id":"vestigia-vst-r18","title":"Relational geometry","text":"Distance and adjacency are not interchangeable in this domain.","map":"astral","gate":"fold","asset":"keepsake-operations-field-report"},"vestigia-vst-r19":{"id":"vestigia-vst-r19","title":"Survey fragment","text":"An obsolete survey mark is present; its provenance is uncertain.","map":"astral_archive","gate":"archive","asset":"keepsake-operations-field-report"},"vestigia-vst-r22":{"id":"vestigia-vst-r22","title":"Station survey","text":"Repeated announcements do not independently establish a valid exit.","map":"dark_station","gate":"station","asset":"keepsake-operations-field-report"},"vestigia-vst-r23":{"id":"vestigia-vst-r23","title":"Disputed appointment","text":"An envelope bears the recruit’s personnel number and an inconsistent date. There is no way to verify its provenance here.","map":"dark_lost_property","gate":"lost_property","asset":"keepsake-operations-field-report"}}
+const VESTIGIA_RECORDS={"vestigia-vst-r01":{"id":"vestigia-vst-r01","title":"Appointment review","text":"Identity verification is pending manual reconciliation. Appointment remains valid.","map":"reception","gate":"registered","asset":"decor-folded-form"},"vestigia-vst-r02":{"id":"vestigia-vst-r02","title":"Memorial register","text":"Missing, deceased and return-unverified are distinct administrative statuses.","map":"reception","gate":"public","asset":"decor-folded-form"},"vestigia-vst-r03":{"id":"vestigia-vst-r03","title":"Regional survey","text":"Stillwater County incidents are assigned by access and civilian risk.","map":"reception","gate":"public","asset":"decor-folded-form"},"vestigia-vst-r04":{"id":"vestigia-vst-r04","title":"Phenomena primer","text":"Entities may sustain their own manifestations; altered items depend on a material substrate in the working model.","map":"lab","gate":"orientation","asset":"decor-folded-form"},"vestigia-vst-r05":{"id":"vestigia-vst-r05","title":"Binding principles","text":"Binding establishes persistent contact and operational responsibility.","map":"lab","gate":"orientation","asset":"decor-folded-form"},"vestigia-vst-r06":{"id":"vestigia-vst-r06","title":"Persistent correspondence","text":"Relationships may remain observable after their original physical conditions cease.","map":"lab","gate":"orientation","asset":"decor-folded-form"},"vestigia-vst-r07":{"id":"vestigia-vst-r07","title":"Compatibility review","text":"Multi-affinity responses require repeated observation before classification.","map":"lab","gate":"orientation","asset":"decor-folded-form"},"vestigia-vst-r08":{"id":"vestigia-vst-r08","title":"External correspondence","text":"Meridian requests comparison of anonymized threshold observations.","map":"lab","gate":"meridian","asset":"decor-folded-form"},"vestigia-vst-r20":{"id":"vestigia-vst-r20","title":"Return Switch","text":"The recovered switch affects a doorway under compatible conditions.","map":"lab","gate":"switch","asset":"decor-folded-form"},"vestigia-vst-r21":{"id":"vestigia-vst-r21","title":"Independent tether","text":"A return route must be verified separately from an outbound route.","map":"lab","gate":"tether","asset":"decor-folded-form"},"vestigia-vst-r09":{"id":"vestigia-vst-r09","title":"Qualification standards","text":"Field personnel must demonstrate safe intervention and partner care.","map":"operations","gate":"training","asset":"decor-folded-form"},"vestigia-vst-r10":{"id":"vestigia-vst-r10","title":"Incident 00-13","text":"Twelve Pines reports missing guests and contradictory occupancy evidence.","map":"operations","gate":"deployed","asset":"decor-folded-form"},"vestigia-vst-r11":{"id":"vestigia-vst-r11","title":"Missing attendance","text":"A recruit is absent following a test; records disagree with observed presence.","map":"operations","gate":"orientation","asset":"decor-folded-form"},"vestigia-vst-r12":{"id":"vestigia-vst-r12","title":"Regional circular","text":"Several regional observations require follow-up; no shared cause established.","map":"operations","gate":"deployed","asset":"decor-folded-form"},"vestigia-vst-r24":{"id":"vestigia-vst-r24","title":"Return entry","text":"A return entry bears the recruit’s identifier and a future date.","map":"operations","gate":"future","asset":"decor-folded-form"},"vestigia-vst-r13":{"id":"vestigia-vst-r13","title":"Previous motel contact","text":"Civilian reports should receive a clear follow-up contact.","map":"motel","gate":"motel","asset":"decor-folded-form"},"vestigia-vst-r14":{"id":"vestigia-vst-r14","title":"Site survey","text":"Key count and room count disagree.","map":"motel","gate":"occupancy","asset":"decor-folded-form"},"vestigia-vst-r16":{"id":"vestigia-vst-r16","title":"Signal persistence","text":"Information can be observed without a functioning conventional transmitter.","map":"motel","gate":"signal","asset":"decor-folded-form"},"vestigia-vst-r15":{"id":"vestigia-vst-r15","title":"Key XIII","text":"The key participates in a relationship involving occupancy and return.","map":"motel","gate":"key","asset":"decor-folded-form"},"vestigia-vst-r17":{"id":"vestigia-vst-r17","title":"Astral survey","text":"Accessible surfaces may depend on relational orientation.","map":"astral","gate":"astral","asset":"decor-folded-form"},"vestigia-vst-r18":{"id":"vestigia-vst-r18","title":"Relational geometry","text":"Distance and adjacency are not interchangeable in this domain.","map":"astral","gate":"fold","asset":"decor-folded-form"},"vestigia-vst-r19":{"id":"vestigia-vst-r19","title":"Survey fragment","text":"An obsolete survey mark is present; its provenance is uncertain.","map":"astral_archive","gate":"archive","asset":"decor-folded-form"},"vestigia-vst-r22":{"id":"vestigia-vst-r22","title":"Station survey","text":"Repeated announcements do not independently establish a valid exit.","map":"dark_station","gate":"station","asset":"decor-folded-form"},"vestigia-vst-r23":{"id":"vestigia-vst-r23","title":"Disputed appointment","text":"An envelope bears the recruit’s personnel number and an inconsistent date. There is no way to verify its provenance here.","map":"dark_lost_property","gate":"lost_property","asset":"decor-folded-form"}}
 const VESTIGIA_PACKETS=[{"id":"vestigia-packet-appointments","map":"reception","x":6,"y":5,"records":["vestigia-vst-r01"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-memorial","map":"reception","x":12,"y":5,"records":["vestigia-vst-r02"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-region","map":"reception","x":3,"y":4,"records":["vestigia-vst-r03"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-primer","map":"lab","x":8,"y":4,"records":["vestigia-vst-r04","vestigia-vst-r05"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-correspondence","map":"lab","x":16,"y":5,"records":["vestigia-vst-r06","vestigia-vst-r07","vestigia-vst-r08"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-return-instruments","map":"lab","x":13,"y":9,"records":["vestigia-vst-r20","vestigia-vst-r21"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-qualification","map":"operations","x":9,"y":4,"records":["vestigia-vst-r09","vestigia-vst-r10","vestigia-vst-r11"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-regional-circular","map":"operations","x":16,"y":9,"records":["vestigia-vst-r12"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-return-record","map":"operations","x":3,"y":5,"records":["vestigia-vst-r24"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-site-survey","map":"motel","x":12,"y":5,"records":["vestigia-vst-r13","vestigia-vst-r14"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-carrier","map":"motel","x":9,"y":5,"records":["vestigia-vst-r16"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-key-record","map":"motel","x":15,"y":6,"records":["vestigia-vst-r15"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-astral-survey","map":"astral","x":13,"y":15,"records":["vestigia-vst-r17"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-geometry","map":"astral","x":13,"y":5,"records":["vestigia-vst-r18"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-survey-fragment","map":"astral_archive","x":9,"y":13,"records":["vestigia-vst-r19"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-station-survey","map":"dark_station","x":10,"y":7,"records":["vestigia-vst-r22"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-appointment-envelope","map":"dark_lost_property","x":10,"y":5,"records":["vestigia-vst-r23"],"label":"ARCHIVE RECORD"}]
 func _init():
 	dossier_definition=SpecimenArchive.definition()
@@ -242,7 +242,7 @@ func vestigia_points()->Array:
 		if map_data().points.any(func(p):return Vector2i(p.x,p.y)==pos):continue
 		if DirectorateStaff.points(self).any(func(p):return Vector2i(p.x,p.y)==pos):continue
 		if SpecimenArchive.points(self,dossier_definition).any(func(p):return Vector2i(p.x,p.y)==pos):continue
-		result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":packet.label,"asset":"keepsake-operations-field-report","research_packet":true,"vestigia":true})
+		result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":packet.label,"asset":"decor-folded-form","research_packet":true,"vestigia":true})
 	return result
 func recover_vestigia_packet(id:String,path=SAVE_PATH)->Dictionary:
 	if g.battle!=null or direct_exposure_active():return {}
@@ -887,6 +887,21 @@ func registry_entries(filter:String="observed",query:String="")->Array:
 func learn(id: String,amount=0,bound=false):
 	var r=g.research.get(id,{"seen":true,"bound":false,"level":0,"proof":{}})
 	r.seen=true;r.bound=r.bound or bound;r.level=clampi(int(r.level)+amount,0,5);g.research[id]=r
+func record_battle_proof(id:String,proof:String)->void:
+	learn(id)
+	var record=g.research[id]
+	record.proof[proof]=true
+	if not g.battle.get("episteme",false):return
+	# Existing filed case goals may ask for a particular form of research.
+	# Those are deliberate experiments, not routine attack or failure XP.
+	for case_id in data.cases:
+		var q=data.cases[case_id]
+		if q.entity!=id or not flag(case_id+"Accepted") or flag(case_id+"Complete") or q.get("bound",false):continue
+		var required=case_proof(case_id)
+		if proof not in ["observe","field",required] and not (case_id=="deadAir" and proof=="suppress"):continue
+		var receipt="case-study:"+case_id+":"+proof
+		if record.proof.get(receipt,false):continue
+		record.proof[receipt]=true;learn(id,1)
 func starter_contact_details(id:String)->Dictionary:
 	if not StarterContact.PROFILES.has(id):return {}
 	var p=StarterContact.PROFILES[id].duplicate(true);p.choice=StarterContact.choice(g,id);return p
@@ -1223,7 +1238,8 @@ func lab_intro_pages()->Array:
 	if g.orientationDebrief==null:pages[0].text="This is my favorite room in the building. These three sense things we miss. Meet them individually. None of them is being ordered to go with you."
 	pages.insert(1,{"speaker":"VALE","role":"vale","pose":"talk","text":"An altered item generally depends on its object. An entity can maintain a manifestation of its own. That's a working distinction, not a law. Binding means maintaining a relationship, not taking ownership of a living thing."})
 	pages.insert(2,{"speaker":"VALE","role":"vale","pose":"talk","text":"Hm. All three stations responded when you came in. I'd like to repeat that assessment later. A response isn't a diagnosis. Meet them and choose."})
-	pages.append({"speaker":"VALE","role":"vale","pose":"talk","text":"A field confrontation is not a match for its own sake. Interrupt the dangerous manifestation without losing control of your partner. Dispersing a manifestation doesn't necessarily destroy that entity."})
+	pages.append({"speaker":"VALE","role":"vale","pose":"talk","text":"A field confrontation is not a match for its own sake. Interrupt a dangerous manifestation without losing control of your partner. Fighting and investigation are different jobs."})
+	pages.append({"speaker":"VALE","role":"vale","pose":"talk","text":"Study phenomena in the field or in a safe experiment. Repeated attacks and failed bindings aren't research. A classification is a hypothesis, not a verdict. Watch what changes when you stop interfering."})
 	pages.append({"speaker":"VALE","role":"vale","pose":"talk","text":"Partners change as they grow. Look at their profile after an encounter. Most will be ready with experience; a few need something particular observed about them. The field manual has the details. Let them change when you both feel ready."})
 	return pages
 func prologue_objective()->String:
@@ -1313,12 +1329,14 @@ func artifact_details(id:String)->Dictionary:
 		d.next_action=["place","observe","attest","align"][mini(int(record.step),3)] if not record.traced else "filed"
 		d.progress_text=["Place the key in the dish at reception.","Inspect the staff latch in the guest corridor.","Return to the rack; confirm the key’s return.","Align the staff latch with the recorded relation."][mini(int(record.step),3)] if not record.traced else "Staff passage is stable. Inspect the departure ledger in the night office."
 	return d
-func key_ritual_action(action:String)->Dictionary:
+func key_ritual_action(action:String,departure:String="",arrival:String="")->Dictionary:
 	var d=artifact_details("key")
 	if d.is_empty() or not d.can_ritual or d.record.bound or action!=d.next_action or action not in ["place","attest"]:return {"ok":false}
 	var r=d.record
 	if action=="attest" and (not g.observations.has("key-staff-hatch") or not g.visited.has("hall")):return {"ok":false}
 	if action=="attest" and g.credits>99999990:return {"ok":false}
+	if action=="attest" and (departure!="staff" or arrival!="staff"):
+		return {"ok":true,"advanced":false,"bound":false,"message":"The selected boundaries do not describe the same observed return. Compare the register and the empty staff latch."}
 	r.step=int(r.step)+1
 	if action=="attest":
 		r.bound=true;g.credits+=10
@@ -1337,19 +1355,59 @@ func key_staff_inspection(r:Dictionary)->Dictionary:
 	elif artifact_details("key").can_use:r.artifact_use="key"
 	elif flag("keyPassage"):r.message="The staff passage is open. The old route to the office remains available."
 	return r
-func ritual_choice(id:String,choice:int)->Dictionary:
+# RITUALIS: existing artifact relation schema and grants are preserved.
+# Draft controls are presentation-only. State validates the entire proposed
+# relation before atomically committing the original bound record.
+func ritual_choice(_id:String,_choice:int)->Dictionary:
+	return {"ok":false,"message":"Use the artifact’s evidence-based relation procedure."}
+func ritual_submit_key(action:String,departure:String="",arrival:String="",path=SAVE_PATH)->Dictionary:
+	var prior=g.duplicate(true);var result=key_ritual_action(action,departure,arrival)
+	if result.get("advanced",false) and not save_case(path):
+		g=prior;return {"ok":false,"message":"The relation could not be saved. No state was committed."}
+	return result
+func relation_puzzle_details(id:String)->Dictionary:
 	var d=artifact_details(id)
-	if id=="key" or d.is_empty() or not d.can_ritual:return {"ok":false}
-	var r=g.rituals.get(id,Artifacts.fresh());var stage=d.steps[int(r.step)]
-	if choice<0 or choice>=stage.choices.size():return {"ok":false}
-	if choice!=int(stage.correct):return {"ok":true,"advanced":false,"message":"The relation remains unstable. Reconsider the evidence before proceeding."}
-	r.step=int(r.step)+1
-	if r.step==d.steps.size():
-		r.bound=true
-		g.credits+=10
-	g.rituals[id]=r
-	note(stage.feedback)
-	return {"ok":true,"advanced":true,"bound":r.bound,"message":stage.feedback}
+	if d.is_empty() or not d.can_ritual:return {}
+	match id:
+		"phone":
+			return {"id":id,"title":"UNLISTED EXTENSION / CARRIER ANALYSIS","asset":d.asset,"clues":["RECORD A: I am [1 tick] here [3 ticks] listen [2 ticks] now.","RECORD B: Door [1 tick] closed [3 ticks] wait [2 ticks] there.","RECORD C: Please [1 tick] stay [3 ticks] hear [2 ticks] me."],"prompt":"Different words, same silence. Set three pause intervals and submit the relation."}
+		"clock":
+			return {"id":id,"title":"CHRONAL INDEX / PARALLEL HISTORIES","asset":d.asset,"clues":["CARD A  /  BELL 2 · KNOCK 5","CARD B  /  BELL 7 · KNOCK 10"],"prompt":"Align both events using independent offsets, then record the interval that survives."}
+		"key":
+			if int(d.record.step)!=2:return {}
+			return {"id":id,"title":"KEY XIII / RETURN RELATION","asset":d.asset,"clues":["REGISTER: Staff passage used for departure.","LATCH: A fresh XIII impression despite the key remaining in the dish.","Guest corridor signage describes a destination, not a return boundary."],"prompt":"Identify both boundaries of the returning relationship. Submit only when the observations agree."}
+	return {}
+func submit_relation_puzzle(id:String,submission:Array,path=SAVE_PATH)->Dictionary:
+	var details=relation_puzzle_details(id)
+	if details.is_empty():return {"ok":false,"message":"The artifact or required observations are unavailable."}
+	if submission.size()!=3 and id!="key" or submission.size()!=2 and id=="key":return {"ok":false,"message":"Complete each control before attesting."}
+	if id=="key":
+		if not submission.all(func(x):return x is String and x in ["lobby","staff","corridor"]):return {"ok":false,"message":"Choose two known boundaries."}
+		return ritual_submit_key("attest",submission[0],submission[1],path)
+	if not submission.all(func(x):return x is int or (x is float and x==int(x))):return {"ok":false,"message":"The instruments require whole ticks."}
+	var valid=false;var feedback=""
+	if id=="phone":
+		if not submission.all(func(v):return int(v)>=1 and int(v)<=3):return {"ok":false,"message":"Pause dials accept one, two, or three ticks."}
+		var matches=0;var expected=[1,3,2]
+		for i in range(3):
+			if int(submission[i])==expected[i]:matches+=1
+		valid=matches==3;feedback=str(matches)+"/3 intervals agree. Replay the records and compare silence, not words."
+	elif id=="clock":
+		var a=int(submission[0]);var b=int(submission[1]);var interval=int(submission[2])
+		if a<-8 or a>8 or b<-8 or b>8 or interval<1 or interval>6:return {"ok":false,"message":"Use the available offset and interval ranges."}
+		var bells=2+a==7+b;var knocks=5+a==10+b
+		valid=bells and knocks and interval==3
+		feedback=("Bell and knock align." if bells and knocks else "The bell and knock are still out of phase.")+" "+("The invariant interval agrees." if interval==3 else "The chosen interval does not match either record.")
+	else:return {"ok":false}
+	if not valid:return {"ok":true,"advanced":false,"bound":false,"message":feedback}
+	if g.credits>99999990:return {"ok":false,"message":"Unable to commit the relation reward."}
+	var d=artifact_details(id);var before=g.duplicate(true)
+	g.rituals[id]={"step":d.steps.size(),"bound":true,"traced":false}
+	g.credits+=10
+	if not save_case(path):g=before;return {"ok":false,"message":"The relation was not saved. Nothing was committed."}
+	var result="The pauses agree; the borrowed voice is not an identity. The handset remains in place." if id=="phone" else "Both histories align without erasing either original record. Their three-tick interval persists."
+	note(result)
+	return {"ok":true,"advanced":true,"bound":true,"message":result}
 func use_artifact(id:String)->Dictionary:
 	var d=artifact_details(id)
 	if d.is_empty() or not d.can_use or g.credits>99999992:return {"ok":false}
@@ -2913,6 +2971,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	g.battle.xp_share=g.xpShare
 	for partner in g.party:Progression.reconcile_equipped(data,partner)
 	g.battle.arsenal=true
+	g.battle.episteme=true
 	note("Encounter: "+data.entities[id].name)
 	return true
 func begin_rival_rematch()->bool:
@@ -2979,6 +3038,8 @@ func commit_enemy_effect(b:Dictionary,name:String,amount:int)->int:
 func protocol_ready()->bool:
 	var b=g.battle
 	if not Phenomena.id(b).is_empty():return Phenomena.ready(b)
+	if b.get("episteme",false) and data.entities[b.enemy.id].protocol!="Narrative":
+		return int(b.enemy.hp)*2<=int(b.enemy.maxHp) or Rules.timer(b,"suppression")>0 or Rules.timer(b,"fear")>0
 	match data.entities[b.enemy.id].protocol:
 		"Synchronization":return b.synced or b.repeat
 		"Suppression":return b.suppressed
@@ -2992,13 +3053,17 @@ func bind_chance(anchor:String)->float:
 	var b=g.battle
 	if b==null or b.trainer or not ANCHOR_AFFINITY.has(anchor):return 0.0
 	var e=data.entities[b.enemy.id];var ready=protocol_ready()
-	if ["Suppression","Narrative"].has(e.protocol) and not ready:return 0.0
+	if ["Suppression","Narrative"].has(e.protocol) and not ready and (not b.get("episteme",false) or not Phenomena.id(b).is_empty() or e.protocol=="Narrative"):return 0.0
 	if Phenomena.guaranteed_anchor(b)==anchor:return 1.0
 	if not Phenomena.id(b).is_empty() and not ready:return minf(.25,.26*(1.0+.1*int(g.research.get(e.id,{}).get("level",0))))
 	var match_aff=false
 	for a in e.affinities:match_aff=match_aff or ANCHOR_AFFINITY[anchor].has(a)
 	var ratio=float(b.enemy.hp)/b.enemy.maxHp
 	var h=1+.3*ratio if e.protocol=="Appeasement" else 1+1.5*(1-ratio)
+	if b.get("episteme",false) and Phenomena.id(b).is_empty() and e.protocol!="Narrative":
+		var injury=1.0-clampf(ratio,0.0,1.0)
+		var pressure=1.2 if Rules.timer(b,"suppression")>0 or Rules.timer(b,"fear")>0 else 1.0
+		return clampf((.20+.56*injury)*(1.28 if match_aff else 1.0)*pressure,.05,.98)
 	return clampf((.18 if int(e.index)==125 else .26)*h*(1.3 if (Rules.timer(b,"suppression")>0 if Rules.modern(b) else b.suppressed) else 1.0)*(2.0 if ready else 1.25)*(1.5 if match_aff else 1.0)*(1+.1*int(g.research.get(e.id,{}).get("level",0))),0,.98)
 # Read-only presentation contracts; action() remains the only turn authority.
 func move_details(name:String)->Dictionary:
@@ -3019,7 +3084,7 @@ func bind_details(anchor:String)->Dictionary:
 	var b=g.battle;var e=data.entities[b.enemy.id];var match_aff=false
 	for a in e.affinities:match_aff=match_aff or ANCHOR_AFFINITY[anchor].has(a)
 	var chance=bind_chance(anchor);var quantity=int(g.anchors.get(anchor,0))
-	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":Phenomena.protocol_label(b,str(e.protocol)),"hint":Phenomena.hint(b) if not Phenomena.id(b).is_empty() else e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
+	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":"Ordinary containment" if b.get("episteme",false) and Phenomena.id(b).is_empty() and e.protocol!="Narrative" else Phenomena.protocol_label(b,str(e.protocol)),"hint":Phenomena.hint(b) if not Phenomena.id(b).is_empty() else "Weaken the manifestation; match an anchor to its affinities. Suppression or fear can help. Field research is optional." if b.get("episteme",false) and e.protocol!="Narrative" else e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
 func enemy_intent()->Dictionary:
 	if g.battle==null:return {}
 	var b=g.battle
@@ -3226,12 +3291,12 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 			var destination="party" if g.party.size()<6 else "reserve"
 			if destination=="party":g.party.append(u)
 			else:g.reserve.append(u)
-			learn(e.id,1,true);var result=victory(true);result.bound_destination=destination
+			learn(e.id,0 if b.get("episteme",false) and g.research.get(e.id,{}).get("bound",false) else 1,true);var result=victory(true);result.bound_destination=destination
 			var signature=Progression.signature(data,str(u.id))
 			result.bound_signature=signature if u.moves.has(signature) else ""
 			result.bound_specimen_id=u.specimen_id
 			result.binding_chance=chance;result.binding_aligned=aligned;return result
-		learn(e.id,1);prepare_turn(b);break_technique_chain(b);var rejection=enemy_turn("Anchor rejected. Research advanced",false,announced);rejection.binding_chance=chance;rejection.binding_aligned=aligned;return rejection
+		learn(e.id,0 if b.get("episteme",false) else 1);prepare_turn(b);break_technique_chain(b);var rejection=enemy_turn("Anchor rejected. Change your approach." if b.get("episteme",false) else "Anchor rejected. Research advanced",false,announced);rejection.binding_chance=chance;rejection.binding_aligned=aligned;return rejection
 	if kind!="move" or not data.moves.has(arg) or not move_details(arg).get("allowed",false):return {"ok":false}
 	var strain=arg=="Strain"
 	var m=data.moves[arg];var utility=strain or ["Observe","Reconcile","Scan Field"].has(arg)
@@ -3245,18 +3310,18 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		b.guard=false;b.status.guard=0
 		if Phenomena.id(b) in ["AWE-125","AWE-034"]:b.synced=false
 	prepare_turn(b,int(m.get("power",0)))
-	if repeated:b.repeat=true;learn(e.id);g.research[e.id].proof.repeat=true
+	if repeated:b.repeat=true;record_battle_proof(e.id,"repeat")
 	b.last=arg
 	match ef:
-		"observe":b.observed=true;learn(e.id,1)
+		"observe":b.observed=true;learn(e.id,0 if b.get("episteme",false) else 1)
 		"sync":b.synced=true
 		"suppress":b.suppressed=true;b.status.suppression=2
 		"guard":b.guard=true;b.status.guard=1
-		"field":b.scanned=true;learn(e.id,1)
+		"field":b.scanned=true;learn(e.id,0 if b.get("episteme",false) else 1)
 		"mark":b.marked=true;b.status.mark=1
 		"fear":b.feared=true;b.status.fear=2
 		"repeat":b.repeat=true
-	if ef in ["observe","sync","suppress","guard","field","repeat","mark","fear"]:learn(e.id);g.research[e.id].proof[ef]=true
+	if ef in ["observe","sync","suppress","guard","field","repeat","mark","fear"]:record_battle_proof(e.id,ef)
 	advance_training(b,arg)
 	if b.kind=="last_call":LastCall.advance(b,arg)
 	var before=int(b.enemy.hp);b.enemy.hp=maxi(0,before-amount)
@@ -3285,7 +3350,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		if b.has("calibration_step"):b.calibration_step=0
 	if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty() and (b.enemy.hp==0 or (b.kind=="boss" and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt))):
 		response=shift_boss_phase(b,true)
-	elif b.enemy.hp==0:learn(e.id,1);response=advance_opponent(b)
+	elif b.enemy.hp==0:learn(e.id,0 if b.get("episteme",false) else 1);response=advance_opponent(b)
 	elif b.kind=="boss" and int(b.get("phase",1))==1 and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt):response=shift_boss_phase(b)
 	elif strain and p.hp==0:
 		b.turn+=1;age_enemy_status(b);note("Strain exhausted the active partner. A conscious partner steps forward.")
@@ -3601,6 +3666,7 @@ func load_case(path=SAVE_PATH)->bool:
 		var b=c.battle
 		if not b is Dictionary or not b.get("enemy") is Dictionary or not data.entities.has(b.enemy.get("id")):return false
 		if b.has("arsenal") and not b.arsenal is bool:return false
+		if b.has("episteme") and not b.episteme is bool:return false
 		if not Phenomena.valid(b,str(c.map)):return false
 		var member_ids=c.party.map(func(u):return str(u.specimen_id))
 		if legacy_share and not b.has("xp_members") and not b.has("xp_participants") and not b.has("xp_share"):

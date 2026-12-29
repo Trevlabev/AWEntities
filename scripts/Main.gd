@@ -355,7 +355,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.72 ALPHA  /  VESTIGIA",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.73 ALPHA  /  RITUALIS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -3182,7 +3182,7 @@ func show_menu():
 func show_field_manual():
 	show_panel("FIELD MANUAL / PARTNER GROWTH","Defeat opponents or successfully bind entities to earn experience. Every 14 XP raises a partner one level, up to level 20 in this field assignment. The Party screen shows the next form and the actual minimum level. Most forms change through ordinary experience. A few require a particular individual observation: project to the Interstice, place that specimen in the appropriate habitat, and follow the action described in its profile. Another specimen’s discovery does not count. Returning from the Interstice or canceling a proposed manifestation never loses progress.\n\nManifestation is an explicit choice, not an automatic event. It preserves your partner’s identity, level, experience, discoveries, techniques and spent PP. Injuries remain proportional; an incapacitated partner remains incapacitated. Recover at the established recovery points. Experience Share includes conscious party members, not specimens in reserve.",[["RETURN TO TERMINAL",show_menu],["TECHNIQUES",show_tactical_manual],["PARTY",show_party]])
 func show_tactical_manual():
-	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Watch the opponent’s telegraphed response; suppression interrupts a gathering surge. Marking a target improves your next damaging technique.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate your partner. Withdraw, switch or recover instead when possible.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
+	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s telegraphed response; suppression interrupts a gathering surge. Marking a target improves your next damaging technique.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate your partner. Withdraw, switch or recover instead when possible.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
 func show_local_map():
 	if not running or state.g.battle!=null or state.elevator_in_transit() or state.lab_intro_pending():return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldMapTerminal"
@@ -3429,11 +3429,12 @@ func show_key_ritual(feedback:String=""):
 	layer.add_child(label(headings[step],Vector2(191,66),Vector2(264,19),11,GOLD))
 	var prompt=label(d.steps[step].prompt,Vector2(191,90),Vector2(262,67),12,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
 	var evidence=label("MARA'S PERMISSION  /  REGISTER 01–12" if step==0 else "DISH PLACEMENT RECORDED" if step==1 else "STAFF LATCH CONTRADICTION RECORDED",Vector2(191,158),Vector2(262,18),9,BureauTheme.STABLE);layer.add_child(evidence)
-	var action=button("PLACE KEY IN DISH" if step==0 else "RETURN TO FIELD" if step==1 else "ATTEST RETURN RELATION",Vector2(191,182),Vector2(260,28),func():
+	var action=button("PLACE KEY IN DISH" if step==0 else "RETURN TO FIELD" if step==1 else "COMPARE RETURN BOUNDARIES",Vector2(191,182),Vector2(260,28),func():
 		if step==1:close_panel();return
-		var r=state.key_ritual_action("place" if step==0 else "attest")
+		if step==2:show_relation_puzzle("key",["lobby","corridor"]);return
+		var r=state.ritual_submit_key("place")
 		if not r.ok:return
-		state.save_case();refresh_hud()
+		refresh_hud()
 		if r.get("bound",false):show_panel("KEY XIII / RELATION ESTABLISHED",r.message+"  +10 CR. "+state.artifact_details("key").field_hint,[["RETURN TO FIELD",close_panel],["ALTERED ITEMS",func():show_artifacts("key")]],"key-thirteen")
 		else:show_key_ritual(r.message))
 	action.disabled=step!=1 and not d.can_ritual;layer.add_child(action)
@@ -3441,28 +3442,49 @@ func show_key_ritual(feedback:String=""):
 	layer.add_child(button("LEAVE RITUAL",Vector2(22,252),Vector2(436,22),close_panel))
 func show_artifact_ritual(id:String,feedback:String=""):
 	if id=="key":show_key_ritual(feedback);return
-	var d=state.artifact_details(id)
-	if d.is_empty() or not d.can_ritual:show_artifacts();return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlteredItemRitual"
+	show_relation_puzzle(id,[1,1,1] if id=="phone" else [0,0,1],feedback)
+func show_relation_puzzle(id:String,draft:Array,feedback:String=""):
+	var d=state.relation_puzzle_details(id)
+	if d.is_empty():show_artifacts(id);return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="EvidenceRelationPuzzle"
 	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),31)
-	layer.add_child(label("RELATION PROCEDURE  /  "+d.designation,Vector2(18,18),Vector2(442,18),12,GOLD))
-	layer.add_child(label(str(d.record.step+1)+"/"+str(d.steps.size())+"  ·  INVESTIGATE / ALIGN / ATTEST",Vector2(18,40),Vector2(442,17),10,PAPER))
-	var clip=Control.new();clip.position=Vector2(16,60);clip.size=Vector2(146,145);clip.clip_contents=true;clip.mouse_filter=Control.MOUSE_FILTER_IGNORE;layer.add_child(clip)
-	var shape=ManifestationBackdrop.new();shape.position=Vector2(-79,-69);shape.size=Vector2(305,205);shape.configure(str(d.ritual_theme),2.0);clip.add_child(shape)
-	var target=image(layer,texture(d.asset),Vector2(22,64),Vector2(137,137));target.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var stage=d.steps[int(d.record.step)]
-	var prompt=label(stage.prompt,Vector2(178,65),Vector2(275,47),12,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
-	for i in range(stage.choices.size()):
-		var choice=i
-		var c=button(stage.choices[i],Vector2(177,116+i*32),Vector2(280,28),func():
-			var r=state.ritual_choice(id,choice)
-			if not r.ok:return
-			if r.advanced:state.save_case()
-			if r.get("bound",false):show_panel("RELATION ESTABLISHED",r.message+"  +10 CR.",[["ALTERED ITEMS",func():show_artifacts(id)]],d.asset)
-			else:show_artifact_ritual(id,r.message))
-		layer.add_child(c)
-	var t=label(feedback,Vector2(22,219),Vector2(436,30),10,GOLD);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
-	layer.add_child(button("LEAVE RITUAL",Vector2(22,252),Vector2(436,22),close_panel))
+	layer.add_child(label(d.title,Vector2(18,17),Vector2(442,20),13,GOLD))
+	var target=image(layer,texture(d.asset),Vector2(18,47),Vector2(93,80));target.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var prompt=label(d.prompt,Vector2(122,43),Vector2(330,31),10,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
+	for i in range(d.clues.size()):
+		var clue=label(d.clues[i],Vector2(122,79+i*18),Vector2(330,18),9,GOLD)
+		clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	if id=="phone":
+		for i in range(3):
+			var at=i;var x=18+i*147
+			layer.add_child(label("PAUSE "+str(i+1),Vector2(x,146),Vector2(142,16),10,GOLD))
+			var c=button(str(draft[i])+" TICKS  /  CHANGE",Vector2(x,166),Vector2(140,38),func():
+				var next=draft.duplicate();next[at]=int(next[at])%3+1;show_relation_puzzle(id,next))
+			layer.add_child(c)
+	elif id=="clock":
+		for i in range(3):
+			var at=i;var y=138+i*26
+			var description="A OFFSET "+str(draft[i])+" / BELL "+str(2+int(draft[i]))+" · KNOCK "+str(5+int(draft[i])) if i==0 else "B OFFSET "+str(draft[i])+" / BELL "+str(7+int(draft[i]))+" · KNOCK "+str(10+int(draft[i])) if i==1 else "INVARIANT INTERVAL   "+str(draft[i])+" TICKS"
+			layer.add_child(label(description,Vector2(78,y+3),Vector2(326,19),10,PAPER))
+			for sign in [-1,1]:
+				var delta=sign
+				layer.add_child(button("−" if delta<0 else "+",Vector2(18 if delta<0 else 414,y),Vector2(50,22),func():
+					var next=draft.duplicate();next[at]=clampi(int(next[at])+delta,1 if at==2 else -8,6 if at==2 else 8);show_relation_puzzle(id,next)))
+	else:
+		var names={"lobby":"LOBBY","staff":"STAFF HATCH","corridor":"GUEST CORRIDOR"};var choices=["lobby","staff","corridor"]
+		for i in range(2):
+			var at=i;var x=20+i*223
+			layer.add_child(label("DEPARTURE" if i==0 else "RETURN",Vector2(x,146),Vector2(216,15),10,GOLD))
+			layer.add_child(button(names[draft[i]]+"  /  CHANGE",Vector2(x,167),Vector2(214,36),func():
+				var next=draft.duplicate();next[at]=choices[(choices.find(next[at])+1)%choices.size()];show_relation_puzzle(id,next)))
+	var result=label(feedback if feedback!="" else "Unsubmitted controls reset if you leave. No penalty for reconsidering.",Vector2(18,220),Vector2(442,28),9,GOLD)
+	result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(result)
+	layer.add_child(button("LEAVE",Vector2(20,251),Vector2(200,23),close_panel))
+	layer.add_child(button("TEST AND ATTEST",Vector2(240,251),Vector2(220,23),func():
+		var r=state.submit_relation_puzzle(id,draft)
+		if r.get("bound",false):
+			refresh_hud();show_panel("RELATION ESTABLISHED",r.message+"  +10 CR.",[["ALTERED ITEMS",func():show_artifacts(id)]],d.asset)
+		else:show_relation_puzzle(id,draft,str(r.get("message","The relation remains unresolved.")))))
 func request_projection():
 	if not running or busy or field_transitioning or battle_animating or bond_animating or state.direct_exposure_active() or attachment_carry:return
 	if modal and (not is_instance_valid(layer) or str(layer.name) not in ["FieldTerminal","PartyRoster","ReserveRoster","Dialogue"]):return
