@@ -1,6 +1,6 @@
 extends Node2D
 # Original authored semantic choreography: never owns damage, turn or PP.
-const TECHNIQUES=["Pulse","Shared Signal","Feedback Loop","Tessellate","Pattern Lock","Resonant Lattice","Fold","Aperture","Impossible Angle","Chromatic Sweep","Hyphal Touch","Hinge Lock","Umbra Bite","Dead Air","Object Shift","Quiet Ruin","Doorway Slip","Inverse Flame","Hollow Mantle"]
+const TECHNIQUES=["Pulse","Shared Signal","Feedback Loop","Tessellate","Pattern Lock","Resonant Lattice","Fold","Aperture","Impossible Angle","Chromatic Sweep","Hyphal Touch","Hinge Lock","Umbra Bite","Dead Air","Object Shift","Quiet Ruin","Doorway Slip","Inverse Flame","Hollow Mantle","Mass Shift","Gravity Fold","Cryptid Rush","Unseen Witness","Late Arrival","Second Before","Contradict","Exception Clause"]
 var technique=""
 var destination=Vector2.ZERO
 var tint=Color.WHITE
@@ -37,6 +37,39 @@ func _draw():
 	var white=Color("#e9efdc",.86*opacity)
 	var direction=destination.normalized();var normal=direction.orthogonal()
 	match technique:
+		"Mass Shift","Gravity Fold":
+			# Convergent momentum: weights rise and fall toward the target.
+			for i in range(6):
+				var q=clampf(p*1.5-float(i)*.064,0,1)
+				var center=destination*q+normal*sin(float(i)*2.4+q*PI)*17*(1-q)
+				var radius=5+float(i%3)*3
+				polygon_ring(center,radius,float(i)*.7+q*2,5,col,2.1)
+				draw_line(center-direction*(10+q*13),center,dim,2,true)
+			draw_arc(destination,27*p,0,TAU,36,white,1.4,true)
+		"Cryptid Rush","Unseen Witness":
+			# The anticipatory marks appear before the visible charge reaches them.
+			for i in range(6):
+				var q=float(i+1)/6
+				var center=destination*q+normal*(4 if i%2==0 else -4)
+				if q<=minf(p*1.8,1.0):
+					draw_circle(center,3.0,col,true,-1,true)
+					for toe in [-1,0,1]:draw_circle(center+direction*4+normal*toe*2,1.1,white,true,-1,true)
+			draw_line(destination*maxf(0,p-.21),destination*minf(p*1.24,1.0),white,2.2,true)
+		"Late Arrival","Second Before":
+			# Three offset copies of one instant occupy the same trajectory.
+			for i in range(3):
+				var q=clampf(p*1.3+float(i)*.14-.18,0,1)
+				var center=destination*q+normal*float(i-1)*7
+				draw_arc(center,12+float(i)*4,-PI*.73,PI*.82,26,Color(col,float(3-i)/3*opacity),1.8,true)
+				draw_line(center,center+Vector2.from_angle(q*TAU)*10,white,1.2,true)
+		"Contradict","Exception Clause":
+			# Two incompatible outlines meet while the intervening space folds.
+			var center=destination*smoothstep(.04,.59,p)
+			for i in range(3):
+				var q=float(i)*TAU/3
+				fold_plane(center,q+p*2,13+float(i)*3,col)
+				fold_plane(center,-q-p*2,10+float(i)*3,dim)
+			draw_arc(center,24*p,0,TAU*.76,30,white,1.5,true)
 		"Inverse Flame","Hollow Mantle":
 			# Reflected motes collapse into a dark, expanding void at the target.
 			var q=smoothstep(.04,.64,p)

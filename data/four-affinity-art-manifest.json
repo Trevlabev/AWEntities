@@ -1,0 +1,202 @@
+[
+  {
+    "id": "AWE-031",
+    "pose": "front",
+    "file": "assets/sprites/AWE-031-front.png",
+    "sha256": "6f75fd3348078b25e4ca6ea18e3978d83afd46e15667ef3d9da7f7e6066293bd",
+    "master": "pebblift-bristlet.png",
+    "master_sha256": "d653eb809d921fb73ba79d67770956d2cc0b61c97898842041c65f3be2b5d268",
+    "crop": [
+      0,
+      0,
+      515,
+      512
+    ]
+  },
+  {
+    "id": "AWE-031",
+    "pose": "icon",
+    "file": "assets/sprites/AWE-031-icon.png",
+    "sha256": "2abf9c4b329cd2b8ea4d6895ecaf95b8b6f4f87ef01a9a81454c6114bc97791d",
+    "master": "pebblift-bristlet.png",
+    "master_sha256": "d653eb809d921fb73ba79d67770956d2cc0b61c97898842041c65f3be2b5d268"
+  },
+  {
+    "id": "AWE-031",
+    "pose": "back",
+    "file": "assets/sprites/AWE-031-back.png",
+    "sha256": "ac7782192aa0d131819f4b82dc58ae743c58a1c2713d7f0b2eb641e6f88597be",
+    "master": "pebblift-bristlet.png",
+    "master_sha256": "d653eb809d921fb73ba79d67770956d2cc0b61c97898842041c65f3be2b5d268",
+    "crop": [
+      515,
+      0,
+      1000,
+      512
+    ]
+  },
+  {
+    "id": "AWE-031",
+    "pose": "front-action",
+    "file": "assets/sprites/action/AWE-031-front-action.png",
+    "sha256": "5ac31519204c2ab19570edd55ef4f7c0dc6673742a9ddcb2b7b3544740bd1b19",
+    "master": "pebblift-bristlet.png",
+    "master_sha256": "d653eb809d921fb73ba79d67770956d2cc0b61c97898842041c65f3be2b5d268",
+    "crop": [
+      1000,
+      0,
+      1536,
+      512
+    ]
+  },
+  {
+    "id": "AWE-043",
+    "pose": "front",
+    "file": "assets/sprites/AWE-043-front.png",
+    "sha256": "1815419df8d2e07e02320b799f04fcfe004126d58125c38de8aa17833a9d35d8",
+    "master": "pebblift-bristlet.png",
+    "master_sha256": "d653eb809d921fb73ba79d67770956d2cc0b61c97898842041c65f3be2b5d268",
+    "crop": [
+      0,
+      512,
+      515,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-043",
+    "pose": "icon",
+    "file": "assets/sprites/AWE-043-icon.png",
+    "sha256": "0ea1263354ac35ec34dc00e9b047d8e10c3ca89dc4a0bea461c6c7a6c7e74119",
+    "master": "pebblift-bristlet.png",
+    "master_sha256": "d653eb809d921fb73ba79d67770956d2cc0b61c97898842041c65f3be2b5d268"
+  },
+  {
+    "id": "AWE-043",
+    "pose": "back",
+    "file": "assets/sprites/AWE-043-back.png",
+    "sha256": "6b4bc0faf5280af61a85fe747d9fc83a0cb72be2c0387d0097862660c82b12ee",
+    "master": "pebblift-bristlet.png",
+    "master_sha256": "d653eb809d921fb73ba79d67770956d2cc0b61c97898842041c65f3be2b5d268",
+    "crop": [
+      515,
+      512,
+      980,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-043",
+    "pose": "front-action",
+    "file": "assets/sprites/action/AWE-043-front-action.png",
+    "sha256": "18a2d3e5ec7f3b3c899a969638052dd86e689870d68ac25b8020a03ab2b5c36d",
+    "master": "pebblift-bristlet.png",
+    "master_sha256": "d653eb809d921fb73ba79d67770956d2cc0b61c97898842041c65f3be2b5d268",
+    "crop": [
+      980,
+      512,
+      1536,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-049",
+    "pose": "front",
+    "file": "assets/sprites/AWE-049-front.png",
+    "sha256": "55768758bbf20e5d82b456d21128e1c37d4c93e54e78c9f2c8f180cc284de88b",
+    "master": "loopling-misfit.png",
+    "master_sha256": "8bc41e29e2bbcb62ee70c525ba7435f3c5d746f17110902d8b085733e8d8886a",
+    "crop": [
+      0,
+      0,
+      512,
+      512
+    ]
+  },
+  {
+    "id": "AWE-049",
+    "pose": "icon",
+    "file": "assets/sprites/AWE-049-icon.png",
+    "sha256": "45355d8e521fd6e80d445f82d95711812ce2964378db73c44bddd11b2aeb43cf",
+    "master": "loopling-misfit.png",
+    "master_sha256": "8bc41e29e2bbcb62ee70c525ba7435f3c5d746f17110902d8b085733e8d8886a"
+  },
+  {
+    "id": "AWE-049",
+    "pose": "back",
+    "file": "assets/sprites/AWE-049-back.png",
+    "sha256": "5c7527164b1dc2582206a8b590f0c53d455eb5acd93b07e5b47e3fd89e0e95ed",
+    "master": "loopling-misfit.png",
+    "master_sha256": "8bc41e29e2bbcb62ee70c525ba7435f3c5d746f17110902d8b085733e8d8886a",
+    "crop": [
+      512,
+      0,
+      975,
+      512
+    ]
+  },
+  {
+    "id": "AWE-049",
+    "pose": "front-action",
+    "file": "assets/sprites/action/AWE-049-front-action.png",
+    "sha256": "09588c052c3be838d04f30aa56e563dd0d74ea55321ce99cdac165682614f20a",
+    "master": "loopling-misfit.png",
+    "master_sha256": "8bc41e29e2bbcb62ee70c525ba7435f3c5d746f17110902d8b085733e8d8886a",
+    "crop": [
+      975,
+      0,
+      1536,
+      512
+    ]
+  },
+  {
+    "id": "AWE-055",
+    "pose": "front",
+    "file": "assets/sprites/AWE-055-front.png",
+    "sha256": "93ee2e21dabd86aa7c1c5ad18db1ec76a923105d42773296188ff5c138929c0d",
+    "master": "loopling-misfit.png",
+    "master_sha256": "8bc41e29e2bbcb62ee70c525ba7435f3c5d746f17110902d8b085733e8d8886a",
+    "crop": [
+      0,
+      512,
+      505,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-055",
+    "pose": "icon",
+    "file": "assets/sprites/AWE-055-icon.png",
+    "sha256": "2c263b8a2ed28cb562dd325bed2a9f5608f84fc7e431e92d845329bfae98183c",
+    "master": "loopling-misfit.png",
+    "master_sha256": "8bc41e29e2bbcb62ee70c525ba7435f3c5d746f17110902d8b085733e8d8886a"
+  },
+  {
+    "id": "AWE-055",
+    "pose": "back",
+    "file": "assets/sprites/AWE-055-back.png",
+    "sha256": "1300525f750cc63b2efbe06655aae0c95755de5e5d0c15418c437cbe2acdd773",
+    "master": "loopling-misfit.png",
+    "master_sha256": "8bc41e29e2bbcb62ee70c525ba7435f3c5d746f17110902d8b085733e8d8886a",
+    "crop": [
+      505,
+      512,
+      942,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-055",
+    "pose": "front-action",
+    "file": "assets/sprites/action/AWE-055-front-action.png",
+    "sha256": "39b00bfded5436be0eda69f3fcf5c43e3295f427f3565e250ba02567b838dfc9",
+    "master": "loopling-misfit.png",
+    "master_sha256": "8bc41e29e2bbcb62ee70c525ba7435f3c5d746f17110902d8b085733e8d8886a",
+    "crop": [
+      942,
+      512,
+      1536,
+      1024
+    ]
+  }
+]

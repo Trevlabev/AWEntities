@@ -45,6 +45,29 @@ void fragment(){
 		float legs=smoothstep(.65,.9,p.y)*(1.0-smoothstep(.9,.98,p.y));
 		q.x-=legs*sin(phase*2.2+p.x*12.0)*0.011*edge;
 	}
+	else if(family==5){
+		// Gravity: the central stone stays rigid while levitating fragments circulate.
+		float outside=smoothstep(0.17,0.42,length(p-vec2(0.5,0.55)));
+		q.x-=outside*(sin(phase*1.7+p.y*7.0)*.024+drive*facing*.027)*edge;
+		q.y-=outside*cos(phase*1.7+p.x*5.0)*.04*edge;
+	}else if(family==6){
+		// Bristlet shifts the quills and paws, not the head or eyes.
+		float paws=smoothstep(.67,.91,p.y);
+		q.x-=paws*(sin(phase*6.0+p.x*12.0)*.018+drive*facing*.044)*edge;
+		q.y-=paws*sin(phase*6.0+p.x*12.0)*.016*edge;
+		float bristles=(1.0-smoothstep(.08,.46,p.y))*smoothstep(.35,.75,p.x);
+		q.x-=bristles*sin(phase*2.4+p.y*9.0)*.025*edge;
+	}else if(family==7){
+		// The repeat echo leads the actual motion.
+		float tail=(1.0-smoothstep(.20,.70,p.y))*smoothstep(.28,.7,p.x);
+		q.x-=tail*(sin(phase*3.0+p.y*11.0)*.05+drive*facing*.035)*edge;
+		q.y-=tail*cos(phase*3.0+p.x*8.0)*.025*edge;
+	}else if(family==8){
+		// The two surfaces articulate out of phase without moving the core.
+		float plates=smoothstep(.14,.45,abs(p.x-.5));
+		q.x-=plates*(sin(phase*2.2+sign(p.x-.5)*2.2)*.032+drive*facing*.045)*edge;
+		q.y-=plates*cos(phase*2.2+p.x*8.0)*.026*edge;
+	}
 	if(q.x<0.0||q.y<0.0||q.x>1.0||q.y>1.0){COLOR=vec4(0.0);}
 	else{COLOR=texture(TEXTURE,uv_rect.xy+q*uv_rect.zw)*tint;}
 }

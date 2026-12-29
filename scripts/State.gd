@@ -270,14 +270,20 @@ func active_habitat_profile(map_id:String)->Dictionary:
 	if h.is_empty():return {}
 	var profile=h.duplicate(true)
 	var eligible=[]
+	var recovery=[]
 	for e in profile.entries:
 		var case_id=str(e.get("recovery_case",""))
 		if case_id.is_empty():eligible.append(e);continue
-		if quest_status(case_id)=="active" and g.fieldPopulation.resolved.has(str(e.get("lost_site",""))):eligible.append(e)
-	profile.entries=eligible
+		if quest_status(case_id)=="active" and g.fieldPopulation.resolved.has(str(e.get("lost_site",""))):recovery.append(e)
+	# Active recovery cases retain priority over ordinary roaming specimens.
+	profile.entries=recovery if not recovery.is_empty() else eligible
 	return profile
+# The chosen field lead remains in slot zero; if incapacitated, a conscious
+# companion can still make observations and regional ecology remains active.
+func conscious_field_partner()->int:
+	return g.party.find_custom(func(u):return u.hp>0)
 func advance_ecology():
-	if not g.ecology.enabled or not habitats.has(g.map) or not flag("deployed") or g.party.is_empty() or g.party[0].hp<=0:return
+	if not g.ecology.enabled or not habitats.has(g.map) or not flag("deployed") or conscious_field_partner()<0:return
 	var spawn=habitat_point()
 	if spawn.is_empty():
 		var profile=active_habitat_profile(g.map)
@@ -706,7 +712,7 @@ func route(target: Vector2i) -> Dictionary:
 	return {"steps":steps,"point":target_point}
 func unit(id: String,level=5) -> Dictionary:
 	var u=data.units[id].duplicate(true);u.level=level
-	if Progression.family(data,id).get("native_base_hp_progression",false):
+	if Progression.family(data,id).get("native_base_hp_progression",false) or id in ["AWE-031","AWE-043","AWE-049","AWE-055"]:
 		u.maxHp+=maxi(0,int(level)-5)*2;u.hp=u.maxHp
 	Progression.reconcile(data,u)
 	return u
@@ -1805,11 +1811,11 @@ func recording_interaction(id:String,r:Dictionary)->Dictionary:
 		if not growth.is_empty():r.pages.append({"speaker":"PARTNER RECORD","role":"","text":growth});note(growth)
 	return r
 func field_phenomenon_details(id:String)->Dictionary:
-	if direct_exposure_active() or g.battle!=null or not flag("deployed") or g.party.is_empty() or g.party[0].hp<=0 or not nearby(id):return {}
+	if direct_exposure_active() or g.battle!=null or not flag("deployed") or conscious_field_partner()<0 or not nearby(id):return {}
 	var points=field_points().filter(func(p):return p.id==id and p.kind=="wild")
 	if points.is_empty() or not field_phenomena.has(points[0].entity):return {}
 	var entity=str(points[0].entity);var d=field_phenomena[entity].duplicate(true);var key=str(g.map)+":"+id
-	d.entity=entity;d.id=id;d.key=key;d.name=data.entities[entity].name;d.preparation=d.prep;d.recorded=g.fieldReadings.has(key);d.used=g.fieldReadings.get(key,{}).get("used",false)
+	d.entity=entity;d.id=id;d.key=key;d.name=data.entities[entity].name;d.partner_index=conscious_field_partner();d.preparation=d.prep;d.recorded=g.fieldReadings.has(key);d.used=g.fieldReadings.get(key,{}).get("used",false)
 	if points[0].get("habitat",false):
 		d.habitat=true;d.recorded=g.ecology.regions[g.map].spawn.read;d.used=false
 	if DirectExposure.SITES.has(key):
@@ -1825,13 +1831,13 @@ func read_field_phenomenon(id:String)->Dictionary:
 		g.ecology=observed.state
 		if observed.first:
 			learn(d.entity,1);g.research[d.entity].proof.field_observation=true
-		var award=award_field_growth(2) if observed.first else ""
+		var award=award_field_growth(2,int(d.partner_index)) if observed.first else ""
 		var reading=note(d.reading+(" "+award if not award.is_empty() else "")+(" Already documented in this habitat." if not observed.first else ""));reading.ok=true;reading.profile=d
 		return reading
-	g.fieldReadings[d.key]={"entity":d.entity,"partner":str(g.party[0].id),"used":false}
+	g.fieldReadings[d.key]={"entity":d.entity,"partner":str(g.party[int(d.partner_index)].id),"used":false}
 	learn(d.entity,1)
 	g.research[d.entity].proof.field_observation=true
-	var growth=award_field_growth(2)
+	var growth=award_field_growth(2,int(d.partner_index))
 	var result=note(d.reading+(" "+growth if not growth.is_empty() else ""));result.ok=true;result.profile=d
 	return result
 func prepare_field_encounter(id:String):
@@ -3053,7 +3059,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		p.pp[arg]-=1
 	var repeated=b.last==arg;b.recent_repeat=repeated;var ef=m.get("effect","")
 	var amount=int(move_details(arg).damage)
-	if Phenomena.id(b) in ["AWE-028","AWE-125","AWE-085","AWE-093"] and int(m.get("power",0))>0:
+	if Phenomena.id(b) in ["AWE-028","AWE-125","AWE-085","AWE-093","AWE-043","AWE-031"] and int(m.get("power",0))>0:
 		b.guard=false;b.status.guard=0
 		if Phenomena.id(b)=="AWE-125":b.synced=false
 	prepare_turn(b,int(m.get("power",0)))

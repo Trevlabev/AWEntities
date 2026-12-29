@@ -29,3 +29,6 @@ Sixteen original first-party illustrated poses for existing playable and encount
 
 ### Dead Air narrative realization (0.50)
 Original AI-assisted GreenKappa Labs rendered props: the disconnected forestry radio with active/quiet material states, shift ledger and private copy, plus Lena's two expressive portraits and two consistent full-body actor poses. Both source atlases are privately archived; exact runtime derivatives and SHA-256 hashes are recorded in data/dead-air-art-manifest.json. This original content replaces prior generic radio and incorrectly assigned survey signage for the new investigation. The sources are excluded from distributed runtime.
+
+### Four affinity ecology (0.51 candidate)
+Original AI-assisted GreenKappa Labs creature artwork for Pebblift, Bristlet, Loopling and Misfit. Two source atlases, twelve authored full-body poses and four icon derivatives, not franchise sprite assets. Runtime manifest records master and derivative hashes and exact crop rectangles. Production reconstruction scripts are in production/four-affinities; private source atlases are archived separately. Front attack poses are authored; rear action uses the native morphology-specific deformation rather than an invented separate painting. The evolved forms are not enabled until their own artwork is made.

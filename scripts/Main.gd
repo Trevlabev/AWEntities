@@ -32,7 +32,7 @@ const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
 	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
 	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32],
-	"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
+	"AWE-031":[5,.4],"AWE-043":[6,.65],"AWE-049":[7,.50],"AWE-055":[8,.52],"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
 }
 var boss_reveal:Control
 var boss_video:VideoStreamPlayer
@@ -259,7 +259,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.50 ALPHA  /  THE THREAD THAT REMAINS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.51 ALPHA  /  WILD RELATIONS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -1883,7 +1883,7 @@ func show_field_reading(id:String,feedback:String=""):
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,34)
 	layer.add_child(label("FIELD OBSERVATION  /  "+("RECORD ESTABLISHED" if d.recorded else "UNCLASSIFIED PHENOMENON"),Vector2(20,17),Vector2(440,21),13,GOLD))
 	var art=image(layer,battle_actor_texture(d.entity+"-front"),Vector2(24,45),Vector2(145,135));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var partner_art=image(layer,battle_actor_texture(str(state.g.party[0].id)+"-front"),Vector2(38,163),Vector2(80,60));partner_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var partner_art=image(layer,battle_actor_texture(str(state.g.party[int(d.partner_index)].id)+"-front"),Vector2(38,163),Vector2(80,60));partner_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(label("FIELD PARTNER",Vector2(28,226),Vector2(138,17),9,BureauTheme.STABLE))
 	layer.add_child(label(str(d.name).to_upper() if d.recorded else "VISIBLE BEHAVIOR",Vector2(184,52),Vector2(269,20),12,PAPER))
 	var message=label(feedback if feedback!="" else d.reading if d.recorded else d.behavior,Vector2(184,78),Vector2(269,93),12,PAPER);message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(message)
@@ -3812,7 +3812,7 @@ func inverse_flame_pose(id:String,side:String,pose:String)->Texture2D:
 	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
 	battle_sprite_views[cache]=view;return view
 func battle_actor_texture(key:String)->Texture2D:
-	if key.begins_with("AWE-083-") or key.begins_with("AWE-084-"):
+	if key.left(7) in ["AWE-031","AWE-043","AWE-049","AWE-055","AWE-083","AWE-084"]:
 		return inverse_flame_pose(key.left(7),key.get_slice("-",2),"idle")
 	if battle_sprite_views.has(key):return battle_sprite_views[key]
 	var atlas=texture(key)
@@ -3884,7 +3884,7 @@ func select_battle_pose(view:TextureRect,pose:String)->bool:
 	var path="res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png"
 	if not ResourceLoader.exists(path):return false
 	if not battle_sprite_views.has(path):battle_sprite_views[path]=load(path)
-	view.texture=inverse_flame_pose(id,side,pose) if id in ["AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
+	view.texture=inverse_flame_pose(id,side,pose) if id in ["AWE-031","AWE-043","AWE-049","AWE-055","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
 	view.set_meta("AuthoredBattlePose",pose)
 	return true
 func actor_gesture(view:TextureRect,kind:String,direction:float):
@@ -3892,6 +3892,7 @@ func actor_gesture(view:TextureRect,kind:String,direction:float):
 	var original_texture=view.texture
 	var original_id=str(view.get_meta("CreatureArtId",""))
 	var has_pose=select_battle_pose(view,"alert")
+	var has_action=ResourceLoader.exists("res://assets/sprites/action/"+original_id+("-front-action.png" if view==enemy_view else "-back-action.png"))
 	var home=view.position
 	var family=int(view.material.get_shader_parameter("family")) if view.material is ShaderMaterial else 0
 	var reach=18.0 if family==3 else 11.0 if family==2 else 15.0
@@ -3900,7 +3901,7 @@ func actor_gesture(view:TextureRect,kind:String,direction:float):
 	if kind=="strike":
 		t.tween_property(view,"position",home+Vector2(-direction*5,2),.10).set_trans(Tween.TRANS_SINE)
 		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),0.0,-.6,.10)
-		if has_pose:
+		if has_pose or has_action:
 			t.tween_callback(func():select_battle_pose(view,"action"))
 		t.tween_property(view,"position",home+Vector2(direction*reach,-lift),.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		t.parallel().tween_method(func(v:float):set_creature_drive(view,v,direction),-.6,1.0,.18)
@@ -3916,7 +3917,7 @@ func actor_gesture(view:TextureRect,kind:String,direction:float):
 		t.tween_method(func(v:float):set_creature_drive(view,v,direction),.7,0.0,.20)
 	await t.finished
 	if not is_instance_valid(view):return
-	if has_pose:
+	if has_pose or has_action:
 		view.texture=original_texture;configure_creature_pose(view,original_id);view.remove_meta("AuthoredBattlePose")
 	view.position=home;set_creature_drive(view,0.0,direction)
 func begin_direct_exposure(site:String):

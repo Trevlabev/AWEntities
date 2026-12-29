@@ -194,5 +194,33 @@
     "reading": "The mature form sustains its negative flame using reflected light. Remain guarded, align the rhythm, and interrupt the draw.",
     "prep": "scan",
     "hint": "Guard, Reconcile, then Disrupt after Scan Field. Use an Isolation anchor."
+  },
+  "AWE-031": {
+    "visual": "orbit",
+    "behavior": "Small stones rise from the wet floor, circle the creature, then drop without a sound.",
+    "reading": "The stones fall toward Pebblift instead of the floor. Its field is stable if a partner remains braced.",
+    "prep": "scan",
+    "hint": "Scan Field, then Guard. Use a Standard anchor."
+  },
+  "AWE-043": {
+    "visual": "future",
+    "behavior": "A trail of pale pawprints appears seconds before a small creature steps over them.",
+    "reading": "The impressions are predictive rather than tracks. Watch its approach, then defend rather than attack.",
+    "prep": "observe",
+    "hint": "Observe, then Guard. Use a Standard anchor."
+  },
+  "AWE-049": {
+    "visual": "ring",
+    "behavior": "A translucent echo follows the creature, briefly moving before the living body.",
+    "reading": "Repeating a stable signal gives both images the same timing. A new signal breaks the cycle.",
+    "prep": "observe",
+    "hint": "Observe, then repeat Reconcile twice. Use a Standard anchor."
+  },
+  "AWE-055": {
+    "visual": "aperture",
+    "behavior": "Misfit’s plates alternate between hard mineral and flexible tissue without changing their outline.",
+    "reading": "When both properties are identified, a stable resonance followed by suppression prevents the next revision.",
+    "prep": "scan",
+    "hint": "Scan Field, Reconcile, then Disrupt. Use a Standard anchor."
   }
 }

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "Right of Return habitat baseline; Inverse Flame adds original Unlit/Blackwick and Underpass ecology with qualified level profiles.; Optional case recovery adds new individuals only after a previous authored specimen is defeated/contained and the accepted case still lacks evidence.",
+  "source": "Right of Return habitat baseline; Inverse Flame adds original Unlit/Blackwick and Underpass ecology with qualified level profiles.; Optional case recovery adds new individuals only after a previous authored specimen is defeated/contained and the accepted case still lacks evidence. Four affinity ecology: original Pebblift, Bristlet, Loopling and Misfit.",
   "habitats": {
     "road": {
       "min_steps": 8,
@@ -289,6 +289,16 @@
           "level": 6,
           "recovery_case": "waterline",
           "lost_site": "reservoir:wild15"
+        },
+        {
+          "species": "AWE-031",
+          "weight": 100,
+          "requires_ready_asset": true,
+          "name": "Pebblift",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 5
         }
       ]
     },
@@ -310,6 +320,63 @@
           "level": 6,
           "recovery_case": "unwritten",
           "lost_site": "archive:wild24"
+        }
+      ]
+    },
+    "listening_gorge": {
+      "min_steps": 6,
+      "cooldown_steps": 12,
+      "base_percent": 12,
+      "increment_percent": 4,
+      "max_percent": 45,
+      "entries": [
+        {
+          "species": "AWE-043",
+          "weight": 100,
+          "requires_ready_asset": true,
+          "name": "Bristlet",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 6
+        }
+      ]
+    },
+    "astral_archive": {
+      "min_steps": 6,
+      "cooldown_steps": 12,
+      "base_percent": 12,
+      "increment_percent": 4,
+      "max_percent": 45,
+      "entries": [
+        {
+          "species": "AWE-049",
+          "weight": 100,
+          "requires_ready_asset": true,
+          "name": "Loopling",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 8
+        }
+      ]
+    },
+    "dark_signal_house": {
+      "min_steps": 6,
+      "cooldown_steps": 12,
+      "base_percent": 12,
+      "increment_percent": 4,
+      "max_percent": 45,
+      "entries": [
+        {
+          "species": "AWE-055",
+          "weight": 100,
+          "requires_ready_asset": true,
+          "name": "Misfit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 10
         }
       ]
     }

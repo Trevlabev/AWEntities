@@ -38506,20 +38506,20 @@
       "family": "FAM-011",
       "affinity_draft": "Telekinetic",
       "concept": "Variable gravity",
-      "classification": "TBD",
+      "classification": "Gravitational displacement",
       "demo": false,
       "affinities": [
         "Telekinetic"
       ],
-      "hp": 35,
-      "atk": 11,
-      "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "hp": 40,
+      "atk": 15,
+      "def": 17,
+      "sp": 10,
+      "res": 12,
+      "spd": 7,
       "stage": 0,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Environmental",
+      "hint": "Scan Field, then Guard. Use a Standard anchor.",
       "proposedStats": null
     },
     "AWE-032": {
@@ -38786,20 +38786,20 @@
       "family": "FAM-015",
       "affinity_draft": "Paranatural",
       "concept": "Premature footprints",
-      "classification": "TBD",
+      "classification": "Anticipatory imprint",
       "demo": false,
       "affinities": [
         "Paranatural"
       ],
-      "hp": 35,
-      "atk": 11,
-      "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "hp": 32,
+      "atk": 16,
+      "def": 9,
+      "sp": 10,
+      "res": 12,
+      "spd": 18,
       "stage": 0,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Appeasement",
+      "hint": "Observe, then Guard. Use a Standard anchor.",
       "proposedStats": null
     },
     "AWE-044": {
@@ -38926,20 +38926,20 @@
       "family": "FAM-017",
       "affinity_draft": "Temporal",
       "concept": "Recursive existence",
-      "classification": "TBD",
+      "classification": "Recursive manifestation",
       "demo": false,
       "affinities": [
         "Temporal"
       ],
-      "hp": 35,
-      "atk": 11,
+      "hp": 38,
+      "atk": 9,
       "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "sp": 17,
+      "res": 14,
+      "spd": 14,
       "stage": 0,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Recursion",
+      "hint": "Observe, then repeat Reconcile twice. Use a Standard anchor.",
       "proposedStats": null
     },
     "AWE-050": {
@@ -39066,20 +39066,20 @@
       "family": "FAM-019",
       "affinity_draft": "Paradox",
       "concept": "Self-revising properties",
-      "classification": "TBD",
+      "classification": "Mutable contradiction",
       "demo": false,
       "affinities": [
         "Paradox"
       ],
-      "hp": 35,
+      "hp": 42,
       "atk": 11,
-      "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "def": 16,
+      "sp": 17,
+      "res": 12,
+      "spd": 9,
       "stage": 0,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Synchronization",
+      "hint": "Scan Field, Reconcile, then Disrupt. Use a Standard anchor.",
       "proposedStats": null
     },
     "AWE-056": {
@@ -42137,12 +42137,12 @@
     "AWE-031": {
       "id": "AWE-031",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 40,
+      "maxHp": 40,
       "xp": 0,
       "moves": [
-        "Strike",
-        "Strike",
+        "Mass Shift",
+        "Gravity Fold",
         "Disrupt",
         "Guard"
       ],
@@ -42305,12 +42305,12 @@
     "AWE-043": {
       "id": "AWE-043",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 32,
+      "maxHp": 32,
       "xp": 0,
       "moves": [
-        "Strike",
-        "Strike",
+        "Cryptid Rush",
+        "Unseen Witness",
         "Disrupt",
         "Guard"
       ],
@@ -42389,12 +42389,12 @@
     "AWE-049": {
       "id": "AWE-049",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 38,
+      "maxHp": 38,
       "xp": 0,
       "moves": [
-        "Strike",
-        "Strike",
+        "Late Arrival",
+        "Second Before",
         "Disrupt",
         "Guard"
       ],
@@ -42473,12 +42473,12 @@
     "AWE-055": {
       "id": "AWE-055",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 42,
+      "maxHp": 42,
       "xp": 0,
       "moves": [
-        "Strike",
-        "Strike",
+        "Contradict",
+        "Exception Clause",
         "Disrupt",
         "Guard"
       ],
@@ -43981,9 +43981,9 @@
       "effect": "guard"
     },
     "AWE-031": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Grounded Mass",
+      "description": "Guard reduces additional incoming damage.",
+      "effect": "guard"
     },
     "AWE-032": {
       "name": "Adaptation",
@@ -44041,8 +44041,8 @@
       "effect": "first"
     },
     "AWE-043": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
+      "name": "Premature Trace",
+      "description": "Its advance footprint cushions the first incoming attack.",
       "effect": "first"
     },
     "AWE-044": {
@@ -44071,9 +44071,9 @@
       "effect": "first"
     },
     "AWE-049": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Returning Instant",
+      "description": "Repeating the previous attack strengthens it.",
+      "effect": "repeat"
     },
     "AWE-050": {
       "name": "Adaptation",
@@ -44101,9 +44101,9 @@
       "effect": "first"
     },
     "AWE-055": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Contradictory Surface",
+      "description": "Super-effective incoming damage is reduced.",
+      "effect": "resist"
     },
     "AWE-056": {
       "name": "Adaptation",
@@ -44595,7 +44595,11 @@
     "Threshold": "Hinge Snap",
     "Darkness": "Night Run",
     "Altered": "Ring Back",
-    "Entropy": "Void Touch"
+    "Entropy": "Void Touch",
+    "Telekinetic": "Mass Shift",
+    "Paranatural": "Cryptid Rush",
+    "Temporal": "Late Arrival",
+    "Paradox": "Contradict"
   },
   "affinity": {
     "types": [

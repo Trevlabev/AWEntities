@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.50.0 Alpha — The Thread That Remains.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.51.0 Alpha — Wild Relations.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -7,6 +7,12 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.51 Alpha — WILD RELATIONS
+
+Four existing, previously unrealized registrations enter live ecology with original front, back, attack artwork and party icons: Telekinetic Pebblift at the Abandoned Pump House, Paranatural Bristlet at Listening Gorge, Temporal Loopling in the Archive of Positions, and Paradox Misfit in the Signal House. They have distinct base statistics, abilities, signature and secondary techniques, real movement-driven encounters and different observable binding procedures. Each captured individual disappears, and its earned specimen identity survives save restoration. Active recovery cases retain priority in shared habitats. A conscious companion can observe and earn field XP when the chosen field lead is incapacitated; no forced party reorder. All six optional recovery cases passed 147 additional checks. All fifteen affinity relationships remain unchanged. Eight corresponding technique manifestations and a morphology-specific motion vocabulary consume actual combat state.
+
+The four advanced evolutionary families remain in production; their placeholder art is not admitted. Current evidence: 75 focused native checks, 67 actual travel/encounter/binding/restore checks, 52 actual native presentation checks, 661 connected three-starter journey checks and 67,698 habitat-policy checks. Native window and browser visual qualification are separate from the headless presentation tests.
 
 ## 0.50 Alpha — THE THREAD THAT REMAINS
 

@@ -25,7 +25,10 @@ def collect(parts):
  return b''.join(out)
 d=extract('patch');wasm=extract('wasm');base=collect(d['base']['parts'])
 assert len(base)==d['base']['size'] and sha(base)==d['base']['sha256'],"invalid base"
-delta=gzip.decompress(collect(d['deltaParts']));assert len(delta)==d['literalSize'],"invalid literal size"
+delta=gzip.decompress(collect(d['deltaParts']))
+for layer in d.get('extraLayers',[]):
+ extra=gzip.decompress(collect(layer['parts']));assert len(extra)==layer['size'];delta+=extra
+assert len(delta)==d['literalSize'],"invalid literal size"
 segments=[]
 for k,off,n in d['segments']:
  assert k in ('base','data') and isinstance(off,int) and isinstance(n,int) and off>=0 and n>0
