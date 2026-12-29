@@ -355,7 +355,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.71 ALPHA  /  ARSENAL",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.72 ALPHA  /  VESTIGIA",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -5553,6 +5553,6 @@ func refresh_research_packets(objects:Node):
 			var marker=Sprite2D.new();marker.name="Marker_"+str(p.id);marker.texture=load("res://assets/ui/icon-dossier.svg");marker.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;marker.position=anchor-Vector2(0,19);marker.scale=Vector2.ONE*10.0/marker.texture.get_width();marker.modulate=Color("#F1C980");marker.z_index=3;objects.add_child(marker)
 	for node in objects.get_children():
 		var n=str(node.name)
-		if not (n.begins_with("Point_research-packet-") or n.begins_with("Marker_research-packet-")):continue
+		if not (n.begins_with("Point_research-packet-") or n.begins_with("Marker_research-packet-") or n.begins_with("Point_vestigia-packet-") or n.begins_with("Marker_vestigia-packet-")):continue
 		var id=n.trim_prefix("Point_").trim_prefix("Marker_")
 		if not live.has(id):objects.remove_child(node);node.queue_free()

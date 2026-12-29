@@ -88,6 +88,8 @@ const SUPPLIES={
 }
 const INITIAL_SUPPLIES={"salve":2,"cell":1,"buffer":1}
 const ANCHOR_AFFINITY = {"Standard":[],"Harmonic":["Patterned"],"Isolation":["Memetic"],"Dimensional":["Astral","Threshold"],"Material":["Art","Mold","Altered"]}
+const VESTIGIA_RECORDS={"vestigia-vst-r01":{"id":"vestigia-vst-r01","title":"Appointment review","text":"Identity verification is pending manual reconciliation. Appointment remains valid.","map":"reception","gate":"registered","asset":"keepsake-operations-field-report"},"vestigia-vst-r02":{"id":"vestigia-vst-r02","title":"Memorial register","text":"Missing, deceased and return-unverified are distinct administrative statuses.","map":"reception","gate":"public","asset":"keepsake-operations-field-report"},"vestigia-vst-r03":{"id":"vestigia-vst-r03","title":"Regional survey","text":"Stillwater County incidents are assigned by access and civilian risk.","map":"reception","gate":"public","asset":"keepsake-operations-field-report"},"vestigia-vst-r04":{"id":"vestigia-vst-r04","title":"Phenomena primer","text":"Entities may sustain their own manifestations; altered items depend on a material substrate in the working model.","map":"lab","gate":"orientation","asset":"keepsake-operations-field-report"},"vestigia-vst-r05":{"id":"vestigia-vst-r05","title":"Binding principles","text":"Binding establishes persistent contact and operational responsibility.","map":"lab","gate":"orientation","asset":"keepsake-operations-field-report"},"vestigia-vst-r06":{"id":"vestigia-vst-r06","title":"Persistent correspondence","text":"Relationships may remain observable after their original physical conditions cease.","map":"lab","gate":"orientation","asset":"keepsake-operations-field-report"},"vestigia-vst-r07":{"id":"vestigia-vst-r07","title":"Compatibility review","text":"Multi-affinity responses require repeated observation before classification.","map":"lab","gate":"orientation","asset":"keepsake-operations-field-report"},"vestigia-vst-r08":{"id":"vestigia-vst-r08","title":"External correspondence","text":"Meridian requests comparison of anonymized threshold observations.","map":"lab","gate":"meridian","asset":"keepsake-operations-field-report"},"vestigia-vst-r20":{"id":"vestigia-vst-r20","title":"Return Switch","text":"The recovered switch affects a doorway under compatible conditions.","map":"lab","gate":"switch","asset":"keepsake-operations-field-report"},"vestigia-vst-r21":{"id":"vestigia-vst-r21","title":"Independent tether","text":"A return route must be verified separately from an outbound route.","map":"lab","gate":"tether","asset":"keepsake-operations-field-report"},"vestigia-vst-r09":{"id":"vestigia-vst-r09","title":"Qualification standards","text":"Field personnel must demonstrate safe intervention and partner care.","map":"operations","gate":"training","asset":"keepsake-operations-field-report"},"vestigia-vst-r10":{"id":"vestigia-vst-r10","title":"Incident 00-13","text":"Twelve Pines reports missing guests and contradictory occupancy evidence.","map":"operations","gate":"deployed","asset":"keepsake-operations-field-report"},"vestigia-vst-r11":{"id":"vestigia-vst-r11","title":"Missing attendance","text":"A recruit is absent following a test; records disagree with observed presence.","map":"operations","gate":"orientation","asset":"keepsake-operations-field-report"},"vestigia-vst-r12":{"id":"vestigia-vst-r12","title":"Regional circular","text":"Several regional observations require follow-up; no shared cause established.","map":"operations","gate":"deployed","asset":"keepsake-operations-field-report"},"vestigia-vst-r24":{"id":"vestigia-vst-r24","title":"Return entry","text":"A return entry bears the recruit’s identifier and a future date.","map":"operations","gate":"future","asset":"keepsake-operations-field-report"},"vestigia-vst-r13":{"id":"vestigia-vst-r13","title":"Previous motel contact","text":"Civilian reports should receive a clear follow-up contact.","map":"motel","gate":"motel","asset":"keepsake-operations-field-report"},"vestigia-vst-r14":{"id":"vestigia-vst-r14","title":"Site survey","text":"Key count and room count disagree.","map":"motel","gate":"occupancy","asset":"keepsake-operations-field-report"},"vestigia-vst-r16":{"id":"vestigia-vst-r16","title":"Signal persistence","text":"Information can be observed without a functioning conventional transmitter.","map":"motel","gate":"signal","asset":"keepsake-operations-field-report"},"vestigia-vst-r15":{"id":"vestigia-vst-r15","title":"Key XIII","text":"The key participates in a relationship involving occupancy and return.","map":"motel","gate":"key","asset":"keepsake-operations-field-report"},"vestigia-vst-r17":{"id":"vestigia-vst-r17","title":"Astral survey","text":"Accessible surfaces may depend on relational orientation.","map":"astral","gate":"astral","asset":"keepsake-operations-field-report"},"vestigia-vst-r18":{"id":"vestigia-vst-r18","title":"Relational geometry","text":"Distance and adjacency are not interchangeable in this domain.","map":"astral","gate":"fold","asset":"keepsake-operations-field-report"},"vestigia-vst-r19":{"id":"vestigia-vst-r19","title":"Survey fragment","text":"An obsolete survey mark is present; its provenance is uncertain.","map":"astral_archive","gate":"archive","asset":"keepsake-operations-field-report"},"vestigia-vst-r22":{"id":"vestigia-vst-r22","title":"Station survey","text":"Repeated announcements do not independently establish a valid exit.","map":"dark_station","gate":"station","asset":"keepsake-operations-field-report"},"vestigia-vst-r23":{"id":"vestigia-vst-r23","title":"Disputed appointment","text":"An envelope bears the recruit’s personnel number and an inconsistent date. There is no way to verify its provenance here.","map":"dark_lost_property","gate":"lost_property","asset":"keepsake-operations-field-report"}}
+const VESTIGIA_PACKETS=[{"id":"vestigia-packet-appointments","map":"reception","x":6,"y":5,"records":["vestigia-vst-r01"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-memorial","map":"reception","x":12,"y":5,"records":["vestigia-vst-r02"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-region","map":"reception","x":3,"y":4,"records":["vestigia-vst-r03"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-primer","map":"lab","x":8,"y":4,"records":["vestigia-vst-r04","vestigia-vst-r05"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-correspondence","map":"lab","x":16,"y":5,"records":["vestigia-vst-r06","vestigia-vst-r07","vestigia-vst-r08"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-return-instruments","map":"lab","x":13,"y":9,"records":["vestigia-vst-r20","vestigia-vst-r21"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-qualification","map":"operations","x":9,"y":4,"records":["vestigia-vst-r09","vestigia-vst-r10","vestigia-vst-r11"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-regional-circular","map":"operations","x":16,"y":9,"records":["vestigia-vst-r12"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-return-record","map":"operations","x":3,"y":5,"records":["vestigia-vst-r24"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-site-survey","map":"motel","x":12,"y":5,"records":["vestigia-vst-r13","vestigia-vst-r14"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-carrier","map":"motel","x":9,"y":5,"records":["vestigia-vst-r16"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-key-record","map":"motel","x":15,"y":6,"records":["vestigia-vst-r15"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-astral-survey","map":"astral","x":13,"y":15,"records":["vestigia-vst-r17"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-geometry","map":"astral","x":13,"y":5,"records":["vestigia-vst-r18"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-survey-fragment","map":"astral_archive","x":9,"y":13,"records":["vestigia-vst-r19"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-station-survey","map":"dark_station","x":10,"y":7,"records":["vestigia-vst-r22"],"label":"ARCHIVE RECORD"},{"id":"vestigia-packet-appointment-envelope","map":"dark_lost_property","x":10,"y":5,"records":["vestigia-vst-r23"],"label":"ARCHIVE RECORD"}]
 func _init():
 	dossier_definition=SpecimenArchive.definition()
 	coherence.configure()
@@ -97,6 +99,8 @@ func _init():
 	# ARSENAL last-resort action: never learned, equipped or stored in PP.
 	data.moves["Strain"]={"type":"Neutral","kind":"physical","power":7,"pp":0,"effect":"strain"}
 	data.family_progression=JSON.parse_string(FileAccess.get_file_as_string("res://data/family-progression.json")).families
+	for key in VESTIGIA_RECORDS:
+		data.environmentStories[key]=VESTIGIA_RECORDS[key].duplicate(true)
 	data.interstice_experiments=JSON.parse_string(FileAccess.get_file_as_string("res://data/interstice-experiments.json")).experiments
 	case_definitions=JSON.parse_string(FileAccess.get_file_as_string("res://data/case-definitions.json"))
 	encounter_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/encounter-profiles.json"))
@@ -205,7 +209,59 @@ func door_visible(d:Dictionary)->bool:return AstralTopology.visible_door(g,str(g
 func first_astral_rupture()->bool:return causal_return() and g.returnSpine.ruptured and not g.returnSpine.returned
 func return_blocks_door(d:Dictionary)->bool:
 	return causal_return() and g.returnSpine.ruptured and d.to=="expedition" and (str(g.map).begins_with("astral") and not g.returnSpine.returned or str(g.map).begins_with("dark_") and flag("darkFiled") and not g.returnSpine.dark_exit)
+func vestigia_gate(record:Dictionary,c:Dictionary)->bool:
+	var f=c.get("flags",{});var spine=c.get("returnSpine",{});var lim=c.get("liminalChapter",{})
+	match str(record.gate):
+		"public":return true
+		"registered":return f.get("register",false)
+		"orientation":return f.get("orientation",false)
+		"meridian":return lim.get("astral_return",false)
+		"training":return f.get("training",false)
+		"deployed":return f.get("deployed",false)
+		"motel":return c.get("visited",[]).has("motel")
+		"occupancy":return "register" in c.get("evidence",[]) and c.get("visited",[]).has("motel")
+		"key":return c.get("rituals",{}).get("key",{}).get("traced",false) and c.get("traversal",{}).has("staff-passage")
+		"signal":return lim.get("hook",false)
+		"astral":return f.get("astralAccess",false)
+		"fold":return c.get("traversal",{}).has("astral-fold") or lim.get("lens",false)
+		"archive":return c.get("visited",[]).has("astral_archive")
+		"switch":return spine.get("returned",false) and spine.get("artifact","none") in ["examined","socketed","ready"]
+		"tether":return spine.get("artifact","none")=="ready"
+		"station":return f.get("darkBoard",false)
+		"lost_property":return c.get("visited",[]).has("dark_lost_property")
+		"future":return spine.get("future",false)
+	return false
+func vestigia_eligible(packet:Dictionary,c:Dictionary)->Array:
+	return packet.records.filter(func(id):return not c.get("observations",[]).has(id) and vestigia_gate(VESTIGIA_RECORDS[id],c))
+func vestigia_points()->Array:
+	var result=[]
+	for packet in VESTIGIA_PACKETS:
+		if packet.map!=g.map or vestigia_eligible(packet,g).is_empty():continue
+		var pos=Vector2i(packet.x,packet.y)
+		if not valid_cell(pos,map_data()) or not door_at(pos).is_empty():continue
+		if map_data().points.any(func(p):return Vector2i(p.x,p.y)==pos):continue
+		if DirectorateStaff.points(self).any(func(p):return Vector2i(p.x,p.y)==pos):continue
+		if SpecimenArchive.points(self,dossier_definition).any(func(p):return Vector2i(p.x,p.y)==pos):continue
+		result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":packet.label,"asset":"keepsake-operations-field-report","research_packet":true,"vestigia":true})
+	return result
+func recover_vestigia_packet(id:String,path=SAVE_PATH)->Dictionary:
+	if g.battle!=null or direct_exposure_active():return {}
+	var found=vestigia_points().filter(func(p):return p.id==id)
+	if found.size()!=1 or abs(int(found[0].x)-int(g.x))+abs(int(found[0].y)-int(g.y))>1:return {}
+	var packet=VESTIGIA_PACKETS.filter(func(p):return p.id==id)[0]
+	var ids=vestigia_eligible(packet,g)
+	if ids.is_empty():return {}
+	for record in ids:g.observations.append(record)
+	if not save_case(path):
+		for record in ids:g.observations.erase(record)
+		return note("Archive recovery was not saved. Please inspect the record again.")
+	var pages=[]
+	for record in ids:
+		var content=VESTIGIA_RECORDS[record]
+		pages.append({"speaker":"ARCHIVE / "+content.title.to_upper(),"role":"","text":content.text})
+	return {"kind":"dialogue","pages":pages,"message":"Filed "+str(ids.size())+" institutional record"+("s" if ids.size()>1 else "")+" in Observations."}
 func point_available(id:String)->bool:
+	if id.begins_with("vestigia-packet-"):return vestigia_points().any(func(p):return p.id==id)
 	if id.begins_with("research-packet-"):return not SpecimenArchive.packet_at(self,dossier_definition,id).is_empty()
 	if DirectorateStaff.is_staff(id):return DirectorateStaff.available(self,id)
 	if g.map=="expedition" and causal_return() and id in ["realm-astral","realm-dark","realm-return-desk","realm-june-return"]:return false
@@ -265,6 +321,7 @@ func field_points()->Array:
 	if not spawn.is_empty():points.append(spawn)
 	points.append_array(DirectorateStaff.points(self))
 	points.append_array(SpecimenArchive.points(self,dossier_definition))
+	points.append_array(vestigia_points())
 	return points
 func set_ecology_enabled(enabled:bool)->bool:
 	if g.battle!=null or direct_exposure_active():return false
@@ -1139,7 +1196,7 @@ func choose_reception_clock(choice:String)->Dictionary:
 func reception_rhea()->Dictionary:
 	var result=Reception.result(g)
 	if result.is_empty():
-		return witness_pages("RHEA","rhea",["June was going to be my training partner. Yesterday she promised she'd save me a seat. She never came back from the test. Will you help me check her clock and mail?"])
+		return witness_pages("RHEA","rhea",["June was going to be my training partner. Yesterday she promised she'd save me a seat. She never came back from the test.","She always asked whether an entity knew who was standing in front of it. Vale wanted a bigger sample, which was Vale for probably. Will you help me check June’s clock and mail?"])
 	if not g.observations.has(Reception.TOLD):g.observations.append(Reception.TOLD)
 	return witness_pages("RHEA","rhea",["Two stamps in ten ticks. June's card is still here, so let's check whether her mail has the same date." if result=="listen" else "June signed both cards. One is dated tomorrow. That's a lead, not proof she's safe.","Take both records to Vale in Briefing. I'll meet you there. I want somebody to actually look for her."])
 func recruit_appearance()->Dictionary:
@@ -1165,6 +1222,8 @@ func lab_intro_pages()->Array:
 	var pages=JSON.parse_string(FileAccess.get_file_as_string("res://data/lab-reveal.json"))
 	if g.orientationDebrief==null:pages[0].text="This is my favorite room in the building. These three sense things we miss. Meet them individually. None of them is being ordered to go with you."
 	pages.insert(1,{"speaker":"VALE","role":"vale","pose":"talk","text":"An altered item generally depends on its object. An entity can maintain a manifestation of its own. That's a working distinction, not a law. Binding means maintaining a relationship, not taking ownership of a living thing."})
+	pages.insert(2,{"speaker":"VALE","role":"vale","pose":"talk","text":"Hm. All three stations responded when you came in. I'd like to repeat that assessment later. A response isn't a diagnosis. Meet them and choose."})
+	pages.append({"speaker":"VALE","role":"vale","pose":"talk","text":"A field confrontation is not a match for its own sake. Interrupt the dangerous manifestation without losing control of your partner. Dispersing a manifestation doesn't necessarily destroy that entity."})
 	pages.append({"speaker":"VALE","role":"vale","pose":"talk","text":"Partners change as they grow. Look at their profile after an encounter. Most will be ready with experience; a few need something particular observed about them. The field manual has the details. Let them change when you both feel ready."})
 	return pages
 func prologue_objective()->String:
@@ -1266,6 +1325,7 @@ func key_ritual_action(action:String)->Dictionary:
 		if not g.observations.has("key-return-relation"):g.observations.append("key-return-relation")
 	g.rituals.key=r
 	var feedback=str(d.steps[r.step-1].feedback)
+	if action=="attest":feedback+=" The key still relates to the same place, although the physical arrangement changed. That surviving relationship is correspondence."
 	note(feedback)
 	return {"ok":true,"advanced":true,"bound":r.bound,"message":feedback}
 func key_staff_inspection(r:Dictionary)->Dictionary:
@@ -1650,7 +1710,7 @@ func return_from_heart()->Dictionary:
 # No separate quest flag, disclosure of future lore, or gate on the rescue.
 func vestigia_return_pages()->Array:
 	return [
-		{"speaker":"VALE","role":"vale","text":"June should have returned here. The motel signal reached our array even after its transmitter stopped. Now our lab and that station share a departure number, but not a destination. Separate systems are failing to agree."},
+		{"speaker":"VALE","role":"vale","text":"Separate systems are failing to agree. The motel transmitted after its equipment stopped. Now our lab and the station share a departure number, not a destination."},
 		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","text":"Our instruments recorded a route mismatch too. Anika Rao, Meridian. We need the technical trace."},
 		{"speaker":"ADRIAN MERCER","role":"officer","text":"You're not getting a missing employee's personnel file."},
 		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","text":"I asked for the trace, not the employee. If both institutions see this, neither should be the sole judge of it."},
@@ -2050,6 +2110,7 @@ func interact(id: String) -> Dictionary:
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
 	if DirectorateStaff.is_staff(id):return DirectorateStaff.dialogue(self,personhood_definition,id)
 	if id.begins_with("research-packet-"):return recover_dossier_packet(id)
+	if id.begins_with("vestigia-packet-"):return recover_vestigia_packet(id)
 	if dark_expanded() and DarkTopology.MAPS.has(g.map):
 		var result=dark_field_interaction(id)
 		if not result.is_empty():return result
@@ -2083,7 +2144,7 @@ func interact(id: String) -> Dictionary:
 	if id=="return-june":
 		if flag("darkReunited"):return witness_pages("JUNE","june",["I’m here. For now, that’s enough."],"relieved")
 		g.flags.darkReunited=true
-		return {"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","expression":"relieved","text":"I keep waiting for the announcement. But it’s just the ventilation. I can hear the chairs moving upstairs."},{"speaker":"RHEA","role":"rhea","text":"I kept your chair. And your mug. Vale said I was being ridiculous."},{"speaker":"JUNE","role":"june","text":"Can we sit for a minute? I don’t want to explain it yet."},{"speaker":"RHEA","role":"rhea","text":"Of course. You’re not on the clock anymore."}]+humanity_pages("A010"),"message":"June is safe in the Directorate."}
+		return {"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","expression":"relieved","text":"I keep waiting for the announcement. But it’s just the ventilation. I can hear the chairs moving upstairs."},{"speaker":"RHEA","role":"rhea","text":"I kept your chair. And your mug. Vale said I was being ridiculous."},{"speaker":"JUNE","role":"june","text":"Can we sit for a minute? I don’t want to explain it yet."},{"speaker":"RHEA","role":"rhea","text":"Of course. You’re not on the clock anymore."},{"speaker":"VALE","role":"vale","text":"The questions can wait."},{"speaker":"ADRIAN MERCER","role":"officer","text":"Medical first. Reports later."}]+humanity_pages("A010"),"message":"June is safe in the Directorate."}
 	if id=="dark-exit-note" and causal_return() and flag("darkFiled") and not g.returnSpine.dark_exit:return {"kind":"returnDarkExit","message":"The real exit light remains on. June has stopped listening to the announcements. Walk home together."}
 	if id=="story-caseboard" and causal_return() and g.liminalChapter.debrief and not g.returnSpine.future:
 		g.returnSpine.future=true;return {"kind":"episodeConclusion","pages":EpisodeConclusion.pages(self),"message":"A future-dated return entry remains unresolved.","music_cue":"ending"}
@@ -2260,7 +2321,11 @@ func interact(id: String) -> Dictionary:
 		"clerk":
 			var known=g.evidence.has("clerk")
 			evidence("clerk")
-			if not known:return liminal_scene("m.mara") if liminal_strict() else dialogue(id)
+			if not known:
+				var first_dialogue=liminal_scene("m.mara") if liminal_strict() else dialogue(id)
+				if first_dialogue.get("pages") is Array:
+					first_dialogue.pages.append({"speaker":"MARA","role":"mara","pose":"concern","text":"I called before I called you. They told me to submit an incident. None of those little boxes fit what I saw."})
+				return first_dialogue
 			return mara_witness_dialogue()
 		"registerClue":
 			evidence("register");return liminal_scene("m.register") if liminal_strict() else dialogue(id)
@@ -3474,6 +3539,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if c.flags.get("carrierSeparated",false) and (not c.flags.get("boss",false) or c.attachmentTrial!="filed" or c.recordingTrial.stage!="filed" or c.antechamber!="filed"):return false
 	for id in c.observations:
 		if not data.environmentStories.has(id):return false
+		if VESTIGIA_RECORDS.has(id) and not vestigia_gate(VESTIGIA_RECORDS[id],c):return false
 	if not valid_dead_air_record(c):return false
 	if not valid_correlation(c) or not valid_witness(c) or not Aftercare.valid(c,aftercare_definition) or not Reception.valid(c) or not StarterContact.valid(c):return false
 	if not c.has("realmChoices"):c.realmChoices={"astral":"legacy" if c.flags.get("astralFiled",false) else null,"dark":null}

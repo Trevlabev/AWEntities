@@ -1,3 +1,7 @@
+# 0.72 Alpha — VESTIGIA / Institutional Archive
+
+24 optional authored institutional records in 17 physical file packets, unlocked through actual narrative observations; public prose only, no future restricted appendices. Recover through existing field observation and case journal, with no rewards or mandatory progression gates. New compatible character context and correspondence dialogue, and a shorter mandatory crisis exchange; June’s genuine return and the future entry are preserved. 194 record, 676 three-starter journey, and 283 old-save checks passed.
+
 # 0.71 Alpha — ARSENAL
 
 Choose up to four equipped techniques while retaining the complete learned library. PP is not replenished by changing equipment; migration preserves the previous action set in existing active battles. A neutral Strain action becomes available when damaging techniques are depleted, costs one eighth maximum HP as recoil, and follows existing backup or field recovery rules. The actual field manual explains growth and tactical play. Native 14 loadout, 11 Strain, 311 old-save and 676 campaign checks pass. Entire planned tactical and narrative reconstruction continues incrementally.

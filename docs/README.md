@@ -1,5 +1,5 @@
-# AWEntities: IRREGULAR — 0.71 Alpha / ARSENAL
+# AWEntities: IRREGULAR — 0.72 Alpha / VESTIGIA
 
-Keep a learned technique library, prepare four tactical techniques outside battle, preserve PP and learn to use the emergency Strain action when damaging techniques are depleted. Existing evolution and VESTIGIA narrative remain intact. The verified 0.69 Windows installer remains available until a new native package is qualified.
+Discover 24 authored institutional records through 17 optional, nonblocking archive packets. Relevant evidence and actual story outcomes control disclosure. More character-specific conversations, formation of correspondence, the unresolved route mismatch, and June’s genuine rescue preserve the existing Episode Zero path. Prior ARSENAL functionality remains intact. The verified 0.69 Windows installer remains available until the next native package is qualified.
 
 Official site: https://awentities.online/ · Play: https://awentities.online/play.html

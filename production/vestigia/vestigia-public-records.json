@@ -1,0 +1,375 @@
+{
+  "records": [
+    {
+      "id": "vestigia-vst-r01",
+      "title": "Appointment review",
+      "text": "Identity verification is pending manual reconciliation. Appointment remains valid.",
+      "map": "reception",
+      "gate": "registered",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r02",
+      "title": "Memorial register",
+      "text": "Missing, deceased and return-unverified are distinct administrative statuses.",
+      "map": "reception",
+      "gate": "public",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r03",
+      "title": "Regional survey",
+      "text": "Stillwater County incidents are assigned by access and civilian risk.",
+      "map": "reception",
+      "gate": "public",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r04",
+      "title": "Phenomena primer",
+      "text": "Entities may sustain their own manifestations; altered items depend on a material substrate in the working model.",
+      "map": "lab",
+      "gate": "orientation",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r05",
+      "title": "Binding principles",
+      "text": "Binding establishes persistent contact and operational responsibility.",
+      "map": "lab",
+      "gate": "orientation",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r06",
+      "title": "Persistent correspondence",
+      "text": "Relationships may remain observable after their original physical conditions cease.",
+      "map": "lab",
+      "gate": "orientation",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r07",
+      "title": "Compatibility review",
+      "text": "Multi-affinity responses require repeated observation before classification.",
+      "map": "lab",
+      "gate": "orientation",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r08",
+      "title": "External correspondence",
+      "text": "Meridian requests comparison of anonymized threshold observations.",
+      "map": "lab",
+      "gate": "meridian",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r20",
+      "title": "Return Switch",
+      "text": "The recovered switch affects a doorway under compatible conditions.",
+      "map": "lab",
+      "gate": "switch",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r21",
+      "title": "Independent tether",
+      "text": "A return route must be verified separately from an outbound route.",
+      "map": "lab",
+      "gate": "tether",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r09",
+      "title": "Qualification standards",
+      "text": "Field personnel must demonstrate safe intervention and partner care.",
+      "map": "operations",
+      "gate": "training",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r10",
+      "title": "Incident 00-13",
+      "text": "Twelve Pines reports missing guests and contradictory occupancy evidence.",
+      "map": "operations",
+      "gate": "deployed",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r11",
+      "title": "Missing attendance",
+      "text": "A recruit is absent following a test; records disagree with observed presence.",
+      "map": "operations",
+      "gate": "orientation",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r12",
+      "title": "Regional circular",
+      "text": "Several regional observations require follow-up; no shared cause established.",
+      "map": "operations",
+      "gate": "deployed",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r24",
+      "title": "Return entry",
+      "text": "A return entry bears the recruit’s identifier and a future date.",
+      "map": "operations",
+      "gate": "future",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r13",
+      "title": "Previous motel contact",
+      "text": "Civilian reports should receive a clear follow-up contact.",
+      "map": "motel",
+      "gate": "motel",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r14",
+      "title": "Site survey",
+      "text": "Key count and room count disagree.",
+      "map": "motel",
+      "gate": "occupancy",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r16",
+      "title": "Signal persistence",
+      "text": "Information can be observed without a functioning conventional transmitter.",
+      "map": "motel",
+      "gate": "signal",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r15",
+      "title": "Key XIII",
+      "text": "The key participates in a relationship involving occupancy and return.",
+      "map": "motel",
+      "gate": "key",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r17",
+      "title": "Astral survey",
+      "text": "Accessible surfaces may depend on relational orientation.",
+      "map": "astral",
+      "gate": "astral",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r18",
+      "title": "Relational geometry",
+      "text": "Distance and adjacency are not interchangeable in this domain.",
+      "map": "astral",
+      "gate": "fold",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r19",
+      "title": "Survey fragment",
+      "text": "An obsolete survey mark is present; its provenance is uncertain.",
+      "map": "astral_archive",
+      "gate": "archive",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r22",
+      "title": "Station survey",
+      "text": "Repeated announcements do not independently establish a valid exit.",
+      "map": "dark_station",
+      "gate": "station",
+      "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-vst-r23",
+      "title": "Disputed appointment",
+      "text": "An envelope bears the recruit’s personnel number and an inconsistent date.",
+      "map": "dark_lost_property",
+      "gate": "lost_property",
+      "asset": "keepsake-operations-field-report"
+    }
+  ],
+  "packets": [
+    {
+      "id": "vestigia-packet-appointments",
+      "map": "reception",
+      "x": 6,
+      "y": 5,
+      "records": [
+        "vestigia-vst-r01"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-memorial",
+      "map": "reception",
+      "x": 12,
+      "y": 5,
+      "records": [
+        "vestigia-vst-r02"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-region",
+      "map": "reception",
+      "x": 3,
+      "y": 4,
+      "records": [
+        "vestigia-vst-r03"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-primer",
+      "map": "lab",
+      "x": 8,
+      "y": 4,
+      "records": [
+        "vestigia-vst-r04",
+        "vestigia-vst-r05"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-correspondence",
+      "map": "lab",
+      "x": 16,
+      "y": 5,
+      "records": [
+        "vestigia-vst-r06",
+        "vestigia-vst-r07",
+        "vestigia-vst-r08"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-return-instruments",
+      "map": "lab",
+      "x": 13,
+      "y": 9,
+      "records": [
+        "vestigia-vst-r20",
+        "vestigia-vst-r21"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-qualification",
+      "map": "operations",
+      "x": 9,
+      "y": 4,
+      "records": [
+        "vestigia-vst-r09",
+        "vestigia-vst-r10",
+        "vestigia-vst-r11"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-regional-circular",
+      "map": "operations",
+      "x": 16,
+      "y": 9,
+      "records": [
+        "vestigia-vst-r12"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-return-record",
+      "map": "operations",
+      "x": 3,
+      "y": 5,
+      "records": [
+        "vestigia-vst-r24"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-site-survey",
+      "map": "motel",
+      "x": 12,
+      "y": 5,
+      "records": [
+        "vestigia-vst-r13",
+        "vestigia-vst-r14"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-carrier",
+      "map": "motel",
+      "x": 9,
+      "y": 5,
+      "records": [
+        "vestigia-vst-r16"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-key-record",
+      "map": "motel",
+      "x": 15,
+      "y": 6,
+      "records": [
+        "vestigia-vst-r15"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-astral-survey",
+      "map": "astral",
+      "x": 13,
+      "y": 15,
+      "records": [
+        "vestigia-vst-r17"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-geometry",
+      "map": "astral",
+      "x": 13,
+      "y": 5,
+      "records": [
+        "vestigia-vst-r18"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-survey-fragment",
+      "map": "astral_archive",
+      "x": 9,
+      "y": 13,
+      "records": [
+        "vestigia-vst-r19"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-station-survey",
+      "map": "dark_station",
+      "x": 10,
+      "y": 7,
+      "records": [
+        "vestigia-vst-r22"
+      ],
+      "label": "ARCHIVE RECORD"
+    },
+    {
+      "id": "vestigia-packet-appointment-envelope",
+      "map": "dark_lost_property",
+      "x": 10,
+      "y": 5,
+      "records": [
+        "vestigia-vst-r23"
+      ],
+      "label": "ARCHIVE RECORD"
+    }
+  ]
+}
