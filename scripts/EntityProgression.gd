@@ -34,6 +34,24 @@ static func unlocked(data:Dictionary,unit:Dictionary)->Array:
 	if int(unit.level)>=6:out.append(f.first)
 	if int(unit.level)>=8 and int(e.stage)>=1:out.append(f.second)
 	return out
+# New tactical techniques preserve existing move identifiers and learnsets.
+# They are learned at concrete growth thresholds through ordinary play.
+const TACTICAL_LEARNSETS={
+	"Patterned":[[6,"Index Target"],[8,"Recursive Strike"]],
+	"Light":[[6,"Exposure"],[8,"Radiant Fracture"]],
+	"Telekinetic":[[6,"Force Arrest"],[8,"Vector Impact"]],
+	"Entropy":[[8,"Terminal Dissolution"]],
+	"Paradox":[[8,"Fault in Logic"]]
+}
+static func reconcile_tactics(data:Dictionary,unit:Dictionary)->Array:
+	var added=[]
+	var e=data.entities[unit.id]
+	for affinity in e.affinities:
+		for row in TACTICAL_LEARNSETS.get(affinity,[]):
+			var name:String=row[1]
+			if int(unit.level)>=int(row[0]) and data.moves.has(name) and not unit.moves.has(name):
+				unit.moves.append(name);added.append(name)
+	return added
 static func reconcile(data:Dictionary,unit:Dictionary)->Array:
 	var added=[]
 	for name in unlocked(data,unit):
@@ -68,7 +86,7 @@ static func award(data:Dictionary,unit:Dictionary,experience:int)->Dictionary:
 	while p.xp>=XP_STEP and int(p.level)<MAX_LEVEL:
 		p.xp-=XP_STEP;p.level+=1;p.maxHp+=2;p.hp=mini(int(p.maxHp),int(p.hp)+2)
 	if p.level>=MAX_LEVEL:p.xp=mini(int(p.xp),XP_STEP-1)
-	var added=reconcile(data,p)
+	var added=reconcile(data,p);added.append_array(reconcile_tactics(data,p))
 	return {"unit":p,"level_before":before,"level_after":int(p.level),"learned":added}
 # All eligibility uses already committed case evidence; no save-only
 # evolution flags and no separate progression owner.
@@ -104,7 +122,7 @@ static func manifested(data:Dictionary,unit:Dictionary,case:Dictionary={})->Dict
 	# Evolution changes the body, not its injuries. Preserve fainted status
 	# and proportionally map remaining HP, with no free recovery.
 	out.hp=0 if int(unit.hp)==0 else clampi(roundi(float(unit.hp)*float(out.maxHp)/maxf(1.0,float(unit.maxHp))),1,int(out.maxHp))
-	var learned=reconcile(data,out)
+	var learned=reconcile(data,out);learned.append_array(reconcile_tactics(data,out))
 	return {"unit":out,"learned":learned,"from":unit.id,"to":out.id}
 
 # LIMINAL II / ECOLOGY: pure award calculation; State commits once on victory.

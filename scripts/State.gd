@@ -98,6 +98,22 @@ func _init():
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
 	# ARSENAL last-resort action: never learned, equipped or stored in PP.
 	data.moves["Strain"]={"type":"Neutral","kind":"physical","power":7,"pp":0,"effect":"strain"}
+	# Translate proposed techniques to the existing small-number balance model.
+	# Existing named moves are left untouched; no replacing canonical effects.
+	var tactical_moves={
+		"Index Target":{"type":"Patterned","kind":"support","power":0,"pp":8,"effect":"mark"},
+		"Recursive Strike":{"type":"Patterned","kind":"special","power":12,"pp":8,"effect":"consume_mark"},
+		"Exposure":{"type":"Light","kind":"support","power":0,"pp":8,"effect":"mark"},
+		"Radiant Fracture":{"type":"Light","kind":"special","power":13,"pp":7,"effect":"consume_mark"},
+		"Force Arrest":{"type":"Telekinetic","kind":"special","power":8,"pp":8,"effect":"interrupt_charge"},
+		"Vector Impact":{"type":"Telekinetic","kind":"physical","power":13,"pp":7,"effect":"bonus_charge"},
+		"Terminal Dissolution":{"type":"Entropy","kind":"special","power":14,"pp":6,"effect":"guard_break"},
+		"Fault in Logic":{"type":"Paradox","kind":"physical","power":14,"pp":6,"effect":"guard_break"}
+	}
+	for name in tactical_moves:
+		assert(not data.moves.has(name))
+		data.moves[name]=tactical_moves[name]
+
 	data.family_progression=JSON.parse_string(FileAccess.get_file_as_string("res://data/family-progression.json")).families
 	for key in VESTIGIA_RECORDS:
 		data.environmentStories[key]=VESTIGIA_RECORDS[key].duplicate(true)
@@ -799,7 +815,7 @@ func unit(id: String,level=5) -> Dictionary:
 	var u=data.units[id].duplicate(true);u.level=level
 	if Progression.family(data,id).get("native_base_hp_progression",false) or id in ["AWE-031","AWE-043","AWE-049","AWE-055"]:
 		u.maxHp+=maxi(0,int(level)-5)*2;u.hp=u.maxHp
-	Progression.reconcile(data,u)
+	Progression.reconcile(data,u);Progression.reconcile_tactics(data,u)
 	return u
 # Owned-unit construction is only for an actual starter/capture commit.
 # Enemy and preview construction uses unit() and never consumes an identity.
@@ -3022,12 +3038,17 @@ func damage(att:Dictionary,def:Dictionary,m:Dictionary,field:String)->Dictionary
 func encounter_status()->Dictionary:
 	return {} if g.battle==null else g.battle.get("status",{}).duplicate(true)
 func prepare_turn(b:Dictionary,power:int=0):
-	if not Rules.modern(b):return
+	if not Rules.modern(b):
+		if b.get("adversary",false) and power>0 and Rules.timer(b,"mark")>0:
+			b.status.mark=0;b.marked=false
+		return
 	for k in ["player_suppression","player_fear"]:b.status[k]=maxi(0,int(b.status[k])-1)
 	if power>0:
 		b.status.mark=0;b.status.enemy_guard=0
 func age_enemy_status(b:Dictionary,damage_dealt=false):
-	if not Rules.modern(b):return
+	if not Rules.modern(b):
+		if b.get("adversary",false) and damage_dealt:b.status.player_mark=0
+		return
 	for k in ["suppression","fear"]:b.status[k]=maxi(0,int(b.status[k])-1)
 	if damage_dealt:b.status.guard=0;b.status.player_mark=0
 func commit_enemy_effect(b:Dictionary,name:String,amount:int)->int:
@@ -3120,6 +3141,11 @@ func enemy_intent()->Dictionary:
 		if name in legal:return plan
 		return {"kind":str(plan.kind),"move":str(legal[0]),"caption":"REVISED / "+str(legal[0]).to_upper()}
 	var target=g.party[int(g.active)]
+	if b.get("adversary",false) and b.trainer and not scripted and not b.charging and Rules.timer(b,"player_mark")==0 and int(target.hp)>int(target.maxHp)*.45:
+		if legal.any(func(x):return data.moves[x].get("effect","")=="consume_mark"):
+			for action in b.enemy.moves:
+				if data.moves.has(action) and int(data.moves[action].get("power",0))==0 and data.moves[action].get("effect","")=="mark" and int(b.enemy.pp.get(action,data.moves[action].get("pp",0)))>0:
+					return {"kind":"support","move":action,"caption":"SETUP / "+str(action).to_upper()}
 	var options=[]
 	for m in legal:
 		var effect_name=str(data.moves[m].get("effect",""))
@@ -3204,7 +3230,7 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 		if int(b.turn)==0 and b.observed:msg+=" · RHEA: Good. That's a reading, not a guess."
 		elif int(b.turn)==2:msg+=" · RHEA: Let's see whether that works twice." if b.recent_repeat else " · RHEA: Interesting. I didn't expect that reaction."
 	var plan=committed_plan if not committed_plan.is_empty() else enemy_intent();var intent=plan.kind;var name=plan.move
-	if b.charging and interrupted:
+	if interrupted and (b.charging or (intent=="charge" and b.last=="Force Arrest")):
 		b.charging=false;b.turn+=1;age_enemy_status(b);note(msg+" · Carrier surge interrupted!");return {"ok":true,"enemy_action":"interrupted"}
 	if intent=="settle":
 		b.charging=false;b.turn+=1;age_enemy_status(b)
@@ -3235,6 +3261,13 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 		if Phenomena.revised(b) and Phenomena.id(b)=="AWE-037" and Rules.timer(b,"suppression")>0:
 			b.charging=false;b.turn+=1;age_enemy_status(b);note(msg+" · The carrier cannot tune under suppression.");return {"ok":true,"enemy_action":"interrupted"}
 		b.charging=true;b.turn+=1;age_enemy_status(b);note(msg+" · "+en.name+" gathers resonance.");return {"ok":true,"enemy_action":"charge"}
+	if intent=="support":
+		if not data.moves.has(name) or int(data.moves[name].get("power",0))!=0 or int(enemy.pp.get(name,data.moves[name].get("pp",0)))<=0:return {"ok":false}
+		enemy.pp[name]=int(enemy.pp.get(name,data.moves[name].pp))-1
+		b.turn+=1;b.charging=false;age_enemy_status(b)
+		b.status.player_mark=1
+		note(msg+" · "+en.name+" uses "+name+" to mark your partner.")
+		return {"ok":true,"enemy_action":"support","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":0}
 	var h=Rules.enemy_damage(data,b,p,int(g.active),name,intent)
 	var amount=int(h.amount)
 	if b.kind=="last_call":amount=maxi(1,roundi(amount*float(LastCall.definition().routes[g.lastCall.route].incoming_scale)))
@@ -3242,7 +3275,7 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	if not b.first_hits.has(int(g.active)):b.first_hits.append(int(g.active))
 	if (Rules.modern(b) or b.get("adversary",false)) and name!="Strain":
 		if enemy.pp.has(name) or data.moves[name].has("pp"):enemy.pp[name]=maxi(0,int(enemy.pp.get(name,data.moves[name].get("pp",99)))-1)
-	if Rules.modern(b):age_enemy_status(b,true)
+	if Rules.modern(b) or b.get("adversary",false):age_enemy_status(b,true)
 	if b.get("item_brace",false):b.item_brace=false
 	var actual=before-int(p.hp);var healed=commit_enemy_effect(b,name,actual)
 	if p.hp>0 and effect(p)=="regen":p.hp=mini(int(p.maxHp),int(p.hp)+1)
@@ -3418,7 +3451,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	elif strain and p.hp==0:
 		b.turn+=1;age_enemy_status(b);note("Strain exhausted the active partner. A conscious partner steps forward.")
 		response={"ok":true,"enemy_action":"none","enemy_damage":0}
-	else:response=enemy_turn(arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef=="suppress" or (b.kind=="boss" and ef=="observe" and carrier_protocol().count==3),announced)
+	else:response=enemy_turn(arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef in ["suppress","interrupt_charge"] or (b.kind=="boss" and ef=="observe" and carrier_protocol().count==3),announced)
 	response.player_damage=before-after;response.enemy_hp_after_player=after;response.player_healed=healed;response.player_hp_after_player=hp_after_player;response.player_recoil=recoil;return response
 func portable_record()->PackedByteArray:
 	return JSON.stringify({"native_version":1,"case":g}).to_utf8_buffer()

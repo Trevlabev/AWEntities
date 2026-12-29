@@ -86,9 +86,14 @@ static func intent(data:Dictionary,b:Dictionary)->Dictionary:
 	return {"kind":kind,"move":name if kind!="charge" else "","caption":title}
 static func player_multiplier(data:Dictionary,p:Dictionary,b:Dictionary,name:String,m:Dictionary)->float:
 	var mult=1.2 if b.last==name and effect(data,p)=="repeat" else 1.0
-	if not modern(b):return mult*(1.1 if b.marked or m.get("effect","")=="mark" else 1.0)
-	if timer(b,"mark")>0:mult*=1.18
-	if timer(b,"enemy_guard")>0 and not (Difficulty.advanced(b) and m.get("effect","") in ["suppress","pierce"]):mult*=.62
+	var ef=str(m.get("effect",""))
+	if not modern(b):
+		if b.get("adversary",false) and ef=="consume_mark" and timer(b,"mark")>0:return mult*1.5
+		if ef=="bonus_charge" and b.charging:return mult*1.5
+		return mult*(1.1 if b.marked or ef=="mark" else 1.0)
+	if timer(b,"mark")>0:mult*=1.5 if ef=="consume_mark" else 1.18
+	if ef=="bonus_charge" and b.charging:mult*=1.5
+	if timer(b,"enemy_guard")>0 and ef!="guard_break" and not (Difficulty.advanced(b) and ef in ["suppress","pierce"]):mult*=.62
 	if timer(b,"player_suppression")>0:mult*=.85
 	if timer(b,"player_fear")>0:mult*=.8
 	return mult*Phenomena.damage_scale(b,name,m)
@@ -103,7 +108,10 @@ static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,na
 	var speed=Growth.stats(data,p,b.kind=="training").spd
 	var enemy_speed=Growth.stats(data,b.enemy,b.kind=="training").spd
 	var mult=shield*(.72 if suppress else 1.0)*(.8 if fear else 1.0)*(.8 if first else 1.0)*(.8 if effect(data,p)=="resist" and hit.mult>1 else 1.0)*(.85 if surge and speed>=enemy_speed+3 else 1.0)
-	if modern(b) and timer(b,"player_mark")>0:mult*=1.18
+	var enemy_effect=str(data.moves[name].get("effect",""))
+	if (modern(b) or b.get("adversary",false)) and timer(b,"player_mark")>0:
+		mult*=1.5 if enemy_effect=="consume_mark" else 1.18
+	if enemy_effect=="guard_break" and brace:mult/=maxf(.01,shield)
 	var amount=maxi(2,roundi(hit.amount*.62*factor*mult*Difficulty.incoming_scale(b)))
 	if b.get("item_brace",false):amount=maxi(1,roundi(amount*.5))
 	return {"amount":amount,"mult":hit.mult,"first":first}

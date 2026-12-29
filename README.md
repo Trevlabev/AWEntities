@@ -1,3 +1,7 @@
+# 0.76 Alpha — ARSENAL / Tactical relationships
+
+Eight learned techniques across five affinities provide mark-and-consume combos, interrupt or exploit a charge, and break wards. Existing signature move IDs and effects remain intact. New techniques are earned through real growth or acquired evolved partners; saved loadouts and PP are not silently rewritten. Trained opposition can spend PP to establish a marked setup. Exact native 19 acquired-combo, 21 effect, 316 old-save and 676 journey checks passed.
+
 # 0.75 Alpha — RITUALIS / Independent relations
 
 Direct exposures establish independently ordered facts, optional observation evidence and risk feedback rather than revealing a prescribed next command. The unique Return Switch still requires its separate independent return tether. Historical receipts replay without reinterpretation. Exact native 30 pure, 24 actual legacy/alternate relation, 283 old-save and 676 connected journey checks passed.
