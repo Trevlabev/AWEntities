@@ -25,7 +25,8 @@ static func threshold_texture(meta:Dictionary,open:bool)->Texture2D:
 	if str(meta.direction)=="outdoor":
 		if meta.has("landmark"):return load(ROOT+str(meta.landmark)+".png")
 		return load(ROOT+"route-"+str(meta.route)+"-v2.png")
-	if str(meta.direction)=="astral":return load(ROOT+"astral-monolith.svg") if open else load(ROOT+"realm-astral-beacon.svg")
+	if meta.get("astral_heart_gate",false):return load(ROOT+"astral-threshold-painterly.png")
+	if str(meta.direction)=="astral":return load(ROOT+"astral-monolith.svg") if open else load(ROOT+"astral-beacon-real.png")
 	if str(meta.direction)=="dark":return load(ROOT+"threshold-motel-north-"+("open" if open else "secured")+".png")
 	if meta.get("recessed",false):return load(ROOT+"recessed-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
 	if meta.get("cutaway",false):return load(ROOT+"cutaway-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
@@ -38,7 +39,9 @@ static func refresh_portal(s:Sprite2D,open:bool):
 	if s.texture!=tex:s.texture=tex
 	# Each authored resource has fixed source dimensions; preserve its foot anchor.
 	var h=42.0 if met.direction=="outdoor" else 38.0 if met.direction=="astral" else 50.0 if met.get("recessed",false) and met.direction=="north" else 48.0 if met.get("recessed",false) else 41.0
-	if met.has("landmark"):
+	if met.get("astral_heart_gate",false):
+		s.scale=Vector2.ONE*minf(70.0/tex.get_width(),57.0/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;s.modulate=Color.WHITE if open else Color("#858b88")
+	elif met.has("landmark"):
 		var extent=Vector2(140,86) if met.landmark=="landmark-motor-lodge-v2" else Vector2(156,104) if met.landmark=="lastcall-house" else Vector2(91,88)
 		s.scale=Vector2.ONE*minf(extent.x/tex.get_width(),extent.y/tex.get_height())
 	else:s.scale=Vector2.ONE*h/tex.get_height()
@@ -82,7 +85,7 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 		var direction="north" if d.get("created_with","")=="convergence-022" and id=="office" else orientation_for(id,d,m)
 		var integrated=direction in ["west","east"] and int(d.x) in [1,int(m.width)-2] and not id in ["road","clearing","expedition"]
 		var recessed=(direction=="north" and int(d.y)==2 or direction=="south" and int(d.y)==int(m.height)-2) and not id in ["road","clearing","expedition"]
-		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed})
+		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed,"astral_heart_gate":id=="astral" and d.to=="astral_vault"})
 		if (id=="road" and d.to=="motel") or (id=="clearing" and d.to=="relay") or (id=="listening_gorge" and d.to=="listening_vault"):
 			var mark=portal.get_meta("physical_threshold");mark.landmark="landmark-motor-lodge-v2" if id=="road" else "lastcall-house" if id=="listening_gorge" else "landmark-relay-station-v2";portal.set_meta("physical_threshold",mark)
 		refresh_portal(portal,not d.has("gate"))

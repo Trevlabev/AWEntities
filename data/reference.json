@@ -2686,6 +2686,14 @@
           "label": "INSPECTION LAMP",
           "kind": "story",
           "asset": "decor-lamp"
+        },
+        {
+          "id": "return-switch",
+          "kind": "terminal",
+          "label": "Return Switch examination bench",
+          "asset": "return-socket",
+          "x": 13,
+          "y": 7
         }
       ],
       "width": 20,
@@ -3291,6 +3299,14 @@
           "label": "AGENT RHEA",
           "kind": "npc",
           "asset": "map-rhea"
+        },
+        {
+          "id": "return-june",
+          "kind": "npc",
+          "label": "June",
+          "asset": "map-june",
+          "x": 11,
+          "y": 5
         }
       ],
       "width": 20,
@@ -6433,6 +6449,14 @@
           "label": "UNUSED LUGGAGE RACK",
           "kind": "story",
           "asset": "decor-luggage-rack"
+        },
+        {
+          "id": "return-radio",
+          "kind": "terminal",
+          "label": "Rhea’s field radio",
+          "asset": "routework-receiver",
+          "x": 9,
+          "y": 4
         }
       ],
       "width": 20,

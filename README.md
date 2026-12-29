@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.37.0 Alpha — The Interstice.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.38.0 Alpha — The Right of Return.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
 
@@ -7,6 +7,12 @@ The current alpha retains LIMINAL and GENESIS and introduces the first integrate
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.38 Alpha — THE RIGHT OF RETURN
+- New games and pre-certification saves receive a causal connected chapter spine: file the Twelve Pines case through the motel radio, witness the involuntary Astral rupture, establish real traversal, resolve Phantaxis, recover the unique Return Switch, return to the lab, attest its address and perform a protagonist-only artifact ritual, verify the independent tether, enter the Dark Place, leave with June through the real exit, then debrief and discover an uncertain future-dated field record.
+- Prepared Channel Zero intervention uses three independently earned findings and witness consent outside combat. Direct battle remains an explicit alternative. Existing active older routes remain playable; migrated certified games retain their established sequence.
+- Seven founder-provided CARTOGRAPHER derivatives (three painted instruments/arch and four existing-creature rig cutouts) integrated through actual map/presentation ownership. Six original Blender-authored geometry assets add physical Return Switch/socket, bridge slabs, beacon, plinth and Heart altar. Full chapter topology expansion, advanced boss animation, ecology, roster realization and human experiential acceptance remain outstanding.
+- Local qualification: 164 native suites passed; three actual connected starter journeys passed 418 assertions; headed UI and actual browser artifact and physical return controls passed. Physical Windows execution and independent consumer acceptance remain outstanding.
 
 ## 0.37 Alpha — THE INTERSTICE
 - Stable individual specimen identities survive captures, exchanges, save import and evolution; Experience Share is opt-in for old records and on for new recruits.

@@ -51,6 +51,6 @@ func _initialize():
 	for row in [["inez","letter"],["inez","future"],["cal","signal"],["cal","silence"]]:
 		visit(s,row[0]);check(s.commit_witness_interview(row[0],row[1]).pages.size()>0,"witness response")
 	visit(s,"benediction");fight(s);check(s.flag("boss"),"native boss encounter")
-	visit(s,"resolve");check(s.resolve("protect"),"sanctuary decision");go(s,Vector2i(1,6));go(s,Vector2i(1,6));visit(s,"clerk");check(s.acknowledge_liminal("mara"),"Mara knows");go(s,Vector2i(1,6));go(s,Vector2i(1,6));visit(s,"certify");check(s.g.completed,"native complete main episode")
+	visit(s,"resolve");check(s.resolve("protect"),"sanctuary decision");go(s,Vector2i(1,6));go(s,Vector2i(1,6));visit(s,"clerk");check(s.acknowledge_liminal("mara"),"Mara knows");visit(s,"return-radio");check(s.g.completed and s.flag("certification"),"native motel chapter certification")
 	check(s.save_case("user://qa-native.json"),"native atomic save");var restored=State.new();check(restored.load_case("user://qa-native.json") and restored.g.completed and restored.g.observations.has("story-keyrack"),"native restore exact committed event")
 	print("CHECKS: ",n);quit(1 if failed else 0)

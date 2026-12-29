@@ -243,7 +243,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.37 ALPHA  /  THE INTERSTICE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.38 ALPHA  /  THE RIGHT OF RETURN",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -588,8 +588,9 @@ func load_map():
 			if state.g.map=="motel" and str(n.get_meta("point").id)=="wild61" and state.g.directExposure.resolved.has("motel:wild61"):
 				n.texture=texture("map-phone");n.material=null;n.scale=Vector2.ONE*28.0/n.texture.get_height();n.offset=Vector2(0,-n.texture.get_height()/2.0)
 				continue
-			idle_field.append({"node":n,"offset":n.offset,"phase":float(n.position.x)*.023})
-			configure_creature_pose(n,str(n.get_meta("point").get("entity","")))
+			if n.get_script()!=preload("res://scripts/PhantaxisRig.gd"):
+				idle_field.append({"node":n,"offset":n.offset,"phase":float(n.position.x)*.023})
+				configure_creature_pose(n,str(n.get_meta("point").get("entity","")))
 		if n.has_meta("portal"):
 			var d=n.get_meta("portal")
 			if d.has("gate") and state.flag(d.gate):
@@ -708,9 +709,7 @@ func draw_traversal_field(animate_id:String=""):
 			for i in range(d.cells.size()):
 				var cell=d.cells[i];var o=Vector2(float(cell[0])*24,float(cell[1])*24)
 				var block=Node2D.new();block.position=o;root.add_child(block)
-				var top=Polygon2D.new();top.polygon=PackedVector2Array([Vector2(0,2),Vector2(24,2),Vector2(24,22),Vector2(0,22)]);top.color=Color("#2e302f") if d.active else Color("#9f9f9a63");block.add_child(top)
-				var face=Polygon2D.new();face.polygon=PackedVector2Array([Vector2(0,22),Vector2(24,22),Vector2(21,27),Vector2(3,27)]);face.color=Color("#151819") if d.active else Color("#85878045");block.add_child(face)
-				var seam=Line2D.new();seam.width=1.1;seam.default_color=Color("#bca36a");seam.points=PackedVector2Array([Vector2(1,4),Vector2(23,4)]);seam.modulate.a=.9 if d.active else .35;block.add_child(seam)
+				var slab=Sprite2D.new();slab.name="RenderedBasalt";slab.texture=texture("astral-fold-slab");slab.centered=false;slab.position=Vector2(0,1);slab.scale=Vector2(24.0/slab.texture.get_width(),26.0/slab.texture.get_height());slab.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;slab.modulate=Color(.63,.69,.68) if d.active else Color(1,1,1,.28);block.add_child(slab)
 				block.name="FoldCell_%d_%d"%[int(cell[0]),int(cell[1])]
 				block.set_meta("committed_walkable",bool(d.active))
 				if not d.active:block.rotation=(-.20 if i%2==0 else .25);block.position.y+=8 if i==1 else -6
@@ -719,7 +718,7 @@ func draw_traversal_field(animate_id:String=""):
 			var marker=Polygon2D.new();marker.position=Vector2(float(d.pointX)*24+12,float(d.pointY)*24+12);marker.color=BureauTheme.ASTRAL;
 			if control=="astral-fold-console":marker.position=Vector2(6*24+12,6*24+12)
 			marker.polygon=PackedVector2Array([Vector2(0,-7),Vector2(7,0),Vector2(0,7),Vector2(-7,0)]);root.add_child(marker)
-			var nameplate=Label.new();nameplate.text="SPAN ALIGNED" if d.active and id=="astral-approach-span" else "INTERVAL ALIGNED" if d.active else "SUSPENDED PLANES";nameplate.position=marker.position+Vector2(-31,-18);nameplate.add_theme_font_size_override("font_size",7);nameplate.add_theme_color_override("font_color",Color("#5a5040"));root.add_child(nameplate)
+			var nameplate=Label.new();nameplate.text="SPAN ALIGNED" if d.active and id=="astral-approach-span" else "INTERVAL ALIGNED" if d.active else "SUSPENDED PLANES";nameplate.position=marker.position+Vector2(-31,21);nameplate.add_theme_font_size_override("font_size",7);nameplate.add_theme_color_override("font_color",Color("#cdb98f"));nameplate.add_theme_color_override("font_shadow_color",Color("#1a1e21"));nameplate.add_theme_constant_override("shadow_offset_y",1);root.add_child(nameplate);nameplate.visible=control!="astral-fold-console"
 			continue
 		if id=="eastern-span":
 			# Render the entire reflected deck in its exact three authorized cells.
@@ -835,6 +834,14 @@ func refresh_field_objects():
 		if not is_instance_valid(closing_marker):
 			closing_marker=ObjectiveSignal.new();closing_marker.name="ClosingSignal";closing_marker.position=Vector2(0,-25);closer.add_child(closing_marker)
 		closing_marker.visible=state.g.closingChoice==null or not state.g.liminalChapter.hook or (state.flag("darkReunited") and not state.g.liminalChapter.debrief)
+	if state.g.map=="lab":
+		var bench=objects.get_node_or_null("Point_return-switch") as Sprite2D
+		if is_instance_valid(bench):
+			var insert=bench.get_node_or_null("RecoveredSwitch") as Sprite2D
+			if not is_instance_valid(insert):
+				insert=Sprite2D.new();insert.name="RecoveredSwitch";insert.texture=texture("return-switch");insert.position=Vector2(-48,-184);insert.scale=Vector2.ONE*.58;insert.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;bench.add_child(insert)
+			insert.visible=state.g.returnSpine.artifact in ["socketed","bound","ready"]
+			insert.modulate=Color("#c5ede0") if state.g.returnSpine.artifact in ["bound","ready"] else Color.WHITE
 	if state.g.map=="motel":
 		var cups=objects.get_node_or_null("WaitingCups") as Sprite2D
 		if not is_instance_valid(cups):
@@ -963,7 +970,7 @@ func refresh_field_objects():
 	if is_instance_valid(form):form.visible=not state.g.rheaCase.found
 	for n in objects.get_children():
 		var point_id=str(n.name).trim_prefix("Point_").trim_prefix("Marker_")
-		if (str(n.name).begins_with("Point_") or str(n.name).begins_with("Marker_")) and point_id in ["astral-fold-console","astral-witness-lens","traversal-astral-fold","dark-loop-marker","dark-side-alley"]:
+		if (str(n.name).begins_with("Point_") or str(n.name).begins_with("Marker_")) and point_id in ["astral-fold-console","astral-witness-lens","traversal-astral-fold","dark-loop-marker","dark-side-alley","return-radio","return-switch","return-june"]:
 			n.visible=state.point_available(point_id)
 		if n is Polygon2D and str(n.name).begins_with("Marker_story-guest-"):
 			n.visible=not state.g.observations.has(str(n.name).trim_prefix("Marker_"))
@@ -980,6 +987,8 @@ func refresh_field_objects():
 			if d.to=="thirteen":n.text="ROOM XIII" if state.flag("roomAccess") else "UNNUMBERED"
 			if d.to=="annex":n.text="ANNEX" if state.flag("annexAccess") else "SEALED"
 			if d.to=="astral":n.text="THE CROSSING" if state.flag("astralApproach") else "BEACONS REQUIRED"
+			if state.g.map=="astral" and d.to=="astral_vault":
+				n.text="THE HEART" if state.door_open(d) else "HEART / SEALED";n.clip_text=true;n.z_index=4
 			if state.g.map=="astral" and d.to=="expedition":
 				n.text="RETURN"
 				n.set_deferred("position",Vector2(d.x*24+28,d.y*24-12))
@@ -1546,7 +1555,7 @@ func show_closing_choice():
 			var r=state.resolve_closing(key)
 			if r.ok:
 				state.save_case()
-				if state.liminal_strict() and not state.g.liminalChapter.hook:show_pages(r.pages,func():handle(state.interact("rhea-closing")))
+				if state.liminal_strict() and not state.g.liminalChapter.hook:show_pages(r.pages,func():handle(state.interact("return-radio" if state.causal_return() else "rhea-closing")))
 				else:handle(r))
 		decorate_command(c,"dossier",BureauTheme.AMBER);layer.add_child(c);n+=1
 	layer.add_child(button("CONTINUE LATER",Vector2(24,241),Vector2(432,25),close_panel))
@@ -1680,7 +1689,7 @@ func nearby_field_exit()->Dictionary:
 	var facing=Vector2i.RIGHT if state.g.dir=="right" else Vector2i.LEFT if state.g.dir=="left" else Vector2i.UP if state.g.dir=="up" else Vector2i.DOWN
 	for d in state.map_data().doors:
 		var offset=Vector2i(int(d.x),int(d.y))-state.position()
-		if abs(offset.x)+abs(offset.y)==1 and (not d.has("gate") or state.flag(str(d.gate))):
+		if abs(offset.x)+abs(offset.y)==1 and state.door_open(d):
 			if offset==facing:return d
 			if fallback.is_empty():fallback=d
 	return fallback
@@ -1717,7 +1726,8 @@ func handle(r:Dictionary):
 		"intersticeReturn":request_projection()
 		"intersticeHabitat":show_interstice_habitat(str(r.zone))
 		"directExposureOffer":
-			show_panel("DIRECT EXPOSURE / THE PAYPHONE",r.message+"\n\nEnter the field yourself. Your partner will remain outside; physical and psychic exposure affect you, not the party.",[["BEGIN RITUAL",func():begin_direct_exposure(str(r.site))],["LEAVE",close_panel]],"AWE-061-front")
+			var artifact=str(r.site)=="lab:return-switch"
+			show_panel("DIRECT EXPOSURE / RETURN SWITCH" if artifact else "DIRECT EXPOSURE / THE PAYPHONE",r.message+"\n\nYour partner remains outside. Exposure affects you, not the party.",[["BEGIN RITUAL",func():begin_direct_exposure(str(r.site))],["LEAVE",close_panel]],"return-switch" if artifact else "AWE-061-front")
 		"directExposure":show_direct_exposure()
 		"lastCallRoute":
 			show_panel("THE LAST CALL / CROSSING",r.message,[[("GROUND THE LINE" if r.mode=="ground" else "FOLLOW THE ECHO"),func():
@@ -1727,9 +1737,15 @@ func handle(r:Dictionary):
 			show_scene_choice("MERRIN","merrin",r.message,[["KEEP THE ORIGINAL",func():
 				var result=state.finish_last_call("keep");if result.get("ok",false):handle(result)],["LET IT GO QUIET",func():
 				var result=state.finish_last_call("erase");if result.get("ok",false):handle(result)],["NOT YET",close_panel]])
+		"carrierFieldOffer":
+			show_panel("CHANNEL ZERO / PREPARED INTERVENTION",str(r.message),[["ISOLATE SIGNAL",show_carrier_field],["FACE CARRIER",func():handle(state.start_carrier_combat())],["LEAVE",close_panel]],"liminal-carrier")
+		"returnSwitch":show_return_switch(r)
+		"returnHeartExit":show_panel("THE HEART / THE DOOR HOME",r.message,[["CROSS HOME",func():commit_return_transition("heart")],["STAY HERE",close_panel]],"return-switch")
+		"returnDarkExit":show_panel("PLATFORM THREE / THE REAL EXIT",r.message,[["LET JUNE GO FIRST",func():commit_return_transition("dark")],["WAIT",close_panel]],"realm-signal")
 		"realmLaunch":show_realm_launch(str(r.realm),str(r.message))
 		"astralHeart":
-			if state.flag("darkFiled"):
+			if state.first_astral_rupture():show_panel("THE HEART / THE RETURN SWITCH",r.message,[["RECOVER SWITCH & TICKET",func():finish_realm("astral","return")],["LEAVE",close_panel]],"return-switch")
+			elif state.flag("darkFiled"):
 				show_panel("THE HEART / JUNE'S TICKET",r.message,[["RECORD THE TRACE",func():finish_realm("astral","return")],["LEAVE",close_panel]],"realm-ticket")
 			else:show_panel("JUNE / THE HEART",r.message,[["CALL TO JUNE",func():finish_realm("astral","listen")],["KEEP THE TICKET",func():finish_realm("astral","return")],["LEAVE",close_panel]],"realm-ticket")
 		"darkResolution":
@@ -1836,14 +1852,76 @@ func commit_liminal_fold(i:int):
 		return
 	state.save_case();draw_traversal_field("astral-fold");handle(r)
 func finish_liminal_event(event:String):
+	var snapshot=state.g.duplicate(true);var from_map=state.g.map
 	if not state.acknowledge_liminal(event):close_panel();return
-	state.save_case();close_panel();refresh_hud()
+	if not state.save_case():
+		state.g=snapshot;show_panel("RECORD NOT SAVED","The chapter was not advanced. Please try again.",[["RETURN",close_panel]]);return
+	close_panel()
+	if from_map!=state.g.map:
+		transition_return_scene("CHAPTER II / GEOMETRY WITHOUT MATTER",{"kind":"dialogue","pages":[{"speaker":"UNKNOWN VOICE","role":"","text":"You arrived by a route that was not made for you."},{"speaker":"RHEA / COMMS","role":"rhea","text":"If you can hear me, stay near something that doesn't move."}],"message":"Establish the landing anchors."},Color("#e0dccb"));return
+	refresh_hud()
 	if event in ["mara","lens","lost"]:
 		if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),{"mara":"ALL THREE ARE SAFE","lens":"TRACE VERIFIED","lost":"INVENTORY CORRECTED"}[event])
 		return
-	var titles={"hook":"CHAPTER II / GEOMETRY WITHOUT MATTER","astral_return":"CHAPTER III / THE LAST DEPARTURE","debrief":"EPISODE ZERO / THE RETURN"}
-	var body={"hook":"Case 00-13 is filed. The surviving pulse leads to Bureau Expeditions, north of Operations.","astral_return":"The 11:17 ticket supplies an address. The Dark Place array is ready.","debrief":"June is home. The guests are safe. The source of the signal remains unknown."}
-	show_panel(titles[event],body[event],[["CONTINUE",close_panel]],"realm-ticket" if event!="debrief" else "map-june")
+	var titles={"hook":"CHAPTER II / GEOMETRY WITHOUT MATTER","astral_return":"INTERLUDE / THE RETURN SWITCH" if state.causal_return() else "CHAPTER III / THE LAST DEPARTURE","debrief":"EPISODE ZERO / THE RETURN"}
+	var body={"hook":"Case 00-13 is filed. The surviving pulse leads to Bureau Expeditions, north of Operations.","astral_return":"Examine the switch at the bench and test the lamp." if state.causal_return() else "The 11:17 ticket supplies an address. The Dark Place array is ready.","debrief":"June is home. The guests are safe. Inspect the case board for the unexpected return entry." if state.causal_return() else "June is home. The guests are safe. The source of the signal remains unknown."}
+	show_panel(titles[event],body[event],[["CONTINUE",close_panel]],"return-switch" if event=="astral_return" and state.causal_return() else "realm-ticket" if event!="debrief" else "map-june")
+func transition_return_scene(title_text:String,r:Dictionary,curtain_color:Color):
+	# The State transaction and saved checkpoint already own the destination.
+	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;music_context="";music_one_shot=""
+	modal=true;busy=true;field_transitioning=true
+	if shown_map=="motel" and not reduced_scene_motion and is_instance_valid(world):
+		var radio=world.get_node_or_null("Objects/Point_return-radio") as Sprite2D
+		var white=ColorRect.new();white.color=curtain_color;white.size=Vector2(480,288);white.mouse_filter=Control.MOUSE_FILTER_IGNORE;white.modulate.a=0.0;screen.add_child(white)
+		var rupture=white.create_tween().set_parallel(true);rupture.tween_property(white,"modulate:a",1.0,.65)
+		if is_instance_valid(radio):rupture.tween_property(radio,"position:y",radio.position.y-15,.50);rupture.tween_property(radio,"rotation",.22,.50)
+		await rupture.finished;white.queue_free()
+	load_map();refresh_hud()
+	var curtain=ColorRect.new();curtain.name="ReturnSpineTransition";curtain.color=curtain_color;curtain.size=Vector2(480,288);curtain.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(curtain)
+	if not reduced_scene_motion:
+		var fade=curtain.create_tween();fade.tween_property(curtain,"modulate:a",0.0,.55).from(1.0);await fade.finished
+	curtain.queue_free();busy=false;field_transitioning=false
+	show_panel(title_text,"The route has changed. Your field record is preserved.",[["CONTINUE",func():handle(r)]],"return-switch" if state.g.returnSpine.returned else "liminal-fold")
+func show_carrier_field(feedback:String=""):
+	var d=state.carrier_field_details()
+	if d.is_empty():close_panel();return
+	var choices=[]
+	for choice in d.choices:
+		var key=str(choice[0]);choices.append([str(choice[1]),func():commit_carrier_field(key)])
+	choices.append(["LEAVE",close_panel])
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="CarrierField"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,35)
+	layer.add_child(label("CHANNEL ZERO / SEPARATE THE CARRIER",Vector2(19,15),Vector2(440,18),13,GOLD))
+	var art=image(layer,carrier_texture("manifest" if d.stage==0 else "alert" if d.stage==1 else "inversion"),Vector2(20,48),Vector2(142,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var sc=ScrollContainer.new();sc.position=Vector2(181,45);sc.size=Vector2(278,114);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var cue=Label.new();cue.name="CarrierFindingText";cue.text=str(d.cue)+"\n\n"+feedback;cue.custom_minimum_size.x=266;cue.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cue.add_theme_font_size_override("font_size",12);cue.add_theme_color_override("font_color",PAPER);sc.add_child(cue)
+	layer.add_child(label("INDEPENDENT FINDINGS   "+str(d.stage)+"/3",Vector2(23,164),Vector2(430,18),11,GOLD))
+	for i in range(choices.size()):
+		var b=button(choices[i][0],Vector2(18,189+i*27),Vector2(444,23),choices[i][1]);b.name="CarrierFieldChoice"+str(i);layer.add_child(b)
+func commit_carrier_field(choice:String):
+	var snapshot=state.g.duplicate(true);var r=state.carrier_field_action(choice)
+	if not r.get("ok",false):show_carrier_field(str(r.get("message","The field reading is not available.")));return
+	if not state.save_case():state.g=snapshot;show_carrier_field("Record not saved. No action committed.");return
+	if not r.complete:show_carrier_field(r.message);return
+	close_panel();refresh_field_objects();refresh_hud();handle(r)
+func show_return_switch(r:Dictionary):
+	var buttons=[]
+	match str(r.stage):
+		"test":buttons=[["TEST THE LAMP",func():commit_switch_action("test")],["LEAVE",close_panel]]
+		"socket":buttons=[["PLATFORM 1 / 10:12",func():show_panel("ADDRESS DOES NOT MATCH","The ticket reads Platform Three, 11:17. Nothing changed.",[["TRY AGAIN",func():show_return_switch(r)]],"realm-ticket")],["PLATFORM 3 / 11:17",func():commit_switch_action("socket")],["LEAVE",close_panel]]
+		"prepare":buttons=[["VERIFY RETURN TETHER",func():commit_switch_action("prepare")],["LEAVE",close_panel]]
+	if not buttons.is_empty():show_panel("RETURN SWITCH / EXAMINATION",str(r.message),buttons,"return-switch")
+func commit_switch_action(action:String):
+	var snapshot=state.g.duplicate(true);var r=state.return_switch_action(action)
+	if not r.get("ok",false):return
+	if not state.save_case():state.g=snapshot;show_panel("RECORD NOT SAVED","Nothing was committed.",[["RETURN",close_panel]]);return
+	close_panel();refresh_hud();handle(r)
+func commit_return_transition(method:String):
+	var snapshot=state.g.duplicate(true)
+	var r=state.return_from_heart() if method=="heart" else state.leave_dark_with_june()
+	if not r.get("ok",false):return
+	if not state.save_case():state.g=snapshot;show_panel("RECORD NOT SAVED","The transition was not committed.",[["RETURN",close_panel]]);return
+	close_panel();transition_return_scene("THE DIRECTORATE / RECOVERY" if method=="heart" else "THE DIRECTORATE / REUNION",r,Color("#151c20"))
 func show_liminal_radio_board(r:Dictionary):
 	refresh_field_objects()
 	var choices=[["OPEN CASE BOARD",func():show_case_theory(str(r.theory))]]
@@ -2347,13 +2425,20 @@ func show_realm_launch(realm:String,body:String):
 	layer.add_child(label(title,Vector2(12,164),Vector2(456,29),21,PAPER))
 	var summary=Label.new();summary.name="RealmLaunchBriefing";summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;summary.custom_minimum_size.x=456;summary.add_theme_font_size_override("font_size",12);summary.add_theme_color_override("font_color",PAPER);summary.text=body;summary.position=Vector2(12,202);summary.size=Vector2(456,49);layer.add_child(summary);summary.set_deferred("size",Vector2(456,49))
 	layer.add_child(button("ENTER "+title.trim_prefix("THE "),Vector2(12,261),Vector2(275,23),func():
-		var r=state.enter_realm(realm)
-		if r.get("ok",false):state.save_case();close_panel();load_map();handle(r)
+		var snapshot=state.g.duplicate(true);var r=state.enter_realm(realm)
+		if r.get("ok",false):
+			if state.save_case():
+				close_panel()
+				if state.causal_return():transition_return_scene("CHAPTER III / THE LAST DEPARTURE",r,Color("#10202a"))
+				else:load_map();handle(r)
+			else:state.g=snapshot;show_panel("RECORD NOT SAVED","The doorway was not crossed.",[["RETURN",close_panel]])
 		else:close_panel()))
 	layer.add_child(button("STAY HERE",Vector2(295,261),Vector2(173,23),close_panel))
 func finish_realm(realm:String,choice:String):
-	var r=state.complete_astral(choice) if realm=="astral" else state.resolve_dark(choice)
-	if r.get("ok",false):state.save_case();close_panel();refresh_hud();handle(r)
+	var snapshot=state.g.duplicate(true);var r=state.complete_astral(choice) if realm=="astral" else state.resolve_dark(choice)
+	if r.get("ok",false):
+		if not state.save_case():state.g=snapshot;show_panel("RECORD NOT SAVED","The outcome was not committed. Try again.",[["RETURN",close_panel]]);return
+		close_panel();refresh_hud();handle(r)
 	else:close_panel()
 func show_panel(title:String,body:String,buttons:Array,asset=""):
 	modal=true;queue.clear();wanted_point={};new_layer()
@@ -2687,19 +2772,22 @@ func consult_artifact(id:String,done:Callable):
 	if result.ok:
 		state.save_case();refresh_hud();show_panel(str(d.name).to_upper()+" / TRACE FILED",result.message+"  +8 CR.",[["CONTINUE",done]],d.asset)
 func show_artifacts(selected:String=""):
+	if selected=="return_switch":show_return_artifact_record();return
 	if not running or battle_animating or state.g.battle!=null:return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlteredItems"
 	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),34)
 	layer.add_child(label("DIRECTORATE / ALTERED ITEM RELATIONS",Vector2(22,18),Vector2(436,22),14,GOLD))
 	var items=State.Artifacts.ITEMS.keys()
+	if state.causal_return() and state.g.returnSpine.artifact!="none":items.append("return_switch")
 	if not items.has(selected):
 		selected=str(items[0])
 		for key in items:
-			if state.artifact_details(str(key)).discovered:selected=str(key);break
+			if str(key)=="return_switch" or state.artifact_details(str(key)).discovered:selected=str(key);break
 	for i in range(items.size()):
-		var key=str(items[i]);var d=state.artifact_details(key)
+		var key=str(items[i]);var d={"name":"RETURN SWITCH","discovered":true} if key=="return_switch" else state.artifact_details(key)
 		var width=436.0/items.size();var tab=button(str(d.name).to_upper() if d.discovered else "UNOBSERVED / "+str(i+1).pad_zeros(2),Vector2(22+i*width,48),Vector2(width-4,22),func():show_artifacts(key))
 		decorate_command(tab,"dossier",GOLD,key==selected);layer.add_child(tab)
+	if selected=="return_switch":show_return_artifact_record();return
 	var item=state.artifact_details(selected);var record=item.record
 	if item.discovered:
 		rect(layer,Vector2(22,76),Vector2(436,159),Color("#21353b"))
@@ -2715,6 +2803,11 @@ func show_artifacts(selected:String=""):
 	else:
 		var t=label("This item has not been observed. Explore the Directorate and inspect unusual objects; combat Anchors do not establish relations with inanimate anomalies.",Vector2(29,95),Vector2(418,94),13,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
 	layer.add_child(button("FIELD KIT",Vector2(22,244),Vector2(214,24),show_kit));layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
+func show_return_artifact_record():
+	if not running or state.g.battle!=null or not state.causal_return() or state.g.returnSpine.artifact=="none":return
+	var stage=str(state.g.returnSpine.artifact)
+	var descriptions={"recovered":"Recovered at the Astral Heart. A warm two-position switch and an 11:17 Platform Three ticket.","examined":"The independent lamp stays off. The doorway changes when the switch is operated.","socketed":"Seated in the Compatibility Lab. Address confirmed. Direct relation not yet sealed.","bound":"The relation is established; verify an independent return tether.","ready":"Attuned to Platform Three, 11:17. Use it from Vale’s examination bench in the Compatibility Lab."}
+	show_panel("AI-0004 / RETURN SWITCH  ·  "+stage.to_upper(),descriptions[stage]+"\n\nThis is a unique Altered Item, not a party entity.",[["ALTERED ITEMS",func():show_artifacts("key")],["RETURN TO FIELD",close_panel]],"return-switch")
 func show_key_ritual(feedback:String=""):
 	var d=state.artifact_details("key");var step=int(d.record.step)
 	if d.record.bound:show_artifacts("key");return
@@ -3302,7 +3395,8 @@ func show_journal(mode:String="assignments"):
 			dossier_line(list,q.name.to_upper()+" · "+status.to_upper(),details.location+"\n"+q.brief+"\n"+progress+"\nReward: "+str(details.reward)+" CR / 2 "+details.anchor+" anchors.")
 		if state.relay_status().state!="unread":dossier_line(list,"ARRAY 06 · "+state.relay_status().state.to_upper(),state.phase_text())
 		if state.flag("annexAccess"):dossier_line(list,"UNFILED ROOM",state.annex_objective())
-		if state.flag("astralAccess"):
+		if state.causal_return() and state.g.returnSpine.artifact!="none":dossier_line(list,"AI-0004 / RETURN SWITCH",str(state.g.returnSpine.artifact).to_upper()+" · Platform Three, 11:17. See Altered Items for the physical record.","return-switch","ReturnSwitchRecord")
+		if state.flag("astralAccess") and not state.causal_return():
 			var count=int(state.flag("astralWest"))+int(state.flag("astralEast"))
 			dossier_line(list,"THE UNASSIGNED GEOMETRY · "+("CLOSED" if state.flag("astralFiled") else str(count)+"/2 PLINTHS"),"Case 00-10 / Astral Plane. Return through the crossing to Bureau Expeditions." if state.flag("astralFiled") else "Align the landing bridge, light both crossing plinths, and record the ticket at the heart." if state.flag("darkFiled") else "Launch from the expedition chamber north of Field Operations. Align the landing bridge, light both crossing plinths, and find June at the heart.","astral-transcript")
 		if state.flag("darkAccess"):
@@ -3468,10 +3562,13 @@ func show_direct_exposure(warning:String=""):
 	if RecruitAppearance.valid(profile):rear=RecruitAppearance.sprite_texture(profile,"up",0)
 	var recruit=image(layer,rear,Vector2(32,59),Vector2(150,111));recruit.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;recruit.name="RitualRecruitBack"
 	if RecruitAppearance.valid(profile):recruit.material=RecruitAppearance.material(profile,false)
-	var anomaly=image(layer,battle_actor_texture(d.species+"-front"),Vector2(275,61),Vector2(178,108));anomaly.name="RitualEntity";anomaly.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	if d.artifact:
+		var socket=image(layer,texture("return-socket"),Vector2(276,100),Vector2(163,68));socket.name="RitualSocket";socket.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var anomaly=image(layer,texture("return-switch") if d.artifact else battle_actor_texture(d.species+"-front"),Vector2(298,67) if d.artifact else Vector2(275,61),Vector2(112,88) if d.artifact else Vector2(178,108));anomaly.name="RitualEntity";anomaly.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	if not reduced_scene_motion:
 		var pulse=anomaly.create_tween().set_loops();pulse.tween_property(anomaly,"modulate",Color("#d2b5dc"),.75);pulse.tween_property(anomaly,"modulate",Color.WHITE,.75)
-		var ring=TelephoneSignal.new();ring.position=Vector2(354,83);ring.scale=Vector2.ONE*1.6;layer.add_child(ring)
+		if not d.artifact:
+			var ring=TelephoneSignal.new();ring.position=Vector2(354,83);ring.scale=Vector2.ONE*1.6;layer.add_child(ring)
 		if int(d.turn)>0:
 			var reaction=recruit.create_tween();reaction.tween_property(recruit,"modulate",Color("#efc9c1") if "psychic" in str(d.feedback) else Color("#e6c4a8"),.09);reaction.tween_property(recruit,"modulate",Color.WHITE,.24)
 	rect(layer,Vector2(8,171),Vector2(464,112),Color("#101419fc"))
@@ -3479,13 +3576,13 @@ func show_direct_exposure(warning:String=""):
 	var threat=label("INCOMING  "+str(d.hazard).to_upper()+"  "+str(d.damage),Vector2(267,175),Vector2(195,15),10,Color("#e6a17f"));threat.name="RitualThreat";layer.add_child(threat)
 	var clue=label(str(d.clue),Vector2(15,193),Vector2(450,15),10,PAPER);clue.name="RitualClue";layer.add_child(clue)
 	var feedback=label(warning if not warning.is_empty() else str(d.feedback),Vector2(15,209),Vector2(450,14),9,Color("#b8c2cc"));feedback.name="RitualFeedback";layer.add_child(feedback)
-	var cmds=["ground","attune","anchor","seal","shield","stabilize","withdraw"]
+	var cmds=["inscribe","anchor","attune","seal","shield","ground","stabilize","withdraw"] if d.artifact else ["ground","attune","anchor","seal","shield","stabilize","withdraw"]
 	for i in range(cmds.size()):
 		var command=cmds[i];var x=15+(i%4)*113;var y=228+floori(i/4.0)*25
 		var control=button(command.to_upper(),Vector2(x,y),Vector2(106,22),func():commit_direct_exposure(command))
 		control.name="RitualAction_"+command
-		control.tooltip_text={"ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding."}[command]
-		control.set_meta("preferred_focus",command=="ground");layer.add_child(control)
+		control.tooltip_text={"inscribe":"Record the address on the examination socket.","ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding."}[command]
+		control.set_meta("preferred_focus",command==("inscribe" if d.artifact else "ground"));layer.add_child(control)
 	refresh_music()
 func commit_direct_exposure(command:String):
 	var snapshot=state.g.duplicate(true);var before=state.last_message
@@ -3498,8 +3595,9 @@ func commit_direct_exposure(command:String):
 	refresh_music()
 	clear(layer);layer=null;modal=false;load_map();refresh_hud()
 	if r.status=="bound":
-		play_binding_feedback("bind-accepted");play_one_shot("acquire")
-	show_panel("RESONANCE ESTABLISHED" if r.status=="bound" else "FIELD RECOVERY" if r.status=="blackout" else "WITHDRAWN",str(r.message),[["CONTINUE",close_panel]],"AWE-061-front")
+		play_binding_feedback("bind-accepted")
+		if not r.get("artifact",false):play_one_shot("acquire")
+	show_panel("RESONANCE ESTABLISHED" if r.status=="bound" else "FIELD RECOVERY" if r.status=="blackout" else "WITHDRAWN",str(r.message),[["CONTINUE",close_panel]],"return-switch" if r.get("artifact",false) else "AWE-061-front")
 
 func show_battle():
 	refresh_ambience()

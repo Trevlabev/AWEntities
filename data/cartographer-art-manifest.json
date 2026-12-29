@@ -1,0 +1,36 @@
+{
+  "source": "Founder-supplied CARTOGRAPHER WIP 1LjoGlj4cghijI9FpOev19YWvuv8BAJL-",
+  "sha256": "62e3cf835d883464cd434cdc0ffbe283ac1206ecdd6ed8987ba3fc8a3462aed8",
+  "provenance": "Original generated console, lens and threshold provided by founder; Phantaxis rig derived from existing first-party AWE-110 artwork. KRA and flattened high-res masters remain private in supplied archive.",
+  "assets": [
+    {
+      "path": "assets/sprites/phantaxis-rig/wing-left.png",
+      "sha256": "8bb4eef497a4237b15bea02a42e41df9016e1da7485a20dca4320eacdfbf5748"
+    },
+    {
+      "path": "assets/sprites/phantaxis-rig/halo.png",
+      "sha256": "538f4fbd509a5a3c21499d66c9fd3a19b11b10fc9374a715858c0282e40f3294"
+    },
+    {
+      "path": "assets/sprites/phantaxis-rig/body.png",
+      "sha256": "539242dc49a3f2c6cfc6e8c2ea49a496adeb26b5fbec4648019ca50864a8eec3"
+    },
+    {
+      "path": "assets/sprites/phantaxis-rig/wing-right.png",
+      "sha256": "07a3fc70ba96329aa252134382718842b72fc9006c56a2a31afd68b168624770"
+    },
+    {
+      "path": "assets/world/dressing/astral-relation-console-painterly.png",
+      "sha256": "4ba9ee1880be4d61553e83638dfa568121d55cebfc39b25c95939c786412b084"
+    },
+    {
+      "path": "assets/world/dressing/astral-threshold-painterly.png",
+      "sha256": "772d1781309cf36f2732cf3d00fc36fa331c6104c1ad91125a2855c8db00d9a0"
+    },
+    {
+      "path": "assets/world/dressing/astral-observation-lens-painterly.png",
+      "sha256": "cfd5da8089657333adeecff29d8e3f1a4640c64073d9689ca3cef4d51c0fad87"
+    }
+  ],
+  "limitations": "No independently animated new anatomy or new chapter topology from donor. Threshold integrated through WorldComposition native gating, not overwritten scene."
+}

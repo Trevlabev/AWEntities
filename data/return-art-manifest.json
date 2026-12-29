@@ -1,0 +1,29 @@
+{
+  "provenance": "Original GreenKappa Labs Blender geometry and materials, generated in the native production environment. Editable source Return-Props.blend and full renders retained in private checkpoint.",
+  "assets": [
+    {
+      "path": "assets/world/dressing/return-switch.png",
+      "sha256": "9d7587b52a751085a5a851f1e1c1a6e03301108982a1bb5bc913e2b3a14b851b"
+    },
+    {
+      "path": "assets/world/dressing/return-socket.png",
+      "sha256": "023596a46d8565ace86665633bb99221e3c4ee69feb39a2609b51accd98536d2"
+    },
+    {
+      "path": "assets/world/dressing/astral-fold-slab.png",
+      "sha256": "7037eef7b66d77e36b2a2892238104a01661cc87575e7693183129c85ce59ea0"
+    },
+    {
+      "path": "assets/world/dressing/astral-beacon-real.png",
+      "sha256": "b211fa4a9e2f784ca68d3faa17d123da086584f6bcdd8c57516a77bd88b90d7c"
+    },
+    {
+      "path": "assets/world/dressing/astral-plinth-real.png",
+      "sha256": "94d5ec9c1efcce6ec3a9a6e4d2300aa43c8584053fc394ce78fee33aa3cc8320"
+    },
+    {
+      "path": "assets/world/dressing/astral-heart-real.png",
+      "sha256": "7f135006b9725fa0175fdfe8b12c4d3066e50d3ecccf0d907cde5327fcf86185"
+    }
+  ]
+}

@@ -41,7 +41,7 @@ func record_fixture(s,name:String):
 	if not dest.is_empty():ck(s.save_case(dest+"/"+name+".json"),"saved actual fixture "+name)
 func run():
 	for entry in [["AWE-001","starter1","secure"],["AWE-004","starter4","protect"],["AWE-007","starter7","monitor"]]:
-		var s=State.new();look(s,"register");ck(s.register_recruit("Marlow").ok,"actual registration")
+		var s=State.new();s.g.returnSpine=State.ReturnSpine.fresh(false);look(s,"register");ck(s.register_recruit("Marlow").ok,"actual registration")
 		look(s,"story-punchclock");look(s,"story-quality-misdirected-mail");door(s,"orientation");ck(s.complete_elevator(),"elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"choose grounding");look(s,"story-notice");look(s,"briefing");ck(s.resolve_orientation_debrief("witness").ok,"file June search");door(s,"lab");ck(s.complete_lab_intro(),"lab reveal")
 		look(s,entry[1]);ck(s.choose(entry[0]),"voluntary partner "+entry[0]);look(s,"training")
 		for move in ["Observe","Reconcile","Guard"]:ck(s.action("move",move).ok,"actual practice "+move)

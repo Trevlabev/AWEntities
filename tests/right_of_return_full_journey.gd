@@ -1,0 +1,132 @@
+extends SceneTree
+const State=preload("res://scripts/State.gd")
+var failures=0
+var checks=0
+func ck(ok:bool,msg:String):
+	if ok:checks+=1;print("PASS "+msg)
+	else:failures+=1;push_error(msg)
+func _initialize():call_deferred("run")
+func go(s,target:Vector2i)->bool:
+	var route=s.route(target)
+	if route.is_empty():ck(false,"route "+str(target)+" "+s.g.map);return false
+	for d in route.steps:
+		if not s.step(d.x,d.y):ck(false,"committed step "+s.g.map);return false
+	return true
+func look(s,id:String)->Dictionary:
+	for p in s.map_data().points:
+		if p.id==id:
+			if go(s,Vector2i(p.x,p.y)):return s.interact(id)
+			break
+	ck(false,"point "+id);return {}
+func door(s,to:String):
+	for d in s.map_data().doors:
+		if d.to==to:
+			ck(go(s,Vector2i(d.x,d.y)) and s.g.map==to,"actual doorway "+to);return
+	ck(false,"door "+to)
+func attack(s)->Dictionary:
+	var p=s.g.party[int(s.g.active)]
+	var options=p.moves.filter(func(n):return s.data.moves[n].get("power",0)>0 and p.pp.get(n,s.data.moves[n].pp)>0)
+	if options.is_empty():return {}
+	options.sort_custom(func(a,b):return s.move_details(a).damage>s.move_details(b).damage)
+	return s.action("move",options[0])
+func fight(s,kind:String)->bool:
+	for i in range(35):
+		if s.g.battle==null:break
+		var r=attack(s)
+		if r.is_empty() or not r.get("ok",false):break
+	ck(s.flag(kind) and s.g.battle==null,"actual "+kind+" victory")
+	return s.flag(kind)
+func run():
+	for entry in [["AWE-001","starter1","protect"],["AWE-004","starter4","protect"],["AWE-007","starter7","protect"]]:
+		var s=State.new();look(s,"register");ck(s.register_recruit("Marlow").ok,"actual registration")
+		look(s,"story-punchclock");look(s,"story-quality-misdirected-mail");door(s,"orientation");ck(s.complete_elevator(),"elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"choose grounding");look(s,"story-notice");look(s,"briefing");ck(s.resolve_orientation_debrief("witness").ok,"file June search");door(s,"lab");ck(s.complete_lab_intro(),"lab reveal")
+		look(s,entry[1]);ck(s.choose(entry[0]),"voluntary partner "+entry[0]);look(s,"training")
+		for move in ["Observe","Reconcile","Guard"]:ck(s.action("move",move).ok,"actual practice "+move)
+		ck(s.action("calibrate","complete").get("training_calibrated",false),"nonviolent lesson")
+		look(s,"heal");look(s,"rival");if not fight(s,"rival"):continue
+		look(s,"rival");ck(s.resolve_rhea_motivation("help").ok,"actual personal motivation")
+		door(s,"operations");ck(look(s,"deploy").pages.size()>=5,"actual first briefing");door(s,"road")
+		look(s,"rhea-field");var point=s.map_data().points.filter(func(p):return p.id=="wild10")[0]
+		ck(go(s,Vector2i(point.x,point.y)) and s.read_field_phenomenon("wild10").ok,"partner observation")
+		look(s,"wild10");ck(s.action("move","Reconcile").ok and s.bind_chance("Material")==1.0,"informed bind")
+		ck(s.action("bind","Material",.999).get("bound",false) and s.g.party.size()==2,"earned field partner")
+		door(s,"motel");look(s,"heal")
+		look(s,"clerk");look(s,"registerClue");door(s,"hall");look(s,"broadcastClue")
+		door(s,"guest04");look(s,"story-guest-four-card");look(s,"story-guest-four-case");ck(s.place_attachment_card(),"place card");door(s,"hall");door(s,"guest04");look(s,"story-guest-four-card");ck(s.attachment_status()=="filed","real restoration finding");door(s,"hall")
+		door(s,"guest08");look(s,"story-guest-eight-tape");look(s,"story-guest-eight-screen");ck(s.start_recording_trial("silence"),"recording test");look(s,"story-guest-eight-screen");look(s,"story-guest-eight-tape");ck(s.recording_status()=="filed","actual retained intention");door(s,"hall")
+		door(s,"guest12");look(s,"story-guest-twelve-meal");look(s,"story-guest-twelve-bird");ck(s.open_antechamber("share"),"actual relationship threshold");look(s,"guest12-memory");ck(s.g.antechamber=="filed","shared refuge finding");door(s,"hall")
+		look(s,"rhea-midpoint");ck(s.resolve_rhea_midpoint("uncertain").ok,"midpoint");ck(s.submit_case_theory("00-13","protective"),"file hypothesis")
+		door(s,"thirteen");look(s,"occupant");look(s,"occupant");ck(s.choose_witness("private"),"actual witness consent")
+		ck(s.save_case("user://playable-continuity-before.json"),"actual case checkpoint")
+		ck(look(s,"benediction").kind!="battle","must hear both guests")
+		for row in [["inez","letter"],["inez","future"],["cal","signal"],["cal","silence"]]:
+			look(s,row[0]);ck(s.commit_witness_interview(row[0],row[1]).pages.size()>0,"record actual guest testimony "+str(row))
+		var offer=look(s,"benediction");ck(offer.kind=="carrierFieldOffer" and s.g.battle==null,"actual prepared field intervention offered outside battle")
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-carrier-field.json"),"actual carrier intervention fixture")
+		ck(not s.carrier_field_action("remove").ok and s.g.returnSpine.carrier_steps.is_empty(),"wrong evidence does not commit")
+		for choice in ["letter","recording","refuge"]:ck(s.carrier_field_action(choice).ok,"actual carrier finding "+choice)
+		ck(s.flag("boss") and s.flag("carrierSeparated") and s.g.battle==null,"evidence-led non-destructive field separation")
+		ck(not s.carrier_field_action("refuge").ok,"no duplicate field result")
+		look(s,"resolve");ck(s.resolve(entry[2]),"select "+entry[2]);look(s,"occupant")
+		ck(look(s,"rhea-thirteen").pages.size()==3,"real Rhea reflection after hearing guests and separating signal")
+		look(s,"inez");look(s,"cal");ck(s.g.observations.has("aftercare-inez-request") and s.g.observations.has("aftercare-cal-request"),"specific guest consent")
+		door(s,"hall");door(s,"guest04");look(s,"story-guest-four-card");door(s,"hall");door(s,"guest08");look(s,"story-guest-eight-tape");door(s,"hall");door(s,"guest12");look(s,"story-guest-twelve-bird");door(s,"hall");door(s,"thirteen");look(s,"inez");look(s,"cal")
+		ck(s.g.observations.has("aftercare-inez-close") and s.g.observations.has("aftercare-cal-close"),"personal belongings returned")
+		door(s,"hall");door(s,"motel");var before=s.g.credits;var delivery=look(s,"clerk");ck(s.g.witnessCase.reported and s.g.observations.has("aftercare-noor-close") and delivery.pages.size()>=5 and s.g.credits==before+35,"Noor gift and consented private message delivered once together");ck(s.acknowledge_liminal("mara"),"Mara sees the guests are safe");look(s,"clerk");ck(s.g.credits==before+35,"no duplicate award");look(s,"heal")
+		var cert=look(s,"return-radio");ck(s.g.completed,"certified by motel radio");ck(cert.pages.all(func(p):return p.text.length()<=180),"certification reads as short conversational pages");look(s,"return-radio");ck(s.resolve_closing("figured").ok,"closing choice");ck(not s.enter_realm("astral").ok,"no menu shortcut to Astral");look(s,"return-radio");
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-before-rupture.json"),"actual motel rupture fixture")
+		ck(s.acknowledge_liminal("hook") and s.g.map=="astral_approach" and s.g.returnSpine.ruptured,"surviving signal causes real displacement");ck(not s.acknowledge_liminal("hook"),"rupture is one-shot");ck(not s.door_open(s.map_data().doors[0]),"false tether closed");ck(s.save_case("user://return-rupture.json"),"persist real arrival")
+		look(s,"astral-approach-west");look(s,"astral-approach-east");look(s,"traversal-astral-approach")
+		ck(s.establish_traversal("astral-approach-span","partner",0),"actual bridge");door(s,"astral");look(s,"astral-fold-console")
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-before-fold.json"),"actual Crossing fixture")
+		ck(not s.valid_cell(Vector2i(9,5),s.map_data()),"gap is genuinely blocked")
+		ck(not s.align_liminal_fold(0).ok and not s.valid_cell(Vector2i(9,5),s.map_data()),"wrong orientation does not invent path")
+		ck(s.align_liminal_fold(1).ok and s.valid_cell(Vector2i(9,5),s.map_data()),"correct alignment enables actual traversal")
+		ck(go(s,Vector2i(9,5)),"walk through previously absent geometry")
+		look(s,"astral-witness-lens");
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-after-fold.json"),"actual lens fixture")
+		ck(s.acknowledge_liminal("lens"),"lens account acknowledged");look(s,"astral-west");look(s,"astral-east")
+		ck(not s.flag("astralCrown"),"plinths alone do not resolve guardian");look(s,"astral-terminus")
+		ck(s.g.battle!=null and s.g.battle.kind=="astral_guardian","native guardian")
+		if s.g.battle==null:quit(1);return
+		ck(not s.action("guardian","stabilize").ok,"cannot skip procedure")
+		for move in ["Observe","Scan Field","Reconcile"]:
+			if s.g.battle!=null:ck(s.action("move",move).ok,"guardian "+move)
+		ck(s.guardian_ready(),"readings stabilize angle")
+		ck(s.action("guardian","stabilize").get("guardian_stabilized",false),"actual peaceful guardian resolution")
+		door(s,"astral_vault");look(s,"astral-june");look(s,"astral-heart");ck(s.complete_astral("listen").ok,"earned ticket")
+		ck(s.g.returnSpine.artifact=="recovered","unique Return Switch recovered")
+		var old_money=s.g.credits;ck(not s.complete_astral("return").ok and s.g.credits==old_money,"no duplicate artifact or reward")
+		look(s,"astral-heart");
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-heart-exit.json"),"actual heart fixture")
+		ck(s.return_from_heart().ok and s.g.map=="lab","real doorway return to lab")
+		look(s,"return-switch");ck(s.acknowledge_liminal("astral_return"),"ticket and artifact debrief")
+		ck(not s.enter_realm("dark").ok,"unbound switch cannot open doorway")
+		ck(not s.return_switch_action("socket").ok,"cannot skip lamp test")
+		ck(s.return_switch_action("test").ok and s.g.returnSpine.artifact=="examined","observe independent lamp")
+		ck(s.return_switch_action("socket").ok,"select correct address and socket switch")
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-switch-offer.json"),"actual socket fixture")
+		ck(s.start_direct_exposure("lab:return-switch").ok,"protagonist-only artifact ritual")
+		var party=s.g.party.duplicate(true);ck(s.direct_exposure_action("withdraw").status=="withdrawn" and s.g.party==party and s.g.returnSpine.artifact=="socketed","withdraw preserves party, no false bind")
+		ck(s.start_direct_exposure("lab:return-switch").ok,"reenter artifact ritual")
+		ck(s.direct_exposure_action("inscribe").status=="active","inscribe ticket address")
+		ck(s.save_case("user://return-switch-mid.json"),"persist active ritual")
+		var resumed=State.new();ck(resumed.load_case("user://return-switch-mid.json") and resumed.direct_exposure_details().step==1,"restore midpoint exactly");s=resumed
+		ck(s.g.party.map(func(u):return str(u.specimen_id)+":"+str(int(u.hp)))==party.map(func(u):return str(u.specimen_id)+":"+str(int(u.hp))),"specimen identity and HP survive ritual restore");party=s.g.party.duplicate(true)
+		for action in ["anchor","attune","seal"]:ck(s.direct_exposure_action(action).ok,"artifact action "+action)
+		ck(s.g.returnSpine.artifact=="bound" and s.g.party==party and s.g.directExposure.resolved.is_empty(),"attuned artifact not a creature or duplicate reward")
+		var proof=s.g.returnSpine.ritual_receipt.duplicate();s.g.returnSpine.ritual_receipt=[];ck(not s.save_case("user://forged-return-switch.json"),"reject forged artifact state without full ritual receipt");s.g.returnSpine.ritual_receipt=proof
+		ck(not s.start_direct_exposure("lab:return-switch").get("ok",false),"artifact cannot be rebound")
+		ck(not s.enter_realm("dark").ok,"no route until independent return tether verified")
+		ck(s.return_switch_action("prepare").ok,"verify tether")
+		ck(s.enter_realm("dark").ok and s.g.map=="dark_street","operate artifact to enter Dark Place");var return_tether=s.map_data().doors.filter(func(d):return d.to=="expedition")[0];ck(go(s,Vector2i(return_tether.x,return_tether.y)) and s.g.map=="lab","voluntary retreat returns to lab, not expedition menu");look(s,"return-switch");ck(s.enter_realm("dark").ok,"operate same attuned artifact again");look(s,"dark-phone");look(s,"dark-ticket")
+		var station=s.map_data().doors.filter(func(v):return v.to=="dark_station")[0]
+		ck(go(s,Vector2i(station.x,station.y)) and s.g.map=="dark_street" and s.g.liminalChapter.loop==1,"the street physically returns once")
+		ck(s.position()==Vector2i(8,12),"return to telephone")
+		look(s,"dark-loop-marker");look(s,"dark-side-alley");ck(s.g.liminalChapter.loop==3,"mark and side passage stabilize")
+		door(s,"dark_lost_property");look(s,"dark-lost-bag");ck(s.acknowledge_liminal("lost"),"June corrects the bag record");door(s,"dark_street");door(s,"dark_station");look(s,"dark-board");look(s,"dark-june");door(s,"dark_platform");look(s,"dark-signal");look(s,"dark-speaker")
+		ck(s.resolve_dark("silence").ok,"actual platform resolution");ck(not s.flag("darkReunited"),"speaker silence is not rescue");look(s,"dark-exit-note");
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-dark-exit.json"),"actual platform exit fixture")
+		ck(s.leave_dark_with_june().ok and s.g.map=="operations","June chooses real exit");look(s,"return-june");ck(s.flag("darkReunited"),"June reunited");look(s,"rhea-closing");ck(s.acknowledge_liminal("debrief"),"joint debrief completes arc");look(s,"story-caseboard");ck(s.g.returnSpine.future,"future return entry")
+		var file="user://right-of-return-full.json";ck(s.save_case(file),"save entire journey");var restored=State.new();ck(restored.load_case(file) and restored.g.completed and restored.g.closingChoice=="figured" and restored.g.decision==entry[2] and restored.flag("carrierSeparated") and restored.flag("trainingCalibrated") and restored.flag("darkReunited") and restored.g.party.size()==2,"all independently earned state survives one record")
+	print("CHECKS ",checks," FAILURES ",failures);quit(1 if failures else 0)

@@ -1,3 +1,3 @@
-# AWEntities: IRREGULAR — 0.37 Alpha / The Interstice
+# AWEntities: IRREGULAR — 0.38 Alpha / The Right of Return
 
 The public build uses the exact verified base and update parts. Play in a current WebGL2 browser. Existing saves are preserved.

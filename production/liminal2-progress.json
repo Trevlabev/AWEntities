@@ -1,7 +1,7 @@
 {
-  "baseline": "0a640b3ada90de443a068690c5c8a5b88d9c0831",
+  "baseline": "20f7a6bee5521019239584e0910bc281300ec027",
   "scope": "LIMINAL II / ECOLOGY / VESTIBULE, plus RESONANCE Waves III\u2013VI",
-  "status": "0.37.0-alpha milestone release candidate; publish only after exact qualification",
+  "status": "0.38 alpha locally qualified; human creative acceptance and full expanded chapters outstanding",
   "requirements": [
     {
       "id": "V-01",
@@ -25,8 +25,9 @@
     {
       "id": "E-03",
       "requirement": "Separate ordinary creature combat and research; migrate training/carrier/Last Call/guardian and case proof first",
-      "status": "partial",
-      "remaining": "Field evidence replacements for each affected route, no removal of legacy active battles"
+      "status": "prepared Chapter I intervention moved to field evidence; ordinary legacy research and other bosses require further migration",
+      "remaining": "Field evidence replacements for each affected route, no removal of legacy active battles",
+      "evidence": "right_of_return_full_journey.gd"
     },
     {
       "id": "E-04",
@@ -75,32 +76,38 @@
     {
       "id": "L-02",
       "requirement": "Channel Zero phase-specific mechanics, transformed arena, original cinematic climax, certification and surviving signal rupture",
-      "status": "pending"
+      "status": "implemented prepared field intervention + native causal rupture; major arena redesign outstanding",
+      "evidence": "right_of_return_full_journey.gd"
     },
     {
       "id": "L-03",
       "requirement": "Organic involuntary Astral entry; new chapter, expanded topology, three spatial puzzle mechanisms, original ominous voice, cinematic transition",
-      "status": "pending"
+      "status": "actual involuntary entry, blocked false tether, original new bridge, CARTOGRAPHER props; additional topology/puzzles pending",
+      "evidence": "right_of_return_ui.gd"
     },
     {
       "id": "L-04",
       "requirement": "Phantaxis boss and reward Return Switch artifact; debrief and taught artifact ritual; no selectable expedition shortcut",
-      "status": "pending"
+      "status": "actual Heart reward, unique artifact with replay proof, lab recovery and address-binding/test+tether, no initial expedition menu",
+      "evidence": "right_of_return_full_journey.gd"
     },
     {
       "id": "L-05",
       "requirement": "Dark Place authored streets/loops/underpass/lost property/station/circuit, Broadcastor confrontation and June agency/reunion",
-      "status": "pending"
+      "status": "physical exit and June agency, existing street loop/lost property retained; larger district and independent speaker circuitry outstanding",
+      "evidence": "right_of_return_full_journey.gd"
     },
     {
       "id": "L-06",
       "requirement": "Demo closing debrief, personal consequences, future chapter hook, skippable cinematic and semi-cinematic sprite scenes",
-      "status": "pending"
+      "status": "initial joint debrief and future entry reachable and persisted; richer cinematic conclusion remains",
+      "evidence": "right_of_return_full_journey.gd"
     },
     {
       "id": "F-01",
       "requirement": "Replace active schematic props only after runtime trace, complete original environment and entity art/animation, render-inspect-correct",
-      "status": "pending larger program; quiet payphone reuses existing authored prop"
+      "status": "seven CARTOGRAPHER assets and six original Blender models/rendered derivatives integrated; other placeholder replacements remain",
+      "evidence": "data/cartographer-art-manifest.json; data/return-art-manifest.json"
     },
     {
       "id": "R-01",
