@@ -181,6 +181,19 @@ var text_speed="Normal"
 var reduced_scene_motion=false
 const PRESENTATION_SETTINGS="user://presentation-settings.cfg"
 const TEXT_RATES={"Instant":0.0,"Fast":160.0,"Normal":105.0,"Slow":55.0}
+# Browser package admission is presentation-only. Native monolithic builds are immediately ready.
+var media_required=false
+var media_ready=true
+var media_poll_elapsed=0.0
+var media_phase="ready"
+var media_downloaded=0.0
+var media_total=0.0
+var media_status:Label
+var media_detail:Label
+var media_retry:Button
+var media_new_button:Button
+var media_resume_button:Button
+var media_has_record=false
 var enemy_view:TextureRect
 var ally_view:TextureRect
 const INK=BureauTheme.INK
@@ -208,11 +221,63 @@ func _ready():
 	synthesis_evidence_data=SynthesisPersonaCues.read("res://data/synthesis/archivist-records.json")
 	synthesis_ethology.configure(SynthesisPersonaCues.read("res://data/synthesis/ethology-profiles.json"))
 	manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/soundtrack-manifest.json"))
+	refresh_available_music()
+	if OS.has_feature("web"):
+		var js=JavaScriptBridge.get_interface("window")
+		if js!=null and js.awProgressiveMedia==true:
+			media_required=true;media_ready=false;media_phase="downloading"
+	art_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/world-art-direction.json"))
+	show_title()
+func refresh_available_music():
+	available_music.clear()
 	for row in manifest:
 		var key=str(row.get("key",""))
 		if not key.is_empty() and ResourceLoader.exists("res://assets/music/"+key+".ogg"):available_music.append(key)
-	art_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/world-art-direction.json"))
-	show_title()
+func media_controls_update():
+	if is_instance_valid(media_new_button):media_new_button.disabled=not media_ready
+	if is_instance_valid(media_resume_button):media_resume_button.disabled=not media_ready or not media_has_record
+	if is_instance_valid(layer):
+		for b in layer.find_children("*","Button",true,false):
+			if b.text=="IMPORT RECORD":b.disabled=not media_ready
+	if not is_instance_valid(media_status):return
+	if media_ready:
+		media_status.text="FIELD CONTENT READY";media_detail.text="All game media available";media_retry.hide()
+	elif media_phase=="failed":
+		media_status.text="DOWNLOAD INTERRUPTED";media_detail.text="Your saved cases are safe";media_retry.show()
+	elif media_phase=="staged":
+		media_status.text="VERIFYING FIELD CONTENT";media_detail.text="Preparing the field archive";media_retry.hide()
+	else:
+		media_status.text="PREPARING FIELD CONTENT"
+		media_detail.text="%d / %d MB" % [int(media_downloaded/1048576.0),int(media_total/1048576.0)] if media_total>0 else "Connecting to game archive"
+		media_retry.hide()
+func accept_staged_media(path:String)->bool:
+	if media_ready:return true
+	if not ProjectSettings.load_resource_pack(path,false):
+		media_phase="failed";media_controls_update();return false
+	refresh_available_music()
+	media_ready=true;media_phase="ready";media_controls_update()
+	return true
+func poll_media_admission(delta:float):
+	if not media_required or media_ready or not OS.has_feature("web"):return
+	media_poll_elapsed+=delta
+	if media_poll_elapsed<.35:return
+	media_poll_elapsed=0.0
+	var js=JavaScriptBridge.get_interface("window")
+	if js==null:return
+	media_phase=str(js.awMediaPhase)
+	media_downloaded=float(js.awMediaLoaded)
+	media_total=float(js.awMediaTotal)
+	if media_phase=="staged":
+		if accept_staged_media("/game-media.pck"):
+			js.awMediaPhase="ready"
+		else:js.awMediaPhase="failed"
+	media_controls_update()
+func retry_media_admission():
+	if media_ready or not OS.has_feature("web"):return
+	var js=JavaScriptBridge.get_interface("window")
+	if js==null:return
+	media_phase="downloading";media_downloaded=0.0;media_controls_update()
+	js.awRetryMedia()
 func clear(node):
 	if is_instance_valid(node):
 		node.queue_free()
@@ -276,17 +341,27 @@ func show_title():
 	title_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	rect(title_layer,Vector2(13,142),Vector2(181,132),Color("#101b24e8"))
 	title_layer.add_child(label("EPISODE ZERO / ORIENTATION",Vector2(23,148),Vector2(165,14),10,GOLD))
-	title_layer.add_child(button("NEW INVESTIGATION",Vector2(23,165),Vector2(161,23),confirm_new_investigation))
-	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
-	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
+	media_new_button=button("NEW INVESTIGATION",Vector2(23,165),Vector2(161,23),confirm_new_investigation);title_layer.add_child(media_new_button)
+	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
+	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.58 ALPHA  /  COHERENCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.59 ALPHA  /  ARRIVAL",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	if media_required:
+		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
+		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
+		media_detail=label("",Vector2(313,160),Vector2(147,13),10,PAPER);title_layer.add_child(media_detail)
+		media_retry=button("RETRY DOWNLOAD",Vector2(312,172),Vector2(148,16),retry_media_admission);title_layer.add_child(media_retry)
+	media_controls_update()
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
 	if not OS.has_feature("web"):title_layer.add_child(button("EXIT",Vector2(306,165),Vector2(161,23),func():get_tree().quit()))
 	play_music("title")
+func resume_title_case():
+	if not media_ready:return
+	if state.load_case():start_case()
 func confirm_new_investigation():
+	if not media_ready:return
 	var existing=State.new()
 	if not existing.load_case(state.SAVE_PATH):begin_opening();return
 	show_panel("NEW INVESTIGATION","A local record exists for "+str(existing.g.name)+". Starting over replaces the active record. Export it first if you want to retain it.",[["KEEP RECORD",close_panel],["RECORD TOOLS",show_portable_records],["BEGIN NEW",func():close_panel();begin_opening()]])
@@ -309,6 +384,7 @@ func show_portable_records():
 	show_panel("PERSONNEL / RECORD TRANSFER","Export a portable case record to retain your progress across supported devices. Imported records are validated before replacing the current local case.",[["EXPORT RECORD",export_portable_record],["IMPORT RECORD",choose_portable_record],["RETURN",show_menu if running else close_panel]])
 	var export_button=layer.find_children("*","Button",true,false).filter(func(b):return b.text=="EXPORT RECORD")
 	if not export_button.is_empty():export_button[0].disabled=not has_record
+	media_controls_update()
 func export_portable_record():
 	var record=state
 	if not running:
@@ -325,6 +401,7 @@ func export_portable_record():
 			dialog.queue_free())
 		dialog.canceled.connect(dialog.queue_free);dialog.popup_centered_ratio(.7)
 func choose_portable_record():
+	if not media_ready:return
 	if OS.has_feature("web"):
 		clear_portable_overlay()
 		show_panel("SELECT PERSONNEL RECORD","Use the browser file selector above to choose a local .json case record. Nothing is uploaded to a server.",[["CANCEL",func():clear_portable_overlay();show_portable_records()]])
@@ -359,10 +436,12 @@ func portable_file_read(_args:Array):
 	if portable_input!=null:portable_input.remove();portable_input=null
 	portable_reader=null;review_portable_record(bytes)
 func review_portable_record(bytes:PackedByteArray):
+	if not media_ready:return
 	var result=state.stage_portable_record(bytes)
 	if not result.ok:show_panel("RECORD REJECTED",result.reason,[["RETURN",show_portable_records]]);return
 	show_panel("IMPORT PERSONNEL RECORD",str(result.summary)+"
 Replacing the active local record will preserve a byte-exact backup first.",[["CANCEL",show_portable_records],["IMPORT",func():
+		if not media_ready:return
 		if state.commit_portable_record(result):close_panel();start_case()
 		else:show_panel("IMPORT FAILED","The current record remains intact.",[["RETURN",show_portable_records]])]])
 func cancel_opening():
@@ -377,7 +456,7 @@ func cancel_opening():
 	if is_instance_valid(field_signal):clear(field_signal);field_signal=null
 	if is_instance_valid(opening_clock):opening_clock.modulate=Color.WHITE;opening_clock=null
 func begin_opening():
-	if opening_index>=0:return
+	if not media_ready or opening_index>=0:return
 	clear(title_layer);title_layer=null;running=false;state.new_case();state.set_difficulty(new_case_mode)
 	opening_shots=JSON.parse_string(FileAccess.get_file_as_string("res://data/opening.json"))
 	opening_index=0;render_opening()
@@ -561,6 +640,7 @@ func finish_opening():
 	if opening_index<0:return
 	cancel_opening();start_case()
 func start_case():
+	if not media_ready:return
 	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;movement_dirty=false;movement_unwritten=0;movement_idle=0.0;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
 	if state.direct_exposure_active():show_direct_exposure()
 	elif state.g.battle!=null:show_battle()
@@ -1523,6 +1603,7 @@ func flush_movement():
 		movement_dirty=false;movement_unwritten=0;movement_idle=0.0
 	else:movement_idle=0.0
 func _process(delta):
+	poll_media_admission(delta)
 	update_recording_silence()
 	world_time+=delta
 	if is_instance_valid(layer) and layer.name=="StarterExperiment" and state.starter_trial.get("choice","") in ["listen","wait"]:

@@ -37,6 +37,18 @@ for k,off,n in d['segments']:
 pack=b''.join(segments);assert len(pack)==d['size'] and sha(pack)==d['sha256'],"invalid reconstructed pack"
 w=collect(wasm['parts']);assert len(w)==wasm['size'] and sha(w)==wasm['sha256'],"invalid wasm"
 config=json.loads(re.search(r'const GODOT_CONFIG = (.*?);\n',html).group(1))
-assert config['fileSizes']['index.pck']==len(pack),"stale Godot pack size"
+manifest=json.loads((root/'parts-manifest.json').read_text())
+if manifest.get('mode')=='progressive':
+ title=extract('title');assert title==manifest['title'] and d==manifest['pack'] and wasm==manifest['wasm'],"progressive manifest and loader disagree"
+ title_pack=collect(title['parts'])
+ assert len(title_pack)==title['size'] and sha(title_pack)==title['sha256'],"invalid title core"
+ assert config['fileSizes']['index.pck']==len(title_pack),"stale title core size"
+ engine=re.search(r'<script src="(engine-loader\.[a-f0-9]+\.js)">',html).group(1)
+ files=json.loads((root/'pages-sha256.json').read_text())
+ assert engine in files and sha((root/engine).read_bytes())==files[engine],"missing or invalid versioned engine"
+ print('PASS progressive title core',len(title_pack),sha(title_pack),'deferred media',len(pack),sha(pack))
+else:
+ assert config['fileSizes']['index.pck']==len(pack),"stale Godot pack size"
 assert config['fileSizes']['index.wasm']==len(w),"stale Godot wasm size"
 print('PASS exact split-loader reconstruction',loader,len(pack),sha(pack),'wasm',len(w),sha(w))
+

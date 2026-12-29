@@ -1,3 +1,3 @@
-# AWEntities: IRREGULAR — 0.58 Alpha / COHERENCE
+# AWEntities: IRREGULAR — 0.59 Alpha / ARRIVAL
 
-Verified immutable game modules with bounded recovery and cache reuse. Existing saves are preserved.
+The browser opens the title core first, then verifies and stages field media. Your case record remains unchanged until media is ready.
