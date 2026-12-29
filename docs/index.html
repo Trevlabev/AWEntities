@@ -70,6 +70,7 @@ body {
 	display: none;
 }
 
+#status-caption { position:absolute; bottom:5%; width:100%; color:#e8e2d6; text-align:center; font:14px system-ui,sans-serif; padding:0 12px; box-sizing:border-box; }
 #status-progress {
 	bottom: 10%;
 	width: 50%;
@@ -103,16 +104,17 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
+			<progress id="status-progress" aria-label="Game loading progress"></progress>
+<div id="status-caption" role="status" aria-live="off"></div>
 			<div id="status-notice"></div>
 		</div>
 
 		
 		
-		<script src="pack-loader.88bf3343d593.js"></script>
-		<script src="index.js"></script>
+		<script src="pack-loader.f88bc32c652d.js"></script>
+		<script src="engine-loader.426e6c84f718.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":446639480,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":446174092,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -120,6 +122,7 @@ const engine = new Engine(GODOT_CONFIG);
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
+	const statusCaption = document.getElementById('status-caption');
 
 	let initializing = true;
 	let statusMode = '';
@@ -136,6 +139,7 @@ const engine = new Engine(GODOT_CONFIG);
 		statusOverlay.style.visibility = 'visible';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusCaption.style.display = mode === 'progress' ? 'block' : 'none';
 		statusMode = mode;
 	}
 
@@ -200,19 +204,22 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+		(async () => {
+          let pack = await window.awPreparePack((downloaded,total,phase)=>{
+            statusProgress.value=downloaded; statusProgress.max=total;
+            const mb=x=>(x/1048576).toFixed(0);
+            statusCaption.textContent=phase+" · "+mb(downloaded)+" / "+mb(total)+" MB";
+          });
+          statusCaption.textContent="Preparing game engine...";
+          await engine.init(GODOT_CONFIG.executable);
+          await engine.preloadFile(pack, "index.pck");
+          pack=null;
+          await engine.start({args:["--main-pack","index.pck",...GODOT_CONFIG.args]});
+        })().then(() => {
+          setStatusMode('hidden');
+        }, err => {
+          displayFailureNotice(String(err?.message||err)+". Your saved cases are unchanged. Reload to retry.");
+        });
 	}
 }());
 		</script>

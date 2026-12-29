@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.57.0 Alpha — INCARNATION.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.58.0 Alpha — COHERENCE.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -8,12 +8,18 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
 
+## 0.58 Alpha — COHERENCE (candidate)
+
+Field studies are optional and appear contextually beside ordinary field interaction (F / controller Y / touch). Eight diagnostic puzzles and eight partner-assisted surveys reuse observed native locations; six two-step conversations preserve the player’s choices in the existing Case File. The survey instrument changes from rest to active only after the native finding is committed. These schematic assets are diagnostic UI, not environmental objects. The Interstice supports individual interactions for twenty registered species, with seven reciprocal pairs; cross-habitat pairs can be compared at the existing resonance gallery. No additional XP, research, canonical bond, quest requirement or collision routes are introduced. Existing save history is preserved; malformed supplemental records are rejected, not reset.
+
+Native candidate qualification: 297 focused assertions, 47 actual UI assertions, 661 connected campaign assertions, 106 prior records with zero core-state differences. Web and Windows packs match; actual public browser qualification remains necessary.
+
 ## 0.57 Alpha — INCARNATION (candidate)
 
 - The supplied 108 original starter performance atlases use six native contextual cues: idle, anticipation, attack, impact, recovery and fresh manifestation; prior idle, attack and impact are retained as fallbacks. Guard, binding response, victory and collapse remain intact. No new combat authority.
 - Six exact starter evolutions now have cinematic presentations over the existing committed manifestation and two causal chapter transitions have additional architectural folds. The original fixed-recruit projection films remain private; neutral, actor-free excerpts preserve the actual customized recruit and return anchor. Five new ritual overlays resolve only after committed field actions.
 - All 23 original expressive portrait variants receive dedicated idle and speaking micro-motion; NPC speech sprites and the customizable recruit's matching sprite/masks follow the text reveal. Reduced motion retains still artwork and all controls.
-- COHERENCE contributes fifteen affinity charging and fifteen resisted impact visual sequences, 40 distinct sound cues, eight efficiently streamed map-specific ambience beds, and three boss phase tactical cues using the canonical intent. Prior soundtrack is intact. Optional investigations and relationship ledger from COHERENCE remain a separate integration step.
+- COHERENCE contributes fifteen affinity charging and fifteen resisted impact visual sequences, 40 distinct sound cues, eight efficiently streamed map-specific ambience beds, and three boss phase tactical cues using the canonical intent. Prior soundtrack is intact. The supplemental native systems follow in 0.58.
 
 ## 0.56 Alpha — RECURSION
 

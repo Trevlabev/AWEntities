@@ -1,0 +1,118 @@
+[
+  {
+    "id": "coh-survey-01",
+    "map": "road",
+    "point": "story-quality-false-distance",
+    "title": "Survey the lost bearing",
+    "capability": "align",
+    "affinities": [
+      "Patterned",
+      "Astral",
+      "Threshold"
+    ],
+    "flags": [],
+    "finding": "The partner aligns the fixed marker with its reflected position. A physical bearing can be established without crossing the anomalous space."
+  },
+  {
+    "id": "coh-survey-02",
+    "map": "clearing",
+    "point": "story-quality-abandoned-survey",
+    "title": "Read the interrupted survey",
+    "capability": "trace",
+    "affinities": [
+      "Mold",
+      "Art",
+      "Patterned"
+    ],
+    "flags": [],
+    "finding": "The partner follows the markings where the survey stopped. Its route was incomplete, not erased."
+  },
+  {
+    "id": "coh-survey-03",
+    "map": "hall",
+    "point": "story-quality-cold-radiator",
+    "title": "Follow the cold boundary",
+    "capability": "sense",
+    "affinities": [
+      "Darkness",
+      "Light",
+      "Entropy"
+    ],
+    "flags": [],
+    "finding": "The partner locates the temperature boundary without touching the radiator. The effect ends before the guest door."
+  },
+  {
+    "id": "coh-survey-04",
+    "map": "motel",
+    "point": "story-quality-unused-luggage",
+    "title": "Test the remaining impression",
+    "capability": "echo",
+    "affinities": [
+      "Memetic",
+      "Dream",
+      "Temporal"
+    ],
+    "flags": [],
+    "finding": "The partner repeats the impression at low intensity. It does not reveal a person's identity."
+  },
+  {
+    "id": "coh-survey-05",
+    "map": "service",
+    "point": "story-quality-transformer-tag",
+    "title": "Isolate a residual pulse",
+    "capability": "isolate",
+    "affinities": [
+      "Altered",
+      "Telekinetic",
+      "Memetic"
+    ],
+    "flags": [],
+    "finding": "The partner separates the residual pulse from the live transformer. The tag remains readable."
+  },
+  {
+    "id": "coh-survey-06",
+    "map": "archive",
+    "point": "story-quality-retention-box",
+    "title": "Trace the retention relation",
+    "capability": "fold",
+    "affinities": [
+      "Threshold",
+      "Astral",
+      "Paradox"
+    ],
+    "flags": [],
+    "finding": "The partner identifies an apparent second boundary. The box stays closed; no restricted record is exposed."
+  },
+  {
+    "id": "coh-survey-07",
+    "map": "annex",
+    "point": "story-quality-unclaimed-object",
+    "title": "Recheck the unclaimed relation",
+    "capability": "trace",
+    "affinities": [
+      "Art",
+      "Patterned",
+      "Paranatural"
+    ],
+    "flags": [
+      "annexSolved"
+    ],
+    "finding": "The partner establishes a repeatable contour without attributing ownership."
+  },
+  {
+    "id": "coh-survey-08",
+    "map": "dark_lost_property",
+    "point": "dark-lost-bag",
+    "title": "Map the remaining echo",
+    "capability": "echo",
+    "affinities": [
+      "Dream",
+      "Memetic",
+      "Temporal"
+    ],
+    "flags": [
+      "darkFiled"
+    ],
+    "finding": "The partner tests the remaining echo after filing. It cannot identify the owner or reopen the completed route."
+  }
+]

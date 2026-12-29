@@ -137,6 +137,7 @@ var modal=false
 var next_step=0.0
 var queue:Array=[]
 var wanted_point:Dictionary={}
+var coherence_button:Button
 var page_queue:Array=[]
 var panel_done:Callable
 var current_panel:Control
@@ -279,7 +280,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.57 ALPHA  /  INCARNATION",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.58 ALPHA  /  COHERENCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -579,6 +580,7 @@ func build_hud():
 	action_button=button("E · INTERACT",Vector2(301,261),Vector2(172,23),func():use_near());action_button.visible=false;hud.add_child(action_button)
 	observation_button=button("Q · OBSERVE",Vector2(206,261),Vector2(91,23),partner_action);observation_button.name="FieldObservationButton";observation_button.hide();hud.add_child(observation_button)
 	projection_button=button("V · PROJECT",Vector2(206,261),Vector2(91,23),request_projection);projection_button.name="ProjectionButton";projection_button.hide();hud.add_child(projection_button)
+	coherence_button=button("F · FIELD STUDY",Vector2(331,233),Vector2(142,22),show_coherence_field);coherence_button.name="SupplementalFieldStudy";coherence_button.tooltip_text="Optional observation or conversation; never required for the main case.";coherence_button.hide();hud.add_child(coherence_button)
 func load_map():
 	attachment_carry=false # Any uncommitted handling is reset when leaving / restoring.
 	scene_director=null
@@ -1333,6 +1335,7 @@ func refresh_hud():
 	log_line.text=str(int(m.credits))+" CR"+(" · NOT SAVED" if movement_dirty and movement_unwritten>=8 else "")
 	if is_instance_valid(party_button):party_button.text="PARTY  "+str(m.party.size())+"/6" if not m.party.is_empty() else "PARTY  ·  P"
 	var context=field_context_action();var p:Dictionary=context.point;var exit:Dictionary=context.exit;action_button.visible=(not p.is_empty() or not exit.is_empty()) and not modal and state.g.battle==null
+	if is_instance_valid(coherence_button):coherence_button.visible=not modal and not field_transitioning and not p.is_empty() and (not state.coherence_offers(str(p.id)).is_empty() or (p.id=="interstice-resonance" and not state.coherence_gallery_pairs().is_empty()))
 	var field_info=state.field_phenomenon_details(str(p.get("id",""))) if not p.is_empty() and p.kind=="wild" else {}
 	var scan=not field_info.is_empty() and not modal and state.g.battle==null
 	var passage=false
@@ -1761,6 +1764,7 @@ func _unhandled_input(event:InputEvent):
 		elif event.is_action_pressed("field_audio"):show_audio_settings()
 		elif event.is_action_pressed("field_projection"):request_projection()
 		elif event.is_action_pressed("field_map"):show_local_map()
+		elif event.physical_keycode==KEY_F:show_coherence_field()
 		elif event.is_action_pressed("field_confirm"):use_near()
 	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y]:
 		stick=analog_direction(Input.get_joy_axis(event.device,JOY_AXIS_LEFT_X),Input.get_joy_axis(event.device,JOY_AXIS_LEFT_Y))
@@ -1786,6 +1790,7 @@ func _unhandled_input(event:InputEvent):
 			JOY_BUTTON_DPAD_DOWN:held=Vector2i.DOWN
 			JOY_BUTTON_A:use_near()
 			JOY_BUTTON_X:partner_action()
+			JOY_BUTTON_Y:show_coherence_field()
 			JOY_BUTTON_RIGHT_SHOULDER:request_projection()
 			JOY_BUTTON_START:show_menu()
 	elif event is InputEventJoypadButton and not event.pressed and event.button_index in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN]:held=Vector2i.ZERO
@@ -2305,7 +2310,7 @@ func show_witness_interview(d:Dictionary):
 	var idx=0
 	for key in d.topics:
 		var topic=str(key);var info=d.topics[key]
-		var option=button(str(info.label)+( "  ✓" if info.recorded else ""),Vector2(120+idx*171,227),Vector2(166,27),func():
+		var option=button(str(info.label)+( " [OK]" if info.recorded else ""),Vector2(120+idx*171,227),Vector2(166,27),func():
 			var result=state.commit_witness_interview(str(d.id),topic)
 			if not result.is_empty():state.save_case();show_pages(result.pages,close_panel))
 		option.name="WitnessTopic_"+topic;layer.add_child(option);idx+=1
@@ -2779,6 +2784,7 @@ func show_correlation(feedback:String=""):
 	focus.call_deferred("grab_focus")
 func data_name(id:String)->String:return state.data.entities[id].name
 func new_layer()->Control:
+	if is_instance_valid(coherence_button):coherence_button.hide()
 	if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
 	dialogue_text=null
 	clear(layer);layer=Control.new();layer.name="Dialogue";layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(layer);held=Vector2i.ZERO;stick=Vector2i.ZERO;buffered_step=Vector2i.ZERO;call_deferred("focus_current_layer");return layer
@@ -3416,7 +3422,8 @@ func show_interstice_specimen(zone:String,sid:String,feedback:String=""):
 			if not state.save_case():state.g=snapshot;state.last_message=previous;show_interstice_specimen(zone,sid,"The observation could not be saved.");return
 			play_coherence_sound("specimen_accept","field-scan");refresh_hud();show_interstice_specimen(zone,sid,str(r.message)))
 		observe.name="PerformExperiment";observe.disabled=done;layer.add_child(observe)
-	layer.add_child(button("PARTNER DETAILS",Vector2(208,194),Vector2(248,25),func():show_partner_details(state.interstice_reserve_index(sid),true)))
+	layer.add_child(button("PARTNER DETAILS",Vector2(208,194),Vector2(120,25),func():show_partner_details(state.interstice_reserve_index(sid),true)))
+	var visit=button("SPEND TIME",Vector2(332,194),Vector2(124,25),func():show_coherence_relationship(zone,sid));visit.name="SpecimenRelationship";visit.disabled=not state.coherence_specimen_allowed(zone,sid) or not state.coherence.relationships.species.has(u.id);layer.add_child(visit)
 	layer.add_child(button("BACK",Vector2(22,246),Vector2(170,25),func():show_interstice_habitat(zone)))
 	layer.add_child(button("MOVE TO PARTY",Vector2(207,246),Vector2(249,25),func():
 		reserve_selected=state.interstice_reserve_index(sid);show_exchange()))
@@ -3550,7 +3557,7 @@ func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
 		if ResourceLoader.exists(source_path):
 			var source=load(source_path)
 			if source is VideoStream:
-				var film=VideoStreamPlayer.new();film.name="IncarnationManifestationFilm";film.stream=source;film.expand=true;film.position=Vector2(87,47);film.size=Vector2(306,183);film.mouse_filter=Control.MOUSE_FILTER_IGNORE;panel.add_child(film)
+				var film=VideoStreamPlayer.new();film.name="IncarnationManifestationFilm";film.stream=source;film.expand=true;film.position=Vector2(96,56);film.size=Vector2(288,172);film.mouse_filter=Control.MOUSE_FILTER_IGNORE;panel.add_child(film)
 				film.finished.connect(func():
 					if is_instance_valid(film):film.hide()
 					if is_instance_valid(before):before.hide()
@@ -3817,6 +3824,17 @@ func show_journal(mode:String="assignments"):
 	var sc=ScrollContainer.new();sc.name="DossierScroll";sc.position=Vector2(22,75);sc.size=Vector2(436,159);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=418;list.add_theme_constant_override("separation",5);sc.add_child(list)
 	if mode=="observations":
+		for p in state.coherence.puzzles:
+			if state.g.coherence.findings.has(p.id):dossier_line(list,"FIELD STUDY / "+p.title,p.result,"",p.id)
+		for site in state.coherence.sites:
+			if state.g.coherence.findings.has(site.id):
+				var species=state.g.coherence.findings[site.id].species
+				dossier_line(list,"PARTNER SURVEY / "+site.title,site.finding+" ("+data_name(species)+")",species+"-icon",site.id)
+		for c in state.coherence.cases:
+			var history=state.g.coherence.conversations.get(c.id,[])
+			for i in range(history.size()):
+				for o in c.steps[i].options:
+					if o.id==history[i]:dossier_line(list,c.title+" / "+c.steps[i].speaker,o.label+"\n"+o.reply,"map-"+c.steps[i].role,c.id+str(i))
 		for key in state.g.fieldReadings:
 			var record=state.g.fieldReadings[key];var profile=state.field_phenomena[record.entity]
 			dossier_line(list,"FIELD READING / "+str(state.data.entities[record.entity].name).to_upper(),profile.reading+(" Preparation used." if record.used else " "+str(profile.hint)),str(record.entity)+"-front")
@@ -4925,3 +4943,130 @@ func finish_dead_air(choice:String):
 	var result=state.choose_dead_air(choice)
 	if result.is_empty():close_panel();return
 	refresh_field_objects();handle(result)
+
+func coherence_list(title:String,body:String)->VBoxContainer:
+	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;new_layer();layer.name="CoherenceStudy"
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#81a99b"),34)
+	layer.add_child(label(title,Vector2(22,17),Vector2(436,23),14,GOLD))
+	var t=label(body,Vector2(22,44),Vector2(436,35),11,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
+	var sc=ScrollContainer.new();sc.position=Vector2(22,83);sc.size=Vector2(436,157);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=416;list.add_theme_constant_override("separation",4);sc.add_child(list)
+	return list
+func coherence_row(list:VBoxContainer,title:String,action:Callable):
+	var b=button(title,Vector2.ZERO,Vector2(416,28),action);b.custom_minimum_size=Vector2(416,28);list.add_child(b)
+func show_coherence_field():
+	if not running or modal or busy or bond_animating or battle_animating or field_transitioning:return
+	var p=field_context_action().point
+	if p.is_empty():return
+	if p.id=="interstice-resonance":show_coherence_gallery();return
+	show_coherence_offers(str(p.id))
+func show_coherence_offers(point:String):
+	var offers=state.coherence_offers(point)
+	if offers.is_empty():close_panel();return
+	var list=coherence_list("FIELD STUDY / OPTIONAL","Investigate a separate detail. These observations do not complete or change the current assignment.")
+	for row in offers:
+		var title={"puzzle":"Study: ","survey":"Partner survey: ","conversation":"Talk: "}.get(row.kind,"")+row.title
+		coherence_row(list,title,func():open_coherence_offer(point,row))
+	layer.add_child(button("RETURN TO FIELD",Vector2(22,246),Vector2(436,25),close_panel))
+func open_coherence_offer(point:String,row:Dictionary):
+	if not state.coherence_offers(point).any(func(r):return r.id==row.id):close_panel();return
+	match row.kind:
+		"puzzle":
+			for p in state.coherence.puzzles:
+				if p.id!=row.id:continue
+				modal=true;new_layer();layer.name="FieldStudyPuzzle"
+				var panel=preload("res://coherence/PARADOX/runtime/AnomalyPanel.gd").new();panel.position=Vector2(22,12);layer.add_child(panel);panel.configure(p)
+				panel.completed.connect(func(id:String,finding:String):
+					if state.coherence_file_puzzle(id,point,panel.state.log):
+						play_coherence_sound("file_confirm","field-scan");show_panel("OBSERVATION FILED",finding,[["RETURN TO STUDIES",func():show_coherence_offers(point)]])
+					else:show_panel("NOT FILED","Return to the original study location and try again.",[["RETURN TO FIELD",close_panel]]))
+				panel.dismissed.connect(func():show_coherence_offers(point));return
+		"survey":
+			for site in state.coherence.sites:
+				if site.id==row.id:show_coherence_survey(site,point);return
+		"conversation":
+			var step=state.coherence_conversation(row.id,point)
+			if step.is_empty():close_panel();return
+			modal=true;new_layer();layer.name="OptionalConversation"
+			bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#81a99b"),34)
+			layer.add_child(label(step.speaker+" / "+row.title,Vector2(22,17),Vector2(436,23),14,GOLD))
+			var face=speaker_portrait(step.role,"neutral")
+			var portrait:TextureRect=null
+			if face!=null:portrait=image(layer,face,Vector2(22,45),Vector2(137,133),true)
+			var line=label(step.line,Vector2(170,45),Vector2(286,121),12,PAPER);line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(line)
+			var sprite=image(layer,texture("map-"+step.role),Vector2(126,129),Vector2(25,42))
+			var rate=float(TEXT_RATES[text_speed]);line.visible_ratio=1.0 if rate<=0 else 0.0
+			if portrait!=null:SynthesisPersonaMotion.attach(portrait,step.role,reduced_scene_motion,"res://assets/synthesis/persona",line)
+			if SynthesisSpeakerMotion.attach(sprite,line,step.role,"talk",{},reduced_scene_motion)==null:animate_speaker(sprite,step.role,"talk")
+			if rate>0:dialogue_reveal=line.create_tween();dialogue_reveal.tween_property(line,"visible_ratio",1.0,clampf(float(line.text.length())/rate,.2,3.5))
+			for i in range(step.options.size()):
+				var option=step.options[i]
+				var b=button(option.label,Vector2(22,179+i*29),Vector2(436,26),func():
+					var r=state.coherence_choose(row.id,point,option.id)
+					if r.get("ok",false):show_pages([{"speaker":step.speaker,"role":step.role,"text":r.reply,"expression":"neutral"}],func():show_coherence_offers(point))
+					else:close_panel());layer.add_child(b)
+			layer.add_child(button("LEAVE",Vector2(22,246),Vector2(436,25),func():show_coherence_offers(point)))
+func show_coherence_relationship(zone:String,sid:String,feedback:String=""):
+	if not state.coherence_specimen_allowed(zone,sid):show_interstice_habitat(zone);return
+	var u=state.g.reserve[state.interstice_reserve_index(sid)];var db=state.coherence.relationships
+	if not db.species.has(u.id):show_interstice_specimen(zone,sid);return
+	var entry=state.g.coherence.relationships.get(sid,{"actions":[],"peers":[]})
+	var list=coherence_list(data_name(u.id)+" / SPEND TIME",feedback if not feedback.is_empty() else "Temperament: "+db.species[u.id].temperament+". Familiar actions: "+str(entry.actions.size())+". No combat rewards.")
+	for action in db.archetypes:
+		coherence_row(list,db.archetypes[action]+(" / OBSERVED" if entry.actions.has(action) else ""),func():
+			var r=state.coherence_specimen_interact(zone,sid,action)
+			if r.is_empty():show_coherence_relationship(zone,sid,"The reaction could not be recorded.");return
+			play_coherence_sound("specimen_accept" if r.accepted else "specimen_rest","field-scan");show_coherence_relationship(zone,sid,r.line))
+	for other in state.interstice_specimens(zone):
+		var peer=str(other.specimen_id)
+		if peer==sid or not state.coherence_specimen_allowed(zone,peer):continue
+		if not db.pairs.any(func(p):return (p[0]==u.id and p[1]==other.species) or (p[1]==u.id and p[0]==other.species)):continue
+		coherence_row(list,"Observe together: "+other.name+" / "+peer,func():
+			if state.coherence_specimen_pair(zone,sid,peer):show_coherence_relationship(zone,sid,"They settle beside each other without prompting.")
+			else:show_coherence_relationship(zone,sid,"Give both specimens room for now."))
+	layer.add_child(button("BACK TO SPECIMEN",Vector2(22,246),Vector2(436,25),func():show_interstice_specimen(zone,sid)))
+
+func show_coherence_gallery(feedback:String=""):
+	var pairs=state.coherence_gallery_pairs()
+	if pairs.is_empty():close_panel();return
+	var list=coherence_list("RESONANCE GALLERY / SHARED INTERVAL",feedback if not feedback.is_empty() else "Compare two occupied habitats. Neither specimen leaves its own enclosure.")
+	for row in pairs:
+		coherence_row(list,row.name+" · "+row.a+" / "+row.b,func():
+			if state.coherence_gallery_pair(row.a,row.b):show_coherence_gallery("The two signals hold the same quiet interval. Both remain in their own habitats.")
+			else:show_coherence_gallery("The comparison could not be recorded."))
+	layer.add_child(button("RETURN TO FIELD",Vector2(22,246),Vector2(436,25),close_panel))
+
+func coherence_survey_instrument(capability:String,active:bool)->Texture2D:
+	if capability not in ["align","trace","sense","echo","isolate","fold"]:return null
+	var path="res://coherence/PASSAGE/assets/"+capability+("-active.png" if active else "-rest.png")
+	return load(path) if ResourceLoader.exists(path) else null
+func show_coherence_survey(site:Dictionary,point:String):
+	if not state.coherence_offers(point).any(func(r):return r.id==site.id):close_panel();return
+	modal=true;new_layer();layer.name="PartnerSurvey"
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#81a99b"),34)
+	layer.add_child(label(site.title,Vector2(22,17),Vector2(436,23),14,GOLD))
+	var instrument=coherence_survey_instrument(site.capability,false)
+	if instrument!=null:
+		var visual=image(layer,instrument,Vector2(22,50),Vector2(152,152));visual.name="SurveyInstrumentRest";visual.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	layer.add_child(label("DIAGNOSTIC / "+str(site.capability).to_upper(),Vector2(25,206),Vector2(147,20),10,BureauTheme.STEEL))
+	var body=label("Choose a conscious partner. The observation does not affect the site's topology.",Vector2(184,48),Vector2(267,42),11,PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(body)
+	var sc=ScrollContainer.new();sc.position=Vector2(184,97);sc.size=Vector2(270,141);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=250;sc.add_child(list)
+	for u in State.CoherenceLedger.Capability.eligible(site,state.g.party,state.data.entities):
+		var b=button(u.name+"  /  "+" · ".join(state.data.entities[u.id].affinities),Vector2.ZERO,Vector2(250,29),func():
+			if state.coherence_file_survey(site.id,point,u.index):show_coherence_survey_result(site,point,u.id)
+			else:show_panel("SURVEY NOT FILED","Examine the site or choose a conscious compatible partner.",[["RETURN TO FIELD",close_panel]]));b.custom_minimum_size=Vector2(250,29);b.icon=texture(u.id+"-icon");b.expand_icon=true;b.add_theme_constant_override("icon_max_width",23);list.add_child(b)
+	layer.add_child(button("BACK",Vector2(22,246),Vector2(436,25),func():show_coherence_offers(point)))
+func show_coherence_survey_result(site:Dictionary,point:String,species:String):
+	modal=true;new_layer();layer.name="SurveyFiled"
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#81a99b"),34)
+	layer.add_child(label("SURVEY FILED / "+site.title,Vector2(22,17),Vector2(436,23),14,GOLD))
+	var instrument=coherence_survey_instrument(site.capability,true)
+	if instrument!=null:
+		var visual=image(layer,instrument,Vector2(21,47),Vector2(158,158));visual.name="SurveyInstrumentActive";visual.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		if not reduced_scene_motion:visual.create_tween().tween_property(visual,"modulate",Color.WHITE,.5).from(Color("#92a49a"))
+	var partner=image(layer,battle_actor_texture(species+"-front"),Vector2(142,83),Vector2(109,107));partner.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var body=label(site.finding,Vector2(257,62),Vector2(193,144),12,PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(body)
+	layer.add_child(label(data_name(species)+" / "+str(site.capability).to_upper(),Vector2(24,212),Vector2(426,18),11,GOLD))
+	play_coherence_sound("alignment","field-scan")
+	layer.add_child(button("RETURN TO STUDIES",Vector2(22,246),Vector2(436,25),func():show_coherence_offers(point)))

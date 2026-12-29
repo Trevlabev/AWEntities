@@ -1,0 +1,22 @@
+{"archetypes":{"still":"Remain still","echo":"Echo a rhythm","pattern":"Present a sequence","angle":"Change viewing angle","sketch":"Offer a blank contour","roots":"Offer a quiet surface","light":"Reduce the light","space":"Give space","tone":"Offer a quiet tone","switch":"Leave the receiver silent","frame":"Set a neutral frame","rest":"End the interaction gently"},"species":{
+"AWE-001":{"temperament":"tentative, responsive","likes":["still","echo"],"line":"It stays nearby without needing you to move first."},
+"AWE-002":{"temperament":"patient, attentive","likes":["echo","still"],"line":"It waits through the pause before responding."},
+"AWE-003":{"temperament":"layered, deliberate","likes":["echo","rest"],"line":"Different strands settle into a shared quiet."},
+"AWE-004":{"temperament":"inquisitive, methodical","likes":["pattern","rest"],"line":"The spiral relaxes after the sequence ends."},
+"AWE-005":{"temperament":"precise, reserved","likes":["pattern","still"],"line":"It remains suspended in an orderly arrangement."},
+"AWE-006":{"temperament":"deliberate, steady","likes":["pattern","angle"],"line":"The outer rings hold a measured position."},
+"AWE-007":{"temperament":"observant, remote","likes":["angle","still"],"line":"A facet turns toward your position, then becomes still."},
+"AWE-008":{"temperament":"responsive, cautious","likes":["angle","space"],"line":"The angles settle when you leave room around the crystal."},
+"AWE-009":{"temperament":"self-contained, quiet","likes":["angle","rest"],"line":"The planes draw inward, without closing off the bay."},
+"AWE-010":{"temperament":"curious, playful","likes":["sketch","space"],"line":"It investigates the contour, then returns to its own outline."},
+"AWE-011":{"temperament":"focused, exploratory","likes":["sketch","rest"],"line":"It pauses at the edge of the blank surface."},
+"AWE-012":{"temperament":"reflective, composed","likes":["sketch","still"],"line":"A folded contour settles into its familiar silhouette."},
+"AWE-013":{"temperament":"gentle, distributed","likes":["roots","still"],"line":"The root lights grow quiet together."},
+"AWE-014":{"temperament":"deliberate, sensitive","likes":["roots","space"],"line":"The roots remain in the bay while you step back."},
+"AWE-015":{"temperament":"slow, coordinated","likes":["roots","rest"],"line":"The larger network settles without further stimulation."},
+"AWE-022":{"temperament":"aligned, cautious","likes":["frame","space"],"line":"It rests parallel to the frame."},
+"AWE-028":{"temperament":"wary, curious","likes":["light","space"],"line":"It stays where it is when you give it a clear space."},
+"AWE-037":{"temperament":"alert, rhythmic","likes":["tone","switch"],"line":"The faint tremor subsides as the receiver stays quiet."},
+"AWE-061":{"temperament":"recurrent, patient","likes":["tone","switch"],"line":"The receiver holds a quiet interval."},
+"AWE-063":{"temperament":"watchful, still","likes":["switch","rest"],"line":"A fixed image remains as the surrounding noise fades."}
+},"pairs":[["AWE-001","AWE-002"],["AWE-004","AWE-005"],["AWE-007","AWE-008"],["AWE-010","AWE-011"],["AWE-013","AWE-014"],["AWE-037","AWE-063"],["AWE-061","AWE-063"]]}

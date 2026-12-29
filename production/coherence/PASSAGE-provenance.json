@@ -1,0 +1,18 @@
+{
+  "source": "Founder-supplied COHERENCE PASSAGE production package; original deterministic first-party geometry from source/generate.py",
+  "usage": "Diagnostic UI rest/active only. Never physical collision or asserted new traversable geography.",
+  "assets": {
+    "coherence/PASSAGE/assets/align-active.png": "dbed85181965011310599560eb2cbdc723cd8321035d88970e842be35d544ef9",
+    "coherence/PASSAGE/assets/align-rest.png": "91f552da2f32d5d4ab44e8bc00db89b7feff97b1f402ab42cb8747e0df53b463",
+    "coherence/PASSAGE/assets/echo-active.png": "d230950b436d5c721bf3f06d3c9c76fc9e37374df34b94e03701a8ad6ab6ab26",
+    "coherence/PASSAGE/assets/echo-rest.png": "8303615a05e08f284524c16b78e217303bf55289bc84ac30223d137f86499454",
+    "coherence/PASSAGE/assets/fold-active.png": "e529439d2448c653a7d1ba46488f66594198e480233d44b8f7d70a0612ae49e3",
+    "coherence/PASSAGE/assets/fold-rest.png": "99980f95a864dae134a27d8604f1dde2a0cad06355c3552a191dcbc67038a8b9",
+    "coherence/PASSAGE/assets/isolate-active.png": "559a4fcf3f1fa396b9c79835ff2158992fd062410ad230db9763225ee5ed3f9e",
+    "coherence/PASSAGE/assets/isolate-rest.png": "bd7fc0fd68bfb35ce49416ff505de21a67b1b554fd82c61fb9c5faff632554ab",
+    "coherence/PASSAGE/assets/sense-active.png": "7d9b242b0ab5bc7d4c3225addb391e0c0020b746ff31b773c0bfdb5b3b58766b",
+    "coherence/PASSAGE/assets/sense-rest.png": "e17815b26386ca5ec9615c59822e562e972dafb9b356f2e9d516815ac7670ed8",
+    "coherence/PASSAGE/assets/trace-active.png": "53f75d25426e0484c1404b1685ce8db5d4fbe824fd0da22099c1fe69b5e129b5",
+    "coherence/PASSAGE/assets/trace-rest.png": "921131b28c535dfc79b191223d1de1adeb86cf683a3c8caf2f80dc8766e386be"
+  }
+}

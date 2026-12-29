@@ -1,4 +1,6 @@
 extends RefCounted
+const CoherenceLedger=preload("res://coherence/COHERENCE_HANDOFF/runtime/CoherenceLedger.gd")
+var coherence=CoherenceLedger.new()
 const Ecology=preload("res://scripts/HabitatEcology.gd")
 const Population=preload("res://scripts/FieldPopulation.gd")
 const ReturnSpine=preload("res://scripts/ReturnSpine.gd")
@@ -80,6 +82,7 @@ const SUPPLIES={
 const INITIAL_SUPPLIES={"salve":2,"cell":1,"buffer":1}
 const ANCHOR_AFFINITY = {"Standard":[],"Harmonic":["Patterned"],"Isolation":["Memetic"],"Dimensional":["Astral","Threshold"],"Material":["Art","Mold","Altered"]}
 func _init():
+	coherence.configure()
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
 	data.family_progression=JSON.parse_string(FileAccess.get_file_as_string("res://data/family-progression.json")).families
 	data.interstice_experiments=JSON.parse_string(FileAccess.get_file_as_string("res://data/interstice-experiments.json")).experiments
@@ -111,6 +114,7 @@ func _init():
 func new_case():
 	cancel_starter_experiment()
 	g = data.initial.duplicate(true)
+	g.coherence=CoherenceLedger.empty()
 	g.vestibule=Specimens.fresh()
 	g.directExposure=DirectExposure.fresh()
 	g.xpShare=true
@@ -3161,6 +3165,7 @@ func has_expanded_case_record(c:Dictionary)->bool:
 		if map_id in ["office","service","reservoir","archive","relay"]:return true
 	return false
 func save_case(path=SAVE_PATH)->bool:
+	if not coherence_valid(g):return false
 	if not valid_dead_air_record(g) or not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
 	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if f==null:return false
@@ -3172,6 +3177,8 @@ func save_case(path=SAVE_PATH)->bool:
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
 		if existing is Dictionary and existing.get("case") is Dictionary and has_expanded_case_record(g) and not has_expanded_case_record(existing.case) and not FileAccess.file_exists(path+".pre-case-recovery"):
 			if DirAccess.copy_absolute(to,to+".pre-case-recovery")!=OK:return false
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("coherence") and not FileAccess.file_exists(path+".pre-field-studies"):
+			if DirAccess.copy_absolute(to,to+".pre-field-studies")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("ecology") and not FileAccess.file_exists(path+".pre-habitat-ecology"):
 			if DirAccess.copy_absolute(to,to+".pre-habitat-ecology")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("returnSpine") and not FileAccess.file_exists(path+".pre-return-spine"):
@@ -3487,6 +3494,10 @@ func load_case(path=SAVE_PATH)->bool:
 	# An old fixture or imported case with established clearance is not forced to replay orientation.
 	if c.flags.get("orientation",false) and c.orientationEvent is Dictionary and c.orientationEvent.get("stage")=="unseen":c.orientationEvent=InteractivePrologue.legacy()
 	if not InteractivePrologue.valid(c.orientationEvent,interactive_prologue_definition,c.flags,c.observations):return false
+	if not c.has("coherence"):c.coherence=CoherenceLedger.empty()
+	if not coherence_valid(c):return false
+	for finding in c.coherence.findings.values():
+		if finding.kind=="puzzle":finding.inputs=finding.inputs.map(func(i):return int(i))
 	cancel_starter_experiment();g=c;last_message="Case restored.";return true
 
 func last_call_interaction(id:String)->Dictionary:
@@ -3544,3 +3555,90 @@ func last_call_combat()->Dictionary:
 	if g.battle==null or g.battle.kind!="last_call":return {}
 	var b=g.battle;var expected=LastCall.expected(b)
 	return {"cycles":int(b.last_call.cycles),"chain":int(b.last_call.chain),"expected":expected,"ready":expected=="RELEASE","hint":"Two complete cycles: sample, withstand, reconcile. NEXT: "+expected.to_upper()+(" / DISRUPT" if expected=="Guard" else "")}
+
+# Supplemental field studies are historical observations, never new case or combat authority.
+func coherence_known(c:Dictionary)->Array:
+	return c.observations+c.evidence
+func coherence_valid(c:Dictionary)->bool:
+	if not coherence.valid(c.get("coherence"),c.party+c.reserve,data.entities):return false
+	var l=c.coherence;var known=coherence_known(c)
+	for p in coherence.puzzles:
+		if l.findings.has(p.id) and not CoherenceLedger.Anomaly.available(p,p.map,p.point,c.flags,known):return false
+	for site in coherence.sites:
+		if l.findings.has(site.id) and (not c.flags.get("deployed",false) or not site.flags.all(func(f):return c.flags.get(f,false)) or not coherence_site_observed(c,site.point)):return false
+	for case_def in coherence.cases:
+		var choices=l.conversations.get(case_def.id,[])
+		for i in range(choices.size()):
+			var step=case_def.steps[i]
+			if not step.flags.all(func(f):return c.flags.get(f,false)) or not step.records.all(func(r):return known.has(r)):return false
+	return true
+func coherence_busy()->bool:
+	return direct_exposure_active() or g.battle!=null or elevator_in_transit() or lab_intro_pending() or not starter_trial.is_empty() or g.attachmentTrial=="placed" or g.recordingTrial.stage=="armed"
+func coherence_at(point:String)->bool:
+	return not coherence_busy() and point_available(point) and nearby(point)
+func coherence_site_observed(c:Dictionary,point:String)->bool:
+	return c.observations.has(point) or (point=="dark-lost-bag" and c.liminalChapter.lost and c.flags.get("darkFiled",false))
+func coherence_offers(point:String)->Array:
+	var offers=coherence.offers(g.coherence,g.map,point,g.flags,coherence_known(g),g.party,data.entities,coherence_at(point),coherence_busy())
+	return offers.filter(func(r):return r.kind!="survey" or coherence_site_observed(g,point))
+func coherence_commit(next:Dictionary,path=SAVE_PATH)->bool:
+	if next.is_empty():return false
+	var previous=g.coherence
+	g.coherence=next
+	if not save_case(path):g.coherence=previous;return false
+	return true
+func coherence_file_puzzle(id:String,point:String,inputs:Array,path=SAVE_PATH)->bool:
+	return coherence_commit(coherence.file_puzzle(g.coherence,id,inputs,g.map,point,g.flags,coherence_known(g),coherence_at(point)),path)
+func coherence_file_survey(id:String,point:String,index:int,path=SAVE_PATH)->bool:
+	return coherence_commit(coherence.file_survey(g.coherence,id,index,g.map,point,g.flags,g.party,data.entities,coherence_at(point) and coherence_site_observed(g,point)),path)
+func coherence_conversation(id:String,point:String)->Dictionary:
+	if not coherence_at(point):return {}
+	for c in coherence.cases:
+		if c.id==id:return CoherenceLedger.Conversation.offer(c,g.coherence.conversations,g.map,point,g.flags,coherence_known(g))
+	return {}
+func coherence_choose(id:String,point:String,choice:String,path=SAVE_PATH)->Dictionary:
+	if not coherence_at(point):return {}
+	for c in coherence.cases:
+		if c.id!=id:continue
+		var r=CoherenceLedger.Conversation.choose(c,g.coherence.conversations,g.map,point,g.flags,coherence_known(g),choice)
+		if r.is_empty():return {}
+		var next=g.coherence.duplicate(true);next.conversations=r.record
+		if coherence_commit(next,path):return {"ok":true,"reply":r.reply,"done":r.done}
+	return {}
+func coherence_specimen_allowed(zone:String,sid:String)->bool:
+	if coherence_busy() or g.map!=Interstice.MAP or g.vestibule.projection==null or not Interstice.ZONES.has(zone) or not nearby(Interstice.ZONES[zone].point):return false
+	var i=interstice_reserve_index(sid)
+	return i>=0 and int(g.reserve[i].hp)>0 and Interstice.zone(data,str(g.reserve[i].id))==zone
+func coherence_specimen_interact(zone:String,sid:String,action:String,path=SAVE_PATH)->Dictionary:
+	if not coherence_specimen_allowed(zone,sid):return {}
+	var r=CoherenceLedger.Relation.interact(g.coherence.relationships,g.party+g.reserve,coherence.relationships,sid,action,true)
+	if r.is_empty() or not r.accepted:return r
+	if r.novel:
+		var next=g.coherence.duplicate(true);next.relationships=r.book
+		if not coherence_commit(next,path):return {}
+	return r
+func coherence_specimen_pair(zone:String,a:String,b:String,path=SAVE_PATH)->bool:
+	if not coherence_specimen_allowed(zone,a) or not coherence_specimen_allowed(zone,b):return false
+	var result=CoherenceLedger.Relation.pair(g.coherence.relationships,g.party+g.reserve,coherence.relationships,a,b,true)
+	if result.is_empty():return false
+	var next=g.coherence.duplicate(true);next.relationships=result
+	return coherence_commit(next,path)
+
+# The existing resonance gallery can compare two occupied habitats without relocating them.
+func coherence_gallery_pairs()->Array:
+	var rows=[]
+	if coherence_busy() or g.map!=Interstice.MAP or g.vestibule.projection==null or not nearby("interstice-resonance"):return rows
+	for a in g.reserve:
+		if int(a.hp)<=0:continue
+		for b in g.reserve:
+			if int(b.hp)<=0 or str(a.specimen_id)>=str(b.specimen_id):continue
+			if Interstice.zone(data,str(a.id))==Interstice.zone(data,str(b.id)):continue
+			if coherence.relationships.pairs.any(func(p):return (p[0]==a.id and p[1]==b.id) or (p[1]==a.id and p[0]==b.id)):
+				rows.append({"a":a.specimen_id,"b":b.specimen_id,"name":data.entities[a.id].name+" / "+data.entities[b.id].name})
+	return rows
+func coherence_gallery_pair(a:String,b:String,path=SAVE_PATH)->bool:
+	if not coherence_gallery_pairs().any(func(p):return p.a==a and p.b==b):return false
+	var result=CoherenceLedger.Relation.pair(g.coherence.relationships,g.party+g.reserve,coherence.relationships,a,b,true)
+	if result.is_empty():return false
+	var next=g.coherence.duplicate(true);next.relationships=result
+	return coherence_commit(next,path)

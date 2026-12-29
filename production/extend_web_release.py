@@ -90,9 +90,14 @@ config=json.loads(re.search(r'const GODOT_CONFIG = (.*?);\n',html).group(1));con
 html=re.sub(r'const GODOT_CONFIG = .*?;\n','const GODOT_CONFIG = '+json.dumps(config,separators=(',',':'))+';\n',html,count=1)
 (docs/'index.html').write_text(html)
 (docs/'parts-manifest.json').write_text(json.dumps({'version':version,'pack':patch,'wasm':wasm},indent=2)+'\n')
-(docs/'README.md').write_text('# AWEntities: IRREGULAR — 0.51 Alpha / Wild Relations\n\nVerified immutable base, literal and extension files. Play in a current WebGL2 browser. Existing saves are preserved.\n')
+# Preserve the release's authored README; generate only when absent.
+if not (docs/'README.md').exists():
+ (docs/'README.md').write_text('# AWEntities: IRREGULAR — '+version+'\n\nVerified immutable game files. Existing saves are preserved.\n')
 files={'.nojekyll','README.md','index.html','index.js','index.audio.position.worklet.js','index.audio.worklet.js','parts-manifest.json',name}
+# Keep the exactly referenced versioned Godot JS transport adapter, when active.
+files.update(re.findall(r'<script src="(engine-loader\.[a-f0-9]+\.js)">',html))
 files.update(p['name'] for p in patch['base']['parts']+patch['deltaParts']+wasm['parts'])
 for l in patch['extraLayers']:files.update(p['name'] for p in l['parts'])
 (docs/'pages-sha256.json').write_text(json.dumps({n:sha((docs/n).read_bytes()) for n in sorted(files)},indent=2)+'\n')
 print('PCK',len(new),sha(new),'files',len(new_rows),'unchanged',unchanged,'new-literal',len(extra),'compressed',len(compressed),'extra parts',len(extra_parts),'pages',len(files)+1)
+
