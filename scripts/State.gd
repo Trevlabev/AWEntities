@@ -3063,9 +3063,9 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		p.pp[arg]-=1
 	var repeated=b.last==arg;b.recent_repeat=repeated;var ef=m.get("effect","")
 	var amount=int(move_details(arg).damage)
-	if Phenomena.id(b) in ["AWE-028","AWE-125","AWE-085","AWE-093","AWE-043","AWE-031"] and int(m.get("power",0))>0:
+	if Phenomena.id(b) in ["AWE-034","AWE-028","AWE-125","AWE-085","AWE-093","AWE-043","AWE-031"] and int(m.get("power",0))>0:
 		b.guard=false;b.status.guard=0
-		if Phenomena.id(b)=="AWE-125":b.synced=false
+		if Phenomena.id(b) in ["AWE-125","AWE-034"]:b.synced=false
 	prepare_turn(b,int(m.get("power",0)))
 	if repeated:b.repeat=true;learn(e.id);g.research[e.id].proof.repeat=true
 	b.last=arg

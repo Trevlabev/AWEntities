@@ -222,5 +222,19 @@
     "reading": "When both properties are identified, a stable resonance followed by suppression prevents the next revision.",
     "prep": "scan",
     "hint": "Scan Field, Reconcile, then Disrupt. Use a Standard anchor."
+  },
+  "AWE-019": {
+    "visual": "silence",
+    "behavior": "Leaves stir but their rustle stops at a narrow boundary. Hushkit points its ears toward the missing sound.",
+    "reading": "The quiet begins at the edge of a removable carrier, not at the creature. A brief interruption lets its ears relax.",
+    "prep": "scan",
+    "hint": "Scan Field to find the silent boundary, then Disrupt the incoming carrier. Standard anchor."
+  },
+  "AWE-034": {
+    "visual": "dream_bloom",
+    "behavior": "A drift of luminous pollen traces a different rhythm from the surrounding wind. The closed bud turns toward you without opening.",
+    "reading": "The pollen follows the dream’s rhythm; it changes when you try to impose a pattern. Let the creature retain its own tempo.",
+    "prep": "observe",
+    "hint": "Observe the closed bud, Reconcile the dream rhythm, then Guard instead of forcing it to open. Standard anchor."
   }
 }

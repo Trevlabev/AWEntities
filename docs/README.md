@@ -1,3 +1,3 @@
-# AWEntities: IRREGULAR — 0.59 Alpha / ARRIVAL
+# AWEntities: IRREGULAR — 0.60 Alpha / STILLNESS
 
-The browser opens the title core first, then verifies and stages field media. Your case record remains unchanged until media is ready.
+Dream and Entropy family ecology, field encounters, partner techniques and individual Interstice manifestations. Verified progressive load and recovery.

@@ -798,6 +798,115 @@
           "discovery": "erratick-surface-study"
         }
       }
+    },
+    "FAM-007": {
+      "forms": [
+        "AWE-019",
+        "AWE-020",
+        "AWE-021"
+      ],
+      "levels": [
+        9,
+        14
+      ],
+      "evidence": [
+        "silent_boundary",
+        "echo_sink"
+      ],
+      "role": "acoustic suppression / attrition",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 2,
+        "def": 1,
+        "sp": 1,
+        "res": 1,
+        "spd": 2
+      },
+      "stage_moves": [
+        [
+          "Hush Field"
+        ],
+        [
+          "Hush Field",
+          "Echo Sink"
+        ],
+        [
+          "Hush Field",
+          "Echo Sink",
+          "Null Chorus"
+        ]
+      ],
+      "requirement_text": {
+        "silent_boundary": "Let Hushkit choose a moment of silence in the Interstice.",
+        "echo_sink": "Offer Muffle a quiet tone and record its voluntary release."
+      },
+      "native_base_hp_progression": true,
+      "specimen_requirements": {
+        "silent_boundary": {
+          "species": "AWE-019",
+          "discovery": "silent-boundary-study"
+        },
+        "echo_sink": {
+          "species": "AWE-020",
+          "discovery": "echo-sink-study"
+        }
+      }
+    },
+    "FAM-012": {
+      "forms": [
+        "AWE-034",
+        "AWE-035",
+        "AWE-036"
+      ],
+      "levels": [
+        9,
+        14
+      ],
+      "evidence": [
+        "closed_bud",
+        "reverie_thread"
+      ],
+      "role": "dream support / recovery",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 2,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Drowsing Pollen"
+        ],
+        [
+          "Drowsing Pollen",
+          "Reverie Thread"
+        ],
+        [
+          "Drowsing Pollen",
+          "Reverie Thread",
+          "Lucid Bloom",
+          "Spore Veil"
+        ]
+      ],
+      "requirement_text": {
+        "closed_bud": "Wait beside Drowseed’s closed bud in the Interstice.",
+        "reverie_thread": "Reduce the light and record Somnibud’s voluntary reflection."
+      },
+      "native_base_hp_progression": true,
+      "specimen_requirements": {
+        "closed_bud": {
+          "species": "AWE-034",
+          "discovery": "closed-bud-study"
+        },
+        "reverie_thread": {
+          "species": "AWE-035",
+          "discovery": "reverie-thread-study"
+        }
+      }
     }
   }
 }

@@ -495,6 +495,60 @@
       "amplitude": 3.0,
       "ambient": "Opposed body surfaces move through incompatible orientations and return together.",
       "canonical_experiment": "contradict-mutual-condition-study"
+    },
+    "AWE-019": {
+      "name": "Hushkit",
+      "zone": "autonomous",
+      "mode": "rock",
+      "cycle": 5.8,
+      "amplitude": 1.6,
+      "ambient": "It waits for the sound of your footsteps to die away.",
+      "canonical_experiment": "silent-boundary-study"
+    },
+    "AWE-020": {
+      "name": "Muffle",
+      "zone": "autonomous",
+      "mode": "approach",
+      "cycle": 6.5,
+      "amplitude": 2.0,
+      "ambient": "The inward bell releases a tiny, almost inaudible breath.",
+      "canonical_experiment": "echo-sink-study"
+    },
+    "AWE-021": {
+      "name": "Silencat",
+      "zone": "autonomous",
+      "mode": "rock",
+      "cycle": 7.199999999999999,
+      "amplitude": 2.4000000000000004,
+      "ambient": "It coils its tail without cutting off the ordinary sounds around you.",
+      "canonical_experiment": "null-chorus-study"
+    },
+    "AWE-034": {
+      "name": "Drowseed",
+      "zone": "autonomous",
+      "mode": "root",
+      "cycle": 5.8,
+      "amplitude": 1.6,
+      "ambient": "It folds one petal and opens the other as the light falls.",
+      "canonical_experiment": "closed-bud-study"
+    },
+    "AWE-035": {
+      "name": "Somnibud",
+      "zone": "autonomous",
+      "mode": "root",
+      "cycle": 6.5,
+      "amplitude": 2.0,
+      "ambient": "The loose petals settle when you give it a little shade.",
+      "canonical_experiment": "reverie-thread-study"
+    },
+    "AWE-036": {
+      "name": "Reverloom",
+      "zone": "autonomous",
+      "mode": "glow",
+      "cycle": 7.199999999999999,
+      "amplitude": 2.4000000000000004,
+      "ambient": "The inner lantern softens while the roots remain firmly planted.",
+      "canonical_experiment": "lucid-bloom-study"
     }
   },
   "social_pairs": [

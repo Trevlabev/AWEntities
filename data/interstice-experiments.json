@@ -440,6 +440,54 @@
       "response": "Contradict turns through two impossible angles and keeps both supported. You do not force a choice. Its eyes blink in succession; it settles in the space between your hands.",
       "gain": 6,
       "motion": "facet"
+    },
+    "AWE-019": {
+      "id": "silent-boundary-study",
+      "zone": "autonomous",
+      "action": "LISTEN WITHOUT MAKING A SOUND",
+      "response": "Hushkit turns each ear toward a different corner. The ventilation seems to vanish for one breath. It tilts its head when you stay still, then releases the room’s ordinary sound.",
+      "gain": 4,
+      "motion": "pulse"
+    },
+    "AWE-020": {
+      "id": "echo-sink-study",
+      "zone": "autonomous",
+      "action": "OFFER A SINGLE QUIET TONE",
+      "response": "Muffle turns both bells inward. The low note stops halfway through and returns as a softer tone when you move away. It is choosing what to hold, not destroying sound.",
+      "gain": 5,
+      "motion": "pulse"
+    },
+    "AWE-021": {
+      "id": "null-chorus-study",
+      "zone": "autonomous",
+      "action": "LET THE CORRIDOR FALL QUIET",
+      "response": "Silencat unfurls its spiral without making a sound. The room’s echoes briefly settle into a level hush. When you leave, the sound returns first from the places it had been taken.",
+      "gain": 6,
+      "motion": "pulse"
+    },
+    "AWE-034": {
+      "id": "closed-bud-study",
+      "zone": "autonomous",
+      "action": "WAIT BESIDE THE CLOSED BUD",
+      "response": "The bud does not unfold. Pollen moves in a loop, tracing the rhythm of your breathing instead. When you change pace, the pollen pauses and Drowseed chooses its own rhythm.",
+      "gain": 4,
+      "motion": "pulse"
+    },
+    "AWE-035": {
+      "id": "reverie-thread-study",
+      "zone": "autonomous",
+      "action": "REDUCE THE LIGHT",
+      "response": "A delicate echo of the last shape you saw gathers around Somnibud’s petals. It folds that shape away, then opens a new petal when the room becomes dim.",
+      "gain": 5,
+      "motion": "pulse"
+    },
+    "AWE-036": {
+      "id": "lucid-bloom-study",
+      "zone": "autonomous",
+      "action": "OBSERVE THE DREAM CHAMBER",
+      "response": "Reverloom lowers its chamber between two root limbs. You recognize a place you never visited, but its edges remain incomplete. The image disappears when you decide not to follow it.",
+      "gain": 6,
+      "motion": "hover"
     }
   }
 }

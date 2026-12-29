@@ -18,6 +18,19 @@ func _draw():
  var origin=Vector2(367,159)
  var tint=Color("#a9e0b7") if stable else Color("#e6b586")
  match phenotype:
+  "AWE-019":
+   var center=origin+Vector2(0,-30)
+   for i in range(5):
+    var q=.55 if stable or reduced else fmod(now*.42+float(i)*.20,1.0)
+    var radius=lerpf(55.0,17.0,q)
+    draw_arc(center,radius,-2.87,-.28,40,Color(.87,.69,.49,.48*(1.0-q)),1.3,true)
+  "AWE-034":
+   var center=origin+Vector2(0,-37)
+   for i in range(7):
+    var angle=float(i)*TAU/7.0+(0.0 if stable or reduced else now*.23)
+    var tip=center+Vector2(cos(angle)*35,sin(angle)*22)
+    draw_circle(tip,2.0,Color("#e3b9e7a0"),true,-1,true)
+    draw_circle(tip,5.5,Color("#d1b5eb18"),true,-1,true)
   "AWE-083","AWE-084":
    # The negative flame draws pale reflections inward; the underlying
    # animated specimen is never concealed by the telemetry.

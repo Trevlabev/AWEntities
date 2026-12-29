@@ -2,6 +2,10 @@ extends RefCounted
 # Authored field encounters. This module only describes the consequence of
 # canonical, already committed observations and battle state. State owns writes.
 const SITES={
+ "clearing:habitat-AWE-034":"AWE-034",
+ "dark_street:habitat-AWE-034":"AWE-034",
+ "service:habitat-AWE-019":"AWE-019",
+ "listening_gorge:habitat-AWE-019":"AWE-019",
  "reservoir:habitat-AWE-031":"AWE-031",
  "listening_gorge:habitat-AWE-043":"AWE-043",
  "astral_archive:habitat-AWE-049":"AWE-049",
@@ -44,6 +48,8 @@ static func valid(b:Dictionary,map_id:String)->bool:
  return b.field_site is String and not id(b).is_empty() and b.field_site.begins_with(map_id+":")
 static func ready(b:Dictionary)->bool:
  match id(b):
+  "AWE-019":return b.scanned and int(b.status.suppression)>0
+  "AWE-034":return b.observed and b.synced and b.guard
   "AWE-031":return b.scanned and b.guard
   "AWE-043":return b.observed and b.guard
   "AWE-049":return b.observed and b.repeat
@@ -65,6 +71,8 @@ static func ready(b:Dictionary)->bool:
  return false
 static func hint(b:Dictionary)->String:
  match id(b):
+  "AWE-019":return "Scan Field, then Disrupt the carrier." if not ready(b) else "Quiet boundary established. Standard anchor."
+  "AWE-034":return "Observe, Reconcile, then Guard without attacking." if not ready(b) else "Dream rhythm settled. Standard anchor."
   "AWE-031":return "Scan Field, then Guard against the gravity shift." if not ready(b) else "Gravity stable. Standard anchor."
   "AWE-043":return "Observe the advance footprints, then Guard." if not ready(b) else "Predicted approach accepted. Standard anchor."
   "AWE-049":return "Observe the echo, then Reconcile twice." if not ready(b) else "Repeated instant aligned. Standard anchor."
@@ -85,12 +93,18 @@ static func hint(b:Dictionary)->String:
   "AWE-125":return "Guard, then Reconcile without attacking." if not ready(b) else "It accepts your presence. Dimensional anchor can bind safely."
  return ""
 static func protocol_label(b:Dictionary,fallback:String)->String:
- return {"AWE-031":"Gravitational Field","AWE-043":"Advance Trace","AWE-049":"Recursion","AWE-055":"Property Revision","AWE-083":"Inverse Flame","AWE-084":"Hollow Mantle","AWE-016":"Future Trace","AWE-085":"Passage","AWE-093":"Shadow Boundary","AWE-109":"Indirect Observation","AWE-014":"Isolation","AWE-010":"Outline","AWE-013":"Network","AWE-037":"Suppression","AWE-028":"Appeasement","AWE-061":"Recursion","AWE-022":"Boundary","AWE-125":"Trust"}.get(id(b),fallback)
+ return {"AWE-019":"Acoustic Boundary","AWE-034":"Voluntary Reverie","AWE-031":"Gravitational Field","AWE-043":"Advance Trace","AWE-049":"Recursion","AWE-055":"Property Revision","AWE-083":"Inverse Flame","AWE-084":"Hollow Mantle","AWE-016":"Future Trace","AWE-085":"Passage","AWE-093":"Shadow Boundary","AWE-109":"Indirect Observation","AWE-014":"Isolation","AWE-010":"Outline","AWE-013":"Network","AWE-037":"Suppression","AWE-028":"Appeasement","AWE-061":"Recursion","AWE-022":"Boundary","AWE-125":"Trust"}.get(id(b),fallback)
 static func guaranteed_anchor(b:Dictionary)->String:
  if not ready(b):return ""
- return {"AWE-031":"Standard","AWE-043":"Standard","AWE-049":"Standard","AWE-055":"Standard","AWE-083":"Isolation","AWE-084":"Isolation","AWE-016":"Standard","AWE-085":"Standard","AWE-093":"Standard","AWE-109":"Dimensional","AWE-014":"Material","AWE-010":"Material","AWE-013":"Material","AWE-037":"Isolation","AWE-028":"Standard","AWE-061":"Material","AWE-022":"Dimensional","AWE-125":"Dimensional"}.get(id(b),"")
+ return {"AWE-019":"Standard","AWE-034":"Standard","AWE-031":"Standard","AWE-043":"Standard","AWE-049":"Standard","AWE-055":"Standard","AWE-083":"Isolation","AWE-084":"Isolation","AWE-016":"Standard","AWE-085":"Standard","AWE-093":"Standard","AWE-109":"Dimensional","AWE-014":"Material","AWE-010":"Material","AWE-013":"Material","AWE-037":"Isolation","AWE-028":"Standard","AWE-061":"Material","AWE-022":"Dimensional","AWE-125":"Dimensional"}.get(id(b),"")
 static func damage_scale(b:Dictionary,name:String,m:Dictionary)->float:
  match id(b):
+  "AWE-019":
+   if not b.scanned:return .57
+   if b.last==name and int(b.status.suppression)==0:return .72
+  "AWE-034":
+   if not b.observed:return .55
+   if not b.synced:return .78
   "AWE-031":
    if not b.scanned:return .55
   "AWE-043":
@@ -140,6 +154,15 @@ static func plan(b:Dictionary)->Dictionary:
  if b.charging:
   return {"kind":"surge","move":"Dead Air","caption":"CARRIER SURGE / Disrupt"} if phenotype=="AWE-037" else {}
  match phenotype:
+  "AWE-019":
+   if ready(b):return {"kind":"settle","move":"","caption":"QUIET PERIMETER / Standard anchor"}
+   if not b.scanned:return {"kind":"ward","move":"","caption":"SOUND VANISHES / Scan Field","counter":"Scan Field"}
+   return {"kind":"attack","move":"Hush Field","caption":"CARRIER DRAWS IN / Disrupt"}
+  "AWE-034":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"VOLUNTARY REVERIE / Standard anchor"}
+   if not b.observed:return {"kind":"ward","move":"","caption":"CLOSED BUD / Observe","counter":"Observe"}
+   if not b.synced:return {"kind":"test","move":"Drowsing Pollen","caption":"POLLEN DREAM / Reconcile"}
+   return {"kind":"test","move":"Strike","caption":"PETAL WITHDRAWS / Guard"}
   "AWE-031":
    if ready(b):return {"kind":"settle","move":"","caption":"GRAVITY STABLE / Standard anchor"}
    if not b.scanned:return {"kind":"ward","move":"","caption":"REVERSED GRAVITY / Scan Field","counter":"Scan Field"}

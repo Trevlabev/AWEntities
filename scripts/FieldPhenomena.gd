@@ -28,6 +28,23 @@ func _draw():
   var wave=0.5 if reduced else (sin(t*2.1)+1.0)*.5
   var col:Color
   match str(row.profile.visual):
+   "silence":
+    # Sound waves attenuate into the ear/field boundary, not an arbitrary icon.
+    col=Color("#cfad86");col.a=.48*f
+    for i in range(4):
+     var q=.55 if reduced else fmod(t*.42+float(i)*.25,1.0)
+     var radius=lerpf(24.0,7.0,q)
+     var center=at+Vector2(0,-15)
+     draw_arc(center,radius,-2.7,-.35,26,Color(col.r,col.g,col.b,col.a*(1.0-q)),1.2,true)
+   "dream_bloom":
+    col=Color("#d7b4e1");col.a=.59*f
+    for i in range(5):
+     var a=float(i)*TAU/5.0
+     var orbit=Vector2(cos(a)*15.0,sin(a)*9.0)
+     if not reduced:orbit=orbit.rotated(t*.18)
+     var tip=at+orbit+Vector2(0,-17)
+     draw_circle(tip,1.6+wave*.5,col,true,-1,true)
+     draw_circle(tip,3.8,Color(col.r,col.g,col.b,.09*f),true,-1,true)
    "inverse_flame":
     var center=at+Vector2(0,-16)
     var darkness=Color("#141119");darkness.a=.58*f

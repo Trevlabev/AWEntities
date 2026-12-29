@@ -71,6 +71,16 @@
           "asset_ready": true,
           "phenomenon_ready": true,
           "status": "eligible"
+        },
+        {
+          "species": "AWE-034",
+          "weight": 24,
+          "requires_ready_asset": true,
+          "name": "Drowseed",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 5
         }
       ]
     },
@@ -140,6 +150,16 @@
           "weight": 30,
           "requires_ready_asset": true,
           "name": "Unlit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 9
+        },
+        {
+          "species": "AWE-034",
+          "weight": 20,
+          "requires_ready_asset": true,
+          "name": "Drowseed",
           "asset_ready": true,
           "phenomenon_ready": true,
           "status": "eligible",
@@ -247,6 +267,16 @@
           "level": 5,
           "recovery_case": "audience",
           "lost_site": "service:wild63"
+        },
+        {
+          "species": "AWE-019",
+          "weight": 25,
+          "requires_ready_asset": true,
+          "name": "Hushkit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 6
         }
       ]
     },
@@ -339,6 +369,16 @@
           "phenomenon_ready": true,
           "status": "eligible",
           "level": 6
+        },
+        {
+          "species": "AWE-019",
+          "weight": 28,
+          "requires_ready_asset": true,
+          "name": "Hushkit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 7
         }
       ]
     },

@@ -1,0 +1,488 @@
+[
+  {
+    "id": "AWE-034",
+    "side": "front",
+    "stage": "idle",
+    "source": "dream-family-idle.png",
+    "source_sha256": "3f2ece40c8f1b3970765a2e6a74be26ac8ccceb3f455678ac523e60937f683d4",
+    "file": "AWE-034-front.png",
+    "sha256": "c285d81bed445cfe3a303c0f391fca81896e6377edced684ab24cbb5661dd1c0",
+    "crop": [
+      113,
+      219,
+      351,
+      493
+    ],
+    "cell": [
+      0,
+      0,
+      435,
+      505
+    ]
+  },
+  {
+    "id": "AWE-034",
+    "side": "back",
+    "stage": "idle",
+    "source": "dream-family-idle.png",
+    "source_sha256": "3f2ece40c8f1b3970765a2e6a74be26ac8ccceb3f455678ac523e60937f683d4",
+    "file": "AWE-034-back.png",
+    "sha256": "58c21392c90a725a06134edac7c2658500edfaa7e05f898d820e16dae3aaec46",
+    "crop": [
+      107,
+      187,
+      347,
+      476
+    ],
+    "cell": [
+      0,
+      505,
+      435,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-035",
+    "side": "front",
+    "stage": "idle",
+    "source": "dream-family-idle.png",
+    "source_sha256": "3f2ece40c8f1b3970765a2e6a74be26ac8ccceb3f455678ac523e60937f683d4",
+    "file": "AWE-035-front.png",
+    "sha256": "27ec392a9b7627598a33e865ab92089a75c05d153113d1d41585f548724dc2ea",
+    "crop": [
+      67,
+      117,
+      437,
+      496
+    ],
+    "cell": [
+      435,
+      0,
+      922,
+      505
+    ]
+  },
+  {
+    "id": "AWE-035",
+    "side": "back",
+    "stage": "idle",
+    "source": "dream-family-idle.png",
+    "source_sha256": "3f2ece40c8f1b3970765a2e6a74be26ac8ccceb3f455678ac523e60937f683d4",
+    "file": "AWE-035-back.png",
+    "sha256": "bd3d6c3d2569abe8d2697c3cfcf3523610ffa6067eb821bfcde924daf88a4880",
+    "crop": [
+      58,
+      85,
+      452,
+      476
+    ],
+    "cell": [
+      435,
+      505,
+      922,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-036",
+    "side": "front",
+    "stage": "idle",
+    "source": "dream-family-idle.png",
+    "source_sha256": "3f2ece40c8f1b3970765a2e6a74be26ac8ccceb3f455678ac523e60937f683d4",
+    "file": "AWE-036-front.png",
+    "sha256": "f206498491fb05feb9d88ce3b8ba0045e89438b154d138b6ec309cd0173e25c2",
+    "crop": [
+      44,
+      0,
+      561,
+      501
+    ],
+    "cell": [
+      922,
+      0,
+      1536,
+      505
+    ]
+  },
+  {
+    "id": "AWE-036",
+    "side": "back",
+    "stage": "idle",
+    "source": "dream-family-idle.png",
+    "source_sha256": "3f2ece40c8f1b3970765a2e6a74be26ac8ccceb3f455678ac523e60937f683d4",
+    "file": "AWE-036-back.png",
+    "sha256": "77ad9e595c9416147b0329c27e49cb92e9701e2a30db64c3f737519864a449ae",
+    "crop": [
+      72,
+      2,
+      571,
+      494
+    ],
+    "cell": [
+      922,
+      505,
+      1536,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-019",
+    "side": "front",
+    "stage": "idle",
+    "source": "entropy-family-idle.png",
+    "source_sha256": "105a828d4d8e10132d048ab12d41a8e693cb24edd245ecda843219cdb6a9273d",
+    "file": "AWE-019-front.png",
+    "sha256": "07a2bb35046f1f091808105d5de6f715bb8e7bc38a0d99fca790424b25d7122e",
+    "crop": [
+      40,
+      179,
+      427,
+      476
+    ],
+    "cell": [
+      0,
+      0,
+      445,
+      500
+    ]
+  },
+  {
+    "id": "AWE-019",
+    "side": "back",
+    "stage": "idle",
+    "source": "entropy-family-idle.png",
+    "source_sha256": "105a828d4d8e10132d048ab12d41a8e693cb24edd245ecda843219cdb6a9273d",
+    "file": "AWE-019-back.png",
+    "sha256": "df35215019642f313d6cf9f2f73408302c8316b1d7282182a28cc1e8cee8504a",
+    "crop": [
+      26,
+      130,
+      425,
+      480
+    ],
+    "cell": [
+      0,
+      500,
+      445,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-020",
+    "side": "front",
+    "stage": "idle",
+    "source": "entropy-family-idle.png",
+    "source_sha256": "105a828d4d8e10132d048ab12d41a8e693cb24edd245ecda843219cdb6a9273d",
+    "file": "AWE-020-front.png",
+    "sha256": "2cb59ef984bd82d347c79991330a69b48e6d0d264e62fd084298417cda5104c4",
+    "crop": [
+      16,
+      7,
+      439,
+      483
+    ],
+    "cell": [
+      445,
+      0,
+      895,
+      500
+    ]
+  },
+  {
+    "id": "AWE-020",
+    "side": "back",
+    "stage": "idle",
+    "source": "entropy-family-idle.png",
+    "source_sha256": "105a828d4d8e10132d048ab12d41a8e693cb24edd245ecda843219cdb6a9273d",
+    "file": "AWE-020-back.png",
+    "sha256": "92efd6bd791dd6a8c39d1147381b8e783aec83db184f7193949913ecc675d3a0",
+    "crop": [
+      15,
+      18,
+      421,
+      490
+    ],
+    "cell": [
+      445,
+      500,
+      895,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-021",
+    "side": "front",
+    "stage": "idle",
+    "source": "entropy-family-idle.png",
+    "source_sha256": "105a828d4d8e10132d048ab12d41a8e693cb24edd245ecda843219cdb6a9273d",
+    "file": "AWE-021-front.png",
+    "sha256": "a064a190f7b9b557c7834c23129ced02121473284e0bffdfaccaf8ad37286998",
+    "crop": [
+      13,
+      7,
+      633,
+      483
+    ],
+    "cell": [
+      895,
+      0,
+      1536,
+      500
+    ]
+  },
+  {
+    "id": "AWE-021",
+    "side": "back",
+    "stage": "idle",
+    "source": "entropy-family-idle.png",
+    "source_sha256": "105a828d4d8e10132d048ab12d41a8e693cb24edd245ecda843219cdb6a9273d",
+    "file": "AWE-021-back.png",
+    "sha256": "a491d38e653c772cab491c43f113dc0bb6511c74c3c1ad8b52f314dda3010f31",
+    "crop": [
+      11,
+      2,
+      614,
+      492
+    ],
+    "cell": [
+      895,
+      500,
+      1536,
+      1024
+    ]
+  },
+  {
+    "id": "AWE-034",
+    "side": "front",
+    "stage": "action",
+    "source": "dream-family-action.png",
+    "file": "action/AWE-034-front-action.png",
+    "source_sha256": "f9822d86b34e1eac390375de196d911755f7546d8e1b6bd57cf0fd8fe642d84f",
+    "sha256": "79ca3c4f7f14e8736e010715ce3600b3111249d5503c71a1fd1896ecacfd15f2",
+    "component_bbox": [
+      36,
+      213,
+      352,
+      486
+    ]
+  },
+  {
+    "id": "AWE-035",
+    "side": "front",
+    "stage": "action",
+    "source": "dream-family-action.png",
+    "file": "action/AWE-035-front-action.png",
+    "source_sha256": "f9822d86b34e1eac390375de196d911755f7546d8e1b6bd57cf0fd8fe642d84f",
+    "sha256": "19e3cba6b3a0c20d91ba47beb77b17ebb3dbabf36b49d584452190cd2f2668c8",
+    "component_bbox": [
+      373,
+      83,
+      862,
+      483
+    ]
+  },
+  {
+    "id": "AWE-036",
+    "side": "front",
+    "stage": "action",
+    "source": "dream-family-action.png",
+    "file": "action/AWE-036-front-action.png",
+    "source_sha256": "f9822d86b34e1eac390375de196d911755f7546d8e1b6bd57cf0fd8fe642d84f",
+    "sha256": "61e82ef18d96a25bd70725ff1e6b11d0a6a75e49f6e6c4139baf132da2666a7d",
+    "component_bbox": [
+      891,
+      2,
+      1517,
+      492
+    ]
+  },
+  {
+    "id": "AWE-034",
+    "side": "back",
+    "stage": "action",
+    "source": "dream-family-action.png",
+    "file": "action/AWE-034-back-action.png",
+    "source_sha256": "f9822d86b34e1eac390375de196d911755f7546d8e1b6bd57cf0fd8fe642d84f",
+    "sha256": "72e9c8a190aca494bde72c6ae864b2d0e9bc5133983f5e9d36494f387d8562d8",
+    "component_bbox": [
+      58,
+      675,
+      366,
+      979
+    ]
+  },
+  {
+    "id": "AWE-035",
+    "side": "back",
+    "stage": "action",
+    "source": "dream-family-action.png",
+    "file": "action/AWE-035-back-action.png",
+    "source_sha256": "f9822d86b34e1eac390375de196d911755f7546d8e1b6bd57cf0fd8fe642d84f",
+    "sha256": "1a5433ec4f6fbf9bd77f31cfd59f7614639e12c31a75bf7ab69b6b2e069bead6",
+    "component_bbox": [
+      411,
+      547,
+      891,
+      990
+    ]
+  },
+  {
+    "id": "AWE-036",
+    "side": "back",
+    "stage": "action",
+    "source": "dream-family-action.png",
+    "file": "action/AWE-036-back-action.png",
+    "source_sha256": "f9822d86b34e1eac390375de196d911755f7546d8e1b6bd57cf0fd8fe642d84f",
+    "sha256": "1b234f58b770776932f962c6d4a2d4ddeefb52fc00843da56fb931f12adab112",
+    "component_bbox": [
+      901,
+      505,
+      1517,
+      999
+    ]
+  },
+  {
+    "id": "AWE-019",
+    "side": "front",
+    "stage": "action",
+    "source": "entropy-family-action.png",
+    "file": "action/AWE-019-front-action.png",
+    "source_sha256": "4e23cc670b5fe59509f03b04f24fa68ef0c4e6df742e04396f961829e8e31e29",
+    "sha256": "3f51ffdbd9c497dddbf7af3b6b6280728817a8805189e6fc493ae4a7a2a9003e",
+    "component_bbox": [
+      38,
+      102,
+      388,
+      478
+    ]
+  },
+  {
+    "id": "AWE-020",
+    "side": "front",
+    "stage": "action",
+    "source": "entropy-family-action.png",
+    "file": "action/AWE-020-front-action.png",
+    "source_sha256": "4e23cc670b5fe59509f03b04f24fa68ef0c4e6df742e04396f961829e8e31e29",
+    "sha256": "0fbffac413c37175ca665a4cfcb0b34111616ff0159680835824f7b5c57c6140",
+    "component_bbox": [
+      418,
+      28,
+      911,
+      463
+    ]
+  },
+  {
+    "id": "AWE-021",
+    "side": "front",
+    "stage": "action",
+    "source": "entropy-family-action.png",
+    "file": "action/AWE-021-front-action.png",
+    "source_sha256": "4e23cc670b5fe59509f03b04f24fa68ef0c4e6df742e04396f961829e8e31e29",
+    "sha256": "06b950f5bd8dcfd627c08756d1498b64a033741d0e4be48d2ccae6f3bc754e5c",
+    "component_bbox": [
+      811,
+      21,
+      1523,
+      468
+    ]
+  },
+  {
+    "id": "AWE-019",
+    "side": "back",
+    "stage": "action",
+    "source": "entropy-family-action.png",
+    "file": "action/AWE-019-back-action.png",
+    "source_sha256": "4e23cc670b5fe59509f03b04f24fa68ef0c4e6df742e04396f961829e8e31e29",
+    "sha256": "826f6d806a14b44b02e7eaa2fa750a398a28dc74a2dcbb4a71ec17126cb35ca7",
+    "component_bbox": [
+      16,
+      568,
+      413,
+      955
+    ]
+  },
+  {
+    "id": "AWE-020",
+    "side": "back",
+    "stage": "action",
+    "source": "entropy-family-action.png",
+    "file": "action/AWE-020-back-action.png",
+    "source_sha256": "4e23cc670b5fe59509f03b04f24fa68ef0c4e6df742e04396f961829e8e31e29",
+    "sha256": "5f1a27c3f9d7bb811626ed71bcce010ecb6ce6d2eb4ae4897e1fa7bc658ced0b",
+    "component_bbox": [
+      416,
+      498,
+      882,
+      962
+    ]
+  },
+  {
+    "id": "AWE-021",
+    "side": "back",
+    "stage": "action",
+    "source": "entropy-family-action.png",
+    "file": "action/AWE-021-back-action.png",
+    "source_sha256": "4e23cc670b5fe59509f03b04f24fa68ef0c4e6df742e04396f961829e8e31e29",
+    "sha256": "5fbdac00fe91e99f1dbefb961bc51fa02b2081020abe1c5aafc5faef6f3f98ae",
+    "component_bbox": [
+      856,
+      525,
+      1526,
+      963
+    ]
+  },
+  {
+    "id": "AWE-019",
+    "stage": "icon",
+    "file": "AWE-019-icon.png",
+    "sha256": "13797bfd799ee12482097f50d952cdd046d8e66ec712d25679d866eeb5a67489",
+    "source": "entropy-family-idle.png",
+    "source_sha256": "105a828d4d8e10132d048ab12d41a8e693cb24edd245ecda843219cdb6a9273d",
+    "derivation": "96x96 from accepted front sprite"
+  },
+  {
+    "id": "AWE-020",
+    "stage": "icon",
+    "file": "AWE-020-icon.png",
+    "sha256": "14a0eeb38a2ed3e4ee4f5b3dad0bf374e3e7cd398b7a2dc2396ec5555acb1c55",
+    "source": "entropy-family-idle.png",
+    "source_sha256": "105a828d4d8e10132d048ab12d41a8e693cb24edd245ecda843219cdb6a9273d",
+    "derivation": "96x96 from accepted front sprite"
+  },
+  {
+    "id": "AWE-021",
+    "stage": "icon",
+    "file": "AWE-021-icon.png",
+    "sha256": "c8e4da65167e60a1404953681fbc5117b8f07180944d6b742852e57a9f38c242",
+    "source": "entropy-family-idle.png",
+    "source_sha256": "105a828d4d8e10132d048ab12d41a8e693cb24edd245ecda843219cdb6a9273d",
+    "derivation": "96x96 from accepted front sprite"
+  },
+  {
+    "id": "AWE-034",
+    "stage": "icon",
+    "file": "AWE-034-icon.png",
+    "sha256": "f5ed2a5dbe49b611a66ca5bc48d54fc1ed423022eeb23d29a968ce5a49925ac2",
+    "source": "dream-family-idle.png",
+    "source_sha256": "3f2ece40c8f1b3970765a2e6a74be26ac8ccceb3f455678ac523e60937f683d4",
+    "derivation": "96x96 from accepted front sprite"
+  },
+  {
+    "id": "AWE-035",
+    "stage": "icon",
+    "file": "AWE-035-icon.png",
+    "sha256": "cc3e411ab3bf0d353c83a46e86b1680320c5a9a6c7d9c6e577bef094de37079d",
+    "source": "dream-family-idle.png",
+    "source_sha256": "3f2ece40c8f1b3970765a2e6a74be26ac8ccceb3f455678ac523e60937f683d4",
+    "derivation": "96x96 from accepted front sprite"
+  },
+  {
+    "id": "AWE-036",
+    "stage": "icon",
+    "file": "AWE-036-icon.png",
+    "sha256": "81699c782cac86b9f1ab2df9e7c95c9091036099420d970b3dac109102f70033",
+    "source": "dream-family-idle.png",
+    "source_sha256": "3f2ece40c8f1b3970765a2e6a74be26ac8ccceb3f455678ac523e60937f683d4",
+    "derivation": "96x96 from accepted front sprite"
+  }
+]
