@@ -112,6 +112,35 @@ static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,na
 	if (modern(b) or b.get("adversary",false)) and timer(b,"player_mark")>0:
 		mult*=1.5 if enemy_effect=="consume_mark" else 1.18
 	if enemy_effect=="guard_break" and brace:mult/=maxf(.01,shield)
-	var amount=maxi(2,roundi(hit.amount*.62*factor*mult*Difficulty.incoming_scale(b)))
+	var condition=b.get("conditions",{}).get("major",{}).get("player:"+str(p.get("specimen_id","")),{})
+	var amount=maxi(2,roundi(hit.amount*.62*factor*mult*Difficulty.incoming_scale(b)*condition_damage_scale(condition)))
 	if b.get("item_brace",false):amount=maxi(1,roundi(amount*.5))
 	return {"amount":amount,"mult":hit.mult,"first":first}
+
+# Per-combatant conditions remain inside State.gd's existing battle record.
+# Pure rules: no HP mutations, RNG, scene or quest changes here. A round is
+# identified by its pre-action committed turn number.
+const MAJOR_DURATIONS={"colonized":3,"fractured":2,"drowsing":1}
+static func condition_apply(current:Dictionary,cooldown:int,kind:String,round_id:int,resists_drowse:bool=false)->Dictionary:
+	if not MAJOR_DURATIONS.has(kind):return {"ok":false,"reason":"Unknown condition."}
+	if kind=="drowsing" and resists_drowse:return {"ok":false,"reason":"Manifestation resists drowsing."}
+	if kind=="drowsing" and round_id<cooldown:return {"ok":false,"reason":"Already resisted sleep; recovery interval active."}
+	if not current.is_empty():return {"ok":false,"reason":"Already affected; existing condition kept."}
+	return {"ok":true,"record":{"kind":kind,"remaining":MAJOR_DURATIONS[kind],"applied_turn":round_id}}
+static func condition_tick(record:Dictionary,round_id:int,hp:int,maximum:int)->Dictionary:
+	if record.is_empty() or record.kind=="drowsing" or round_id<=int(record.applied_turn):return {"record":record.duplicate(true),"damage":0}
+	var damage=mini(hp,maxi(1,ceili(float(maximum)/8.0))) if record.kind=="colonized" else 0
+	var result=record.duplicate(true);result.remaining=int(result.remaining)-1
+	if int(result.remaining)<=0:result={}
+	return {"record":result,"damage":damage}
+static func condition_before_action(record:Dictionary,round_id:int)->Dictionary:
+	if record.get("kind","")!="drowsing":return {"skip":false,"record":record.duplicate(true)}
+	return {"skip":true,"record":{},"cooldown":round_id+3}
+static func condition_damage_scale(record:Dictionary)->float:
+	return 1.25 if record.get("kind","")=="fractured" else 1.0
+static func condition_valid(record,turn:int)->bool:
+	if not record is Dictionary or record.size()!=3:return false
+	var kind=str(record.get("kind",""));if not MAJOR_DURATIONS.has(kind):return false
+	for k in ["remaining","applied_turn"]:
+		var v=record.get(k);if not (v is int or v is float) or v!=int(v):return false
+	return int(record.remaining)>=1 and int(record.remaining)<=int(MAJOR_DURATIONS[kind]) and int(record.applied_turn)>=0 and int(record.applied_turn)<=turn

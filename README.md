@@ -1,3 +1,7 @@
+# 0.78 Alpha — DYNAMICS / Individual Conditions
+
+Four earned techniques introduce persistent individual conditions: Spore Bloom and Symbiotic Growth, Drowsing Whisper, Fracture Seal. Colonization ticks three later rounds, fracture increases incoming damage by 25% for two rounds, drowsing cancels a partner action with cooldown and boss resistance. Conditions cannot stack or refresh. Interface shows scope and duration, application feedback and actual health. Existing active encounters remain compatible.
+
 # 0.77 Alpha — VESTIGIA / Human aftermath
 
 Ten contextual character conversations, 42 dialogue pages, tied to recovered institutional evidence, actual Room XIII decisions, the Meridian exchange and June’s genuine return. Optional rematches can telegraph a strategic withdrawal, preserving the exact previous opponent’s injuries and spent PP. New combat feedback identifies marks, ward breaks and charge counters. Exact native 48 pure/77 actual topics/18 alternate outcomes/14 rematch switch/303 old-save/676 connected journey checks pass.

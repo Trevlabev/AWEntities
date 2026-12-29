@@ -108,7 +108,11 @@ func _init():
 		"Force Arrest":{"type":"Telekinetic","kind":"special","power":8,"pp":8,"effect":"interrupt_charge"},
 		"Vector Impact":{"type":"Telekinetic","kind":"physical","power":13,"pp":7,"effect":"bonus_charge"},
 		"Terminal Dissolution":{"type":"Entropy","kind":"special","power":14,"pp":6,"effect":"guard_break"},
-		"Fault in Logic":{"type":"Paradox","kind":"physical","power":14,"pp":6,"effect":"guard_break"}
+		"Fault in Logic":{"type":"Paradox","kind":"physical","power":14,"pp":6,"effect":"guard_break"},
+		"Spore Bloom":{"type":"Mold","kind":"support","power":0,"pp":7,"effect":"colonize"},
+		"Symbiotic Growth":{"type":"Mold","kind":"support","power":0,"pp":6,"effect":"symbiosis"},
+		"Drowsing Whisper":{"type":"Dream","kind":"support","power":0,"pp":6,"effect":"drowse"},
+		"Fracture Seal":{"type":"Altered","kind":"physical","power":9,"pp":7,"effect":"fracture"}
 	}
 	for name in tactical_moves:
 		assert(not data.moves.has(name))
@@ -2497,7 +2501,7 @@ func interact(id: String) -> Dictionary:
 		if p.get("habitat",false):
 			var spawn=g.ecology.regions[g.map].spawn
 			for entry in habitats[g.map].entries:
-				if entry.species==p.entity and entry.has("level"):g.battle.enemy=unit(str(p.entity),clampi(int(entry.level),1,Progression.MAX_LEVEL));break
+				if entry.species==p.entity and entry.has("level"):g.battle.enemy=unit(str(p.entity),clampi(int(entry.level),1,Progression.MAX_LEVEL));g.battle.enemy.combat_id="opponent0";break
 			g.battle.habitat_spawn=spawn.duplicate(true)
 			var phenotype=str(g.map)+":habitat-"+str(p.entity)
 			if Phenomena.SITES.get(phenotype,"")==p.entity:
@@ -2995,6 +2999,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	g.battle.arsenal=true
 	g.battle.episteme=true
 	g.battle.adversary=true
+	g.battle.conditions={"major":{},"drowse_until":{}};g.battle.enemy.combat_id="opponent0"
 	note("Encounter: "+data.entities[id].name)
 	return true
 func begin_rival_rematch()->bool:
@@ -3008,10 +3013,12 @@ func begin_rival_rematch()->bool:
 	var e=unit(first,int(profile.level));e.hp=int(profile.hp);e.maxHp=int(profile.hp)
 	var second=unit(str(profile.second),int(profile.level));second.hp=int(profile.hp);second.maxHp=int(profile.hp)
 	var b=g.battle;b.enemy=e;b.enemy_queue=[second];b.opponent_count=2;b.opponent_index=0;b.modern=true;b.tactical_switch=true
+	b.enemy.combat_id="opponent0";b.enemy_queue[0].combat_id="opponent1"
 	return true
 func advance_opponent(b:Dictionary)->Dictionary:
 	if b.enemy_queue.is_empty():return victory(false)
 	var prior=str(b.enemy.id);b.defeated.append(prior)
+	clear_enemy_condition(b,b.enemy)
 	b.enemy=b.enemy_queue.pop_front();b.opponent_index+=1;b.turn+=1
 	for k in ["observed","synced","suppressed","guard","scanned","repeat","marked","feared","charging"]:b[k]=false
 	for k in ["guard","suppression","fear","mark","enemy_guard"]:b.status[k]=0
@@ -3022,7 +3029,9 @@ func shift_boss_phase(b:Dictionary,reconstitute=false)->Dictionary:
 	var profile=Bosses.profile(b)
 	b.phase=2;b.charging=true;b.modern=true;b.turn+=1
 	if reconstitute and b.get("escalation",false) and not profile.is_empty():
+		var previous_combat_id=str(b.enemy.get("combat_id","opponent0"));clear_enemy_condition(b,b.enemy)
 		b.enemy=unit(str(profile.id),int(profile.reborn_level))
+		if b.has("conditions"):b.enemy.combat_id=previous_combat_id
 		b.enemy.hp=int(profile.reborn_hp);b.enemy.maxHp=int(profile.reborn_hp)
 		b.status.enemy_guard=0;b.status.suppression=0;b.suppressed=false
 		b.observed=false;b.scanned=false;b.synced=false;b.recent_repeat=false;b.last=""
@@ -3035,6 +3044,45 @@ func effect(p:Dictionary)->String:return Rules.effect(data,p)
 func field_effect(field:String,ty:String)->float:return Rules.field_effect(field,ty)
 func damage(att:Dictionary,def:Dictionary,m:Dictionary,field:String)->Dictionary:
 	return Rules.damage(data,att,def,m,field,g.battle!=null and g.battle.kind=="training")
+func combatant_key(u:Dictionary,enemy_side:bool)->String:
+	return ("enemy:"+str(u.get("combat_id",""))) if enemy_side else ("player:"+str(u.get("specimen_id","")))
+func condition_get(b:Dictionary,u:Dictionary,enemy_side:bool)->Dictionary:
+	return b.get("conditions",{}).get("major",{}).get(combatant_key(u,enemy_side),{})
+func condition_clear(b:Dictionary,key:String):
+	if b.has("conditions"):b.conditions.major.erase(key);b.conditions.drowse_until.erase(key)
+func clear_enemy_condition(b:Dictionary,u:Dictionary):
+	condition_clear(b,combatant_key(u,true))
+func condition_set(b:Dictionary,key:String,record:Dictionary):
+	if record.is_empty():b.conditions.major.erase(key)
+	else:b.conditions.major[key]=record
+func apply_major(b:Dictionary,u:Dictionary,enemy_side:bool,ef:String,applied_round=-1)->String:
+	if not b.has("conditions"):return "Condition unavailable in an earlier encounter."
+	var key=combatant_key(u,enemy_side)
+	var kind={"colonize":"colonized","drowse":"drowsing","fracture":"fractured"}.get(ef,"")
+	var resistant=enemy_side and b.kind in ["boss","astral_guardian","dark_guardian","last_call"]
+	var round_id=int(b.turn) if applied_round<0 else int(applied_round)
+	var result=Rules.condition_apply(condition_get(b,u,enemy_side),int(b.conditions.drowse_until.get(key,0)),kind,round_id,resistant)
+	if not result.ok:return str(result.reason)
+	condition_set(b,key,result.record)
+	return str(kind).to_upper()+" · "+str(result.record.remaining)+" rounds" if kind!="drowsing" else "DROWSING · next action"
+func condition_skip(b:Dictionary,u:Dictionary,enemy_side:bool)->bool:
+	if not b.has("conditions"):return false
+	var key=combatant_key(u,enemy_side)
+	var result=Rules.condition_before_action(condition_get(b,u,enemy_side),int(b.turn))
+	if not result.skip:return false
+	condition_set(b,key,result.record)
+	b.conditions.drowse_until[key]=result.cooldown
+	return true
+func condition_round_tick(b:Dictionary,u:Dictionary,enemy_side:bool,round_id:int)->int:
+	var key=combatant_key(u,enemy_side)
+	var result=Rules.condition_tick(condition_get(b,u,enemy_side),round_id,int(u.hp),int(u.maxHp))
+	condition_set(b,key,result.record)
+	u.hp=maxi(0,int(u.hp)-int(result.damage))
+	return int(result.damage)
+func encounter_conditions()->Dictionary:
+	var b=g.battle
+	if b==null or not b.has("conditions"):return {}
+	return {"player":condition_get(b,g.party[int(g.active)],false).duplicate(true),"enemy":condition_get(b,b.enemy,true).duplicate(true)}
 func encounter_status()->Dictionary:
 	return {} if g.battle==null else g.battle.get("status",{}).duplicate(true)
 func prepare_turn(b:Dictionary,power:int=0):
@@ -3090,7 +3138,7 @@ func bind_chance(anchor:String)->float:
 	var h=1+.3*ratio if e.protocol=="Appeasement" else 1+1.5*(1-ratio)
 	if b.get("episteme",false) and Phenomena.id(b).is_empty() and e.protocol!="Narrative":
 		var injury=1.0-clampf(ratio,0.0,1.0)
-		var pressure=1.2 if Rules.timer(b,"suppression")>0 or Rules.timer(b,"fear")>0 else 1.0
+		var pressure=1.2 if Rules.timer(b,"suppression")>0 or Rules.timer(b,"fear")>0 or not condition_get(b,b.enemy,true).is_empty() else 1.0
 		return clampf((.20+.56*injury)*(1.28 if match_aff else 1.0)*pressure,.05,.98)
 	return clampf((.18 if int(e.index)==125 else .26)*h*(1.3 if (Rules.timer(b,"suppression")>0 if Rules.modern(b) else b.suppressed) else 1.0)*(2.0 if ready else 1.25)*(1.5 if match_aff else 1.0)*(1+.1*int(g.research.get(e.id,{}).get("level",0))),0,.98)
 # Read-only presentation contracts; action() remains the only turn authority.
@@ -3105,14 +3153,14 @@ func move_details(name:String)->Dictionary:
 	if int(m.get("power",0))>0:hit=damage(p,b.enemy,m,b.field)
 	var amount=0
 	if int(m.get("power",0))>0:
-		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)*(LastCall.damage_factor(b,g.lastCall.route) if b.kind=="last_call" else 1.0)))
+		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)*(LastCall.damage_factor(b,g.lastCall.route) if b.kind=="last_call" else 1.0)*Rules.condition_damage_scale(condition_get(b,b.enemy,true))))
 	return {"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
 func bind_details(anchor:String)->Dictionary:
 	if g.battle==null or not ANCHOR_AFFINITY.has(anchor):return {}
 	var b=g.battle;var e=data.entities[b.enemy.id];var match_aff=false
 	for a in e.affinities:match_aff=match_aff or ANCHOR_AFFINITY[anchor].has(a)
 	var chance=bind_chance(anchor);var quantity=int(g.anchors.get(anchor,0))
-	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":"Ordinary containment" if b.get("episteme",false) and Phenomena.id(b).is_empty() and e.protocol!="Narrative" else Phenomena.protocol_label(b,str(e.protocol)),"hint":Phenomena.hint(b) if not Phenomena.id(b).is_empty() else "Weaken the manifestation; match an anchor to its affinities. Suppression or fear can help. Field research is optional." if b.get("episteme",false) and e.protocol!="Narrative" else e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
+	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":"Ordinary containment" if b.get("episteme",false) and Phenomena.id(b).is_empty() and e.protocol!="Narrative" else Phenomena.protocol_label(b,str(e.protocol)),"hint":Phenomena.hint(b) if not Phenomena.id(b).is_empty() else "Weaken the manifestation; match an anchor to its affinities. Suppression, fear or an active condition can help. Field research is optional." if b.get("episteme",false) and e.protocol!="Narrative" else e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
 # Forecasts and execution use one deterministic plan from committed state.
 # Scripted phases retain named attacks; ordinary opponents may only use learned
 # damaging techniques with PP remaining. Existing suspended encounters retain
@@ -3166,6 +3214,14 @@ func enemy_intent()->Dictionary:
 		if name in legal:return plan
 		return {"kind":str(plan.kind),"move":str(legal[0]),"caption":"REVISED / "+str(legal[0]).to_upper()}
 	var target=g.party[int(g.active)]
+	if b.has("conditions") and not scripted and not b.charging and (b.trainer or int(b.turn)%3==0):
+		for action in b.enemy.moves:
+			if not data.moves.has(action) or int(data.moves[action].get("power",0))!=0 or int(b.enemy.pp.get(action,data.moves[action].get("pp",0)))<=0:continue
+			var ef=str(data.moves[action].get("effect",""))
+			var existing=condition_get(b,target,false)
+			var sleep_available=int(b.turn)>=int(b.conditions.drowse_until.get(combatant_key(target,false),0))
+			if (ef=="colonize" and existing.is_empty()) or (ef=="drowse" and existing.is_empty() and sleep_available) or (ef=="symbiosis" and existing.get("kind","")=="colonized" and float(b.enemy.hp)/b.enemy.maxHp<.65):
+				return {"kind":"support","move":action,"caption":"SETUP / "+str(action).to_upper()}
 	if b.get("adversary",false) and b.trainer and not scripted and not b.charging and Rules.timer(b,"player_mark")==0 and int(target.hp)>int(target.maxHp)*.45:
 		if legal.any(func(x):return data.moves[x].get("effect","")=="consume_mark"):
 			for action in b.enemy.moves:
@@ -3250,6 +3306,33 @@ func break_technique_chain(b:Dictionary):
 	# A different entity or an intervening non-technique action ends the chain.
 	b.last="";b.recent_repeat=false
 func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dictionary:
+	var b=g.battle
+	if b==null or not b.has("conditions"):return _enemy_turn(msg,interrupted,committed_plan)
+	var round_id=int(b.turn);var initial_phase=int(b.phase);var p=g.party[int(g.active)];var e=b.enemy
+	var plan=committed_plan if not committed_plan.is_empty() else enemy_intent()
+	var result:Dictionary
+	if plan.kind in ["attack","surge","test","pounce","support","charge"] and condition_skip(b,e,true):
+		b.turn+=1;b.charging=false;age_enemy_status(b);note(msg+" · Opponent drowses.")
+		result={"ok":true,"enemy_action":"drowsing","enemy_damage":0}
+	else:result=_enemy_turn(msg,interrupted,plan)
+	if not result.get("ok",false) or g.battle==null or g.battle!=b or int(b.turn)<=round_id:return result
+	# Only the actors who actually remained active take end-round effects.
+	var player_damage=condition_round_tick(b,p,false,round_id) if g.party[int(g.active)].specimen_id==p.specimen_id and int(p.hp)>0 else 0
+	var enemy_damage=condition_round_tick(b,e,true,round_id) if int(b.phase)==initial_phase and combatant_key(b.enemy,true)==combatant_key(e,true) and int(e.hp)>0 else 0
+	if player_damage>0:result.player_condition_damage=player_damage
+	if enemy_damage>0:result.enemy_condition_damage=enemy_damage
+	if player_damage>0 or enemy_damage>0:note(last_message+" · Colonization "+str(player_damage)+" ally / "+str(enemy_damage)+" enemy HP.")
+	if int(g.party[int(g.active)].hp)==0:
+		result=resolve_active_faint(b,result)
+		if result.get("lost",false):return result
+	if int(b.enemy.hp)==0:
+		var end:Dictionary
+		if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty():end=shift_boss_phase(b,true)
+		else:
+			learn(str(b.enemy.id),0 if b.get("episteme",false) else 1);end=advance_opponent(b)
+		result.merge(end,true)
+	return result
+func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=data.entities[enemy.id]
 	if b.kind=="rival":
 		if int(b.turn)==0 and b.observed:msg+=" · RHEA: Good. That's a reading, not a guess."
@@ -3301,9 +3384,15 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 		if not data.moves.has(name) or int(data.moves[name].get("power",0))!=0 or int(enemy.pp.get(name,data.moves[name].get("pp",0)))<=0:return {"ok":false}
 		enemy.pp[name]=int(enemy.pp.get(name,data.moves[name].pp))-1
 		b.turn+=1;b.charging=false;age_enemy_status(b)
-		b.status.player_mark=1
-		note(msg+" · "+en.name+" uses "+name+" to mark your partner.")
-		return {"ok":true,"enemy_action":"support","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":0}
+		var ef=str(data.moves[name].get("effect",""));var feedback="MARKED";var restored=0
+		if ef=="mark":b.status.player_mark=1
+		elif ef in ["colonize","drowse","fracture"]:feedback=apply_major(b,p,false,ef,int(b.turn)-1)
+		elif ef=="symbiosis":
+			if condition_get(b,p,false).get("kind","")=="colonized":
+				restored=mini(int(enemy.maxHp-enemy.hp),maxi(1,ceili(float(enemy.maxHp)/4.0)));enemy.hp+=restored;feedback="SYMBIOSIS"
+			else:feedback="No colonized target"
+		note(msg+" · "+en.name+" uses "+name+". "+feedback)
+		return {"ok":true,"enemy_action":"support","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":0,"enemy_healed":restored,"enemy_tactical_feedback":feedback}
 	var h=Rules.enemy_damage(data,b,p,int(g.active),name,intent)
 	var amount=int(h.amount)
 	if b.kind=="last_call":amount=maxi(1,roundi(amount*float(LastCall.definition().routes[g.lastCall.route].incoming_scale)))
@@ -3314,9 +3403,12 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	if Rules.modern(b) or b.get("adversary",false):age_enemy_status(b,true)
 	if b.get("item_brace",false):b.item_brace=false
 	var actual=before-int(p.hp);var healed=commit_enemy_effect(b,name,actual)
+	var enemy_feedback=""
+	if int(p.hp)>0 and data.moves[name].get("effect","") in ["colonize","drowse","fracture"]:enemy_feedback=apply_major(b,p,false,str(data.moves[name].effect),int(b.turn)-1)
 	if p.hp>0 and effect(p)=="regen":p.hp=mini(int(p.maxHp),int(p.hp)+1)
 	note(msg+" · "+en.name+" uses "+name+" for "+str(actual)+" damage."+((" Restored "+str(healed)+" HP.") if healed>0 else ""))
 	var present={"ok":true,"enemy_action":"attack","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":actual,"enemy_healed":healed}
+	if not enemy_feedback.is_empty():present.enemy_tactical_feedback=enemy_feedback
 	if name=="Strain" and b.get("adversary",false):
 		var recoil=mini(int(enemy.hp),maxi(1,ceili(float(enemy.maxHp)/8.0)))
 		enemy.hp-=recoil;present.enemy_recoil=recoil
@@ -3430,6 +3522,10 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 			result.binding_chance=chance;result.binding_aligned=aligned;return result
 		learn(e.id,0 if b.get("episteme",false) else 1);prepare_turn(b);break_technique_chain(b);var rejection=enemy_turn("Anchor rejected. Change your approach." if b.get("episteme",false) else "Anchor rejected. Research advanced",false,announced);rejection.binding_chance=chance;rejection.binding_aligned=aligned;return rejection
 	if kind!="move" or not data.moves.has(arg) or not move_details(arg).get("allowed",false):return {"ok":false}
+	if condition_skip(b,p,false):
+		var before_enemy=int(b.enemy.hp)
+		var skipped=enemy_turn("Your partner drowses.",false,announced)
+		skipped.player_action_skipped=true;skipped.player_damage=0;skipped.enemy_hp_after_player=before_enemy;return skipped
 	var strain=arg=="Strain"
 	var m=data.moves[arg];var utility=strain or ["Observe","Reconcile","Scan Field"].has(arg)
 	if not utility:
@@ -3460,12 +3556,17 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	if ef in ["observe","sync","suppress","guard","field","repeat","mark","fear"]:record_battle_proof(e.id,ef)
 	advance_training(b,arg)
 	if b.kind=="last_call":LastCall.advance(b,arg)
+	if ef in ["colonize","fracture","drowse"]:tactical_feedback=apply_major(b,b.enemy,true,ef)
 	var before=int(b.enemy.hp);b.enemy.hp=maxi(0,before-amount)
 	var healed=0
 	if ef=="drain":
 		var prior_hp=int(p.hp)
 		p.hp=mini(int(p.maxHp),prior_hp+maxi(1,roundi((before-b.enemy.hp)*.4)))
 		healed=int(p.hp)-prior_hp
+	if ef=="symbiosis":
+		if condition_get(b,b.enemy,true).get("kind","")=="colonized":
+			healed=mini(int(p.maxHp-p.hp),maxi(1,ceili(float(p.maxHp)/4.0)));p.hp+=healed;tactical_feedback="SYMBIOSIS · RESTORATION"
+		else:tactical_feedback="No colonized target; restoration unavailable"
 	var recoil=0
 	if strain:
 		recoil=mini(int(p.hp),maxi(1,ceili(float(p.maxHp)/8.0)))
@@ -3812,6 +3913,22 @@ func load_case(path=SAVE_PATH)->bool:
 			b.last_switch_turn=int(turn_value)
 
 		if b.has("adversary") and not b.adversary is bool:return false
+		if b.has("conditions"):
+			var cond=b.conditions
+			if not cond is Dictionary or cond.size()!=2 or not cond.get("major") is Dictionary or not cond.get("drowse_until") is Dictionary:return false
+			var allowed_keys=[]
+			for partner in c.party:allowed_keys.append("player:"+str(partner.specimen_id))
+			if not b.get("enemy_queue",[]) is Array:return false
+			for opponent in [b.enemy]+b.get("enemy_queue",[]):
+				if not opponent is Dictionary:return false
+				var cid=opponent.get("combat_id","")
+				if not cid is String or not cid.begins_with("opponent") or cid.length()>20 or allowed_keys.has("enemy:"+cid):return false
+				allowed_keys.append("enemy:"+cid)
+			for key in cond.major:
+				if key not in allowed_keys or not Rules.condition_valid(cond.major[key],int(b.turn)):return false
+			for key in cond.drowse_until:
+				var value=cond.drowse_until[key]
+				if key not in allowed_keys or not (value is int or value is float) or value!=int(value) or value<0 or value>int(b.turn)+3:return false
 		if not Phenomena.valid(b,str(c.map)):return false
 		var member_ids=c.party.map(func(u):return str(u.specimen_id))
 		if legacy_share and not b.has("xp_members") and not b.has("xp_participants") and not b.has("xp_share"):

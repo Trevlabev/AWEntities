@@ -3182,7 +3182,7 @@ func show_menu():
 func show_field_manual():
 	show_panel("FIELD MANUAL / PARTNER GROWTH","Defeat opponents or successfully bind entities to earn experience. Every 14 XP raises a partner one level, up to level 20 in this field assignment. The Party screen shows the next form and the actual minimum level. Most forms change through ordinary experience. A few require a particular individual observation: project to the Interstice, place that specimen in the appropriate habitat, and follow the action described in its profile. Another specimen’s discovery does not count. Returning from the Interstice or canceling a proposed manifestation never loses progress.\n\nManifestation is an explicit choice, not an automatic event. It preserves your partner’s identity, level, experience, discoveries, techniques and spent PP. Injuries remain proportional; an incapacitated partner remains incapacitated. Recover at the established recovery points. Experience Share includes conscious party members, not specimens in reserve.",[["RETURN TO TERMINAL",show_menu],["TECHNIQUES",show_tactical_manual],["PARTY",show_party]])
 func show_tactical_manual():
-	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s announced response; suppression interrupts a gathering surge. Ordinary opponents have limited technique PP too. Trained opponents prioritize knockouts and useful conditions; wild opponents vary their approach. Marking a target improves your next damaging technique. Patterned and Light techniques learned at levels 6 and 8 offer a setup followed by a 50% mark-consuming hit. Telekinetic techniques interrupt or exploit charges; Entropy and Paradox learn ward breakers. The technique inspector tells you when those conditions are present. Equip learned techniques in Party before entering combat.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate the attacker, including an exhausted opponent. Withdraw, switch or recover instead when possible. For ordinary containment, weaken the target and choose a compatible anchor; deliberate field research is separate. Special manifestations may require an observed relation.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
+	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s announced response; suppression interrupts a gathering surge. Ordinary opponents have limited technique PP too. Trained opponents prioritize knockouts and useful conditions; wild opponents vary their approach. Marking a target improves your next damaging technique. Patterned and Light techniques learned at levels 6 and 8 offer a setup followed by a 50% mark-consuming hit. Telekinetic techniques interrupt or exploit charges; Entropy and Paradox learn ward breakers. Mold can establish colonization and heal from it; Dream can make an ordinary foe drowse once, and Altered can fracture a target. A major condition cannot stack with another. The technique inspector tells you when those conditions are present. Equip learned techniques in Party before entering combat.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate the attacker, including an exhausted opponent. Withdraw, switch or recover instead when possible. For ordinary containment, weaken the target and choose a compatible anchor; deliberate field research is separate. Special manifestations may require an observed relation.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
 func show_local_map():
 	if not running or state.g.battle!=null or state.elevator_in_transit() or state.lab_intro_pending():return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldMapTerminal"
@@ -4628,6 +4628,10 @@ func build_battle():
 	if State.Rules.modern(b):
 		for k in descriptions:
 			if int(status.get(k,0))>0:statuses.append(descriptions[k]+" "+str(status[k]))
+	var major=state.encounter_conditions()
+	for side in ["player","enemy"]:
+		var rec=major.get(side,{})
+		if not rec.is_empty():statuses.append(("ALLY " if side=="player" else "FOE ")+str(rec.kind).to_upper()+" "+str(rec.remaining))
 	# Explicit forecast from canonical intent, with conditions on the same
 	# narrow instrument line instead of overpainting either combatant.
 	rect(battle_layer,Vector2(0,173),Vector2(480,14),Color("#152127ed"))
@@ -4637,7 +4641,7 @@ func build_battle():
 		forecast.tooltip_text=str(tele.cue);forecast.accessibility_name=forecast.text+" / "+str(tele.cue)
 		var guidance=label(str(tele.cue),Vector2(174,73),Vector2(134,30),9,GOLD);guidance.name="BossTacticalCue";guidance.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;guidance.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;battle_layer.add_child(guidance)
 	if not statuses.is_empty():
-		var condition=label("STATUS  /  "+" · ".join(statuses),Vector2(255,174),Vector2(219,12),8,PAPER);condition.name="EncounterConditions";condition.accessibility_name=condition.text;condition.tooltip_text=condition.text;battle_layer.add_child(condition)
+		var condition=label("STATUS  /  "+" · ".join(statuses),Vector2(255,174),Vector2(219,12),8,PAPER);condition.name="EncounterConditions";condition.accessibility_name=condition.text;condition.tooltip_text=condition.text;condition.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;battle_layer.add_child(condition)
 
 	var calibration=state.training_details()
 	if not calibration.is_empty():
@@ -4662,11 +4666,22 @@ func battle_affinity_forecast(d:Dictionary)->Dictionary:
 	var known=state.g.difficulty in ["Narrative","Standard"] or int(state.g.research.get(b.enemy.id,{}).get("level",0))>=2
 	return ORC.forecast(state.data,str(d.type),state.registry_details(b.enemy.id).get("affinities",[]),known,int(d.power)>0)
 func move_effect_text(d:Dictionary)->String:
-	var effects={"consume_mark":"Consume target mark for 50% bonus damage","interrupt_charge":"Cancel a telegraphed charge or charged surge","bonus_charge":"50% bonus against a charging foe","guard_break":"Bypass and remove target ward","strain":"Emergency attack; recoil costs 1/8 maximum HP","observe":"Observe response; advance research","sync":"Synchronize resonance","field":"Scan environment; advance research","guard":"Brace for next hit; appease","suppress":"Suppress response for two turns; interrupt surge","mark":"Mark for next damaging technique","fear":"Weaken two responses","repeat":"Establish recursion","drain":"Restore HP from damage","pierce":"Bypass part of defense"}
+	var effects={"colonize":"3 active rounds · 1/8 max HP each","symbiosis":"Heal 1/4 max HP if target is colonized","drowse":"Cancel next entity action; bosses resist","fracture":"Target takes +25% damage for 2 rounds","consume_mark":"Consume target mark for 50% bonus damage","interrupt_charge":"Cancel a telegraphed charge or charged surge","bonus_charge":"50% bonus against a charging foe","guard_break":"Bypass and remove target ward","strain":"Emergency attack; recoil costs 1/8 maximum HP","observe":"Observe response; advance research","sync":"Synchronize resonance","field":"Scan environment; advance research","guard":"Brace for next hit; appease","suppress":"Suppress response for two turns; interrupt surge","mark":"Mark for next damaging technique","fear":"Weaken two responses","repeat":"Establish recursion","drain":"Restore HP from damage","pierce":"Bypass part of defense"}
 	if state.g.battle!=null:
 		var b=state.g.battle
 		var marked=State.Rules.timer(b,"mark")>0
 		effects.consume_mark="MARK READY · +50% damage" if marked else "No mark · normal damage; set one first"
+		var condition=state.encounter_conditions().get("enemy",{})
+		effects.symbiosis="COLONIZED · restore 1/4 max HP" if condition.get("kind","")=="colonized" else "No colonized target · no healing"
+		if not condition.is_empty():
+			effects.colonize="Already affected · no additional condition"
+			effects.drowse="Already affected · no additional condition"
+			effects.fracture="Damage only · target already affected"
+		elif b.kind in ["boss","astral_guardian","dark_guardian","last_call"]:effects.drowse="This manifestation resists drowsing"
+		elif int(b.get("conditions",{}).get("drowse_until",{}).get(state.combatant_key(b.enemy,true),0))>int(b.turn):effects.drowse="Recent drowsing · recovery interval active"
+		if not b.has("conditions"):
+			for key in ["colonize","symbiosis","drowse","fracture"]:effects[key]="Condition system begins with the next encounter"
+
 		effects.bonus_charge="CHARGING · +50% damage" if b.charging else "Normal damage; charge grants +50%"
 		effects.interrupt_charge="INTERRUPT AVAILABLE" if b.charging or state.enemy_intent().get("kind","")=="charge" else "Interrupts a charge or charged surge"
 		effects.guard_break="WARD ACTIVE · bypass it" if State.Rules.timer(b,"enemy_guard")>0 else "Bypasses and removes a target ward"
@@ -5048,6 +5063,8 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f4a295"),"ALIGNMENT REJECTED","Entropy")
 		clear(seal);clear(instrument)
 
+	elif kind=="move" and r.get("player_action_skipped",false):
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#b6a7e3"),"DROWSING · ACTION SKIPPED","Dream")
 	elif kind=="move":
 		var visual=state.data.moves.get(arg,{})
 		if int(visual.get("power",0))>0:
@@ -5107,7 +5124,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		ally_before=int(r.player_hp_after_player)
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.player_recoil)+" HP","Neutral")
 		await animate_health(battle_ally_hp,battle_ally_health,ally_before,p.maxHp,197)
-	var incoming_damage=int(r.get("enemy_damage",maxi(0,ally_before-committed_ally)))
+	var incoming_damage=int(r.get("enemy_damage",maxi(0,ally_before-committed_ally-int(r.get("player_condition_damage",0)))))
 	if not r.get("bound",false) and (incoming_damage>0 or (r.get("lost",false) and r.get("enemy_action","")=="attack")):
 		var enemy_type=str(r.get("enemy_type","Neutral"));play_coherence_sound(enemy_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(enemy_type,"neutral")))
 		await affinity_charge_cue(enemy_view.position+enemy_view.size*.5,enemy_type)
@@ -5117,7 +5134,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		else:
 			var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
 		play_coherence_sound(enemy_type+":impact","field-impact");ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
-		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) else committed_ally,p.maxHp,197)
+		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) and int(r.get("player_condition_damage",0))==0 else mini(int(p.maxHp),committed_ally+int(r.get("player_condition_damage",0))),p.maxHp,197)
 	if int(r.get("enemy_recoil",0))>0:
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.enemy_recoil)+" HP","Neutral")
 		await animate_health(battle_enemy_hp,battle_enemy_health,maxi(0,committed_enemy-int(r.enemy_recoil)),e.maxHp,198)
@@ -5126,7 +5143,17 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	if r.get("enemy_action","")=="interrupted":
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e6c98d"),"CHARGE INTERRUPTED","Telekinetic")
 	if r.get("enemy_action","")=="support":
-		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),"MARKED · "+str(r.get("enemy_move","")).to_upper(),str(r.get("enemy_type","Neutral")))
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.get("enemy_tactical_feedback","MARKED"))+" · "+str(r.get("enemy_move","")).to_upper(),str(r.get("enemy_type","Neutral")))
+	if r.get("enemy_action","")=="attack" and not str(r.get("enemy_tactical_feedback","")).is_empty():
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
+	if r.get("enemy_action","")=="drowsing":
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b6a7e3"),"DROWSING · ACTION SKIPPED","Dream")
+	if int(r.get("player_condition_damage",0))>0:
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#a2bd80"),"COLONIZED · -"+str(r.player_condition_damage)+" HP","Mold")
+		await animate_health(battle_ally_hp,battle_ally_health,committed_ally,p.maxHp,197)
+	if int(r.get("enemy_condition_damage",0))>0:
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a2bd80"),"COLONIZED · -"+str(r.enemy_condition_damage)+" HP","Mold")
+		await animate_health(battle_enemy_hp,battle_enemy_health,int(e.hp),e.maxHp,198)
 	if r.get("opponent_changed",false):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"PARTNER WITHDRAWN","Resonance")
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"NEW PARTNER INCOMING","Resonance")
