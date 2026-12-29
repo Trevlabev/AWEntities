@@ -59,6 +59,17 @@ static func gate(state,guard:String,role:String)->bool:
   "guests_missing":return state.flag("deployed") and not state.flag("resolved")
   "protected":return state.flag("resolved") and g.decision=="protect"
   "joint_lab":return g.map=="lab" and returned and stage=="examined" and not g.visited.has("dark_street")
+  # New VESTIGIA topics are grounded in actual recovered records or decisions,
+  # not elapsed time, unseen lore, speculative cosmology, or inferred origin.
+  "appointment_record":return g.observations.has("vestigia-vst-r01")
+  "meridian_review":return returned and g.liminalChapter.astral_return
+  "astral_archive_record":return returned and g.observations.has("vestigia-vst-r19")
+  "after_protect":return state.flag("resolved") and g.decision=="protect"
+  "after_monitor":return state.flag("resolved") and g.decision=="monitor"
+  "after_secure":return state.flag("resolved") and g.decision=="secure"
+  "key_relation":return state.flag("resolved") and bool(g.rituals.get("key",{}).get("bound",false))
+  "station_recovery":return reunited and g.liminalChapter.debrief and g.liminalChapter.lost
+  "future_return":return reunited and g.liminalChapter.debrief and bool(g.returnSpine.get("future",false))
   "ambient_reception":return state.flag("register")
   "ambient_lab":return state.flag("training")
   "ambient_operations":return state.flag("deployed")

@@ -5068,7 +5068,9 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			play_action_effect("field-scan")
 			var effect_art={"observe":"Memetic","sync":"Resonance","field":"Broadcast","guard":"Altered"}.get(str(visual.get("effect","")),"Neutral")
 			await actor_gesture(ally_view,"guard" if arg=="Guard" else "focus",1.0)
-			await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper(),effect_art)
+			if str(visual.get("effect",""))=="mark":
+				await battle_pulse(enemy_view.position+enemy_view.size*.5,affinity_tint(str(visual.type)),"MARK ESTABLISHED",str(visual.type))
+			else:await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper(),effect_art)
 	elif kind=="last_call":
 		await actor_gesture(ally_view,"focus",1.0);await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e7da"),"VOICE RELEASED","Broadcast")
 	elif kind=="calibrate":
@@ -5119,6 +5121,10 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	if int(r.get("enemy_recoil",0))>0:
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.enemy_recoil)+" HP","Neutral")
 		await animate_health(battle_enemy_hp,battle_enemy_health,maxi(0,committed_enemy-int(r.enemy_recoil)),e.maxHp,198)
+	if not str(r.get("tactical_feedback","")).is_empty():
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e6c98d"),str(r.tactical_feedback),str(state.data.moves.get(arg,{}).get("type","Neutral")))
+	if r.get("enemy_action","")=="interrupted":
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e6c98d"),"CHARGE INTERRUPTED","Telekinetic")
 	if r.get("enemy_action","")=="support":
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),"MARKED · "+str(r.get("enemy_move","")).to_upper(),str(r.get("enemy_type","Neutral")))
 	if r.get("opponent_changed",false):

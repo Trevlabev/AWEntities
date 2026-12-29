@@ -1,3 +1,7 @@
+# 0.77 Alpha — VESTIGIA / Human aftermath
+
+Ten contextual character conversations, 42 dialogue pages, tied to recovered institutional evidence, actual Room XIII decisions, the Meridian exchange and June’s genuine return. Optional rematches can telegraph a strategic withdrawal, preserving the exact previous opponent’s injuries and spent PP. New combat feedback identifies marks, ward breaks and charge counters. Exact native 48 pure/77 actual topics/18 alternate outcomes/14 rematch switch/303 old-save/676 connected journey checks pass.
+
 # 0.76 Alpha — ARSENAL / Tactical relationships
 
 Eight learned techniques across five affinities provide mark-and-consume combos, interrupt or exploit a charge, and break wards. Existing signature move IDs and effects remain intact. New techniques are earned through real growth or acquired evolved partners; saved loadouts and PP are not silently rewritten. Trained opposition can spend PP to establish a marked setup. Exact native 19 acquired-combo, 21 effect, 316 old-save and 676 journey checks passed.

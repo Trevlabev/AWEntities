@@ -3007,7 +3007,7 @@ func begin_rival_rematch()->bool:
 	if not begin_battle(first,"rival_rematch","Standard Environment",true):return false
 	var e=unit(first,int(profile.level));e.hp=int(profile.hp);e.maxHp=int(profile.hp)
 	var second=unit(str(profile.second),int(profile.level));second.hp=int(profile.hp);second.maxHp=int(profile.hp)
-	var b=g.battle;b.enemy=e;b.enemy_queue=[second];b.opponent_count=2;b.opponent_index=0;b.modern=true
+	var b=g.battle;b.enemy=e;b.enemy_queue=[second];b.opponent_count=2;b.opponent_index=0;b.modern=true;b.tactical_switch=true
 	return true
 func advance_opponent(b:Dictionary)->Dictionary:
 	if b.enemy_queue.is_empty():return victory(false)
@@ -3123,10 +3123,35 @@ func enemy_legal_damaging(b:Dictionary)->Array:
 		if data.moves.has(name) and int(data.moves[name].get("power",0))>0 and int(u.pp.get(name,data.moves[name].get("pp",0)))>0:
 			legal.append(name)
 	return legal
+# A trained rematch may preserve a weakened partner or respond to a
+# previously observed technique. Never inspect the player's uncommitted input.
+func opponent_switch_intent(b:Dictionary)->Dictionary:
+	if not b.get("tactical_switch",false) or b.kind!="rival_rematch" or b.enemy_queue.is_empty() or b.charging:return {}
+	if int(b.turn)-int(b.get("last_switch_turn",-10))<3:return {}
+	var active=b.enemy
+	var ratio=float(active.hp)/maxf(1.0,float(active.maxHp))
+	var last=String(b.last)
+	var observed=str(data.moves[last].get("type","")) if data.moves.has(last) and int(data.moves[last].get("power",0))>0 else ""
+	var current=Rules.effectiveness(data,observed,data.entities[active.id].affinities) if not observed.is_empty() else 1.0
+	var exhausted=enemy_legal_damaging(b).is_empty()
+	var best=-1;var score=-1.0
+	for i in range(b.enemy_queue.size()):
+		var next=b.enemy_queue[i];var health=float(next.hp)/maxf(1.0,float(next.maxHp))
+		if health<=.45 or not next.moves.any(func(n):return data.moves.has(n) and int(data.moves[n].get("power",0))>0 and int(next.pp.get(n,data.moves[n].get("pp",0)))>0):continue
+		var prospective=Rules.effectiveness(data,observed,data.entities[next.id].affinities) if not observed.is_empty() else 1.0
+		var safe_reposition=ratio<=.32 and health>=.60
+		var observed_counter=not observed.is_empty() and current>=2.0 and prospective<=current*.5 and health>=.65 and ratio<=.65
+		if not (safe_reposition or observed_counter or exhausted):continue
+		var value=health+(current-prospective)*.5
+		if value>score:score=value;best=i
+	if best<0:return {}
+	return {"kind":"switch","move":"","target_index":best,"caption":"WITHDRAWAL / "+str(data.entities[b.enemy_queue[best].id].name).to_upper()+" INCOMING"}
 func enemy_intent()->Dictionary:
 	var plan=_authored_enemy_intent()
 	if g.battle==null or not g.battle.get("adversary",false):return plan
-	var b=g.battle;var legal=enemy_legal_damaging(b);var name=str(plan.get("move",""))
+	var b=g.battle;var reposition=opponent_switch_intent(b)
+	if not reposition.is_empty():return reposition
+	var legal=enemy_legal_damaging(b);var name=str(plan.get("move",""))
 	var scripted=b.kind in ["training","boss","astral_guardian","dark_guardian","last_call"] or not Phenomena.id(b).is_empty()
 	var attack=not name.is_empty()
 	var authored_legal=scripted and attack and data.moves.has(name) and int(data.moves[name].get("power",0))>0 and int(b.enemy.pp.get(name,data.moves[name].get("pp",0)))>0
@@ -3230,6 +3255,17 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 		if int(b.turn)==0 and b.observed:msg+=" · RHEA: Good. That's a reading, not a guess."
 		elif int(b.turn)==2:msg+=" · RHEA: Let's see whether that works twice." if b.recent_repeat else " · RHEA: Interesting. I didn't expect that reaction."
 	var plan=committed_plan if not committed_plan.is_empty() else enemy_intent();var intent=plan.kind;var name=plan.move
+	if intent=="switch":
+		var slot=int(plan.get("target_index",-1))
+		if not b.get("tactical_switch",false) or slot<0 or slot>=b.enemy_queue.size() or int(b.enemy_queue[slot].hp)<=0:return {"ok":false}
+		var prior=b.enemy
+		b.enemy=b.enemy_queue[slot];b.enemy_queue[slot]=prior
+		b.turn+=1;b.last_switch_turn=b.turn;b.charging=false
+		for key in ["suppression","fear","mark","enemy_guard"]:b.status[key]=0
+		for key in ["observed","synced","suppressed","scanned","repeat","marked","feared"]:b[key]=false
+		learn(str(b.enemy.id));note(msg+" · Rhea recalls "+data.entities[prior.id].name+" and sends "+data.entities[b.enemy.id].name+".")
+		return {"ok":true,"opponent_changed":true,"enemy_action":"switch","voluntary_switch":true,"previous":prior.id,"next":b.enemy.id}
+
 	if interrupted and (b.charging or (intent=="charge" and b.last=="Force Arrest")):
 		b.charging=false;b.turn+=1;age_enemy_status(b);note(msg+" · Carrier surge interrupted!");return {"ok":true,"enemy_action":"interrupted"}
 	if intent=="settle":
@@ -3401,6 +3437,10 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		if p.pp[arg]<=0:note("Technique exhausted.");return {"ok":false}
 		p.pp[arg]-=1
 	var repeated=b.last==arg;b.recent_repeat=repeated;var ef=m.get("effect","")
+	var tactical_feedback=""
+	if ef=="consume_mark" and Rules.timer(b,"mark")>0:tactical_feedback="MARK CONSUMED · +50%"
+	elif ef=="guard_break" and Rules.timer(b,"enemy_guard")>0:tactical_feedback="WARD BROKEN"
+	elif ef=="bonus_charge" and b.charging:tactical_feedback="CHARGE EXPLOITED · +50%"
 	var amount=int(move_details(arg).damage)
 	if Phenomena.id(b) in ["AWE-034","AWE-028","AWE-125","AWE-085","AWE-093","AWE-043","AWE-031"] and int(m.get("power",0))>0:
 		b.guard=false;b.status.guard=0
@@ -3452,7 +3492,9 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		b.turn+=1;age_enemy_status(b);note("Strain exhausted the active partner. A conscious partner steps forward.")
 		response={"ok":true,"enemy_action":"none","enemy_damage":0}
 	else:response=enemy_turn(arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef in ["suppress","interrupt_charge"] or (b.kind=="boss" and ef=="observe" and carrier_protocol().count==3),announced)
-	response.player_damage=before-after;response.enemy_hp_after_player=after;response.player_healed=healed;response.player_hp_after_player=hp_after_player;response.player_recoil=recoil;return response
+	response.player_damage=before-after;response.enemy_hp_after_player=after;response.player_healed=healed;response.player_hp_after_player=hp_after_player;response.player_recoil=recoil
+	if not tactical_feedback.is_empty():response.tactical_feedback=tactical_feedback
+	return response
 func portable_record()->PackedByteArray:
 	return JSON.stringify({"native_version":1,"case":g}).to_utf8_buffer()
 func stage_portable_record(bytes:PackedByteArray)->Dictionary:
@@ -3763,6 +3805,12 @@ func load_case(path=SAVE_PATH)->bool:
 		if not b is Dictionary or not b.get("enemy") is Dictionary or not data.entities.has(b.enemy.get("id")):return false
 		if b.has("arsenal") and not b.arsenal is bool:return false
 		if b.has("episteme") and not b.episteme is bool:return false
+		if b.has("tactical_switch") and (not b.tactical_switch is bool or not b.tactical_switch or b.kind!="rival_rematch"):return false
+		if b.has("last_switch_turn"):
+			var turn_value=b.last_switch_turn
+			if not b.get("tactical_switch",false) or not (turn_value is int or turn_value is float) or turn_value!=int(turn_value) or turn_value<0 or turn_value>int(b.turn):return false
+			b.last_switch_turn=int(turn_value)
+
 		if b.has("adversary") and not b.adversary is bool:return false
 		if not Phenomena.valid(b,str(c.map)):return false
 		var member_ids=c.party.map(func(u):return str(u.specimen_id))

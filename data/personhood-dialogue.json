@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "HUMANITY III authored contextual supplement, current 062 semantic binding",
+  "source": "HUMANITY III authored contextual supplement, current 062 semantic binding + VESTIGIA cross-domain and human consequence scenes",
   "intro": {
     "id": "officer_intro",
     "role": "officer",
@@ -944,6 +944,438 @@
           "speaker": "ADRIAN MERCER",
           "role": "officer",
           "text": "Don't feel like you have to pretend this place makes sense. I've been here long enough to know which doors are trouble, and I still ask Vale when I don't understand something. You'll be fine if you ask questions.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_mercer_appointment",
+      "role": "officer",
+      "points": [
+        "register",
+        "deploy"
+      ],
+      "guard": "appointment_record",
+      "label": "My appointment",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "I found the appointment review. Why did my clearance arrive before my identity was verified?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Someone approved it. That's all I can establish. The ordinary checks came back, but the sequence was wrong.",
+          "pose": "talk",
+          "expression": "concern"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Am I supposed to be worried?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "I'd rather you ask. If anyone tells you the record settles who you are, ask them to show their work. That includes me.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_mercer_meridian",
+      "role": "officer",
+      "points": [
+        "deploy",
+        "register"
+      ],
+      "guard": "meridian_review",
+      "label": "Meridian and custody",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Rao wanted the trace. Why did you shut that down?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Because I've seen an investigation become a dispute over who gets to keep the person at the center of it.",
+          "pose": "talk",
+          "expression": "concern"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "She may be right about independent review. But a copy of a reading and access to a recruit aren't the same thing.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Will you let her see the reading?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "I'll argue for that. I'll also have to answer for the people in the room. I don't expect those decisions to be clean.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_vale_meridian",
+      "role": "vale",
+      "points": [
+        "training",
+        "briefing"
+      ],
+      "guard": "meridian_review",
+      "label": "Two independent readings",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Meridian saw the same mismatch. Does that mean your theory was wrong?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "It means our instruments aren't the whole story. Which is exciting, and I wish I could be excited under different circumstances.",
+          "pose": "talk",
+          "expression": "concern"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "The motel carried information without a transmitter. Our departure and the station's arrival disagreed. Those facts may be related. They are not yet an explanation.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "What will settle it?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "A prediction we can test without sending somebody else through a doorway. I can work with Rao on that, if we can both agree what counts as evidence.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_vale_survey",
+      "role": "vale",
+      "points": [
+        "training",
+        "briefing"
+      ],
+      "guard": "astral_archive_record",
+      "label": "The old survey mark",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "There was a survey mark in the Astral Archive. It looked like someone had been there before.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "I've read your record. I'd love to know who made it. You did exactly the right thing by writing 'provenance uncertain.'",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "You don't think it's a Directorate mark?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "I don't know. If we decide that now we'll start seeing our own history everywhere. Keep the question open.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_rhea_protect",
+      "role": "rhea",
+      "points": [
+        "rival",
+        "rhea-closing",
+        "rhea-field",
+        "rhea-midpoint",
+        "rhea-thirteen"
+      ],
+      "guard": "after_protect",
+      "label": "What we protected",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Were we right to leave Room XIII intact?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "Noor got to choose where she slept. Cal didn't have to give up the recording. Inez was allowed to keep a part of her life that wasn't ours.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "That doesn't make the room safe forever. It means we owe them a way to ask for help if it changes again.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "And if the Directorate asks to take it?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "Then we tell them what happened. All of it. Not just the bits that make it convenient.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_rhea_monitor",
+      "role": "rhea",
+      "points": [
+        "rival",
+        "rhea-closing",
+        "rhea-field",
+        "rhea-midpoint",
+        "rhea-thirteen"
+      ],
+      "guard": "after_monitor",
+      "label": "What we promised",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "I keep thinking about our monitoring agreement.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "Me too. A visit can be a comfort the first time and an intrusion the tenth. We can't treat consent as something filed once.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "If Mara calls us, we listen. If the guests ask us to stop, we have to deal with that as a real decision, not an obstacle to the report.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_rhea_secure",
+      "role": "rhea",
+      "points": [
+        "rival",
+        "rhea-closing",
+        "rhea-field",
+        "rhea-midpoint",
+        "rhea-thirteen"
+      ],
+      "guard": "after_secure",
+      "label": "What safety cost",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Do you think securing the room was too much?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "I think we saw a dangerous thing and made a difficult call. I also saw the guests watching us put distance between them and a place they'd trusted.",
+          "pose": "talk",
+          "expression": "concern"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "Mara shouldn't have to chase us for updates. If we promise they're safe, we need to keep showing up.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_mara_key",
+      "role": "mara",
+      "points": [
+        "clerk"
+      ],
+      "guard": "key_relation",
+      "label": "The spare key",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "The key stayed here while the latch recorded its impression. Have you kept it?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "The tray stays behind the desk. I've had guests ask why I won't move it. I tell them it's the one thing in this place that knows where it belongs.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "What I need to know is who to call if it starts again. Not another person who'll hand me a number and go home.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_june_station",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "station_recovery",
+      "label": "Waiting",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "When you were at the station, what did you think you'd find at the other end?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "At first I thought someone would announce my name. Then I started hoping they wouldn't.",
+          "pose": "talk",
+          "expression": "sad"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "At Lost Property I recognized the bag. That helped. A little ordinary thing that hadn't learned to tell me what to do.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Is there anything you want to do now?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Finish a cup of coffee while it's still hot. Rhea's already threatened to make it for me.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_june_future",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "future_return",
+      "label": "A date that hasn't happened",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "The return record has my number and a date that hasn't happened. It doesn't make any sense.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "I remember being told I was leaving when I knew I wasn't. The paperwork was more certain than me.",
+          "pose": "talk",
+          "expression": "concern"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Maybe this is different. I don't know. But you don't have to live as if the date already belongs to you.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "That's... helpful.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Good. If anybody starts speaking about your future like it's finished, come find me.",
           "pose": "talk",
           "expression": "neutral"
         }
