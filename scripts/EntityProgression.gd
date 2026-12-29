@@ -4,7 +4,7 @@ const MAX_LEVEL=20
 const XP_STEP=14
 # Existing phenomenon-specific encounter techniques are also the learnable
 # identities of bound partners. Starter family thresholds remain separate.
-const SIGNATURES={"AWE-001":"Shared Signal","AWE-002":"Feedback Loop","AWE-003":"Feedback Loop","AWE-004":"Pattern Lock","AWE-005":"Resonant Lattice","AWE-006":"Resonant Lattice","AWE-007":"Aperture","AWE-008":"Impossible Angle","AWE-009":"Impossible Angle","AWE-010":"Chromatic Sweep","AWE-013":"Hyphal Touch","AWE-022":"Hinge Lock","AWE-028":"Umbra Bite","AWE-037":"Dead Air","AWE-061":"Object Shift","AWE-063":"Dead Air","AWE-064":"Dead Air","AWE-109":"Aperture","AWE-110":"Impossible Angle","AWE-125":"Quiet Ruin","AWE-129":"Doorway Slip"}
+const SIGNATURES={"AWE-001":"Shared Signal","AWE-002":"Feedback Loop","AWE-003":"Feedback Loop","AWE-004":"Pattern Lock","AWE-005":"Resonant Lattice","AWE-006":"Resonant Lattice","AWE-007":"Aperture","AWE-008":"Impossible Angle","AWE-009":"Impossible Angle","AWE-010":"Chromatic Sweep","AWE-016":"Whiteout","AWE-085":"Prism Ray","AWE-093":"Night Shelter","AWE-013":"Hyphal Touch","AWE-022":"Hinge Lock","AWE-028":"Umbra Bite","AWE-037":"Dead Air","AWE-061":"Object Shift","AWE-063":"Dead Air","AWE-064":"Dead Air","AWE-109":"Aperture","AWE-110":"Impossible Angle","AWE-125":"Quiet Ruin","AWE-129":"Doorway Slip"}
 const FAMILIES={
 	"FAM-001":{"first":"Shared Signal","second":"Feedback Loop","growth":{"atk":1,"def":1,"sp":3,"res":1,"spd":2},"forms":["AWE-001","AWE-002","AWE-003"]},
 	"FAM-002":{"first":"Pattern Lock","second":"Resonant Lattice","growth":{"atk":1,"def":2,"sp":1,"res":3,"spd":1},"forms":["AWE-004","AWE-005","AWE-006"]},

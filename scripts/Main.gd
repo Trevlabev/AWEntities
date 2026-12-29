@@ -243,7 +243,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.40 ALPHA  /  THE LAST DEPARTURE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.41 ALPHA  /  LIVING ECOLOGY",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -789,11 +789,33 @@ func refresh_key_environment(objects:Node2D):
 		var ledger=objects.get_node_or_null("Point_key-staff-ledger")
 		if is_instance_valid(ledger):ledger.visible=open
 const AftercareField=preload("res://scripts/AftercareField.gd")
+func refresh_habitat(objects:Node):
+	var point=state.habitat_point()
+	var old=objects.get_node_or_null("HabitatManifestation") as Sprite2D
+	if is_instance_valid(old):
+		if not point.is_empty() and old.get_meta("point",{}).get("id")==point.id:return
+		idle_field=idle_field.filter(func(row):return is_instance_valid(row.node) and row.node!=old)
+		objects.remove_child(old);old.queue_free()
+	if point.is_empty():return
+	var actor=Sprite2D.new();actor.name="HabitatManifestation";actor.texture=texture(point.asset)
+	actor.position=foot(Vector2i(point.x,point.y));actor.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var used=actor.texture.get_image().get_used_rect()
+	if used.size.x<=0 or used.size.y<=0:actor.queue_free();return
+	actor.region_enabled=true;actor.region_rect=Rect2(used);actor.region_filter_clip_enabled=true
+	actor.scale=Vector2.ONE*minf(38.0/used.size.x,34.0/used.size.y);actor.offset=Vector2(0,-used.size.y/2.0)
+	actor.set_meta("point",point);objects.add_child(actor);configure_creature_pose(actor,str(point.entity))
+	idle_field.append({"node":actor,"offset":actor.offset,"phase":float(actor.position.x)*.023})
+	# Small neutral field tag distinguishes a free encounter from a quest goal.
+	var tag=label("WILD",Vector2(-20,-43),Vector2(40,12),9,Color("#d8e4bc"));tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	# Use an independent, unscaled node so the tag is legible at game scale.
+	var tag_root=Node2D.new();tag_root.name="HabitatTag";tag_root.scale=Vector2.ONE/actor.scale;actor.add_child(tag_root);tag_root.add_child(tag)
+
 func refresh_field_objects():
 	if not is_instance_valid(world):return
 	var incident=world.get_node_or_null("LastCallField")
 	if incident:incident.refresh()
 	var objects=world.get_node("Objects")
+	refresh_habitat(objects)
 	if state.g.map==State.Interstice.MAP:refresh_interstice_occupants(objects)
 	refresh_key_environment(objects)
 	if state.g.map=="lab":
@@ -1437,7 +1459,7 @@ func analog_direction(x:float,y:float)->Vector2i:
 	return Vector2i(signi(int(signf(x))),0) if absf(x)>=absf(y) else Vector2i(0,signi(int(signf(y))))
 func do_step(d:Vector2i):
 	if not running or busy or modal or battle_animating:return
-	var prev=state.position();var prev_map=state.g.map;var prev_progress=int(state.g.annexProgress)
+	var prev=state.position();var prev_map=state.g.map;var prev_progress=int(state.g.annexProgress);var prev_spawn=int(state.g.ecology.serial)
 	var first_departure=prev_map=="operations" and not state.g.visited.has("road")
 	var first_motel=prev_map=="road" and not state.g.visited.has("motel")
 	if not state.step(d.x,d.y):
@@ -1483,7 +1505,7 @@ func do_step(d:Vector2i):
 		,0.0,1.0,step_time)
 	await motion.finished
 	busy=false;refresh_hud()
-	if int(state.g.annexProgress)!=prev_progress or movement_unwritten>=8:flush_movement()
+	if int(state.g.annexProgress)!=prev_progress or int(state.g.ecology.serial)!=prev_spawn or movement_unwritten>=8:flush_movement()
 var starter_trace_drag=false
 var starter_trace_last=""
 func trace_node_at(pos:Vector2)->String:
@@ -2836,14 +2858,20 @@ func show_presentation_settings():
 	if not running or battle_animating or state.g.battle!=null:return
 	modal=true;new_layer();layer.name="PresentationSettings"
 	bureau_surface(layer,Vector2(18,14),Vector2(444,260),BureauTheme.RED,33)
-	layer.add_child(label("DISPLAY & DIALOGUE   /   PERSONNEL",Vector2(28,22),Vector2(420,24),17,PAPER))
+	layer.add_child(label("FIELD PREFERENCES   /   PERSONNEL",Vector2(28,22),Vector2(420,24),17,PAPER))
 	layer.add_child(label("DIALOGUE TEXT SPEED",Vector2(28,55),Vector2(420,18),12,GOLD))
 	var i=0
 	for mode in TEXT_RATES:
 		var value=str(mode);var b=button(value.to_upper()+(" · ACTIVE" if text_speed==value else ""),Vector2(28+i*105,77),Vector2(101,29),func():text_speed=value;save_presentation_preferences();show_presentation_settings());layer.add_child(b);i+=1
-	var help=label("Continue reveals unfinished text first. Press it again to advance the conversation.",Vector2(28,111),Vector2(420,35),12,PAPER);help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(help)
-	layer.add_child(button("SCENE MOTION: REDUCED" if reduced_scene_motion else "SCENE MOTION: STANDARD",Vector2(28,154),Vector2(420,28),toggle_field_motion))
-	var expl=label("Reduces camera reframing, animated cinematic weather and speaker gestures. Gameplay effects remain visible.",Vector2(28,185),Vector2(420,35),11,BureauTheme.STEEL);expl.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(expl)
+	var help=label("Continue reveals unfinished text first. Press it again to advance the conversation.",Vector2(28,109),Vector2(420,30),12,PAPER);help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(help)
+	layer.add_child(button("SCENE MOTION: REDUCED" if reduced_scene_motion else "SCENE MOTION: STANDARD",Vector2(28,142),Vector2(420,25),toggle_field_motion))
+	var ecology=button("ROAMING ENTITIES: "+("ON" if state.g.ecology.enabled else "OFF"),Vector2(28,172),Vector2(420,25),func():
+		var prior:bool=state.g.ecology.enabled
+		if state.set_ecology_enabled(not prior):
+			if not state.save_case():state.set_ecology_enabled(prior)
+			refresh_field_objects();show_presentation_settings())
+	ecology.name="HabitatEcologyToggle";layer.add_child(ecology)
+	var expl=label("Optional wild manifestations appear during exploration. Story encounters are unchanged.",Vector2(28,200),Vector2(420,24),10,BureauTheme.STEEL);expl.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(expl)
 	layer.add_child(button("BACK TO TERMINAL",Vector2(28,230),Vector2(205,28),show_menu))
 	layer.add_child(button("RETURN TO FIELD",Vector2(243,230),Vector2(205,28),close_panel))
 func show_audio_settings():

@@ -1,0 +1,79 @@
+extends RefCounted
+# Deterministic regional encounter policy; State retains all mutations and presentation.
+# Every result is computed from prior persisted state and legal native cell candidates.
+# This never alters the authored reference registries or begins a battle.
+const MOD=2147483647
+static func fresh(seed:int)->Dictionary:
+ return {"enabled":true,"seed":clampi(seed,1,MOD-1),"serial":0,"regions":{}}
+static func roll(seed:int)->int:
+ return posmod(seed*48271,MOD)
+static func region()->Dictionary:return {"steps":0,"cooldown":0,"spawn":null,"observed":[]}
+static func step(prior:Dictionary,map_id:String,h:Dictionary,candidates:Array,player:Vector2i)->Dictionary:
+ var out=prior.duplicate(true)
+ if not out.enabled:return out
+ if not out.regions.has(map_id):out.regions[map_id]=region()
+ var r=out.regions[map_id]
+ # The same visible species persists between sessions or region transitions.
+ # It is never created on the recruit, an authored encounter, doorway or an invalid cell.
+ if r.spawn!=null:return out
+ if r.cooldown>0:r.cooldown-=1;return out
+ r.steps=mini(120,int(r.steps)+1)
+ candidates=candidates.filter(func(q):return q is Vector2i and abs(q.x-player.x)+abs(q.y-player.y)>=2)
+ if r.steps<int(h.min_steps) or candidates.is_empty():return out
+ var allowed=h.entries.filter(func(e):return e.get("status","")=="eligible")
+ if allowed.is_empty():return out
+ out.seed=roll(int(out.seed))
+ var chance=mini(int(h.max_percent),int(h.base_percent)+(r.steps-int(h.min_steps))*int(h.increment_percent))
+ if int(out.seed)%100>=chance:return out
+ var total=0
+ for e in allowed:total+=int(e.weight)
+ out.seed=roll(int(out.seed));var choice=int(out.seed)%total;var entry=allowed[0]
+ for e in allowed:
+  if choice<int(e.weight):entry=e;break
+  choice-=int(e.weight)
+ out.seed=roll(int(out.seed));var pos=candidates[int(out.seed)%candidates.size()]
+ out.serial+=1;r.spawn={"species":str(entry.species),"x":int(pos.x),"y":int(pos.y),"serial":out.serial,"read":false}
+ r.steps=0;return out
+static func consume(prior:Dictionary,map_id:String,h:Dictionary)->Dictionary:
+ var out=prior.duplicate(true)
+ if not out.regions.has(map_id) or out.regions[map_id].spawn==null:return out
+ var r=out.regions[map_id];r.spawn=null;r.steps=0;r.cooldown=int(h.cooldown_steps)
+ return out
+
+static func whole(n:Variant)->bool:return (n is int or n is float) and int(n)==n
+static func eligible(h:Dictionary,id:String)->bool:return h.get("entries",[]).any(func(x):return x.get("species")==id and x.get("status")=="eligible")
+static func read(prior:Dictionary,map_id:String)->Dictionary:
+ var out=prior.duplicate(true)
+ if not out.enabled or not out.regions.has(map_id):return {"state":out,"first":false,"ok":false}
+ var r=out.regions[map_id];var spawn=r.spawn
+ if spawn==null or spawn.read:return {"state":out,"first":false,"ok":false}
+ var first=not r.observed.has(spawn.species)
+ if first:r.observed.append(spawn.species)
+ spawn.read=true;return {"state":out,"first":first,"ok":true}
+static func valid(v:Variant,habitats:Dictionary,maps:Dictionary)->bool:
+ if not v is Dictionary or v.size()!=4 or not v.get("enabled") is bool or not whole(v.get("seed")) or v.seed<1 or v.seed>=MOD or not whole(v.get("serial")) or v.serial<0 or not v.get("regions") is Dictionary:return false
+ var serials=[]
+ for key in v.regions:
+  if not habitats.has(key) or not maps.has(key):return false
+  var h=habitats[key];var r=v.regions[key];var m=maps[key]
+  if not r is Dictionary or r.size()!=4 or not whole(r.get("steps")) or r.steps<0 or r.steps>120 or not whole(r.get("cooldown")) or r.cooldown<0 or r.cooldown>h.cooldown_steps or not r.get("observed") is Array or not r.has("spawn"):return false
+  var seen=[]
+  for id in r.observed:
+   if not id is String or not eligible(h,id) or seen.has(id):return false
+   seen.append(id)
+  var p=r.spawn
+  if p==null:continue
+  if not p is Dictionary or p.size()!=5 or not p.get("species") is String or not eligible(h,p.species) or not whole(p.get("x")) or not whole(p.get("y")) or not whole(p.get("serial")) or p.serial<1 or p.serial>v.serial or serials.has(p.serial) or not p.get("read") is bool or r.cooldown!=0 or r.steps!=0:return false
+  if p.read and not seen.has(p.species):return false
+  serials.append(p.serial)
+  if p.x<0 or p.y<0 or p.x>=m.width or p.y>=m.height:return false
+  if not m.walk[int(p.y)*int(m.width)+int(p.x)] or m.points.any(func(q):return q.x==p.x and q.y==p.y) or m.doors.any(func(q):return q.x==p.x and q.y==p.y):return false
+ return true
+# JSON numeric fields decode as floats; restore canonical integer identity after validation.
+static func normalized(v:Variant,habitats:Dictionary,maps:Dictionary)->Dictionary:
+ if not valid(v,habitats,maps):return {}
+ var out=v.duplicate(true);out.seed=int(out.seed);out.serial=int(out.serial)
+ for key in out.regions:
+  var r=out.regions[key];r.steps=int(r.steps);r.cooldown=int(r.cooldown)
+  if r.spawn!=null:r.spawn.x=int(r.spawn.x);r.spawn.y=int(r.spawn.y);r.spawn.serial=int(r.spawn.serial)
+ return out

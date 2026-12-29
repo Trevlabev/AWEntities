@@ -3,6 +3,17 @@ extends RefCounted
 # canonical, already committed observations and battle state. State owns writes.
 const SITES={
  "road:wild10":"AWE-010",
+ "road:habitat-AWE-010":"AWE-010",
+ "road:habitat-AWE-013":"AWE-013",
+ "road:habitat-AWE-028":"AWE-028",
+ "clearing:habitat-AWE-013":"AWE-013",
+ "clearing:habitat-AWE-037":"AWE-037",
+ "dark_street:habitat-AWE-028":"AWE-028",
+ "clearing:habitat-AWE-014":"AWE-014",
+ "astral:habitat-AWE-109":"AWE-109",
+ "astral:habitat-AWE-016":"AWE-016",
+ "dark_street:habitat-AWE-085":"AWE-085",
+ "dark_street:habitat-AWE-093":"AWE-093",
  "road:wild13":"AWE-013",
  "road:wild37":"AWE-037",
  "road:wild28":"AWE-028",
@@ -22,6 +33,11 @@ static func valid(b:Dictionary,map_id:String)->bool:
  return b.field_site is String and not id(b).is_empty() and b.field_site.begins_with(map_id+":")
 static func ready(b:Dictionary)->bool:
  match id(b):
+  "AWE-016":return b.scanned and b.synced
+  "AWE-085":return b.observed and b.guard
+  "AWE-093":return b.scanned and b.guard
+  "AWE-109":return b.observed and b.scanned
+  "AWE-014":return b.scanned and int(b.status.suppression)>0
   "AWE-010":return b.observed and (b.synced or b.enemy.hp*2<=b.enemy.maxHp)
   "AWE-013":return b.scanned
   "AWE-037":return b.observed and int(b.status.suppression)>0
@@ -32,6 +48,11 @@ static func ready(b:Dictionary)->bool:
  return false
 static func hint(b:Dictionary)->String:
  match id(b):
+  "AWE-016":return "Scan the advance image, then Reconcile its signal." if not ready(b) else "Future trace aligned. Standard anchor."
+  "AWE-085":return "Observe the tail aperture, then Guard without forcing a passage." if not ready(b) else "Safe opening. Standard anchor."
+  "AWE-093":return "Scan the bitten shadow, then Guard without attacking." if not ready(b) else "Stable shadow edge. Standard anchor."
+  "AWE-109":return "Observe the displaced image and Scan Field to compare both positions." if not ready(b) else "Positions reconciled. Dimensional anchor."
+  "AWE-014":return "Scan the network, then Disrupt before it grows back." if not ready(b) else "Network isolated. Material anchor."
   "AWE-010":return "Observe its outline, then Reconcile or weaken it." if not ready(b) else "Outline stable. Material anchor can bind safely."
   "AWE-013":return "Scan Field to disconnect the colony's regenerating roots." if not ready(b) else "Roots mapped. Material anchor can bind safely."
   "AWE-037":return "Observe the carrier, then Disrupt and bind before it returns." if not ready(b) else "Carrier damped NOW. Use an Isolation anchor."
@@ -41,12 +62,22 @@ static func hint(b:Dictionary)->String:
   "AWE-125":return "Guard, then Reconcile without attacking." if not ready(b) else "It accepts your presence. Dimensional anchor can bind safely."
  return ""
 static func protocol_label(b:Dictionary,fallback:String)->String:
- return {"AWE-010":"Outline","AWE-013":"Network","AWE-037":"Suppression","AWE-028":"Appeasement","AWE-061":"Recursion","AWE-022":"Boundary","AWE-125":"Trust"}.get(id(b),fallback)
+ return {"AWE-016":"Future Trace","AWE-085":"Passage","AWE-093":"Shadow Boundary","AWE-109":"Indirect Observation","AWE-014":"Isolation","AWE-010":"Outline","AWE-013":"Network","AWE-037":"Suppression","AWE-028":"Appeasement","AWE-061":"Recursion","AWE-022":"Boundary","AWE-125":"Trust"}.get(id(b),fallback)
 static func guaranteed_anchor(b:Dictionary)->String:
  if not ready(b):return ""
- return {"AWE-010":"Material","AWE-013":"Material","AWE-037":"Isolation","AWE-028":"Standard","AWE-061":"Material","AWE-022":"Dimensional","AWE-125":"Dimensional"}.get(id(b),"")
+ return {"AWE-016":"Standard","AWE-085":"Standard","AWE-093":"Standard","AWE-109":"Dimensional","AWE-014":"Material","AWE-010":"Material","AWE-013":"Material","AWE-037":"Isolation","AWE-028":"Standard","AWE-061":"Material","AWE-022":"Dimensional","AWE-125":"Dimensional"}.get(id(b),"")
 static func damage_scale(b:Dictionary,name:String,m:Dictionary)->float:
  match id(b):
+  "AWE-016":
+   if not b.scanned:return .48
+  "AWE-085":
+   if not b.observed:return .6
+  "AWE-093":
+   if not b.scanned:return .55
+  "AWE-109":
+   if not b.observed or not b.scanned:return .55
+  "AWE-014":
+   if not b.scanned:return .5
   "AWE-010":
    if not b.observed:return .35 if b.difficulty!="Narrative" else .6
   "AWE-013":
@@ -74,6 +105,28 @@ static func plan(b:Dictionary)->Dictionary:
  if b.charging:
   return {"kind":"surge","move":"Dead Air","caption":"CARRIER SURGE / Disrupt"} if phenotype=="AWE-037" else {}
  match phenotype:
+  "AWE-016":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"FUTURE TRACE ALIGNED / Standard anchor"}
+   if b.scanned and not b.synced:return {"kind":"test","move":"Strike","caption":"ADVANCE TRACE / Reconcile"}
+   if turn%3==0:return {"kind":"ward","move":"","caption":"FUTURE IMAGE / Scan Field","counter":"Scan Field"}
+   return {"kind":"attack","move":"Prism Ray","caption":"FUTURE IMAGE / Scan Field"}
+  "AWE-085":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"SAFE OPENING / Standard anchor"}
+   if b.observed:return {"kind":"test","move":"Strike","caption":"PASSAGE OPENING / Guard"}
+   return {"kind":"ward","move":"","caption":"VEILED APERTURE / Observe","counter":"Observe"} if turn%2==0 else {"kind":"attack","move":"Prism Ray","caption":"VEILED APERTURE / Observe"}
+  "AWE-093":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"SHADOW BOUNDARY STABLE / Standard anchor"}
+   if b.scanned:return {"kind":"pounce","move":"Night Run","caption":"SHADOW FEEDING / Guard"}
+   if b.enemy.hp<b.enemy.maxHp and turn%2==0:return {"kind":"recover","move":"","caption":"SHADOW RECONSTRUCTS / Scan Field"}
+   return {"kind":"attack","move":"Night Run","caption":"LOST SHADOW / Scan Field"}
+  "AWE-109":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"POSITIONS RECONCILED / Dimensional anchor"}
+   if not b.observed:return {"kind":"ward","move":"","caption":"DISPLACED IMAGE / Observe","counter":"Observe"}
+   return {"kind":"test","move":"Fold","caption":"COMPARE THE TWO POSITIONS / Scan Field"}
+  "AWE-014":
+   if int(b.status.suppression)>0 and b.scanned:return {"kind":"settle","move":"","caption":"NETWORK ISOLATED / Material anchor"}
+   if not b.scanned and b.enemy.hp<b.enemy.maxHp:return {"kind":"recover","move":"","caption":"NETWORK REGENERATES / Scan Field"}
+   return {"kind":"attack","move":"Spore Veil","caption":"NETWORK MAPPED / Disrupt" if b.scanned else "CONNECTED NETWORK / Scan Field"}
   "AWE-010":
    if repeated and b.observed:return {"kind":"reframe","move":"","caption":"OUTLINE SHIFTS / Observe"}
    if advanced and not b.observed and turn%3==0:return {"kind":"ward","move":"","caption":"INK WARD / Observe","counter":"Observe"}

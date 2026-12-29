@@ -1,0 +1,63 @@
+{
+  "source": "GreenKappa Labs original generated atlas, produced December 28 2026 for AWEntities; original source retained owner-only; no ROM/game assets used; reference only existing first-party AWEntities sprites",
+  "source_sha256": "53c4acad2fdfb642a09e48ea9c55a84eaa148520d1b6651ae655ad517244e808",
+  "asset_ids": [
+    {
+      "entity": "AWE-016",
+      "name": "Flickit",
+      "runtime": [
+        {
+          "path": "assets/sprites/AWE-016-back.png",
+          "sha256": "67a53f3c20ca640b0a1f1ea1de08e64ea5b7779083ca6f1fd44ed1d04591b525"
+        },
+        {
+          "path": "assets/sprites/AWE-016-front.png",
+          "sha256": "4424a502893ca3408cd6fb131b28329f8c6e20e5ffb527be82be8092c2a4bade"
+        },
+        {
+          "path": "assets/sprites/AWE-016-icon.png",
+          "sha256": "f8df030cc286cb50edf9f4aa8c6d055e77d293f24d88261782e18bd7cda2c35c"
+        }
+      ],
+      "qualification": "Native color/alpha/geometry and phenotype integration; runtime derivatives 512px front/back, 64px icon."
+    },
+    {
+      "entity": "AWE-085",
+      "name": "Lanternit",
+      "runtime": [
+        {
+          "path": "assets/sprites/AWE-085-back.png",
+          "sha256": "197ee00f9737f573b1918b0973cc3cb1ee2f5dd028fd76cb1c51f776ae828157"
+        },
+        {
+          "path": "assets/sprites/AWE-085-front.png",
+          "sha256": "012a9ba3784cc224d3f1a840c55ba6208df9a25d19d303c8dfdfa093c9c09508"
+        },
+        {
+          "path": "assets/sprites/AWE-085-icon.png",
+          "sha256": "9a8356b5aa73edd9bd259a9b1dddaee07df8a5e60417639657778e6902e88432"
+        }
+      ],
+      "qualification": "Native color/alpha/geometry and phenotype integration; runtime derivatives 512px front/back, 64px icon."
+    },
+    {
+      "entity": "AWE-093",
+      "name": "Vantling",
+      "runtime": [
+        {
+          "path": "assets/sprites/AWE-093-back.png",
+          "sha256": "5bbf18dbf118261d8583cde4f108dcd418fe310444b4d9899577da524c143d97"
+        },
+        {
+          "path": "assets/sprites/AWE-093-front.png",
+          "sha256": "a822eeabae952bc14f8675f8130817e6a02376ee0b091ad049f5f30cfcb4d503"
+        },
+        {
+          "path": "assets/sprites/AWE-093-icon.png",
+          "sha256": "b308e06ca4555f1ea733929a55bea6a867917b3004c73636e60943f1d59ba210"
+        }
+      ],
+      "qualification": "Native color/alpha/geometry and phenotype integration; runtime derivatives 512px front/back, 64px icon."
+    }
+  ]
+}

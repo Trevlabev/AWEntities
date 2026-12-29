@@ -1,4 +1,5 @@
 extends RefCounted
+const Ecology=preload("res://scripts/HabitatEcology.gd")
 const ReturnSpine=preload("res://scripts/ReturnSpine.gd")
 const AstralTopology=preload("res://scripts/AstralTopology.gd")
 const DarkTopology=preload("res://scripts/DarkTopology.gd")
@@ -43,6 +44,7 @@ var elevator_definition:Dictionary
 var midpoint_definition:Dictionary
 var witness_interviews:Dictionary
 var field_phenomena:Dictionary
+var habitats:Dictionary
 var realm_story:Dictionary
 var aftercare_definition:Dictionary
 var liminal_story:Dictionary
@@ -93,6 +95,7 @@ func _init():
 	midpoint_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/rhea-midpoint.json"))
 	witness_interviews=JSON.parse_string(FileAccess.get_file_as_string("res://data/witness-interviews.json"))
 	field_phenomena=JSON.parse_string(FileAccess.get_file_as_string("res://data/field-phenomena.json"))
+	habitats=JSON.parse_string(FileAccess.get_file_as_string("res://data/habitat-ecology.json")).habitats
 	realm_story=JSON.parse_string(FileAccess.get_file_as_string("res://data/realm-story.json"))
 	aftercare_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/twelve-pines-aftercare.json"))
 	liminal_story=JSON.parse_string(FileAccess.get_file_as_string("res://data/liminal-story.json"))
@@ -107,6 +110,7 @@ func new_case():
 	g.vestibule=Specimens.fresh()
 	g.directExposure=DirectExposure.fresh()
 	g.xpShare=true
+	g.ecology=Ecology.fresh(1+posmod(Time.get_ticks_usec(),Ecology.MOD-1))
 	g.supplies=INITIAL_SUPPLIES.duplicate(true)
 	g.liminalChapter=Liminal.fresh()
 	g.returnSpine=ReturnSpine.fresh()
@@ -211,9 +215,53 @@ func point_available(id:String)->bool:
 	if id==antechamber_definition.memory:return g.antechamber in ["open","filed"]
 	if id==midpoint_definition.point:return flag("deployed") and flag("roomAccess")
 	return id!=rhea_definition.object or not bool(g.rheaCase.found)
+# A manifestation is an optional, non-blocking native field point. Static
+# authored points and exits retain priority. No mutation of the map registry.
+func habitat_point()->Dictionary:
+	if not g.ecology.enabled or not habitats.has(g.map) or not flag("deployed"):return {}
+	var spawn=g.ecology.regions.get(g.map,{}).get("spawn")
+	if spawn==null:return {}
+	return {"id":"wild-habitat-"+str(spawn.serial),"x":spawn.x,"y":spawn.y,"kind":"wild","entity":spawn.species,"asset":spawn.species+"-front","label":data.entities[spawn.species].name+" · WILD","habitat":true}
+func field_points()->Array:
+	var points=map_data().points.duplicate()
+	var spawn=habitat_point()
+	if not spawn.is_empty():points.append(spawn)
+	return points
+func set_ecology_enabled(enabled:bool)->bool:
+	if g.battle!=null or direct_exposure_active():return false
+	g.ecology.enabled=enabled;return true
+func habitat_candidates()->Array:
+	var m=map_data();var origin=position()
+	var reached={origin:0};var queue=[origin];var cursor=0;var candidates=[]
+	var blocked={}
+	for p in m.points:blocked[Vector2i(p.x,p.y)]=true
+	for d in m.doors:blocked[Vector2i(d.x,d.y)]=true
+	while cursor<queue.size():
+		var pos:Vector2i=queue[cursor];cursor+=1
+		var distance:int=reached[pos]
+		if distance>=6:continue
+		for v in [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.DOWN,Vector2i.UP]:
+			var cell=pos+v
+			if reached.has(cell) or blocked.has(cell) or not valid_cell(cell,m):continue
+			reached[cell]=distance+1;queue.append(cell)
+			if distance<1 or not m.walk[cell.y*int(m.width)+cell.x]:continue
+			# Keep the recruit, doors, objective interactions and narrow passages clear.
+			var open_sides=0;var near_point=false
+			for direction in [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.UP,Vector2i.DOWN]:
+				var next=cell+direction
+				if blocked.has(next):near_point=true
+				elif valid_cell(next,m):open_sides+=1
+			if not near_point and open_sides>=3:candidates.append(cell)
+	return candidates
+func advance_ecology():
+	if not g.ecology.enabled or not habitats.has(g.map) or not flag("deployed") or g.party.is_empty() or g.party[0].hp<=0:return
+	if g.ecology.regions.get(g.map,{}).get("spawn")!=null:return
+	g.ecology=Ecology.step(g.ecology,g.map,habitats[g.map],habitat_candidates(),position())
 func point_at(pos: Vector2i) -> Dictionary:
 	for p in map_data().points:
 		if point_available(str(p.id)) and Vector2i(p.x,p.y)==pos: return p
+	var habitat=habitat_point()
+	if not habitat.is_empty() and Vector2i(habitat.x,habitat.y)==pos:return habitat
 	return {}
 func door_open(d:Dictionary)->bool:
 	if d.is_empty() or not door_visible(d):return false
@@ -263,10 +311,11 @@ func step(dx: int,dy: int) -> bool:
 		if lab_entry:g.labIntro="pending"
 		if boarded:g.elevatorEvent.stage="transit"
 		note("Entered "+data.maps[g.map].name)
-	elif not point_at(p).is_empty():return false
+	elif not point_at(p).is_empty() and not point_at(p).get("habitat",false):return false
 	else:
 		g.x=p.x;g.y=p.y
 		step_annex_plate(p)
+		advance_ecology()
 	g.steps+=1
 	return true
 func property_phase()->int:
@@ -528,10 +577,10 @@ func local_map_details(holding_postcard:bool=false)->Dictionary:
 		var destination=str(d.get("label",data.maps[d.to].name))
 		var known_exit=g.visited.has(d.to) or not str(d.to) in ["thirteen","astral","annex"] or is_open
 		exits.append({"target":Vector2i(d.x,d.y),"open":is_open,"label":destination if known_exit else "Unsurveyed exit"})
-	for p in m.points:
+	for p in field_points():
 		var id=str(p.id)
 		if not point_available(id):continue
-		var known=objectives.any(func(o):return o.kind=="point" and o.id==id) or g.observations.has(id) or nearby(id) or (id=="clerk" and g.evidence.has("clerk")) or (id=="registerClue" and g.evidence.has("register")) or (id=="broadcastClue" and g.evidence.has("broadcast")) or (id=="occupant" and flag("spoke"))
+		var known=p.get("habitat",false) or objectives.any(func(o):return o.kind=="point" and o.id==id) or g.observations.has(id) or nearby(id) or (id=="clerk" and g.evidence.has("clerk")) or (id=="registerClue" and g.evidence.has("register")) or (id=="broadcastClue" and g.evidence.has("broadcast")) or (id=="occupant" and flag("spoke"))
 		if known:points.append({"id":id,"target":Vector2i(p.x,p.y),"label":p.label})
 	return {"id":g.map,"name":m.name,"position":position(),"width":int(m.width),"height":int(m.height),"cells":cells,"terrain":m.tiles.duplicate(),"exits":exits,"points":points,"objectives":objectives}
 func map_route(target:Vector2i,holding_postcard:bool=false)->Dictionary:
@@ -549,7 +598,7 @@ func adjacent_point() -> Dictionary:
 	var d=Vector2i.RIGHT if g.dir=="right" else Vector2i.LEFT if g.dir=="left" else Vector2i.UP if g.dir=="up" else Vector2i.DOWN
 	var exact=point_at(position()+d)
 	if not exact.is_empty():return exact
-	for p in map_data().points:
+	for p in field_points():
 		if point_available(str(p.id)) and abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))<=1:return p
 	return {}
 func route(target: Vector2i) -> Dictionary:
@@ -564,11 +613,11 @@ func route(target: Vector2i) -> Dictionary:
 	var k=0
 	while k<q.size():
 		var pos:Vector2i=q[k];k+=1
-		if (target_point.is_empty() and pos==target) or (not target_point.is_empty() and (pos==Vector2i(14,3) if target_point.id==antechamber_definition.memory else abs(pos.x-target.x)+abs(pos.y-target.y)==1)):
+		if (target_point.is_empty() and pos==target) or (not target_point.is_empty() and (pos==Vector2i(14,3) if target_point.id==antechamber_definition.memory else (abs(pos.x-target.x)+abs(pos.y-target.y)==1 or (target_point.get("habitat",false) and pos==target)))):
 			goal=pos;break
 		for v in [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.DOWN,Vector2i.UP]:
 			var nxt:Vector2i=pos+v
-			if seen.has(nxt) or not valid_cell(nxt,m) or not point_at(nxt).is_empty() or (not door_at(nxt).is_empty() and nxt!=target):continue
+			if seen.has(nxt) or not valid_cell(nxt,m) or (not point_at(nxt).is_empty() and not point_at(nxt).get("habitat",false)) or (not door_at(nxt).is_empty() and nxt!=target):continue
 			if g.map=="annex" and not flag("annexSolved") and nxt!=target and annex_plate_index(nxt)>=0:continue
 			seen[nxt]=v;q.append(nxt)
 	if goal.x<0:return {}
@@ -1634,10 +1683,12 @@ func recording_interaction(id:String,r:Dictionary)->Dictionary:
 	return r
 func field_phenomenon_details(id:String)->Dictionary:
 	if direct_exposure_active() or g.battle!=null or not flag("deployed") or g.party.is_empty() or g.party[0].hp<=0 or not nearby(id):return {}
-	var points=map_data().points.filter(func(p):return p.id==id and p.kind=="wild")
+	var points=field_points().filter(func(p):return p.id==id and p.kind=="wild")
 	if points.is_empty() or not field_phenomena.has(points[0].entity):return {}
 	var entity=str(points[0].entity);var d=field_phenomena[entity].duplicate(true);var key=str(g.map)+":"+id
 	d.entity=entity;d.id=id;d.key=key;d.name=data.entities[entity].name;d.preparation=d.prep;d.recorded=g.fieldReadings.has(key);d.used=g.fieldReadings.get(key,{}).get("used",false)
+	if points[0].get("habitat",false):
+		d.habitat=true;d.recorded=g.ecology.regions[g.map].spawn.read;d.used=false
 	if DirectExposure.SITES.has(key):
 		if g.directExposure.resolved.has(key):return {}
 		d.hint="Ground before answering; attune to the repeated tone, anchor the receiver, then seal the relation. This is a direct ritual, not partner combat."
@@ -1645,6 +1696,15 @@ func field_phenomenon_details(id:String)->Dictionary:
 func read_field_phenomenon(id:String)->Dictionary:
 	var d=field_phenomenon_details(id)
 	if d.is_empty() or d.recorded:return {}
+	if d.get("habitat",false):
+		var observed=Ecology.read(g.ecology,g.map)
+		if not observed.ok:return {}
+		g.ecology=observed.state
+		if observed.first:
+			learn(d.entity,1);g.research[d.entity].proof.field_observation=true
+		var award=award_field_growth(2) if observed.first else ""
+		var reading=note(d.reading+(" "+award if not award.is_empty() else "")+(" Already documented in this habitat." if not observed.first else ""));reading.ok=true;reading.profile=d
+		return reading
 	g.fieldReadings[d.key]={"entity":d.entity,"partner":str(g.party[0].id),"used":false}
 	learn(d.entity,1)
 	g.research[d.entity].proof.field_observation=true
@@ -1752,7 +1812,7 @@ func interact(id: String) -> Dictionary:
 	if elevator_in_transit() or lab_intro_pending():return {}
 	if g.battle!=null or not point_available(id):return {}
 	var p:Dictionary={}
-	for candidate in map_data().points:
+	for candidate in field_points():
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
 	if dark_expanded() and DarkTopology.MAPS.has(g.map):
@@ -2047,6 +2107,18 @@ func interact(id: String) -> Dictionary:
 		var field="Astral Plane" if str(g.map).begins_with("astral") else "Encroaching Darkness" if str(g.map).begins_with("dark_") else "Threshold Intersection" if g.map=="thirteen" or a.has("Threshold") else "Broadcast Interference" if a.has("Memetic") else "Mycelial Network" if a.has("Mold") else "Encroaching Darkness" if a.has("Darkness") else "Standard Environment"
 		if not begin_battle(p.entity,"wild",field,false):return note("Recover your partner before approaching.")
 		var site=str(g.map)+":"+id
+		if p.get("habitat",false):
+			var spawn=g.ecology.regions[g.map].spawn
+			var phenotype=str(g.map)+":habitat-"+str(p.entity)
+			if Phenomena.SITES.get(phenotype,"")==p.entity:
+				g.battle.field_site=phenotype;g.battle.field_rules=2
+			if spawn.read:
+				match str(field_phenomena[p.entity].prep):
+					"scan":g.battle.scanned=true
+					"observe":g.battle.observed=true
+					"guard":g.battle.guard=true;g.battle.status.guard=1
+			g.ecology=Ecology.consume(g.ecology,g.map,habitats[g.map])
+			return {"kind":"battle"}
 		if Phenomena.SITES.get(site,"")==p.entity:
 			g.battle.field_site=site;g.battle.field_rules=2
 		prepare_field_encounter(id);return {"kind":"battle"}
@@ -2102,7 +2174,7 @@ func relay_status()->Dictionary:
 		if int(phases[i])==int(data.relayTarget[i]):matched+=1
 	return {"state":"unread" if a==null else "complete" if a.claimed else "aligned" if a.solved else "active","phases":phases,"target":data.relayTarget,"matched":matched,"assist":relay_assist()}
 func nearby(id:String)->bool:
-	for p in map_data().points:
+	for p in field_points():
 		if p.id==id:return abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))<=1
 	return false
 func phase_text()->String:
@@ -2788,7 +2860,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		p.pp[arg]-=1
 	var repeated=b.last==arg;b.recent_repeat=repeated;var ef=m.get("effect","")
 	var amount=int(move_details(arg).damage)
-	if Phenomena.id(b) in ["AWE-028","AWE-125"] and int(m.get("power",0))>0:
+	if Phenomena.id(b) in ["AWE-028","AWE-125","AWE-085","AWE-093"] and int(m.get("power",0))>0:
 		b.guard=false;b.status.guard=0
 		if Phenomena.id(b)=="AWE-125":b.synced=false
 	prepare_turn(b,int(m.get("power",0)))
@@ -2843,8 +2915,19 @@ func commit_portable_record(staged:Dictionary,path=SAVE_PATH)->bool:
 	g=checked.case
 	if not save_case(path):g=previous;return false
 	note("Portable record restored.");return true
+func valid_ecology_record(c:Dictionary)->bool:
+	if not Ecology.valid(c.ecology,habitats,data.maps):return false
+	for region in c.ecology.regions:
+		if not c.flags.get("deployed",false) or not c.visited.has(region):return false
+		for species in c.ecology.regions[region].observed:
+			var record=c.research.get(species,{})
+			if not record is Dictionary or not record.get("proof",{}) is Dictionary or not record.get("proof",{}).get("field_observation",false):return false
+	if c.battle is Dictionary and str(c.battle.get("field_site","")).contains(":habitat-"):
+		var b=c.battle;var region=c.ecology.regions.get(c.map,{})
+		if not c.ecology.enabled or not habitats.has(c.map) or not Ecology.eligible(habitats[c.map],b.enemy.id) or region.get("spawn")!=null or int(region.get("cooldown",-1))!=int(habitats[c.map].cooldown_steps):return false
+	return true
 func save_case(path=SAVE_PATH)->bool:
-	if not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
+	if not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
 	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if f==null:return false
 	f.store_string(JSON.stringify({"native_version":1,"case":g}));f.close()
@@ -2853,6 +2936,8 @@ func save_case(path=SAVE_PATH)->bool:
 		# New guest-room IDs are additive but old runtimes do not know them.
 		# Keep the pre-expansion save byte-for-byte before its first upgrade.
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("ecology") and not FileAccess.file_exists(path+".pre-habitat-ecology"):
+			if DirAccess.copy_absolute(to,to+".pre-habitat-ecology")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("returnSpine") and not FileAccess.file_exists(path+".pre-return-spine"):
 			if DirAccess.copy_absolute(to,to+".pre-return-spine")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("vestibule") and not FileAccess.file_exists(path+".pre-vestibule"):
@@ -2935,6 +3020,11 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("fieldCorrelation"):c.fieldCorrelation={"links":{},"filed":false}
 	if not c.has("witnessCase"):c.witnessCase={"offered":false,"choice":null,"reported":false}
 	if not data.maps.has(c.get("map")) or not c.get("party") is Array or not c.get("flags") is Dictionary:return false
+	# Migration is additive, with a stable seed for old records and no inferred observations.
+	if not c.has("ecology"):c.ecology=Ecology.fresh(1+posmod(str(c.get("name","Recruit")).hash()+str(c.get("steps",0)).hash(),Ecology.MOD-1))
+	var ecology=Ecology.normalized(c.ecology,habitats,data.maps)
+	if ecology.is_empty():return false
+	c.ecology=ecology
 	if not c.has("astralTopology"):c.astralTopology=AstralTopology.fresh(not c.flags.get("astralAccess",false))
 	if not c.has("darkTopology"):
 		# A save on Last Street has not yet committed the old chapter topology.
@@ -3139,7 +3229,7 @@ func load_case(path=SAVE_PATH)->bool:
 		if not case_definitions.cases.has(id) or not Cases.valid_record(case_definitions.cases[id],c.caseTheories[id],c.evidence):return false
 		c.caseTheories[id].revision=int(c.caseTheories[id].revision)
 	if not c.has("fieldReadings"):c.fieldReadings={}
-	if not valid_field_readings(c):return false
+	if not valid_field_readings(c) or not valid_ecology_record(c):return false
 	if c.flags.has("trainingCalibrated") and (not c.flags.trainingCalibrated is bool or (c.flags.trainingCalibrated and not c.flags.get("training",false))):return false
 	if not c.has("rheaEvaluation"):c.rheaEvaluation="legacy" if c.flags.get("rival",false) else null
 	if not c.has("rheaMotivation"):c.rheaMotivation=null

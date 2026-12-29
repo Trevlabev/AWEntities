@@ -18,6 +18,34 @@ func _draw():
  var origin=Vector2(367,159)
  var tint=Color("#a9e0b7") if stable else Color("#e6b586")
  match phenotype:
+  "AWE-016":
+   for i in range(3):
+    var d=Vector2(12*i-12,-24-8*i)
+    var shift=0.0 if stable else sin(now*3-i)*5
+    var center=origin+d+Vector2(shift,0)
+    draw_polyline(PackedVector2Array([center+Vector2(-9,0),center+Vector2(0,-8),center+Vector2(9,0),center]),Color(tint,.51-i*.09),1.2,true)
+  "AWE-085":
+   for i in range(3):
+    var w=20+i*10+(0.0 if stable else sin(now*1.6-i)*4)
+    draw_polyline(PackedVector2Array([origin+Vector2(-w,2),origin+Vector2(-w,-59-i*4),origin+Vector2(0,-76-i*5),origin+Vector2(w,-59-i*4),origin+Vector2(w,2)]),Color(tint,.46-i*.085),1.0,true)
+  "AWE-093":
+   var gap=.2 if stable else .6+sin(now*1.8)*.35
+   draw_set_transform(origin+Vector2(0,2),0,Vector2(1,.24))
+   draw_arc(Vector2.ZERO,49,gap,TAU-gap,48,Color(tint,.46),3.3,true)
+   draw_arc(Vector2.ZERO,39,gap*2,TAU-gap*2,48,Color("#30233e"),7.0,true)
+   draw_set_transform(Vector2.ZERO)
+  "AWE-109":
+   for i in range(2):
+    var c=origin+Vector2((-1 if i==0 else 1)*(24 if stable else 36+sin(now+i)*9),-23)
+    draw_arc(c,26,0,TAU,36,Color(tint,.34),1.0,true)
+    draw_line(c,origin,Color(tint,.30),1,true)
+  "AWE-014":
+   for i in range(6):
+    var ang=float(i)*TAU/6
+    var a=origin+Vector2(cos(ang)*21,sin(ang)*7)
+    var b=origin+Vector2(cos(ang)*55,sin(ang)*18)
+    draw_line(a,b,Color(tint,.42),1.2,true)
+    draw_circle(b,2 if stable else 2+absf(sin(now*2+i))*2,Color(tint,.55),true,-1,true)
   "AWE-010":
    # Offset ink impressions shift around the sprite footprint until traced.
    for i in range(3):

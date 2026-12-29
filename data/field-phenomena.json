@@ -145,5 +145,26 @@
     "reading": "The apparent motion belongs to the observation angle, not the entity's physical location.",
     "prep": "none",
     "hint": "Research the discrepancy before engaging. Attenuation remains a separate procedure."
+  },
+  "AWE-016": {
+    "visual": "future",
+    "behavior": "Flickit tests a vanished trail of light. The wingtip highlights arrive a moment before its wings move.",
+    "reading": "The tiny future image repeats before the moth moves. Map the advance trace, then match its pulse.",
+    "prep": "scan",
+    "hint": "Scan Field reveals the future trace. Reconcile repeats the correct pulse; use a Standard anchor."
+  },
+  "AWE-085": {
+    "visual": "lantern",
+    "behavior": "Lanternit holds its glowing tail against an uninterrupted wall. A thin seam appears where there was no doorway.",
+    "reading": "It reveals a possible passage without forcing it. Hold your ground and let the opening settle.",
+    "prep": "observe",
+    "hint": "Observe the aperture and Guard while it stabilizes; use a Standard anchor."
+  },
+  "AWE-093": {
+    "visual": "shadowbite",
+    "behavior": "Vantling follows the edge of your shadow, swallowing a dark sliver. The missing silhouette returns a few steps later.",
+    "reading": "It consumes the absence of reflected light, not the material object. Map the boundary and offer stillness.",
+    "prep": "scan",
+    "hint": "Scan Field maps the shadow boundary. Guard without attacking; use a Standard anchor."
   }
 }

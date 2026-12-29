@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "source": "Founder-authorized Right of Return integration kit; nine species across eleven weighted entries have original native artwork, field readings and encounter profiles",
+  "habitats": {
+    "road": {
+      "min_steps": 8,
+      "cooldown_steps": 12,
+      "base_percent": 8,
+      "increment_percent": 3,
+      "max_percent": 35,
+      "entries": [
+        {
+          "species": "AWE-010",
+          "weight": 45,
+          "requires_ready_asset": true,
+          "name": "Scribbit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        },
+        {
+          "species": "AWE-013",
+          "weight": 35,
+          "requires_ready_asset": true,
+          "name": "Sporelet",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        },
+        {
+          "species": "AWE-028",
+          "weight": 20,
+          "requires_ready_asset": true,
+          "name": "Wispup",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        }
+      ]
+    },
+    "clearing": {
+      "min_steps": 8,
+      "cooldown_steps": 12,
+      "base_percent": 8,
+      "increment_percent": 3,
+      "max_percent": 35,
+      "entries": [
+        {
+          "species": "AWE-013",
+          "weight": 45,
+          "requires_ready_asset": true,
+          "name": "Sporelet",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        },
+        {
+          "species": "AWE-037",
+          "weight": 40,
+          "requires_ready_asset": true,
+          "name": "Staticub",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        },
+        {
+          "species": "AWE-014",
+          "weight": 15,
+          "requires_ready_asset": true,
+          "name": "Mycelisk",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        }
+      ]
+    },
+    "astral": {
+      "min_steps": 8,
+      "cooldown_steps": 12,
+      "base_percent": 8,
+      "increment_percent": 3,
+      "max_percent": 35,
+      "entries": [
+        {
+          "species": "AWE-109",
+          "weight": 65,
+          "requires_ready_asset": true,
+          "name": "Glimph",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        },
+        {
+          "species": "AWE-016",
+          "weight": 35,
+          "requires_ready_asset": true,
+          "name": "Flickit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        }
+      ]
+    },
+    "dark_street": {
+      "min_steps": 8,
+      "cooldown_steps": 12,
+      "base_percent": 8,
+      "increment_percent": 3,
+      "max_percent": 35,
+      "entries": [
+        {
+          "species": "AWE-028",
+          "weight": 65,
+          "requires_ready_asset": true,
+          "name": "Wispup",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        },
+        {
+          "species": "AWE-085",
+          "weight": 25,
+          "requires_ready_asset": true,
+          "name": "Lanternit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        },
+        {
+          "species": "AWE-093",
+          "weight": 10,
+          "requires_ready_asset": true,
+          "name": "Vantling",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible"
+        }
+      ]
+    }
+  }
+}

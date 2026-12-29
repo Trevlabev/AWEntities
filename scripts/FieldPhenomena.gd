@@ -15,7 +15,10 @@ func _process(dt):
 func _draw():
  if state==null or state.g.battle!=null:return
  var player=Vector2(state.position())*24+Vector2(12,12)
- for row in rows:
+ var current=rows.duplicate()
+ var habitat=state.habitat_point()
+ if not habitat.is_empty() and state.field_phenomena.has(habitat.entity):current.append({"point":habitat,"profile":state.field_phenomena[habitat.entity]})
+ for row in current:
   var p=row.point
   if state.g.directExposure.resolved.has(str(state.g.map)+":"+str(p.id)):continue
   var at=Vector2(float(p.x)*24+12,float(p.y)*24+18)
@@ -70,7 +73,19 @@ func _draw():
      var pos=at+Vector2(cos(a)*19,sin(a)*11-11)
      draw_circle(pos,1.9,col,true,-1,true)
     draw_arc(at+Vector2(0,-10),16,0,TAU,36,Color(col.r,col.g,col.b,.19*f),.8,true)
+   "future":
+    col=Color("#efe6ad");col.a=.52*f
+    for i in range(3):
+     var gap=8+i*5;var shift=0.0 if reduced else sin(t*2.7+i)*2
+     draw_arc(at+Vector2(gap,-14+shift),6+i*2,-1.5,1.4,18,Color(col,.26+float(2-i)*.11),1,true)
+   "lantern":
+    col=Color("#f0cf88");col.a=.58*f
+    var w=6+wave*2
+    draw_polyline(PackedVector2Array([at+Vector2(-w,4),at+Vector2(-w,-21),at+Vector2(0,-28),at+Vector2(w,-21),at+Vector2(w,4)]),col,1.0,true)
+   "shadowbite":
+    col=Color("#b4a1ce");col.a=.54*f
+    draw_arc(at+Vector2(5,3),14,0.15+wave*.7,PI*1.4,24,col,1.2,true)
   var key=str(state.g.map)+":"+str(p.id)
-  if state.g.fieldReadings.has(key):
+  if state.g.fieldReadings.has(key) or (p.get("habitat",false) and state.g.ecology.regions[state.g.map].spawn.read):
    var mark=Color("#a7d6b9");mark.a=.85*f
    draw_circle(at+Vector2(12,-23),2.1,mark,true,-1,true)
