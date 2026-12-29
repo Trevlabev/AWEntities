@@ -79,6 +79,8 @@ const INITIAL_SUPPLIES={"salve":2,"cell":1,"buffer":1}
 const ANCHOR_AFFINITY = {"Standard":[],"Harmonic":["Patterned"],"Isolation":["Memetic"],"Dimensional":["Astral","Threshold"],"Material":["Art","Mold","Altered"]}
 func _init():
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
+	data.family_progression=JSON.parse_string(FileAccess.get_file_as_string("res://data/family-progression.json")).families
+	data.interstice_experiments=JSON.parse_string(FileAccess.get_file_as_string("res://data/interstice-experiments.json")).experiments
 	case_definitions=JSON.parse_string(FileAccess.get_file_as_string("res://data/case-definitions.json"))
 	encounter_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/encounter-profiles.json"))
 	traversal_definitions=JSON.parse_string(FileAccess.get_file_as_string("res://data/traversal.json"))
@@ -640,13 +642,13 @@ func partner_stats(u:Dictionary)->Dictionary:
 func manifestation_details(index:int,in_reserve=false)->Dictionary:
 	var roster=g.reserve if in_reserve else g.party
 	if index<0 or index>=roster.size():return {"ready":false,"next":"","minimum":0}
-	var d=Progression.manifestation(data,roster[index]);d.ready=d.ready and g.battle==null and not direct_exposure_active()
+	var d=Progression.manifestation(data,roster[index],g);d.ready=d.ready and g.battle==null and not direct_exposure_active()
 	return d
 func manifest_partner(index:int,in_reserve=false)->Dictionary:
 	if direct_exposure_active():return {"ok":false}
 	if not manifestation_details(index,in_reserve).ready:return {"ok":false}
 	var roster=g.reserve if in_reserve else g.party;var p=roster[index]
-	var m=Progression.manifested(data,p)
+	var m=Progression.manifested(data,p,g)
 	if m.is_empty():return {"ok":false}
 	p.merge(m.unit,true);learn(p.id,1,true)
 	note(data.entities[m.from].name+" manifested as "+data.entities[m.to].name+".")
@@ -1115,7 +1117,7 @@ func award_field_growth(amount:int,partner_index:int=0)->String:
 	var text=str(data.entities[partner.id].name)+" gained "+str(amount)+" field XP."
 	if growth.level_after>growth.level_before:text+=" Level "+str(growth.level_after)+"."
 	if not growth.learned.is_empty():text+=" Learned "+", ".join(growth.learned)+"."
-	var form=Progression.manifestation(data,partner)
+	var form=Progression.manifestation(data,partner,g)
 	if form.ready:text+=" Manifestation available in the partner profile."
 	return text
 func traversal_details(id:String)->Dictionary:
@@ -2472,7 +2474,7 @@ func interstice_specimens(zone:String)->Array:
 	var rows=[]
 	for u in g.reserve:
 		if Interstice.zone(data,str(u.id))!=zone:continue
-		var d=Interstice.EXPERIMENTS.get(u.id,{})
+		var d=Interstice.experiment(data,u.id)
 		rows.append({"specimen_id":u.specimen_id,"species":u.id,"name":data.entities[u.id].name,"bond":u.ics.bond,"discoveries":u.ics.discoveries.duplicate(),"profile":d.duplicate(true)})
 	rows.sort_custom(func(a,b):return a.specimen_id<b.specimen_id)
 	return rows
@@ -2484,7 +2486,7 @@ func interstice_experiment(sid:String,record:String)->Dictionary:
 	if g.map!=Interstice.MAP or g.vestibule.projection==null or g.battle!=null:return {"ok":false}
 	var index=interstice_reserve_index(sid)
 	if index<0:return {"ok":false}
-	var u=g.reserve[index];var d=Interstice.EXPERIMENTS.get(u.id,{})
+	var u=g.reserve[index];var d=Interstice.experiment(data,u.id)
 	if d.is_empty() or d.id!=record or not nearby(Interstice.ZONES[d.zone].point) or u.ics.discoveries.has(record):return {"ok":false}
 	var proof="ics_"+record;var prior=bool(g.research.get(u.id,{}).get("proof",{}).get(proof,false))
 	u.ics.discoveries.append(record);u.ics.bond=mini(100,int(u.ics.bond)+int(d.gain))
@@ -2694,7 +2696,7 @@ func victory(bound=false)->Dictionary:
 		g.flags.darkFiled=true;g.realmChoices.dark="confront";credit_reward+=35
 	g.credits+=credit_reward;g.battle=null
 	note("The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
-	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","bound":bound,"xp":experience,"team_xp":team_awards,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p).ready}
+	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","bound":bound,"xp":experience,"team_xp":team_awards,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p,g).ready}
 func mark_battle_participant(b:Dictionary,index:int):
 	var sid=str(g.party[index].specimen_id)
 	if b.get("xp_members",[]).has(sid) and not b.xp_participants.has(sid):b.xp_participants.append(sid)

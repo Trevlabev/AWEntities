@@ -5,16 +5,11 @@ const XP_STEP=14
 # Existing phenomenon-specific encounter techniques are also the learnable
 # identities of bound partners. Starter family thresholds remain separate.
 const SIGNATURES={"AWE-001":"Shared Signal","AWE-002":"Feedback Loop","AWE-003":"Feedback Loop","AWE-004":"Pattern Lock","AWE-005":"Resonant Lattice","AWE-006":"Resonant Lattice","AWE-007":"Aperture","AWE-008":"Impossible Angle","AWE-009":"Impossible Angle","AWE-010":"Chromatic Sweep","AWE-016":"Whiteout","AWE-085":"Prism Ray","AWE-093":"Night Shelter","AWE-013":"Hyphal Touch","AWE-022":"Hinge Lock","AWE-028":"Umbra Bite","AWE-037":"Dead Air","AWE-061":"Object Shift","AWE-063":"Dead Air","AWE-064":"Dead Air","AWE-109":"Aperture","AWE-110":"Impossible Angle","AWE-125":"Quiet Ruin","AWE-129":"Doorway Slip"}
-const FAMILIES={
-	"FAM-001":{"first":"Shared Signal","second":"Feedback Loop","growth":{"atk":1,"def":1,"sp":3,"res":1,"spd":2},"forms":["AWE-001","AWE-002","AWE-003"]},
-	"FAM-002":{"first":"Pattern Lock","second":"Resonant Lattice","growth":{"atk":1,"def":2,"sp":1,"res":3,"spd":1},"forms":["AWE-004","AWE-005","AWE-006"]},
-	"FAM-003":{"first":"Aperture","second":"Impossible Angle","growth":{"atk":2,"def":1,"sp":2,"res":2,"spd":1},"forms":["AWE-007","AWE-008","AWE-009"]}
-}
 static func signature(data:Dictionary,id:String)->String:
 	var name=str(SIGNATURES.get(id,""))
 	return name if data.moves.has(name) else ""
 static func family(data:Dictionary,id:String)->Dictionary:
-	return FAMILIES.get(data.entities[id].family,{})
+	return data.get("family_progression",{}).get(data.entities[id].family,{})
 static func stats(data:Dictionary,unit:Dictionary,calibration=false)->Dictionary:
 	var e=data.entities[unit.id];var profile=family(data,unit.id)
 	var delta=0 if calibration else maxi(0,int(unit.level)-5)
@@ -26,9 +21,15 @@ static func stats(data:Dictionary,unit:Dictionary,calibration=false)->Dictionary
 	return out
 static func unlocked(data:Dictionary,unit:Dictionary)->Array:
 	var e=data.entities[unit.id];var f=family(data,unit.id);var out=[]
-	if f.is_empty():
+	if f.is_empty() or not f.get("starter",false):
+		# Every preexisting signature stays immediately available; directly
+		# bound advanced forms gain their own role-specific techniques.
 		var name=signature(data,str(unit.id))
 		if not name.is_empty():out.append(name)
+		var stage=int(e.stage)
+		if not f.is_empty() and stage>=0 and stage<f.stage_moves.size() and (stage==0 or int(unit.level)>=int(f.levels[stage-1])):
+			for move in f.stage_moves[stage]:
+				if not move in out:out.append(move)
 		return out
 	if int(unit.level)>=6:out.append(f.first)
 	if int(unit.level)>=8 and int(e.stage)>=1:out.append(f.second)
@@ -45,16 +46,35 @@ static func award(data:Dictionary,unit:Dictionary,experience:int)->Dictionary:
 	if p.level>=MAX_LEVEL:p.xp=mini(int(p.xp),XP_STEP-1)
 	var added=reconcile(data,p)
 	return {"unit":p,"level_before":before,"level_after":int(p.level),"learned":added}
-static func manifestation(data:Dictionary,unit:Dictionary)->Dictionary:
-	var e=data.entities[unit.id];var f=family(data,unit.id)
-	if f.is_empty() or int(e.stage)>=2:return {"ready":false,"next":"","minimum":0}
-	var stage=int(e.stage);var target=f.forms[stage+1];var minimum=8 if stage==0 else 14
-	return {"ready":int(unit.level)>=minimum and int(unit.hp)>0,"next":target,"minimum":minimum}
-static func manifested(data:Dictionary,unit:Dictionary)->Dictionary:
-	var d=manifestation(data,unit)
+# All eligibility uses already committed case evidence; no save-only
+# evolution flags and no separate progression owner.
+static func meets_evidence(data:Dictionary,unit:Dictionary,case:Dictionary,key:String)->bool:
+	if key.is_empty():return true
+	var f=family(data,unit.id)
+	if f.is_empty():return false
+	# Individual Interstice evidence is tied to the specimen across forms.
+	# Save validation verifies all such observations and their species proof.
+	if not unit.get("ics",{}).get("discoveries",[]).is_empty():return true
+	if key=="lens_reading":return case.get("liminalChapter",{}).get("lens",false)
+	for id in f.forms:
+		var proof=case.get("research",{}).get(id,{}).get("proof",{})
+		if key=="return_call":
+			if proof.get("direct_ritual",false):return true
+		elif proof.get("field_observation",false):return true
+	return false
+static func manifestation(data:Dictionary,unit:Dictionary,case:Dictionary={})->Dictionary:
+	var f=family(data,unit.id)
+	var stage=f.get("forms",[]).find(unit.id)
+	if stage<0 or stage+1>=f.get("forms",[]).size():return {"ready":false,"next":"","minimum":0,"requirement":"","evidence_ready":true,"role":f.get("role","")}
+	var target=String(f.forms[stage+1])
+	var minimum=int(f.levels[stage]);var evidence=String(f.evidence[stage])
+	var valid=meets_evidence(data,unit,case,evidence)
+	return {"ready":int(unit.level)>=minimum and int(unit.hp)>0 and valid,"next":target,"minimum":minimum,"requirement":f.get("requirement_text",{}).get(evidence,""),"evidence_ready":valid,"role":f.get("role","")}
+static func manifested(data:Dictionary,unit:Dictionary,case:Dictionary={})->Dictionary:
+	var d=manifestation(data,unit,case)
 	if not d.ready:return {}
 	var out=unit.duplicate(true);var gain=int(data.entities[d.next].hp)-int(data.entities[unit.id].hp)
-	out.id=d.next;out.maxHp=int(unit.maxHp)+gain;out.hp=clampi(int(unit.hp)+gain,1,int(out.maxHp))
+	out.id=d.next;out.maxHp=maxi(1,int(unit.maxHp)+gain);out.hp=clampi(int(unit.hp)+gain,1,int(out.maxHp))
 	var learned=reconcile(data,out)
 	return {"unit":out,"learned":learned,"from":unit.id,"to":out.id}
 

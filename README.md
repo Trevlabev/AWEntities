@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.42.0 Alpha — Kinesis.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.43.0 Alpha — Living Relations.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
 
@@ -7,6 +7,14 @@ The current alpha retains LIMINAL and GENESIS and introduces the first integrate
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.43 Alpha — LIVING RELATIONS
+
+- Four newly illustrated evolved species: Flickerwing, Luminarch, Lucerna and Vantamaw, with matching front/back battle artwork and party icons.
+- Fourteen authored evolutionary families, including all three starter lines. Non-starter progression now uses individual level, learned techniques and evidence requirements; the partner profile explains what is required.
+- Manifestation preserves the original specimen identity, experience, learned techniques, PP and health. The exact original and evolved artwork participates in affinity-specific animated transformation; reduced motion and skipping retain the same committed result.
+- Thirty-nine distinct specimen interactions at the Interstice, with one-time research, individual reactions and actual field/evidence prerequisites. No extra registry species are introduced.
+- Further original artwork, field ecology, roster balance, containment and consumer acceptance remain ongoing.
 
 ## 0.42 Alpha — KINESIS
 

@@ -247,7 +247,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.42 ALPHA  /  KINESIS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.43 ALPHA  /  LIVING RELATIONS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -3132,19 +3132,30 @@ func show_interstice_habitat(zone:String):
 func show_interstice_specimen(zone:String,sid:String,feedback:String=""):
 	var index=state.interstice_reserve_index(sid)
 	if index<0 or not State.Interstice.ZONES.has(zone) or not state.nearby(State.Interstice.ZONES[zone].point):show_interstice_habitat(zone);return
-	var u=state.g.reserve[index];var profile=State.Interstice.EXPERIMENTS.get(u.id,{})
+	var u=state.g.reserve[index];var profile=State.Interstice.experiment(state.data,u.id)
 	modal=true;new_layer();layer.name="IntersticeSpecimen";bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#81a99b"),35)
 	layer.add_child(label(data_name(u.id).to_upper()+" / "+sid,Vector2(22,17),Vector2(436,23),15,GOLD))
 	var art=image(layer,battle_actor_texture(u.id+"-front"),Vector2(18,48),Vector2(180,139));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;art.name="ContainedSpecimenArt"
 	if not feedback.is_empty() and not reduced_scene_motion and not profile.is_empty():
-		var reaction=preload("res://scripts/IntersticeReaction.gd").new();reaction.position=Vector2(109,117);reaction.configure(u.id);layer.add_child(reaction)
+		var reaction=preload("res://scripts/IntersticeReaction.gd").new();reaction.position=Vector2(109,117);reaction.configure(u.id,str(state.data.entities[u.id].affinities[0]));layer.add_child(reaction)
 		art.pivot_offset=art.size*.5
 		var tw=art.create_tween()
 		if u.id=="AWE-001":tw.tween_property(art,"position",art.position+Vector2(12,-6),.35).set_trans(Tween.TRANS_SINE);tw.tween_property(art,"position",art.position,.35)
 		elif u.id=="AWE-004":tw.tween_property(art,"rotation",.14,.3);tw.tween_property(art,"rotation",0.0,.35)
 		elif u.id=="AWE-007":tw.tween_property(art,"modulate",Color("#fff0c2"),.28);tw.tween_property(art,"modulate",Color.WHITE,.4)
 		elif u.id=="AWE-022":tw.tween_property(art,"scale",Vector2(.78,1.03),.27);tw.tween_property(art,"scale",Vector2.ONE,.4)
-		else:tw.tween_property(art,"modulate",Color("#a6e0d4"),.18);tw.tween_property(art,"modulate",Color.WHITE,.45)
+		else:
+			var home=art.position
+			match str(profile.get("motion","pulse")):
+				"approach":tw.tween_property(art,"position",home+Vector2(13,-2),.32).set_trans(Tween.TRANS_SINE);tw.tween_property(art,"position",home,.42)
+				"flutter":tw.tween_property(art,"rotation",.08,.16);tw.tween_property(art,"position",home+Vector2(-3,-12),.22);tw.tween_property(art,"rotation",-.04,.15);tw.tween_property(art,"position",home,.22);tw.tween_property(art,"rotation",0.0,.12)
+				"fold":tw.tween_property(art,"scale",Vector2(.79,1.04),.34);tw.tween_property(art,"scale",Vector2.ONE,.38).set_trans(Tween.TRANS_SINE)
+				"orbit":tw.tween_property(art,"rotation",.13,.34);tw.tween_property(art,"rotation",0.0,.38)
+				"sketch":tw.tween_property(art,"position",home+Vector2(7,-5),.26);tw.tween_property(art,"position",home,.43)
+				"signal":tw.tween_property(art,"modulate",Color("#c1d8ed"),.20);tw.tween_property(art,"modulate",Color.WHITE,.46)
+				"glow":tw.tween_property(art,"modulate",Color("#fff0c2"),.27);tw.tween_property(art,"modulate",Color.WHITE,.40)
+				_:tw.tween_property(art,"scale",Vector2(1.045,1.045),.29);tw.tween_property(art,"scale",Vector2.ONE,.4)
+
 	orc_row(layer,state.data.entities[u.id].affinities,Vector2(26,184),"ContainedAffinities",13)
 	layer.add_child(label("BOND "+str(u.ics.bond)+" / 100",Vector2(26,205),Vector2(174,17),11,PAPER))
 	var done=not profile.is_empty() and u.ics.discoveries.has(profile.id)
@@ -3221,10 +3232,16 @@ func show_partner_details(index:int,in_reserve:bool):
 	layer.add_child(label("ATK %d   DEF %d   SP %d   RES %d   SPD %d"%[st.atk,st.def,st.sp,st.res,st.spd],Vector2(184,85),Vector2(274,15),10,PAPER))
 	var form=state.manifestation_details(index,in_reserve)
 	if not form.next.is_empty():
-		var text="MANIFEST "+data_name(form.next).to_upper() if form.ready else "NEXT FORM  /  LV "+str(form.minimum)
-		var evolve=button(text,Vector2(184,102),Vector2(274,22),func():confirm_manifestation(index,in_reserve));evolve.disabled=not form.ready;layer.add_child(evolve)
-	layer.add_child(label("TECHNIQUES  /  POWER & RESERVES",Vector2(184,128),Vector2(274,14),10,GOLD))
-	var sc=ScrollContainer.new();sc.position=Vector2(184,144);sc.size=Vector2(274,102);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+		var text="MANIFEST "+data_name(form.next).to_upper() if form.ready else ("NEXT FORM  /  LV "+str(form.minimum) if int(u.level)<form.minimum else "FIELD READING REQUIRED" if not form.evidence_ready else "PARTNER MUST BE CONSCIOUS")
+		var evolve=button(text,Vector2(184,102),Vector2(274,22),func():confirm_manifestation(index,in_reserve));evolve.name="ManifestPartner";evolve.disabled=not form.ready;layer.add_child(evolve)
+		var requirement=str(form.requirement)
+		if not requirement.is_empty():
+			evolve.tooltip_text=requirement
+			var hint=label("EVIDENCE RECORDED" if form.evidence_ready else requirement,Vector2(184,126),Vector2(274,23),8,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hint.name="ManifestationRequirement";layer.add_child(hint)
+	var expanded=not form.next.is_empty() and not str(form.get("requirement","")).is_empty()
+	var tech_y=153 if expanded else 128
+	layer.add_child(label("TECHNIQUES  /  POWER & RESERVES",Vector2(184,tech_y),Vector2(274,14),10,GOLD))
+	var sc=ScrollContainer.new();sc.position=Vector2(184,tech_y+16);sc.size=Vector2(274,246-(tech_y+16));sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=256;list.add_theme_constant_override("separation",5);sc.add_child(list)
 	var ordered=State.Progression.unlocked(state.data,u).filter(func(n):return u.moves.has(n));ordered.reverse()
 	for name in u.moves:
@@ -3250,10 +3267,11 @@ func confirm_manifestation(index:int,in_reserve:bool):
 	var d=state.manifestation_details(index,in_reserve)
 	if not d.ready:show_partner_details(index,in_reserve);return
 	show_panel("PARTNER MANIFESTATION","Manifest as "+data_name(d.next)+"? Your partner retains its level, experience, techniques, PP reserves and current injuries. This physical transformation is permanent.",[["CANCEL",func():show_partner_details(index,in_reserve)],["MANIFEST",func():
+		var snapshot=state.g.duplicate(true);var previous=state.last_message
 		var result=state.manifest_partner(index,in_reserve)
 		if not result.ok:show_partner_details(index,in_reserve);return
-		state.save_case();set_partner()
-		show_manifestation(result,index,in_reserve)]],d.next+"-icon")
+		if not state.save_case():state.g=snapshot;state.last_message=previous;show_panel("RECORD NOT SAVED","The manifestation has not been committed.",[["RETURN",func():show_partner_details(index,in_reserve)]]);return
+		set_partner();refresh_hud();show_manifestation(result,index,in_reserve)]],d.next+"-icon")
 func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
 	modal=true;new_layer();layer.name="ManifestationPresentation"
 	var panel=layer
@@ -3282,6 +3300,7 @@ func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
 	go.pressed.disconnect(go.get_signal_connection_list("pressed")[0].callable)
 	var callback=complete_manifestation.bind(panel,before,after,caption,mark,learned,go,result,index,in_reserve);go.pressed.connect(callback)
 	play_one_shot("manifestation")
+	if reduced_scene_motion:callback.call();return
 	manifestation_tween=create_tween().set_parallel(true)
 	var onset=minf(.7,maxf(.05,reveal_at*.22));var span=maxf(.12,reveal_at-onset)
 	manifestation_tween.tween_callback(func():if is_instance_valid(stage):stage.text="02 / ISOLATION · "+data_name(result.from).to_upper()).set_delay(onset*.55)
@@ -3293,6 +3312,27 @@ func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
 			var i=clampi(roundi(progress*19),0,19);frame.region=Rect2((i%5)*256,floori(i/5.0)*256,256,256);morph.set_meta("morph_frame",i)
 			,0.0,1.0,span).set_delay(onset)
 		manifestation_tween.tween_callback(func():if is_instance_valid(stage):stage.text="04 / ANATOMICAL REORGANIZATION").set_delay(onset+span*.48)
+	elif not reduced_scene_motion:
+		var modes={"Memetic":0,"Patterned":1,"Astral":2,"Art":3,"Mold":4,"Darkness":5,"Light":6,"Altered":7,"Threshold":2}
+		var stages={"Art":"CONTOUR RECOMPOSITION","Mold":"NETWORK GERMINATION","Threshold":"APERTURE REALIGNMENT","Darkness":"SHADOW COALESCENCE","Light":"LIGHT REFRACTION","Altered":"MECHANICAL REASSEMBLY","Memetic":"SIGNAL PROPAGATION","Astral":"PLANAR REALIGNMENT"}
+		var source_material=ShaderMaterial.new();source_material.shader=ManifestationTransition
+		var target_material=ShaderMaterial.new();target_material.shader=ManifestationTransition
+		source_material.set_shader_parameter("family",int(modes.get(from_aff[0],2)));source_material.set_shader_parameter("energy",ORC.tint(str(from_aff[0])))
+		target_material.set_shader_parameter("family",int(modes.get(affinity,2)));target_material.set_shader_parameter("energy",ORC.tint(affinity))
+		target_material.set_shader_parameter("disintegration",1.0);after.modulate=Color.WHITE;before.material=source_material;after.material=target_material
+		var overlay=preload("res://scripts/AffinityImpactAtlas.gd").new()
+		if overlay.configure(affinity,false):
+			overlay.name="ManifestationAffinityMotion";overlay.position=Vector2(240,140);overlay.scale*=1.48;overlay.modulate.a=0.0;panel.add_child(overlay)
+		else:overlay.queue_free();overlay=null
+		manifestation_tween.tween_callback(func():if is_instance_valid(stage):stage.text="03 / "+str(stages.get(affinity,"RESONANCE STABILIZING"))).set_delay(onset)
+		manifestation_tween.tween_method(func(progress:float):
+			if not is_instance_valid(before) or not is_instance_valid(after):return
+			var collapse=clampf(progress/0.50,0.0,1.0);var reform=clampf((progress-.33)/.67,0.0,1.0)
+			source_material.set_shader_parameter("disintegration",collapse);source_material.set_shader_parameter("articulation",sin(collapse*PI));source_material.set_shader_parameter("choreography",progress*4.0)
+			target_material.set_shader_parameter("disintegration",1.0-reform);target_material.set_shader_parameter("articulation",sin(reform*PI));target_material.set_shader_parameter("choreography",progress*4.0)
+			if is_instance_valid(overlay):overlay.set_progress(progress);overlay.modulate.a=sin(progress*PI)*.52
+			,0.0,1.0,span).set_delay(onset)
+		manifestation_tween.tween_callback(func():if is_instance_valid(stage):stage.text="04 / BODY RECONSTRUCTING").set_delay(onset+span*.48)
 	else:
 		manifestation_tween.tween_callback(func():if is_instance_valid(stage):stage.text="03 / RESONANCE STABILIZING").set_delay(onset)
 	manifestation_tween.tween_callback(func():
@@ -3310,6 +3350,8 @@ func complete_manifestation(panel:Control,before:TextureRect,after:TextureRect,c
 	if not go.get_signal_connection_list("pressed").is_empty():go.pressed.disconnect(go.get_signal_connection_list("pressed")[0].callable)
 	var morph=panel.get_node_or_null("AnatomicalMorph")
 	if is_instance_valid(morph):morph.hide()
+	var affinity_motion=panel.get_node_or_null("ManifestationAffinityMotion")
+	if is_instance_valid(affinity_motion):affinity_motion.hide()
 	before.material=null;after.material=null;before.hide();after.show();after.scale=Vector2.ONE;after.position=Vector2(128,48);after.modulate=Color.WHITE;caption.text=data_name(result.to).to_upper();mark.finish();panel.get_node("ManifestationField").settle()
 	var stage=panel.get_node_or_null("ManifestationStage")
 	if is_instance_valid(stage):stage.text="06 / REGISTRATION · "+str(result.to)

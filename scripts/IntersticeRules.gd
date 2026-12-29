@@ -12,14 +12,6 @@ const ZONES={
  "object":{"name":"OBJECT HABITAT","point":"interstice-object","anchors":[[20,5],[22,5],[24,5],[20,7],[22,7],[24,7]]},
  "spatial":{"name":"SPATIAL HABITAT","point":"interstice-spatial","anchors":[[3,14],[5,14],[7,14],[3,16],[5,16],[7,16]]}
 }
-const EXPERIMENTS={
- "AWE-001":{"id":"observe-relation","zone":"autonomous","action":"REMAIN STILL","response":"Whisplet settles beside you. After a pause, its wisps echo the movement of your hand.","gain":4},
- "AWE-004":{"id":"pattern-stimulus","zone":"autonomous","action":"PRESENT A PATTERN","response":"Motif answers your repeating pattern, deliberately leaving out one interval.","gain":4},
- "AWE-007":{"id":"angle-response","zone":"autonomous","action":"CHANGE VIEWING ANGLE","response":"The facet's light turns toward you while its crystalline source remains fixed.","gain":4},
- "AWE-061":{"id":"transmission-response","zone":"object","action":"INTRODUCE RETURN TONE","response":"Ringring answers a beat before the tone finishes. This time, the call ends quietly.","gain":3},
- "AWE-063":{"id":"carrier-response","zone":"object","action":"DISCONNECT CARRIER","response":"Channelit continues displaying yesterday's image, even when the test signal is removed.","gain":3},
- "AWE-022":{"id":"frame-relation","zone":"spatial","action":"OBSERVE THE FRAME","response":"Knocket aligns with the frame rather than the far side of the opening.","gain":3}
-}
 static func cleared(c:Dictionary)->bool:
  return c.get("flags",{}).get("training",false) and c.get("flags",{}).get("deployed",false) and not c.get("party",[]).is_empty()
 static func origin_valid(c:Dictionary,a:Variant,data:Dictionary,trav:Dictionary)->bool:
@@ -37,8 +29,11 @@ static func available(c:Dictionary,data:Dictionary,trav:Dictionary)->bool:
  # A placed postcard is a still-active physical experiment. Projection may not complete it.
  if c.get("attachmentTrial")=="placed" or c.get("recordingTrial",{}).get("stage")=="armed" or c.get("elevatorEvent",{}).get("stage")=="transit" or c.get("labIntro")=="pending":return false
  return origin_valid(c,{"map":c.map,"x":c.x,"y":c.y,"dir":c.dir},data,trav)
+static func experiment(data:Dictionary,species:String)->Dictionary:
+ return data.get("interstice_experiments",{}).get(species,{})
 static func zone(data:Dictionary,species:String)->String:
- if EXPERIMENTS.has(species):return EXPERIMENTS[species].zone
+ var profile=experiment(data,species)
+ if not profile.is_empty():return profile.zone
  var e=data.entities.get(species,{})
  # Starter families stay together; other explicitly object-bound/spatial affinites follow their manifestation.
  if species in ["AWE-002","AWE-003","AWE-005","AWE-006","AWE-008","AWE-009"]:return "autonomous"
@@ -62,8 +57,8 @@ static func valid(c:Dictionary,data:Dictionary,trav:Dictionary)->bool:
   var bond=0
   for record in u.ics.discoveries:
    var matched=false
-   for species in EXPERIMENTS:
-    var d=EXPERIMENTS[species]
+   for species in data.get("interstice_experiments",{}):
+    var d=experiment(data,species)
     if d.id==record and data.entities[u.id].family==data.entities[species].family:
      if not c.research.get(species,{}).get("proof",{}).get("ics_"+record,false):return false
      bond+=int(d.gain);matched=true;break

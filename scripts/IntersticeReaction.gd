@@ -2,11 +2,22 @@ extends Node2D
 # Presentation-only response rings for committed specimen experiments. No state changes.
 var species:String=""
 var elapsed=0.0
-func configure(id:String):
+var atlas:Sprite2D
+const AffinityImpact=preload("res://scripts/AffinityImpactAtlas.gd")
+func configure(id:String,affinity:String=""):
  species=id;z_index=2;name="SpecimenReaction"
+ if species not in ["AWE-001","AWE-004","AWE-007","AWE-061","AWE-063","AWE-022"] and not affinity.is_empty():
+  var motion=AffinityImpact.new()
+  if motion.configure(affinity,false):
+   motion.scale*=.77;motion.modulate.a=.76;add_child(motion);atlas=motion
+  else:motion.queue_free()
+
 func _process(dt):
  elapsed+=dt
  if elapsed>1.2:queue_free();return
+ if is_instance_valid(atlas):
+  atlas.set_progress(elapsed/1.2)
+  atlas.modulate.a=sin(clampf(elapsed/1.2,0.0,1.0)*PI)*.76
  queue_redraw()
 func _draw():
  var p=clampf(elapsed/1.2,0.0,1.0)

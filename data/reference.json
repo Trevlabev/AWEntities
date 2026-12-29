@@ -38159,14 +38159,14 @@
         "Light"
       ],
       "hp": 42,
-      "atk": 14,
-      "def": 14,
-      "sp": 15,
+      "atk": 10,
+      "def": 12,
+      "sp": 18,
       "res": 14,
-      "spd": 12,
+      "spd": 20,
       "stage": 1,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Observation",
+      "hint": "Observe the wing’s ahead-of-time glint.",
       "proposedStats": null
     },
     "AWE-018": {
@@ -38183,14 +38183,14 @@
         "Temporal"
       ],
       "hp": 49,
-      "atk": 17,
-      "def": 17,
-      "sp": 18,
+      "atk": 13,
+      "def": 15,
+      "sp": 21,
       "res": 17,
-      "spd": 14,
+      "spd": 22,
       "stage": 2,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Synchronization",
+      "hint": "Reconcile the echo of its future motion.",
       "proposedStats": null
     },
     "AWE-019": {
@@ -39774,14 +39774,14 @@
         "Threshold"
       ],
       "hp": 42,
-      "atk": 14,
-      "def": 14,
-      "sp": 15,
-      "res": 14,
-      "spd": 12,
+      "atk": 11,
+      "def": 16,
+      "sp": 17,
+      "res": 20,
+      "spd": 11,
       "stage": 1,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Observation",
+      "hint": "Observe and hold while its aperture stabilizes.",
       "proposedStats": null
     },
     "AWE-087": {
@@ -39962,14 +39962,14 @@
         "Entropy"
       ],
       "hp": 42,
-      "atk": 14,
+      "atk": 18,
       "def": 14,
-      "sp": 15,
-      "res": 14,
-      "spd": 12,
+      "sp": 14,
+      "res": 13,
+      "spd": 20,
       "stage": 1,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Appeasement",
+      "hint": "Read the disappearing shadows and keep a stable perimeter.",
       "proposedStats": null
     },
     "AWE-095": {
@@ -41905,7 +41905,7 @@
       "maxHp": 42,
       "xp": 0,
       "moves": [
-        "Strike",
+        "Prism Ray",
         "Strike",
         "Disrupt",
         "Guard"
@@ -41919,8 +41919,8 @@
       "maxHp": 49,
       "xp": 0,
       "moves": [
-        "Strike",
-        "Strike",
+        "Prism Ray",
+        "Late Arrival",
         "Disrupt",
         "Guard"
       ],
@@ -42871,8 +42871,8 @@
       "maxHp": 42,
       "xp": 0,
       "moves": [
-        "Strike",
-        "Strike",
+        "Prism Ray",
+        "Hinge Snap",
         "Disrupt",
         "Guard"
       ],
@@ -42984,7 +42984,7 @@
       "xp": 0,
       "moves": [
         "Night Run",
-        "Strike",
+        "Void Touch",
         "Disrupt",
         "Guard"
       ],
@@ -43871,12 +43871,12 @@
       "effect": "first"
     },
     "AWE-017": {
-      "name": "Adaptation",
+      "name": "Advance Glimpse",
       "description": "First incoming attack is cushioned.",
       "effect": "first"
     },
     "AWE-018": {
-      "name": "Adaptation",
+      "name": "Advance Glimpse",
       "description": "First incoming attack is cushioned.",
       "effect": "first"
     },
@@ -44216,9 +44216,9 @@
       "effect": "guard"
     },
     "AWE-086": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Safe Passage",
+      "description": "Protection reduces additional incoming damage.",
+      "effect": "guard"
     },
     "AWE-087": {
       "name": "Adaptation",
@@ -44256,9 +44256,9 @@
       "effect": "regen"
     },
     "AWE-094": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Shadow Metabolism",
+      "description": "Recovers a small amount of HP after enemy attacks.",
+      "effect": "regen"
     },
     "AWE-095": {
       "name": "Adaptation",

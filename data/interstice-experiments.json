@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "experiments": {
+    "AWE-001": {
+      "id": "observe-relation",
+      "zone": "autonomous",
+      "action": "REMAIN STILL",
+      "response": "Whisplet settles beside you. After a pause, its wisps echo the movement of your hand.",
+      "gain": 4,
+      "motion": "pulse"
+    },
+    "AWE-004": {
+      "id": "pattern-stimulus",
+      "zone": "autonomous",
+      "action": "PRESENT A PATTERN",
+      "response": "Motif answers your repeating pattern, deliberately leaving out one interval.",
+      "gain": 4,
+      "motion": "pulse"
+    },
+    "AWE-007": {
+      "id": "angle-response",
+      "zone": "autonomous",
+      "action": "CHANGE VIEWING ANGLE",
+      "response": "The facet's light turns toward you while its crystalline source remains fixed.",
+      "gain": 4,
+      "motion": "pulse"
+    },
+    "AWE-061": {
+      "id": "transmission-response",
+      "zone": "object",
+      "action": "INTRODUCE RETURN TONE",
+      "response": "Ringring answers a beat before the tone finishes. This time, the call ends quietly.",
+      "gain": 3,
+      "motion": "signal"
+    },
+    "AWE-063": {
+      "id": "carrier-response",
+      "zone": "object",
+      "action": "DISCONNECT CARRIER",
+      "response": "Channelit continues displaying yesterday's image, even when the test signal is removed.",
+      "gain": 3,
+      "motion": "signal"
+    },
+    "AWE-022": {
+      "id": "frame-relation",
+      "zone": "spatial",
+      "action": "OBSERVE THE FRAME",
+      "response": "Knocket aligns with the frame rather than the far side of the opening.",
+      "gain": 3,
+      "motion": "fold"
+    },
+    "AWE-002": {
+      "id": "chorus-delay",
+      "zone": "autonomous",
+      "action": "ECHO THE PAUSE",
+      "response": "Choralis waits through the first note, then adds a quiet harmony in the exact space you leave between sounds.",
+      "gain": 4,
+      "motion": "signal"
+    },
+    "AWE-003": {
+      "id": "many-voices",
+      "zone": "autonomous",
+      "action": "SEPARATE THE VOICES",
+      "response": "Omnivox lets individual strands become audible. No two strands are identical, yet their final pulse arrives together.",
+      "gain": 5,
+      "motion": "pulse"
+    },
+    "AWE-005": {
+      "id": "pattern-lattice",
+      "zone": "autonomous",
+      "action": "COMPLETE THE SEQUENCE",
+      "response": "Lattix holds its spiral still until you complete the missing interval. Each of its rings aligns in turn.",
+      "gain": 4,
+      "motion": "orbit"
+    },
+    "AWE-006": {
+      "id": "golden-ratio",
+      "zone": "autonomous",
+      "action": "OFFER TWO PATTERNS",
+      "response": "Aurehedron chooses the second sequence and reflects the first one in an outer ring. It can hold both without collapsing.",
+      "gain": 5,
+      "motion": "orbit"
+    },
+    "AWE-008": {
+      "id": "reflected-angle",
+      "zone": "autonomous",
+      "action": "CHANGE YOUR POSITION",
+      "response": "Vesperon splits a reflected blade into two angles. Both turn toward your previous position before the lower facet settles.",
+      "gain": 4,
+      "motion": "fold"
+    },
+    "AWE-009": {
+      "id": "folded-plane",
+      "zone": "autonomous",
+      "action": "TURN THE PRISM",
+      "response": "Archonate folds its outer crystal planes inward. The reflected room changes orientation; the floor beneath it does not.",
+      "gain": 5,
+      "motion": "fold"
+    },
+    "AWE-010": {
+      "id": "contour-response",
+      "zone": "autonomous",
+      "action": "DRAW AN OPEN LINE",
+      "response": "Scribbit hops inside the charcoal outline and completes the gap with its tail. The mark remains after it steps away.",
+      "gain": 4,
+      "motion": "sketch"
+    },
+    "AWE-011": {
+      "id": "retained-contour",
+      "zone": "autonomous",
+      "action": "OFFER TWO SKETCHES",
+      "response": "Inkling pulls a second contour out of the first. The original sketch is left unmarked, as though it never touched it.",
+      "gain": 4,
+      "motion": "sketch"
+    },
+    "AWE-012": {
+      "id": "old-lines",
+      "zone": "autonomous",
+      "action": "LIFT THE TOP SHEET",
+      "response": "Palimorph reveals a line it had erased and folds the older drawing into the new silhouette. Both marks remain legible.",
+      "gain": 5,
+      "motion": "sketch"
+    },
+    "AWE-013": {
+      "id": "colony-response",
+      "zone": "autonomous",
+      "action": "TAP THE SOIL",
+      "response": "Sporelet lowers its cap. Tiny lights travel through the root network, then return to the point where you tapped.",
+      "gain": 4,
+      "motion": "pulse"
+    },
+    "AWE-014": {
+      "id": "network-response",
+      "zone": "autonomous",
+      "action": "PLACE A DRY LEAF",
+      "response": "Mycelisk extends one root beneath the leaf. The other roots blink in reverse order, independently of the leaf.",
+      "gain": 4,
+      "motion": "pulse"
+    },
+    "AWE-015": {
+      "id": "branch-harmony",
+      "zone": "autonomous",
+      "action": "TRACE TWO BRANCHES",
+      "response": "Mycelord slowly separates two root paths. Their lights arrive together despite the different lengths.",
+      "gain": 5,
+      "motion": "pulse"
+    },
+    "AWE-016": {
+      "id": "future-glint",
+      "zone": "autonomous",
+      "action": "HOLD OUT A PRISM",
+      "response": "Flickit flutters just before you turn the prism. Its wingtip glints a moment ahead of the reflected light.",
+      "gain": 4,
+      "motion": "flutter"
+    },
+    "AWE-017": {
+      "id": "ahead-of-light",
+      "zone": "autonomous",
+      "action": "TURN THE PRISM SLOWLY",
+      "response": "Flickerwing anticipates a turn you have not yet made. When you stop, it folds its wings and waits.",
+      "gain": 4,
+      "motion": "flutter"
+    },
+    "AWE-018": {
+      "id": "two-light-instants",
+      "zone": "autonomous",
+      "action": "PAUSE THE REFLECTION",
+      "response": "Luminarch holds two rings of light at different angles. One slowly catches up with the other; both settle into the same instant.",
+      "gain": 5,
+      "motion": "flutter"
+    },
+    "AWE-023": {
+      "id": "hinge-angle",
+      "zone": "spatial",
+      "action": "ALIGN TWO FRAMES",
+      "response": "Latchling opens a small joint in its frame and moves the far edge until two separate hinges meet. Neither frame changes location.",
+      "gain": 4,
+      "motion": "fold"
+    },
+    "AWE-024": {
+      "id": "nested-route",
+      "zone": "spatial",
+      "action": "REVERSE THE TWO FRAMES",
+      "response": "Portallax traces the route from the inner frame outward. Your reflections appear in reverse order for a moment.",
+      "gain": 5,
+      "motion": "fold"
+    },
+    "AWE-028": {
+      "id": "calm-shadow",
+      "zone": "autonomous",
+      "action": "WAIT IN SOFT LIGHT",
+      "response": "Wispup lowers its ears. Its shadow moves closer on its own, then the small creature takes the same step.",
+      "gain": 4,
+      "motion": "approach"
+    },
+    "AWE-029": {
+      "id": "shadow-distance",
+      "zone": "autonomous",
+      "action": "STEP BACK",
+      "response": "Gloamhound studies the light around your feet. It relaxes once your shadow is no longer crossing its own.",
+      "gain": 4,
+      "motion": "approach"
+    },
+    "AWE-030": {
+      "id": "night-memory",
+      "zone": "autonomous",
+      "action": "LOWER THE LIGHT",
+      "response": "Noctivane lets a frightened shape pass through its shadow. In the softer light it dissolves without being chased.",
+      "gain": 5,
+      "motion": "approach"
+    },
+    "AWE-037": {
+      "id": "signal-gap",
+      "zone": "autonomous",
+      "action": "MUTE THE SIGNAL",
+      "response": "Staticub's crest flickers after the receiver falls quiet. Once the signal stops, its tail relaxes into a single steady pulse.",
+      "gain": 4,
+      "motion": "signal"
+    },
+    "AWE-038": {
+      "id": "second-carrier",
+      "zone": "autonomous",
+      "action": "SEPARATE TWO TONES",
+      "response": "Interferret lifts its antenna towards one tone. The delayed image of its tail responds to the other.",
+      "gain": 4,
+      "motion": "signal"
+    },
+    "AWE-039": {
+      "id": "carrier-interruption",
+      "zone": "object",
+      "action": "CUT THE TEST FEED",
+      "response": "Broadcastor's red casing stops vibrating, but its eye remains steady. It watches the silent test receiver instead of searching for a new carrier.",
+      "gain": 5,
+      "motion": "signal"
+    },
+    "AWE-062": {
+      "id": "dial-response",
+      "zone": "object",
+      "action": "REPEAT THE RETURN TONE",
+      "response": "Dialgeist turns through the same digit three times, then sets the receiver down when you repeat the exact quiet interval.",
+      "gain": 4,
+      "motion": "signal"
+    },
+    "AWE-064": {
+      "id": "closed-carrier",
+      "zone": "object",
+      "action": "DISCONNECT THE TEST FEED",
+      "response": "Channel Zero's broken screen fades into one fixed image. It remains still as the surrounding noise disappears.",
+      "gain": 5,
+      "motion": "signal"
+    },
+    "AWE-085": {
+      "id": "passage-response",
+      "zone": "autonomous",
+      "action": "HOLD THE LIGHT STILL",
+      "response": "Lanternit lifts its tail-light toward a blank frame. A thin doorway shape appears, then fades when it turns back to you.",
+      "gain": 4,
+      "motion": "glow"
+    },
+    "AWE-086": {
+      "id": "light-threshold",
+      "zone": "spatial",
+      "action": "PLACE AN EMPTY FRAME",
+      "response": "Lucerna threads its light around the blank arch. The far side becomes visible without opening any passage.",
+      "gain": 5,
+      "motion": "fold"
+    },
+    "AWE-093": {
+      "id": "shadow-boundary",
+      "zone": "autonomous",
+      "action": "LOWER THE LAMP",
+      "response": "Vantling noses the edge of your shadow. A portion disappears and then returns in exactly the same shape.",
+      "gain": 4,
+      "motion": "approach"
+    },
+    "AWE-094": {
+      "id": "shadow-restoration",
+      "zone": "autonomous",
+      "action": "RESTORE THE LAMP",
+      "response": "Vantamaw withdraws tendrils of darkness from the floor. The shadow reforms beside its feet rather than spreading beneath yours.",
+      "gain": 5,
+      "motion": "approach"
+    },
+    "AWE-109": {
+      "id": "oblique-reflection",
+      "zone": "spatial",
+      "action": "LOOK FROM THE SIDE",
+      "response": "Glimph is visible only in the side reflection. From the front, its halo continues revolving around a seemingly empty point.",
+      "gain": 4,
+      "motion": "orbit"
+    },
+    "AWE-110": {
+      "id": "convergent-angle",
+      "zone": "spatial",
+      "action": "CHANGE THE VIEWING ANGLE",
+      "response": "Phantaxis separates two reflections, then settles them into one crystalline axis. You can follow the transformation without moving the frame.",
+      "gain": 5,
+      "motion": "orbit"
+    },
+    "AWE-125": {
+      "id": "unoccupied-space",
+      "zone": "spatial",
+      "action": "LEAVE AN EMPTY CHAIR",
+      "response": "Pocket Absence occupies the space beside the chair, then makes room there too. It never touches the chair itself.",
+      "gain": 4,
+      "motion": "fold"
+    },
+    "AWE-129": {
+      "id": "room-scale",
+      "zone": "spatial",
+      "action": "HOLD THE DOORFRAME STILL",
+      "response": "Room Thirteen reflects a door within its inner boundary. Two ordinary rooms appear in the reflection, although neither has moved.",
+      "gain": 4,
+      "motion": "fold"
+    }
+  }
+}

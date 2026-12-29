@@ -20,6 +20,10 @@ static func migrate(g: Dictionary) -> bool:
 		if not valid(g):return false
 		g.vestibule["schema"]=SCHEMA
 		g.vestibule["next"]=int(g.vestibule.next)
+		var projection=g.vestibule.projection
+		if projection!=null:
+			if not whole(projection.get("x")) or not whole(projection.get("y")):return false
+			projection.x=int(projection.x);projection.y=int(projection.y)
 		for u in g.party+g.reserve:u.ics["bond"]=int(u.ics.bond)
 		return true
 	if not g.get("party") is Array or not g.get("reserve") is Array:return false

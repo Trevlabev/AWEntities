@@ -40,6 +40,35 @@ void fragment() {
 		vec2 lattice=vec2(uv.x+uv.y*.577,uv.y*1.155)*19.0;
 		vec2 tile=floor(lattice)+step(1.0,fract(lattice.x)+fract(lattice.y));
 		f=.12+.74*hash21(tile);f=mix(f,distance(uv,vec2(.5))*1.4,.24);
+	}else if(family==3){
+		// Art: original brush-contours unfurl from independently bending strips.
+		float strip=floor(uv.y*21.0);
+		p.x+=sin(strip*.87+choreography*4.0)*amount*.07;
+		p.y+=sin(uv.x*12.0+choreography*2.0)*amount*.025;
+		f=.12+.72*fract(strip*.618+floor(uv.x*9.0)*.137);
+	}else if(family==4){
+		// Mold: tendrils spread from the grounding root, with deliberate growth bands.
+		vec2 q=uv-vec2(.5,.88);
+		float branch=sin(atan(q.y,q.x)*5.0+choreography*2.0);
+		p.x+=branch*amount*.045*(1.0-uv.y);
+		p.y+=sin(uv.x*14.0+choreography)*amount*.03;
+		f=clamp(.16+.66*uv.y+.12*branch,0.08,.92);
+	}else if(family==5){
+		// Darkness: silhouette is swallowed from the edges, then returns.
+		float wave=sin(uv.y*11.0+choreography*2.0+uv.x*9.0);
+		p.x+=wave*amount*.065;
+		p.y+=sin(uv.x*8.0+choreography)*amount*.04;
+		f=clamp(.88-length(uv-vec2(.52,.52))*1.02+.08*wave,.08,.92);
+	}else if(family==6){
+		// Light: an expanding diffraction ring is bounded to the actual sprite.
+		vec2 q=uv-vec2(.48,.45);float r=length(q);
+		p=vec2(.48,.45)+rot(q,sin(r*12.0-choreography*2.0)*amount*.18);
+		f=clamp(.1+r*1.22+.08*sin(atan(q.y,q.x)*8.0),.08,.92);
+	}else if(family==7){
+		// Altered: interlocking physical parts shift along small mechanical axes.
+		vec2 tile=floor(uv*9.0);
+		p+=vec2(sin(tile.y*2.1+choreography*2.0),cos(tile.x*1.6+choreography*2.0))*amount*.065;
+		f=.10+.79*hash21(tile);
 	}else{
 		// Astral: separate diagonal planes fold around distinct local pivots.
 		float seam=floor((uv.x+uv.y*.9)*12.0);

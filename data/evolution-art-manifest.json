@@ -1,0 +1,83 @@
+{
+  "source": "GreenKappa Labs original artwork generated using only first-party Flickit, Lanternit and Vantling reference. Both original masters private; final transparent derivative retained.",
+  "design_source_sha256": "b519a3c6ec79564608d47c87952d061586a17b4ed7fb15971ac6aa4bab241291",
+  "transparent_source_sha256": "c8b482cec64651785302c17b5436ba0b0b8b5ddee4735a00725ee0c7b903e402",
+  "asset_ids": [
+    {
+      "entity": "AWE-017",
+      "name": "Flickerwing",
+      "runtime": [
+        {
+          "path": "assets/sprites/AWE-017-front.png",
+          "sha256": "5171ceb12f7b5b5bc6f78864db3fb08cf3ca9ab680805cf33a6489d9dbd37a70"
+        },
+        {
+          "path": "assets/sprites/AWE-017-icon.png",
+          "sha256": "fbda61a3ebeb95b4f05c5ca9f6b6e85177225f4aaa1beda761c5f59c6de7face"
+        },
+        {
+          "path": "assets/sprites/AWE-017-back.png",
+          "sha256": "6704d908b68153b3e45421558941eea612c0f5c3941365a85a45fbbf329c96bf"
+        }
+      ],
+      "qualification": "512px front/back paired transparent source crops with original anatomy, 64px icon"
+    },
+    {
+      "entity": "AWE-018",
+      "name": "Luminarch",
+      "runtime": [
+        {
+          "path": "assets/sprites/AWE-018-front.png",
+          "sha256": "b833ae45d896ef1ef66d0d2a750db2d2f390a84c8edb3dc750eb5b63529ea8c4"
+        },
+        {
+          "path": "assets/sprites/AWE-018-icon.png",
+          "sha256": "36310c40366f1300667c5dfeca5b5a07d94ee4c1e4f3d09161074283eee40864"
+        },
+        {
+          "path": "assets/sprites/AWE-018-back.png",
+          "sha256": "7519454e6cbe2a97ea6f72b1398da28b2efa24d6a656a4bbb92d84ab6872ea70"
+        }
+      ],
+      "qualification": "512px front/back paired transparent source crops with original anatomy, 64px icon"
+    },
+    {
+      "entity": "AWE-086",
+      "name": "Lucerna",
+      "runtime": [
+        {
+          "path": "assets/sprites/AWE-086-front.png",
+          "sha256": "b830545dbb3137c3e08bbdbb359c9ac8c03ca8b6e887927f8832b8da994829a4"
+        },
+        {
+          "path": "assets/sprites/AWE-086-icon.png",
+          "sha256": "a96e4da555f0abbc9ad2eb7362bd24c5077629fabfcdb6c28116ba900f7e03bc"
+        },
+        {
+          "path": "assets/sprites/AWE-086-back.png",
+          "sha256": "2455153eec8e6cac7f47bf69c105a4c171169834afb587be7af615ac788fa21a"
+        }
+      ],
+      "qualification": "512px front/back paired transparent source crops with original anatomy, 64px icon"
+    },
+    {
+      "entity": "AWE-094",
+      "name": "Vantamaw",
+      "runtime": [
+        {
+          "path": "assets/sprites/AWE-094-front.png",
+          "sha256": "e573279d6f465ee77839750b3c0b945a83eee9c352427e7c3903db9422c55163"
+        },
+        {
+          "path": "assets/sprites/AWE-094-icon.png",
+          "sha256": "1ec9c727698a99cb35996eb2da8f9f3c1297c29b914d654db2f1998882cc5840"
+        },
+        {
+          "path": "assets/sprites/AWE-094-back.png",
+          "sha256": "5d49c7c3bc8d214f61d12e18cfb2082643429bcd7eb19b53321b97e61c85a467"
+        }
+      ],
+      "qualification": "512px front/back paired transparent source crops with original anatomy, 64px icon"
+    }
+  ]
+}

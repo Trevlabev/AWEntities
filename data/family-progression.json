@@ -1,0 +1,517 @@
+{
+  "schema": 1,
+  "source": "Right of Return Integration Kit families.json; native starter profiles and existing signatures preserved; realized art-gated families only",
+  "families": {
+    "FAM-001": {
+      "forms": [
+        "AWE-001",
+        "AWE-002",
+        "AWE-003"
+      ],
+      "levels": [
+        8,
+        14
+      ],
+      "evidence": [
+        "",
+        ""
+      ],
+      "role": "echo/support",
+      "status": "preserve_native",
+      "starter": true,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 3,
+        "res": 1,
+        "spd": 2
+      },
+      "first": "Shared Signal",
+      "second": "Feedback Loop",
+      "stage_moves": [
+        [],
+        [],
+        []
+      ]
+    },
+    "FAM-002": {
+      "forms": [
+        "AWE-004",
+        "AWE-005",
+        "AWE-006"
+      ],
+      "levels": [
+        8,
+        14
+      ],
+      "evidence": [
+        "",
+        ""
+      ],
+      "role": "sequence/defense",
+      "status": "preserve_native",
+      "starter": true,
+      "growth": {
+        "atk": 1,
+        "def": 2,
+        "sp": 1,
+        "res": 3,
+        "spd": 1
+      },
+      "first": "Pattern Lock",
+      "second": "Resonant Lattice",
+      "stage_moves": [
+        [],
+        [],
+        []
+      ]
+    },
+    "FAM-003": {
+      "forms": [
+        "AWE-007",
+        "AWE-008",
+        "AWE-009"
+      ],
+      "levels": [
+        8,
+        14
+      ],
+      "evidence": [
+        "",
+        ""
+      ],
+      "role": "reflection/control",
+      "status": "preserve_native",
+      "starter": true,
+      "growth": {
+        "atk": 2,
+        "def": 1,
+        "sp": 2,
+        "res": 2,
+        "spd": 1
+      },
+      "first": "Aperture",
+      "second": "Impossible Angle",
+      "stage_moves": [
+        [],
+        [],
+        []
+      ]
+    },
+    "FAM-004": {
+      "forms": [
+        "AWE-010",
+        "AWE-011",
+        "AWE-012"
+      ],
+      "levels": [
+        8,
+        13
+      ],
+      "evidence": [
+        "",
+        "art_reading"
+      ],
+      "role": "contour/offense",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 2,
+        "def": 1,
+        "sp": 2,
+        "res": 1,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Chromatic Sweep"
+        ],
+        [
+          "Chromatic Sweep"
+        ],
+        [
+          "Chromatic Sweep",
+          "Palimpsest"
+        ]
+      ],
+      "requirement_text": {
+        "art_reading": "Document an Art-family field phenomenon or a specimen contour experiment."
+      }
+    },
+    "FAM-005": {
+      "forms": [
+        "AWE-013",
+        "AWE-014",
+        "AWE-015"
+      ],
+      "levels": [
+        8,
+        13
+      ],
+      "evidence": [
+        "",
+        "colony_reading"
+      ],
+      "role": "recovery/suppression",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 2,
+        "sp": 1,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Hyphal Touch"
+        ],
+        [
+          "Hyphal Touch"
+        ],
+        [
+          "Hyphal Touch",
+          "Colony Bloom"
+        ]
+      ],
+      "requirement_text": {
+        "colony_reading": "Map a Mold-family field phenomenon or observe its colony experiment in the Interstice."
+      }
+    },
+    "FAM-008": {
+      "forms": [
+        "AWE-022",
+        "AWE-023",
+        "AWE-024"
+      ],
+      "levels": [
+        8,
+        13
+      ],
+      "evidence": [
+        "",
+        "route_reading"
+      ],
+      "role": "passage/interception",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 2,
+        "sp": 2,
+        "res": 1,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Hinge Lock"
+        ],
+        [
+          "Hinge Lock"
+        ],
+        [
+          "Hinge Lock",
+          "Doorway Slip"
+        ]
+      ],
+      "requirement_text": {
+        "route_reading": "Document a Threshold-family boundary or its Interstice experiment."
+      }
+    },
+    "FAM-010": {
+      "forms": [
+        "AWE-028",
+        "AWE-029",
+        "AWE-030"
+      ],
+      "levels": [
+        8,
+        13
+      ],
+      "evidence": [
+        "",
+        "shadow_reading"
+      ],
+      "role": "speed/appeasement",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 2,
+        "def": 1,
+        "sp": 1,
+        "res": 1,
+        "spd": 2
+      },
+      "stage_moves": [
+        [
+          "Umbra Bite"
+        ],
+        [
+          "Umbra Bite",
+          "Night Shelter"
+        ],
+        [
+          "Umbra Bite",
+          "Night Shelter",
+          "Lucid Drift"
+        ]
+      ],
+      "requirement_text": {
+        "shadow_reading": "Observe a Darkness-family shadow response in the field or Interstice."
+      }
+    },
+    "FAM-013": {
+      "forms": [
+        "AWE-037",
+        "AWE-038",
+        "AWE-039"
+      ],
+      "levels": [
+        8,
+        13
+      ],
+      "evidence": [
+        "",
+        "signal_reading"
+      ],
+      "role": "interruption",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 2,
+        "res": 1,
+        "spd": 2
+      },
+      "stage_moves": [
+        [
+          "Dead Air"
+        ],
+        [
+          "Dead Air",
+          "Shared Signal"
+        ],
+        [
+          "Dead Air",
+          "Feedback Loop",
+          "Object Shift"
+        ]
+      ],
+      "requirement_text": {
+        "signal_reading": "Document a Memetic-family signal response in the field or Interstice."
+      }
+    },
+    "FAM-021": {
+      "forms": [
+        "AWE-061",
+        "AWE-062"
+      ],
+      "levels": [
+        10
+      ],
+      "evidence": [
+        "return_call"
+      ],
+      "role": "recurrence",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 2,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Object Shift"
+        ],
+        [
+          "Object Shift",
+          "Wrong Number"
+        ]
+      ],
+      "requirement_text": {
+        "return_call": "Complete Ringring\u2019s direct binding ritual or record its return-tone experiment."
+      }
+    },
+    "FAM-022": {
+      "forms": [
+        "AWE-063",
+        "AWE-064"
+      ],
+      "levels": [
+        11
+      ],
+      "evidence": [
+        "carrier_reading"
+      ],
+      "role": "disruption",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 2,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Dead Air"
+        ],
+        [
+          "Dead Air",
+          "Feedback Loop",
+          "Object Shift"
+        ]
+      ],
+      "requirement_text": {
+        "carrier_reading": "Document a Channelit-family carrier response in the field or Interstice."
+      }
+    },
+    "FAM-045": {
+      "forms": [
+        "AWE-109",
+        "AWE-110"
+      ],
+      "levels": [
+        10
+      ],
+      "evidence": [
+        "lens_reading"
+      ],
+      "role": "indirect observation",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 2,
+        "res": 1,
+        "spd": 2
+      },
+      "stage_moves": [
+        [
+          "Aperture"
+        ],
+        [
+          "Aperture",
+          "Impossible Angle"
+        ]
+      ],
+      "requirement_text": {
+        "lens_reading": "Resolve the Astral observation lens or observe a Glimph-family spatial experiment."
+      }
+    },
+    "FAM-006": {
+      "forms": [
+        "AWE-016",
+        "AWE-017",
+        "AWE-018"
+      ],
+      "levels": [
+        8,
+        14
+      ],
+      "evidence": [
+        "",
+        ""
+      ],
+      "role": "exposure",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 2,
+        "res": 1,
+        "spd": 2
+      },
+      "stage_moves": [
+        [
+          "Whiteout"
+        ],
+        [
+          "Whiteout",
+          "Prism Ray"
+        ],
+        [
+          "Whiteout",
+          "Prism Ray",
+          "Second Before"
+        ]
+      ],
+      "requirement_text": {}
+    },
+    "FAM-033": {
+      "forms": [
+        "AWE-085",
+        "AWE-086"
+      ],
+      "levels": [
+        10
+      ],
+      "evidence": [
+        "light_reading"
+      ],
+      "role": "revelation",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 2,
+        "sp": 1,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Prism Ray"
+        ],
+        [
+          "Prism Ray",
+          "Hinge Lock",
+          "Doorway Slip"
+        ]
+      ],
+      "requirement_text": {
+        "light_reading": "Observe a Lanternit-family passage or its Interstice light experiment."
+      }
+    },
+    "FAM-037": {
+      "forms": [
+        "AWE-093",
+        "AWE-094"
+      ],
+      "levels": [
+        11
+      ],
+      "evidence": [
+        ""
+      ],
+      "role": "suppression",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 2,
+        "def": 1,
+        "sp": 1,
+        "res": 1,
+        "spd": 2
+      },
+      "stage_moves": [
+        [
+          "Night Shelter"
+        ],
+        [
+          "Night Shelter",
+          "Umbra Bite",
+          "Abyssal Collapse"
+        ]
+      ],
+      "requirement_text": {}
+    }
+  }
+}
