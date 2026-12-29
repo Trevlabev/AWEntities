@@ -433,7 +433,7 @@
   "index.extra.fad578372be7.part97": "fa0c947ec9bc00c9dbfc397176f24fffbdfa4f98cf4dea3fd981ccde53da4849",
   "index.extra.fad578372be7.part98": "e85d779a2b1cca2829d5b85e3d56b85e0d09888adb806a5f742fb2c7a9dacc13",
   "index.extra.fad578372be7.part99": "237b78662b007e523693eef82f8372cdcf5be474c9077a2fe9c4d9a563e1a8e3",
-  "index.html": "b33176403f7b47510e07251657815a3e96c624ceefd19cea5aedac5eeaea1b03",
+  "index.html": "8280fa807aec5119e64207110ec4b7a6faea38ee7805853abd5a0be4b71968b7",
   "index.js": "c430d0e8fbfdbb756b1809ef7b5bb5a3131325ed100bd23c8ff9f353129bbd16",
   "index.pck.2dad77cf679c.part0": "da83a409964282cae72bfa3c6f24a6b168344b20b4c6e3cf433183b200a13bfb",
   "index.pck.2dad77cf679c.part1": "2008c282c0314342275863d02384017c9dfcab164a63f33b83b2e014c6f44eb5",
@@ -509,6 +509,7 @@
   "site-assets/astral-scene.webp": "fa5e1d2843e757a6adc02580c633c365d62a9600d4734ef3b8f407ac1e468728",
   "site-assets/compatibility.webp": "ad6429061d5a575aec07a34bee82f83af1be845ee76c174bd18b2f80698bc155",
   "site-assets/dark-scene.webp": "f108bb5d93be97270bb4021e74cf6467891be682aff2be6601de57ba16b8bcdd",
+  "site-assets/episode-zero-trailer-channel-zero.mp4": "108e304b9847215b4e86ae46f82285b241cd54dbc624745fa1d4e8ab033ae808",
   "site-assets/facet.webp": "ddab7fd104c76ab0dcf2a04a4bdd88f22b9f4a15dfff39a9f73b78f99b29f187",
   "site-assets/key-art.webp": "74652d510cb83e1d17e1ea048a5151ce85a7d22024b2176427644592eafb8584",
   "site-assets/motel-hero.webp": "9b9a379e7b573a5255c48b2639ba2a7595a464e9dbb563ee8185977eb54db5c0",
@@ -536,6 +537,5 @@
   "title-core.21f692137664.part6": "c1158734dde4fc8176cc82f3106aed93d6b0933973cd23066122d1c4365a6da7",
   "title-core.21f692137664.part7": "107f39e40622c5b5cdba0854ec00e012f21c71ac85aa5a552af18641a490a1cd",
   "title-core.21f692137664.part8": "e9e73f11116839d51985a973a1e1d7cf2a6c4cdd6fb4d0dc58913eef5c6f9aa2",
-  "title-core.21f692137664.part9": "d6e4741cfff21855762aa1cd1afd3fffe44b32ba775f6f61e40f99abb7105b6d",
-  "site-assets/episode-zero-trailer-native60.mp4": "2f25731f174e408d7ab4a25e901dabffcbd2804a7bcf64e4361b3899b43f2f80"
+  "title-core.21f692137664.part9": "d6e4741cfff21855762aa1cd1afd3fffe44b32ba775f6f61e40f99abb7105b6d"
 }
