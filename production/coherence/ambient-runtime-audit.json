@@ -1,0 +1,58 @@
+[
+  {
+    "path": "assets/ambience/bureau_ventilation.ogg",
+    "bytes": 83150,
+    "samples": 529200,
+    "seam": 0.006805419921875,
+    "sha256": "6e3b388f42cf94b4055a7fe48cc05ee5efcc333cc7b0dc7c2fd5b0f15a8f108f"
+  },
+  {
+    "path": "assets/ambience/motel_electrical_room.ogg",
+    "bytes": 96382,
+    "samples": 529200,
+    "seam": 0.00927734375,
+    "sha256": "f3ba40031fb48d199e1cc00d8f7690ab7779cf731e379b3e4e6476edfa74659b"
+  },
+  {
+    "path": "assets/ambience/county_wind.ogg",
+    "bytes": 124194,
+    "samples": 529200,
+    "seam": 0.010406494140625,
+    "sha256": "7a90cbf1c9bbc2b002d5c9df8524cdf94ff5244bba63c3490edfa33b6c839785"
+  },
+  {
+    "path": "assets/ambience/relay_interference.ogg",
+    "bytes": 143713,
+    "samples": 529200,
+    "seam": 0.004180908203125,
+    "sha256": "21307a99d13283d813264dc013b4058d8a5a4d10958a68a2bd4b8fe3156c3ee1"
+  },
+  {
+    "path": "assets/ambience/astral_air.ogg",
+    "bytes": 96998,
+    "samples": 529200,
+    "seam": 0.005279541015625,
+    "sha256": "0fdfe40f8abf3e408246b5b9ce454c8386313c6d55619cb297a3118f73eb49bb"
+  },
+  {
+    "path": "assets/ambience/dark_station_air.ogg",
+    "bytes": 101619,
+    "samples": 529200,
+    "seam": 0.002105712890625,
+    "sha256": "5edbf629b5cebb6600f8e7e23c5d4c1b5f04a0e8cdb9b8e6d754d6b7fe3331b7"
+  },
+  {
+    "path": "assets/ambience/interstice_habitat.ogg",
+    "bytes": 89064,
+    "samples": 529200,
+    "seam": 0.001922607421875,
+    "sha256": "532659421c6c1aeac43bfeda29b7597cd78e0fe7b4a12ccbed7c55a99b6ad444"
+  },
+  {
+    "path": "assets/ambience/archive_roomtone.ogg",
+    "bytes": 99880,
+    "samples": 529200,
+    "seam": 0.00689697265625,
+    "sha256": "095a3ee016167e187fea72a52e4b257e1dea1c1665257979dd1e2dfc7970acdb"
+  }
+]

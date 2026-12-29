@@ -10,7 +10,10 @@ func _init():
  var data=JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
  if data is Dictionary and data.get("schema",0)==1 and data.get("species",{}) is Dictionary:profiles=data.species
 func action_record(id:String,side:String,action:String)->Dictionary:
- return profiles.get(id,{}).get("views",{}).get(side,{}).get("actions",{}).get(action,{})
+ var available=profiles.get(id,{}).get("views",{}).get(side,{}).get("actions",{})
+ var row=available.get(action,{})
+ if not row.is_empty() and not ResourceLoader.exists(str(row.get("path",""))) and available.has("prior_"+action):return available["prior_"+action]
+ return row
 func has_motion(id:String,side:String,action:String)->bool:
  var a=action_record(id,side,action)
  return not a.is_empty() and ResourceLoader.exists(str(a.path))

@@ -75,7 +75,7 @@ func run():
   var buttons=m.battle_controls.find_children("*","Button",true,false).filter(func(b):return b.get_meta("quick_move","")==pair[2])
   ck(buttons.size()==1 and not buttons[0].disabled,"native visible evolved technique "+target)
   if buttons.size()==1:buttons[0].pressed.emit()
-  await process_frame
+  await create_timer(.30).timeout
   ck(m.battle_effects.find_children("SignatureTechnique","Node2D",true,false).any(func(e):return e.get_meta("technique","")==pair[2]),"unique signature choreography invoked "+target)
   var after=s.portable_record()
   if buttons.size()==1 and is_instance_valid(buttons[0]):buttons[0].pressed.emit()

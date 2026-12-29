@@ -37,7 +37,7 @@ func run():
 	check(command.size()==1 and not command[0].disabled and command[0].text.contains("12/12"),"actual battle menu offers owned move and precise PP")
 	var prior=int(m.state.g.battle.enemy.hp)
 	if command.size()==1:command[0].pressed.emit()
-	await process_frame
+	await create_timer(.30).timeout
 	var fx=m.battle_effects.find_children("SignatureTechnique","",true,false)
 	check(fx.size()==1 and fx[0].get_meta("technique")=="Hyphal Touch","actual committed move invokes its procedural animation")
 	if command.size()==1:command[0].pressed.emit()

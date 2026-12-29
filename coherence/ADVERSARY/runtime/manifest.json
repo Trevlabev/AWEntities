@@ -1,0 +1,302 @@
+[
+  {
+    "type": "Memetic",
+    "role": "charge",
+    "path": "assets/memetic_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Propagation, duplication and informational echoes."
+  },
+  {
+    "type": "Memetic",
+    "role": "impact",
+    "path": "assets/memetic_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Propagation, duplication and informational echoes."
+  },
+  {
+    "type": "Patterned",
+    "role": "charge",
+    "path": "assets/patterned_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Tessellation and synchronized geometric construction."
+  },
+  {
+    "type": "Patterned",
+    "role": "impact",
+    "path": "assets/patterned_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Tessellation and synchronized geometric construction."
+  },
+  {
+    "type": "Astral",
+    "role": "charge",
+    "path": "assets/astral_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Suspended geometry, golden fractures and dimensional realignment."
+  },
+  {
+    "type": "Astral",
+    "role": "impact",
+    "path": "assets/astral_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Suspended geometry, golden fractures and dimensional realignment."
+  },
+  {
+    "type": "Darkness",
+    "role": "charge",
+    "path": "assets/darkness_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Localized occlusion and expanding negative space."
+  },
+  {
+    "type": "Darkness",
+    "role": "impact",
+    "path": "assets/darkness_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Localized occlusion and expanding negative space."
+  },
+  {
+    "type": "Light",
+    "role": "charge",
+    "path": "assets/light_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Expanding apertures and revealed contours."
+  },
+  {
+    "type": "Light",
+    "role": "impact",
+    "path": "assets/light_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Expanding apertures and revealed contours."
+  },
+  {
+    "type": "Art",
+    "role": "charge",
+    "path": "assets/art_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Authored gestures, ink trails and unfolding ribbons."
+  },
+  {
+    "type": "Art",
+    "role": "impact",
+    "path": "assets/art_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Authored gestures, ink trails and unfolding ribbons."
+  },
+  {
+    "type": "Telekinetic",
+    "role": "charge",
+    "path": "assets/telekinetic_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Acceleration, suspension and compressed force."
+  },
+  {
+    "type": "Telekinetic",
+    "role": "impact",
+    "path": "assets/telekinetic_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Acceleration, suspension and compressed force."
+  },
+  {
+    "type": "Mold",
+    "role": "charge",
+    "path": "assets/mold_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Spreading filaments, spores and branching."
+  },
+  {
+    "type": "Mold",
+    "role": "impact",
+    "path": "assets/mold_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Spreading filaments, spores and branching."
+  },
+  {
+    "type": "Threshold",
+    "role": "charge",
+    "path": "assets/threshold_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Opening seams, folding architecture and transitions."
+  },
+  {
+    "type": "Threshold",
+    "role": "impact",
+    "path": "assets/threshold_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Opening seams, folding architecture and transitions."
+  },
+  {
+    "type": "Temporal",
+    "role": "charge",
+    "path": "assets/temporal_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Staggered afterimages and delayed event echoes."
+  },
+  {
+    "type": "Temporal",
+    "role": "impact",
+    "path": "assets/temporal_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Staggered afterimages and delayed event echoes."
+  },
+  {
+    "type": "Altered",
+    "role": "charge",
+    "path": "assets/altered_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Mechanical articulation and material reconstruction."
+  },
+  {
+    "type": "Altered",
+    "role": "impact",
+    "path": "assets/altered_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Mechanical articulation and material reconstruction."
+  },
+  {
+    "type": "Entropy",
+    "role": "charge",
+    "path": "assets/entropy_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Fragmentation, erosion and structural collapse."
+  },
+  {
+    "type": "Entropy",
+    "role": "impact",
+    "path": "assets/entropy_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Fragmentation, erosion and structural collapse."
+  },
+  {
+    "type": "Dream",
+    "role": "charge",
+    "path": "assets/dream_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Fluid morphing and surreal transitions."
+  },
+  {
+    "type": "Dream",
+    "role": "impact",
+    "path": "assets/dream_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Fluid morphing and surreal transitions."
+  },
+  {
+    "type": "Paranatural",
+    "role": "charge",
+    "path": "assets/paranatural_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Oscillation, interference and unstable materialization."
+  },
+  {
+    "type": "Paranatural",
+    "role": "impact",
+    "path": "assets/paranatural_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Oscillation, interference and unstable materialization."
+  },
+  {
+    "type": "Paradox",
+    "role": "charge",
+    "path": "assets/paradox_charge.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Conflicting trajectories and discontinuous geometry."
+  },
+  {
+    "type": "Paradox",
+    "role": "impact",
+    "path": "assets/paradox_impact.webp",
+    "frames": 16,
+    "columns": 4,
+    "frame_size": 192,
+    "fps": 24,
+    "motion": "Conflicting trajectories and discontinuous geometry."
+  }
+]

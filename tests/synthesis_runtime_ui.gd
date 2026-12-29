@@ -41,7 +41,7 @@ func run():
  for role in ["vale","inez","cal","occupant"]:
   for expr in ["focused","concern","relieved"]:
    m.show_pages([{"speaker":role,"role":role,"text":"Explicit expression fixture.","expression":expr}],func():m.close_panel());await process_frame
-   ck(m.layer.find_child("ConversationPortrait",true,false).texture.resource_path.ends_with(role+"-"+expr+".webp"),"authored expression retained "+role+" "+expr)
+   ck(str(m.layer.find_child("ConversationPortrait",true,false).get_meta("AuthoredPortraitSource","")).ends_with(role+"-"+expr+".webp"),"authored expression retained "+role+" "+expr)
    m.close_panel();await process_frame
  # Filed records exercise actual native gate and UI.
  m.state.g=original.duplicate(true);m.close_panel()
@@ -82,7 +82,7 @@ func run():
  # Check committed native dialogue cue only on exact authored text and role.
  var exact="June vanished in yesterday’s Astral test. Her equipment shut down normally, but the chair she sat in was empty."
  m.show_pages([{"speaker":"Vale","role":"vale","text":exact}],func():m.close_panel());await process_frame
- ck(m.layer.find_child("ConversationPortrait",true,false).texture.resource_path.ends_with("vale-focused.webp"),"exact line selects reviewed expression")
+ ck(str(m.layer.find_child("ConversationPortrait",true,false).get_meta("AuthoredPortraitSource","")).ends_with("vale-focused.webp"),"exact line selects reviewed expression")
  m.close_panel();await process_frame
  m.show_pages([{"speaker":"Vale","role":"vale","text":exact+" Changed."}],func():m.close_panel());await process_frame
  ck(m.layer.find_child("ConversationPortrait",true,false).texture is AtlasTexture,"mismatched text does not inherit cue")

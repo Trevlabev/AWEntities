@@ -28,6 +28,7 @@ const OutdoorWeather=preload("res://scripts/OutdoorWeather.gd")
 const AstralArchitecture=preload("res://scripts/AstralArchitecture.gd")
 const CreatureMotionShader=preload("res://scripts/CreatureMotion.gdshader")
 const SynthesisPersonaMotion=preload("res://scripts/synthesis/PersonaMotion.gd")
+const SynthesisSpeakerMotion=preload("res://scripts/synthesis/SpeakerMotion.gd")
 const SynthesisPersonaCues=preload("res://scripts/synthesis/PersonaCues.gd")
 const SynthesisLightfield=preload("res://scripts/synthesis/Lightfield.gd")
 const SynthesisEvidence=preload("res://scripts/synthesis/EvidenceWorkbench.gd")
@@ -36,6 +37,9 @@ const KinesisBank=preload("res://scripts/KinesisMotionBank.gd")
 const KinesisActors=preload("res://scripts/KinesisActorBank.gd")
 const KinesisOverlay=preload("res://scripts/KinesisOverlay.gd")
 var kinesis_motion=KinesisBank.new()
+var incarnation_spawn_pending=false
+const CoherencePresentation=preload("res://scripts/CoherencePresentation.gd")
+var coherence_presentation=CoherencePresentation.new()
 # Individual semantic appendage-start coordinates in each alpha-bounded source.
 const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
@@ -275,7 +279,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.56 ALPHA  /  RECURSION",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.57 ALPHA  /  INCARNATION",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -1388,14 +1392,26 @@ func play_action_effect(key:String,quiet:bool=false):
 	var path="res://assets/sfx/"+key+".wav"
 	if not ResourceLoader.exists(path):return
 	action_audio.stream=load(path);action_audio.volume_db=effects_volume_db-(14.0 if quiet else 5.0);action_audio.play();action_audio.stream_paused=audio_suspended
+func play_coherence_sound(key:String,fallback:String="",quiet:bool=false):
+	if not is_instance_valid(action_audio) or effects_volume_db<=-60:return
+	var clip=coherence_presentation.sound(key)
+	if clip==null:
+		if not fallback.is_empty():play_action_effect(fallback,quiet)
+		return
+	action_audio.stream=clip;action_audio.volume_db=effects_volume_db-(14.0 if quiet else 6.0);action_audio.play();action_audio.stream_paused=audio_suspended
 func refresh_ambience():
 	if not is_instance_valid(ambience):return
 	var key="ambient-pines" if state.g.map in ["road","clearing"] else "ambient-motel" if state.g.map in ["motel","hall","guest04","guest08","guest12","thirteen"] else "ambient-astral" if str(state.g.map).begins_with("astral") else "ambient-motel" if str(state.g.map).begins_with("dark_") else ""
 	if state.g.battle!=null:key=""
-	if key==ambience_key:return
-	ambience.stop();ambience_key=key
-	if key.is_empty() or not ResourceLoader.exists("res://assets/sfx/"+key+".wav"):return
-	var clip=load("res://assets/sfx/"+key+".wav").duplicate();clip.loop_mode=AudioStreamWAV.LOOP_FORWARD;clip.loop_begin=0;clip.loop_end=roundi(clip.get_length()*clip.mix_rate);ambience.stream=clip;ambience.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-16.0;ambience.play();ambience.stream_paused=audio_suspended
+	var bed_key=CoherencePresentation.bed_for_map(str(state.g.map),state.g.battle!=null)
+	var resolved_key="coherence:"+bed_key if not bed_key.is_empty() else key
+	if resolved_key==ambience_key:return
+	var clip=coherence_presentation.bed(bed_key) if not bed_key.is_empty() else null
+	if clip==null and not key.is_empty() and ResourceLoader.exists("res://assets/sfx/"+key+".wav"):
+		clip=load("res://assets/sfx/"+key+".wav").duplicate() as AudioStreamWAV;clip.loop_mode=AudioStreamWAV.LOOP_FORWARD;clip.loop_begin=0;clip.loop_end=roundi(clip.get_length()*clip.mix_rate)
+	ambience.stop();ambience_key=resolved_key
+	if clip==null:return
+	ambience.stream=clip;ambience.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-16.0;ambience.play();ambience.stream_paused=audio_suspended
 func set_music_volume(db:float):
 	music_volume_db=clampf(db,-36.0,0.0)
 	if music_fade and music_fade.is_valid():music_fade.kill()
@@ -1622,6 +1638,7 @@ func do_step(d:Vector2i):
 		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;music_context="";music_prelude=false;music_context_done=false;music_one_shot=""
 		if prev_map.begins_with("astral") and state.g.map=="expedition" and available_music.has("return"):play_one_shot("return")
 		load_map();movement_dirty=true;flush_movement()
+		play_coherence_sound("door_shift","",true)
 		if not reduced_scene_motion and not state.elevator_in_transit() and not state.lab_intro_pending():
 			field_transitioning=true;busy=true
 			var curtain=ColorRect.new();curtain.name="SectorTransition";curtain.color=Color("#10191e");curtain.size=Vector2(480,288);curtain.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(curtain)
@@ -2206,10 +2223,10 @@ func show_astral_puzzle(kind:String,feedback:String=""):
 		var b=button(choices[i][0],Vector2(18,189+i*27),Vector2(444,23),choices[i][1]);b.name="AstralPuzzleChoice"+str(i);layer.add_child(b)
 func commit_astral_puzzle(kind:String,choice:String):
 	var snapshot=state.g.duplicate(true);var r=state.astral_puzzle_action(kind,choice)
-	if not r.get("ok",false):show_astral_puzzle(kind,str(r.get("message","The observation is not available.")));return
+	if not r.get("ok",false):play_coherence_sound("file_reject","",true);show_astral_puzzle(kind,str(r.get("message","The observation is not available.")));return
 	if not state.save_case():state.g=snapshot;show_astral_puzzle(kind,"Record not saved. No action committed.");return
-	if not r.complete:show_astral_puzzle(kind,r.message);return
-	close_panel()
+	if not r.complete:play_coherence_sound("alignment","field-scan",true);show_astral_puzzle(kind,r.message);return
+	play_coherence_sound("anomaly_resolve","field-scan");close_panel()
 	if r.get("bridge",false):
 		draw_astral_topology_field(true);busy=true;await get_tree().create_timer(.64 if not reduced_scene_motion else .01).timeout;busy=false
 	refresh_field_objects();refresh_hud();handle(r)
@@ -2236,10 +2253,10 @@ func show_dark_puzzle(kind:String,feedback:String=""):
 		var b=button(choices[i][0],Vector2(18,189+i*27),Vector2(444,23),choices[i][1]);b.name="DarkPuzzleChoice"+str(i);layer.add_child(b)
 func commit_dark_puzzle(kind:String,choice:String):
 	var snapshot=state.g.duplicate(true);var r=state.dark_puzzle_action(kind,choice)
-	if not r.get("ok",false):show_dark_puzzle(kind,str(r.get("message","The observation is not available.")));return
+	if not r.get("ok",false):play_coherence_sound("file_reject","",true);show_dark_puzzle(kind,str(r.get("message","The observation is not available.")));return
 	if not state.save_case():state.g=snapshot;show_dark_puzzle(kind,"Record not saved. No action committed.");return
-	if not r.complete:refresh_field_objects();show_dark_puzzle(kind,r.message);return
-	close_panel()
+	if not r.complete:play_coherence_sound("alignment","field-scan",true);refresh_field_objects();show_dark_puzzle(kind,r.message);return
+	play_coherence_sound("anomaly_resolve","field-scan");close_panel()
 	if r.get("bridge",false):
 		draw_dark_topology_field(true);busy=true;await get_tree().create_timer(.66 if not reduced_scene_motion else .01).timeout;busy=false
 	refresh_field_objects();refresh_hud();handle(r)
@@ -2460,6 +2477,7 @@ const EVIDENCE_ART={"story-punchclock":"record-punchcards","story-quality-misdir
 func inspect_case_evidence(id:String,back:Callable):
 	var discovered=state.g.observations.has(id) or state.g.evidence.has(id)
 	if not discovered or not EVIDENCE_ART.has(id):return
+	play_coherence_sound("file_open","",true)
 	var title="";var body=""
 	if state.data.environmentStories.has(id):
 		var record=state.data.environmentStories[id];title=record.title;body=record.text
@@ -2485,6 +2503,7 @@ func inspect_case_evidence(id:String,back:Callable):
 		examination.name="EvidenceWorkbench"
 		examination.position=Vector2(22,48)
 		layer.add_child(examination)
+		for hotspot in examination.find_children("Hotspot_*","Button",true,false):hotspot.pressed.connect(func():play_coherence_sound("hotspot","",true))
 		examination.hide()
 		var toggle=button("EXAMINE",Vector2(22,242),Vector2(212,24),func():pass)
 		toggle.name="EvidenceExamineToggle"
@@ -2523,7 +2542,9 @@ func show_orientation_debrief():
 		var id=str(key);var c=d.choices[key];var y=140+row*51
 		var option=button(str(c.label).to_upper(),Vector2(147,y),Vector2(310,22),func():
 			var result=state.resolve_orientation_debrief(id)
-			if result.get("ok",false):state.save_case();handle(result))
+			if result.get("ok",false):
+				if state.save_case():play_coherence_sound("file_confirm","",true)
+				handle(result))
 		layer.add_child(option);var detail=label(c.description,Vector2(148,y+24),Vector2(307,24),9,PAPER);detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(detail);row+=1
 	layer.add_child(button("NOT YET",Vector2(19,251),Vector2(438,23),close_panel))
 func show_lab_intro():
@@ -2888,9 +2909,6 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	var icon=image(layer,RecruitAppearance.sprite_texture(state.recruit_appearance()) if recruit_style else texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite"
 	if recruit_style:
 		portrait.material=RecruitAppearance.material(state.recruit_appearance(),true);icon.material=RecruitAppearance.material(state.recruit_appearance(),false)
-	else:
-		animate_speaker(icon,role,str(p.get("pose","talk")))
-		SynthesisPersonaMotion.attach(portrait,role,reduced_scene_motion)
 	layer.add_child(label(str(p.speaker).to_upper(),Vector2(153,152),Vector2(306,20),14,GOLD))
 	rect(layer,Vector2(153,174),Vector2(302,1),Color("#6b8179"))
 	var sc=ScrollContainer.new();sc.position=Vector2(153,178);sc.size=Vector2(304,74);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
@@ -2898,11 +2916,11 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	layer.add_child(button("CONTINUE",Vector2(10,262),Vector2(456,22),advance_conversation))
 	if not reduced_scene_motion:
 		var motion_card=portrait.create_tween();motion_card.tween_property(portrait,"modulate:a",1.0,.36).from(.32)
-	if not PoseLibrary.has(role) and not reduced_scene_motion:
-		var speech=icon.create_tween().set_loops(3);speech.tween_property(icon,"position:y",205.0,.24).set_trans(Tween.TRANS_SINE);speech.tween_property(icon,"position:y",208.0,.24).set_trans(Tween.TRANS_SINE)
 	dialogue_text=t
+	if not recruit_style:SynthesisPersonaMotion.attach(portrait,role,reduced_scene_motion,"res://assets/synthesis/persona",t)
 	var rate=float(TEXT_RATES[text_speed])
 	t.visible_ratio=1.0 if rate<=0.0 else 0.0
+	if SynthesisSpeakerMotion.attach(icon,t,role,str(p.get("pose","talk")),state.recruit_appearance() if recruit_style else {},reduced_scene_motion)==null and not recruit_style:animate_speaker(icon,role,str(p.get("pose","talk")))
 	if rate>0.0:
 		dialogue_reveal=t.create_tween();dialogue_reveal.tween_property(t,"visible_ratio",1.0,clampf(float(t.text.length())/rate,.2,3.5))
 func advance_conversation():
@@ -3271,7 +3289,8 @@ func request_projection():
 	# The specialist's location-neutral film is purely presentation; the
 	# recruit's actual afterimage and state-owned transfer remain unchanged.
 	if not reduced_scene_motion and DisplayServer.get_name()!="headless":
-		var film_path="res://assets/cinematics/kinesis-iii/projection-"+("return" if returning else "arrival")+".ogv" if first_view or returning else "res://assets/cinematics/kinesis-transition/project.ogv"
+		var film_path="res://assets/incarnation/films/"+("return-neutral" if returning else "project-neutral")+".ogv" if first_view or returning else "res://assets/cinematics/kinesis-transition/project.ogv"
+		if not ResourceLoader.exists(film_path):film_path="res://assets/cinematics/kinesis-iii/projection-"+("return" if returning else "arrival")+".ogv"
 		if not ResourceLoader.exists(film_path):film_path="res://assets/cinematics/kinesis-transition/"+("return" if returning else "project")+".ogv"
 		if ResourceLoader.exists(film_path):
 			var clip=load(film_path)
@@ -3386,6 +3405,7 @@ func show_interstice_specimen(zone:String,sid:String,feedback:String=""):
 	orc_row(layer,state.data.entities[u.id].affinities,Vector2(26,184),"ContainedAffinities",13)
 	layer.add_child(label("BOND "+str(u.ics.bond)+" / 100",Vector2(26,205),Vector2(174,17),11,PAPER))
 	var done=not profile.is_empty() and u.ics.discoveries.has(profile.id)
+	if feedback.is_empty() and (done or profile.is_empty()):play_coherence_sound("specimen_rest","",true)
 	var copy=feedback if not feedback.is_empty() else str(profile.response) if done else "Try an appropriate stimulus and watch how this manifestation reacts. Only a new observation creates a record." if not profile.is_empty() else "This specimen is resting. Its specific behavior is not yet documented."
 	var info=label(copy,Vector2(207,53),Vector2(249,101),11,PAPER);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;info.name="SpecimenResponse";layer.add_child(info)
 	if not profile.is_empty():
@@ -3394,7 +3414,7 @@ func show_interstice_specimen(zone:String,sid:String,feedback:String=""):
 			var r=state.interstice_experiment(sid,str(profile.id))
 			if not r.get("ok",false):return
 			if not state.save_case():state.g=snapshot;state.last_message=previous;show_interstice_specimen(zone,sid,"The observation could not be saved.");return
-			play_action_effect("field-scan");refresh_hud();show_interstice_specimen(zone,sid,str(r.message)))
+			play_coherence_sound("specimen_accept","field-scan");refresh_hud();show_interstice_specimen(zone,sid,str(r.message)))
 		observe.name="PerformExperiment";observe.disabled=done;layer.add_child(observe)
 	layer.add_child(button("PARTNER DETAILS",Vector2(208,194),Vector2(248,25),func():show_partner_details(state.interstice_reserve_index(sid),true)))
 	layer.add_child(button("BACK",Vector2(22,246),Vector2(170,25),func():show_interstice_habitat(zone)))
@@ -3522,6 +3542,22 @@ func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
 	if ResourceLoader.exists(morph_path):
 		frame=AtlasTexture.new();frame.atlas=load(morph_path);frame.region=Rect2(0,0,256,256);frame.filter_clip=true
 		morph=image(panel,frame,Vector2(128,48),Vector2(224,184));morph.name="AnatomicalMorph";morph.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;morph.hide()
+	var incarnation_film:VideoStreamPlayer
+	var incarnation_pairs={"AWE-001>AWE-002":"memetic-1","AWE-002>AWE-003":"memetic-2","AWE-004>AWE-005":"patterned-1","AWE-005>AWE-006":"patterned-2","AWE-007>AWE-008":"astral-1","AWE-008>AWE-009":"astral-2"}
+	var film_key=str(incarnation_pairs.get(str(result.from)+">"+str(result.to),""))
+	if not film_key.is_empty() and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		var source_path="res://assets/incarnation/films/"+film_key+".ogv"
+		if ResourceLoader.exists(source_path):
+			var source=load(source_path)
+			if source is VideoStream:
+				var film=VideoStreamPlayer.new();film.name="IncarnationManifestationFilm";film.stream=source;film.expand=true;film.position=Vector2(87,47);film.size=Vector2(306,183);film.mouse_filter=Control.MOUSE_FILTER_IGNORE;panel.add_child(film)
+				film.finished.connect(func():
+					if is_instance_valid(film):film.hide()
+					if is_instance_valid(before):before.hide()
+					if is_instance_valid(after):after.show();after.modulate=Color.WHITE)
+				film.play()
+				if film.is_playing():incarnation_film=film
+				else:film.queue_free()
 	var caption=label("RESONANCE COHERING",Vector2(23,230),Vector2(434,17),12,GOLD);caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.name="ManifestationCaption";panel.add_child(caption)
 	var mark=ManifestationSeal.new();mark.name="ManifestationSeal";mark.position=Vector2(389,55);mark.size=Vector2(55,55);panel.add_child(mark);mark.configure(affinity,reveal_at)
 	var learned=label("",Vector2(25,246),Vector2(430,13),10,PAPER);learned.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;panel.add_child(learned)
@@ -3533,7 +3569,9 @@ func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
 	manifestation_tween=create_tween().set_parallel(true)
 	var onset=minf(.7,maxf(.05,reveal_at*.22));var span=maxf(.12,reveal_at-onset)
 	manifestation_tween.tween_callback(func():if is_instance_valid(stage):stage.text="02 / ISOLATION · "+data_name(result.from).to_upper()).set_delay(onset*.55)
-	if not reduced_scene_motion and is_instance_valid(morph):
+	if is_instance_valid(incarnation_film):
+		manifestation_tween.tween_callback(func():if is_instance_valid(stage):stage.text="03 / "+str({"Memetic":"IDENTITY PROPAGATION","Patterned":"RECURSIVE ASSEMBLY","Astral":"PLANAR REALIGNMENT"}.get(affinity,"RESONANCE ESCALATION"))).set_delay(onset)
+	elif not reduced_scene_motion and is_instance_valid(morph):
 		manifestation_tween.tween_callback(func():if is_instance_valid(morph):morph.show();before.hide()).set_delay(onset)
 		manifestation_tween.tween_callback(func():if is_instance_valid(stage):stage.text="03 / "+{"Memetic":"IDENTITY PROPAGATION","Patterned":"RECURSIVE ASSEMBLY","Astral":"PLANAR REALIGNMENT"}.get(affinity,"RESONANCE ESCALATION")).set_delay(onset)
 		manifestation_tween.tween_method(func(progress:float):
@@ -3568,6 +3606,7 @@ func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
 		if not is_instance_valid(panel):return
 		before.hide();before.modulate.a=0.0
 		if is_instance_valid(morph):morph.hide()
+		if is_instance_valid(incarnation_film):incarnation_film.stop();incarnation_film.hide()
 		after.show();after.modulate=Color.WHITE;stage.text="05 / REVEAL";caption.text=data_name(result.to).to_upper()
 		).set_delay(reveal_at)
 	manifestation_tween.tween_property(after,"scale",Vector2.ONE,.4 if not reduced_scene_motion else .01).from(Vector2(.92,.92)).set_delay(reveal_at).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -3579,6 +3618,8 @@ func complete_manifestation(panel:Control,before:TextureRect,after:TextureRect,c
 	if not go.get_signal_connection_list("pressed").is_empty():go.pressed.disconnect(go.get_signal_connection_list("pressed")[0].callable)
 	var morph=panel.get_node_or_null("AnatomicalMorph")
 	if is_instance_valid(morph):morph.hide()
+	var film=panel.get_node_or_null("IncarnationManifestationFilm")
+	if is_instance_valid(film):film.stop();film.queue_free()
 	var affinity_motion=panel.get_node_or_null("ManifestationAffinityMotion")
 	if is_instance_valid(affinity_motion):affinity_motion.hide()
 	before.material=null;after.material=null;before.hide();after.show();after.scale=Vector2.ONE;after.position=Vector2(128,48);after.modulate=Color.WHITE;caption.text=data_name(result.to).to_upper();mark.finish();panel.get_node("ManifestationField").settle()
@@ -4002,11 +4043,19 @@ func kinesis_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:
 	var action=String({"strike":"attack","recoil":"hit","focus":"charge","guard":"guard","bind_reaction":"bind_reaction","victory":"victory","collapse":"collapse"}.get(kind,""))
 	if action.is_empty() or not set_kinesis_frame(view,action,0.0):return false
 	var home=view.position
-	var duration=.72 if kind=="strike" else .44 if kind=="recoil" else .52 if kind in ["focus","guard"] else .86
+	var duration=.82 if kind=="strike" else .54 if kind=="recoil" else .52 if kind in ["focus","guard"] else .86
 	var t=create_tween()
 	t.tween_method(func(progress:float):
 		if not is_instance_valid(view):return
-		set_kinesis_frame(view,action,minf(.999,progress))
+		var stage_action=action;var phase=progress
+		if kind=="strike":
+			if progress<.22:stage_action="anticipation";phase=progress/.22
+			elif progress>.74:stage_action="recovery";phase=(progress-.74)/.26
+			else:phase=(progress-.22)/.52
+		elif kind=="recoil":
+			if progress>.60:stage_action="recovery";phase=(progress-.60)/.40
+			else:phase=progress/.60
+		if not set_kinesis_frame(view,stage_action,minf(.999,phase)):set_kinesis_frame(view,action,minf(.999,progress))
 		var reach=0.0
 		if kind=="strike":reach=sin(progress*PI)*direction*18.0
 		elif kind=="recoil":reach=sin(progress*PI)*direction*8.0
@@ -4056,7 +4105,7 @@ func begin_direct_exposure(site:String):
 	if not state.start_direct_exposure(site).get("ok",false):return
 	if not state.save_case():
 		state.g=snapshot;show_panel("RECORD NOT SAVED","The field record could not be saved. The ritual has not started.",[["RETURN",close_panel]]);return
-	show_direct_exposure()
+	play_coherence_sound("anomaly_near","field-scan",true);show_direct_exposure()
 func show_direct_exposure(warning:String="",motion_action:String="idle"):
 	var d=state.direct_exposure_details()
 	if d.is_empty():return
@@ -4136,7 +4185,9 @@ func commit_direct_exposure(command:String):
 		var new_r=state.direct_exposure_details()
 		var kind="exposure_physical_impact" if int(new_r.physical)<int(old_r.physical) else "exposure_psychic_impact" if int(new_r.psychic)<int(old_r.psychic) else "exposure_recovery"
 		show_direct_exposure("","brace" if command=="shield" or command=="ground" else "stagger" if kind!="exposure_recovery" else "interact")
-		add_kinesis_overlay(layer,"exposure",kind,Vector2(110,115),116.0)
+		var ritual_key="recoil" if kind=="exposure_physical_impact" else "psychic" if kind=="exposure_psychic_impact" else "resistance" if int(new_r.step)==int(old_r.step) else ""
+		var ritual_fx=add_kinesis_overlay(layer,"incarnation_ritual",ritual_key,Vector2(110,115),116.0) if not ritual_key.is_empty() else null
+		if ritual_fx==null:add_kinesis_overlay(layer,"exposure",kind,Vector2(110,115),116.0)
 		return
 	refresh_music()
 	clear(layer);layer=null;modal=false;load_map();refresh_hud()
@@ -4144,7 +4195,9 @@ func commit_direct_exposure(command:String):
 		play_binding_feedback("bind-accepted")
 		if not r.get("artifact",false):play_one_shot("acquire")
 	show_panel("RESONANCE ESTABLISHED" if r.status=="bound" else "FIELD RECOVERY" if r.status=="blackout" else "WITHDRAWN",str(r.message),[["CONTINUE",close_panel]],"return-switch" if r.get("artifact",false) else str(r.get("species","AWE-061"))+"-front")
-	if r.status in ["bound","blackout"]:add_kinesis_overlay(layer,"exposure","exposure_binding_seal" if r.status=="bound" else "exposure_blackout",Vector2(240,119),150.0)
+	if r.status in ["bound","blackout"]:
+		if add_kinesis_overlay(layer,"incarnation_ritual","contained" if r.status=="bound" else "failed",Vector2(240,119),150.0)==null:
+			add_kinesis_overlay(layer,"exposure","exposure_binding_seal" if r.status=="bound" else "exposure_blackout",Vector2(240,119),150.0)
 
 # The caller must commit the associated native event before invoking this.
 # Only silent founder-authored excerpts are used; the current music director
@@ -4178,6 +4231,7 @@ func play_story_film_wait(key:String):
 func show_committed_battle():
 	var b=state.g.battle
 	if b==null or is_instance_valid(boss_reveal):return
+	incarnation_spawn_pending=int(b.turn)==0
 	if b.kind=="rival" and int(b.turn)==0:
 		clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true
 		if start_story_film("rhea",show_battle):return
@@ -4221,6 +4275,26 @@ func show_battle():
 	refresh_ambience()
 	if is_instance_valid(scene_director):scene_director.reset();scene_director=null
 	clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true;music_context="";music_prelude=false;music_context_done=false;music_one_shot="";refresh_music();battle_menu_mode="commands";selected_anchor="Standard";build_battle()
+	var reveal=incarnation_spawn_pending;incarnation_spawn_pending=false
+	if reveal and not reduced_scene_motion:play_incarnation_spawn()
+func play_incarnation_spawn():
+	if state.g.battle==null or battle_animating:return
+	var actors:Array=[]
+	for view in [ally_view,enemy_view]:
+		if set_kinesis_frame(view,"manifestation",0.0):actors.append(view)
+	if actors.is_empty():return
+	battle_animating=true
+	for control in battle_layer.find_children("*","Button",true,false):control.disabled=true
+	var t=create_tween()
+	t.tween_method(func(q:float):
+		for view in actors:
+			if is_instance_valid(view):set_kinesis_frame(view,"manifestation",minf(q,.999))
+		,0.0,1.0,.65)
+	await t.finished
+	for view in actors:
+		if is_instance_valid(view):set_kinesis_frame(view,"idle",0.0)
+	battle_animating=false
+	if state.g.battle!=null and is_instance_valid(battle_layer):render_battle_controls(battle_menu_mode)
 func build_battle():
 	clear(battle_layer);battle_layer=Control.new();battle_layer.name="NativeBattle";battle_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);battle_layer.clip_contents=true;screen.add_child(battle_layer)
 	battle_controls=null
@@ -4281,6 +4355,10 @@ func build_battle():
 	# narrow instrument line instead of overpainting either combatant.
 	rect(battle_layer,Vector2(0,173),Vector2(480,14),Color("#152127ed"))
 	var forecast=label("INTENT  /  "+state.forecast(),Vector2(8,174),Vector2(247 if not statuses.is_empty() else 464,12),9,GOLD);forecast.name="EnemyIntent";battle_layer.add_child(forecast)
+	var tele=coherence_presentation.telegraph(b,state.enemy_intent())
+	if not tele.is_empty():
+		forecast.tooltip_text=str(tele.cue);forecast.accessibility_name=forecast.text+" / "+str(tele.cue)
+		var guidance=label(str(tele.cue),Vector2(174,73),Vector2(134,30),9,GOLD);guidance.name="BossTacticalCue";guidance.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;guidance.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;battle_layer.add_child(guidance)
 	if not statuses.is_empty():
 		var condition=label("STATUS  /  "+" · ".join(statuses),Vector2(255,174),Vector2(219,12),8,PAPER);condition.name="EncounterConditions";condition.accessibility_name=condition.text;condition.tooltip_text=condition.text;battle_layer.add_child(condition)
 
@@ -4540,6 +4618,14 @@ func add_kinesis_overlay(parent:Node,group:String,key:String,point:Vector2,exten
 	if not effect.configure(group,key,reduced_scene_motion,extent):effect.free();return null
 	effect.position=point;parent.add_child(effect)
 	return effect
+func affinity_charge_cue(at:Vector2,affinity:String):
+	var cue=coherence_presentation.effect(affinity,"charge",at,92.0,reduced_scene_motion)
+	if cue==null:return
+	cue.set_process(false);battle_effects.add_child(cue)
+	var tween=create_tween()
+	tween.tween_method(cue.seek,0.0,.65,.22 if not reduced_scene_motion else .08)
+	await tween.finished
+	if is_instance_valid(cue):cue.queue_free()
 func begin_signature(move:String,origin:Vector2,target:Vector2,tint:Color)->Node2D:
 	if not SignatureTechnique.TECHNIQUES.has(move):return null
 	var fx=SignatureTechnique.new();fx.configure(move,origin,target,tint,reduced_scene_motion);battle_effects.add_child(fx)
@@ -4579,22 +4665,28 @@ func battle_fx(origin:Vector2,destination:Vector2,tint:Color,anchor=false,visual
 	t.tween_property(ring,"scale",Vector2(.65,.65),.24)
 	await t.finished
 	return fx
-func battle_pulse(at:Vector2,tint:Color,caption:String,visual_id:String="Neutral"):
+func battle_pulse(at:Vector2,tint:Color,caption:String,visual_id:String="Neutral",subdued=false):
 	var fx=Node2D.new();fx.position=at;battle_effects.add_child(fx)
 	var atlas
-	if not ORC.record(visual_id).is_empty():
+	var alternative=coherence_presentation.effect(visual_id,"impact",Vector2.ZERO,76.0,reduced_scene_motion) if subdued else null
+	if alternative!=null:
+		alternative.set_process(false);alternative.modulate.a=.82;alternative.z_index=-1;fx.add_child(alternative)
+	if alternative==null and not ORC.record(visual_id).is_empty():
 		var candidate=AffinityImpact.new()
 		if candidate.configure(visual_id,reduced_scene_motion):
 			atlas=candidate;atlas.modulate.a=.84;atlas.z_index=-1;fx.add_child(atlas)
 		else:candidate.free()
-	var graphic=encounter_sprite(fx,"vfx",visual_id,86) if atlas==null else null
+	var graphic=encounter_sprite(fx,"vfx",visual_id,86) if atlas==null and alternative==null else null
 	if graphic!=null:graphic.scale*=.55;graphic.modulate.a=.9
 	var ring=Line2D.new();var points=PackedVector2Array();for j in range(33):points.append(Vector2(cos(float(j)*TAU/32),sin(float(j)*TAU/32))*15)
 	ring.points=points;ring.width=2;ring.default_color=tint;fx.add_child(ring)
 	var msg=label(caption,Vector2(-86,-28),Vector2(172,18),10,tint);msg.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;fx.add_child(msg)
 	var shards=Node2D.new();shards.name="ImpactShards";fx.add_child(shards)
 	var t=create_tween().set_parallel(true)
-	var count=0 if reduced_scene_motion or atlas!=null else 10 if visual_id in ["Patterned","Resonance","Astral"] else 7
+	var count=0 if reduced_scene_motion or atlas!=null or alternative!=null else 10 if visual_id in ["Patterned","Resonance","Astral"] else 7
+	if alternative!=null:
+		t.tween_method(alternative.seek,0.0,.65,.42)
+		t.tween_property(alternative,"modulate:a",0.0,.42)
 	if atlas!=null:
 		t.tween_method(atlas.set_progress,0.0,1.0,.42)
 		t.tween_property(atlas,"modulate:a",0.0,.42)
@@ -4671,15 +4763,17 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		var visual=state.data.moves.get(arg,{})
 		if int(visual.get("power",0))>0:
 			var tint=affinity_tint(str(visual.get("type","Neutral")))
-			play_action_effect("technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(str(visual.get("type","Neutral")),"neutral")))
+			var player_type=str(visual.get("type","Neutral"))
+			play_coherence_sound(player_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(player_type,"neutral")))
+			await affinity_charge_cue(ally_view.position+ally_view.size*.5,player_type)
 			var signature=begin_signature(arg,ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,tint)
 			await actor_gesture(ally_view,"strike",1.0)
 			if signature!=null:await finish_signature(signature)
 			else:
 				var hit=await battle_fx(ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,tint,false,str(visual.get("type","Neutral")));clear(hit)
 			if committed_enemy<enemy_before:
-				play_action_effect("field-impact")
-				enemy_view.modulate=Color("#ffc7a8");await actor_gesture(enemy_view,"recoil",1.0);await battle_pulse(enemy_view.position+enemy_view.size*.5,tint,"-"+str(enemy_before-committed_enemy)+" HP"+(" · "+str(committed_forecast.short) if committed_forecast.get("status","") in ["effective","resisted"] else ""),str(visual.get("type","Neutral")));enemy_view.modulate=Color.WHITE
+				play_coherence_sound(player_type+":impact","field-impact")
+				enemy_view.modulate=Color("#ffc7a8");await actor_gesture(enemy_view,"recoil",1.0);await battle_pulse(enemy_view.position+enemy_view.size*.5,tint,"-"+str(enemy_before-committed_enemy)+" HP"+(" · "+str(committed_forecast.short) if committed_forecast.get("status","") in ["effective","resisted"] else ""),str(visual.get("type","Neutral")),committed_forecast.get("status","")=="resisted");enemy_view.modulate=Color.WHITE
 				await animate_health(battle_enemy_hp,battle_enemy_health,committed_enemy,e.maxHp,198)
 		else:
 			play_action_effect("field-scan")
@@ -4720,13 +4814,14 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		await animate_health(battle_ally_hp,battle_ally_health,ally_before,p.maxHp,197)
 	var incoming_damage=int(r.get("enemy_damage",maxi(0,ally_before-committed_ally)))
 	if not r.get("bound",false) and (incoming_damage>0 or r.get("lost",false)):
-		var enemy_type=str(r.get("enemy_type","Neutral"));play_action_effect("technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(enemy_type,"neutral")))
+		var enemy_type=str(r.get("enemy_type","Neutral"));play_coherence_sound(enemy_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(enemy_type,"neutral")))
+		await affinity_charge_cue(enemy_view.position+enemy_view.size*.5,enemy_type)
 		var signature=begin_signature(str(r.get("enemy_move","")),enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type))
 		await actor_gesture(enemy_view,"strike",-1.0)
 		if signature!=null:await finish_signature(signature)
 		else:
 			var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
-		play_action_effect("field-impact");ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
+		play_coherence_sound(enemy_type+":impact","field-impact");ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
 		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) else committed_ally,p.maxHp,197)
 	if r.get("opponent_changed",false):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"PARTNER WITHDRAWN","Resonance")

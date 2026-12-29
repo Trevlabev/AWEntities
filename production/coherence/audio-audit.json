@@ -1,0 +1,338 @@
+[
+  {
+    "event": "charge",
+    "affinity": "Memetic",
+    "rms_db": -20.07,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Memetic",
+    "rms_db": -24.53,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Patterned",
+    "rms_db": -19.58,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Patterned",
+    "rms_db": -23.1,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Astral",
+    "rms_db": -17.81,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Astral",
+    "rms_db": -20.49,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Darkness",
+    "rms_db": -16.61,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Darkness",
+    "rms_db": -23.95,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Light",
+    "rms_db": -19.38,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Light",
+    "rms_db": -22.92,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Art",
+    "rms_db": -19.88,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Art",
+    "rms_db": -23.9,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Telekinetic",
+    "rms_db": -16.6,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Telekinetic",
+    "rms_db": -19.79,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Mold",
+    "rms_db": -20.08,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Mold",
+    "rms_db": -24.54,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Threshold",
+    "rms_db": -17.75,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Threshold",
+    "rms_db": -21.03,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Temporal",
+    "rms_db": -24.42,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Temporal",
+    "rms_db": -23.8,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Altered",
+    "rms_db": -21.41,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Altered",
+    "rms_db": -24.88,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Entropy",
+    "rms_db": -19.84,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Entropy",
+    "rms_db": -23.65,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Dream",
+    "rms_db": -17.81,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Dream",
+    "rms_db": -20.96,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Paranatural",
+    "rms_db": -16.68,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Paranatural",
+    "rms_db": -21.08,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "charge",
+    "affinity": "Paradox",
+    "rms_db": -18.51,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "impact",
+    "affinity": "Paradox",
+    "rms_db": -21.47,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "file_open",
+    "affinity": null,
+    "rms_db": -20.39,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "file_confirm",
+    "affinity": null,
+    "rms_db": -22.53,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "file_reject",
+    "affinity": null,
+    "rms_db": -22.96,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "hotspot",
+    "affinity": null,
+    "rms_db": -19.85,
+    "peak_db": -4.01,
+    "seam": 3.05e-05
+  },
+  {
+    "event": "alignment",
+    "affinity": null,
+    "rms_db": -25.2,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "specimen_accept",
+    "affinity": null,
+    "rms_db": -25.27,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "specimen_rest",
+    "affinity": null,
+    "rms_db": -20.03,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "door_shift",
+    "affinity": null,
+    "rms_db": -19.43,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "anomaly_near",
+    "affinity": null,
+    "rms_db": -24.2,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "anomaly_resolve",
+    "affinity": null,
+    "rms_db": -22.25,
+    "peak_db": -4.01,
+    "seam": 0.0
+  },
+  {
+    "event": "bureau_ventilation",
+    "affinity": null,
+    "rms_db": -23.53,
+    "peak_db": -9.9,
+    "seam": 0.0
+  },
+  {
+    "event": "motel_electrical_room",
+    "affinity": null,
+    "rms_db": -23.2,
+    "peak_db": -9.9,
+    "seam": 0.0
+  },
+  {
+    "event": "county_wind",
+    "affinity": null,
+    "rms_db": -24.28,
+    "peak_db": -9.9,
+    "seam": 0.0
+  },
+  {
+    "event": "relay_interference",
+    "affinity": null,
+    "rms_db": -25.42,
+    "peak_db": -9.9,
+    "seam": 0.0
+  },
+  {
+    "event": "astral_air",
+    "affinity": null,
+    "rms_db": -25.16,
+    "peak_db": -9.9,
+    "seam": 0.0
+  },
+  {
+    "event": "dark_station_air",
+    "affinity": null,
+    "rms_db": -23.85,
+    "peak_db": -9.9,
+    "seam": 0.0
+  },
+  {
+    "event": "interstice_habitat",
+    "affinity": null,
+    "rms_db": -24.4,
+    "peak_db": -9.9,
+    "seam": 0.0
+  },
+  {
+    "event": "archive_roomtone",
+    "affinity": null,
+    "rms_db": -23.93,
+    "peak_db": -9.9,
+    "seam": 0.0
+  }
+]

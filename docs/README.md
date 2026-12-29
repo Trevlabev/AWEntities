@@ -1,3 +1,3 @@
-# AWEntities: IRREGULAR — 0.56 Alpha / RECURSION
+# AWEntities: IRREGULAR — 0.57 Alpha / INCARNATION
 
-Verified immutable base, literal and extension files. Play in a current WebGL2 browser. Existing saves are preserved.
+Verified immutable game modules with bounded recovery and cache reuse. Existing saves are preserved.

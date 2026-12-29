@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.56.0 Alpha — RECURSION.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.57.0 Alpha — INCARNATION.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -8,7 +8,14 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
 
-## 0.56 Alpha — RECURSION (candidate)
+## 0.57 Alpha — INCARNATION (candidate)
+
+- The supplied 108 original starter performance atlases use six native contextual cues: idle, anticipation, attack, impact, recovery and fresh manifestation; prior idle, attack and impact are retained as fallbacks. Guard, binding response, victory and collapse remain intact. No new combat authority.
+- Six exact starter evolutions now have cinematic presentations over the existing committed manifestation and two causal chapter transitions have additional architectural folds. The original fixed-recruit projection films remain private; neutral, actor-free excerpts preserve the actual customized recruit and return anchor. Five new ritual overlays resolve only after committed field actions.
+- All 23 original expressive portrait variants receive dedicated idle and speaking micro-motion; NPC speech sprites and the customizable recruit's matching sprite/masks follow the text reveal. Reduced motion retains still artwork and all controls.
+- COHERENCE contributes fifteen affinity charging and fifteen resisted impact visual sequences, 40 distinct sound cues, eight efficiently streamed map-specific ambience beds, and three boss phase tactical cues using the canonical intent. Prior soundtrack is intact. Optional investigations and relationship ledger from COHERENCE remain a separate integration step.
+
+## 0.56 Alpha — RECURSION
 
 Loopling and Misfit have authored two-stage evolutionary families (Recurro / Ourochron and Erratick / Contradict). Their specimen's own Interstice observation unlocks manifestation at levels 9 and 14; original forms and identity persist. Four new signature techniques, individually authored reserve reactions, distinct original front/back/icon/action artwork, and four anatomical 20-frame transformations preserve the native rules and save authority. Public promotion requires native and actual browser qualification.
 

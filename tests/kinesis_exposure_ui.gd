@@ -34,8 +34,8 @@ func run():
   b.pressed.emit();await process_frame
   if cmd!="seal":
    ck(m.music==direct_stream and m.music_key=="direct_exposure","ritual step preserves cue")
-   ck(m.layer.find_children("KinesisMotion_exposure_*","Sprite2D",true,false).size()==1,"committed exposure action plays actual overlay")
-  else:ck(m.layer.find_children("KinesisMotion_exposure_binding_seal","Sprite2D",true,false).size()==1,"terminal seal animates only confirmed bind")
+   ck(m.layer.find_children("KinesisMotion_*","Sprite2D",true,false).size()==1,"committed exposure action plays actual overlay")
+  else:ck(m.layer.find_children("KinesisMotion_contained","Sprite2D",true,false).size()==1,"terminal seal animates only confirmed bind")
  ck(not m.state.direct_exposure_active() and m.state.g.party.size()==2 and m.state.g.party[1].id=="AWE-061","native controls award exactly once")
  ck(m.layer.find_children("*","Label",true,false).any(func(l):return l.text.contains("RESONANCE ESTABLISHED")),"clear result")
  var quiet=m.world.get_node_or_null("Objects/Point_wild61")

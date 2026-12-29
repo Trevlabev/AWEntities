@@ -15,20 +15,22 @@
       "event": "first committed entrance to Room XIII"
     },
     "astral": {
-      "path": "assets/cinematics/kinesis-chapters/astral.ogv",
+      "path": "assets/incarnation/films/astral-fold.ogv",
       "offset": 4,
-      "duration": 3.8,
-      "sha256": "785eecac79948e56bdb28809b07ab58fbc3bc587bd29e4b3088c667c0d5b0731",
-      "size": 1673792,
-      "event": "committed motel rupture into the Astral Plane"
+      "duration": 7.44,
+      "sha256": "dd050d74a2f6e36401ad71d8e0e82c478f352a6b77ad29ee55d8aaa57ee0b58f",
+      "size": 4604785,
+      "event": "committed motel rupture into the Astral Plane",
+      "source": "KINESIS original causal clip plus INCARNATION fold"
     },
     "dark": {
-      "path": "assets/cinematics/kinesis-chapters/dark.ogv",
+      "path": "assets/incarnation/films/dark-fold.ogv",
       "offset": 9.8,
-      "duration": 2.1,
-      "sha256": "45251ef0608ed4255577754bffcb43aa8f50fd7b4666efb745f1edab3fceb61f",
-      "size": 1602828,
-      "event": "committed Return Switch passage to Last Street"
+      "duration": 5.64,
+      "sha256": "c22205930047bd30360a92e39d8b739e5b7f2040b4fad86eea977702f6d64401",
+      "size": 3769889,
+      "event": "committed Return Switch passage to Last Street",
+      "source": "KINESIS original causal clip plus INCARNATION fold"
     },
     "rhea": {
       "path": "assets/cinematics/kinesis-chapters/rhea.ogv",
@@ -37,6 +39,22 @@
       "sha256": "914d575c30855cb951382a7506dc04ca1aa79aa00d984c048748eef42e1b2de5",
       "size": 797425,
       "event": "new committed first Rhea partner evaluation"
+    },
+    "astral_prior": {
+      "path": "assets/cinematics/kinesis-chapters/astral.ogv",
+      "offset": 4,
+      "duration": 3.8,
+      "sha256": "785eecac79948e56bdb28809b07ab58fbc3bc587bd29e4b3088c667c0d5b0731",
+      "size": 1673792,
+      "event": "committed motel rupture into the Astral Plane"
+    },
+    "dark_prior": {
+      "path": "assets/cinematics/kinesis-chapters/dark.ogv",
+      "offset": 9.8,
+      "duration": 2.1,
+      "sha256": "45251ef0608ed4255577754bffcb43aa8f50fd7b4666efb745f1edab3fceb61f",
+      "size": 1602828,
+      "event": "committed Return Switch passage to Last Street"
     }
   },
   "behavior": "Skippable, reduced-motion bypass; presentation after committed event only; no save authority or fixed player depiction."

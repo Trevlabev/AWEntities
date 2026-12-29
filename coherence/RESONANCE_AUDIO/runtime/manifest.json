@@ -1,0 +1,440 @@
+[
+  {
+    "path": "assets/sfx/memetic_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Memetic",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/memetic_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Memetic",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/patterned_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Patterned",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/patterned_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Patterned",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/astral_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Astral",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/astral_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Astral",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/darkness_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Darkness",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/darkness_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Darkness",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/light_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Light",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/light_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Light",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/art_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Art",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/art_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Art",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/telekinetic_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Telekinetic",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/telekinetic_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Telekinetic",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/mold_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Mold",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/mold_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Mold",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/threshold_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Threshold",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/threshold_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Threshold",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/temporal_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Temporal",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/temporal_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Temporal",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/altered_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Altered",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/altered_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Altered",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/entropy_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Entropy",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/entropy_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Entropy",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/dream_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Dream",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/dream_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Dream",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/paranatural_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Paranatural",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/paranatural_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Paranatural",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/paradox_charge.wav",
+    "kind": "sfx",
+    "seconds": 0.92,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Paradox",
+    "event": "charge"
+  },
+  {
+    "path": "assets/sfx/paradox_impact.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "affinity": "Paradox",
+    "event": "impact"
+  },
+  {
+    "path": "assets/sfx/file_open.wav",
+    "kind": "sfx",
+    "seconds": 0.25,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "event": "file_open"
+  },
+  {
+    "path": "assets/sfx/file_confirm.wav",
+    "kind": "sfx",
+    "seconds": 0.34997732426303857,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "event": "file_confirm"
+  },
+  {
+    "path": "assets/sfx/file_reject.wav",
+    "kind": "sfx",
+    "seconds": 0.32,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "event": "file_reject"
+  },
+  {
+    "path": "assets/sfx/hotspot.wav",
+    "kind": "sfx",
+    "seconds": 0.22,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "event": "hotspot"
+  },
+  {
+    "path": "assets/sfx/alignment.wav",
+    "kind": "sfx",
+    "seconds": 0.6999773242630386,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "event": "alignment"
+  },
+  {
+    "path": "assets/sfx/specimen_accept.wav",
+    "kind": "sfx",
+    "seconds": 0.6,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "event": "specimen_accept"
+  },
+  {
+    "path": "assets/sfx/specimen_rest.wav",
+    "kind": "sfx",
+    "seconds": 0.55,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "event": "specimen_rest"
+  },
+  {
+    "path": "assets/sfx/door_shift.wav",
+    "kind": "sfx",
+    "seconds": 0.9,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "event": "door_shift"
+  },
+  {
+    "path": "assets/sfx/anomaly_near.wav",
+    "kind": "sfx",
+    "seconds": 0.8,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "event": "anomaly_near"
+  },
+  {
+    "path": "assets/sfx/anomaly_resolve.wav",
+    "kind": "sfx",
+    "seconds": 0.75,
+    "sample_rate": 44100,
+    "peak": 0.63,
+    "event": "anomaly_resolve"
+  },
+  {
+    "path": "assets/ambience/bureau_ventilation.ogg",
+    "kind": "ambience",
+    "seconds": 12.0,
+    "sample_rate": 44100,
+    "peak": 0.32,
+    "event": "bureau_ventilation",
+    "loop": true,
+    "source_sha256": "5768a49197abb5fc3818fb69adb70b12a768e0152d2f25a2cf8e92739e074b5c",
+    "sha256": "6e3b388f42cf94b4055a7fe48cc05ee5efcc333cc7b0dc7c2fd5b0f15a8f108f"
+  },
+  {
+    "path": "assets/ambience/motel_electrical_room.ogg",
+    "kind": "ambience",
+    "seconds": 12.0,
+    "sample_rate": 44100,
+    "peak": 0.32,
+    "event": "motel_electrical_room",
+    "loop": true,
+    "source_sha256": "e4987388cd024801ee2b381eaed955fd628055add2ffd08f3f088a026c632e6c",
+    "sha256": "f3ba40031fb48d199e1cc00d8f7690ab7779cf731e379b3e4e6476edfa74659b"
+  },
+  {
+    "path": "assets/ambience/county_wind.ogg",
+    "kind": "ambience",
+    "seconds": 12.0,
+    "sample_rate": 44100,
+    "peak": 0.32,
+    "event": "county_wind",
+    "loop": true,
+    "source_sha256": "7bb134032efe23e828f642008ba57ea076292f7566e78b878592622f72d46a51",
+    "sha256": "7a90cbf1c9bbc2b002d5c9df8524cdf94ff5244bba63c3490edfa33b6c839785"
+  },
+  {
+    "path": "assets/ambience/relay_interference.ogg",
+    "kind": "ambience",
+    "seconds": 12.0,
+    "sample_rate": 44100,
+    "peak": 0.32,
+    "event": "relay_interference",
+    "loop": true,
+    "source_sha256": "fd89d781b6985a845cc580878df178bc0c07a9abca41e85b0fd623b64400d9d0",
+    "sha256": "21307a99d13283d813264dc013b4058d8a5a4d10958a68a2bd4b8fe3156c3ee1"
+  },
+  {
+    "path": "assets/ambience/astral_air.ogg",
+    "kind": "ambience",
+    "seconds": 12.0,
+    "sample_rate": 44100,
+    "peak": 0.32,
+    "event": "astral_air",
+    "loop": true,
+    "source_sha256": "bd9da00b8587a01af0d4706859ccae1fba6b1a551c3a653a89297a4507f0ff4e",
+    "sha256": "0fdfe40f8abf3e408246b5b9ce454c8386313c6d55619cb297a3118f73eb49bb"
+  },
+  {
+    "path": "assets/ambience/dark_station_air.ogg",
+    "kind": "ambience",
+    "seconds": 12.0,
+    "sample_rate": 44100,
+    "peak": 0.32,
+    "event": "dark_station_air",
+    "loop": true,
+    "source_sha256": "5bbd218c0fb82dffbf775195c8382ec1f28bcb17b51b635a864e811a8c5caf75",
+    "sha256": "5edbf629b5cebb6600f8e7e23c5d4c1b5f04a0e8cdb9b8e6d754d6b7fe3331b7"
+  },
+  {
+    "path": "assets/ambience/interstice_habitat.ogg",
+    "kind": "ambience",
+    "seconds": 12.0,
+    "sample_rate": 44100,
+    "peak": 0.32,
+    "event": "interstice_habitat",
+    "loop": true,
+    "source_sha256": "9796bd58f125330200515680a82fcf7e2a3747e6acd4561fc02ae7e7bfe39aba",
+    "sha256": "532659421c6c1aeac43bfeda29b7597cd78e0fe7b4a12ccbed7c55a99b6ad444"
+  },
+  {
+    "path": "assets/ambience/archive_roomtone.ogg",
+    "kind": "ambience",
+    "seconds": 12.0,
+    "sample_rate": 44100,
+    "peak": 0.32,
+    "event": "archive_roomtone",
+    "loop": true,
+    "source_sha256": "a40e7b31ee0a90ad5ca02dc1287e8b6f7378e566796607aae625b0a1286a1752",
+    "sha256": "095a3ee016167e187fea72a52e4b257e1dea1c1665257979dd1e2dfc7970acdb"
+  }
+]

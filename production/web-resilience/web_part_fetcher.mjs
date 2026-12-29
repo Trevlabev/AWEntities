@@ -19,7 +19,7 @@ export function makePartFetcher({fetchPart, base, digest, pause = ms => new Prom
    let response, retryable = true;
    try {
     response = await fetchPart(new URL(part.name, base), {
-     credentials: "same-origin", cache: attempt ? "reload" : "default", signal: controller.signal,
+     credentials: "same-origin", cache: attempt ? "reload" : "force-cache", signal: controller.signal,
     });
     if (!response.ok) {
      retryable = transient.has(response.status);

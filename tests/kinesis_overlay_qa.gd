@@ -10,7 +10,7 @@ func run():
   ck(false,"motion overlay mapper missing");quit(1);return
  var s=load("res://scripts/KinesisOverlay.gd")
  var d=JSON.parse_string(FileAccess.get_file_as_string("res://data/kinesis-iii-overlays.json"))
- for group in ["moves","exposure","experiments","projection","props"]:
+ for group in ["moves","exposure","experiments","projection","props","incarnation_ritual"]:
   for key in d[group]:
    var n=s.new();root.add_child(n)
    ck(n.configure(group,key,false,120.0),"actual imported overlay "+key)

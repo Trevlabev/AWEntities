@@ -978,5 +978,102 @@
       ],
       "impact": 0
     }
+  },
+  "incarnation_ritual": {
+    "recoil": {
+      "path": "res://assets/incarnation/ritual/recoil.webp",
+      "sha256": "0e38d2564f2a8f87cd10e2c572b39692927faf131ea244e4ad64139b2ee09c67",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        320,
+        320
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "impact": 8
+    },
+    "contained": {
+      "path": "res://assets/incarnation/ritual/contained.webp",
+      "sha256": "e0b952e751ed6466b8add4e10d583c0eba4ea3a3870fb4987e2b9ac4a4cbc866",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        320,
+        320
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "impact": 8
+    },
+    "psychic": {
+      "path": "res://assets/incarnation/ritual/psychic.webp",
+      "sha256": "aad5e23f40b439f92ea12f3bd412a87c07044d8df406932cc9035aec35adf7d9",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        320,
+        320
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "impact": 8
+    },
+    "failed": {
+      "path": "res://assets/incarnation/ritual/failed.webp",
+      "sha256": "7dc2812087cdc8d1f5bd4f87c678d435f0214db68abd56812fc5d11fadb14086",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        320,
+        320
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "impact": 8
+    },
+    "resistance": {
+      "path": "res://assets/incarnation/ritual/resistance.webp",
+      "sha256": "bd4324dd41bba208c8493b19c1d04f0faaa33de742f5750e1ba5db93d382f6a4",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        320,
+        320
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "impact": 8
+    }
   }
 }

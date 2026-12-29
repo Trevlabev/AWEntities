@@ -1,0 +1,669 @@
+[
+  {
+    "name": "cal-concern",
+    "source_sha256": "6f87068256fdc6f64b83e2c2a0ba40892e07f4a32d499f7783fb8ba644fef40c",
+    "atlas": "cal-concern-life.webp",
+    "sha256": "9e392c4afd5849789a86ebe903ef3454077422b12418427af2794b2ee4594bba",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        111,
+        73
+      ],
+      [
+        145,
+        64
+      ],
+      [
+        132,
+        102
+      ]
+    ]
+  },
+  {
+    "name": "cal-focused",
+    "source_sha256": "c56a33924debeabd3c0c3bec35b9e5746d54d2d7b25daf4836e98939cdead0f9",
+    "atlas": "cal-focused-life.webp",
+    "sha256": "9d594db21faf4f533f4ae9790c98009dcd86d12932918b6ef669eeebb4b2a5eb",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        111,
+        73
+      ],
+      [
+        145,
+        64
+      ],
+      [
+        132,
+        102
+      ]
+    ]
+  },
+  {
+    "name": "cal-relieved",
+    "source_sha256": "c58e9bcbd1983b67d60cde30831e9885bf7bc086f4fdcb638c5fb6f56ae0a8f6",
+    "atlas": "cal-relieved-life.webp",
+    "sha256": "35e6c3a28ec0661a5e7c2e4875cf7e6399c87e2dc64f53143865cdf71cedfc27",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        111,
+        73
+      ],
+      [
+        145,
+        64
+      ],
+      [
+        132,
+        102
+      ]
+    ]
+  },
+  {
+    "name": "inez-concern",
+    "source_sha256": "8b5d10132674c40915a0b199bf2690c8121124a9614e6531d07cc5bf1208eaef",
+    "atlas": "inez-concern-life.webp",
+    "sha256": "bebc5b18b6f8f844f8f630ca7975954efbe3e73c29a52bb66356d147103e351c",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        112,
+        75
+      ],
+      [
+        145,
+        68
+      ],
+      [
+        138,
+        104
+      ]
+    ]
+  },
+  {
+    "name": "inez-focused",
+    "source_sha256": "8ed5132f79f674a7bf8f739d6a9c7a449bba312d600f8e0b53fed084a1500514",
+    "atlas": "inez-focused-life.webp",
+    "sha256": "c78cf5d087c08ab5e28c2091b3d8a36f84ab410af21cafc8f800456ae61a7819",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        112,
+        75
+      ],
+      [
+        145,
+        68
+      ],
+      [
+        138,
+        104
+      ]
+    ]
+  },
+  {
+    "name": "inez-relieved",
+    "source_sha256": "f74f7eefa1acc8f48c46cba165818799ab9cc146e1b153aa73a445913d2f4518",
+    "atlas": "inez-relieved-life.webp",
+    "sha256": "6cc5bbef1261ccf84a46a49cf940b27c216c7a0a767145bc52ecf96767097a02",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        112,
+        75
+      ],
+      [
+        145,
+        68
+      ],
+      [
+        138,
+        104
+      ]
+    ]
+  },
+  {
+    "name": "june-concern",
+    "source_sha256": "e537d7a0cf8767a272eb4cd4e0d50b8a1aa6687bbe103be6ed08d74040cc56ea",
+    "atlas": "june-concern-life.webp",
+    "sha256": "c73c880fb63bc41b1ed17cf513a5296ff854b8cb80a6b2b2a93a79dfb0ca915e",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        111,
+        42
+      ],
+      [
+        141,
+        37
+      ],
+      [
+        127,
+        64
+      ]
+    ]
+  },
+  {
+    "name": "june-focused",
+    "source_sha256": "e0fbc67578701f614b7eec6198e581a4ced78c3bdd259efc349e7515e5cf1798",
+    "atlas": "june-focused-life.webp",
+    "sha256": "41e2a0793f1f964bc209c6a59417d6ee8ac1dcced5c8f6b9c3d4998107c2afe7",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        111,
+        45
+      ],
+      [
+        139,
+        40
+      ],
+      [
+        128,
+        71
+      ]
+    ]
+  },
+  {
+    "name": "june-relieved",
+    "source_sha256": "7a674280dfe1ce4a3872124603401fee893324e95c016ae7b9caccb7e6d98447",
+    "atlas": "june-relieved-life.webp",
+    "sha256": "2d8f8d8fb78e86be32f50df11c8362a76a5ca841d56526c898e365b905b6afbf",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        111,
+        45
+      ],
+      [
+        141,
+        40
+      ],
+      [
+        127,
+        71
+      ]
+    ]
+  },
+  {
+    "name": "lena-concern",
+    "source_sha256": "557c84db94da3e54e49130e82f31296ff82d0f90a355da85014823acc5f78ad1",
+    "atlas": "lena-concern-life.webp",
+    "sha256": "944b9c8810f881cfe298b054999e6766919fd1eb4794b4d504e4d4375c7f6b27",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        109,
+        62
+      ],
+      [
+        142,
+        55
+      ],
+      [
+        130,
+        88
+      ]
+    ]
+  },
+  {
+    "name": "lena-relieved",
+    "source_sha256": "d4d849860e0707e59f3c6e2a02400648da5d57488abbeae065c05f612c107732",
+    "atlas": "lena-relieved-life.webp",
+    "sha256": "651623664564000695ec0a23e706207a8a2a844951aa41d9792d0ca6c9fc6431",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        109,
+        62
+      ],
+      [
+        142,
+        55
+      ],
+      [
+        130,
+        88
+      ]
+    ]
+  },
+  {
+    "name": "mara-concern",
+    "source_sha256": "5b210c3b5615478cd309f4c2a5d74e7eaca39044ddb87b9cbb027562379bbf3b",
+    "atlas": "mara-concern-life.webp",
+    "sha256": "2072e912814db7606436f6f0a684d1940b016db5a4e94d61fb88e39b1da6535e",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        119,
+        64
+      ],
+      [
+        155,
+        62
+      ],
+      [
+        141,
+        95
+      ]
+    ]
+  },
+  {
+    "name": "mara-focused",
+    "source_sha256": "719f3eaacc8a7a9d83583bfad6884b11e0171e43403c8c2d7cc0f313fda558be",
+    "atlas": "mara-focused-life.webp",
+    "sha256": "71a6a9238f98a1fa4d6a9aef9f7e1fcc403081162714e86b67e30fc7907ad952",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        119,
+        67
+      ],
+      [
+        155,
+        66
+      ],
+      [
+        141,
+        96
+      ]
+    ]
+  },
+  {
+    "name": "mara-relieved",
+    "source_sha256": "2c55eb40a4c081c34be2b4776e4b85fdc3dc4cb8161fe06771fa0bea231b9330",
+    "atlas": "mara-relieved-life.webp",
+    "sha256": "30d8e04d0d7bddd525471079b41c3289252082555475eb3757eae18dcedbfb6e",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": true,
+    "landmarks": [
+      [
+        119,
+        69
+      ],
+      [
+        155,
+        65
+      ],
+      [
+        141,
+        97
+      ]
+    ]
+  },
+  {
+    "name": "occupant-concern",
+    "source_sha256": "89278cf295c477bd3358b461d5ff10071a9f58c1c5b32e5f18a8da2884c736e2",
+    "atlas": "occupant-concern-life.webp",
+    "sha256": "58f547739cae56c78d3bb1a2f84b79752d9ef9d70c085623baba0d3204ec2f7c",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        117,
+        88
+      ],
+      [
+        154,
+        82
+      ],
+      [
+        136,
+        116
+      ]
+    ]
+  },
+  {
+    "name": "occupant-focused",
+    "source_sha256": "0e52f9beec7627bf333db60810bb2808f0a49955cfb34702a9edab1665b0ebf0",
+    "atlas": "occupant-focused-life.webp",
+    "sha256": "5628c564ec1f2ce410c4130c9dd0db594a529fa458015a96b49cece66fe4ea0b",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        117,
+        88
+      ],
+      [
+        154,
+        82
+      ],
+      [
+        136,
+        116
+      ]
+    ]
+  },
+  {
+    "name": "occupant-relieved",
+    "source_sha256": "84fe720629e331d2082e5f03bdb58c8874ffa010f6114c070afead3183509b2f",
+    "atlas": "occupant-relieved-life.webp",
+    "sha256": "527738b2006db40dd3342cd0e6067b8e129804d8b33d13f15670d5ebbab59aca",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        117,
+        90
+      ],
+      [
+        154,
+        83
+      ],
+      [
+        136,
+        116
+      ]
+    ]
+  },
+  {
+    "name": "rhea-concern",
+    "source_sha256": "a0c69c7a48fb72a79c3689fe0696755b132edb9141da6d1b4097bd8148c0286d",
+    "atlas": "rhea-concern-life.webp",
+    "sha256": "5d650886badeb605875873e44efb52ffac3babeb93232b13ff8d32a3c415246d",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        121,
+        80
+      ],
+      [
+        151,
+        78
+      ],
+      [
+        139,
+        108
+      ]
+    ]
+  },
+  {
+    "name": "rhea-focused",
+    "source_sha256": "df84b11124196c21a5028a56f2afefc3f041e7eb4e36219f13cade7872089afc",
+    "atlas": "rhea-focused-life.webp",
+    "sha256": "7c064565679c73cddbabc324e90f015ca6fe0e504946fdccc8e0c32f4f393f56",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        121,
+        86
+      ],
+      [
+        151,
+        83
+      ],
+      [
+        139,
+        116
+      ]
+    ]
+  },
+  {
+    "name": "rhea-relieved",
+    "source_sha256": "60b0602c3543363385d9a9dbb13e406b2fc82cd279e228d8d0b5dff702020843",
+    "atlas": "rhea-relieved-life.webp",
+    "sha256": "d7fc01c1c7122fb8e318d5f82771cc599124d36624030427a6ffd1ab66bc5f68",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": true,
+    "landmarks": [
+      [
+        122,
+        84
+      ],
+      [
+        151,
+        82
+      ],
+      [
+        139,
+        109
+      ]
+    ]
+  },
+  {
+    "name": "vale-concern",
+    "source_sha256": "8e6277d31c7759089c09a787d8720fdd353491ffc3f6c2240125603ba66d17e1",
+    "atlas": "vale-concern-life.webp",
+    "sha256": "145a8efb96bb9b737f24d7e5d4e8db6f707126a240426157ec3b8afbff54c60b",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        128,
+        95
+      ],
+      [
+        160,
+        96
+      ],
+      [
+        144,
+        128
+      ]
+    ]
+  },
+  {
+    "name": "vale-focused",
+    "source_sha256": "73af154f56de87a8e7277c38cfc2b341ee7ba420ea2acbb786dfec16aa59009e",
+    "atlas": "vale-focused-life.webp",
+    "sha256": "60006150de122859f3cef450c9ef42e5cbd0b21b7cbb03d4fc195c29d0009433",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        128,
+        95
+      ],
+      [
+        160,
+        96
+      ],
+      [
+        144,
+        128
+      ]
+    ]
+  },
+  {
+    "name": "vale-relieved",
+    "source_sha256": "1a5454b6407818b083041b15c41bcaf6134cc63493540e39c56b2365c9c92cf8",
+    "atlas": "vale-relieved-life.webp",
+    "sha256": "8cdd12886d09f665671871af57d7c3978175119b03646a437cfd956ca201adee",
+    "size": [
+      2048,
+      2048
+    ],
+    "cell": 256,
+    "columns": 8,
+    "idle_frames": 32,
+    "speaking_frames": 32,
+    "source_closed_eyes": false,
+    "landmarks": [
+      [
+        128,
+        95
+      ],
+      [
+        160,
+        96
+      ],
+      [
+        144,
+        128
+      ]
+    ]
+  }
+]

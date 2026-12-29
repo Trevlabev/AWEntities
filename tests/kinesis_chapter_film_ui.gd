@@ -29,12 +29,12 @@ func finish(m,key,natural=false):
   ck(await wait_for_film(m,key),"actual contextual film "+key)
   if not is_instance_valid(m.boss_reveal):return
   var before=m.state.g.duplicate(true)
-  ck(m.boss_reveal.name=="ChapterFilm" and m.boss_video.stream.resource_path.ends_with(key+".ogv"),"exact approved derivative")
+  ck(m.boss_reveal.name=="ChapterFilm" and m.boss_video.stream.resource_path=="res://"+str(JSON.parse_string(FileAccess.get_file_as_string("res://data/kinesis-chapters.json")).clips[key].path),"exact approved derivative")
   await create_timer(.6).timeout
   ck(m.boss_video.stream_position>0.1,"actual video decode timeline "+key)
   await capture("chapter-"+key)
   if natural:
-   for i in range(180):
+   for i in range(350):
     if not is_instance_valid(m.boss_reveal):break
     await create_timer(.03).timeout
   else:m.boss_reveal.get_node("SkipChapterFilm").pressed.emit()

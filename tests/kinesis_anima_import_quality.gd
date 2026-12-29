@@ -21,4 +21,4 @@ func _initialize():
     checked+=1
  var rgb_error=rgb_total/maxf(1.0,float(opaque*3))
  print("ANIMA exact dimensions ",checked," sampled alpha pixels ",samples," mismatches ",alpha_errors," opaque RGB mean absolute error ",rgb_error)
- quit(0 if checked==144 and alpha_errors==0 and rgb_error<=3.0 else 1)
+ quit(0 if checked==252 and alpha_errors==0 and rgb_error<=3.0 else 1)
