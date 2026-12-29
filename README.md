@@ -1,3 +1,9 @@
+## Current 0.68 downloads
+
+- [Windows x64 full installer (unsigned alpha)](https://github.com/Trevlabev/AWEntities/releases/download/v0.68.0-alpha/AWEntities-IRREGULAR-0.68-Setup.exe) — GitHub SHA-256 f56ad76379fc1905a2c8565ade123aa3f2ead085d59bdc3c3c3a47e220f6f057. Package-verified; physical Windows execution not independently verified.
+- [Official website and revised native 60 fps trailer](https://awentities.online/)
+- [Play Episode Zero in browser](https://awentities.online/play.html)
+
 ## 0.68 Alpha — SPECIMENS
 
 Directorate Research Archive: 151 reconciled authored research reports, 60 recoverable documents in 33 optional field packets; independent recovery and native registration, declassification, searchable affinity filters and paper-file UI. Packets do not block traversal; no unavailable creature is introduced by a report.
