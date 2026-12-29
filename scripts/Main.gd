@@ -41,7 +41,7 @@ const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
 	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
 	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32],
-	"AWE-031":[5,.4],"AWE-032":[5,.42],"AWE-043":[6,.65],"AWE-044":[6,.64],"AWE-049":[7,.50],"AWE-055":[8,.52],"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
+	"AWE-031":[5,.4],"AWE-032":[5,.42],"AWE-033":[5,.42],"AWE-043":[6,.65],"AWE-044":[6,.64],"AWE-045":[6,.64],"AWE-049":[7,.50],"AWE-055":[8,.52],"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
 }
 var boss_reveal:Control
 var boss_video:VideoStreamPlayer
@@ -275,7 +275,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.54 ALPHA  /  EMERGENCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.55 ALPHA  /  ASCENDANCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -3449,28 +3449,30 @@ func show_partner_details(index:int,in_reserve:bool):
 	layer.add_child(label(data_name(u.id).to_upper()+"  /  "+str(u.id)+"  /  "+str(u.specimen_id),Vector2(22,17),Vector2(430,23),16,GOLD))
 	rect(layer,Vector2(22,45),Vector2(150,152),Color("#20353a"))
 	var art=image(layer,texture(u.id+"-front"),Vector2(28,49),Vector2(138,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	orc_row(layer,e.affinities,Vector2(29,177),"ORCPartnerProfile",14)
+	orc_row(layer,e.affinities,Vector2(29,177),"ORCPartnerProfile",12 if e.affinities.size()>1 else 14)
 	layer.add_child(label("LV "+str(int(u.level))+"     HP "+str(int(u.hp))+"/"+str(int(u.maxHp)),Vector2(22,201),Vector2(151,18),12,PAPER))
 	hp_bar(layer,Vector2(22,222),Vector2(150,7),u.hp,u.maxHp)
 	layer.add_child(label("XP "+str(int(u.xp))+"/14",Vector2(22,232),Vector2(151,15),10,PAPER))
 	var st=state.partner_stats(u);var ability=state.data.abilities[u.id]
 	layer.add_child(label(ability.name.to_upper(),Vector2(184,44),Vector2(274,16),12,GOLD))
-	var description=label(ability.description,Vector2(184,60),Vector2(274,24),10,PAPER);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(description)
-	layer.add_child(label("ATK %d   DEF %d   SP %d   RES %d   SPD %d"%[st.atk,st.def,st.sp,st.res,st.spd],Vector2(184,85),Vector2(274,15),10,PAPER))
+	var description=label(ability.description,Vector2(184,60),Vector2(274,31),8,PAPER);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;description.clip_text=false;description.name="AbilityDescription";layer.add_child(description)
+	layer.add_child(label("ATK %d   DEF %d   SP %d   RES %d   SPD %d"%[st.atk,st.def,st.sp,st.res,st.spd],Vector2(184,93),Vector2(274,15),10,PAPER))
 	var form=state.manifestation_details(index,in_reserve)
 	if not form.next.is_empty():
 		var text="MANIFEST "+data_name(form.next).to_upper() if form.ready else ("NEXT FORM  /  LV "+str(form.minimum) if int(u.level)<form.minimum else "FIELD READING REQUIRED" if not form.evidence_ready else "PARTNER MUST BE CONSCIOUS")
-		var evolve=button(text,Vector2(184,102),Vector2(274,22),func():confirm_manifestation(index,in_reserve));evolve.name="ManifestPartner";evolve.disabled=not form.ready;layer.add_child(evolve)
+		var evolve=button(text,Vector2(184,110),Vector2(274,22),func():confirm_manifestation(index,in_reserve));evolve.name="ManifestPartner";evolve.disabled=not form.ready;layer.add_child(evolve)
 		var requirement=str(form.requirement)
 		if not requirement.is_empty():
 			evolve.tooltip_text=requirement
-			var hint=label("EVIDENCE RECORDED" if form.evidence_ready else requirement,Vector2(184,126),Vector2(274,23),8,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hint.name="ManifestationRequirement";layer.add_child(hint)
+			var hint=label("EVIDENCE RECORDED" if form.evidence_ready else requirement,Vector2(184,134),Vector2(274,32),8,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hint.clip_text=false;hint.name="ManifestationRequirement";layer.add_child(hint)
 	var expanded=not form.next.is_empty() and not str(form.get("requirement","")).is_empty()
-	var tech_y=153 if expanded else 128
+	var tech_y=170 if expanded else 136
 	layer.add_child(label("TECHNIQUES  /  POWER & RESERVES",Vector2(184,tech_y),Vector2(274,14),10,GOLD))
 	var sc=ScrollContainer.new();sc.position=Vector2(184,tech_y+16);sc.size=Vector2(274,246-(tech_y+16));sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=256;list.add_theme_constant_override("separation",5);sc.add_child(list)
 	var ordered=State.Progression.unlocked(state.data,u).filter(func(n):return u.moves.has(n));ordered.reverse()
+	var signature=State.Progression.signature(state.data,str(u.id))
+	if signature in ordered:ordered.erase(signature);ordered.push_front(signature)
 	for name in u.moves:
 		if not ordered.has(name):ordered.append(name)
 	for name in ordered:
@@ -3509,7 +3511,7 @@ func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
 	var effect=ManifestationBackdrop.new();effect.name="ManifestationField";effect.size=Vector2(480,245);panel.add_child(effect);effect.configure(affinity,reveal_at)
 	panel.add_child(label("MANIFESTATION",Vector2(23,19),Vector2(230,20),13,GOLD))
 	var from_aff=state.data.entities[result.from].affinities;var to_aff=state.data.entities[result.to].affinities
-	orc_row(panel,to_aff,Vector2(282,16),"ORCManifestation",20)
+	orc_row(panel,to_aff,Vector2(268 if to_aff.size()>1 else 282,16),"ORCManifestation",16 if to_aff.size()>1 else 20)
 	panel.add_child(label("AFFINITY RETAINED" if from_aff==to_aff else "AFFINITY TRANSFORMED",Vector2(365,40),Vector2(100,13),8,PAPER))
 	var stage=label("01 / RECOGNITION",Vector2(22,40),Vector2(270,16),10,PAPER);stage.name="ManifestationStage";panel.add_child(stage)
 	var before=image(panel,texture(result.from+"-front"),Vector2(128,48),Vector2(224,184));before.name="PreviousForm";before.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -3900,7 +3902,7 @@ func inverse_flame_pose(id:String,side:String,pose:String)->Texture2D:
 	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
 	battle_sprite_views[cache]=view;return view
 func battle_actor_texture(key:String)->Texture2D:
-	if key.left(7) in ["AWE-031","AWE-032","AWE-043","AWE-044","AWE-049","AWE-055","AWE-083","AWE-084"]:
+	if key.left(7) in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-055","AWE-083","AWE-084"]:
 		return inverse_flame_pose(key.left(7),key.get_slice("-",2),"idle")
 	if battle_sprite_views.has(key):return battle_sprite_views[key]
 	var atlas=texture(key)
@@ -3993,7 +3995,7 @@ func select_battle_pose(view:TextureRect,pose:String)->bool:
 	var path="res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png"
 	if not ResourceLoader.exists(path):return false
 	if not battle_sprite_views.has(path):battle_sprite_views[path]=load(path)
-	view.texture=inverse_flame_pose(id,side,pose) if id in ["AWE-031","AWE-032","AWE-043","AWE-044","AWE-049","AWE-055","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
+	view.texture=inverse_flame_pose(id,side,pose) if id in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-055","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
 	view.set_meta("AuthoredBattlePose",pose)
 	return true
 func kinesis_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:

@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.54.0 Alpha — EMERGENCE.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.55.0 Alpha — ASCENDANCE.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -7,6 +7,10 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.55 Alpha — ASCENDANCE
+
+Gravolt and Cryptusk can now manifest into Massif and Cryptodon. Reach level 14 and complete the individual partner's Interstice experiment: align Gravolt's counterweight or trace Cryptusk's double footprints. Each requires the specimen's own discovery and the matching committed Interstice research proof. Both final forms receive original front/back/icon/action art and animated anatomical transformations, dual affinities, signature techniques, and distinct passive abilities. Partner identity, experience, committed research and current injuries remain authoritative in State.gd.
 
 ## 0.54 Alpha — EMERGENCE
 

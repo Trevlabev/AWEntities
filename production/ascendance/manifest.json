@@ -1,0 +1,53 @@
+{
+  "master": {
+    "name": "Massif-Cryptodon-master.png",
+    "sha256": "e332a3ca2eefe138b19a0547ece4b27b903181bbf198c23f51d9f0c77426f762",
+    "provenance": "GreenKappa Labs first-party original production artwork; generated from retained Gravolt/Cryptusk master, reviewed and deterministic alpha derivatives; master preserved privately."
+  },
+  "derived_files": {
+    "AWE-044-to-045.png": "9c90c123da902c0aa071831234612455c2b05feb78a17075f267667577cda183",
+    "AWE-045-back.png": "1f011bbf78e001c9d7b6dd3e566d0442adea1ce784ae04b66404b459a30a8ed3",
+    "author_final_morphs.py": "1d47065c2330e0f6840936a1cb37a11584e55eeb86c38b8782345ac19b3db2b8",
+    "AWE-033-icon.png": "d7141bce8396127a8cbfe9974cf42bc7adbc5f180f3374a144a81df66ac802ea",
+    "AWE-033-back.png": "58173b4d9b48ecdf24cd1d5f6d0d3dba43868cb356b332a3e89397851fca1054",
+    "AWE-045-action.png": "0731ee478ac32bb49a43c93de4973ae89898d499409a0f53da3a681792452132",
+    "contact.jpg": "69d2c5d1e01718b1042cd03694830aa56f3c5301242aac8720f76539b2dbe35d",
+    "crop_atlas.py": "2e2b814f366d3fc3d293b280cea9a9ca5a42ed6b2f29ff97ecaf28cc1ee4a07f",
+    "Massif-Cryptodon-master.png": "e332a3ca2eefe138b19a0547ece4b27b903181bbf198c23f51d9f0c77426f762",
+    "AWE-032-to-033.png": "0d54ddf884d776348b9f74cff6a9cc57d735b09784ee197de2ac35f3653f27a2",
+    "AWE-033-front.png": "603db00950f4eabd06c9995aa39f8e421b256e5bfa62e8dfea5ae9ac39730c24",
+    "evolution-contact.jpg": "b19128fc9aaab69e1489243eeec57d57bf07006cd49618fdb27cafe24dce6f6d",
+    "AWE-045-icon.png": "6eff81deb864a968e543e9261f141a80608308ae758576d7d9a09546e4216d6b",
+    "stage_native.py": "203d3a21ce7030e389df5ac022916b0a57034b7c2fa1cadcfb0315cb620175a7",
+    "AWE-045-front.png": "0023af98937b0032414089573cae3d9be92c2b0f2257a285b48dc9a930187ce0",
+    "AWE-033-action.png": "652639242f4639035b110dc083831d170a01fb032d4345d6540a8204edf06803"
+  },
+  "morphs": [
+    {
+      "source": "AWE-032",
+      "target": "AWE-033",
+      "affinity": "Telekinetic",
+      "source_sha256": "c8a3ab629922f771d232df662b1c964471108873ebb7d1385e92f764b9925879",
+      "target_sha256": "603db00950f4eabd06c9995aa39f8e421b256e5bfa62e8dfea5ae9ac39730c24",
+      "atlas": "AWE-032-to-033.png",
+      "sha256": "0d54ddf884d776348b9f74cff6a9cc57d735b09784ee197de2ac35f3653f27a2",
+      "frames": 20,
+      "columns": 5,
+      "frame_size": 256,
+      "endpoint_check": true
+    },
+    {
+      "source": "AWE-044",
+      "target": "AWE-045",
+      "affinity": "Paranatural",
+      "source_sha256": "507006187fbd82fd2f34ca78977b1ebaa6ad244d7413649d7ee93b4a7e759fea",
+      "target_sha256": "0023af98937b0032414089573cae3d9be92c2b0f2257a285b48dc9a930187ce0",
+      "atlas": "AWE-044-to-045.png",
+      "sha256": "9c90c123da902c0aa071831234612455c2b05feb78a17075f267667577cda183",
+      "frames": 20,
+      "columns": 5,
+      "frame_size": 256,
+      "endpoint_check": true
+    }
+  ]
+}

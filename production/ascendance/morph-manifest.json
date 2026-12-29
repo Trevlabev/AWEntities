@@ -1,0 +1,28 @@
+[
+  {
+    "source": "AWE-032",
+    "target": "AWE-033",
+    "affinity": "Telekinetic",
+    "source_sha256": "c8a3ab629922f771d232df662b1c964471108873ebb7d1385e92f764b9925879",
+    "target_sha256": "603db00950f4eabd06c9995aa39f8e421b256e5bfa62e8dfea5ae9ac39730c24",
+    "atlas": "AWE-032-to-033.png",
+    "sha256": "0d54ddf884d776348b9f74cff6a9cc57d735b09784ee197de2ac35f3653f27a2",
+    "frames": 20,
+    "columns": 5,
+    "frame_size": 256,
+    "endpoint_check": true
+  },
+  {
+    "source": "AWE-044",
+    "target": "AWE-045",
+    "affinity": "Paranatural",
+    "source_sha256": "507006187fbd82fd2f34ca78977b1ebaa6ad244d7413649d7ee93b4a7e759fea",
+    "target_sha256": "0023af98937b0032414089573cae3d9be92c2b0f2257a285b48dc9a930187ce0",
+    "atlas": "AWE-044-to-045.png",
+    "sha256": "9c90c123da902c0aa071831234612455c2b05feb78a17075f267667577cda183",
+    "frames": 20,
+    "columns": 5,
+    "frame_size": 256,
+    "endpoint_check": true
+  }
+]

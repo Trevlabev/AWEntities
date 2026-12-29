@@ -423,6 +423,42 @@
       "amplitude": 3.8,
       "ambient": "It makes a short anticipatory movement and waits for the visitor to acknowledge it.",
       "canonical_experiment": "trace-double-step"
+    },
+    "AWE-049": {
+      "name": "Loopling",
+      "zone": "autonomous",
+      "mode": "pulse",
+      "cycle": 6.8,
+      "amplitude": 2.7,
+      "ambient": "It repeats a small motion after a pause, then holds still for its visitor.",
+      "canonical_experiment": "replayed-second-study"
+    },
+    "AWE-055": {
+      "name": "Misfit",
+      "zone": "autonomous",
+      "mode": "facet",
+      "cycle": 7.6,
+      "amplitude": 2.8,
+      "ambient": "It tilts between incompatible surfaces and settles when both are visible.",
+      "canonical_experiment": "contradictory-reflection-study"
+    },
+    "AWE-033": {
+      "name": "Massif",
+      "zone": "autonomous",
+      "mode": "orbit",
+      "cycle": 8.0,
+      "amplitude": 3.0,
+      "ambient": "Its outer rocks drift in deliberate slow orbits.",
+      "canonical_experiment": "massif-equilibrium-study"
+    },
+    "AWE-045": {
+      "name": "Cryptodon",
+      "zone": "autonomous",
+      "mode": "approach",
+      "cycle": 7.4,
+      "amplitude": 3.8,
+      "ambient": "It briefly turns toward an open path and watches the visitor before it moves.",
+      "canonical_experiment": "cryptodon-route-study"
     }
   },
   "social_pairs": [

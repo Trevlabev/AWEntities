@@ -1,6 +1,6 @@
 extends Node2D
 # Original authored semantic choreography: never owns damage, turn or PP.
-const TECHNIQUES=["Pulse","Shared Signal","Feedback Loop","Tessellate","Pattern Lock","Resonant Lattice","Fold","Aperture","Impossible Angle","Chromatic Sweep","Hyphal Touch","Hinge Lock","Umbra Bite","Dead Air","Object Shift","Quiet Ruin","Doorway Slip","Inverse Flame","Hollow Mantle","Mass Shift","Gravity Fold","Cryptid Rush","Unseen Witness","Late Arrival","Second Before","Contradict","Exception Clause","Orbit Break","Premonition Pounce"]
+const TECHNIQUES=["Pulse","Shared Signal","Feedback Loop","Tessellate","Pattern Lock","Resonant Lattice","Fold","Aperture","Impossible Angle","Chromatic Sweep","Hyphal Touch","Hinge Lock","Umbra Bite","Dead Air","Object Shift","Quiet Ruin","Doorway Slip","Inverse Flame","Hollow Mantle","Mass Shift","Gravity Fold","Cryptid Rush","Unseen Witness","Late Arrival","Second Before","Contradict","Exception Clause","Orbit Break","Premonition Pounce","Gravitational Collapse","Future Stampede"]
 var technique=""
 var destination=Vector2.ZERO
 var tint=Color.WHITE
@@ -37,6 +37,33 @@ func _draw():
 	var white=Color("#e9efdc",.86*opacity)
 	var direction=destination.normalized();var normal=direction.orthogonal()
 	match technique:
+		"Gravitational Collapse":
+			# Multiple concentric orbits contract into a piercing singularity, then release.
+			var compression=smoothstep(.06,.68,p)
+			var release=smoothstep(.69,.95,p)
+			var center=destination*smoothstep(.02,.52,p)
+			for i in range(5):
+				var radius=(42.0+float(i)*7.0)*(1.0-compression*.88)+release*25.0
+				polygon_ring(center,radius,float(i)*.48+motion_time*3.0,5,col if i%2==0 else dim,2.0)
+				var a=float(i)*TAU/5.0+motion_time*2.0
+				var tip=center+Vector2.from_angle(a)*radius
+				draw_line(tip,center,dim,1.5,true)
+			draw_circle(center,4.0+compression*4.0,white,true,-1,true)
+			if release>0.0:draw_arc(destination,6.0+release*38.0,0,TAU,42,white,2.0,true)
+		"Future Stampede":
+			# A wave of predicted tracks crosses first; delayed charge silhouettes converge.
+			for i in range(8):
+				var q=float(i+1)/8.0
+				if q>minf(p*2.8,1.0):continue
+				var stamp=destination*q+normal*(8.0 if i%2==0 else -8.0)
+				draw_circle(stamp,4.0,dim,true,-1,true)
+				for toe in [-1,0,1]:draw_circle(stamp+direction*5.0+normal*float(toe)*3.0,1.5,col,true,-1,true)
+			var travel=smoothstep(.22,.82,p)
+			for i in range(4):
+				var q=clampf(travel-float(i)*.12,0.0,1.0)
+				var center=destination*q+normal*float(i-1)*6.0*(1.0-q)
+				draw_arc(center,18.0+float(i)*5.0,direction.angle()-1.1,direction.angle()+1.1,28,col if i==0 else dim,3.0,true)
+			if travel>.85:draw_arc(destination,8.0+22.0*smoothstep(.85,1.0,travel),0,TAU,36,white,2.2,true)
 		"Orbit Break":
 			# Six orbital fragments converge into a dense pressure point, then burst outward.
 			var q=smoothstep(.05,.61,p);var release=smoothstep(.65,.92,p)

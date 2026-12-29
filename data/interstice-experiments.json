@@ -376,6 +376,38 @@
       "response": "Two prints appear without a body between them. Cryptusk takes the longer route around your hand and fills both marks, safely.",
       "gain": 5,
       "motion": "approach"
+    },
+    "AWE-049": {
+      "id": "replayed-second-study",
+      "zone": "autonomous",
+      "action": "WAIT THROUGH THE SECOND ECHO",
+      "response": "You tap the glass once. Loopling repeats the tiny sound twice, and the second echo falls before your first tap. It stops when you leave your hand still.",
+      "gain": 4,
+      "motion": "pulse"
+    },
+    "AWE-055": {
+      "id": "contradictory-reflection-study",
+      "zone": "autonomous",
+      "action": "OFFER TWO DIFFERENT REFLECTIONS",
+      "response": "Misfit appears rough in one reflection and smooth in the other. It keeps both images visible, then rotates until neither reflection entirely describes it.",
+      "gain": 4,
+      "motion": "facet"
+    },
+    "AWE-033": {
+      "id": "massif-equilibrium-study",
+      "zone": "autonomous",
+      "action": "MOVE THE ANCHOR WEIGHT",
+      "response": "Massif holds the weight in a broad orbit. You stop moving and wait; the fragments settle without falling. It relaxes when you leave the weight in balance.",
+      "gain": 6,
+      "motion": "hover"
+    },
+    "AWE-045": {
+      "id": "cryptodon-route-study",
+      "zone": "autonomous",
+      "action": "LEAVE THE TRACK UNBLOCKED",
+      "response": "Cryptodon studies the empty trail. A new set of prints curves around your position. It follows the path without touching you, then looks back.",
+      "gain": 6,
+      "motion": "approach"
     }
   }
 }

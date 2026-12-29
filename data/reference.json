@@ -38552,21 +38552,21 @@
       "family": "FAM-011",
       "affinity_draft": "Telekinetic/Paranatural",
       "concept": "Variable gravity",
-      "classification": "TBD",
+      "classification": "Inertial Convergence",
       "demo": false,
       "affinities": [
         "Telekinetic",
         "Paranatural"
       ],
-      "hp": 49,
-      "atk": 17,
-      "def": 17,
-      "sp": 18,
-      "res": 17,
-      "spd": 14,
+      "hp": 65,
+      "atk": 22,
+      "def": 30,
+      "sp": 25,
+      "res": 20,
+      "spd": 10,
       "stage": 2,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Environmental",
+      "hint": "At the Interstice, align Gravolt’s counterweight and document the orbit.",
       "proposedStats": null
     },
     "AWE-034": {
@@ -38832,21 +38832,21 @@
       "family": "FAM-015",
       "affinity_draft": "Paranatural/Telekinetic",
       "concept": "Premature footprints",
-      "classification": "TBD",
+      "classification": "Projected Footprint",
       "demo": false,
       "affinities": [
         "Paranatural",
         "Telekinetic"
       ],
-      "hp": 49,
-      "atk": 17,
-      "def": 17,
+      "hp": 53,
+      "atk": 29,
+      "def": 18,
       "sp": 18,
-      "res": 17,
-      "spd": 14,
+      "res": 22,
+      "spd": 29,
       "stage": 2,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Appeasement",
+      "hint": "At the Interstice, trace Cryptusk’s double footprints and document the resulting anticipatory route.",
       "proposedStats": null
     },
     "AWE-046": {
@@ -41720,6 +41720,20 @@
       "kind": "physical",
       "effect": "observe",
       "pp": 5
+    },
+    "Gravitational Collapse": {
+      "type": "Telekinetic",
+      "power": 23,
+      "kind": "special",
+      "effect": "pierce",
+      "pp": 4
+    },
+    "Future Stampede": {
+      "type": "Paranatural",
+      "power": 23,
+      "kind": "physical",
+      "effect": "observe",
+      "pp": 4
     }
   },
   "starters": [
@@ -42180,14 +42194,16 @@
     "AWE-033": {
       "id": "AWE-033",
       "level": 5,
-      "hp": 49,
-      "maxHp": 49,
+      "hp": 65,
+      "maxHp": 65,
       "xp": 0,
       "moves": [
-        "Strike",
-        "Strike",
+        "Mass Shift",
+        "Gravity Fold",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Orbit Break",
+        "Gravitational Collapse"
       ],
       "pp": {}
     },
@@ -42349,14 +42365,16 @@
     "AWE-045": {
       "id": "AWE-045",
       "level": 5,
-      "hp": 49,
-      "maxHp": 49,
+      "hp": 53,
+      "maxHp": 53,
       "xp": 0,
       "moves": [
-        "Strike",
-        "Strike",
+        "Cryptid Rush",
+        "Unseen Witness",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Premonition Pounce",
+        "Future Stampede"
       ],
       "pp": {}
     },
@@ -44002,14 +44020,14 @@
       "effect": "guard"
     },
     "AWE-032": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Orbital Anchorage",
+      "description": "Gravolt stabilizes the orbit of its fragments while guarding, shielding it against additional incoming damage.",
+      "effect": "guard"
     },
     "AWE-033": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Inertial Lock",
+      "effect": "guard",
+      "description": "Guard reduces additional incoming damage as its suspended mass stabilizes."
     },
     "AWE-034": {
       "name": "Adaptation",
@@ -44062,14 +44080,14 @@
       "effect": "first"
     },
     "AWE-044": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
+      "name": "Anticipatory Pursuit",
+      "description": "Its first footprint forms before an incoming attack and cushions that first impact.",
       "effect": "first"
     },
     "AWE-045": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Predictive Shelter",
+      "effect": "first",
+      "description": "Its anticipatory footprint cushions the first incoming attack."
     },
     "AWE-046": {
       "name": "Adaptation",

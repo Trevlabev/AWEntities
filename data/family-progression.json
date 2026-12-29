@@ -586,13 +586,16 @@
     "FAM-011": {
       "forms": [
         "AWE-031",
-        "AWE-032"
+        "AWE-032",
+        "AWE-033"
       ],
       "levels": [
-        9
+        9,
+        14
       ],
       "evidence": [
-        "gravity_reading"
+        "gravity_reading",
+        "gravolt_orbit"
       ],
       "role": "gravity field / pressure",
       "status": "realized",
@@ -612,23 +615,39 @@
           "Mass Shift",
           "Gravity Fold",
           "Orbit Break"
+        ],
+        [
+          "Mass Shift",
+          "Gravity Fold",
+          "Orbit Break",
+          "Gravitational Collapse"
         ]
       ],
       "requirement_text": {
-        "gravity_reading": "Document the gravity field at the reservoir or observe Pebblift’s weight experiment in the Interstice."
+        "gravity_reading": "Document the gravity field at the reservoir or observe Pebblift’s weight experiment in the Interstice.",
+        "gravolt_orbit": "At the Interstice, align Gravolt’s counterweight and document the orbit."
       },
-      "native_base_hp_progression": true
+      "native_base_hp_progression": true,
+      "specimen_requirements": {
+        "gravolt_orbit": {
+          "species": "AWE-032",
+          "discovery": "align-orbit-study"
+        }
+      }
     },
     "FAM-015": {
       "forms": [
         "AWE-043",
-        "AWE-044"
+        "AWE-044",
+        "AWE-045"
       ],
       "levels": [
-        9
+        9,
+        14
       ],
       "evidence": [
-        "premonition_reading"
+        "premonition_reading",
+        "cryptusk_tracks"
       ],
       "role": "advance trace / physical initiative",
       "status": "realized",
@@ -648,12 +667,25 @@
           "Cryptid Rush",
           "Unseen Witness",
           "Premonition Pounce"
+        ],
+        [
+          "Cryptid Rush",
+          "Unseen Witness",
+          "Premonition Pounce",
+          "Future Stampede"
         ]
       ],
       "requirement_text": {
-        "premonition_reading": "Document the anticipatory footprints at Listening Gorge or observe Bristlet’s approach experiment in the Interstice."
+        "premonition_reading": "Document the anticipatory footprints at Listening Gorge or observe Bristlet’s approach experiment in the Interstice.",
+        "cryptusk_tracks": "At the Interstice, trace Cryptusk’s double footprints and document the resulting anticipatory route."
       },
-      "native_base_hp_progression": true
+      "native_base_hp_progression": true,
+      "specimen_requirements": {
+        "cryptusk_tracks": {
+          "species": "AWE-044",
+          "discovery": "trace-double-step"
+        }
+      }
     }
   }
 }
