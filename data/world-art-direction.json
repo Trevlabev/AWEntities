@@ -1958,5 +1958,203 @@
     "atmosphere": "motes",
     "battle": "",
     "floor": "interstice"
+  },
+  "astral_archive": {
+    "label": "",
+    "ink": "#ccb78b",
+    "tint": "#c9bd93",
+    "walls": [],
+    "dressing": [],
+    "zones": [
+      [
+        "ORIGINAL DEPARTURE",
+        4,
+        11,
+        9,
+        5
+      ],
+      [
+        "SUBSTITUTED DESTINATION",
+        22,
+        11,
+        9,
+        5
+      ]
+    ],
+    "lights": [
+      [
+        8,
+        13
+      ],
+      [
+        27,
+        13
+      ],
+      [
+        18,
+        9
+      ]
+    ],
+    "atmosphere": "astral",
+    "battle": "astral",
+    "floor": "astral-archive",
+    "astral_void": [
+      [
+        "expedition-folded-stair",
+        3,
+        4,
+        110
+      ],
+      [
+        "expedition-observatory",
+        32,
+        4,
+        118
+      ],
+      [
+        "expedition-terraced-ring",
+        2,
+        21,
+        102
+      ],
+      [
+        "expedition-fractured-sculpture",
+        33,
+        21,
+        104
+      ]
+    ]
+  },
+  "astral_gallery": {
+    "label": "",
+    "ink": "#b7cdbf",
+    "tint": "#c9bd93",
+    "walls": [],
+    "dressing": [],
+    "zones": [
+      [
+        "NEAR OBSERVATION",
+        5,
+        18,
+        8,
+        4
+      ],
+      [
+        "FAR OBSERVATION",
+        6,
+        6,
+        8,
+        4
+      ]
+    ],
+    "lights": [
+      [
+        7,
+        18
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        25,
+        7
+      ]
+    ],
+    "atmosphere": "astral",
+    "battle": "astral",
+    "floor": "astral-gallery",
+    "astral_void": [
+      [
+        "expedition-observatory",
+        2,
+        5,
+        120
+      ],
+      [
+        "expedition-terraced-ring",
+        31,
+        22,
+        115
+      ],
+      [
+        "expedition-folded-stair",
+        25,
+        23,
+        105
+      ],
+      [
+        "expedition-fractured-sculpture",
+        33,
+        5,
+        110
+      ]
+    ]
+  },
+  "astral_tribunal": {
+    "label": "",
+    "ink": "#d1b279",
+    "tint": "#c9bd93",
+    "walls": [],
+    "dressing": [],
+    "zones": [
+      [
+        "ORIGIN",
+        5,
+        11,
+        6,
+        5
+      ],
+      [
+        "DESTINATION",
+        27,
+        11,
+        6,
+        5
+      ]
+    ],
+    "lights": [
+      [
+        7,
+        14
+      ],
+      [
+        30,
+        14
+      ],
+      [
+        18,
+        8
+      ]
+    ],
+    "atmosphere": "astral",
+    "battle": "astral",
+    "floor": "astral-tribunal",
+    "astral_void": [
+      [
+        "expedition-folded-stair",
+        3,
+        4,
+        125
+      ],
+      [
+        "expedition-terraced-ring",
+        34,
+        4,
+        118
+      ],
+      [
+        "expedition-observatory",
+        3,
+        23,
+        112
+      ],
+      [
+        "expedition-fractured-sculpture",
+        34,
+        23,
+        118
+      ]
+    ]
   }
 }

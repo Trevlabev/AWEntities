@@ -85,7 +85,7 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 		var direction="north" if d.get("created_with","")=="convergence-022" and id=="office" else orientation_for(id,d,m)
 		var integrated=direction in ["west","east"] and int(d.x) in [1,int(m.width)-2] and not id in ["road","clearing","expedition"]
 		var recessed=(direction=="north" and int(d.y)==2 or direction=="south" and int(d.y)==int(m.height)-2) and not id in ["road","clearing","expedition"]
-		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed,"astral_heart_gate":id=="astral" and d.to=="astral_vault"})
+		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed,"astral_heart_gate":(id=="astral" and d.to=="astral_vault") or d.get("created_with","")=="liminal-ii-astral"})
 		if (id=="road" and d.to=="motel") or (id=="clearing" and d.to=="relay") or (id=="listening_gorge" and d.to=="listening_vault"):
 			var mark=portal.get_meta("physical_threshold");mark.landmark="landmark-motor-lodge-v2" if id=="road" else "lastcall-house" if id=="listening_gorge" else "landmark-relay-station-v2";portal.set_meta("physical_threshold",mark)
 		refresh_portal(portal,not d.has("gate"))

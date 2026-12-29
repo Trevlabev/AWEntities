@@ -1,7 +1,7 @@
 {
-  "baseline": "20f7a6bee5521019239584e0910bc281300ec027",
+  "baseline": "37c3a27306e35f4c621f43625c1a34ac21ba8ba5",
   "scope": "LIMINAL II / ECOLOGY / VESTIBULE, plus RESONANCE Waves III\u2013VI",
-  "status": "0.38 alpha locally qualified; human creative acceptance and full expanded chapters outstanding",
+  "status": "0.39 native qualified; exact browser and deployment pending; human creative acceptance and remaining chapters outstanding",
   "requirements": [
     {
       "id": "V-01",
@@ -82,13 +82,13 @@
     {
       "id": "L-03",
       "requirement": "Organic involuntary Astral entry; new chapter, expanded topology, three spatial puzzle mechanisms, original ominous voice, cinematic transition",
-      "status": "actual involuntary entry, blocked false tether, original new bridge, CARTOGRAPHER props; additional topology/puzzles pending",
-      "evidence": "right_of_return_ui.gd"
+      "status": "three additional connected native maps, independent record correlation, actual four-cell observation span, origin/destination tribunal, original ominous voice and guardian route; native integrated",
+      "evidence": "right_of_return_full_journey.gd; astral_expanded_ui.gd"
     },
     {
       "id": "L-04",
       "requirement": "Phantaxis boss and reward Return Switch artifact; debrief and taught artifact ritual; no selectable expedition shortcut",
-      "status": "actual Heart reward, unique artifact with replay proof, lab recovery and address-binding/test+tether, no initial expedition menu",
+      "status": "actual Guardian field and battle choices; distinct reflected-body tell, Heart and unique artifact, lab ritual and tether integrated; advanced boss attack cinematics outstanding",
       "evidence": "right_of_return_full_journey.gd"
     },
     {
@@ -106,7 +106,7 @@
     {
       "id": "F-01",
       "requirement": "Replace active schematic props only after runtime trace, complete original environment and entity art/animation, render-inspect-correct",
-      "status": "seven CARTOGRAPHER assets and six original Blender models/rendered derivatives integrated; other placeholder replacements remain",
+      "status": "seven additional original Blender-authored prop and floor assets; schematic atmosphere cubes removed; other active placeholder replacements remain",
       "evidence": "data/cartographer-art-manifest.json; data/return-art-manifest.json"
     },
     {

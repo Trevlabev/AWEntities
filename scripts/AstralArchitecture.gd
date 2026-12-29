@@ -7,12 +7,15 @@ var reduced=false
 var west=false
 var east=false
 var filed=false
-func configure(m:Dictionary,reduce:bool,id:String="astral"):
+func configure(m:Dictionary,reduce:bool,id:String="astral",layout_override:Array=[]):
 	name="AstralArchitecture";reduced=reduce;set_process(not reduced)
 	var layout=[["expedition-folded-stair",Vector2i(5,2),130.0,"west"],["expedition-terraced-ring",Vector2i(24,2),122.0,"east"],["expedition-observatory",Vector2i(5,15),125.0,"west"],["expedition-fractured-sculpture",Vector2i(24,15),127.0,"east"],["expedition-fractured-sculpture",Vector2i(9,2),42.0,"west"],["expedition-folded-stair",Vector2i(20,17),44.0,"east"]]
 	if id=="astral_approach":layout=[["expedition-folded-stair",Vector2i(5,5),132.0,"west"],["expedition-terraced-ring",Vector2i(25,5),122.0,"east"],["expedition-observatory",Vector2i(4,21),128.0,"west"],["expedition-fractured-sculpture",Vector2i(27,21),132.0,"east"]]
 	if id=="astral_vault":layout=[["expedition-folded-stair",Vector2i(4,3),118.0,"west"],["expedition-terraced-ring",Vector2i(24,3),122.0,"east"],["expedition-observatory",Vector2i(4,14),122.0,"west"],["expedition-fractured-sculpture",Vector2i(25,14),128.0,"east"]]
 
+	if not layout_override.is_empty():
+		layout=[]
+		for r in layout_override:layout.append([r[0],Vector2i(r[1],r[2]),float(r[3]),"west" if int(r[1])<int(m.width)/2 else "east"])
 	for i in range(layout.size()):
 		var row=layout[i];var q:Vector2i=row[1];assert(not m.walk[q.y*int(m.width)+q.x]);var tex:Texture2D=load("res://assets/world/dressing/"+row[0]+".png")
 		var art=Sprite2D.new();art.name="Suspended_"+str(i);art.texture=tex;art.position=Vector2(q)*24+Vector2(12,12);art.scale=Vector2.ONE*float(row[2])/maxf(tex.get_width(),tex.get_height());art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;art.modulate=Color(1,1,1,.87 if i<4 else .45);art.set_meta("void_cell",q);add_child(art)

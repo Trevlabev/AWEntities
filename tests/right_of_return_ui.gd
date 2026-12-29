@@ -57,7 +57,7 @@ func run():
  m.reduced_scene_motion=true
  var console=m.world.get_node("Objects/Point_astral-fold-console")
  ck(console.visible and console.texture.resource_path.ends_with("astral-relation-console-painterly.png"),"donor console in actual connected map")
- var gate=m.world.get_node("Objects/Door_astral_vault")
+ var gate=m.world.get_node("Objects/Door_astral_archive") if m.state.astral_expanded() else m.world.get_node("Objects/Door_astral_vault")
  ck(gate.texture.resource_path.ends_with("astral-threshold-painterly.png") and gate.modulate!=Color.WHITE,"authoritative closed heart gate retains painted art")
  await capture("return-donor-console")
  m.handle(m.state.interact("astral-fold-console"));await process_frame

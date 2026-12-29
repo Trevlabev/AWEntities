@@ -1,5 +1,6 @@
 extends RefCounted
 const ReturnSpine=preload("res://scripts/ReturnSpine.gd")
+const AstralTopology=preload("res://scripts/AstralTopology.gd")
 const Interstice=preload("res://scripts/IntersticeRules.gd")
 const DirectExposure=preload("res://scripts/DirectExposure.gd")
 const Specimens=preload("res://scripts/SpecimenIdentity.gd")
@@ -108,6 +109,7 @@ func new_case():
 	g.supplies=INITIAL_SUPPLIES.duplicate(true)
 	g.liminalChapter=Liminal.fresh()
 	g.returnSpine=ReturnSpine.fresh()
+	g.astralTopology=AstralTopology.fresh()
 	g.progressionSchema=2
 	g.worldLayoutSchema=1
 	g.countyLayoutSchema=1
@@ -149,6 +151,10 @@ func flag(k: String) -> bool:
 	if k=="lastCallAccepted":return g.lastCall.accepted
 	if k=="lastCallAccess":return g.lastCall.route!=null
 	if k=="keyPassage":return g.rituals.get("key",{}).get("traced",false) and g.traversal.has("staff-passage")
+	if k=="astralArchiveOpen":return AstralTopology.archive_open(g)
+	if k=="astralArchiveFiled":return AstralTopology.gallery_open(g)
+	if k=="astralGalleryWitness":return AstralTopology.tribunal_open(g)
+	if k=="astralTribunalReturn":return astral_expanded() and g.liminalChapter.guardian!=null
 	if k=="astralApproach":return g.traversal.has("astral-approach-span")
 	if k=="astralCrown":return g.flags.get("astralWest",false) and g.flags.get("astralEast",false) and (not liminal_strict() or g.liminalChapter.guardian!=null)
 	if k=="liminalLostAccess":return liminal_strict() and g.liminalChapter.loop==3
@@ -158,12 +164,21 @@ func flag(k: String) -> bool:
 func map_data() -> Dictionary: return data.maps[g.map]
 func position() -> Vector2i: return Vector2i(int(g.x),int(g.y))
 func valid_cell(pos: Vector2i, m: Dictionary) -> bool:
-	return pos.x>=0 and pos.y>=0 and pos.x<int(m.width) and pos.y<int(m.height) and (m.walk[pos.y*int(m.width)+pos.x] or (g.map=="guest12" and str(m.get("name"))==str(map_data().name) and g.antechamber in ["open","filed"] and pos in [Vector2i(14,3),Vector2i(15,3)]) or (str(m.get("name"))==str(map_data().name) and (Traversal.extra_cell(traversal_definitions,g.traversal,str(g.map),pos) or LastCall.extra_cell(g,str(g.map),pos)))) and not (g.map=="annex" and pos==Vector2i(9,6) and not flag("annexSolved"))
+	return pos.x>=0 and pos.y>=0 and pos.x<int(m.width) and pos.y<int(m.height) and (m.walk[pos.y*int(m.width)+pos.x] or (g.map=="guest12" and str(m.get("name"))==str(map_data().name) and g.antechamber in ["open","filed"] and pos in [Vector2i(14,3),Vector2i(15,3)]) or (str(m.get("name"))==str(map_data().name) and (Traversal.extra_cell(traversal_definitions,g.traversal,str(g.map),pos) or LastCall.extra_cell(g,str(g.map),pos) or AstralTopology.extra_cell(g,str(g.map),pos)))) and not (g.map=="annex" and pos==Vector2i(9,6) and not flag("annexSolved"))
 func causal_return()->bool:return ReturnSpine.causal(g)
+func astral_expanded()->bool:return AstralTopology.active(g)
+func door_visible(d:Dictionary)->bool:return AstralTopology.visible_door(g,str(g.map),d)
 func first_astral_rupture()->bool:return causal_return() and g.returnSpine.ruptured and not g.returnSpine.returned
 func return_blocks_door(d:Dictionary)->bool:
 	return causal_return() and g.returnSpine.ruptured and d.to=="expedition" and (str(g.map).begins_with("astral") and not g.returnSpine.returned or str(g.map).begins_with("dark_") and flag("darkFiled") and not g.returnSpine.dark_exit)
 func point_available(id:String)->bool:
+	if AstralTopology.MAPS.has(g.map):
+		if not astral_expanded():return false
+		if id=="gallery-echo" or id=="gallery-extra" or id=="gallery-wild24":return g.astralTopology.gallery!=null
+		if id in AstralTopology.TRIBUNAL_READINGS and id!="tribunal-voice":return g.observations.has("tribunal-voice")
+		if id=="tribunal-guardian":return AstralTopology.guardian_open(g)
+	if astral_expanded() and g.map=="astral" and id=="astral-terminus":return false
+	if astral_expanded() and g.map=="astral" and id=="wild110":return g.liminalChapter.guardian!=null
 	if id=="return-radio":return causal_return() and flag("resolved") and g.liminalChapter.mara and not g.liminalChapter.hook
 	if id=="return-switch":return causal_return() and g.returnSpine.returned
 	if id=="return-june":return causal_return() and g.returnSpine.dark_exit
@@ -191,7 +206,7 @@ func point_at(pos: Vector2i) -> Dictionary:
 		if point_available(str(p.id)) and Vector2i(p.x,p.y)==pos: return p
 	return {}
 func door_open(d:Dictionary)->bool:
-	if d.is_empty():return false
+	if d.is_empty() or not door_visible(d):return false
 	if return_blocks_door(d):return false
 	if d.has("gate") and not flag(d.gate):
 		if g.map=="dark_street" and d.to=="dark_station" and liminal_strict() and g.liminalChapter.loop==0 and flag("darkPhone") and flag("darkTicket"):return true
@@ -218,6 +233,7 @@ func step(dx: int,dy: int) -> bool:
 		g.x=p.x;g.y=p.y;return true
 	var door=door_at(p)
 	if not door.is_empty():
+		if not door_visible(door):return false
 		if return_blocks_door(door):
 			note("The route is not stable. Follow the current investigation to the real exit.");return false
 		if causal_return() and g.map=="dark_street" and door.to=="expedition" and not flag("darkFiled"):
@@ -468,6 +484,8 @@ func field_objectives(holding_postcard:bool=false)->Array:
 			elif not g.liminalChapter.debrief:ids=["rhea-closing"];exits=[]
 			elif not g.returnSpine.future:ids=["story-caseboard"];exits=[]
 		elif g.map=="operations" and g.returnSpine.returned and not g.returnSpine.dark_exit:ids=[];exits=["lab"]
+	var astral_goals=AstralTopology.objectives(g)
+	if not astral_goals.is_empty():ids=astral_goals.ids;exits=astral_goals.exits;optional=astral_goals.optional;optional_exits=astral_goals.optional_exits
 	var result=[]
 	for p in map_data().points:
 		if (p.id in ids or p.id in optional) and point_available(str(p.id)):
@@ -491,6 +509,7 @@ func local_map_details(holding_postcard:bool=false)->Dictionary:
 	for y in range(int(m.height)):
 		for x in range(int(m.width)):cells.append(valid_cell(Vector2i(x,y),m))
 	for d in m.doors:
+		if not door_visible(d):continue
 		var is_open=door_open(d)
 		# Unverified anomalous doors remain absent until found through play.
 		if d.has("gate") and not is_open and (d.to in ["thirteen","astral","annex"] or (d.gate=="keyPassage" and not g.observations.has("key-staff-hatch"))):continue
@@ -719,6 +738,23 @@ func requisition(id:String)->bool:
 	return true
 func main_assignment()->Dictionary:
 	var result=Cases.main_assignment(case_definitions,g.flags)
+	# The field terminal follows the active chapter after the first certification.
+	# This projection never creates a separate progression authority.
+	if causal_return() and g.returnSpine.ruptured:
+		var location=str(map_data().name).get_slice(" / ",1) if str(map_data().name).contains(" / ") else str(map_data().name)
+		var title="GEOMETRY WITHOUT MATTER";var progress:Array=[]
+		if not g.returnSpine.returned:
+			progress=[flag("astralApproach"),g.liminalChapter.lens]
+			if astral_expanded():progress.append_array([g.astralTopology.archive!=null,g.astralTopology.gallery!=null,g.astralTopology.tribunal!=null])
+			progress.append_array([g.liminalChapter.guardian!=null,flag("astralFiled")])
+		elif not flag("darkAccess"):
+			title="THE RETURN SWITCH";location="Compatibility Lab"
+			var stage=ReturnSpine.STAGES.find(str(g.returnSpine.artifact))
+			progress=[g.liminalChapter.astral_return,stage>=2,stage>=3,stage>=4,stage>=5]
+		else:
+			title="THE LAST DEPARTURE";progress=[g.liminalChapter.lost,flag("darkFiled"),g.returnSpine.dark_exit,flag("darkReunited"),g.liminalChapter.debrief,g.returnSpine.future]
+			if g.liminalChapter.debrief:title="EPISODE ZERO / DEBRIEF"
+		return {"title":title,"location":location,"description":liminal_chapter_details().body if g.liminalChapter.debrief else room_objective(),"done":progress.count(true),"total":progress.size()}
 	if flag("register") and g.orientationDebrief==null and g.map in ["reception","orientation"] and not g.visited.has("lab"):
 		result.title="The Missing Attendance";result.location="Reception and Briefing";result.description=attendance_objective()
 		# Orientation incident and the attendance report are separate steps;
@@ -1059,6 +1095,48 @@ func align_liminal_fold(orientation:int)->Dictionary:
 	g.traversal["astral-fold"]={"method":"partner","partner":compatible[0].id}
 	var r=liminal_scene("a.fold");r.ok=true
 	return r
+func astral_puzzle_details(kind:String)->Dictionary:
+	if not astral_expanded() or g.battle!=null or direct_exposure_active():return {}
+	match kind:
+		"archive":
+			if g.map!="astral_archive" or not nearby("archive-correlator") or not AstralTopology.observed(g,AstralTopology.ARCHIVE_READINGS):return {}
+		"gallery":
+			if g.map!="astral_gallery" or not nearby("gallery-alignment") or not AstralTopology.observed(g,AstralTopology.GALLERY_READINGS):return {}
+		"tribunal":
+			if g.map!="astral_tribunal" or not nearby("tribunal-choice") or not AstralTopology.observed(g,AstralTopology.TRIBUNAL_READINGS):return {}
+		"guardian":
+			if g.map!="astral_tribunal" or not nearby("tribunal-guardian") or not AstralTopology.guardian_open(g) or g.liminalChapter.guardian!=null:return {}
+		_:return {}
+	return AstralTopology.puzzle(g,kind)
+func astral_puzzle_action(kind:String,choice:String)->Dictionary:
+	var d=astral_puzzle_details(kind)
+	if d.is_empty():return {"ok":false,"message":"The required field observations are not available."}
+	var expected={"archive":"substituted","gallery":"convergent","tribunal":"both","guardian":AstralTopology.WITNESS_STEPS[mini(1,g.astralTopology.guardian_steps.size())]}.get(kind,"")
+	if choice!=expected:return {"ok":false,"message":"The relation is inconsistent with the independent readings. The geometry remains unchanged."}
+	match kind:
+		"archive":
+			g.astralTopology.archive=choice
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Good. One departure, two return addresses. Somebody changed June's destination, not her identity."},{"speaker":"THE UNCOUNTED","role":"","text":"Excess record. One route must be removed."}],"message":"The Archive gateway now leads to the Observation Gallery."}
+		"gallery":
+			g.astralTopology.gallery=choice
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The near and far marks agree. The four suspended slabs have become a physical span."},{"speaker":"RHEA / COMMS","role":"rhea","text":"Walk across slowly. We're seeing the same path here."}],"message":"The near and far observations reveal the physical bridge.","bridge":true}
+		"tribunal":
+			g.astralTopology.tribunal=choice
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"I can preserve both addresses. One tells me where June left; the other tells me where to look."},{"speaker":"THE UNCOUNTED","role":"","text":"Relation retained. Contradiction persists. Present your witness."},{"speaker":"RHEA / COMMS","role":"rhea","text":"Your partner is still with you. Face the thing at the northern threshold."}],"message":"Both positions are preserved. Phantaxis is revealed."}
+		"guardian":
+			g.astralTopology.guardian_steps.append(choice)
+			if g.astralTopology.guardian_steps.size()==1:
+				note("The false image separates from the actual guardian, just as the two gallery observations did.")
+				return {"ok":true,"complete":false,"message":last_message}
+			g.liminalChapter.guardian="stabilize";g.credits+=10;learn("AWE-110",1)
+			var growth=award_field_growth(8)
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"FIELD RECORD","role":"","text":"Phantaxis folds into a quiet angle. Its reflection remains without taking the shape away."},{"speaker":"THE UNCOUNTED","role":"","text":"Origin and destination retained. Access admitted."},{"speaker":"VALE / COMMS","role":"vale","text":"The Heart is open. The recovered station address may guide us to June."}],"message":"Phantaxis withdraws; the Heart opens. "+growth,"music_cue":"intelligence"}
+	return {"ok":false}
+func start_tribunal_battle()->Dictionary:
+	if not astral_expanded() or g.map!="astral_tribunal" or not nearby("tribunal-guardian") or not AstralTopology.guardian_open(g) or g.battle!=null or g.liminalChapter.guardian!=null:return {}
+	if not begin_battle("AWE-110","astral_guardian","Astral Interference",true):return note("Recover a conscious partner before approaching Phantaxis.")
+	g.astralTopology.guardian_steps=[]
+	return {"kind":"battle","pages":[{"speaker":"THE UNCOUNTED","role":"","text":"The two relations persist. The witness may challenge your claim."},{"speaker":"RHEA / COMMS","role":"rhea","text":"Look for the difference between the near image and the actual body, like the Gallery. Don't chase the shadow."}],"message":"Phantaxis manifests.","music_cue":"astral_guardian"}
 func guardian_ready()->bool:
 	var b=g.battle
 	return b!=null and b.kind=="astral_guardian" and b.observed and b.scanned and b.synced
@@ -1228,7 +1306,7 @@ func realm_observe(id:String,key:String)->Dictionary:
 	g.flags[key]=true
 	return note(str(data.environmentStories[id].text))
 func complete_astral(choice:String)->Dictionary:
-	if choice not in ["listen","return"] or g.battle!=null or g.map!="astral_vault" or not nearby("astral-heart") or not flag("astralCrown") or not flag("astralAccess") or flag("astralFiled"):return {"ok":false}
+	if (astral_expanded() and not AstralTopology.guardian_open(g)) or choice not in ["listen","return"] or g.battle!=null or g.map!="astral_vault" or not nearby("astral-heart") or not flag("astralCrown") or not flag("astralAccess") or flag("astralFiled"):return {"ok":false}
 	if g.credits>99999960 or g.anchors.Dimensional>9998:return {"ok":false}
 	g.flags.astralFiled=true;g.realmChoices.astral=choice;g.credits+=40;g.anchors.Dimensional+=2
 	if first_astral_rupture():g.returnSpine.artifact="recovered";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The folded ticket reads Platform Three, 11:17. Beside it, an old switch is warm to the touch."},{"speaker":"UNKNOWN VOICE","role":"","text":"A return is not an exit. It is a relation. Take the instrument."},{"speaker":"FIELD RECORD","role":"","asset":"return-switch","text":"Return Switch recovered. The doorway at the Heart is now stable. Touch the Heart again to cross home."}],"message":"Return Switch recovered","music_cue":"intelligence"}
@@ -1352,6 +1430,8 @@ func realm_interaction(id:String)->Dictionary:
 			return {"kind":"darkResolution","message":realm_story.dark.resolution,"can_silence":flag("darkSignal")}
 	return {}
 func room_objective()->String:
+	var astral_goals=AstralTopology.objectives(g)
+	if not astral_goals.is_empty():return astral_goals.text
 	if causal_return():
 		if g.map=="motel" and flag("resolved") and g.liminalChapter.mara and not g.liminalChapter.hook:return "Use Rhea’s radio beside Mara’s desk when ready to file the case."
 		if g.map in ["operations","road"] and flag("resolved") and not g.liminalChapter.hook:return "Return to Twelve Pines and file the case through Rhea’s radio."
@@ -1592,6 +1672,21 @@ func interact(id: String) -> Dictionary:
 	for candidate in map_data().points:
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
+	if astral_expanded() and AstralTopology.MAPS.has(g.map):
+		var kinds={"archive-correlator":"archive","gallery-alignment":"gallery","tribunal-choice":"tribunal"}
+		if kinds.has(id):
+			var kind=kinds[id];var task=astral_puzzle_details(kind)
+			if task.is_empty():return note("This relation is already stable." if g.astralTopology.get(kind)!=null else "Inspect the independent marked readings first.")
+			return {"kind":"astralPuzzle","task":kind}
+		if id=="tribunal-guardian":
+			if g.liminalChapter.guardian!=null:return note("The guardian has withdrawn; the Heart remains open.")
+			return {"kind":"tribunalGuardianOffer","message":"The guardian is holding two angles at once. You may use the independent evidence to preserve the relation, or challenge its manifestation directly."}
+		if id=="tribunal-voice":
+			if not g.observations.has(id):g.observations.append(id)
+			return {"kind":"dialogue","pages":[{"speaker":"THE UNCOUNTED","role":"","text":"One departure. One arrival. The excess record must be surrendered."},{"speaker":"VALE / COMMS","role":"vale","text":"It is claiming a rule. Don't accept it without testing. Look at the origin and destination markers on opposite terraces."}],"message":"Compare the origin and destination marks."}
+		if id=="gallery-echo":
+			if not g.observations.has(id):g.observations.append(id)
+			return {"kind":"dialogue","pages":[{"speaker":"JUNE / RETAINED IMAGE","role":"june","text":"Can you hear—"},{"speaker":"JUNE / RETAINED IMAGE","role":"june","text":"Can you hear—"},{"speaker":"VALE / COMMS","role":"vale","text":"The image is repeating. June isn’t here in this observation. The station address is our lead."}],"message":"Actual image observed beyond the bridge."}
 	if id=="return-radio":
 		if not flag("certification"):return certify_case()
 		if g.closingChoice==null:return {"kind":"closingChoice","pages":climax_definition.closing.duplicate(true),"message":"Rhea has the radio open.","music_cue":"rival_theme"}
@@ -2410,7 +2505,7 @@ func enemy_intent()->Dictionary:
 	var b=g.battle
 	if b.kind=="astral_guardian":
 		if b.observed and b.scanned and b.synced:return {"kind":"settle","move":"","caption":"STABLE ANGLE · resolve"}
-		if int(b.turn)%3==0:return {"kind":"charge","move":"","caption":"UNSEEN ANGLE · observe the reflection"}
+		if int(b.turn)%3==0:return {"kind":"charge","move":"","caption":"NEAR IMAGE / FAR SHADOW · observe" if g.map=="astral_tribunal" else "UNSEEN ANGLE · observe the reflection"}
 		if b.charging:return {"kind":"test","move":"Fold","caption":"FOLD · brace or trace"}
 		return {"kind":"test","move":"Strike","caption":"REFRACTION · establish resonance"}
 	return LastCall.plan(b) if b.kind=="last_call" else Rules.intent(data,b)
@@ -2663,7 +2758,7 @@ func commit_portable_record(staged:Dictionary,path=SAVE_PATH)->bool:
 	if not save_case(path):g=previous;return false
 	note("Portable record restored.");return true
 func save_case(path=SAVE_PATH)->bool:
-	if not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g):return false
+	if not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g):return false
 	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if f==null:return false
 	f.store_string(JSON.stringify({"native_version":1,"case":g}));f.close()
@@ -2754,6 +2849,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("fieldCorrelation"):c.fieldCorrelation={"links":{},"filed":false}
 	if not c.has("witnessCase"):c.witnessCase={"offered":false,"choice":null,"reported":false}
 	if not data.maps.has(c.get("map")) or not c.get("party") is Array or not c.get("flags") is Dictionary:return false
+	if not c.has("astralTopology"):c.astralTopology=AstralTopology.fresh(not c.flags.get("astralAccess",false))
 	if not c.has("traversal"):c.traversal={}
 	if not c.get("rituals",{}) is Dictionary or not Traversal.valid(traversal_definitions,c.traversal,data,c.get("rituals",{}),c.flags):return false
 	if not c.has("antechamber"):c.antechamber="unseen"
@@ -2794,7 +2890,7 @@ func load_case(path=SAVE_PATH)->bool:
 			if nearest.x<0:return false
 			pos=nearest;c.x=pos.x;c.y=pos.y
 	c.countyLayoutSchema=1
-	if pos.x<0 or pos.y<0 or pos.x>=m.width or pos.y>=m.height or (not m.walk[pos.y*int(m.width)+pos.x] and not Traversal.extra_cell(traversal_definitions,c.traversal,str(c.map),pos) and not LastCall.extra_cell(c,str(c.map),pos) and not (c.map=="guest12" and c.antechamber in ["open","filed"] and pos==Vector2i(14,3))):return false
+	if pos.x<0 or pos.y<0 or pos.x>=m.width or pos.y>=m.height or (not m.walk[pos.y*int(m.width)+pos.x] and not Traversal.extra_cell(traversal_definitions,c.traversal,str(c.map),pos) and not LastCall.extra_cell(c,str(c.map),pos) and not AstralTopology.extra_cell(c,str(c.map),pos) and not (c.map=="guest12" and c.antechamber in ["open","filed"] and pos==Vector2i(14,3))):return false
 	if not c.get("observations") is Array or not c.get("evidence") is Array or not c.get("visited") is Array:return false
 	if c.antechamber!="unseen" and (not c.flags.get("deployed",false) or c.party.is_empty() or not c.observations.has(antechamber_definition.meal) or not c.observations.has(antechamber_definition.bird)):return false
 	if not c.has("recordingTrial"):c.recordingTrial=RecordingTrial.fresh()
@@ -2806,7 +2902,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("liminalChapter"):c.liminalChapter=Liminal.legacy()
 	if not Liminal.valid(c):return false
 	if not c.has("returnSpine"):c.returnSpine=ReturnSpine.fresh(not c.flags.get("certification",false) and not c.flags.get("astralAccess",false))
-	if not ReturnSpine.valid(c):return false
+	if not ReturnSpine.valid(c) or not AstralTopology.valid(c):return false
 	if not c.has("midpointChoice"):c.midpointChoice=null
 	if c.midpointChoice!=null and (not c.midpointChoice is String or not midpoint_definition.choices.has(c.midpointChoice) or not c.flags.get("deployed",false) or not c.flags.get("roomAccess",false)):return false
 	if not c.has("labIntro"):c.labIntro="legacy" if not c.party.is_empty() or c.flags.get("training",false) else "unseen"
@@ -2884,7 +2980,8 @@ func load_case(path=SAVE_PATH)->bool:
 		for sid in b.xp_participants:
 			if not sid is String or not member_ids.has(sid) or seen_participants.has(sid):return false
 			seen_participants.append(sid)
-		if b.kind=="astral_guardian" and (c.map!="astral" or b.enemy.id!="AWE-110" or not b.get("trainer",false) or not c.liminalChapter.lens or c.liminalChapter.guardian!=null or not c.flags.get("astralWest",false) or not c.flags.get("astralEast",false)):return false
+		var guardian_place_ok=(c.map=="astral_tribunal" and AstralTopology.guardian_open(c)) if AstralTopology.active(c) else c.map=="astral"
+		if b.kind=="astral_guardian" and (not guardian_place_ok or b.enemy.id!="AWE-110" or not b.get("trainer",false) or not c.liminalChapter.lens or c.liminalChapter.guardian!=null or not c.flags.get("astralWest",false) or not c.flags.get("astralEast",false)):return false
 		if b.has("calibration_step"):
 			var stage=b.calibration_step
 			if b.kind!="training" or c.map!="lab" or not b.get("trainer",false) or b.enemy.id!="AWE-010" or c.flags.get("training",false):return false

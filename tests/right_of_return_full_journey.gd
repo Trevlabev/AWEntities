@@ -78,7 +78,13 @@ func run():
 		ck(s.acknowledge_liminal("hook") and s.g.map=="astral_approach" and s.g.returnSpine.ruptured,"surviving signal causes real displacement");ck(not s.acknowledge_liminal("hook"),"rupture is one-shot");ck(not s.door_open(s.map_data().doors[0]),"false tether closed");ck(s.save_case("user://return-rupture.json"),"persist real arrival")
 		look(s,"astral-approach-west");look(s,"astral-approach-east");look(s,"traversal-astral-approach")
 		ck(s.establish_traversal("astral-approach-span","partner",0),"actual bridge");door(s,"astral");look(s,"astral-fold-console")
-		if entry[0]=="AWE-004":ck(s.save_case("user://return-before-fold.json"),"actual Crossing fixture")
+		if entry[0]=="AWE-004":
+			ck(s.save_case("user://return-before-fold.json"),"actual Crossing fixture")
+			var old_path=OS.get_environment("OLD_RETURN_FIXTURE")
+			if not old_path.is_empty():
+				var legacy=State.new()
+				ck(legacy.load_case(old_path) and not legacy.astral_expanded(),"actual 0.38 active Astral save retains established routes")
+				ck(legacy.map_data().doors.any(func(d):return d.to=="astral_vault" and legacy.door_visible(d)),"legacy map retains Heart route")
 		ck(not s.valid_cell(Vector2i(9,5),s.map_data()),"gap is genuinely blocked")
 		ck(not s.align_liminal_fold(0).ok and not s.valid_cell(Vector2i(9,5),s.map_data()),"wrong orientation does not invent path")
 		ck(s.align_liminal_fold(1).ok and s.valid_cell(Vector2i(9,5),s.map_data()),"correct alignment enables actual traversal")
@@ -86,14 +92,50 @@ func run():
 		look(s,"astral-witness-lens");
 		if entry[0]=="AWE-004":ck(s.save_case("user://return-after-fold.json"),"actual lens fixture")
 		ck(s.acknowledge_liminal("lens"),"lens account acknowledged");look(s,"astral-west");look(s,"astral-east")
-		ck(not s.flag("astralCrown"),"plinths alone do not resolve guardian");look(s,"astral-terminus")
-		ck(s.g.battle!=null and s.g.battle.kind=="astral_guardian","native guardian")
-		if s.g.battle==null:quit(1);return
-		ck(not s.action("guardian","stabilize").ok,"cannot skip procedure")
-		for move in ["Observe","Scan Field","Reconcile"]:
-			if s.g.battle!=null:ck(s.action("move",move).ok,"guardian "+move)
-		ck(s.guardian_ready(),"readings stabilize angle")
-		ck(s.action("guardian","stabilize").get("guardian_stabilized",false),"actual peaceful guardian resolution")
+		ck(not s.flag("astralCrown"),"plinths alone do not resolve guardian")
+		ck(s.astral_expanded(),"new rupture admits expanded chapter")
+		door(s,"astral_archive")
+		look(s,"archive-correlator");ck(not s.astral_puzzle_action("archive","substituted").ok,"cannot substitute unobserved record")
+		look(s,"archive-origin");look(s,"archive-substituted");ck(look(s,"archive-correlator").kind=="astralPuzzle","independent archive record correlation")
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-archive-before.json"),"actual archive correlation fixture")
+		ck(not s.astral_puzzle_action("archive","two").ok and s.g.astralTopology.archive==null,"wrong correlation leaves route closed")
+		ck(s.astral_puzzle_action("archive","substituted").ok,"actual archive relation committed")
+		door(s,"astral_gallery");ck(s.main_assignment().title=="GEOMETRY WITHOUT MATTER" and s.main_assignment().description==s.room_objective(),"field terminal follows active chapter and location");look(s,"gallery-near");look(s,"gallery-far");look(s,"gallery-alignment")
+		for q in State.AstralTopology.BRIDGE:ck(not s.valid_cell(q,s.map_data()),"blocked gallery span "+str(q))
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-gallery-before.json"),"actual pre-gallery alignment fixture")
+		ck(not s.astral_puzzle_action("gallery","apart").ok,"wrong gallery alignment")
+		ck(s.astral_puzzle_action("gallery","convergent").ok,"physical observation alignment")
+		var recorded=s.g.observations.duplicate();s.g.observations.erase("gallery-far")
+		ck(not s.save_case("user://forged-gallery.json"),"reject forged alignment without second reading");s.g.observations=recorded
+		for q in State.AstralTopology.BRIDGE:ck(s.valid_cell(q,s.map_data()),"committed bridge cell "+str(q))
+		ck(go(s,Vector2i(16,12)),"actually walk onto manifested span")
+		ck(s.save_case("user://return-gallery-bridge.json"),"save while physically on bridge")
+		var bridge_reload=State.new();ck(bridge_reload.load_case("user://return-gallery-bridge.json"),"reload on manifested bridge");s=bridge_reload
+		ck(s.projection_available() and s.project_to_interstice().ok,"projection admits committed bridge anchor")
+		ck(s.return_from_interstice().ok and s.g.map=="astral_gallery" and s.g.x==16 and s.g.y==12,"projection restores exact bridge cell")
+		look(s,"gallery-echo");ck(s.g.observations.has("gallery-echo"),"inspect retained image across physical bridge")
+		door(s,"astral_tribunal");look(s,"tribunal-voice");look(s,"tribunal-left");look(s,"tribunal-right");look(s,"tribunal-choice")
+		ck(not s.astral_puzzle_action("tribunal","erase").ok,"decline forced erasure")
+		ck(s.astral_puzzle_action("tribunal","both").ok,"both distinct relations preserved")
+		var prior=s.g.astralTopology.tribunal;s.g.astralTopology.tribunal=null
+		ck(not s.start_tribunal_battle().has("kind"),"cannot trigger guardian without proven relation");s.g.astralTopology.tribunal=prior
+		ck(look(s,"tribunal-guardian").kind=="tribunalGuardianOffer","actual guardian route choice")
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-tribunal-guardian.json"),"actual guardian offer fixture")
+		if entry[0]=="AWE-007":
+			ck(s.start_tribunal_battle().kind=="battle","actual guardian battle admitted")
+			ck(s.g.battle!=null and s.g.battle.kind=="astral_guardian","native guardian")
+			if s.g.battle==null:quit(1);return
+			ck(not s.action("guardian","stabilize").ok,"cannot skip procedure")
+			for move in ["Observe","Scan Field","Reconcile"]:
+				if s.g.battle!=null:ck(s.action("move",move).ok,"guardian "+move)
+			ck(s.guardian_ready(),"readings stabilize angle")
+			ck(s.action("guardian","stabilize").get("guardian_stabilized",false),"actual peaceful guardian resolution")
+		else:
+			ck(not s.astral_puzzle_action("guardian","force").ok,"wrong reflection not committed")
+			ck(s.astral_puzzle_action("guardian","reflection").ok,"separate real guardian and reflection")
+			ck(s.astral_puzzle_action("guardian","relation").ok,"hold both positions and release guardian")
+		ck(s.flag("astralCrown"),"qualified guardian opens Heart")
+
 		door(s,"astral_vault");look(s,"astral-june");look(s,"astral-heart");ck(s.complete_astral("listen").ok,"earned ticket")
 		ck(s.g.returnSpine.artifact=="recovered","unique Return Switch recovered")
 		var old_money=s.g.credits;ck(not s.complete_astral("return").ok and s.g.credits==old_money,"no duplicate artifact or reward")

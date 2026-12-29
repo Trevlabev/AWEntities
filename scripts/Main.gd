@@ -243,7 +243,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.38 ALPHA  /  THE RIGHT OF RETURN",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.39 ALPHA  /  THE UNCOUNTED",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -561,7 +561,7 @@ func load_map():
 	if state.g.map in ["road","clearing","listening_gorge"]:
 		var weather=OutdoorWeather.new();weather.configure(world,m_data,reduced_scene_motion);world.add_child(weather);world.move_child(weather,objects.get_index())
 	if str(state.g.map).begins_with("astral"):
-		var architecture=AstralArchitecture.new();architecture.configure(m_data,reduced_scene_motion,str(state.g.map));world.add_child(architecture);world.move_child(architecture,objects.get_index());architecture.set_stage(state.flag("astralWest"),state.flag("astralEast"),state.flag("astralFiled"))
+		var architecture=AstralArchitecture.new();architecture.configure(m_data,reduced_scene_motion,str(state.g.map),art_profiles.get(state.g.map,{}).get("astral_void",[]));world.add_child(architecture);world.move_child(architecture,objects.get_index());architecture.set_stage(state.flag("astralWest"),state.flag("astralEast"),state.flag("astralFiled"))
 	if str(state.g.map).begins_with("dark_"):
 		var rain=load("res://scripts/RealmAtmosphere.gd").new();rain.configure(m_data,reduced_scene_motion,str(state.g.map));world.add_child(rain)
 	if state.g.map in ["motel","hall","guest04","guest08","guest12","thirteen"]:
@@ -593,11 +593,14 @@ func load_map():
 				configure_creature_pose(n,str(n.get_meta("point").get("entity","")))
 		if n.has_meta("portal"):
 			var d=n.get_meta("portal")
+			n.visible=state.door_visible(d)
 			if d.has("gate") and state.flag(d.gate):
 				if n.has_meta("physical_threshold"):SpatialComposition.refresh_portal(n,true)
 				else:n.texture=texture("map-open")
 		if n.has_meta("portal_label"):
 			var d=n.get_meta("portal_label")
+			n.visible=state.door_visible(d)
+			if d.get("created_with","")=="liminal-ii-astral":n.text=str(d.get("label","PASSAGE"))+("" if state.door_open(d) else " / SEALED")
 			if d.to=="thirteen" and state.flag("roomAccess"):n.text="ROOM XIII"
 			if state.g.map=="hall" and (str(d.to).begins_with("guest") or d.to=="service"):
 				n.clip_text=true
@@ -970,7 +973,7 @@ func refresh_field_objects():
 	if is_instance_valid(form):form.visible=not state.g.rheaCase.found
 	for n in objects.get_children():
 		var point_id=str(n.name).trim_prefix("Point_").trim_prefix("Marker_")
-		if (str(n.name).begins_with("Point_") or str(n.name).begins_with("Marker_")) and point_id in ["astral-fold-console","astral-witness-lens","traversal-astral-fold","dark-loop-marker","dark-side-alley","return-radio","return-switch","return-june"]:
+		if (str(n.name).begins_with("Point_") or str(n.name).begins_with("Marker_")) and (State.AstralTopology.MAPS.has(state.g.map) or point_id in ["astral-terminus","wild110","astral-fold-console","astral-witness-lens","traversal-astral-fold","dark-loop-marker","dark-side-alley","return-radio","return-switch","return-june"]):
 			n.visible=state.point_available(point_id)
 		if n is Polygon2D and str(n.name).begins_with("Marker_story-guest-"):
 			n.visible=not state.g.observations.has(str(n.name).trim_prefix("Marker_"))
@@ -978,15 +981,18 @@ func refresh_field_objects():
 		if n is Polygon2D and n.name=="Marker_clerk" and witness.choice!=null:n.color=Color("#81b8a4") if witness.reported else Color("#8fe4ca")
 		if n.has_meta("portal"):
 			var d=n.get_meta("portal")
+			n.visible=state.door_visible(d)
 			if d.has("gate"):
 				if n.has_meta("physical_threshold"):SpatialComposition.refresh_portal(n,state.door_open(d))
 				else:n.texture=texture("astral-monolith" if d.to=="astral" and state.door_open(d) else "map-open" if state.door_open(d) else "map-locked")
 		if n.has_meta("portal_label"):
 			var d=n.get_meta("portal_label")
+			n.visible=state.door_visible(d)
+			if d.get("created_with","")=="liminal-ii-astral":n.text=str(d.get("label","PASSAGE"))+("" if state.door_open(d) else " / SEALED")
 			if state.g.map=="orientation" and d.to=="lab":n.text="LAB" if state.door_open(d) else "LAB / FILE FIRST"
 			if d.to=="thirteen":n.text="ROOM XIII" if state.flag("roomAccess") else "UNNUMBERED"
 			if d.to=="annex":n.text="ANNEX" if state.flag("annexAccess") else "SEALED"
-			if d.to=="astral":n.text="THE CROSSING" if state.flag("astralApproach") else "BEACONS REQUIRED"
+			if d.to=="astral" and state.g.map=="astral_approach":n.text="THE CROSSING" if state.flag("astralApproach") else "BEACONS REQUIRED"
 			if state.g.map=="astral" and d.to=="astral_vault":
 				n.text="THE HEART" if state.door_open(d) else "HEART / SEALED";n.clip_text=true;n.z_index=4
 			if state.g.map=="astral" and d.to=="expedition":
@@ -1008,6 +1014,33 @@ func refresh_field_objects():
 			var aligned=int(n.get_meta("annex_seal_label"))<int(state.g.annexProgress)
 			n.add_theme_color_override("font_color",Color("#b9e8b0") if aligned else GOLD)
 	AftercareField.project(objects,state,texture,reduced_scene_motion)
+	draw_astral_topology_field()
+func draw_astral_topology_field(animate:bool=false):
+	if state.g.map!="astral_gallery" or not state.astral_expanded() or not is_instance_valid(world):return
+	var floor=world.get_node("FloorDetails")
+	var committed=state.g.astralTopology.gallery=="convergent"
+	var near_read=state.g.observations.has("gallery-near");var far_read=state.g.observations.has("gallery-far")
+	var signature=str([committed,near_read,far_read])
+	var old=floor.get_node_or_null("ObservationBridge")
+	if is_instance_valid(old) and old.get_meta("signature")==signature:return
+	if is_instance_valid(old):floor.remove_child(old);old.queue_free()
+	var bridge=Node2D.new();bridge.name="ObservationBridge";bridge.set_meta("committed_walkable",committed);bridge.set_meta("signature",signature);floor.add_child(bridge)
+	for i in range(State.AstralTopology.BRIDGE.size()):
+		var q=State.AstralTopology.BRIDGE[i]
+		var slab=Sprite2D.new();slab.name="Slab_"+str(i);slab.texture=texture("astral-fold-slab");slab.position=Vector2(q)*24+Vector2(12,12);slab.scale=Vector2(24.0,24.0)/slab.texture.get_size();slab.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		slab.set_meta("walkable",committed);slab.modulate=Color.WHITE if committed else Color(.65,.76,.77,.23 if near_read or far_read else .05);slab.rotation=0.0 if committed else (.16 if i%2==0 else -.12)
+		bridge.add_child(slab)
+		if committed and animate and not reduced_scene_motion:
+			slab.modulate.a=0.0;var tween=create_tween();tween.tween_interval(i*.1);tween.tween_property(slab,"modulate:a",1.0,.24)
+	# The two readings illuminate their distinct etched rails. Light and text
+	# indicate observation, not a new collision state or automatically advanced case.
+	var rails=Node2D.new();rails.name="ObservationRails";bridge.add_child(rails)
+	for row in [[near_read,Vector2(7.5,18.5),Color("#7ed0d2"),"NEAR / LEFT",Vector2(14.8,12.18)],[far_read,Vector2(10.5,8.5),Color("#d5b676"),"FAR / RIGHT",Vector2(14.8,12.82)]]:
+		if not row[0]:continue
+		var line=Line2D.new();line.width=1.8;line.antialiased=true;line.default_color=Color(row[2],.83);line.points=PackedVector2Array([row[1]*24,Vector2(row[1].x,12.18 if row[3]=="NEAR / LEFT" else 12.82)*24,row[4]*24]);rails.add_child(line)
+		var reading=Label.new();reading.text=row[3];reading.position=row[1]*24+Vector2(-32,19);reading.add_theme_font_size_override("font_size",9);reading.add_theme_color_override("font_color",row[2]);reading.mouse_filter=Control.MOUSE_FILTER_IGNORE;rails.add_child(reading)
+		if committed:
+			var continuation=Line2D.new();continuation.width=1.7;continuation.antialiased=true;continuation.default_color=Color(row[2],.92);continuation.points=PackedVector2Array([row[4]*24,Vector2(19.2,row[4].y)*24]);rails.add_child(continuation)
 func foot(p:Vector2i)->Vector2:return Vector2(p.x*24+12,p.y*24+24)
 func set_player_frame(i:int):
 	if not is_instance_valid(player):return
@@ -1739,6 +1772,9 @@ func handle(r:Dictionary):
 				var result=state.finish_last_call("erase");if result.get("ok",false):handle(result)],["NOT YET",close_panel]])
 		"carrierFieldOffer":
 			show_panel("CHANNEL ZERO / PREPARED INTERVENTION",str(r.message),[["ISOLATE SIGNAL",show_carrier_field],["FACE CARRIER",func():handle(state.start_carrier_combat())],["LEAVE",close_panel]],"liminal-carrier")
+		"astralPuzzle":show_astral_puzzle(str(r.task))
+		"tribunalGuardianOffer":
+			show_panel("PHANTAXIS / THE UNSEEN ANGLE",str(r.message),[["STABILIZE REFLECTION",func():show_astral_puzzle("guardian")],["FACE PHANTAXIS",func():handle(state.start_tribunal_battle())],["LEAVE",close_panel]],"AWE-110-front")
 		"returnSwitch":show_return_switch(r)
 		"returnHeartExit":show_panel("THE HEART / THE DOOR HOME",r.message,[["CROSS HOME",func():commit_return_transition("heart")],["STAY HERE",close_panel]],"return-switch")
 		"returnDarkExit":show_panel("PLATFORM THREE / THE REAL EXIT",r.message,[["LET JUNE GO FIRST",func():commit_return_transition("dark")],["WAIT",close_panel]],"realm-signal")
@@ -1904,6 +1940,36 @@ func commit_carrier_field(choice:String):
 	if not state.save_case():state.g=snapshot;show_carrier_field("Record not saved. No action committed.");return
 	if not r.complete:show_carrier_field(r.message);return
 	close_panel();refresh_field_objects();refresh_hud();handle(r)
+func show_astral_puzzle(kind:String,feedback:String=""):
+	var d=state.astral_puzzle_details(kind)
+	if d.is_empty():close_panel();return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AstralPuzzle"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,35)
+	layer.add_child(label(str(d.title),Vector2(19,15),Vector2(440,18),13,GOLD))
+	if kind=="gallery":
+		for i in range(2):
+			var art=image(layer,texture("astral-lens-near" if i==0 else "astral-lens-far"),Vector2(17+i*76,48),Vector2(70,86));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			layer.add_child(label("NEAR / LEFT" if i==0 else "FAR / RIGHT",Vector2(19+i*76,133),Vector2(72,15),9,Color("#7ed0d2") if i==0 else GOLD))
+		var context_line=label("TWO VIEWS / ONE IMAGE",Vector2(19,151),Vector2(150,16),10,PAPER);context_line.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(context_line)
+	else:
+		var art=image(layer,texture(str(d.asset)),Vector2(20,46),Vector2(140,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var sc=ScrollContainer.new();sc.position=Vector2(178,43);sc.size=Vector2(276,132);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var cue=Label.new();cue.name="AstralFindingText";cue.text=str(d.prompt)+"\n\n"+feedback;cue.custom_minimum_size.x=264;cue.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cue.add_theme_font_size_override("font_size",12);cue.add_theme_color_override("font_color",PAPER);sc.add_child(cue)
+	var choices=[]
+	for c in d.choices:
+		var choice=str(c[0]);choices.append([str(c[1]),func():commit_astral_puzzle(kind,choice)])
+	choices.append(["LEAVE",close_panel])
+	for i in range(choices.size()):
+		var b=button(choices[i][0],Vector2(18,189+i*27),Vector2(444,23),choices[i][1]);b.name="AstralPuzzleChoice"+str(i);layer.add_child(b)
+func commit_astral_puzzle(kind:String,choice:String):
+	var snapshot=state.g.duplicate(true);var r=state.astral_puzzle_action(kind,choice)
+	if not r.get("ok",false):show_astral_puzzle(kind,str(r.get("message","The observation is not available.")));return
+	if not state.save_case():state.g=snapshot;show_astral_puzzle(kind,"Record not saved. No action committed.");return
+	if not r.complete:show_astral_puzzle(kind,r.message);return
+	close_panel()
+	if r.get("bridge",false):
+		draw_astral_topology_field(true);busy=true;await get_tree().create_timer(.64 if not reduced_scene_motion else .01).timeout;busy=false
+	refresh_field_objects();refresh_hud();handle(r)
 func show_return_switch(r:Dictionary):
 	var buttons=[]
 	match str(r.stage):
@@ -3400,7 +3466,9 @@ func show_journal(mode:String="assignments"):
 			var count=int(state.flag("astralWest"))+int(state.flag("astralEast"))
 			dossier_line(list,"THE UNASSIGNED GEOMETRY · "+("CLOSED" if state.flag("astralFiled") else str(count)+"/2 PLINTHS"),"Case 00-10 / Astral Plane. Return through the crossing to Bureau Expeditions." if state.flag("astralFiled") else "Align the landing bridge, light both crossing plinths, and record the ticket at the heart." if state.flag("darkFiled") else "Launch from the expedition chamber north of Field Operations. Align the landing bridge, light both crossing plinths, and find June at the heart.","astral-transcript")
 		if state.flag("darkAccess"):
-			dossier_line(list,"THE DARK PLACE · "+("CLOSED" if state.flag("darkFiled") else "LAST TRAIN"),"The speaker is silent. Return through the station to Bureau Expeditions." if state.flag("darkFiled") else "Follow the telephone and ticket to the station. Find June and the source of the repeated announcement.","realm-ticket")
+			var dark_detail="Follow the telephone and ticket to the station. Find June and the source of the repeated announcement."
+			if state.flag("darkFiled"):dark_detail=("June is home. File the joint debrief at Field Operations." if state.g.returnSpine.dark_exit else "The speaker is silent. Find June at the real exit.") if state.causal_return() else "The speaker is silent. Return through the station to Bureau Expeditions."
+			dossier_line(list,"THE DARK PLACE · "+("CLOSED" if state.flag("darkFiled") else "LAST TRAIN"),dark_detail,"realm-ticket")
 		var witness=state.witness_status()
 		if state.g.evidence.has("clerk") or witness.found>0:
 			var message="Inspect Rooms 04, 08 and 12 off the guest corridor."
@@ -3625,6 +3693,8 @@ func build_battle():
 		shadow.polygon=points;shadow.color=Color("#08141a75");battle_layer.add_child(shadow)
 	if not State.Phenomena.id(b).is_empty():
 		var field_visual=load("res://scripts/EncounterFieldVisual.gd").new();field_visual.configure(b,reduced_scene_motion);battle_layer.add_child(field_visual)
+	if b.kind=="astral_guardian" and state.g.map=="astral_tribunal" and state.enemy_intent().get("kind")=="charge":
+		var echo=image(battle_layer,battle_actor_texture(e.id+"-front"),Vector2(236,57),Vector2(198,94));echo.name="FarReflection";echo.modulate=Color(.55,.8,.87,.27)
 	enemy_view=image(battle_layer,carrier_texture("inversion" if int(b.phase)==2 else "alert" if b.charging else "manifest") if b.kind=="boss" and e.id=="AWE-064" else battle_actor_texture(e.id+"-front"),Vector2(250,66) if b.kind=="boss" else Vector2(260,66),Vector2(228,116) if b.kind=="boss" else Vector2(214,102))
 	if b.kind=="boss" and e.id=="AWE-064":enemy_view.set_meta("CarrierVariant",true);enemy_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(7,67),Vector2(218,105))
@@ -4130,8 +4200,8 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 		if state.g.map=="thirteen" and state.flag("boss") and enemy_id=="AWE-064" and result.get("won",false):
 			options=[["CONTINUE",func():
 				show_pages([{"speaker":"FIELD RECORD","role":"","text":"The radio falls silent. The room remains intact; every doorway stays open."},{"speaker":"NOOR","role":"occupant","pose":"talk","sceneAction":"noor_first","text":"It stopped. I can hear Cal breathing, not the recording."},{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","expression":"relieved","sceneAction":"rhea_anchor","text":"We stopped the carrier, not the room. Speak to the guests at the Room Anchor before we leave."}],close_panel)]]
-		if state.g.map=="astral" and enemy_id=="AWE-110" and result.get("won",false) and state.g.liminalChapter.guardian!=null:
-			options=[[ "CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","text":"The gate’s holding. The manifestation has withdrawn to a stable angle."},{"speaker":"RHEA / COMMS","role":"rhea","text":"We can still see your return tether. Go north to the Heart."}],close_panel)]]
+		if state.g.map in ["astral","astral_tribunal"] and enemy_id=="AWE-110" and result.get("won",false) and state.g.liminalChapter.guardian!=null:
+			options=[[ "CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","text":"The gate’s holding. The manifestation has withdrawn to a stable angle."},{"speaker":"RHEA / COMMS","role":"rhea","text":"The Heart gate is open. Go north, and find the instrument."}],close_panel)]]
 		if state.g.map=="dark_platform" and state.flag("darkFiled") and result.get("won",false):options=[["CONTINUE",func():handle(state.realm_page("JUNE","june",state.realm_story.dark.confront))]]
 		if state.flag("rival") and state.g.rheaMotivation==null and state.g.map=="lab" and state.nearby("rival"):
 			options.append(["TALK TO RHEA",func():handle(state.interact("rival"))])

@@ -272,13 +272,16 @@ func _initialize():
 			if key=="realm-astral-heart":key="astral-heart-real";size=Vector2(64,64)
 			if id=="astral" and p.id=="astral-witness-lens":key="astral-observation-lens-painterly";size=Vector2(72,66)
 			if id=="astral" and p.id=="astral-fold-console":key="astral-relation-console-painterly";size=Vector2(44,40)
+			if id in ["astral_archive","astral_gallery","astral_tribunal"]:
+				if key in ["astral-position-archive","astral-lens-near","astral-lens-far","astral-witness-pillar"]:size=Vector2(58,66)
+				if p.id=="tribunal-guardian":size=Vector2(72,78)
 			if p.id=="return-switch":size=Vector2(45,41)
 			if p.id=="dark-ticket":key="expedition-news-kiosk";size=Vector2(53,70)
 			var sprite=prop(root,objects,key,feet,size,"Point_"+p.id)
 			if tabletop:sprite.offset.y-=19.0/maxf(.01,sprite.scale.y)
 			sprite.set_meta("point",p)
-			if id=="astral" and p.id=="wild110":sprite.set_script(load("res://scripts/PhantaxisRig.gd"))
-			if p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-") or str(p.id).begins_with("astral-") or str(p.id).begins_with("dark-") or str(p.id).begins_with("realm-") or str(p.id).begins_with("return-"):
+			if (id=="astral" and p.id=="wild110") or p.id=="tribunal-guardian":sprite.set_script(load("res://scripts/PhantaxisRig.gd"))
+			if id in ["astral_archive","astral_gallery","astral_tribunal"] or p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-") or str(p.id).begins_with("astral-") or str(p.id).begins_with("dark-") or str(p.id).begins_with("realm-") or str(p.id).begins_with("return-"):
 				var mark=Polygon2D.new();mark.name="Marker_"+p.id;mark.position=feet-Vector2(0,75 if p.id=="dark-ticket" else 46 if tabletop else 31 if str(p.id).begins_with("story-guest-") else 39);mark.polygon=PackedVector2Array([Vector2(0,-3),Vector2(3,0),Vector2(0,3),Vector2(-3,0)]);mark.color=Color("#c6b4e3") if p.kind=="wild" else Color("#a8d0c7") if str(p.id).begins_with("story-guest-") else Color("#d9c999");attach(root,objects,mark)
 			if p.kind=="pod":
 				insert_specimen(root,sprite,p)

@@ -29,17 +29,7 @@ func _ready():
 			dot.set_pixel(x,y,Color(tint.r,tint.g,tint.b,clampf(1.0-r,0.0,1.0)*.52))
 	var tex=ImageTexture.create_from_image(dot)
 	var count=18 if atmosphere=="mist" else 8 if atmosphere=="astral" else 12
-	if atmosphere=="astral":
-		# Distant suspended debris drifts only within authored void coordinates.
-		# It has no collision or interaction data, and does not alter the map.
-		for i in range(6):
-			var block=Node2D.new();block.name="SuspendedFacet_%d"%i
-			var center=[Vector2(7,2),Vector2(21,2),Vector2(8,13),Vector2(21,14),Vector2(3,14),Vector2(26,14)][i]*24+Vector2(12,12)
-			block.position=center
-			var top=Polygon2D.new();top.polygon=PackedVector2Array([Vector2(-9,-6),Vector2(5,-10),Vector2(11,-4),Vector2(-3,1)]);top.color=Color("#9ca4a0");block.add_child(top)
-			var front=Polygon2D.new();front.polygon=PackedVector2Array([Vector2(-9,-6),Vector2(-3,1),Vector2(-3,14),Vector2(-9,8)]);front.color=Color("#657170");block.add_child(front)
-			var side=Polygon2D.new();side.polygon=PackedVector2Array([Vector2(-3,1),Vector2(11,-4),Vector2(11,9),Vector2(-3,14)]);side.color=Color("#85908e");block.add_child(side)
-			block.modulate.a=.74;add_child(block);samples.append({"node":block,"origin":center,"phase":float(i)*1.4,"pool":false,"facet":true})
+	# AstralArchitecture owns the rendered suspended stone structures; no schematic cubes overlap traversable floor.
 	for i in range(count):
 		var p=Sprite2D.new();p.name="Mote_%02d"%i;p.texture=tex;p.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 		var pos=Vector2(fposmod(37.7+float(i)*83.91,extent.x-48.0)+24.0,fposmod(29.3+float(i)*51.27,extent.y-66.0)+30.0)

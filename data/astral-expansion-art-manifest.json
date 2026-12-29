@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "asset": "floor-astral-archive",
+      "runtime": "assets/world/dressing/floor-astral-archive.webp",
+      "runtimeSha256": "557104135339b01f7abfdc48455660387140c4798fa7e35859e6abee7eab79e9",
+      "source": "astral-archive-floor.blend",
+      "sourceSha256": "aeacbecea49e505ac02276502d40d588555de3feef4e38d3e64806294a62b385",
+      "render": "floor-astral-archive.png",
+      "renderSha256": "6a743fd5f1207d8e14ce7d30d8a9e2ba1d8f6c83f6e270ec696bf318522ad690",
+      "runtimeSize": [
+        1728,
+        1200
+      ],
+      "provenance": "GreenKappa Labs original Blender production; authored geometry, materials and render; editable masters preserved privately",
+      "status": "exported"
+    },
+    {
+      "asset": "floor-astral-gallery",
+      "runtime": "assets/world/dressing/floor-astral-gallery.webp",
+      "runtimeSha256": "c5911c2ffc972472194716a009bd39e08446a9f08a39cd1f05f530e4414ce4a9",
+      "source": "astral-gallery-floor.blend",
+      "sourceSha256": "d8bcec13895ca0fb8a29871d613356efd563b84b1805b7fd58dea2ea76f6941c",
+      "render": "floor-astral-gallery.png",
+      "renderSha256": "a045dc2d214ee2b8692399e6acc4b96dbafc3cd40a46615cad65fe87fb32c06d",
+      "runtimeSize": [
+        1728,
+        1248
+      ],
+      "provenance": "GreenKappa Labs original Blender production; authored geometry, materials and render; editable masters preserved privately",
+      "status": "exported"
+    },
+    {
+      "asset": "floor-astral-tribunal",
+      "runtime": "assets/world/dressing/floor-astral-tribunal.webp",
+      "runtimeSha256": "cdaa6d8b3cd34f4d8be1bf0450fcf1a86c46d0e85e9d38f0217f723f648cde05",
+      "source": "astral-tribunal-floor.blend",
+      "sourceSha256": "ef3aa4b7d020886bbaf3d6b428ef26f03a65424d0783c164ce4f52b7a231ead9",
+      "render": "floor-astral-tribunal.png",
+      "renderSha256": "d1051e25aa0c0c3f74f8a2c1bb31e9d46aec483ab32605573d48089638a7f96d",
+      "runtimeSize": [
+        1824,
+        1296
+      ],
+      "provenance": "GreenKappa Labs original Blender production; authored geometry, materials and render; editable masters preserved privately",
+      "status": "exported"
+    },
+    {
+      "asset": "astral-position-archive",
+      "runtime": "assets/world/dressing/astral-position-archive.png",
+      "runtimeSha256": "212fe4ad4e38fba2c4278e5701a200ba053f2fa8f391008fe01f74d602e8a4b3",
+      "source": "astral-position-archive.blend",
+      "sourceSha256": "6b83a4d4fb62e9d3e746eb2e1941689c2686d44cdf3d4dae06d3445166923282",
+      "render": "astral-position-archive.png",
+      "renderSha256": "9cbdff532ebd760b82775d1590a1612c2cefa7c66096856e66c3feddfca2dd91",
+      "runtimeSize": [
+        384,
+        349
+      ],
+      "provenance": "GreenKappa Labs original Blender production; authored geometry, materials and render; editable masters preserved privately",
+      "status": "exported"
+    },
+    {
+      "asset": "astral-lens-near",
+      "runtime": "assets/world/dressing/astral-lens-near.png",
+      "runtimeSha256": "4fdf2601421009c327030f3cea6d30005f1b00f4d3737f97aed5710c647cd5d7",
+      "source": "astral-lens-near.blend",
+      "sourceSha256": "1b7150001d92f038f73bc199a2f8b6e52c5bd8001365c1921e94dea5a8b214d2",
+      "render": "astral-lens-near.png",
+      "renderSha256": "a8f4f0732b66f3edf2ace7114f8fe2b798971e017327b122b7570abe8f4f38bf",
+      "runtimeSize": [
+        384,
+        328
+      ],
+      "provenance": "GreenKappa Labs original Blender production; authored geometry, materials and render; editable masters preserved privately",
+      "status": "exported"
+    },
+    {
+      "asset": "astral-lens-far",
+      "runtime": "assets/world/dressing/astral-lens-far.png",
+      "runtimeSha256": "d3fbcdb16e18eaf0bbea035785fd00db1f50dc4ac620ec7f6a3c901e2294e363",
+      "source": "astral-lens-far.blend",
+      "sourceSha256": "257313d4c36ee0cf8ca48b8442565670a569a25e15f0864736a8188bb0114147",
+      "render": "astral-lens-far.png",
+      "renderSha256": "de7e48ffa1051a914f4760daeeecbcdccc8038581975fb0a175428d8757d45c8",
+      "runtimeSize": [
+        384,
+        327
+      ],
+      "provenance": "GreenKappa Labs original Blender production; authored geometry, materials and render; editable masters preserved privately",
+      "status": "exported"
+    },
+    {
+      "asset": "astral-witness-pillar",
+      "runtime": "assets/world/dressing/astral-witness-pillar.png",
+      "runtimeSha256": "e2e545573b6b8db5b89f2617e34a7c8d678ba3b30d7960658016e5002989b355",
+      "source": "astral-witness-pillar.blend",
+      "sourceSha256": "ceccc320c9b8a92b99dc6b3d1b4d4c73bd77f1ddc9fc49c4e738e042a73662f9",
+      "render": "astral-witness-pillar.png",
+      "renderSha256": "3fa31bd7a0e726da4aa06df9f196b787bdf955083ff2858e0a829bd7742f22a1",
+      "runtimeSize": [
+        292,
+        384
+      ],
+      "provenance": "GreenKappa Labs original Blender production; authored geometry, materials and render; editable masters preserved privately",
+      "status": "exported"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
 		"lab":return "hq" if has_partner else "starter"
 		"archive":return "research"
 		"annex":return "architecture"
-		"astral","astral_approach":return "astral"
+		"astral","astral_approach","astral_archive","astral_gallery","astral_tribunal":return "astral"
 		"astral_vault":return "intelligence"
 		"dark_street","dark_station","dark_platform","dark_lost_property":return "revelation"
 		"thirteen":return "stability" if flags.get("resolved",false) or flags.get("sanctuaryRecovery",false) else "architecture"

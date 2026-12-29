@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.38.0 Alpha — The Right of Return.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.39.0 Alpha — The Uncounted.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
 
@@ -7,6 +7,13 @@ The current alpha retains LIMINAL and GENESIS and introduces the first integrate
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.39 Alpha — THE UNCOUNTED
+- An expanded connected Astral chapter now includes the Archive of Positions, Observation Gallery and the Uncounted’s Tribunal, with distinct native topology, physical instruments and read-only visual architecture. Six Astral regions in total. Existing 0.38 active Astral records retain their original playable route.
+- Compare the original and substituted return records; align two separate views of the same image and physically traverse four newly admitted cells. Inspect the retained image beyond the span; preserve both positions against an ominous voice. Resolve Phantaxis through a prepared field intervention or deliberate combat. Both routes lead to the Heart and the unique Return Switch.
+- Seven original Blender production masters and runtime derivatives, plus actual painted donor architecture and articulated Phantaxis. The bridge, reveal, journal, saved position and Interstice anchor all project the canonical relation; a wrong interpretation cannot open a path or forge proof.
+- Local qualification: 165 native suites, 509 connected assertions across three starters, 18 headed native controls including actual bridge walking, save restoration and original map presentation. A genuine 0.38 active-Astral save retains its original route. Web and Windows export inventories match, with 2,098 independently checked entries. Physical Windows execution and unfamiliar-player acceptance remain separate.
+- Dark Place’s larger chapter, the remaining ecology/entity progression work, dramatic cinematic production, and independent experiential acceptance remain in development.
 
 ## 0.38 Alpha — THE RIGHT OF RETURN
 - New games and pre-certification saves receive a causal connected chapter spine: file the Twelve Pines case through the motel radio, witness the involuntary Astral rupture, establish real traversal, resolve Phantaxis, recover the unique Return Switch, return to the lab, attest its address and perform a protagonist-only artifact ritual, verify the independent tether, enter the Dark Place, leave with June through the real exit, then debrief and discover an uncertain future-dated field record.

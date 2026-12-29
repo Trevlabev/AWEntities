@@ -30,7 +30,7 @@ func run():
 			await create_timer(.2).timeout
 			check(sample.position!=initial,id+" actual atmospheric motion")
 			check(m.state.g==before,id+" atmosphere does not change canonical state")
-	check(designs.size()==29,"29 unique environmental profiles")
+	check(designs.size()==32,"32 unique environmental profiles")
 	m.state.new_case();m.state.choose("AWE-004");m.state.visit("road");m.state.g.x=2;m.state.g.y=6;m.load_map();await process_frame
 	check(m.partner.visible and m.partner.texture.resource_path.ends_with("AWE-004-front.png"),"visible companion uses actual creature artwork instead of an icon")
 	var battle_ids=["relay","reservoir","annex","thirteen"]
