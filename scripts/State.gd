@@ -1,6 +1,8 @@
 extends RefCounted
 const Personhood=preload("res://scripts/Personhood.gd")
 const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
+const SpecimenArchive=preload("res://scripts/SpecimenArchive.gd")
+var dossier_definition:Dictionary={}
 const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
 var personhood_definition:Dictionary={}
 const CoherenceLedger=preload("res://coherence/COHERENCE_HANDOFF/runtime/CoherenceLedger.gd")
@@ -87,6 +89,7 @@ const SUPPLIES={
 const INITIAL_SUPPLIES={"salve":2,"cell":1,"buffer":1}
 const ANCHOR_AFFINITY = {"Standard":[],"Harmonic":["Patterned"],"Isolation":["Memetic"],"Dimensional":["Astral","Threshold"],"Material":["Art","Mold","Altered"]}
 func _init():
+	dossier_definition=SpecimenArchive.definition()
 	coherence.configure()
 	var personhood_data=JSON.parse_string(FileAccess.get_file_as_string("res://data/personhood-dialogue.json"))
 	if personhood_data is Dictionary:personhood_definition=personhood_data
@@ -125,6 +128,7 @@ func new_case():
 	g = data.initial.duplicate(true)
 	g.coherence=CoherenceLedger.empty()
 	g.personhood=Personhood.fresh()
+	g.dossierRecovered=[]
 	g.vestibule=Specimens.fresh()
 	g.directExposure=DirectExposure.fresh()
 	g.xpShare=true
@@ -200,6 +204,7 @@ func first_astral_rupture()->bool:return causal_return() and g.returnSpine.ruptu
 func return_blocks_door(d:Dictionary)->bool:
 	return causal_return() and g.returnSpine.ruptured and d.to=="expedition" and (str(g.map).begins_with("astral") and not g.returnSpine.returned or str(g.map).begins_with("dark_") and flag("darkFiled") and not g.returnSpine.dark_exit)
 func point_available(id:String)->bool:
+	if id.begins_with("research-packet-"):return not SpecimenArchive.packet_at(self,dossier_definition,id).is_empty()
 	if DirectorateStaff.is_staff(id):return DirectorateStaff.available(self,id)
 	if g.map=="expedition" and causal_return() and id in ["realm-astral","realm-dark","realm-return-desk","realm-june-return"]:return false
 	if g.fieldPopulation.resolved.has(str(g.map)+":"+id):return false
@@ -257,6 +262,7 @@ func field_points()->Array:
 	var spawn=habitat_point()
 	if not spawn.is_empty():points.append(spawn)
 	points.append_array(DirectorateStaff.points(self))
+	points.append_array(SpecimenArchive.points(self,dossier_definition))
 	return points
 func set_ecology_enabled(enabled:bool)->bool:
 	if g.battle!=null or direct_exposure_active():return false
@@ -377,7 +383,7 @@ func step(dx: int,dy: int) -> bool:
 	else:
 		var obstacle=point_at(p)
 		var contact=not obstacle.is_empty() and (obstacle.get("habitat",false) or obstacle.get("roaming",false)) and g.ecology.enabled and flag("deployed") and g.party.any(func(u):return u.hp>0)
-		if not obstacle.is_empty() and not contact:return false
+		if not obstacle.is_empty() and not contact and not obstacle.get("research_packet",false):return false
 		g.x=p.x;g.y=p.y
 		step_annex_plate(p)
 		if contact:
@@ -718,11 +724,11 @@ func route(target: Vector2i) -> Dictionary:
 	var k=0
 	while k<q.size():
 		var pos:Vector2i=q[k];k+=1
-		if (target_point.is_empty() and pos==target) or (not target_point.is_empty() and (pos==Vector2i(14,3) if target_point.id==antechamber_definition.memory else (abs(pos.x-target.x)+abs(pos.y-target.y)==1 or (target_point.get("habitat",false) and pos==target)))):
+		if (target_point.is_empty() and pos==target) or (not target_point.is_empty() and (pos==Vector2i(14,3) if target_point.id==antechamber_definition.memory else (abs(pos.x-target.x)+abs(pos.y-target.y)==1 or ((target_point.get("habitat",false) or target_point.get("research_packet",false)) and pos==target)))):
 			goal=pos;break
 		for v in [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.DOWN,Vector2i.UP]:
 			var nxt:Vector2i=pos+v
-			if seen.has(nxt) or not valid_cell(nxt,m) or (not point_at(nxt).is_empty() and not point_at(nxt).get("habitat",false)) or (not door_at(nxt).is_empty() and nxt!=target):continue
+			if seen.has(nxt) or not valid_cell(nxt,m) or (not point_at(nxt).is_empty() and not point_at(nxt).get("habitat",false) and not point_at(nxt).get("research_packet",false)) or (not door_at(nxt).is_empty() and nxt!=target):continue
 			if g.map=="annex" and not flag("annexSolved") and nxt!=target and annex_plate_index(nxt)>=0:continue
 			seen[nxt]=v;q.append(nxt)
 	if goal.x<0:return {}
@@ -1983,6 +1989,7 @@ func interact(id: String) -> Dictionary:
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
 	if DirectorateStaff.is_staff(id):return DirectorateStaff.dialogue(self,personhood_definition,id)
+	if id.begins_with("research-packet-"):return recover_dossier_packet(id)
 	if dark_expanded() and DarkTopology.MAPS.has(g.map):
 		var result=dark_field_interaction(id)
 		if not result.is_empty():return result
@@ -3535,6 +3542,8 @@ func load_case(path=SAVE_PATH)->bool:
 	# An old fixture or imported case with established clearance is not forced to replay orientation.
 	if c.flags.get("orientation",false) and c.orientationEvent is Dictionary and c.orientationEvent.get("stage")=="unseen":c.orientationEvent=InteractivePrologue.legacy()
 	if not InteractivePrologue.valid(c.orientationEvent,interactive_prologue_definition,c.flags,c.observations):return false
+	if not c.has("dossierRecovered"):c.dossierRecovered=[]
+	if not SpecimenArchive.valid_history(c.dossierRecovered,dossier_definition):return false
 	if not c.has("personhood"):c.personhood=Personhood.fresh()
 	if not Personhood.valid_history(c.personhood,personhood_definition,data):return false
 	if not c.has("coherence"):c.coherence=CoherenceLedger.empty()
@@ -3704,3 +3713,25 @@ func personhood_complete(point:String,id:String,token:String,path=SAVE_PATH)->bo
 	g.personhood=next
 	if not save_case(path):g.personhood=previous;return false
 	return true
+
+
+# SPECIMENS: recovery is independent of binding; save through canonical State only.
+func recover_dossier_packet(point:String,path=SAVE_PATH)->Dictionary:
+	if coherence_busy() or not nearby(point):return {}
+	var packet=SpecimenArchive.packet_at(self,dossier_definition,point)
+	if packet.is_empty():return {}
+	var old=g.dossierRecovered.duplicate();var found=[]
+	for id in packet.specimens:
+		if not id in g.dossierRecovered:
+			g.dossierRecovered.append(id);found.append(id)
+	if found.is_empty():return {}
+	if not SpecimenArchive.valid_history(g.dossierRecovered,dossier_definition) or not save_case(path):
+		g.dossierRecovered=old
+		return note("Research file not saved. It remains available for recovery.")
+	return {"kind":"researchPacket","ids":found,"message":str(found.size())+" Directorate research document"+("s" if found.size()!=1 else "")+" recovered."}
+func dossier_rows(filter:String="recovered",query:String="",affinity:String="")->Array:
+	return SpecimenArchive.rows(self,dossier_definition,filter,query,affinity)
+func dossier_record(id:String)->Dictionary:
+	return SpecimenArchive.projected(self,dossier_definition,id)
+func dossier_counts()->Dictionary:
+	return SpecimenArchive.counts(self,dossier_definition)

@@ -1,3 +1,7 @@
+## 0.68 Alpha — SPECIMENS
+
+Directorate Research Archive: 151 reconciled authored research reports, 60 recoverable documents in 33 optional field packets; independent recovery and native registration, declassification, searchable affinity filters and paper-file UI. Packets do not block traversal; no unavailable creature is introduced by a report.
+
 ## 0.67 Alpha — PERSONHOOD REPRISE
 
 Adrian Mercer now explicitly conducts reception and registration. Eight Directorate employees have names and contextual dialogue. Vale’s ordinary mandatory introduction, investigation, debrief and partner-training path has been rewritten. Native 23 focused checks and 661 campaign checks pass; canonical saves and plot ownership remain unchanged.

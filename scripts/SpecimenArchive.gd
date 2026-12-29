@@ -1,0 +1,73 @@
+extends RefCounted
+## Authored research presentation. Registration remains State.research[id].bound.
+## Unavailable records stay source material, never a new encounter or capture authority.
+static func definition()->Dictionary:
+ var d=JSON.parse_string(FileAccess.get_file_as_string("res://data/specimen-dossiers.json"))
+ return d if d is Dictionary else {}
+static func packet_ids(d:Dictionary)->Array:
+ var ids=[]
+ for p in d.get("packets",[]):
+  for id in p.specimens:
+   if not id in ids:ids.append(id)
+ return ids
+static func valid_history(value,d:Dictionary)->bool:
+ if not value is Array:return false
+ var known=packet_ids(d)
+ if value.size()>known.size():return false
+ var seen={}
+ for id in value:
+  if not id is String or not id in known or seen.has(id):return false
+  seen[id]=true
+ return true
+static func registered(state,id:String)->bool:
+ # Existing saved research marks committed by actual starter/binding/evolution.
+ return bool(state.g.research.get(id,{}).get("bound",false))
+static func points(state,d:Dictionary)->Array:
+ var result=[]
+ var map=state.map_data()
+ for packet in d.get("packets",[]):
+  if packet.map!=state.g.map or packet.specimens.all(func(id):return id in state.g.dossierRecovered):continue
+  var pos=Vector2i(int(packet.x),int(packet.y))
+  if not state.valid_cell(pos,map) or not state.door_at(pos).is_empty():continue
+  if map.points.any(func(p):return Vector2i(p.x,p.y)==pos):continue
+  if state.DirectorateStaff.points(state).any(func(p):return Vector2i(p.x,p.y)==pos):continue
+  result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":"RESEARCH FILE","asset":"keepsake-operations-field-report","research_packet":true})
+ return result
+static func packet_at(state,d:Dictionary,id:String)->Dictionary:
+ if not points(state,d).any(func(p):return p.id==id):return {}
+ for packet in d.get("packets",[]):
+  if packet.id==id:return packet
+ return {}
+static func projected(state,d:Dictionary,id:String)->Dictionary:
+ var all=d.get("records",{})
+ if not all.has(id):return {}
+ var found=id in state.g.dossierRecovered
+ var bound=registered(state,id)
+ if not found and not bound:return {}
+ var record=all[id];var passages=[]
+ if found:
+  for p in record.passages:
+   var visible=p.unlock=="recovered" or (p.unlock=="registered" and bound)
+   # Do not pass hidden text, hidden accessibility names, or search indexes to UI.
+   passages.append({"heading":str(p.heading) if visible else "RESTRICTED PASSAGE","text":str(p.text) if visible else "████████████████  ████████████\n████████████████████████\nRegistration required for declassification.","redacted":not visible})
+ return {"id":id,"name":str(record.name),"affinities":record.affinities.duplicate(),"recovered":found,"registered":bound,"classification":str(record.classification) if found or bound else "Withheld","art":str(record.art_path) if bound and record.art_path!=null else "","passages":passages}
+static func rows(state,d:Dictionary,filter:String="recovered",query:String="",affinity:String="")->Array:
+ var out=[];var q=query.strip_edges().to_lower()
+ for id in d.get("records",{}):
+  var rec=projected(state,d,id)
+  if rec.is_empty():continue
+  if filter=="recovered" and not rec.recovered:continue
+  if filter=="registered" and not rec.registered:continue
+  if filter=="awaiting" and (not rec.registered or rec.recovered):continue
+  if not affinity.is_empty() and not affinity in rec.affinities:continue
+  if not q.is_empty() and not q in (rec.id+" "+rec.name+" "+" ".join(rec.affinities)).to_lower():continue
+  out.append(rec)
+ out.sort_custom(func(a,b):return a.id<b.id)
+ return out
+static func counts(state,d:Dictionary)->Dictionary:
+ var eligible=packet_ids(d);var complete=0;var recovered=0
+ for id in eligible:
+  if id in state.g.dossierRecovered:
+   recovered+=1
+   if registered(state,id):complete+=1
+ return {"recovered":recovered,"total":eligible.size(),"declassified":complete}

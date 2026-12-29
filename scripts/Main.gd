@@ -354,7 +354,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.67 ALPHA  /  PERSONHOOD REPRISE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.68 ALPHA  /  SPECIMENS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -1027,6 +1027,7 @@ func refresh_field_objects():
 	var incident=world.get_node_or_null("LastCallField")
 	if incident:incident.refresh()
 	var objects=world.get_node("Objects")
+	refresh_research_packets(objects)
 	refresh_habitat(objects)
 	refresh_authored_population(objects)
 	refresh_station_realization(objects)
@@ -2119,6 +2120,9 @@ func handle(r:Dictionary):
 		else:show_panel("UNSENT POSTCARD",str(r.message)+"\n\nCarry it to the suitcase if you want to test why it keeps returning.",[["CARRY POSTCARD",func():change_attachment_carry(true)],["LEAVE IT",close_panel]],"guest-postcard")
 		return
 	match r.kind:
+		"researchPacket":
+			refresh_field_objects()
+			show_research_archive("recovered","",str(r.ids[0]))
 		"episodeConclusion":show_episode_record()
 		"intersticeExchange":show_reserve()
 		"intersticeReturn":request_projection()
@@ -3962,7 +3966,9 @@ func show_journal(mode:String="assignments"):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldDossier"
 	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),34)
 	layer.add_child(label("DIRECTORATE  /  FIELD DOSSIER",Vector2(22,17),Vector2(306,22),15,GOLD))
-	if mode=="entities":layer.add_child(button("REGISTRY",Vector2(342,17),Vector2(116,23),show_registry))
+	if mode=="entities":
+		layer.add_child(button("REGISTRY",Vector2(300,17),Vector2(74,23),show_registry))
+		layer.add_child(button("ARCHIVE",Vector2(378,17),Vector2(80,23),show_research_archive))
 	elif state.flag("deployed"):layer.add_child(button("CASE BOARD",Vector2(342,17),Vector2(116,23),func():show_case_theory("00-13")))
 	var tabs=Control.new();tabs.name="JournalTabs";tabs.position=Vector2(22,44);tabs.size=Vector2(436,23);layer.add_child(tabs)
 	var modes=[["assignments","Assignments","ASSIGNMENTS"],["observations","Observations","OBSERVATIONS  "+str(state.g.observations.size())],["entities","Entities","ENTITY RECORDS  "+str(state.g.research.size())]]
@@ -5386,3 +5392,99 @@ func show_episode_summary():
 func finish_episode_title():
 	if state.save_case():show_title()
 	else:show_panel("CASE NOT SAVED","Your case remains open. You can continue exploring or retry saving.",[["RETURN",show_episode_summary]])
+
+# SPECIMENS archive: all private passages are replaced in State's projection
+# before they reach the interface or its accessibility tree.
+func archive_paper_line(parent:VBoxContainer,text:String,size_in:int,ink:Color,heading:bool=false,width:int=235):
+	var l=Label.new()
+	l.text=text;l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x=width;l.add_theme_font_override("font",BureauTheme.HEAD if heading else BureauTheme.BODY)
+	l.add_theme_font_size_override("font_size",size_in);l.add_theme_color_override("font_color",ink)
+	parent.add_child(l)
+func render_archive_document(panel:Control,id:String):
+	for old in panel.get_children():panel.remove_child(old);old.queue_free()
+	rect(panel,Vector2.ZERO,panel.size,Color("#EAE9E4"))
+	rect(panel,Vector2(0,0),Vector2(panel.size.x,2),Color("#922D2D"))
+	var d=state.dossier_record(id)
+	var scroll=ScrollContainer.new();scroll.name="SpecimenDocumentScroll";scroll.position=Vector2(9,7);scroll.size=panel.size-Vector2(18,14);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;panel.add_child(scroll)
+	var body=VBoxContainer.new();body.custom_minimum_size.x=235;body.add_theme_constant_override("separation",6);scroll.add_child(body)
+	var ink=Color("#252621");var stamp=Color("#922D2D")
+	archive_paper_line(body,"DIRECTORATE  /  RESEARCH DIVISION",11,stamp,true)
+	if d.is_empty():
+		archive_paper_line(body,"NO RECOVERED DOCUMENT",20,ink,true)
+		archive_paper_line(body,"Look for marked research packets in the field. Optional records do not alter your case assignments.",12,ink)
+		return
+	archive_paper_line(body,d.id+"  /  SPECIMEN REPORT",11,stamp,true)
+	var heading=HBoxContainer.new();heading.add_theme_constant_override("separation",8);body.add_child(heading)
+	var info=VBoxContainer.new();info.custom_minimum_size.x=145;info.add_theme_constant_override("separation",3);heading.add_child(info)
+	archive_paper_line(info,str(d.name).to_upper(),23,ink,true,145)
+	archive_paper_line(info,"ORC: "+" / ".join(d.affinities),11,ink,true,145)
+	archive_paper_line(info,"DECLASSIFIED" if d.recovered and d.registered else "RESTRICTED" if d.recovered else "FILE NOT RECOVERED",12,Color("#326548") if d.recovered and d.registered else stamp,true,145)
+	if d.classification!="TBD":archive_paper_line(info,str(d.classification),10,ink,false,145)
+	if not d.art.is_empty():
+		var portrait=TextureRect.new();portrait.name="RegisteredSpecimenIllustration";portrait.texture=texture(id+"-front");portrait.custom_minimum_size=Vector2(82,76);portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;heading.add_child(portrait)
+	elif d.recovered:
+		var withheld=VBoxContainer.new();withheld.custom_minimum_size.x=82;heading.add_child(withheld)
+		archive_paper_line(withheld,"FIELD IMAGE",10,stamp,true,82)
+		var seal=ColorRect.new();seal.color=Color("#343730");seal.custom_minimum_size=Vector2(82,27);withheld.add_child(seal)
+		archive_paper_line(withheld,"WITHHELD",10,stamp,true,82)
+	var rule=ColorRect.new();rule.color=Color("#9F998D");rule.custom_minimum_size=Vector2(235,1);body.add_child(rule)
+	if not d.recovered:
+		archive_paper_line(body,"This specimen is registered. Recover its research document in the field to open the complete file.",12,ink);return
+	for passage in d.passages:
+		archive_paper_line(body,str(passage.heading).to_upper(),12,stamp,true)
+		if passage.redacted:
+			var bar=ColorRect.new();bar.color=ink;bar.custom_minimum_size=Vector2(235,8);body.add_child(bar)
+			var bar2=ColorRect.new();bar2.color=ink;bar2.custom_minimum_size=Vector2(170,8);body.add_child(bar2)
+			archive_paper_line(body,"Registration required for declassification.",11,stamp)
+		else:archive_paper_line(body,str(passage.text),12,ink)
+func show_research_archive(filter:String="recovered",query:String="",selected:String=""):
+	if not running or battle_animating or state.g.battle!=null:return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="ResearchArchive"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.RED,34)
+	layer.add_child(label("DIRECTORATE  /  RESEARCH ARCHIVE",Vector2(22,17),Vector2(300,22),15,PAPER))
+	var counts=state.dossier_counts()
+	layer.add_child(label(str(counts.recovered)+"/"+str(counts.total)+" FILED  ·  "+str(counts.declassified)+" OPEN",Vector2(322,19),Vector2(136,18),10,BureauTheme.STEEL))
+	var search=LineEdit.new();search.name="ArchiveSearch";search.placeholder_text="Search known files";search.text=query;search.position=Vector2(22,46);search.size=Vector2(156,23);search.add_theme_font_size_override("font_size",11);layer.add_child(search)
+	var filters=["recovered","awaiting","all"]
+	var filter_names=["FILES","TO FIND","ALL"]
+	for i in range(filters.size()):
+		var f=filters[i];var tab=button(filter_names[i],Vector2(22+i*52,73),Vector2(50,20),func():show_research_archive(f,search.text,""));decorate_command(tab,"",BureauTheme.STABLE,f==filter);layer.add_child(tab)
+	var aff=OptionButton.new();aff.name="ArchiveAffinity";aff.position=Vector2(22,98);aff.size=Vector2(156,22);aff.add_theme_font_size_override("font_size",10);aff.add_item("All affinities")
+	for a in ORC.ids():aff.add_item(a)
+	aff.select(0);aff.fit_to_longest_item=false;aff.accessibility_name="Filter recovered or registered documents by affinity";aff.add_theme_font_override("font",BureauTheme.HEAD);aff.add_theme_color_override("font_color",PAPER);aff.add_theme_stylebox_override("normal",style(BureauTheme.CHARCOAL,BureauTheme.DIVIDER));layer.add_child(aff);aff.set_deferred("size",Vector2(156,22))
+	var list_scroll=ScrollContainer.new();list_scroll.position=Vector2(22,125);list_scroll.size=Vector2(156,113);list_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(list_scroll)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=142;list.add_theme_constant_override("separation",3);list_scroll.add_child(list)
+	var detail=Control.new();detail.name="ArchiveDocument";detail.position=Vector2(187,46);detail.size=Vector2(270,192);layer.add_child(detail)
+	var refresh=func():
+		for old in list.get_children():list.remove_child(old);old.queue_free()
+		var affinity=str(ORC.ids()[aff.selected-1]) if aff.selected>0 else ""
+		var rows=state.dossier_rows(filter,search.text,affinity)
+		for rec in rows:
+			var record_id=str(rec.id);var title=record_id+"  "+str(rec.name)
+			var item=button(title,Vector2.ZERO,Vector2(142,24),func():render_archive_document(detail,record_id))
+			item.custom_minimum_size=Vector2(142,24);item.alignment=HORIZONTAL_ALIGNMENT_LEFT;item.tooltip_text=title+" / "+("Declassified" if rec.recovered and rec.registered else "Restricted" if rec.recovered else "File not recovered");list.add_child(item)
+		var first=selected if rows.any(func(row):return row.id==selected) else str(rows[0].id) if not rows.is_empty() else ""
+		render_archive_document(detail,first)
+	search.text_changed.connect(func(_text):refresh.call());aff.item_selected.connect(func(_index):refresh.call());refresh.call()
+	layer.add_child(button("FIELD DOSSIER",Vector2(22,244),Vector2(142,24),func():show_journal("entities")))
+	layer.add_child(button("ENTITY REGISTRY",Vector2(170,244),Vector2(142,24),show_registry))
+	layer.add_child(button("RETURN TO FIELD",Vector2(318,244),Vector2(140,24),close_panel))
+
+# The field packet is a real visible optional object, not a hidden coordinate.
+# It uses original existing paper art and the standard dossier icon.
+func refresh_research_packets(objects:Node):
+	var live={}
+	for p in state.field_points():
+		if not p.get("research_packet",false):continue
+		live[p.id]=p
+		var n=objects.get_node_or_null("Point_"+str(p.id))
+		var anchor=foot(Vector2i(p.x,p.y))
+		if not is_instance_valid(n):
+			var art=texture(str(p.asset));var sheet=Sprite2D.new();sheet.name="Point_"+str(p.id);sheet.texture=art;sheet.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;sheet.position=anchor;sheet.scale=Vector2.ONE*minf(20.0/art.get_width(),16.0/art.get_height());sheet.offset=Vector2(0,-art.get_height()*.5);sheet.set_meta("point",p);objects.add_child(sheet)
+			var marker=Sprite2D.new();marker.name="Marker_"+str(p.id);marker.texture=load("res://assets/ui/icon-dossier.svg");marker.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;marker.position=anchor-Vector2(0,19);marker.scale=Vector2.ONE*10.0/marker.texture.get_width();marker.modulate=Color("#F1C980");marker.z_index=3;objects.add_child(marker)
+	for node in objects.get_children():
+		var n=str(node.name)
+		if not (n.begins_with("Point_research-packet-") or n.begins_with("Marker_research-packet-")):continue
+		var id=n.trim_prefix("Point_").trim_prefix("Marker_")
+		if not live.has(id):objects.remove_child(node);node.queue_free()
