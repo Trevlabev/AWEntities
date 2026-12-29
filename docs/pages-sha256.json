@@ -433,7 +433,7 @@
   "index.extra.fad578372be7.part97": "fa0c947ec9bc00c9dbfc397176f24fffbdfa4f98cf4dea3fd981ccde53da4849",
   "index.extra.fad578372be7.part98": "e85d779a2b1cca2829d5b85e3d56b85e0d09888adb806a5f742fb2c7a9dacc13",
   "index.extra.fad578372be7.part99": "237b78662b007e523693eef82f8372cdcf5be474c9077a2fe9c4d9a563e1a8e3",
-  "index.html": "c0599b1b0e6cf80f4aa336c670447b1d965bbf48925b77947b18293c4b436c1d",
+  "index.html": "0185114507eb57e03c799a46458908098e38582c896303be9dd0b62482a07907",
   "index.js": "c430d0e8fbfdbb756b1809ef7b5bb5a3131325ed100bd23c8ff9f353129bbd16",
   "index.pck.2dad77cf679c.part0": "da83a409964282cae72bfa3c6f24a6b168344b20b4c6e3cf433183b200a13bfb",
   "index.pck.2dad77cf679c.part1": "2008c282c0314342275863d02384017c9dfcab164a63f33b83b2e014c6f44eb5",
@@ -515,7 +515,7 @@
   "site-assets/motif.webp": "57315b7ee93e2aa0fdad61658b7a4af0c6c40d25565d16c11121f0fb741463ba",
   "site-assets/pines-field.webp": "f62397713bf3c2c382bc9e832485729ba6fa00d07a9309fae9d13eac1c9dcf67",
   "site-assets/whisplet.webp": "931b79543b90b1161036ddee8c9ce3eb40a9d66f5951ce71fc313eb71e5358fc",
-  "site.css": "71d9e45a88b50d18de4580fb21b30ea3bff80066e7312417652d1f6c1b93f09d",
+  "site.css": "bad04ba2d254b627cd13c41e789b01969b5427592dba918fe3ed2bc0e1349a47",
   "title-core.d184e60cdfca.part0": "be599ed822c20d4a31ba7ff8a6319f0fdc401ec7b1ea0d3e89292eb836ca7d46",
   "title-core.d184e60cdfca.part1": "d8d37722c88769ac964b749a1e2610151302a99a7bb889ea9074804ab6caea4a",
   "title-core.d184e60cdfca.part10": "fab3aa9cc1c619d7ace3d07cf248f0a0e633902f981853fe8e44386acdaf4376",
@@ -534,5 +534,7 @@
   "title-core.d184e60cdfca.part6": "c1158734dde4fc8176cc82f3106aed93d6b0933973cd23066122d1c4365a6da7",
   "title-core.d184e60cdfca.part7": "107f39e40622c5b5cdba0854ec00e012f21c71ac85aa5a552af18641a490a1cd",
   "title-core.d184e60cdfca.part8": "e9e73f11116839d51985a973a1e1d7cf2a6c4cdd6fb4d0dc58913eef5c6f9aa2",
-  "title-core.d184e60cdfca.part9": "d6e4741cfff21855762aa1cd1afd3fffe44b32ba775f6f61e40f99abb7105b6d"
+  "title-core.d184e60cdfca.part9": "d6e4741cfff21855762aa1cd1afd3fffe44b32ba775f6f61e40f99abb7105b6d",
+  "site-assets/episode-zero-trailer.mp4": "59d28175e8701115416ab088fff826f095e398daf9d5a95f1e589749805cc9e0",
+  "site-assets/trailer-poster.webp": "3bfbc0800db9942ad5b49c1075e7b647d6c5596b19cad7a27e78a0508cf794a8"
 }
