@@ -1107,12 +1107,12 @@ func register_recruit(name_in:String,profile:Variant=null)->Dictionary:
 	if profile!=null and not RecruitAppearance.valid(profile):return {"ok":false}
 	if profile!=null:g.recruitAppearance=RecruitAppearance.normalize(profile)
 	g.name=cleaned;g.flags.register=true
-	var result=witness_pages("PERSONNEL OFFICER","officer",["Welcome, "+cleaned+". Your instructor is Vale. We expected three recruits today; June hasn't returned from a test.","Before Briefing, help Rhea check June's punch clock on the east side and her mail on the west shelf. Take what you find to Vale."]);result.ok=true
+	var result=witness_pages("ADRIAN MERCER","officer",["Good to meet you, "+cleaned+". Adrian Mercer. Normally I'd point you toward the coffee and leave you to Vale. Today's a little less normal. June, another recruit, didn't come back from yesterday's test.","Rhea has been staring at June's attendance records all morning. Give her a second set of eyes. Clock on the east side, mail on the west shelf. Take both to Vale in Briefing."]);result.ok=true
 	if RecruitAppearance.valid(g.get("recruitAppearance")):result.pages.insert(1,{"speaker":cleaned,"role":"recruit","pose":"talk","text":"June? I'll check where she last signed in."})
 	note("Personnel registration recorded for "+cleaned+".");return result
 func lab_intro_pages()->Array:
 	var pages=JSON.parse_string(FileAccess.get_file_as_string("res://data/lab-reveal.json"))
-	if g.orientationDebrief==null:pages[0].text="To investigate phenomena safely, you'll need a partner who can sense things we miss. Meet three candidates. None of them are being ordered to go with you."
+	if g.orientationDebrief==null:pages[0].text="This is my favorite room in the building. These three sense things we miss. Meet them individually. None of them is being ordered to go with you."
 	return pages
 func prologue_objective()->String:
 	return InteractivePrologue.objective(g.orientationEvent,interactive_prologue_definition)
@@ -1129,11 +1129,11 @@ func orientation_incident()->Dictionary:
 		"unseen":
 			r.stage="breach";note("The telephone rang during briefing. Establish one reliable observation.")
 			var pages=interactive_prologue_definition.opening.duplicate(true)
-			if not Reception.result(g).is_empty():pages[0].text="June disappeared during yesterday’s Astral test. You and Rhea found her clock evidence. Let's work out whether it can help us reach her."
-			elif g.elevatorEvent.observations.has("reflection"):pages[0].text="Your reflection delayed in the lift? June noticed that too. She vanished during yesterday's Astral test. You're sitting in her place."
-			elif g.elevatorEvent.observations.has("phone"):pages[0].text="A call from the elevator, before you lifted the receiver? June vanished during yesterday's Astral test. I wonder if that voice was hers. You're sitting in her place."
+			if not Reception.result(g).is_empty():pages[0].text="I'm Vale. Rhea showed me what you found at the clock. June's chair was empty yesterday, but the monitor insisted she was still in it. If your record is right, there might be somewhere we can actually look for her."
+			elif g.elevatorEvent.observations.has("reflection"):pages[0].text="Your reflection was late? Oh, that's interesting. June reported the same thing yesterday, just before the test. She was meant to be in that seat. Sorry. I'm still getting used to that."
+			elif g.elevatorEvent.observations.has("phone"):pages[0].text="Wait, you heard the call before you lifted the receiver? June mentioned that before yesterday's test. We lost her when the apparatus opened. That's her seat, actually. I wonder if it was her voice."
 			return {"kind":"dialogue","pages":pages,"message":last_message}
-		"breach","choice","responding":return witness_pages("INSTRUCTOR VALE","vale",[prologue_objective(),"One observation at a time. You and Rhea need to leave this room safely."])
+		"breach","choice","responding":return witness_pages("INSTRUCTOR VALE","vale",[prologue_objective(),"One observation at a time. I know you want answers. So do I. First, get yourself and Rhea out of this room safely."])
 		"ready":
 			r.stage="resolved";g.flags.orientation=true
 			var resolution=interactive_prologue_definition.choices[r.choice].resolution
@@ -2106,7 +2106,7 @@ func interact(id: String) -> Dictionary:
 			if g.closingChoice!=null:
 				if not g.liminalChapter.hook:
 					if flag("darkReunited"):
-						return {"kind":"liminalHook","message":"Review the original trace.","pages":[{"speaker":"AGENT RHEA","role":"rhea","text":"We brought June back. I asked Vale to compare the records: the motel transmitter repeated a pulse the test array had received earlier."},{"speaker":"INSTRUCTOR VALE","role":"vale","text":"That doesn’t tell us who caused the signal. We have the evidence we need to close these reports and leave the question open."}]}
+						return {"kind":"liminalHook","message":"Review the original trace.","pages":[{"speaker":"AGENT RHEA","role":"rhea","text":"We brought June back. I asked Vale to compare the records: the motel transmitter repeated a pulse the test array had received earlier."},{"speaker":"INSTRUCTOR VALE","role":"vale","text":"The same pulse, before either incident. I can't explain that yet. I want to sit with the recordings a little longer. For now, we have June back; that's what matters."}]}
 					return liminal_scene("m.hook","liminalHook")
 				if flag("darkReunited") and not g.liminalChapter.debrief:return liminal_scene("d.epilogue","liminalDebrief")
 				return witness_pages("AGENT RHEA","rhea",["June is home. Let's let that matter." if flag("darkReunited") else "Head north to the expedition chamber. Vale is waiting."])
@@ -2146,7 +2146,7 @@ func interact(id: String) -> Dictionary:
 		"training":
 			if g.party.is_empty():return note("Select a compatibility partner first.")
 			if flag("training"):
-				return witness_pages("INSTRUCTOR VALE","vale",["That was not a test of aggression. It was a test of your ability to stop.", "Rhea is waiting. She has been asking whether the Directorate teaches judgment, or merely obedience. Give her an answer."])
+				return witness_pages("INSTRUCTOR VALE","vale",["You noticed what changed, adjusted, and stopped when it was safe. That matters much more to me than how hard you can hit.", "Rhea's waiting at the evaluation station. Go when you're ready. And please, if something feels wrong, tell me."])
 			if not begin_battle("AWE-010","training","Harmonic Chamber",true):return note("Recover your partner before practicing.")
 			g.battle.calibration_step=0;return {"kind":"battle"}
 		"rival":

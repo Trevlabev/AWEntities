@@ -1,10 +1,10 @@
 [
   {
-    "speaker": "PERSONNEL OFFICER",
+    "speaker": "ADRIAN MERCER",
     "portrait": "map-officer",
     "section": "DIRECTORATE / RECEPTION",
     "action": "arrival",
-    "text": "New recruit? Morning. Find me at the desk when you're ready."
+    "text": "You're the new recruit? Adrian Mercer. Field Operations. Come find me at the desk. I'll get your badge sorted."
   },
   {
     "speaker": "AGENT RHEA",

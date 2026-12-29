@@ -1,3 +1,7 @@
+## 0.67 Alpha — PERSONHOOD REPRISE
+
+Adrian Mercer now explicitly conducts reception and registration. Eight Directorate employees have names and contextual dialogue. Vale’s ordinary mandatory introduction, investigation, debrief and partner-training path has been rewritten. Native 23 focused checks and 661 campaign checks pass; canonical saves and plot ownership remain unchanged.
+
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
 **0.66.0 Alpha — CHIAROSCURO.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 

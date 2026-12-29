@@ -6,14 +6,14 @@
     "story-quality-misdirected-mail",
     "call"
   ],
-  "prompt": "June is still missing. Both options open the search. Choose how much of her personal information the search team receives.",
+  "prompt": "June is still missing. We have enough to search for her. You saw the records too; help me decide what the authorized search team needs to see.",
   "choices": {
     "restricted": {
       "label": "Share the lead only",
       "description": "Search for June without circulating her personal records.",
       "response": [
-        "Tomorrow. Both the card and the envelope. Two independent records! And that station on the call. We finally have something to investigate.",
-        "I'll send the station lead, not her private records. We're still looking for June. Go east to the lab; I'll get you set up."
+        "Wait. Both say tomorrow? Two independent records, the same impossible date. And a real place on the call. Okay. For the first time since yesterday, I have something to work with.",
+        "I'll send the station lead without June's private records. We're still looking for her. Come by the lab to the east; I'll introduce you to someone who can help."
       ],
       "dispatch": "Vale sent us the station lead. June's records stay restricted. In the meantime, I've got a job for you at Twelve Pines."
     },
@@ -21,11 +21,11 @@
       "label": "Share the witness record",
       "description": "Let the authorized search team see her call and records.",
       "response": [
-        "Tomorrow. Both the card and the envelope. Two independent records! And that station on the call. We finally have something to investigate.",
-        "I'll send the full record to the authorized team. June stays on the missing list until she's back. Come on, the lab's east of here."
+        "Wait. Both say tomorrow? Two independent records, the same impossible date. And a real place on the call. Okay. For the first time since yesterday, I have something to work with.",
+        "I'll send the full record to the authorized team. June stays on the missing list until she's back. Come by the lab to the east. I think you're going to like it."
       ],
       "dispatch": "Vale sent the records to our search team. They're authorized to see them. Your first field job is Twelve Pines."
     }
   },
-  "waiting": "Still missing the attendance cards, mail and phone record. Reception, west of here. I'll be here when you get back."
+  "waiting": "I still need the attendance cards, mail and phone record. Check Reception to the west. Don't rush; I'd rather have a good observation than a fast one."
 }

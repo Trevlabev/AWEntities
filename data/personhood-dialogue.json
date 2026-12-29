@@ -246,7 +246,8 @@
       "id": "officer_before_motel",
       "role": "officer",
       "points": [
-        "deploy"
+        "deploy",
+        "register"
       ],
       "guard": "before_motel",
       "label": "Advice",
@@ -265,7 +266,8 @@
       "id": "officer_blackout",
       "role": "officer",
       "points": [
-        "deploy"
+        "deploy",
+        "register"
       ],
       "guard": "blackout",
       "label": "Welfare",
@@ -284,7 +286,8 @@
       "id": "officer_certified",
       "role": "officer",
       "points": [
-        "deploy"
+        "deploy",
+        "register"
       ],
       "guard": "certified",
       "label": "Fieldwork",
@@ -303,7 +306,8 @@
       "id": "officer_reunited",
       "role": "officer",
       "points": [
-        "deploy"
+        "deploy",
+        "register"
       ],
       "guard": "reunited",
       "label": "Reunion",
@@ -322,7 +326,8 @@
       "id": "officer_always",
       "role": "officer",
       "points": [
-        "deploy"
+        "deploy",
+        "register"
       ],
       "guard": "always",
       "label": "Directorate",
@@ -341,7 +346,8 @@
       "id": "officer_always_2",
       "role": "officer",
       "points": [
-        "deploy"
+        "deploy",
+        "register"
       ],
       "guard": "always",
       "label": "Greeting",
@@ -360,7 +366,8 @@
       "id": "officer_always_3",
       "role": "officer",
       "points": [
-        "deploy"
+        "deploy",
+        "register"
       ],
       "guard": "always",
       "label": "Greeting",
@@ -802,25 +809,25 @@
       "policy": "topic",
       "pages": [
         {
-          "speaker": "PERSONNEL EMPLOYEE ONE",
+          "speaker": "NADIA BELL",
           "role": "",
           "text": "Did you submit your timesheet?",
           "pose": "talk"
         },
         {
-          "speaker": "PERSONNEL EMPLOYEE TWO",
+          "speaker": "ELI CARVER",
           "role": "",
           "text": "Twice.",
           "pose": "talk"
         },
         {
-          "speaker": "PERSONNEL EMPLOYEE ONE",
+          "speaker": "NADIA BELL",
           "role": "",
           "text": "Why twice?",
           "pose": "talk"
         },
         {
-          "speaker": "PERSONNEL EMPLOYEE TWO",
+          "speaker": "ELI CARVER",
           "role": "",
           "text": "Apparently I worked next Thursday.",
           "pose": "talk"
@@ -838,19 +845,19 @@
       "policy": "topic",
       "pages": [
         {
-          "speaker": "RESEARCH EMPLOYEE ONE",
+          "speaker": "SASKIA CHEN",
           "role": "",
           "text": "It likes the blue ones.",
           "pose": "talk"
         },
         {
-          "speaker": "RESEARCH EMPLOYEE TWO",
+          "speaker": "THEO MARSH",
           "role": "",
           "text": "We don't know that it likes anything.",
           "pose": "talk"
         },
         {
-          "speaker": "RESEARCH EMPLOYEE ONE",
+          "speaker": "SASKIA CHEN",
           "role": "",
           "text": "Then it has a statistically significant preference for the blue ones.",
           "pose": "talk"
@@ -868,25 +875,25 @@
       "policy": "topic",
       "pages": [
         {
-          "speaker": "OPERATIONS EMPLOYEE ONE",
+          "speaker": "FAYE VOSS",
           "role": "",
           "text": "They want us to use the south stairwell.",
           "pose": "talk"
         },
         {
-          "speaker": "OPERATIONS EMPLOYEE TWO",
+          "speaker": "BEN ORTIZ",
           "role": "",
           "text": "The one that goes down?",
           "pose": "talk"
         },
         {
-          "speaker": "OPERATIONS EMPLOYEE ONE",
+          "speaker": "FAYE VOSS",
           "role": "",
           "text": "Usually.",
           "pose": "talk"
         },
         {
-          "speaker": "OPERATIONS EMPLOYEE TWO",
+          "speaker": "BEN ORTIZ",
           "role": "",
           "text": "Take the elevator.",
           "pose": "talk"
@@ -904,22 +911,41 @@
       "policy": "topic",
       "pages": [
         {
-          "speaker": "MAINTENANCE EMPLOYEE ONE",
+          "speaker": "MILO REYES",
           "role": "",
           "text": "The door's working again.",
           "pose": "talk"
         },
         {
-          "speaker": "MAINTENANCE EMPLOYEE TWO",
+          "speaker": "ADA KLINE",
           "role": "",
           "text": "Which side?",
           "pose": "talk"
         },
         {
-          "speaker": "MAINTENANCE EMPLOYEE ONE",
+          "speaker": "MILO REYES",
           "role": "",
           "text": "That's what I'm trying to establish.",
           "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "officer_intake_revisit",
+      "role": "officer",
+      "points": [
+        "register"
+      ],
+      "guard": "ambient_reception",
+      "label": "Settling in",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Don't feel like you have to pretend this place makes sense. I've been here long enough to know which doors are trouble, and I still ask Vale when I don't understand something. You'll be fine if you ask questions.",
+          "pose": "talk",
+          "expression": "neutral"
         }
       ]
     }

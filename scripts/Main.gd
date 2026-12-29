@@ -354,7 +354,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.66 ALPHA  /  CHIAROSCURO",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.67 ALPHA  /  PERSONHOOD REPRISE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -2509,7 +2509,7 @@ func show_recruit_creator(registering:bool=false):
 	if state.g.battle!=null or state.elevator_in_transit() or not running:return
 	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;new_layer();layer.name="RecruitCreator"
 	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.RED,35)
-	layer.add_child(label("PERSONNEL / CHARACTER CREATOR",Vector2(20,14),Vector2(440,22),16,GOLD))
+	layer.add_child(label("ADRIAN MERCER / PERSONNEL INTAKE" if registering else "PERSONNEL / CHARACTER CREATOR",Vector2(20,14),Vector2(440,22),16,GOLD))
 	var draft=state.recruit_appearance().duplicate(true)
 	var direction=[0]
 	var portrait=image(layer,RecruitAppearance.portrait_texture(draft),Vector2(19,42),Vector2(157,157),true)
@@ -3152,7 +3152,7 @@ func show_local_map():
 	for o in d.get("objectives",[]):
 		if o.kind!="point":continue
 		var target:Vector2i=o.target
-		var short_label={"register":"PERSONNEL","story-punchclock":"CLOCK","story-quality-misdirected-mail":"MAIL SHELF","rhea-reception":"RHEA","rhea-field":"RHEA","rhea-form":"FOLDED FORM","mile-receiver":"RECEIVER","story-quality-empty-queue":"EMPTY QUEUE","registerClue":"REGISTER","broadcastClue":"RADIO","rhea-midpoint":"RHEA","rhea-closing":"RHEA","training":"VALE","story-notice":"NOTICE","story-guest-four-card":"POSTCARD","story-guest-four-case":"SUITCASE","story-guest-eight-tape":"CASSETTE","story-guest-eight-screen":"TELEVISION","story-guest-twelve-meal":"THREE PLACES","story-guest-twelve-bird":"PAPER BIRD","guest12-memory":"ALCOVE"}.get(str(o.id),str(o.label))
+		var short_label={"register":"MERCER","story-punchclock":"CLOCK","story-quality-misdirected-mail":"MAIL SHELF","rhea-reception":"RHEA","rhea-field":"RHEA","rhea-form":"FOLDED FORM","mile-receiver":"RECEIVER","story-quality-empty-queue":"EMPTY QUEUE","registerClue":"REGISTER","broadcastClue":"RADIO","rhea-midpoint":"RHEA","rhea-closing":"RHEA","training":"VALE","story-notice":"NOTICE","story-guest-four-card":"POSTCARD","story-guest-four-case":"SUITCASE","story-guest-eight-tape":"CASSETTE","story-guest-eight-screen":"TELEVISION","story-guest-twelve-meal":"THREE PLACES","story-guest-twelve-bird":"PAPER BIRD","guest12-memory":"ALCOVE"}.get(str(o.id),str(o.label))
 		var dest=button(("OPT " if o.optional else "GOAL ")+str(short_label).to_upper(),Vector2.ZERO,Vector2(103,20),func():map_control.select_target(target));dest.custom_minimum_size=Vector2(103,19);dest.tooltip_text=str(o.label);list.add_child(dest)
 	for e in d.exits:
 		var target:Vector2i=e.target;var short=str(e.label).get_slice(" / ",str(e.label).get_slice_count(" / ")-1)
@@ -5252,7 +5252,7 @@ func interact_world(point:String):
 func personhood_contact_role(point:String)->String:
 	match point:
 		"briefing","training":return "vale"
-		"deploy":return "officer"
+		"register","deploy":return "officer"
 		"return-june","realm-june-return":return "june"
 		"clerk":return "mara"
 		"occupant":return "occupant"

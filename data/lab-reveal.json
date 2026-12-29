@@ -4,28 +4,28 @@
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_overview",
-    "text": "Right! Partners. These three notice things we can't, and they do it in completely different ways. Take your time. See which one takes an interest in you."
+    "text": "Okay. My favorite part of the tour. These three notice things we can't, in entirely different ways. Think of it as a meeting, not an equipment checkout. Nobody here is being ordered to go with you."
   },
   {
     "speaker": "INSTRUCTOR VALE",
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_memetic",
-    "text": "Whisplet likes voices. Try an echo. Or listen first. We still haven't worked out which part of it remembers. Isn't that wonderful?"
+    "text": "Whisplet responds to voices. I can't tell whether its echoes are memories or separate thoughts. That's fascinating, isn't it? Try echoing it, or simply listen and see what it does."
   },
   {
     "speaker": "INSTRUCTOR VALE",
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_patterned",
-    "text": "Look at Motif. See that repeating shape? Trace the pattern and watch which part changes. I could spend all afternoon doing this."
+    "text": "Look at Motif's shell. Every time I think I've worked out the pattern, it does something I haven't seen. Trace it and watch the change. Honestly, I could spend all afternoon with it."
   },
   {
     "speaker": "INSTRUCTOR VALE",
     "role": "vale",
     "pose": "concern",
     "sceneAction": "lab_astral",
-    "text": "Facet seems to occupy two places at once. Try lining up its reflection. We still can't explain that one."
+    "text": "Facet. The reflection and the entity disagree about where it's standing. Try lining them up. If you start to feel disoriented, stop and tell me immediately."
   },
   {
     "speaker": "AGENT RHEA",
@@ -39,6 +39,6 @@
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_overview",
-    "text": "Once you've chosen, come to the middle station. We'll practice Observe, Reconcile and Guard. Rhea's volunteered for a supervised match. Don't worry, I'll be watching."
+    "text": "Once you've chosen, meet me at the middle station. Observe, Reconcile and Guard. It's not a contest. I want you to know how to listen to what your partner is telling you. Rhea volunteered for a match. I'll be right there."
   }
 ]

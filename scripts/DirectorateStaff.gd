@@ -4,10 +4,10 @@ extends RefCounted
 ## validated adjacency/movement/interaction procedures. No durable facts.
 const Appearance=preload("res://scripts/RecruitAppearance.gd")
 const PAIRS=[
- {"id":"personnel","map":"reception","title":"Personnel staff","topic":"ambient_personnel","one":[2,8],"two":[4,8],"a":[1,3,3,1,5,1,1],"b":[3,6,1,3,1,6,0]},
- {"id":"research","map":"lab","title":"Research staff","topic":"ambient_research","one":[2,5],"two":[3,5],"a":[4,2,7,4,6,6,2],"b":[5,4,2,5,5,1,1]},
- {"id":"maintenance","map":"lab","title":"Maintenance staff","topic":"ambient_maintenance","one":[17,9],"two":[18,9],"a":[6,5,3,1,2,3,3],"b":[0,4,2,3,3,2,0]},
- {"id":"operations","map":"operations","title":"Operations staff","topic":"ambient_operations","one":[3,8],"two":[5,7],"a":[7,7,1,1,3,5,3],"b":[2,2,8,4,7,4,0]},
+ {"id":"personnel","names":["Nadia Bell","Eli Carver"],"map":"reception","title":"Personnel staff","topic":"ambient_personnel","one":[2,8],"two":[4,8],"a":[1,3,3,1,5,1,1],"b":[3,6,1,3,1,6,0]},
+ {"id":"research","names":["Saskia Chen","Theo Marsh"],"map":"lab","title":"Research staff","topic":"ambient_research","one":[2,5],"two":[3,5],"a":[4,2,7,4,6,6,2],"b":[5,4,2,5,5,1,1]},
+ {"id":"maintenance","names":["Milo Reyes","Ada Kline"],"map":"lab","title":"Maintenance staff","topic":"ambient_maintenance","one":[17,9],"two":[18,9],"a":[6,5,3,1,2,3,3],"b":[0,4,2,3,3,2,0]},
+ {"id":"operations","names":["Faye Voss","Ben Ortiz"],"map":"operations","title":"Operations staff","topic":"ambient_operations","one":[3,8],"two":[5,7],"a":[7,7,1,1,3,5,3],"b":[2,2,8,4,7,4,0]},
 ]
 static func pair_for(role:String)->Dictionary:
  for p in PAIRS:
@@ -30,7 +30,7 @@ static func points(state)->Array:
    # Definitions may never overwrite a door, canonical point or blocked cell.
    if not state.valid_cell(pos,state.map_data()) or not state.door_at(pos).is_empty():continue
    if state.map_data().points.any(func(p):return Vector2i(p.x,p.y)==pos):continue
-   result.append({"id":row.id+"-staff-"+tail,"kind":"npc","x":at[0],"y":at[1],"asset":"map-officer","label":row.title.to_upper(),"staff":true})
+   result.append({"id":row.id+"-staff-"+tail,"kind":"npc","x":at[0],"y":at[1],"asset":"map-officer","label":str(row.names[0] if tail=="one" else row.names[1]).to_upper(),"staff":true})
  return result
 static func available(state,role:String)->bool:
  return points(state).any(func(p):return p.id==role)
@@ -43,14 +43,13 @@ static func dialogue(state,definition:Dictionary,role:String)->Dictionary:
  if original.size()!=1:return {}
  var authored=original[0]
  var unlocked=state.Personhood.gate(state,str(authored.guard),"ambient")
- var name1=str(authored.pages[0].speaker)
- var name2=""
- for p in authored.pages:
-  if p.speaker!=name1:name2=str(p.speaker);break
+ var source_one=str(authored.pages[0].speaker)
+ var name1=str(pair.names[0]).to_upper();var name2=str(pair.names[1]).to_upper()
  if unlocked:
   for p in authored.pages:
    var page=p.duplicate(true)
-   page.role=pair.id+"-staff-"+("one" if p.speaker==name1 else "two")
+   var first=p.speaker==source_one
+   page.role=pair.id+"-staff-"+("one" if first else "two");page.speaker=name1 if first else name2
    pages.append(page)
  else:
   var reminder=""
@@ -59,7 +58,14 @@ static func dialogue(state,definition:Dictionary,role:String)->Dictionary:
    "research":reminder="Vale can introduce you to your partner. Ask her before you touch the equipment."
    "maintenance":reminder="Please leave the passage between the stations clear."
    "operations":reminder="Mercer is at the briefing station. He'll tell you where you're needed."
-  pages.append({"speaker":name1,"role":pair.id+"-staff-one","text":reminder,"pose":"talk"})
+  var speaker_name=name1 if role.ends_with("-one") else name2
+  if role.ends_with("-two"):
+   match str(pair.id):
+    "personnel":reminder="Mercer does intake. You want the desk near the entrance. Don't worry about the clock, it's been doing that all morning."
+    "research":reminder="Vale is at the workstations. She likes questions, especially the ones we haven't answered yet."
+    "maintenance":reminder="Watch your step by the cables. We just replaced those."
+    "operations":reminder="Mercer has the field case. Bring him your kit questions before you leave."
+  pages.append({"speaker":speaker_name,"role":role,"text":reminder,"pose":"talk"})
  # A later visit reflects only facts actually committed in the connected arc.
  if unlocked and state.flag("darkReunited") and state.g.liminalChapter.debrief and pair.id=="operations":
   pages=[{"speaker":name1,"role":pair.id+"-staff-one","text":"June's back. I'm glad. I don't think I knew what to say if she wasn't.","pose":"talk"},{"speaker":name2,"role":pair.id+"-staff-two","text":"Maybe just say welcome home. That's enough.","pose":"talk"}]

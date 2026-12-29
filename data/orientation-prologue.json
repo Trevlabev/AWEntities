@@ -6,7 +6,7 @@
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_briefing",
-      "text": "We ran June's test yesterday. Everything on the monitor looked normal. Then we went to unfasten her harness, and there was nobody in the chair."
+      "text": "I'm Vale. June's test yesterday was a textbook run, right up until we opened the apparatus. The monitor said she was still there. The chair was empty. I've gone over the recording about twenty times, and I still can't make it fit."
     },
     {
       "speaker": "UNKNOWN CALLER",
@@ -26,7 +26,7 @@
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_concern",
-      "text": "Rhea, back away. Now. Recruit, check the phone. Nobody goes through that light."
+      "text": "Rhea! Look at me. Back away from the light. Recruit, check the phone. We're not losing anyone else today."
     }
   ],
   "choices": {
@@ -42,7 +42,7 @@
           "role": "vale",
           "pose": "concern",
           "sceneAction": "vale_relief",
-          "text": "Three of us. And the light went out when you counted. That's interesting. Not reassuring, necessarily, but interesting. Let me check the attendance record."
+          "text": "Three people, and the light goes out when you count them. Oh! It was responding to the count, not the door. That's interesting. I'm sorry, Rhea. It doesn't mean she's gone."
         },
         {
           "speaker": "AGENT RHEA",
@@ -56,7 +56,7 @@
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "Could you bring me the clock, the mail and the telephone record? A station! That's at least something our search team can investigate."
+          "text": "Bring the clock, her mail and the telephone record to me. We heard a station. We might be able to give the search team somewhere to look. That's a start."
         }
       ],
       "rival": "You stayed calm when the false doorway appeared. Let's see how we do in a training match.",
@@ -75,7 +75,7 @@
           "role": "vale",
           "pose": "concern",
           "sceneAction": "vale_relief",
-          "text": "That's June's tag! The light went out when you found it. I wish I knew why."
+          "text": "June's tag! Good catch. The light closed when you found it, not when we touched the phone. I don't know why yet. That gives us something real to work from."
         },
         {
           "speaker": "AGENT RHEA",
@@ -89,7 +89,7 @@
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "Could you bring me the clock, the mail and the telephone record? A station! That's at least something our search team can investigate."
+          "text": "Bring the clock, her mail and the telephone record to me. We heard a station. We might be able to give the search team somewhere to look. That's a start."
         }
       ],
       "rival": "You heard that voice too. Good. I'm glad somebody else did. Ready for a training match?",

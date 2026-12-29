@@ -1416,7 +1416,7 @@
           "x": 7,
           "y": 5,
           "id": "register",
-          "label": "PERSONNEL",
+          "label": "ADRIAN MERCER",
           "kind": "npc",
           "asset": "map-officer"
         },
@@ -45829,8 +45829,14 @@
   "dialogue": {
     "reception:register": {
       "kind": "dialogue",
-      "message": "Here's your badge. Orientation is through the east door. Vale is expecting you.",
-      "pages": [],
+      "message": "Mercer has your badge ready. Briefing is through the east door.",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "There you are. Badge looks right. Vale's east of here. If the sign on the door tells you otherwise, trust the map, not the sign."
+        }
+      ],
       "entity": null
     },
     "reception:poster": {
@@ -45852,12 +45858,12 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "If the wall behind me moves, remain seated. It is probably trying to attend the briefing."
+          "text": "Oh, good. There's finally someone here who hasn't heard this presentation six times. Let me know if the wall starts moving."
         },
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "One of our employees did not come home last night. You are not here to destroy what you do not understand. Start with one question: who is missing?"
+          "text": "One of our people didn't come home last night. I know everyone wants an explanation; I want her back. Start with what we can actually observe."
         },
         {
           "speaker": "INCOMING CALL / EXTENSION 000",
@@ -45938,12 +45944,12 @@
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "Your first field case: Twelve Pines Motel, Stillwater County. Three missing civilians. Twelve legal rooms. Thirteen keys on the clerk’s board."
+          "text": "Right, your first field job. Twelve Pines Motel, Stillwater County. Three people missing, twelve registered rooms, thirteen keys. I don't like those numbers."
         },
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "Official hypothesis: a hostile spatial entity. Unofficial advice: hypotheses are not orders. Bring us evidence before you decide what needs containing. Your field kit has been replenished."
+          "text": "The initial theory is a hostile spatial entity. That's a theory, not an order. Talk to the clerk. Bring us evidence before you decide what needs containing. Your field kit's topped up."
         }
       ],
       "entity": null
