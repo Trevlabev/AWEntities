@@ -31,7 +31,7 @@ func run():
 	m.show_partner_details(0,false);await process_frame
 	check(m.layer.find_children("*","Label",true,false).any(func(n):return n.text.contains("Hyphal Touch") and n.text.contains("PP")),"owned signature present in actual profile")
 	m.close_panel()
-	m.state.g.party[0].hp=maxi(1,m.state.g.party[0].maxHp-7);m.state.interact("wild13");m.show_battle();await process_frame
+	m.state.g.party[0].hp=maxi(1,m.state.g.party[0].maxHp-7);check(m.state.interact("wild13").is_empty(),"contained individual no longer available");m.state.visit("clearing");m.state.g.x=15;m.state.g.y=8;m.load_map();m.state.interact("wild14");m.show_battle();await process_frame
 	await press(m.battle_controls,"TECHNIQUES")
 	var command=m.battle_controls.find_children("*","Button",true,false).filter(func(n):return n.get_meta("move_id","")=="Hyphal Touch")
 	check(command.size()==1 and not command[0].disabled and command[0].text.contains("12/12"),"actual battle menu offers owned move and precise PP")

@@ -14,7 +14,7 @@ func point(s,id:String):
 	var p=s.map_data().points.filter(func(v):return v.id==id)[0]
 	route(s,Vector2i(p.x,p.y));return s.interact(id)
 func run():
-	var s=State.new();s.choose("AWE-004");s.g.flags.deployed=true;s.visit("archive");s.g.x=8;s.g.y=3
+	var s=State.new();s.set_ecology_enabled(false);s.choose("AWE-004");s.g.flags.deployed=true;s.visit("archive");s.g.x=8;s.g.y=3
 	check(not s.flag("astralAccess"),"expedition not yet begun")
 	point(s,"astral-entry");check(not s.flag("astralAccess") and s.map_data().doors.all(func(d):return d.to!="astral"),"archive clue no longer grants a motel shortcut")
 	s.visit("operations");s.g.x=12;s.g.y=5;route(s,Vector2i(16,2));check(s.g.map=="expedition","dedicated chamber reached")

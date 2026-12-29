@@ -24,7 +24,7 @@ func examine(s,id:String):
 	check(s.g.map==o.map and walk(s,Vector2i(o.x,o.y)),"actual walk to "+id)
 	check(s.interact(id).has("observation"),"inspect "+id)
 func run():
-	var s=State.new()
+	var s=State.new();s.set_ecology_enabled(false)
 	s.choose("AWE-004");s.g.flags.deployed=true;s.visit("archive");s.g.x=2;s.g.y=6
 	examine(s,State.CORRELATION_TERMINAL);examine(s,State.CORRELATION_SOURCES.record)
 	travel(s,["service","hall","motel","office","reservoir"])

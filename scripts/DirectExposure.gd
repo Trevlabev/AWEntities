@@ -6,6 +6,17 @@ const SITES={"motel:wild61":{
  "hazards":[["psychic",20],["psychic",16],["physical",12]],
  "clues":["The receiver rings without a caller. Ground yourself before answering.","The second ring repeats the first exactly. Attune to its return tone.","The caller cannot leave the loop. Anchor the receiver to this room.","The final ring resolves. Seal the return relation, not the voice."],
  "safe":[7,4],"intro":"The payphone rings twice, then repeats. No call can reach this line. Step into its resonance field yourself."
+},"astral_archive:wild101":{
+ "species":"AWE-101","name":"HINGELET / THE INTENDED DOOR","level":9,"visual":"threshold",
+ "sequence":["inscribe","ground","attune","anchor","seal"],
+ "hazards":[["psychic",17],["psychic",21],["physical",12],["psychic",16],["physical",15]],
+ "clues":["Write the intended destination: the Archive. Do not follow the image.","The frame tries to pull you into a remembered doorway. Ground yourself.","The view changes when your intention changes. Attune to the fixed address.","Anchor its point of departure. The Archive remains beneath your feet.","The door shows the same destination twice. Seal the relation, not the room."],
+ "safe":[17,21],"intro":"The little door turns toward your thoughts. You see the Directorate for a moment, then a platform that should not be here. Stay on the Archive terrace; give it a definite address.",
+ "success":"Hingelet folds its miniature door shut, then opens it toward you. It has chosen to remain beside you.",
+ "blackout":"You find yourself at the Archive's entrance. Your partner is unharmed; Hingelet is still waiting at the original frame.",
+ "withdraw":"You step away from the frame. The view vanishes, but Hingelet remains.",
+ "resolved":"The frame is empty. Hingelet's own return relation is now recorded.",
+ "hint":"Inscribe the intended location, ground yourself, attune to the address, anchor its origin, then seal. Only the recruit enters the field."
 },"lab:return-switch":{
  "name":"RETURN SWITCH / ALTERED ARTIFACT","artifact":true,
  "sequence":["inscribe","anchor","attune","seal"],
@@ -42,6 +53,7 @@ static func replay(active:Dictionary)->Dictionary:
  if profile.is_empty() or not active.get("actions") is Array or active.actions.size()>128:return {}
  var result=initial()
  if profile.get("artifact",false):result.feedback="The independent lamp remains dark."
+ elif profile.get("visual","")=="threshold":result.feedback="The aperture waits for an intended destination."
  for action in active.actions:
   if not action is String:return {}
   result=turn(result,profile,action)

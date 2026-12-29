@@ -312,6 +312,22 @@
       "response": "Room Thirteen reflects a door within its inner boundary. Two ordinary rooms appear in the reflection, although neither has moved.",
       "gain": 4,
       "motion": "fold"
+    },
+    "AWE-101": {
+      "id": "intent-door",
+      "zone": "spatial",
+      "action": "WRITE AN INTENDED DESTINATION",
+      "response": "Hingelet swings its shell toward the written address. The view inside changes, although your feet remain where they were.",
+      "gain": 4,
+      "motion": "fold"
+    },
+    "AWE-102": {
+      "id": "two-departures",
+      "zone": "spatial",
+      "action": "MARK TWO RETURN POINTS",
+      "response": "Elsewhere holds two distant courtyards in the same aperture. Each reflection has a stable origin; neither is a real exit here.",
+      "gain": 5,
+      "motion": "fold"
     }
   }
 }

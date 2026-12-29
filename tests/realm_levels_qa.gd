@@ -22,7 +22,7 @@ func look(s,id):
  if not go(s,Vector2i(p.x,p.y)):return {}
  return s.interact(id)
 func run():
- var s=State.new();s.choose("AWE-004");s.g.flags.training=true;s.g.flags.rival=true;s.g.flags.deployed=true;s.visit("operations");s.g.x=2;s.g.y=6
+ var s=State.new();s.set_ecology_enabled(false);s.choose("AWE-004");s.g.flags.training=true;s.g.flags.rival=true;s.g.flags.deployed=true;s.visit("operations");s.g.x=2;s.g.y=6
  ck(not s.enter_realm("astral").get("ok",false),"cannot teleport from arbitrary map")
  ck(door(s,"expedition"),"dedicated expedition hub separate from motel")
  ck(look(s,"realm-astral").kind=="realmLaunch","actual intentional launch")
@@ -69,7 +69,7 @@ func run():
  ck(look(s,"realm-june-return").kind=="dialogue" and s.flag("darkReunited"),"June physically returns and reunites at hub")
  ck(not s.flag("certification"),"optional realms do not fabricate main completion")
  # Test battle alternative independently, preserving real lifecycle and reward.
- var q=State.new();q.choose("AWE-004");q.g.flags.deployed=true;q.visit("expedition");q.g.x=18;q.g.y=6
+ var q=State.new();q.set_ecology_enabled(false);q.choose("AWE-004");q.g.flags.deployed=true;q.visit("expedition");q.g.x=18;q.g.y=6
  ck(q.enter_realm("dark").ok,"independent Dark Place entry")
  look(q,"dark-phone");look(q,"dark-ticket");door(q,"dark_station");look(q,"dark-board");look(q,"dark-june");door(q,"dark_platform");look(q,"dark-speaker")
  ck(not q.resolve_dark("silence").ok,"cannot cut untraced wire")
@@ -80,6 +80,8 @@ func run():
  for candidate in active.moves:
   if q.data.moves[candidate].get("power",0)>0:move=candidate;break
  var outcome=q.action("move",move,0.0)
+ ck(outcome.get("reborn",false) and q.g.battle!=null and not q.flag("darkFiled"),"first apparent defeat recomposes Broadcastor")
+ q.g.battle.enemy.hp=1;outcome=q.action("move",move,0.0)
  ck(outcome.get("won",false) and q.flag("darkFiled") and q.g.realmChoices.dark=="confront","authoritative combat victory resolves Dark Place")
  ck(q.save_case("user://guardian-confront.json") and State.new().load_case("user://guardian-confront.json"),"combat resolution restores")
  quit(1 if fails else 0)

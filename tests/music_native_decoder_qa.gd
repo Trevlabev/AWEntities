@@ -104,6 +104,6 @@ func run():
 		records.append({"key":key,"audioId":row.id,"sourceSHA256":row.sha256,"loop":enabled,"mixRate":rate,"sourceDuration":duration,"manifestEndpoint":finish,"loopStart":start,"renderedFrames":frames,"wraps":wraps,"completeCyclesAfterInitialWrap":maxi(0,wraps.size()-1),"sampledRMS":rms,"sampledMaxMagnitude":maximum,"nonfiniteSampleCount":nonfinite,"nativeSeam":seam})
 		print("DECODER ",JSON.stringify(records[-1]))
 		play.stop()
-	check(records.size()==28,"all 22 prior exact assets plus six founder-supplied KINESIS derivatives covered")
+	check(records.size()==33,"all 28 prior exact assets plus five founder-supplied realm derivatives covered")
 	print("MUSIC NATIVE DECODER FAILURES ",failures," TRACKS ",records.size())
 	quit(1 if failures else 0)

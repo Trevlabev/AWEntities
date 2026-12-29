@@ -17,7 +17,7 @@ func look(s,id:String)->Dictionary:
  return {}
 func run():
  var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
- m.start_case();var s=m.state;s.choose("AWE-004");s.g.flags.deployed=true;s.visit("road");s.g.x=2;s.g.y=6
+ m.start_case();var s=m.state;s.set_ecology_enabled(false);s.choose("AWE-004");s.g.flags.deployed=true;s.visit("road");s.g.x=2;s.g.y=6
  m.load_map();await process_frame
  var obj=m.world.get_node("Objects")
  ck(obj.has_node("Point_field-wagon") and obj.get_node("Point_field-wagon").get_meta("point").id=="field-wagon","visible original wagon is the actual interaction")

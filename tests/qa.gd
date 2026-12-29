@@ -27,7 +27,7 @@ func fight(s):
 		tries+=1
 	check(tries<40,"battle resolves")
 func _initialize():
-	var s=State.new()
+	var s=State.new();s.set_ecology_enabled(false)
 	check(s.data.maps.size()==34 and s.data.maps.has("interstice") and s.data.maps.has("dark_lost_property") and s.data.maps.has("listening_gorge") and s.data.maps.has("listening_vault") and s.data.entities.size()==151,"recovered reference, guest rooms, expeditions, listening house and Interstice maps")
 	for id in s.data.maps:
 		var node=load("res://scenes/Map_"+id+".tscn").instantiate()
@@ -39,10 +39,11 @@ func _initialize():
 		for row in f.states:
 			s.action("move",row.action)
 			check(int(s.g.party[0].hp)==int(row.ally) and (s.g.battle.enemy.hp if s.g.battle!=null else null)==row.enemy and (s.g.battle.turn if s.g.battle!=null else null)==row.turn and s.g.credits==row.credits and s.flag("training")==row.training,"reference turn "+f.starter+" "+row.action)
-	s.new_case();check(visit(s,"register").kind=="registration" and s.register_recruit("Recruit").ok and s.flag("register"),"actual signed register")
+	s.new_case();s.set_ecology_enabled(false);check(visit(s,"register").kind=="registration" and s.register_recruit("Recruit").ok and s.flag("register"),"actual signed register")
 	visit(s,"story-punchclock");visit(s,"story-quality-misdirected-mail");go(s,Vector2i(18,6));check(s.g.map=="orientation" and s.elevator_in_transit(),"native scene portal");check(s.complete_elevator(),"actual elevator arrival");visit(s,"briefing");visit(s,"call");check(s.choose_orientation_response("ground").ok,"actual orientation response");visit(s,"story-notice");visit(s,"briefing");check(s.resolve_orientation_debrief("witness").ok,"file June search");go(s,Vector2i(18,6));check(s.g.map=="lab" and s.lab_intro_pending(),"orientation gate");check(s.complete_lab_intro(),"actual lab reveal")
 	visit(s,"starter4");check(s.choose("AWE-004"),"native partner selection");visit(s,"training");fight(s);check(s.flag("training"),"training flag")
 	visit(s,"heal");visit(s,"rival");fight(s);check(s.flag("rival"),"rival flag");go(s,Vector2i(18,6));visit(s,"deploy");go(s,Vector2i(18,6));check(s.g.map=="road","field deployment")
+	visit(s,"wild10");s.action("move","Observe");s.action("move","Reconcile");check(s.action("bind","Material",0.0).get("bound",false),"earned second partner for the field");
 	check(not s.valid_cell(Vector2i(4,14),s.map_data()) and s.valid_cell(Vector2i(12,14),s.map_data()),"actual creek/bridge collision")
 	visit(s,"mile-zero");visit(s,"mile-receiver");visit(s,"mile-culvert");go(s,Vector2i(10,2));visit(s,"mile-survey");go(s,Vector2i(10,18));visit(s,"mile-zero");check(s.flag("mileFiled"),"connected native Mile Zero")
 	go(s,Vector2i(22,4));visit(s,"story-keyrack");check(s.g.observations.has("story-keyrack") and s.g.evidence.is_empty(),"independent environmental observation")

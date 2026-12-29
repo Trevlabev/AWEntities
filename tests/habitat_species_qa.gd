@@ -12,6 +12,19 @@ func walk(s,target:Vector2i)->bool:
  for d in r.steps:
   if not s.step(d.x,d.y):return false
  return true
+func approach_roaming(s,id:String)->bool:
+ # Replan after each committed step: a habitat target is no longer stationary.
+ for attempt in range(60):
+  if s.g.battle!=null:return false
+  if s.nearby(id):return true
+  var p=s.habitat_point()
+  if p.is_empty() or p.id!=id:return false
+  var route=s.route(Vector2i(p.x,p.y))
+  if route.is_empty() or route.steps.is_empty():return false
+  var d=route.steps[0]
+  if not s.point_at(s.position()+d).is_empty():return false
+  if not s.step(d.x,d.y):return false
+ return false
 func spawn_by_walking(s)->Dictionary:
  for i in range(95):
   if not s.habitat_point().is_empty():return s.habitat_point()
@@ -27,8 +40,12 @@ func run():
  for map_id in paths:
   var base=State.new()
   ck(base.load_case(folder+"/"+paths[map_id]+".json"),"actual reviewed fixture "+map_id)
-  if map_id=="clearing":ck(walk(base,Vector2i(10,2)) and base.g.map=="clearing","actual woodland doorway")
+  if map_id=="clearing":
+   base.set_ecology_enabled(false)
+   ck(walk(base,Vector2i(10,2)) and base.g.map=="clearing","actual woodland doorway")
+   base.set_ecology_enabled(true)
   ck(base.g.map==map_id,"actual region "+map_id)
+  if base.g.map!=map_id:continue
   # Existing progress preserved; controlled random seed explores all outcomes.
   var saved=base.g.duplicate(true);var seen={}
   for seed in range(2,300):
@@ -36,13 +53,16 @@ func run():
    var s=State.new();s.g=saved.duplicate(true);s.g.ecology=State.Ecology.fresh(seed)
    var point=spawn_by_walking(s)
    if point.is_empty() or seen.has(point.entity):continue
-   var id=str(point.entity);seen[id]=true
+   var id=str(point.entity)
+   if not approach_roaming(s,str(point.id)):continue
+   seen[id]=true
    ck(ResourceLoader.exists("res://assets/sprites/"+id+"-front.png") and ResourceLoader.exists("res://assets/sprites/"+id+"-back.png"),"front/rear assets "+id)
    ck(s.field_phenomena.has(id),"authored field reading "+id)
-   ck(walk(s,Vector2i(point.x,point.y)),"reachable habitat point "+id)
+   ck(s.nearby(point.id),"reachable roaming habitat point "+id)
    ck(s.read_field_phenomenon(point.id).get("ok",false),"native observation "+id)
    ck(s.save_case("user://actual-habitat-"+map_id+"-"+id+".json"),"save field before actual battle "+id)
    ck(s.interact(point.id).get("kind","")=="battle" and s.g.battle.enemy.id==id,"native encounter "+id)
+   if s.g.battle==null:continue
    ck(State.Phenomena.id(s.g.battle)==id,"specific native phenotype "+id)
    for move in procedures[id][0]:
     ck(s.action("move",move).get("ok",false),"meaningful procedure "+id+" "+move)

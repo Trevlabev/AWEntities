@@ -30179,6 +30179,16 @@
           "kind": "wild",
           "asset": "AWE-109-front",
           "entity": "AWE-109"
+        },
+        {
+          "id": "wild101",
+          "x": 11,
+          "y": 7,
+          "label": "HINGELET / INTENT-BOUND THRESHOLD",
+          "asset": "AWE-101-front",
+          "kind": "wild",
+          "entity": "AWE-101",
+          "created_with": "realm-restoration"
         }
       ],
       "obstacles": []
@@ -40125,15 +40135,15 @@
       "affinities": [
         "Threshold"
       ],
-      "hp": 35,
+      "hp": 42,
       "atk": 11,
-      "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "def": 17,
+      "sp": 14,
+      "res": 17,
+      "spd": 8,
       "stage": 0,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Observation",
+      "hint": "Establish an intention and anchor the route; do not chase the projected destination.",
       "proposedStats": null
     },
     "AWE-102": {
@@ -40149,15 +40159,15 @@
         "Threshold",
         "Astral"
       ],
-      "hp": 42,
+      "hp": 54,
       "atk": 14,
-      "def": 14,
-      "sp": 15,
-      "res": 14,
+      "def": 20,
+      "sp": 20,
+      "res": 20,
       "spd": 12,
       "stage": 1,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Observation",
+      "hint": "Establish an intention and anchor the route; do not chase the projected destination.",
       "proposedStats": null
     },
     "AWE-103": {
@@ -43077,8 +43087,8 @@
     "AWE-101": {
       "id": "AWE-101",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 42,
+      "maxHp": 42,
       "xp": 0,
       "moves": [
         "Hinge Snap",
@@ -43091,12 +43101,12 @@
     "AWE-102": {
       "id": "AWE-102",
       "level": 5,
-      "hp": 42,
-      "maxHp": 42,
+      "hp": 54,
+      "maxHp": 54,
       "xp": 0,
       "moves": [
         "Hinge Snap",
-        "Strike",
+        "Fold",
         "Disrupt",
         "Guard"
       ],
@@ -44291,14 +44301,14 @@
       "effect": "first"
     },
     "AWE-101": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Fixed Intention",
+      "description": "Threshold techniques strengthen at a Threshold Intersection.",
+      "effect": "threshold"
     },
     "AWE-102": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Two Addresses",
+      "description": "Threshold techniques strengthen at a Threshold Intersection.",
+      "effect": "threshold"
     },
     "AWE-103": {
       "name": "Adaptation",

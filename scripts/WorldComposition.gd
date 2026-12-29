@@ -26,8 +26,8 @@ static func threshold_texture(meta:Dictionary,open:bool)->Texture2D:
 		if meta.has("landmark"):return load(ROOT+str(meta.landmark)+".png")
 		return load(ROOT+"route-"+str(meta.route)+"-v2.png")
 	if meta.get("astral_heart_gate",false):return load(ROOT+"astral-threshold-painterly.png")
-	if str(meta.direction)=="astral":return load(ROOT+"astral-monolith.svg") if open else load(ROOT+"astral-beacon-real.png")
-	if str(meta.direction)=="dark":return load(ROOT+"threshold-motel-north-"+("open" if open else "secured")+".png")
+	if str(meta.direction)=="astral":return load(ROOT+"astral-threshold-painterly.png") if open else load(ROOT+"astral-beacon-real.png")
+	if str(meta.direction)=="dark":return load(ROOT+"dark-underpass-arch.png") if meta.get("dark_arch",false) else load(ROOT+"threshold-motel-north-"+("open" if open else "secured")+".png")
 	if meta.get("recessed",false):return load(ROOT+"recessed-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
 	if meta.get("cutaway",false):return load(ROOT+"cutaway-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
 	return load(ROOT+"threshold-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
@@ -41,6 +41,8 @@ static func refresh_portal(s:Sprite2D,open:bool):
 	var h=42.0 if met.direction=="outdoor" else 38.0 if met.direction=="astral" else 50.0 if met.get("recessed",false) and met.direction=="north" else 48.0 if met.get("recessed",false) else 41.0
 	if met.get("astral_heart_gate",false):
 		s.scale=Vector2.ONE*minf(70.0/tex.get_width(),57.0/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;s.modulate=Color.WHITE if open else Color("#858b88")
+	elif met.get("dark_arch",false):
+		s.scale=Vector2.ONE*minf(94.0/tex.get_width(),70.0/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;s.modulate=Color.WHITE if open else Color("#858b88")
 	elif met.has("landmark"):
 		var extent=Vector2(140,86) if met.landmark=="landmark-motor-lodge-v2" else Vector2(156,104) if met.landmark=="lastcall-house" else Vector2(91,88)
 		s.scale=Vector2.ONE*minf(extent.x/tex.get_width(),extent.y/tex.get_height())
@@ -85,7 +87,7 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 		var direction="north" if d.get("created_with","")=="convergence-022" and id=="office" else orientation_for(id,d,m)
 		var integrated=direction in ["west","east"] and int(d.x) in [1,int(m.width)-2] and not id in ["road","clearing","expedition"]
 		var recessed=(direction=="north" and int(d.y)==2 or direction=="south" and int(d.y)==int(m.height)-2) and not id in ["road","clearing","expedition"]
-		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed,"astral_heart_gate":(id=="astral" and d.to=="astral_vault") or d.get("created_with","")=="liminal-ii-astral"})
+		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed,"astral_heart_gate":(id=="astral" and d.to=="astral_vault") or d.get("created_with","")=="liminal-ii-astral","dark_arch":id=="dark_underpass" or d.to=="dark_underpass"})
 		if (id=="road" and d.to=="motel") or (id=="clearing" and d.to=="relay") or (id=="listening_gorge" and d.to=="listening_vault"):
 			var mark=portal.get_meta("physical_threshold");mark.landmark="landmark-motor-lodge-v2" if id=="road" else "lastcall-house" if id=="listening_gorge" else "landmark-relay-station-v2";portal.set_meta("physical_threshold",mark)
 		refresh_portal(portal,not d.has("gate"))
@@ -139,6 +141,36 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 		install_routework(objects,id,m)
 	if not m.get("reconstruction",[]).is_empty():install_partitions(world,objects,m)
 	install_narrative_props(objects,m)
+	install_realm_restoration(floor,objects,id,m)
+func install_realm_restoration(floor:Node2D,objects:Node2D,id:String,m:Dictionary):
+	var layouts={
+		"dark_underpass":[["dark-signal-facade",4,6,126],["dark-signal-facade",32,3,126],["expedition-brick-shop",8,14,115],["expedition-railcar",30,19,130]],
+		"dark_signal_house":[["dark-signal-facade",7,4,145],["dark-signal-facade",25,4,145],["dark-switchgear-bank",12,6,86],["dark-switchgear-bank",20,9,86]],
+		"dark_lost_property":[["dark-lost-counter",9,2,144]]}
+	# Reuse established black-stone artwork on the remaining schematic
+	# Astral reference and reflected doorway. These remain identical points.
+	if id in ["astral_archive","astral_gallery"]:
+		for row in [["archive-repeat","astral-position-archive",36],["gallery-extra","astral-threshold-painterly",52]]:
+			var actor=objects.get_node_or_null("Point_"+row[0]) as Sprite2D
+			if actor:
+				var art=load(ROOT+row[1]+".png") as Texture2D
+				actor.texture=art;actor.scale=Vector2.ONE*float(row[2])/art.get_height();actor.offset=Vector2(0,-art.get_height()*.5);actor.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	if not layouts.has(id):return
+	if id=="dark_signal_house":
+		var patch=objects.get_node_or_null("Point_signal-patchboard") as Sprite2D
+		if patch:
+			var asset=load(ROOT+"dark-switchgear-bank.png") as Texture2D;patch.texture=asset;patch.scale=Vector2.ONE*51.0/asset.get_height();patch.offset=Vector2(0,-asset.get_height()*.5);patch.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var deco=floor.get_node_or_null("ArtDirection")
+	if deco and id=="dark_signal_house":
+		for i in [0,3]:
+			var old=deco.get_node_or_null("Dressing_%02d"%i)
+			if old:old.hide()
+	for row in layouts[id]:
+		if m.walk[int(row[2])*int(m.width)+int(row[1])]:continue
+		var tex=load(ROOT+row[0]+".png") as Texture2D
+		if tex==null:continue
+		var s=Sprite2D.new();s.name="RealmRestoration_"+row[0]+"_"+str(row[1]);s.texture=tex;s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		s.position=Vector2(row[1]*CELL+12,row[2]*CELL+23);s.scale=Vector2.ONE*float(row[3])/tex.get_width();s.offset=Vector2(0,-tex.get_height()*.5);floor.add_child(s)
 func install_routework(objects:Node2D,id:String,m:Dictionary):
 	# Every replacement is anchored to an existing authoritative interactable.
 	# The wagon is the sole new point; its position is defined by reference.json.

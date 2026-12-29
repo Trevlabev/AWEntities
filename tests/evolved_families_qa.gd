@@ -21,8 +21,8 @@ func go_zone(s:State,id:String)->bool:
 func run():
  var sample=State.new()
  ck(sample.data.entities.size()==151,"canonical registry retained")
- ck(sample.data.family_progression.size()==14,"14 fully illustrated families")
- ck(sample.data.interstice_experiments.size()==39,"39 authored native specimen experiments")
+ ck(sample.data.family_progression.size()==15,"15 fully illustrated families")
+ ck(sample.data.interstice_experiments.size()==41,"41 authored native specimen experiments")
  var counted=0
  for fid in sample.data.family_progression:
   var f=sample.data.family_progression[fid]
@@ -61,7 +61,7 @@ func run():
    ck(loaded and restored.g.reserve[0]==u and restored.g.vestibule==s.g.vestibule,"restore exact evolution "+next)
   ck(not s.manifestation_details(0,true).ready and not s.manifest_partner(0,true).ok,"final form does not overflow "+fid)
   ck(s.return_from_interstice().ok and s.g.map=="motel" and s.position()==Vector2i(5,8),"physical origin preserved "+fid)
- ck(counted==37,"37 family forms and two singular illustrated species")
+ ck(counted==39,"39 family forms and two singular illustrated species")
  # A genuine captured creature from the 0.41 habitat journey; real numeric
  # evolution experience earned through the actual XP award path, not level assignment.
  var capture_path="/tmp/awe-p6/data/godot/app_userdata/AWEntities- IRREGULAR/bound-astral-AWE-016.json"

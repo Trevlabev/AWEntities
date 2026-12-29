@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.43.0 Alpha — Living Relations.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.44.0 Alpha — Realm Reverberation.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
 
@@ -7,6 +7,14 @@ The current alpha retains LIMINAL and GENESIS and introduces the first integrate
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.44 Alpha — REALM REVERBERATION
+
+- Restored the original Astral mineral terrace and ivory void aesthetic across Archive, Gallery and Tribunal; Dark Place Underpass, Signal House and Lost Property now use the original wet pavement, warm reflected lamps, station masonry and railway material vocabulary. The exact expanded walk masks and chapter routes remain unchanged.
+- Six new original rendered assets include architectural Dark Place props and dramatic second forms for Phantaxis and Broadcastor. Three named chapter bosses have ascending level and health reserves, authored phase tactics, and a single state-authoritative reconstitution. Evidence-led alternatives remain intact.
+- Default-on ordinary ecology physically moves individuals on committed walking; walking into them initiates the encounter, and contained or defeated individuals leave the map. Individual authored encounters stay absent after save/reload. Regional creatures can reappear as new specimens after cooldown; fleeing returns the existing unbound specimen. The optional roaming preference remains available.
+- Hingelet and Elsewhere join the existing canonical 151-species registry as realized artwork and progression, not new IDs. Hingelet has its own protagonist-led spatial exposure ritual in the Archive and an individual Interstice response.
+- Five founder-produced recordings (“Coordinates of Absence,” “The Space Between Angles,” “The Last Street,” “We Have Been Here Before,” and “Lost Property”) are selected by actual realm location and the repeating street state. Other existing cues follow distinct regions and resolution states. Dedicated boss music remains, with Axiom of Violence for Phantaxis’s second phase. Platform Three’s new recording remains a pending candidate until its loop seam qualifies. Several narrative exchanges in both dimensional chapters are rewritten for clearer character stakes.
 
 ## 0.43 Alpha — LIVING RELATIONS
 

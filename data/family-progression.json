@@ -333,7 +333,7 @@
         ]
       ],
       "requirement_text": {
-        "return_call": "Complete Ringring\u2019s direct binding ritual or record its return-tone experiment."
+        "return_call": "Complete Ringring’s direct binding ritual or record its return-tone experiment."
       }
     },
     "FAM-022": {
@@ -512,6 +512,41 @@
         ]
       ],
       "requirement_text": {}
+    },
+    "FAM-041": {
+      "forms": [
+        "AWE-101",
+        "AWE-102"
+      ],
+      "levels": [
+        12
+      ],
+      "evidence": [
+        "intention_route"
+      ],
+      "role": "intent-dependent destinations",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 2,
+        "sp": 2,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Hinge Lock"
+        ],
+        [
+          "Hinge Lock",
+          "Doorway Slip",
+          "Impossible Angle"
+        ]
+      ],
+      "requirement_text": {
+        "intention_route": "Complete Hingelet’s direct ritual or document its individual Interstice route experiment."
+      }
     }
   }
 }

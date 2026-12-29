@@ -1,0 +1,61 @@
+{
+  "revision": "realm-restoration: same original palette and material recipe; exact canonical walk mask; no collision edits",
+  "original_reference": [
+    "floor-astral.webp",
+    "floor-astral-approach.webp",
+    "floor-astral-vault.webp",
+    "floor-dark-street.webp",
+    "floor-dark-station.webp",
+    "floor-dark-platform.webp"
+  ],
+  "runtime": {
+    "assets/world/dressing/floor-astral-archive.webp": {
+      "sha256": "0e658cf0d5ea00af4b1fe68248000c8cb8ea3bc79be54c7208137ab2ded4e046",
+      "size": [
+        1728,
+        1200
+      ],
+      "walk_cells": 366
+    },
+    "assets/world/dressing/floor-astral-gallery.webp": {
+      "sha256": "bbe76121927188da66c3153446140af3ff9742fd0e7c5f123b5f0dc01f02911c",
+      "size": [
+        1728,
+        1248
+      ],
+      "walk_cells": 383
+    },
+    "assets/world/dressing/floor-astral-tribunal.webp": {
+      "sha256": "af720f0e06b1d3126bdb9b87c13d08d71b84f74a4c4875856dcd832ae8171618",
+      "size": [
+        1824,
+        1296
+      ],
+      "walk_cells": 438
+    },
+    "assets/world/dressing/floor-dark-underpass.webp": {
+      "sha256": "b6d8abe22a4b7471a1cb424d74cb9458597fc077a390acb3a3448d49d6b013a1",
+      "size": [
+        1680,
+        1152
+      ],
+      "walk_cells": 281
+    },
+    "assets/world/dressing/floor-dark-signal-house.webp": {
+      "sha256": "586204f3cea30f33b1eca970e96209bd33575f0d81cc73516e181bdd3cc60596",
+      "size": [
+        1584,
+        1200
+      ],
+      "walk_cells": 365
+    },
+    "assets/world/dressing/floor-dark-lost-property.webp": {
+      "sha256": "d0753e7dd11c7a1e340016687df24e5ae397af913552eb5887255297002a253e",
+      "size": [
+        912,
+        672
+      ],
+      "walk_cells": 112
+    }
+  }
+}

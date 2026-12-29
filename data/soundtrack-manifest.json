@@ -2395,5 +2395,515 @@
       "sampledRMS": 0.153043172997587,
       "nonfiniteSampleCount": 0
     }
+  },
+  {
+    "source": {
+      "filename": "Coordinates of Absence.wav",
+      "sha256": "b0e171b2e697c1799657c3ca7275f9a15bc20ada5111f3e3aafe8d17af06883a",
+      "size": 33490218,
+      "driveFileId": "1EtYLCvXhm0X1TL0wKM17yJmTHkQQ64-O"
+    },
+    "sourceLUFS": -13.97,
+    "sourceTruePeak": 0.07,
+    "sourceLRA": 9.3,
+    "sampleClippedCount": 835,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceDuration": 170.816,
+    "originalPreserved": true,
+    "sha256": "13d9c31811c98533c6e1158e653b7e05d2a84b2667bb6de6ccf16a71ae9a0427",
+    "runtimeBytes": 2245160,
+    "runtimeSamples": 6614400,
+    "runtimeDuration": 137.8,
+    "runtimeLUFS": -18.25,
+    "runtimeTruePeak": -3.58,
+    "runtimeLRA": 9.0,
+    "gainDb": -4.029999999999999,
+    "loop": {
+      "enabled": true,
+      "startSample": 1334400,
+      "endSample": 6614400,
+      "startSec": 27.8,
+      "endSec": 137.8,
+      "crossfadeSamples": 11520,
+      "featureMismatchScore": 0.09638469180858995,
+      "decodedSeamDelta": 0.003857717616483569,
+      "local99thAdjacentDelta": 0.01288672536611557,
+      "signalContinuityVerified": true,
+      "loopVerified": true,
+      "scope": "Actual Godot Vorbis decoder: three complete loop cycles and measured seam continuity; musical audition pending"
+    },
+    "auditionStatus": "human audible inspection pending",
+    "id": "AWE-OST-REALM-astral_coordinates",
+    "key": "astral_coordinates",
+    "title": "Coordinates of Absence",
+    "status": "PLAYBACK_VERIFIED",
+    "asset": "astral_coordinates.ogg",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original audio authorized for integration",
+    "placement": "astral_coordinates",
+    "nativeDecoderEvidence": {
+      "audioId": "AWE-OST-REALM-astral_coordinates",
+      "completeCyclesAfterInitialWrap": 3,
+      "key": "astral_coordinates",
+      "loop": true,
+      "loopStart": 27.8,
+      "manifestEndpoint": 137.8,
+      "mixRate": 44100.0,
+      "nativeSeam": {
+        "boundaryFrame": 11022,
+        "humanMusicalAudition": "pending",
+        "local99thAdjacentDelta": 0.0154643580317497,
+        "nativeSeamWindowPeak": 0.0113131962716579,
+        "preSeamMaximumDifference": 0.0,
+        "threshold": 0.0309287160634995
+      },
+      "nonfiniteSampleCount": 0,
+      "renderedFrames": 19406848,
+      "sampledMaxMagnitude": 0.651400089263916,
+      "sampledRMS": 0.112734758411383,
+      "sourceDuration": 137.800003051758,
+      "sourceSHA256": "13d9c31811c98533c6e1158e653b7e05d2a84b2667bb6de6ccf16a71ae9a0427",
+      "wraps": [
+        {
+          "frame": 4857856,
+          "loop": 1,
+          "positionAfterChunk": 27.9546666666667,
+          "positionBeforeChunk": 137.770666666667,
+          "wrapChunkPeakDelta": 0.0588807463645935
+        },
+        {
+          "frame": 9707520,
+          "loop": 2,
+          "positionAfterChunk": 27.9253333333333,
+          "positionBeforeChunk": 137.738666666667,
+          "wrapChunkPeakDelta": 0.0585156828165054
+        },
+        {
+          "frame": 14557184,
+          "loop": 3,
+          "positionAfterChunk": 27.8933333333333,
+          "positionBeforeChunk": 137.706666666667,
+          "wrapChunkPeakDelta": 0.0274700373411179
+        },
+        {
+          "frame": 19406848,
+          "loop": 4,
+          "positionAfterChunk": 27.8613333333333,
+          "positionBeforeChunk": 137.674666666667,
+          "wrapChunkPeakDelta": 0.0274943150579929
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "filename": "The Space Between Angles.wav",
+      "sha256": "da0035b4a6b32c98262e408fa445e8b1cd1ea17df072eb30726b48a0f778dd8d",
+      "size": 46844190,
+      "driveFileId": "1kLc5b3L8JanlyB2-iCW3VHQYJZPra-Km"
+    },
+    "sourceLUFS": -13.97,
+    "sourceTruePeak": 0.22,
+    "sourceLRA": 6.4,
+    "sampleClippedCount": 303,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceDuration": 240.16,
+    "originalPreserved": true,
+    "sha256": "969504af037a239ac09d417d6b1585115114f2ebd0e477f520b85a7137535f91",
+    "runtimeBytes": 2802039,
+    "runtimeSamples": 8616000,
+    "runtimeDuration": 179.5,
+    "runtimeLUFS": -18.55,
+    "runtimeTruePeak": -3.75,
+    "runtimeLRA": 10.7,
+    "gainDb": -4.029999999999999,
+    "loop": {
+      "enabled": true,
+      "startSample": 1214400,
+      "endSample": 8616000,
+      "startSec": 25.3,
+      "endSec": 179.5,
+      "crossfadeSamples": 11520,
+      "featureMismatchScore": 0.12187184115778103,
+      "decodedSeamDelta": 0.0024765655398368835,
+      "local99thAdjacentDelta": 0.00756865693256259,
+      "signalContinuityVerified": true,
+      "loopVerified": true,
+      "scope": "Actual Godot Vorbis decoder: three complete loop cycles and measured seam continuity; musical audition pending"
+    },
+    "auditionStatus": "human audible inspection pending",
+    "id": "AWE-OST-REALM-astral_angles",
+    "key": "astral_angles",
+    "title": "The Space Between Angles",
+    "status": "PLAYBACK_VERIFIED",
+    "asset": "astral_angles.ogg",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original audio authorized for integration",
+    "placement": "astral_angles",
+    "nativeDecoderEvidence": {
+      "audioId": "AWE-OST-REALM-astral_angles",
+      "completeCyclesAfterInitialWrap": 3,
+      "key": "astral_angles",
+      "loop": true,
+      "loopStart": 25.3,
+      "manifestEndpoint": 179.5,
+      "mixRate": 44100.0,
+      "nativeSeam": {
+        "boundaryFrame": 11022,
+        "humanMusicalAudition": "pending",
+        "local99thAdjacentDelta": 0.00881553068757057,
+        "nativeSeamWindowPeak": 0.00265509635210037,
+        "preSeamMaximumDifference": 0.0,
+        "threshold": 0.02
+      },
+      "nonfiniteSampleCount": 0,
+      "renderedFrames": 27205632,
+      "sampledMaxMagnitude": 0.643834412097931,
+      "sampledRMS": 0.106614254830398,
+      "sourceDuration": 179.5,
+      "sourceSHA256": "969504af037a239ac09d417d6b1585115114f2ebd0e477f520b85a7137535f91",
+      "wraps": [
+        {
+          "frame": 6807552,
+          "loop": 1,
+          "positionAfterChunk": 25.4653333333333,
+          "positionBeforeChunk": 179.481333333333,
+          "wrapChunkPeakDelta": 0.0522716119885445
+        },
+        {
+          "frame": 13606912,
+          "loop": 2,
+          "positionAfterChunk": 25.444,
+          "positionBeforeChunk": 179.46,
+          "wrapChunkPeakDelta": 0.0522010400891304
+        },
+        {
+          "frame": 20406272,
+          "loop": 3,
+          "positionAfterChunk": 25.4253333333333,
+          "positionBeforeChunk": 179.438666666667,
+          "wrapChunkPeakDelta": 0.0520065128803253
+        },
+        {
+          "frame": 27205632,
+          "loop": 4,
+          "positionAfterChunk": 25.404,
+          "positionBeforeChunk": 179.417333333333,
+          "wrapChunkPeakDelta": 0.0521984584629536
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "filename": "The Last Street.wav",
+      "sha256": "c54c47fdd225001d42fcb4fdc451a64e11538e2c4947800f10108f37e57eb13e",
+      "size": 46865498,
+      "driveFileId": "1lFwyOIoPBpQO2eV2QjklvhJB3M-9zs0Y"
+    },
+    "sourceLUFS": -13.97,
+    "sourceTruePeak": 0.77,
+    "sourceLRA": 2.5,
+    "sampleClippedCount": 234,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceDuration": 240.16,
+    "originalPreserved": true,
+    "sha256": "fb016cb97e28ab6cc7d40b5332d1a3abba2650533f55bc9c84e70a1b8d31400b",
+    "runtimeBytes": 3218900,
+    "runtimeSamples": 9835200,
+    "runtimeDuration": 204.9,
+    "runtimeLUFS": -18.05,
+    "runtimeTruePeak": -2.8,
+    "runtimeLRA": 2.5,
+    "gainDb": -4.029999999999999,
+    "loop": {
+      "enabled": true,
+      "startSample": 993600,
+      "endSample": 9835200,
+      "startSec": 20.7,
+      "endSec": 204.9,
+      "crossfadeSamples": 11520,
+      "featureMismatchScore": 0.04522730863344667,
+      "decodedSeamDelta": 0.016372622922062874,
+      "local99thAdjacentDelta": 0.015574482269585133,
+      "signalContinuityVerified": true,
+      "loopVerified": true,
+      "scope": "Actual Godot Vorbis decoder: three complete loop cycles and measured seam continuity; musical audition pending"
+    },
+    "auditionStatus": "human audible inspection pending",
+    "id": "AWE-OST-REALM-dark_last_street",
+    "key": "dark_last_street",
+    "title": "The Last Street",
+    "status": "PLAYBACK_VERIFIED",
+    "asset": "dark_last_street.ogg",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original audio authorized for integration",
+    "placement": "dark_last_street",
+    "nativeDecoderEvidence": {
+      "audioId": "AWE-OST-REALM-dark_last_street",
+      "completeCyclesAfterInitialWrap": 3,
+      "key": "dark_last_street",
+      "loop": true,
+      "loopStart": 20.7,
+      "manifestEndpoint": 204.9,
+      "mixRate": 44100.0,
+      "nativeSeam": {
+        "boundaryFrame": 11023,
+        "humanMusicalAudition": "pending",
+        "local99thAdjacentDelta": 0.017504321411252,
+        "nativeSeamWindowPeak": 0.016988268122077,
+        "preSeamMaximumDifference": 0.0,
+        "threshold": 0.035008642822504
+      },
+      "nonfiniteSampleCount": 0,
+      "renderedFrames": 32497664,
+      "sampledMaxMagnitude": 0.677001476287842,
+      "sampledRMS": 0.112140805033051,
+      "sourceDuration": 204.899993896484,
+      "sourceSHA256": "fb016cb97e28ab6cc7d40b5332d1a3abba2650533f55bc9c84e70a1b8d31400b",
+      "wraps": [
+        {
+          "frame": 8126464,
+          "loop": 1,
+          "positionAfterChunk": 20.772,
+          "positionBeforeChunk": 204.788,
+          "wrapChunkPeakDelta": 0.087931863963604
+        },
+        {
+          "frame": 16252928,
+          "loop": 2,
+          "positionAfterChunk": 20.844,
+          "positionBeforeChunk": 204.86,
+          "wrapChunkPeakDelta": 0.0506916418671608
+        },
+        {
+          "frame": 24371200,
+          "loop": 3,
+          "positionAfterChunk": 20.732,
+          "positionBeforeChunk": 204.745333333333,
+          "wrapChunkPeakDelta": 0.162607550621033
+        },
+        {
+          "frame": 32497664,
+          "loop": 4,
+          "positionAfterChunk": 20.8013333333333,
+          "positionBeforeChunk": 204.817333333333,
+          "wrapChunkPeakDelta": 0.0514965429902077
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "filename": "We Have Been Here Before.wav",
+      "sha256": "08eefb60eb3edd81c1a15612c0b121b80393adfa1dc6697b716f518df197006e",
+      "size": 41424210,
+      "driveFileId": "1RE5NVqWb9aZDcBgq6tn4pziCKB_U6eMD"
+    },
+    "sourceLUFS": -13.96,
+    "sourceTruePeak": 0.26,
+    "sourceLRA": 7.6,
+    "sampleClippedCount": 600,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceDuration": 211.264,
+    "originalPreserved": true,
+    "sha256": "b08b9e93a55900b4827db9e399a904f903272983c18470fe5057857951b0f083",
+    "runtimeBytes": 2693101,
+    "runtimeSamples": 8457600,
+    "runtimeDuration": 176.2,
+    "runtimeLUFS": -17.73,
+    "runtimeTruePeak": -3.32,
+    "runtimeLRA": 7.9,
+    "gainDb": -4.039999999999999,
+    "loop": {
+      "enabled": true,
+      "startSample": 777600,
+      "endSample": 8457600,
+      "startSec": 16.2,
+      "endSec": 176.2,
+      "crossfadeSamples": 11520,
+      "featureMismatchScore": 0.029872909446556673,
+      "decodedSeamDelta": 0.009403564035892487,
+      "local99thAdjacentDelta": 0.00995982438325882,
+      "signalContinuityVerified": true,
+      "loopVerified": true,
+      "scope": "Actual Godot Vorbis decoder: three complete loop cycles and measured seam continuity; musical audition pending"
+    },
+    "auditionStatus": "human audible inspection pending",
+    "id": "AWE-OST-REALM-dark_repeat",
+    "key": "dark_repeat",
+    "title": "We Have Been Here Before",
+    "status": "PLAYBACK_VERIFIED",
+    "asset": "dark_repeat.ogg",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original audio authorized for integration",
+    "placement": "dark_repeat",
+    "nativeDecoderEvidence": {
+      "audioId": "AWE-OST-REALM-dark_repeat",
+      "completeCyclesAfterInitialWrap": 3,
+      "key": "dark_repeat",
+      "loop": true,
+      "loopStart": 16.2,
+      "manifestEndpoint": 176.2,
+      "mixRate": 44100.0,
+      "nativeSeam": {
+        "boundaryFrame": 11023,
+        "humanMusicalAudition": "pending",
+        "local99thAdjacentDelta": 0.0118228048086166,
+        "nativeSeamWindowPeak": 0.00973156839609146,
+        "preSeamMaximumDifference": 0.0,
+        "threshold": 0.0236456096172333
+      },
+      "nonfiniteSampleCount": 0,
+      "renderedFrames": 28229632,
+      "sampledMaxMagnitude": 0.664035737514496,
+      "sampledRMS": 0.114321230479287,
+      "sourceDuration": 176.199996948242,
+      "sourceSHA256": "b08b9e93a55900b4827db9e399a904f903272983c18470fe5057857951b0f083",
+      "wraps": [
+        {
+          "frame": 7061504,
+          "loop": 1,
+          "positionAfterChunk": 16.3253333333333,
+          "positionBeforeChunk": 176.138666666667,
+          "wrapChunkPeakDelta": 0.0345199108123779
+        },
+        {
+          "frame": 14114816,
+          "loop": 2,
+          "positionAfterChunk": 16.2613333333333,
+          "positionBeforeChunk": 176.077333333333,
+          "wrapChunkPeakDelta": 0.0557990521192551
+        },
+        {
+          "frame": 21168128,
+          "loop": 3,
+          "positionAfterChunk": 16.2,
+          "positionBeforeChunk": 176.013333333333,
+          "wrapChunkPeakDelta": 0.0539474934339523
+        },
+        {
+          "frame": 28229632,
+          "loop": 4,
+          "positionAfterChunk": 16.3226666666667,
+          "positionBeforeChunk": 176.136,
+          "wrapChunkPeakDelta": 0.0350678116083145
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "filename": "Lost Property.wav",
+      "sha256": "949e262617bc2824945b46f7c9cf75b43d919a1bba89df01caede8db1e95b792",
+      "size": 34580648,
+      "driveFileId": "1odkbRrR-rYZLnxrFB8FWhnsVKFKtdHZv"
+    },
+    "sourceLUFS": -13.98,
+    "sourceTruePeak": 0.02,
+    "sourceLRA": 8.2,
+    "sampleClippedCount": 13,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceDuration": 176.53333333333333,
+    "originalPreserved": true,
+    "sha256": "f5f8f707d69b629c3e3432501616b15307fff47d99c5e78816979126104612d2",
+    "runtimeBytes": 1950307,
+    "runtimeSamples": 5918400,
+    "runtimeDuration": 123.3,
+    "runtimeLUFS": -18.89,
+    "runtimeTruePeak": -4.88,
+    "runtimeLRA": 8.4,
+    "gainDb": -5.02,
+    "loop": {
+      "enabled": true,
+      "startSample": 1310400,
+      "endSample": 5918400,
+      "startSec": 27.3,
+      "endSec": 123.3,
+      "crossfadeSamples": 11520,
+      "featureMismatchScore": 0.054782600550231556,
+      "decodedSeamDelta": 0.01683976873755455,
+      "local99thAdjacentDelta": 0.01788632571697235,
+      "signalContinuityVerified": true,
+      "loopVerified": true,
+      "scope": "Actual Godot Vorbis decoder: three complete loop cycles and measured seam continuity; musical audition pending"
+    },
+    "auditionStatus": "human audible inspection pending",
+    "id": "AWE-OST-REALM-dark_lost_property",
+    "key": "dark_lost_property",
+    "title": "Lost Property",
+    "status": "PLAYBACK_VERIFIED",
+    "asset": "dark_lost_property.ogg",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original audio authorized for integration",
+    "placement": "dark_lost_property",
+    "nativeDecoderEvidence": {
+      "audioId": "AWE-OST-REALM-dark_lost_property",
+      "completeCyclesAfterInitialWrap": 3,
+      "key": "dark_lost_property",
+      "loop": true,
+      "loopStart": 27.3,
+      "manifestEndpoint": 123.3,
+      "mixRate": 44100.0,
+      "nativeSeam": {
+        "boundaryFrame": 11022,
+        "humanMusicalAudition": "pending",
+        "local99thAdjacentDelta": 0.0196701735258102,
+        "nativeSeamWindowPeak": 0.0233911573886871,
+        "preSeamMaximumDifference": 0.0,
+        "threshold": 0.0393403470516205
+      },
+      "nonfiniteSampleCount": 0,
+      "renderedFrames": 16941056,
+      "sampledMaxMagnitude": 0.566491842269897,
+      "sampledRMS": 0.0892997212256383,
+      "sourceDuration": 123.300003051758,
+      "sourceSHA256": "f5f8f707d69b629c3e3432501616b15307fff47d99c5e78816979126104612d2",
+      "wraps": [
+        {
+          "frame": 4235264,
+          "loop": 1,
+          "positionAfterChunk": 27.3373333333333,
+          "positionBeforeChunk": 123.153333333333,
+          "wrapChunkPeakDelta": 0.0386592671275139
+        },
+        {
+          "frame": 8470528,
+          "loop": 2,
+          "positionAfterChunk": 27.3746666666667,
+          "positionBeforeChunk": 123.188,
+          "wrapChunkPeakDelta": 0.0390400514006615
+        },
+        {
+          "frame": 12705792,
+          "loop": 3,
+          "positionAfterChunk": 27.412,
+          "positionBeforeChunk": 123.225333333333,
+          "wrapChunkPeakDelta": 0.0271712616086006
+        },
+        {
+          "frame": 16941056,
+          "loop": 4,
+          "positionAfterChunk": 27.4493333333333,
+          "positionBeforeChunk": 123.262666666667,
+          "wrapChunkPeakDelta": 0.0265520084649324
+        }
+      ]
+    }
   }
 ]

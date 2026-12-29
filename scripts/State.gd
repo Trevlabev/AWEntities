@@ -1,5 +1,6 @@
 extends RefCounted
 const Ecology=preload("res://scripts/HabitatEcology.gd")
+const Population=preload("res://scripts/FieldPopulation.gd")
 const ReturnSpine=preload("res://scripts/ReturnSpine.gd")
 const AstralTopology=preload("res://scripts/AstralTopology.gd")
 const DarkTopology=preload("res://scripts/DarkTopology.gd")
@@ -26,6 +27,7 @@ const Cases=preload("res://scripts/CaseRules.gd")
 const Artifacts=preload("res://scripts/ArtifactRituals.gd")
 const Phenomena=preload("res://scripts/EncounterPhenomena.gd")
 const Rules=preload("res://scripts/BattleRules.gd")
+const Bosses=preload("res://scripts/BossEscalation.gd")
 const Progression=preload("res://scripts/EntityProgression.gd")
 var data: Dictionary
 var case_definitions:Dictionary
@@ -113,6 +115,7 @@ func new_case():
 	g.directExposure=DirectExposure.fresh()
 	g.xpShare=true
 	g.ecology=Ecology.fresh(1+posmod(Time.get_ticks_usec(),Ecology.MOD-1))
+	g.fieldPopulation=Population.fresh()
 	g.supplies=INITIAL_SUPPLIES.duplicate(true)
 	g.liminalChapter=Liminal.fresh()
 	g.returnSpine=ReturnSpine.fresh()
@@ -183,6 +186,8 @@ func first_astral_rupture()->bool:return causal_return() and g.returnSpine.ruptu
 func return_blocks_door(d:Dictionary)->bool:
 	return causal_return() and g.returnSpine.ruptured and d.to=="expedition" and (str(g.map).begins_with("astral") and not g.returnSpine.returned or str(g.map).begins_with("dark_") and flag("darkFiled") and not g.returnSpine.dark_exit)
 func point_available(id:String)->bool:
+	if g.fieldPopulation.resolved.has(str(g.map)+":"+id):return false
+	if id=="wild101" and g.directExposure.resolved.has(str(g.map)+":"+id):return false
 	if DarkTopology.MAPS.has(g.map):
 		if not dark_expanded():return false
 		if id=="underpass-chalk":return g.darkTopology.light!=null
@@ -225,7 +230,10 @@ func habitat_point()->Dictionary:
 	if spawn==null:return {}
 	return {"id":"wild-habitat-"+str(spawn.serial),"x":spawn.x,"y":spawn.y,"kind":"wild","entity":spawn.species,"asset":spawn.species+"-front","label":data.entities[spawn.species].name+" · WILD","habitat":true}
 func field_points()->Array:
-	var points=map_data().points.duplicate()
+	var points=[]
+	for p in map_data().points:
+		if g.fieldPopulation.resolved.has(Population.site(str(g.map),p)) or (p.id=="wild101" and g.directExposure.resolved.has(Population.site(str(g.map),p))):continue
+		points.append(Population.projected(g.fieldPopulation,str(g.map),p))
 	var spawn=habitat_point()
 	if not spawn.is_empty():points.append(spawn)
 	return points
@@ -237,6 +245,7 @@ func habitat_candidates()->Array:
 	var reached={origin:0};var queue=[origin];var cursor=0;var candidates=[]
 	var blocked={}
 	for p in m.points:blocked[Vector2i(p.x,p.y)]=true
+	for p in field_points():blocked[Vector2i(p.x,p.y)]=true
 	for d in m.doors:blocked[Vector2i(d.x,d.y)]=true
 	while cursor<queue.size():
 		var pos:Vector2i=queue[cursor];cursor+=1
@@ -257,13 +266,22 @@ func habitat_candidates()->Array:
 	return candidates
 func advance_ecology():
 	if not g.ecology.enabled or not habitats.has(g.map) or not flag("deployed") or g.party.is_empty() or g.party[0].hp<=0:return
-	if g.ecology.regions.get(g.map,{}).get("spawn")!=null:return
-	g.ecology=Ecology.step(g.ecology,g.map,habitats[g.map],habitat_candidates(),position())
+	var spawn=habitat_point()
+	if spawn.is_empty():
+		g.ecology=Ecology.step(g.ecology,g.map,habitats[g.map],habitat_candidates(),position())
+	elif (int(g.steps)+1)%2==0:
+		var blocked=[]
+		for p in field_points():
+			if not p.get("habitat",false):blocked.append(Vector2i(p.x,p.y))
+		for p in map_data().points:
+			blocked.append(Vector2i(p.x,p.y))
+		for d in map_data().doors:blocked.append(Vector2i(d.x,d.y))
+		g.ecology=Ecology.roam(g.ecology,str(g.map),map_data(),blocked,position())
+		var moved=habitat_point()
+		if not moved.is_empty() and Vector2i(moved.x,moved.y)==position():interact(str(moved.id))
 func point_at(pos: Vector2i) -> Dictionary:
-	for p in map_data().points:
+	for p in field_points():
 		if point_available(str(p.id)) and Vector2i(p.x,p.y)==pos: return p
-	var habitat=habitat_point()
-	if not habitat.is_empty() and Vector2i(habitat.x,habitat.y)==pos:return habitat
 	return {}
 func door_open(d:Dictionary)->bool:
 	if d.is_empty() or not door_visible(d):return false
@@ -283,7 +301,8 @@ func visit(map_id: String):
 	if not g.visited.has(map_id):g.visited.append(map_id)
 func step(dx: int,dy: int) -> bool:
 	if direct_exposure_active() or g.battle!=null or elevator_in_transit() or lab_intro_pending() or abs(dx)+abs(dy)!=1:return false
-	var p=position()+Vector2i(dx,dy)
+	var previous=position()
+	var p=previous+Vector2i(dx,dy)
 	g.dir="right" if dx>0 else "left" if dx<0 else "down" if dy>0 else "up"
 	if not valid_cell(p,map_data()):
 		if g.map=="annex" and p==Vector2i(9,6) and not flag("annexSolved"):note("The shutter holds. Align the three seals first.")
@@ -313,11 +332,18 @@ func step(dx: int,dy: int) -> bool:
 		if lab_entry:g.labIntro="pending"
 		if boarded:g.elevatorEvent.stage="transit"
 		note("Entered "+data.maps[g.map].name)
-	elif not point_at(p).is_empty() and not point_at(p).get("habitat",false):return false
 	else:
+		var obstacle=point_at(p)
+		var contact=not obstacle.is_empty() and (obstacle.get("habitat",false) or obstacle.get("roaming",false)) and g.ecology.enabled and flag("deployed") and g.party.any(func(u):return u.hp>0)
+		if not obstacle.is_empty() and not contact:return false
 		g.x=p.x;g.y=p.y
 		step_annex_plate(p)
-		advance_ecology()
+		if contact:
+			var outcome=interact(str(obstacle.id))
+			if outcome.get("kind","")!="battle":g.x=previous.x;g.y=previous.y;return false
+		else:
+			if g.ecology.enabled and flag("deployed"):g.fieldPopulation=Population.patrol(g.fieldPopulation,str(g.map),map_data(),int(g.steps)+1,position(),habitat_point())
+			advance_ecology()
 	g.steps+=1
 	return true
 func property_phase()->int:
@@ -1180,13 +1206,13 @@ func astral_puzzle_action(kind:String,choice:String)->Dictionary:
 	match kind:
 		"archive":
 			g.astralTopology.archive=choice
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Good. One departure, two return addresses. Somebody changed June's destination, not her identity."},{"speaker":"THE UNCOUNTED","role":"","text":"Excess record. One route must be removed."}],"message":"The Archive gateway now leads to the Observation Gallery."}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Wait. The first address is our lab. The second is a station. That's still June's departure number. Someone changed where she was going."},{"speaker":"THE UNCOUNTED","role":"","text":"<ONE ROUTE / ONE RETURN. DISCARD THE OTHER.>"}],"message":"The Archive gateway now leads to the Observation Gallery."}
 		"gallery":
 			g.astralTopology.gallery=choice
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The near and far marks agree. The four suspended slabs have become a physical span."},{"speaker":"RHEA / COMMS","role":"rhea","text":"Walk across slowly. We're seeing the same path here."}],"message":"The near and far observations reveal the physical bridge.","bridge":true}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The stones are moving. I can see the far side now. The two images finally line up."},{"speaker":"RHEA / COMMS","role":"rhea","text":"I can see it too. One step at a time. I'm not losing both of you."}],"message":"The near and far observations reveal the physical bridge.","bridge":true}
 		"tribunal":
 			g.astralTopology.tribunal=choice
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"I can preserve both addresses. One tells me where June left; the other tells me where to look."},{"speaker":"THE UNCOUNTED","role":"","text":"Relation retained. Contradiction persists. Present your witness."},{"speaker":"RHEA / COMMS","role":"rhea","text":"Your partner is still with you. Face the thing at the northern threshold."}],"message":"Both positions are preserved. Phantaxis is revealed."}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"I'm keeping both. If I throw away the first one, how will June find her way home?"},{"speaker":"THE UNCOUNTED","role":"","text":"<REFUSAL / RETENTION. THE WITNESS WILL ANSWER.>"},{"speaker":"RHEA / COMMS","role":"rhea","text":"Look north. Something's moved out from behind the pillar. Stay close to your partner."}],"message":"Both positions are preserved. Phantaxis is revealed."}
 		"guardian":
 			g.astralTopology.guardian_steps.append(choice)
 			if g.astralTopology.guardian_steps.size()==1:
@@ -1200,7 +1226,7 @@ func start_tribunal_battle()->Dictionary:
 	if not astral_expanded() or g.map!="astral_tribunal" or not nearby("tribunal-guardian") or not AstralTopology.guardian_open(g) or g.battle!=null or g.liminalChapter.guardian!=null:return {}
 	if not begin_battle("AWE-110","astral_guardian","Astral Interference",true):return note("Recover a conscious partner before approaching Phantaxis.")
 	g.astralTopology.guardian_steps=[]
-	return {"kind":"battle","pages":[{"speaker":"THE UNCOUNTED","role":"","text":"The two relations persist. The witness may challenge your claim."},{"speaker":"RHEA / COMMS","role":"rhea","text":"Look for the difference between the near image and the actual body, like the Gallery. Don't chase the shadow."}],"message":"Phantaxis manifests.","music_cue":"astral_guardian"}
+	return {"kind":"battle","pages":[{"speaker":"THE UNCOUNTED","role":"","text":"<THE WITNESS / THE ANGLE. MAKE YOUR CLAIM.>"},{"speaker":"RHEA / COMMS","role":"rhea","text":"Remember the lens? Its shadow can lie about where it is. Watch the body. Don't chase the reflection."}],"message":"Phantaxis manifests.","music_cue":"astral_guardian"}
 func guardian_ready()->bool:
 	var b=g.battle
 	return b!=null and b.kind=="astral_guardian" and b.observed and b.scanned and b.synced
@@ -1404,7 +1430,7 @@ func dark_puzzle_action(kind:String,choice:String)->Dictionary:
 			g.darkTopology.circuit.append(choice)
 			if g.darkTopology.circuit.size()==1:
 				return {"ok":true,"complete":false,"message":"Amber ANNOUNCE is isolated at the test relay. White EXIT remains lit. Observe that separate result."}
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","text":"That light stays on even when the announcement stops."},{"speaker":"RECRUIT","role":"","text":"The announcement can't control that exit. We can return from the platform."}],"message":"Independent exit verified. Platform Three doorway is stable."}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","text":"It's still lit. The speaker's off, but the exit light is still lit."},{"speaker":"RECRUIT","role":"","text":"Then we don't have to listen to it. Come on. We've got a way out."}],"message":"Independent exit verified. Platform Three doorway is stable."}
 		"intervention":
 			g.darkTopology.intervention.append(choice)
 			if g.darkTopology.intervention.size()==1:return {"ok":true,"complete":false,"message":"The horn has gone quiet. The white exit light is still powered. June is watching the door."}
@@ -1416,14 +1442,14 @@ func dark_field_interaction(id:String)->Dictionary:
 	if not dark_expanded() or not DarkTopology.MAPS.has(g.map):return {}
 	if not g.observations.has(id):g.observations.append(id)
 	match id:
-		"underpass-june":return realm_page("JUNE","june",["I've walked this way before, but the boards were never here.","That work lamp has its own battery. Your Switch might align the two railings too. We can try either, not the station's power."])
+		"underpass-june":return realm_page("JUNE","june",["I remember those steps. I came down them twice, and both times I ended up back at the telephone. But this time there's a way across.","See that work lamp? It has a battery. We don't need the station to turn it on. Or try your switch against the railing."])
 		"underpass-switch","underpass-lamp":
 			if g.darkTopology.light!=null:return note("The walkway holds. Follow it to the far side.")
 			if not g.observations.has("underpass-june"):return note("Ask June beside the service stairs first. She knows what happens here.")
 			return {"kind":"darkPuzzle","task":"switch" if id=="underpass-switch" else "lamp"}
 		"underpass-chalk":
-			return realm_page("JUNE","june",["That's my mark. Fresh, not the one on Last Street. We really crossed.","The claims office is just up the stairs. I think my bag is inside."])
-		"signal-june":return realm_page("JUNE","june",["Every announcement sounds like a deadline. But there are two different lights here.","Let's find out whether the speaker can actually control the exit."])
+			return realm_page("JUNE","june",["That's my handwriting. I only made this one a minute ago. We haven't been sent back!","There's a claims office upstairs. My bag might be there. I know it sounds stupid, but I want it back."])
+		"signal-june":return realm_page("JUNE","june",["Every time that voice says the train is leaving, I feel like I have to move. Even when I don't want to. Look at those two lights. They're not connected.","If we stop the voice, can we still leave? Please make sure before we go back out there."])
 		"signal-speaker-circuit":return note("The amber ANNOUNCE relay feeds the horn. Its cable does not lead to the exit lamp.")
 		"signal-exit-circuit":return note("The white EXIT breaker has a separate battery. No connection to the horn's amber relay.")
 		"signal-patchboard":
@@ -1436,9 +1462,8 @@ func resolve_dark(choice:String)->Dictionary:
 	if dark_expanded() and (not DarkTopology.ready(g) or (choice=="silence" and g.darkTopology.intervention!=DarkTopology.INTERVENTION_STEPS)):return {"ok":false}
 	if choice=="confront":
 		if not begin_battle("AWE-039","dark_guardian","Broadcast Interference",true):return {"ok":false}
-		var enemy=unit("AWE-039",7);g.battle.enemy=enemy
 		if dark_expanded():g.darkTopology.intervention=[]
-		var r=realm_page("JUNE","june",["There it is, on the speaker. Please be careful. If the exit goes dark, we can still go back the way we came."])
+		var r=realm_page("JUNE","june",["There. It's curled around the loudspeaker. I hate that sound. Please don't let it get between us and the door."])
 		r.kind="battle";r.ok=true;return r
 	if not flag("darkSignal") or g.credits>99999965:return {"ok":false}
 	g.flags.darkFiled=true;g.realmChoices.dark="silence";g.credits+=35
@@ -1693,7 +1718,7 @@ func field_phenomenon_details(id:String)->Dictionary:
 		d.habitat=true;d.recorded=g.ecology.regions[g.map].spawn.read;d.used=false
 	if DirectExposure.SITES.has(key):
 		if g.directExposure.resolved.has(key):return {}
-		d.hint="Ground before answering; attune to the repeated tone, anchor the receiver, then seal the relation. This is a direct ritual, not partner combat."
+		d.hint=str(DirectExposure.SITES[key].get("hint","Ground before answering; attune to the repeated tone, anchor the receiver, then seal the relation. This is a direct ritual, not partner combat."))
 	return d
 func read_field_phenomenon(id:String)->Dictionary:
 	var d=field_phenomenon_details(id)
@@ -2098,10 +2123,10 @@ func interact(id: String) -> Dictionary:
 	if id.begins_with("starter"):
 		if not g.party.is_empty():return note("Your compatibility assignment is already established.")
 		return {"kind":"starter","entity":p.entity,"message":data.entities[p.entity].concept}
-	if id.begins_with("wild"):
+	if p.kind=="wild" and id!="lastcall-carrier":
 		var exposure_site=str(g.map)+":"+id
 		if DirectExposure.SITES.has(exposure_site):
-			if g.directExposure.resolved.has(exposure_site):return note("The payphone is quiet. Your partner has left the repeating call behind.")
+			if g.directExposure.resolved.has(exposure_site):return note(str(DirectExposure.SITES[exposure_site].get("resolved","The payphone is quiet. Your partner has left the repeating call behind.")))
 			if not flag("deployed") or g.party.is_empty():return note("Complete deployment before approaching the receiver.")
 			return {"kind":"directExposureOffer","site":exposure_site,"message":DirectExposure.SITES[exposure_site].intro}
 		if g.party.is_empty():return note("You need a partner before entering containment.")
@@ -2109,8 +2134,10 @@ func interact(id: String) -> Dictionary:
 		var field="Astral Plane" if str(g.map).begins_with("astral") else "Encroaching Darkness" if str(g.map).begins_with("dark_") else "Threshold Intersection" if g.map=="thirteen" or a.has("Threshold") else "Broadcast Interference" if a.has("Memetic") else "Mycelial Network" if a.has("Mold") else "Encroaching Darkness" if a.has("Darkness") else "Standard Environment"
 		if not begin_battle(p.entity,"wild",field,false):return note("Recover your partner before approaching.")
 		var site=str(g.map)+":"+id
+		if not p.get("habitat",false):g.battle.field_origin=site
 		if p.get("habitat",false):
 			var spawn=g.ecology.regions[g.map].spawn
+			g.battle.habitat_spawn=spawn.duplicate(true)
 			var phenotype=str(g.map)+":habitat-"+str(p.entity)
 			if Phenomena.SITES.get(phenotype,"")==p.entity:
 				g.battle.field_site=phenotype;g.battle.field_rules=2
@@ -2514,7 +2541,7 @@ func direct_exposure_details()->Dictionary:
 	var n=DirectExposure.replay(a)
 	if n.is_empty() or n.status!="active":return {}
 	var hazard=p.hazards[int(n.turn)%p.hazards.size()]
-	n.site=a.site;n.name=p.name;n.species=p.get("species","");n.artifact=p.get("artifact",false);n.next=p.sequence[int(n.step)];n.clue=p.clues[int(n.step)];n.hazard=hazard[0];n.damage=hazard[1];n.total=p.sequence.size()
+	n.site=a.site;n.name=p.name;n.species=p.get("species","");n.artifact=p.get("artifact",false);n.visual=p.get("visual","telephone");n.inscribe=p.sequence.has("inscribe");n.next=p.sequence[int(n.step)];n.clue=p.clues[int(n.step)];n.hazard=hazard[0];n.damage=hazard[1];n.total=p.sequence.size()
 	return n
 func direct_exposure_action(action_id:String)->Dictionary:
 	if not direct_exposure_active() or not DirectExposure.valid(g,data):return {"ok":false}
@@ -2527,7 +2554,7 @@ func direct_exposure_action(action_id:String)->Dictionary:
 	if n.status=="bound":
 		if p.get("artifact",false):
 			g.returnSpine.ritual_receipt=a.actions.duplicate();g.returnSpine.ritual_receipt.append(action_id);g.returnSpine.artifact="bound";g.directExposure.active=null;note("The Return Switch is attuned to the independent doorway. No entity was recruited.");return {"ok":true,"status":"bound","artifact":true,"message":last_message}
-		var u=owned_unit(p.species,4)
+		var u=owned_unit(p.species,int(p.get("level",4)))
 		if u.is_empty():return {"ok":false}
 		var destination="party" if g.party.size()<6 else "reserve"
 		if destination=="party":g.party.append(u)
@@ -2536,15 +2563,15 @@ func direct_exposure_action(action_id:String)->Dictionary:
 		g.research[p.species].proof.direct_ritual=true
 		g.directExposure.resolved[a.site]=u.specimen_id
 		g.directExposure.active=null
-		note("Ringring accepts the anchor. The repeating call falls quiet. Bound partner sent to "+destination+".")
-		return {"ok":true,"status":"bound","destination":destination,"specimen":u.specimen_id,"message":last_message}
+		note(str(p.get("success","Ringring accepts the anchor. The repeating call falls quiet."))+" Bound partner sent to "+destination+".")
+		return {"ok":true,"status":"bound","destination":destination,"specimen":u.specimen_id,"species":p.species,"message":last_message}
 	g.directExposure.active=null
 	if n.status=="blackout":
 		var safe=Vector2i(p.safe[0],p.safe[1])
 		if valid_cell(safe,map_data()) and point_at(safe).is_empty() and door_at(safe).is_empty():g.x=safe.x;g.y=safe.y;g.dir="right"
-		note("Vale helps you away from the examination bench. The switch is still anchored. No partner was harmed." if p.get("artifact",false) else "Mara helps you back to the lobby. The call is still repeating. Your partners and investigation are untouched.")
-	else:note("You step back from the examination bench. Nothing was bound." if p.get("artifact",false) else "You step back from the receiver. Nothing was bound.")
-	return {"ok":true,"status":n.status,"message":last_message,"artifact":p.get("artifact",false)}
+		note("Vale helps you away from the examination bench. The switch is still anchored. No partner was harmed." if p.get("artifact",false) else str(p.get("blackout","Mara helps you back to the lobby. The call is still repeating. Your partners and investigation are untouched.")))
+	else:note("You step back from the examination bench. Nothing was bound." if p.get("artifact",false) else str(p.get("withdraw","You step back from the receiver. Nothing was bound.")))
+	return {"ok":true,"status":n.status,"message":last_message,"artifact":p.get("artifact",false),"species":p.get("species","")}
 
 func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	if g.map==Interstice.MAP:return false
@@ -2554,10 +2581,13 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 		if g.party[i].hp>0:active=i;break
 	if active<0:return false
 	g.active=active;learn(id)
-	var e=unit(id,7 if kind=="boss" else 5 if kind=="rival" else 4)
-	if kind=="boss":e.hp=48;e.maxHp=48
+	var profile=Bosses.PROFILES.get(kind,{})
+	var chapter_boss=not profile.is_empty() and profile.id==id
+	var e=unit(id,int(profile.level) if chapter_boss else 5 if kind=="rival" else 4)
+	if chapter_boss:e.hp=int(profile.hp);e.maxHp=int(profile.hp)
 	elif kind=="rival":e.hp=29;e.maxHp=29
-	g.battle={"enemy":e,"trainer":trainer,"kind":kind,"field":field,"turn":0,"observed":false,"synced":false,"suppressed":false,"guard":false,"scanned":false,"repeat":false,"last":"","marked":false,"feared":false,"charging":false,"status":Rules.STATUSES.duplicate(true),"difficulty":g.difficulty,"recent_repeat":false, "first_hits":[],"enemy_queue":[],"opponent_count":1,"opponent_index":0,"defeated":[],"phase":1,"phase_cap":2 if kind=="boss" else 1,"modern":false}
+	g.battle={"enemy":e,"trainer":trainer,"kind":kind,"field":field,"turn":0,"observed":false,"synced":false,"suppressed":false,"guard":false,"scanned":false,"repeat":false,"last":"","marked":false,"feared":false,"charging":false,"status":Rules.STATUSES.duplicate(true),"difficulty":g.difficulty,"recent_repeat":false, "first_hits":[],"enemy_queue":[],"opponent_count":1,"opponent_index":0,"defeated":[],"phase":1,"phase_cap":2 if chapter_boss else 1,"modern":chapter_boss and kind!="boss"}
+	if chapter_boss:g.battle.escalation=true
 	g.battle.xp_members=g.party.map(func(u):return str(u.specimen_id))
 	g.battle.xp_participants=[str(g.party[active].specimen_id)]
 	g.battle.xp_share=g.xpShare
@@ -2584,11 +2614,18 @@ func advance_opponent(b:Dictionary)->Dictionary:
 	b.last="";b.recent_repeat=false;learn(str(b.enemy.id))
 	note("Rhea withdraws "+data.entities[prior].name+" and sends "+data.entities[b.enemy.id].name+".")
 	return {"ok":true,"opponent_changed":true,"enemy_action":"switch","previous":prior,"next":b.enemy.id}
-func shift_boss_phase(b:Dictionary)->Dictionary:
+func shift_boss_phase(b:Dictionary,reconstitute=false)->Dictionary:
+	var profile=Bosses.profile(b)
 	b.phase=2;b.charging=true;b.modern=true;b.turn+=1
-	# The threshold response is an opening rather than an unavoidable hit.
-	note("Carrier inversion. The signal is trying to reconstruct itself. Disrupt the announced surge.")
-	return {"ok":true,"phase_shift":true,"enemy_action":"phase_shift","phase":2}
+	if reconstitute and b.get("escalation",false) and not profile.is_empty():
+		b.enemy=unit(str(profile.id),int(profile.reborn_level))
+		b.enemy.hp=int(profile.reborn_hp);b.enemy.maxHp=int(profile.reborn_hp)
+		b.status.enemy_guard=0;b.status.suppression=0;b.suppressed=false
+		b.observed=false;b.scanned=false;b.synced=false;b.recent_repeat=false;b.last=""
+		note(profile.line)
+		return {"ok":true,"phase_shift":true,"enemy_action":"phase_shift","phase":2,"reborn":true,"phase_label":profile.second,"phase_affinity":profile.cue,"phase_hp":b.enemy.hp,"phase_max_hp":b.enemy.maxHp}
+	note("The signal separates; now expose the intrusion. Disrupt the announced surge.")
+	return {"ok":true,"phase_shift":true,"enemy_action":"phase_shift","phase":2,"phase_label":"CARRIER INVERSION","phase_affinity":"Memetic"}
 func effectiveness(ty:String,ids:Array)->float:return Rules.effectiveness(data,ty,ids)
 func effect(p:Dictionary)->String:return Rules.effect(data,p)
 func field_effect(field:String,ty:String)->float:return Rules.field_effect(field,ty)
@@ -2663,8 +2700,10 @@ func bind_details(anchor:String)->Dictionary:
 func enemy_intent()->Dictionary:
 	if g.battle==null:return {}
 	var b=g.battle
+	if b.kind=="astral_guardian" and b.observed and b.scanned and b.synced:return {"kind":"settle","move":"","caption":"STABLE ANGLE · resolve"}
+	var escalation=Bosses.intent(data,b)
+	if not escalation.is_empty():return escalation
 	if b.kind=="astral_guardian":
-		if b.observed and b.scanned and b.synced:return {"kind":"settle","move":"","caption":"STABLE ANGLE · resolve"}
 		if int(b.turn)%3==0:return {"kind":"charge","move":"","caption":"NEAR IMAGE / FAR SHADOW · observe" if g.map=="astral_tribunal" else "UNSEEN ANGLE · observe the reflection"}
 		if b.charging:return {"kind":"test","move":"Fold","caption":"FOLD · brace or trace"}
 		return {"kind":"test","move":"Strike","caption":"REFRACTION · establish resonance"}
@@ -2673,11 +2712,15 @@ func forecast()->String:
 	return str(enemy_intent().get("caption",""))
 func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
+	if b.has("field_origin"):
+		g.fieldPopulation.resolved[b.field_origin]="contained" if bound else "defeated"
+		g.fieldPopulation.positions.erase(b.field_origin)
 	if b.kind=="last_call" and g.lastCall.outcome==null:g.lastCall.outcome="overpower"
 	if b.kind=="astral_guardian" and g.liminalChapter.guardian==null:g.liminalChapter.guardian="defeat"
 	var additional=mini(5,int(b.get("opponent_index",0)))
 	var experience=(5 if bound else 8)+additional*4
 	var credit_reward=(5 if bound else 10)+additional*5
+	if b.get("escalation",false) and int(b.phase)==2 and int(b.enemy.level)==int(Bosses.profile(b).get("reborn_level",-1)):experience+=7;credit_reward+=8
 	var growth=Progression.award(data,p,experience);p.merge(growth.unit,true)
 	var team_awards=[]
 	var conscious=g.party.filter(func(u):return int(u.hp)>0).map(func(u):return str(u.specimen_id))
@@ -2695,11 +2738,16 @@ func victory(bound=false)->Dictionary:
 	if b.kind=="dark_guardian" and not flag("darkFiled"):
 		g.flags.darkFiled=true;g.realmChoices.dark="confront";credit_reward+=35
 	g.credits+=credit_reward;g.battle=null
-	note("The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
+	note("The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "The anomaly withdraws. The field is quiet again.")
 	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","bound":bound,"xp":experience,"team_xp":team_awards,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p,g).ready}
 func mark_battle_participant(b:Dictionary,index:int):
 	var sid=str(g.party[index].specimen_id)
 	if b.get("xp_members",[]).has(sid) and not b.xp_participants.has(sid):b.xp_participants.append(sid)
+func restore_habitat_after_escape(b:Dictionary):
+	if not b.has("habitat_spawn") or not habitats.has(g.map):return
+	var record=g.ecology.regions.get(g.map,{})
+	if record.is_empty() or record.spawn!=null:return
+	record.spawn=b.habitat_spawn.duplicate(true);record.cooldown=0;record.steps=0
 func break_technique_chain(b:Dictionary):
 	if b.kind=="last_call":b.last_call.chain=0
 	# This is consecutive active-partner history, not accumulated research.
@@ -2761,7 +2809,7 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 				g.active=i;mark_battle_participant(b,i);b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
 				if b.has("calibration_step"):b.calibration_step=0
 				return present
-		g.battle=null
+		restore_habitat_after_escape(b);g.battle=null
 		if b.kind=="rival" and g.map=="lab" and flag("training"):
 			g.flags.rival=true;g.rheaEvaluation="lost";recover()
 			note("Rhea ends the exercise and calls for recovery. The supervised evaluation is complete; Field Operations is cleared.")
@@ -2822,7 +2870,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		return result
 	if kind=="retreat":
 		if b.trainer:return {"ok":false}
-		g.battle=null;note("Withdrew safely.");return {"ok":true}
+		restore_habitat_after_escape(b);g.battle=null;note("Withdrew safely.");return {"ok":true}
 	if kind=="switch":
 		var i=int(arg)
 		if i<0 or i>=g.party.size() or i==g.active or g.party[i].hp<=0:return {"ok":false}
@@ -2888,9 +2936,11 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		healed=int(p.hp)-prior_hp
 	var hp_after_player=int(p.hp)
 	var after=int(b.enemy.hp);var response:Dictionary
-	if b.enemy.hp==0:learn(e.id,1);response=advance_opponent(b)
+	if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty() and (b.enemy.hp==0 or (b.kind=="boss" and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt))):
+		response=shift_boss_phase(b,true)
+	elif b.enemy.hp==0:learn(e.id,1);response=advance_opponent(b)
 	elif b.kind=="boss" and int(b.get("phase",1))==1 and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt):response=shift_boss_phase(b)
-	else:response=enemy_turn(arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef=="suppress",announced)
+	else:response=enemy_turn(arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef=="suppress" or (b.kind=="boss" and ef=="observe" and carrier_protocol().count==3),announced)
 	response.player_damage=before-after;response.enemy_hp_after_player=after;response.player_healed=healed;response.player_hp_after_player=hp_after_player;return response
 func portable_record()->PackedByteArray:
 	return JSON.stringify({"native_version":1,"case":g}).to_utf8_buffer()
@@ -2918,12 +2968,23 @@ func commit_portable_record(staged:Dictionary,path=SAVE_PATH)->bool:
 	if not save_case(path):g=previous;return false
 	note("Portable record restored.");return true
 func valid_ecology_record(c:Dictionary)->bool:
-	if not Ecology.valid(c.ecology,habitats,data.maps):return false
+	if not Ecology.valid(c.ecology,habitats,data.maps) or not Population.valid(c.get("fieldPopulation"),data.maps,c.visited):return false
+	if c.battle is Dictionary and c.battle.has("field_origin"):
+		var k=c.battle.field_origin
+		if not k is String or not k.begins_with(str(c.map)+":") or c.fieldPopulation.resolved.has(k):return false
+		var p=Population.lookup(data.maps,k)
+		if p.is_empty() or p.entity!=c.battle.enemy.id or c.battle.kind!="wild":return false
 	for region in c.ecology.regions:
 		if not c.flags.get("deployed",false) or not c.visited.has(region):return false
 		for species in c.ecology.regions[region].observed:
 			var record=c.research.get(species,{})
 			if not record is Dictionary or not record.get("proof",{}) is Dictionary or not record.get("proof",{}).get("field_observation",false):return false
+	if c.battle is Dictionary and c.battle.has("habitat_spawn"):
+		if not habitats.has(c.map) or not c.ecology.regions.has(c.map) or c.battle.kind!="wild":return false
+		var receipt=c.battle.habitat_spawn
+		if not receipt is Dictionary or receipt.get("species")!=c.battle.enemy.id:return false
+		var staged=c.ecology.duplicate(true);staged.regions[c.map].spawn=receipt;staged.regions[c.map].cooldown=0;staged.regions[c.map].steps=0
+		if not Ecology.valid(staged,habitats,data.maps):return false
 	if c.battle is Dictionary and str(c.battle.get("field_site","")).contains(":habitat-"):
 		var b=c.battle;var region=c.ecology.regions.get(c.map,{})
 		if not c.ecology.enabled or not habitats.has(c.map) or not Ecology.eligible(habitats[c.map],b.enemy.id) or region.get("spawn")!=null or int(region.get("cooldown",-1))!=int(habitats[c.map].cooldown_steps):return false
@@ -3027,6 +3088,7 @@ func load_case(path=SAVE_PATH)->bool:
 	var ecology=Ecology.normalized(c.ecology,habitats,data.maps)
 	if ecology.is_empty():return false
 	c.ecology=ecology
+	if not c.has("fieldPopulation"):c.fieldPopulation=Population.fresh()
 	if not c.has("astralTopology"):c.astralTopology=AstralTopology.fresh(not c.flags.get("astralAccess",false))
 	if not c.has("darkTopology"):
 		# A save on Last Street has not yet committed the old chapter topology.
@@ -3204,9 +3266,11 @@ func load_case(path=SAVE_PATH)->bool:
 		b.opponent_count=int(count);b.opponent_index=int(index)
 		if not b.has("phase"):b.phase=1;b.phase_cap=2 if b.kind=="boss" else 1
 		if not (b.phase is int or b.phase is float) or not (b.phase_cap is int or b.phase_cap is float) or b.phase!=int(b.phase) or b.phase_cap!=int(b.phase_cap):return false
-		if int(b.phase)<1 or int(b.phase)>int(b.phase_cap) or int(b.phase_cap)!=(2 if b.kind=="boss" else 1):return false
+		if b.has("escalation") and (not b.escalation is bool or not b.escalation or Bosses.profile(b).is_empty()):return false
+		var expected_cap=2 if b.kind=="boss" or b.get("escalation",false) else 1
+		if int(b.phase)<1 or int(b.phase)>int(b.phase_cap) or int(b.phase_cap)!=expected_cap:return false
 		b.phase=int(b.phase);b.phase_cap=int(b.phase_cap)
-		b.modern=b.kind=="rival_rematch" or (b.kind=="boss" and b.phase==2)
+		b.modern=b.kind=="rival_rematch" or (b.kind=="boss" and b.phase==2) or (b.get("escalation",false) and b.kind!="boss")
 	c.battleSchema=1;c.encounterSchema=1
 	if not c.has("rituals"):c.rituals={}
 	if not c.rituals is Dictionary:return false

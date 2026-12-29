@@ -44,7 +44,7 @@ func begin(s,starter:String,point:String)->bool:
  return s.g.map=="relay"
 func run():
  for row in [["ground","AWE-004","starter4","release","keep"],["echo","AWE-007","starter7","overpower","erase"]]:
-  var s=State.new()
+  var s=State.new();s.set_ecology_enabled(false)
   if not begin(s,row[1],row[2]):continue
   ck(not s.flag("lastCallAccepted"),"new case initially locked")
   ck(not s.choose_last_call_route(row[0]).ok,"remote route cannot be fabricated")

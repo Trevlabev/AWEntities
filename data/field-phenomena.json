@@ -166,5 +166,19 @@
     "reading": "It consumes the absence of reflected light, not the material object. Map the boundary and offer stillness.",
     "prep": "scan",
     "hint": "Scan Field maps the shadow boundary. Guard without attacking; use a Standard anchor."
+  },
+  "AWE-101": {
+    "visual": "aperture",
+    "behavior": "A small door-shaped organism pivots toward the destination you think about, not your movement.",
+    "reading": "Its aperture is a response to your intention; an image is not a route. Establish the intended address and anchor its origin.",
+    "prep": "none",
+    "hint": "Approach in person for a direct ritual. Do not use a partner battle."
+  },
+  "AWE-102": {
+    "visual": "aperture",
+    "behavior": "The mature entity keeps two destinations suspended within a single aperture.",
+    "reading": "Separate the origin from both possible destinations.",
+    "prep": "observe",
+    "hint": "Document the two independent viewpoints."
   }
 }

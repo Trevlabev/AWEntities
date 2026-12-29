@@ -1,0 +1,56 @@
+{
+  "assets/world/dressing/dark-underpass-arch.png": {
+    "sha256": "8accbe68e083a81cc16439757f7444983a5729b07a3f19d7e17923d1d70a88eb",
+    "source_sha256": "0105e4a6ed120c35761fd5142c7890d4fbf54f016b4d1cf98b668b0905f99e84",
+    "dimensions": [
+      624,
+      531
+    ],
+    "rights": "Original GreenKappa Labs project art, founder-authorized use"
+  },
+  "assets/world/dressing/dark-signal-facade.png": {
+    "sha256": "082c67beafe83f33410f403795981f4b9a4cd388417697854f4b7d1388979f5c",
+    "source_sha256": "0105e4a6ed120c35761fd5142c7890d4fbf54f016b4d1cf98b668b0905f99e84",
+    "dimensions": [
+      612,
+      547
+    ],
+    "rights": "Original GreenKappa Labs project art, founder-authorized use"
+  },
+  "assets/world/dressing/dark-switchgear-bank.png": {
+    "sha256": "05259b36dc51102ee8a680e19f4788be3c5b3e3a4f31f46643a0d6ce1aead511",
+    "source_sha256": "0105e4a6ed120c35761fd5142c7890d4fbf54f016b4d1cf98b668b0905f99e84",
+    "dimensions": [
+      605,
+      613
+    ],
+    "rights": "Original GreenKappa Labs project art, founder-authorized use"
+  },
+  "assets/world/dressing/dark-lost-counter.png": {
+    "sha256": "be0964049e7229bf5621c1f4950577d3c56cb92e7a5da8d50a5bce152df83daa",
+    "source_sha256": "0105e4a6ed120c35761fd5142c7890d4fbf54f016b4d1cf98b668b0905f99e84",
+    "dimensions": [
+      620,
+      583
+    ],
+    "rights": "Original GreenKappa Labs project art, founder-authorized use"
+  },
+  "assets/sprites/boss-forms/AWE-110-phase2.png": {
+    "sha256": "d3d5f1cf98c04fb83c4715a6f4c0d156399686e7aa8209d55e88a75b1a5f136a",
+    "source_sha256": "d045d791f37775be6a426023594f64a673540fb719392ccc1eeee80681074177",
+    "dimensions": [
+      624,
+      556
+    ],
+    "rights": "Original GreenKappa Labs project art, founder-authorized use"
+  },
+  "assets/sprites/boss-forms/AWE-039-phase2.png": {
+    "sha256": "9cac7a30d99d573559704f375f12b0e7e7eee1388084a9c3ef5f0f164f0f8239",
+    "source_sha256": "d045d791f37775be6a426023594f64a673540fb719392ccc1eeee80681074177",
+    "dimensions": [
+      624,
+      540
+    ],
+    "rights": "Original GreenKappa Labs project art, founder-authorized use"
+  }
+}

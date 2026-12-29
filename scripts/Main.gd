@@ -247,7 +247,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.43 ALPHA  /  LIVING RELATIONS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.44 ALPHA  /  REALM REVERBERATION",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -797,7 +797,9 @@ func refresh_habitat(objects:Node):
 	var point=state.habitat_point()
 	var old=objects.get_node_or_null("HabitatManifestation") as Sprite2D
 	if is_instance_valid(old):
-		if not point.is_empty() and old.get_meta("point",{}).get("id")==point.id:return
+		if not point.is_empty() and old.get_meta("point",{}).get("id")==point.id:
+			update_roaming_actor(old,point)
+			return
 		idle_field=idle_field.filter(func(row):return is_instance_valid(row.node) and row.node!=old)
 		objects.remove_child(old);old.queue_free()
 	if point.is_empty():return
@@ -814,12 +816,46 @@ func refresh_habitat(objects:Node):
 	# Use an independent, unscaled node so the tag is legible at game scale.
 	var tag_root=Node2D.new();tag_root.name="HabitatTag";tag_root.scale=Vector2.ONE/actor.scale;actor.add_child(tag_root);tag_root.add_child(tag)
 
+func update_roaming_actor(actor:Sprite2D,p:Dictionary):
+	var destination=foot(Vector2i(p.x,p.y))
+	actor.set_meta("point",p)
+	if actor.get_meta("roam_target",Vector2.INF)==destination:return
+	actor.set_meta("roam_target",destination)
+	if reduced_scene_motion or actor.position.distance_to(destination)>28:actor.position=destination
+	else:
+		var prior=actor.get_meta("roam_tween") if actor.has_meta("roam_tween") else null
+		if prior is Tween and prior.is_valid():prior.kill()
+		var tween=actor.create_tween();actor.set_meta("roam_tween",tween)
+		tween.tween_property(actor,"position",destination,.15).set_trans(Tween.TRANS_SINE)
+func refresh_authored_population(objects:Node):
+	var available={}
+	for p in state.field_points():
+		if p.kind=="wild" and not p.get("habitat",false):
+			available[p.id]=p
+			if p.get("created_with","")=="realm-restoration" and not objects.has_node("Point_"+p.id):
+				var sprite=Sprite2D.new();sprite.name="Point_"+p.id;sprite.texture=texture(p.asset);sprite.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+				sprite.position=foot(Vector2i(p.x,p.y));sprite.scale=Vector2.ONE*37.0/sprite.texture.get_height();sprite.offset=Vector2(0,-sprite.texture.get_height()*.5)
+				sprite.set_meta("point",p);objects.add_child(sprite);configure_creature_pose(sprite,str(p.entity))
+				idle_field.append({"node":sprite,"offset":sprite.offset,"phase":1.4})
+	for actor in objects.get_children():
+		if not actor is Sprite2D or not actor.has_meta("point"):continue
+		var p=actor.get_meta("point")
+		if p.kind!="wild" or p.get("habitat",false):continue
+		# An anchored object can remain as environmental art; its entity has left.
+		if state.g.map=="motel" and p.id=="wild61":continue
+		actor.visible=available.has(p.id) and state.point_available(p.id) and not state.g.directExposure.resolved.has(str(state.g.map)+":"+str(p.id))
+		if actor.visible and available[p.id].get("roaming",false):update_roaming_actor(actor,available[p.id])
+		var marker=objects.get_node_or_null("Marker_"+p.id)
+		if marker:
+			marker.visible=actor.visible
+			if actor.visible and available[p.id].get("roaming",false):marker.position=foot(Vector2i(available[p.id].x,available[p.id].y))-Vector2(0,39)
 func refresh_field_objects():
 	if not is_instance_valid(world):return
 	var incident=world.get_node_or_null("LastCallField")
 	if incident:incident.refresh()
 	var objects=world.get_node("Objects")
 	refresh_habitat(objects)
+	refresh_authored_population(objects)
 	if state.g.map==State.Interstice.MAP:refresh_interstice_occupants(objects)
 	refresh_key_environment(objects)
 	if state.g.map=="lab":
@@ -1065,9 +1101,9 @@ func draw_dark_topology_field(animate:bool=false):
 		# Trace actual separate conduits, switching only the announcement when isolated.
 		var seen_a=state.g.observations.has("signal-speaker-circuit");var seen_e=state.g.observations.has("signal-exit-circuit")
 		if seen_a:
-			var line=Line2D.new();line.name="AnnounceTest";line.width=2.8;line.default_color=Color("#8a675d") if not d.circuit.is_empty() else Color("#ed9f61");line.antialiased=true;line.points=PackedVector2Array([Vector2(7.55,8.5)*24,Vector2(7.55,13.55)*24,Vector2(15.55,13.55)*24,Vector2(15.55,10.5)*24]);line.set_meta("isolated",not d.circuit.is_empty());field.add_child(line)
+			var line=Line2D.new();line.name="AnnounceTest";line.width=1.45;line.default_color=Color("#8a675d") if not d.circuit.is_empty() else Color("#bd875b");line.antialiased=true;line.points=PackedVector2Array([Vector2(7.55,8.5)*24,Vector2(7.55,13.55)*24,Vector2(15.55,13.55)*24,Vector2(15.55,10.5)*24]);line.set_meta("isolated",not d.circuit.is_empty());field.add_child(line)
 		if seen_e:
-			var line=Line2D.new();line.name="ExitTest";line.width=2.8;line.default_color=Color("#c6e7d5");line.antialiased=true;line.points=PackedVector2Array([Vector2(25.45,8.5)*24,Vector2(25.45,12.55)*24,Vector2(16.55,12.55)*24,Vector2(16.55,10.5)*24]);line.set_meta("powered",true);field.add_child(line)
+			var line=Line2D.new();line.name="ExitTest";line.width=1.45;line.default_color=Color("#91b0a3");line.antialiased=true;line.points=PackedVector2Array([Vector2(25.45,8.5)*24,Vector2(25.45,12.55)*24,Vector2(16.55,12.55)*24,Vector2(16.55,10.5)*24]);line.set_meta("powered",true);field.add_child(line)
 		for row in [["ANNOUNCE / ISOLATED" if not d.circuit.is_empty() else "ANNOUNCE / ACTIVE",Vector2(7,9),Color("#d28e58") if d.circuit.is_empty() else Color("#ac9a92"),seen_a],["EXIT / INDEPENDENT",Vector2(24,9),Color("#c6e7d5"),seen_e]]:
 			if not row[3]:continue
 			var l=Label.new();l.text=row[0];l.position=row[1]*24-Vector2(32,-8);l.add_theme_font_size_override("font_size",9);l.add_theme_color_override("font_color",row[2]);l.mouse_filter=Control.MOUSE_FILTER_IGNORE;field.add_child(l)
@@ -1301,7 +1337,8 @@ func refresh_music():
 		# silence or leave another valid regional cue blocked indefinitely.
 		settle_music_one_shot()
 	var ctx="" if music_context_done else music_context
-	var chosen="direct_exposure" if state.direct_exposure_active() else MusicPolicy.resolve(running,str(state.g.map),state.g.flags,not state.g.party.is_empty(),state.g.battle,ctx,music_prelude)
+	var music_flags=state.g.flags.duplicate();music_flags.darkStreetLoop=int(state.g.liminalChapter.get("loop",0))
+	var chosen="direct_exposure" if state.direct_exposure_active() else MusicPolicy.resolve(running,str(state.g.map),music_flags,not state.g.party.is_empty(),state.g.battle,ctx,music_prelude)
 	play_music(chosen)
 func play_music(key:String,restart_event:bool=false):
 	var chosen=MusicPolicy.available(key,available_music)
@@ -1490,7 +1527,7 @@ func do_step(d:Vector2i):
 		elif first_motel and state.g.map=="motel":show_motel_arrival()
 		return
 	if prev_map=="dark_street" and prev.distance_to(state.position())>1 and state.g.liminalChapter.loop==1:
-		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;player.position=foot(state.position());set_partner();movement_dirty=true;flush_movement()
+		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;player.position=foot(state.position());set_partner();movement_dirty=true;flush_movement();refresh_music()
 		show_pages([{"speaker":"JUNE","role":"june","text":"Wait. We passed that window before."},{"speaker":"FIELD RECORD","role":"","text":"You are back beside the telephone. Mark the shopfront on the west side; try the alley instead."}],close_panel)
 		return
 	movement_dirty=true;movement_unwritten+=1;movement_idle=0.0
@@ -1513,6 +1550,16 @@ func do_step(d:Vector2i):
 		,0.0,1.0,step_time)
 	await motion.finished
 	busy=false;refresh_hud()
+	if state.g.battle!=null:
+		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+		flush_movement();show_committed_battle();return
+	if not wanted_point.is_empty() and (wanted_point.get("roaming",false) or wanted_point.get("habitat",false)):
+		var live=state.field_points().filter(func(q):return q.id==wanted_point.id)
+		if live.is_empty():queue.clear();wanted_point={}
+		elif Vector2i(live[0].x,live[0].y)!=Vector2i(wanted_point.x,wanted_point.y):
+			var reroute=state.route(Vector2i(live[0].x,live[0].y))
+			if reroute.is_empty():queue.clear();wanted_point={}
+			else:queue=reroute.steps;wanted_point=reroute.point
 	if int(state.g.annexProgress)!=prev_progress or int(state.g.ecology.serial)!=prev_spawn or movement_unwritten>=8:flush_movement()
 var starter_trace_drag=false
 var starter_trace_last=""
@@ -1831,8 +1878,9 @@ func handle(r:Dictionary):
 		"intersticeReturn":request_projection()
 		"intersticeHabitat":show_interstice_habitat(str(r.zone))
 		"directExposureOffer":
-			var artifact=str(r.site)=="lab:return-switch"
-			show_panel("DIRECT EXPOSURE / RETURN SWITCH" if artifact else "DIRECT EXPOSURE / THE PAYPHONE",r.message+"\n\nYour partner remains outside. Exposure affects you, not the party.",[["BEGIN RITUAL",func():begin_direct_exposure(str(r.site))],["LEAVE",close_panel]],"return-switch" if artifact else "AWE-061-front")
+			var profile=State.DirectExposure.SITES[str(r.site)]
+			var artifact=profile.get("artifact",false)
+			show_panel("DIRECT EXPOSURE / "+profile.name,r.message+"\n\nYour partner remains outside. Exposure affects you, not the party.",[["BEGIN RITUAL",func():begin_direct_exposure(str(r.site))],["LEAVE",close_panel]],"return-switch" if artifact else str(profile.species)+"-front")
 		"directExposure":show_direct_exposure()
 		"lastCallRoute":
 			show_panel("THE LAST CALL / CROSSING",r.message,[[("GROUND THE LINE" if r.mode=="ground" else "FOLLOW THE ECHO"),func():
@@ -3672,6 +3720,13 @@ func carrier_texture(pose:String)->Texture2D:
 	var key="res://assets/sprites/carrier/"+pose+".png"
 	if not battle_sprite_views.has(key):battle_sprite_views[key]=load(key)
 	return battle_sprite_views[key]
+func boss_phase_texture(b:Dictionary)->Texture2D:
+	var id=str(b.enemy.id)
+	if b.kind=="boss" and id=="AWE-064":return carrier_texture("inversion" if int(b.phase)==2 else "alert" if b.charging else "manifest")
+	if int(b.get("phase",1))==2 and b.get("escalation",false):
+		var path="res://assets/sprites/boss-forms/"+id+"-phase2.png"
+		if ResourceLoader.exists(path):return load(path)
+	return battle_actor_texture(id+"-front")
 func set_carrier_pose(pose:String):
 	if not is_instance_valid(enemy_view):return
 	enemy_view.texture=carrier_texture(pose)
@@ -3797,8 +3852,13 @@ func show_direct_exposure(warning:String=""):
 	var anomaly=image(layer,texture("return-switch") if d.artifact else battle_actor_texture(d.species+"-front"),Vector2(298,67) if d.artifact else Vector2(275,61),Vector2(112,88) if d.artifact else Vector2(178,108));anomaly.name="RitualEntity";anomaly.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	if not reduced_scene_motion:
 		var pulse=anomaly.create_tween().set_loops();pulse.tween_property(anomaly,"modulate",Color("#d2b5dc"),.75);pulse.tween_property(anomaly,"modulate",Color.WHITE,.75)
-		if not d.artifact:
+		if not d.artifact and d.visual=="telephone":
 			var ring=TelephoneSignal.new();ring.position=Vector2(354,83);ring.scale=Vector2.ONE*1.6;layer.add_child(ring)
+		if d.visual=="threshold":
+			var seam=preload("res://scripts/AffinityImpactAtlas.gd").new()
+			if seam.configure("Threshold",false):
+				seam.position=Vector2(360,110);seam.scale*=1.6;layer.add_child(seam)
+				var motion=seam.create_tween().set_loops();motion.tween_method(seam.set_progress,0.0,1.0,1.8)
 		if int(d.turn)>0:
 			var reaction=recruit.create_tween();reaction.tween_property(recruit,"modulate",Color("#efc9c1") if "psychic" in str(d.feedback) else Color("#e6c4a8"),.09);reaction.tween_property(recruit,"modulate",Color.WHITE,.24)
 	rect(layer,Vector2(8,171),Vector2(464,112),Color("#101419fc"))
@@ -3806,13 +3866,13 @@ func show_direct_exposure(warning:String=""):
 	var threat=label("INCOMING  "+str(d.hazard).to_upper()+"  "+str(d.damage),Vector2(267,175),Vector2(195,15),10,Color("#e6a17f"));threat.name="RitualThreat";layer.add_child(threat)
 	var clue=label(str(d.clue),Vector2(15,193),Vector2(450,15),10,PAPER);clue.name="RitualClue";layer.add_child(clue)
 	var feedback=label(warning if not warning.is_empty() else str(d.feedback),Vector2(15,209),Vector2(450,14),9,Color("#b8c2cc"));feedback.name="RitualFeedback";layer.add_child(feedback)
-	var cmds=["inscribe","anchor","attune","seal","shield","ground","stabilize","withdraw"] if d.artifact else ["ground","attune","anchor","seal","shield","stabilize","withdraw"]
+	var cmds=["inscribe","anchor","attune","seal","shield","ground","stabilize","withdraw"] if d.inscribe else ["ground","attune","anchor","seal","shield","stabilize","withdraw"]
 	for i in range(cmds.size()):
 		var command=cmds[i];var x=15+(i%4)*113;var y=228+floori(i/4.0)*25
 		var control=button(command.to_upper(),Vector2(x,y),Vector2(106,22),func():commit_direct_exposure(command))
 		control.name="RitualAction_"+command
 		control.tooltip_text={"inscribe":"Record the address on the examination socket.","ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding."}[command]
-		control.set_meta("preferred_focus",command==("inscribe" if d.artifact else "ground"));layer.add_child(control)
+		control.set_meta("preferred_focus",command==("inscribe" if d.inscribe else "ground"));layer.add_child(control)
 	refresh_music()
 func commit_direct_exposure(command:String):
 	var snapshot=state.g.duplicate(true);var before=state.last_message
@@ -3827,7 +3887,7 @@ func commit_direct_exposure(command:String):
 	if r.status=="bound":
 		play_binding_feedback("bind-accepted")
 		if not r.get("artifact",false):play_one_shot("acquire")
-	show_panel("RESONANCE ESTABLISHED" if r.status=="bound" else "FIELD RECOVERY" if r.status=="blackout" else "WITHDRAWN",str(r.message),[["CONTINUE",close_panel]],"return-switch" if r.get("artifact",false) else "AWE-061-front")
+	show_panel("RESONANCE ESTABLISHED" if r.status=="bound" else "FIELD RECOVERY" if r.status=="blackout" else "WITHDRAWN",str(r.message),[["CONTINUE",close_panel]],"return-switch" if r.get("artifact",false) else str(r.get("species","AWE-061"))+"-front")
 
 # Only the actual newly committed battle path calls this entry point. Resume
 # calls show_battle directly: cinematics never alter combat or replay on restore.
@@ -3895,8 +3955,9 @@ func build_battle():
 		var field_visual=load("res://scripts/EncounterFieldVisual.gd").new();field_visual.configure(b,reduced_scene_motion);battle_layer.add_child(field_visual)
 	if b.kind=="astral_guardian" and state.g.map=="astral_tribunal" and state.enemy_intent().get("kind")=="charge":
 		var echo=image(battle_layer,battle_actor_texture(e.id+"-front"),Vector2(236,57),Vector2(198,94));echo.name="FarReflection";echo.modulate=Color(.55,.8,.87,.27)
-	enemy_view=image(battle_layer,carrier_texture("inversion" if int(b.phase)==2 else "alert" if b.charging else "manifest") if b.kind=="boss" and e.id=="AWE-064" else battle_actor_texture(e.id+"-front"),Vector2(250,66) if b.kind=="boss" else Vector2(260,66),Vector2(228,116) if b.kind=="boss" else Vector2(214,102))
-	if b.kind=="boss" and e.id=="AWE-064":enemy_view.set_meta("CarrierVariant",true);enemy_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	enemy_view=image(battle_layer,boss_phase_texture(b),Vector2(250,66) if b.kind=="boss" else Vector2(260,66),Vector2(228,116) if b.kind=="boss" else Vector2(214,102))
+	if b.kind=="boss" and e.id=="AWE-064":enemy_view.set_meta("CarrierVariant",true)
+	if not State.Bosses.profile(b).is_empty():enemy_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(7,67),Vector2(218,105))
 	enemy_view.pivot_offset=enemy_view.size*.5;ally_view.pivot_offset=ally_view.size*.5
 	configure_creature_pose(enemy_view,str(e.id));configure_creature_pose(ally_view,str(p.id))
@@ -3905,7 +3966,7 @@ func build_battle():
 	if b.kind=="training":header="SUPERVISED PRACTICE / CALIBRATION"
 	elif b.kind=="rival":header="RHEA / PARTNER EVALUATION"
 	elif b.kind=="last_call":header="THE LAST CALL  /  CARRIER FEEDBACK"
-	if int(b.get("phase_cap",1))>1:header="CHANNEL ZERO / PRESERVATION" if int(b.phase)==1 else "CHANNEL ZERO / PHASE "+str(b.phase)+"/"+str(b.phase_cap)+" · ESCALATION"
+	if int(b.get("phase_cap",1))>1:header=State.Bosses.header(b)
 	elif int(b.get("opponent_count",1))>1:header="RIVAL EVALUATION  /  PARTNER "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
 	battle_layer.add_child(label(header,Vector2(12,4),Vector2(362,15),10,GOLD))
 	battle_layer.add_child(label("ROUND "+str(int(b.turn)+1),Vector2(400,3),Vector2(76,15),10,PAPER))
@@ -4369,8 +4430,29 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"PARTNER WITHDRAWN","Resonance")
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"NEW PARTNER INCOMING","Resonance")
 	if r.get("phase_shift",false):
-		if enemy_view.get_meta("CarrierVariant",false):set_carrier_pose("inversion")
-		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e5a46b"),"SIGNAL INVERSION / EXPOSE THE CARRIER","Memetic")
+		var title=str(r.get("phase_label","CARRIER INVERSION"))
+		var affinity=str(r.get("phase_affinity","Memetic"))
+		if r.get("reborn",false) and state.g.battle!=null:
+			# Reveal the already-committed form; no extra actions, damage or rolls.
+			if not reduced_scene_motion:
+				var collapse=create_tween().set_parallel(true)
+				collapse.tween_property(enemy_view,"modulate:a",0.0,.38)
+				collapse.tween_property(enemy_view,"scale",Vector2(.68,.68),.38)
+				await collapse.finished
+			await battle_pulse(enemy_view.position+enemy_view.size*.5,affinity_tint(affinity),"THE FORM BREAKS",affinity)
+			enemy_view.texture=boss_phase_texture(state.g.battle)
+			configure_creature_pose(enemy_view,str(state.g.battle.enemy.id))
+			if not reduced_scene_motion:
+				var reform=create_tween().set_parallel(true)
+				reform.tween_property(enemy_view,"modulate:a",1.0,.65)
+				reform.tween_property(enemy_view,"scale",Vector2.ONE,.65).set_trans(Tween.TRANS_BACK)
+				await reform.finished
+			else:enemy_view.modulate=Color.WHITE;enemy_view.scale=Vector2.ONE
+			await animate_health(battle_enemy_hp,battle_enemy_health,float(r.phase_hp),float(r.phase_max_hp),197)
+			await battle_pulse(enemy_view.position+enemy_view.size*.5,affinity_tint(affinity),title,affinity)
+		else:
+			if enemy_view.get_meta("CarrierVariant",false):set_carrier_pose("inversion")
+			await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e5a46b"),title,affinity)
 	if r.get("enemy_action","")=="settle":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e8cf"),"PROTOCOL RESPONSE","Resonance")
 	if r.get("enemy_action","")=="ward":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#c6d7a9"),"WARD ESTABLISHED","Patterned")
 	if r.get("enemy_action","")=="ward_blocked":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e0b0a0"),"WARD PREVENTED","Entropy")

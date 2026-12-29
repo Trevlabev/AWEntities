@@ -14,7 +14,7 @@ func look(s,id):
 	return {}
 func run():
 	for starter in ["AWE-001","AWE-004","AWE-007"]:
-		var s=State.new();s.choose(starter);s.g.flags.deployed=true;s.g.flags.astralAccess=true;s.visit("astral");s.g.x=15;s.g.y=17
+		var s=State.new();s.set_ecology_enabled(false);s.choose(starter);s.g.flags.deployed=true;s.g.flags.astralAccess=true;s.visit("astral");s.g.x=15;s.g.y=17
 		ck(not s.point_available("traversal-astral-fold") and not s.valid_cell(Vector2i(8,5),s.map_data()),"unobserved dimension is not walkable")
 		look(s,"astral-west");ck(s.flag("astralWest") and s.point_available("traversal-astral-fold"),"actual observation reveals discontinuity")
 		var r=look(s,"traversal-astral-fold");ck(r.kind=="traversal","real partner alignment")

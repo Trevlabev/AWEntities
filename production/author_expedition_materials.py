@@ -154,11 +154,12 @@ def dark(key,m,i):
     floor.paste((93,89,75,255),(0,0,w,h),edge_mask(visual,5))
     im.paste(floor,(0,0),visual)
     return im.convert('RGB')
-keys=['astral_approach','astral','astral_vault','dark_street','dark_station','dark_platform']
-manifest=root/'data/realm-art-manifest.json';j=json.loads(manifest.read_text())
-for i,k in enumerate(keys):
-    im=astral(k,maps[k],i) if k.startswith('astral') else dark(k,maps[k],i)
-    p=out/('floor-'+k.replace('_','-')+'.webp');im.save(p,quality=91,method=6)
-    j['runtime'][str(p.relative_to(root))]=hashlib.sha256(p.read_bytes()).hexdigest()
-j['materialRevision']='Deterministic original paving, weathered facades, rails, reflections, and layered suspended terraces; same six canonical walk masks.'
-manifest.write_text(json.dumps(j,indent=2)+'\n')
+if __name__ == '__main__':
+    keys=['astral_approach','astral','astral_vault','dark_street','dark_station','dark_platform']
+    manifest=root/'data/realm-art-manifest.json';j=json.loads(manifest.read_text())
+    for i,k in enumerate(keys):
+        im=astral(k,maps[k],i) if k.startswith('astral') else dark(k,maps[k],i)
+        p=out/('floor-'+k.replace('_','-')+'.webp');im.save(p,quality=91,method=6)
+        j['runtime'][str(p.relative_to(root))]=hashlib.sha256(p.read_bytes()).hexdigest()
+    j['materialRevision']='Deterministic original paving, weathered facades, rails, reflections, and layered suspended terraces; same six canonical walk masks.'
+    manifest.write_text(json.dumps(j,indent=2)+'\n')

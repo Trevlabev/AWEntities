@@ -20,7 +20,7 @@ func door(s,to:String)->bool:
  return false
 func run():
  var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
- m.reduced_scene_motion=true;m.start_case();var s=m.state;s.choose("AWE-004");s.g.flags.deployed=true;s.visit("relay");s.g.x=7;s.g.y=4;m.load_map();await process_frame
+ m.reduced_scene_motion=true;m.start_case();var s=m.state;s.set_ecology_enabled(false);s.choose("AWE-004");s.g.flags.deployed=true;s.visit("relay");s.g.x=7;s.g.y=4;m.load_map();await process_frame
  m.handle(s.interact("lastcall-merrin"));await process_frame
  ck(s.g.lastCall.accepted and m.layer.get_node_or_null("ConversationPortrait")!=null,"named Merrin sprite portrait and actual case activation")
  m.close_panel();ck(door(s,"listening_gorge"),"relay real gate");m.load_map();await process_frame

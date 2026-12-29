@@ -31,14 +31,18 @@ func run():
  ck(actor.get_meta("point").id==spawn.id and actor.texture.resource_path.ends_with(spawn.asset+".png"),"visible matching original sprite")
  ck(actor.position.distance_to(m.foot(Vector2i(spawn.x,spawn.y)))<.01,"real visible coordinates")
  await capture("habitat-actual-spawn")
- var r=s.route(Vector2i(spawn.x,spawn.y))
- ck(not r.is_empty(),"real optional route")
- for d in r.steps:await m.do_step(d);await process_frame
- # Orient toward the manifestation through the real field facing.
- var diff=Vector2i(spawn.x,spawn.y)-s.position()
- if diff!=Vector2i.ZERO:
-  # A dynamic contact remains walkable; face and approach the creature.
-  await m.do_step(diff);await process_frame
+ # Approach the current cell, not a stale spawn coordinate. The player
+ # can inspect a moving entity from an adjacent tile before contact.
+ for i in range(60):
+  if s.nearby(spawn.id) or s.g.battle!=null:break
+  var current=s.habitat_point()
+  if current.is_empty():break
+  var route=s.route(Vector2i(current.x,current.y))
+  if route.is_empty() or route.steps.is_empty():break
+  var dir=route.steps[0]
+  if not s.point_at(s.position()+dir).is_empty():break
+  await m.do_step(dir);await process_frame
+ ck(s.g.battle==null,"approach preserves optional observation before collision")
  ck(s.nearby(spawn.id),"actual walking to manifestation")
  await capture("habitat-near")
  m.partner_action();await process_frame

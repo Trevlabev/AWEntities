@@ -19,7 +19,7 @@ func look(s,id):
  if go(s,Vector2i(p.x,p.y)):return s.interact(id)
  return {}
 func run():
- var s=State.new();s.choose("AWE-004");s.g.flags.deployed=true;s.visit("expedition");s.g.x=12;s.g.y=12
+ var s=State.new();s.set_ecology_enabled(false);s.choose("AWE-004");s.g.flags.deployed=true;s.visit("expedition");s.g.x=12;s.g.y=12
  ck(s.room_objective().contains("June"),"first hub visit identifies missing recruit")
  look(s,"realm-astral");ck(s.enter_realm("astral").ok,"Astral launch")
  look(s,"astral-approach-west");look(s,"astral-approach-east")
@@ -49,7 +49,7 @@ func run():
  ck(s.save_case("user://story-continuity.json") and State.new().load_case("user://story-continuity.json"),"story round trip")
  # Dark-first remains legitimate: saved rescue must not block the Astral
  # investigation or resurrect June as a distressed speaker.
- var q=State.new();q.choose("AWE-004");q.g.flags.deployed=true;q.visit("expedition");q.g.x=12;q.g.y=12
+ var q=State.new();q.set_ecology_enabled(false);q.choose("AWE-004");q.g.flags.deployed=true;q.visit("expedition");q.g.x=12;q.g.y=12
  look(q,"realm-dark");ck(q.enter_realm("dark").ok,"Dark-first entry")
  look(q,"dark-phone");look(q,"dark-ticket");ck(door(q,"dark_station"),"Dark-first station")
  look(q,"dark-board");look(q,"dark-june");ck(door(q,"dark_platform"),"Dark-first platform")

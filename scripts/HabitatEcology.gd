@@ -34,6 +34,23 @@ static func step(prior:Dictionary,map_id:String,h:Dictionary,candidates:Array,pl
  out.seed=roll(int(out.seed));var pos=candidates[int(out.seed)%candidates.size()]
  out.serial+=1;r.spawn={"species":str(entry.species),"x":int(pos.x),"y":int(pos.y),"serial":out.serial,"read":false}
  r.steps=0;return out
+# One deterministic adjacent grid step. Player contact is committed by State.
+static func roam(prior:Dictionary,map_id:String,m:Dictionary,blocked:Array,player:Vector2i)->Dictionary:
+ var out=prior.duplicate(true)
+ if not out.enabled or not out.regions.has(map_id):return out
+ var spawn=out.regions[map_id].spawn
+ if spawn==null:return out
+ var at=Vector2i(int(spawn.x),int(spawn.y));var choices=[]
+ for direction in [Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP]:
+  var q=at+direction
+  if q.x>=0 and q.y>=0 and q.x<int(m.width) and q.y<int(m.height) and m.walk[q.y*int(m.width)+q.x] and not blocked.has(q):choices.append(q)
+ if choices.is_empty():return out
+ out.seed=roll(int(out.seed))
+ # A wild creature senses a nearby recruit but doesn't relentlessly pursue.
+ var dest:Vector2i=choices[int(out.seed)%choices.size()]
+ if abs(at.x-player.x)+abs(at.y-player.y)<=3 and int(out.seed)%3==0:
+  choices.sort_custom(func(a,b):return a.distance_squared_to(player)<b.distance_squared_to(player));dest=choices[0]
+ spawn.x=dest.x;spawn.y=dest.y;return out
 static func consume(prior:Dictionary,map_id:String,h:Dictionary)->Dictionary:
  var out=prior.duplicate(true)
  if not out.regions.has(map_id) or out.regions[map_id].spawn==null:return out
