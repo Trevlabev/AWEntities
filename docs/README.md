@@ -1,3 +1,3 @@
-# AWEntities: IRREGULAR — 0.60 Alpha / STILLNESS
+# AWEntities: IRREGULAR — 0.61 Alpha / HUMANITY
 
-Dream and Entropy family ecology, field encounters, partner techniques and individual Interstice manifestations. Verified progressive load and recovery.
+Character-led HUMANITY II dialogue, eleven integrated scenes, causal guidance and evidence-based feedback; curated MATERIALIS environmental props. Preserves native state and existing save routes.

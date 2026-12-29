@@ -4,7 +4,7 @@
     "portrait": "map-officer",
     "section": "DIRECTORATE / RECEPTION",
     "action": "arrival",
-    "text": "New recruit? Find me at the desk when you're ready."
+    "text": "New recruit? Morning. Find me at the desk when you're ready."
   },
   {
     "speaker": "AGENT RHEA",
@@ -18,6 +18,38 @@
     "portrait": "map-rhea",
     "section": "RECEPTION / MINOR IRREGULARITY",
     "action": "clock",
-    "text": "Her clock is still ticking. Can you help me check her punch cards and mail before we talk to Vale?"
+    "text": "There are two cards with her name on them. Could you check those and her mail with me before we see Vale?"
+  },
+  {
+    "speaker": "RHEA",
+    "portrait": "map-rhea",
+    "section": "PERSONNEL & TRAINING",
+    "action": "rhea_close",
+    "pose": "concern",
+    "text": "She said she'd save me a seat, which was ridiculous. We always sat in the same place."
+  },
+  {
+    "speaker": "RECRUIT",
+    "portrait": "map-agent",
+    "section": "PERSONNEL & TRAINING",
+    "action": "rhea_close",
+    "pose": "talk",
+    "text": "You were in her intake?"
+  },
+  {
+    "speaker": "RHEA",
+    "portrait": "map-rhea",
+    "section": "PERSONNEL & TRAINING",
+    "action": "rhea_close",
+    "pose": "talk",
+    "text": "She was better at the written tests. I was better at pretending I hadn't studied. We had a system."
+  },
+  {
+    "speaker": "RHEA",
+    "portrait": "map-rhea",
+    "section": "PERSONNEL & TRAINING",
+    "action": "rhea_close",
+    "pose": "concern",
+    "text": "Anyway. Could you look at those cards? I can't keep looking at them by myself."
   }
 ]

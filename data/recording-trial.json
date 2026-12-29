@@ -2,7 +2,7 @@
   "map": "guest08",
   "tape": "story-guest-eight-tape",
   "screen": "story-guest-eight-screen",
-  "prompt": "The television has no power. Cal left a tape beside it with the time he unplugged the set. Say something aloud or hold ten seconds of silence, then inspect the screen to see what it actually plays.",
+  "prompt": "The television is unplugged. Choose ten seconds of silence or the test phrase, then inspect what the screen actually plays.",
   "stimuli": {
     "silence": {
       "label": "HOLD TEN SECONDS OF SILENCE",

@@ -21,7 +21,7 @@ const SITES={"motel:wild61":{
  "name":"RETURN SWITCH / ALTERED ARTIFACT","artifact":true,
  "sequence":["inscribe","anchor","attune","seal"],
  "hazards":[["psychic",16],["physical",14],["psychic",22],["physical",18]],
- "clues":["Inscribe the address: Platform Three, 11:17.","Anchor the socket to the lab before operating the switch.","Attune the doorway’s reflection; the lamp stays off.","Seal the route without letting the image decide where you are."],
+ "clues":["Inscribe the address on June’s ticket: Platform Three, 11:17.","Anchor the socket to the lab before operating the switch.","Attune the doorway’s reflection; the lamp stays off.","Seal the aligned doorway while keeping the lab as your point of departure."],
  "safe":[12,7],"intro":"The switch is in the examination socket. The independent lamp remains off. Enter the resonance field yourself and establish a return relation."
 }}
 const ACTIONS=["ground","attune","anchor","seal","shield","stabilize","withdraw","inscribe"]

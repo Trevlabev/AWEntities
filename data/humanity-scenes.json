@@ -1,0 +1,467 @@
+{
+  "source": "HUMANITY II; exact ARRIVAL source-indexed creative handoff",
+  "scenes": {
+    "A001": [
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "concern",
+        "pose": "concern",
+        "text": "She said she'd save me a seat, which was ridiculous. We always sat in the same place.",
+        "humanityScene": "A001"
+      },
+      {
+        "speaker": "RECRUIT",
+        "role": "recruit",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "You were in her intake?",
+        "humanityScene": "A001"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "She was better at the written tests. I was better at pretending I hadn't studied. We had a system.",
+        "humanityScene": "A001"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "concern",
+        "pose": "concern",
+        "text": "Anyway. Could you look at those cards? I can't keep looking at them by myself.",
+        "humanityScene": "A001"
+      }
+    ],
+    "A002": [
+      {
+        "speaker": "RECRUIT",
+        "role": "recruit",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "What about June?",
+        "humanityScene": "A002"
+      },
+      {
+        "speaker": "CASE OFFICER",
+        "role": "officer",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "The array went wrong once. I'm not authorizing another entry on a guess.",
+        "humanityScene": "A002"
+      },
+      {
+        "speaker": "CASE OFFICER",
+        "role": "officer",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "She hasn't been forgotten. Vale's working on it. In the meantime, three people are missing in a building we can actually reach.",
+        "humanityScene": "A002"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "I know. I'll get my kit.",
+        "humanityScene": "A002"
+      },
+      {
+        "speaker": "CASE OFFICER",
+        "role": "officer",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "Check the radio when you're done.",
+        "humanityScene": "A002"
+      }
+    ],
+    "A003": [
+      {
+        "speaker": "MARA",
+        "role": "clerk",
+        "expression": "concern",
+        "pose": "concern",
+        "text": "I called at two. They told me nobody could authorize a search until the morning manager signed the incident form.",
+        "humanityScene": "A003"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "concern",
+        "pose": "concern",
+        "text": "Did they send anyone?",
+        "humanityScene": "A003"
+      },
+      {
+        "speaker": "MARA",
+        "role": "clerk",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "They sent me another form. Would you like it?",
+        "humanityScene": "A003"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "No. Show me where they were last seen.",
+        "humanityScene": "A003"
+      }
+    ],
+    "A004": [
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "I thought about June the whole time we were looking for those three.",
+        "humanityScene": "A004"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "Noor wanted tea. I was standing there with a containment kit like an idiot.",
+        "humanityScene": "A004"
+      },
+      {
+        "speaker": "RECRUIT",
+        "role": "recruit",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "We're supposed to check in.",
+        "humanityScene": "A004"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "Right. Let's do that together.",
+        "humanityScene": "A004"
+      }
+    ],
+    "A005": [
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "relieved",
+        "pose": "talk",
+        "text": "Are you hurt?",
+        "humanityScene": "A005"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "Stay here a second. Your partner came through with you. That's good.",
+        "humanityScene": "A005"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "You have her ticket.",
+        "humanityScene": "A005"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "And a switch. The laboratory address is on the same record. We can test the switch here without sending anyone through.",
+        "humanityScene": "A005"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "Then let's do that.",
+        "humanityScene": "A005"
+      }
+    ],
+    "A006": [
+      {
+        "speaker": "CASE OFFICER / COMMS",
+        "role": "officer",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "We have one route that has brought you back. That isn't the same as a rescue plan.",
+        "humanityScene": "A006"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "The ticket gives the other address. We can monitor the doorway from this end.",
+        "humanityScene": "A006"
+      },
+      {
+        "speaker": "CASE OFFICER / COMMS",
+        "role": "officer",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "Then use the verified route. If the station is empty, don't follow an untested signal.",
+        "humanityScene": "A006"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "concern",
+        "pose": "concern",
+        "text": "Tell her I'm waiting. Don't tell her to hurry.",
+        "humanityScene": "A006"
+      },
+      {
+        "speaker": "RECRUIT",
+        "role": "recruit",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "I'll tell her.",
+        "humanityScene": "A006"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "Thanks.",
+        "humanityScene": "A006"
+      }
+    ],
+    "A007": [
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "concern",
+        "pose": "concern",
+        "text": "Wait. What did Rhea say?",
+        "humanityScene": "A007"
+      },
+      {
+        "speaker": "RECRUIT",
+        "role": "recruit",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "She's waiting for you.",
+        "humanityScene": "A007"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "Did she say I was late?",
+        "humanityScene": "A007"
+      },
+      {
+        "speaker": "RECRUIT",
+        "role": "recruit",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "No. She said not to hurry.",
+        "humanityScene": "A007"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "relieved",
+        "pose": "talk",
+        "text": "Okay. Okay, then. Don't follow me if I start following the announcement. I'm trying not to.",
+        "humanityScene": "A007"
+      }
+    ],
+    "A008": [
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "That really was my bag. The strap was always sliding off my shoulder.",
+        "humanityScene": "A008"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "But the tape is mine. I put it there that morning.",
+        "humanityScene": "A008"
+      },
+      {
+        "speaker": "RECRUIT",
+        "role": "recruit",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "We can take a minute.",
+        "humanityScene": "A008"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "No. I want to stop waiting for things here. Let's find the exit.",
+        "humanityScene": "A008"
+      }
+    ],
+    "A009": [
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "concern",
+        "pose": "concern",
+        "text": "What if the door closes before you're through?",
+        "humanityScene": "A009"
+      },
+      {
+        "speaker": "RECRUIT",
+        "role": "recruit",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "We have a way back. You don't need to wait for me.",
+        "humanityScene": "A009"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "Right. The white light. I'm going first.",
+        "humanityScene": "A009"
+      }
+    ],
+    "A010": [
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "You kept my mug?",
+        "humanityScene": "A010"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "I even washed it.",
+        "humanityScene": "A010"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "relieved",
+        "pose": "talk",
+        "text": "You washed a mug?",
+        "humanityScene": "A010"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "relieved",
+        "pose": "talk",
+        "text": "The one time.",
+        "humanityScene": "A010"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "I thought they'd fill my chair with somebody else.",
+        "humanityScene": "A010"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "concern",
+        "pose": "concern",
+        "text": "I was angry at everyone. I kept asking Vale the same questions. I'm sorry.",
+        "humanityScene": "A010"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "relieved",
+        "pose": "talk",
+        "text": "You don't owe me an explanation either.",
+        "humanityScene": "A010"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "relieved",
+        "pose": "talk",
+        "text": "Okay. Tea? ",
+        "humanityScene": "A010"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "relieved",
+        "pose": "talk",
+        "text": "Please.",
+        "humanityScene": "A010"
+      }
+    ],
+    "A011": [
+      {
+        "speaker": "CASE OFFICER",
+        "role": "officer",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "Personnel wants a statement before it corrects her attendance.",
+        "humanityScene": "A011"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "The return time is in the instrument log. I can certify that.",
+        "humanityScene": "A011"
+      },
+      {
+        "speaker": "CASE OFFICER",
+        "role": "officer",
+        "expression": "focused",
+        "pose": "talk",
+        "text": "Good. Use that. June, you're off duty. Someone can take your statement when you feel up to it.",
+        "humanityScene": "A011"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "neutral",
+        "pose": "talk",
+        "text": "Thank you.",
+        "humanityScene": "A011"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "expression": "relieved",
+        "pose": "talk",
+        "text": "And if you remember something about the station later, tell me. Not tonight. Later.",
+        "humanityScene": "A011"
+      },
+      {
+        "speaker": "RHEA",
+        "role": "rhea",
+        "expression": "relieved",
+        "pose": "talk",
+        "text": "I'll show you where they hid the biscuits.",
+        "humanityScene": "A011"
+      }
+    ]
+  }
+}

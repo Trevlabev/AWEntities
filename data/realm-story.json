@@ -12,14 +12,14 @@
       "Can you see the two lights? Mine won't stay on. I'm on the landing just ahead of you."
     ],
     "guide": [
-      "Hey! Over here. I'm June. I was in the same intake as you. I stepped onto the test platform, and the door went away.",
-      "I can see two beacons. Touch them both. Your partner can follow the light and pull the bridge together. Please don't jump."
+      "Hey! Over here. I'm June. I was in the intake. I stepped onto the test platform, and the door went away.",
+      "There were two beacons. Light them both. Your partner can follow the light and bring the bridge together. Don't jump the gap."
     ],
     "west": "The west light stays on. A narrow ledge appears across the gap.",
     "east": "The east light answers. Bring your partner to the broken span; the slabs now have somewhere to land.",
     "cross_west": "The west plinth shows a point of light where you stood. On the central gate, one lock clicks open.",
     "cross_east": "The east plinth responds to your partner. The second lock clicks. Both lights are needed to reach the heart.",
-    "gate": "The two locks have opened. Walk north through the gate. June's voice is coming from beyond it.",
+    "gate": "Both locks are open. Walk north through the gate; the signal is coming from beyond it.",
     "june": [
       "I tried to walk back when the bridge broke. I could see the training room, but every step took me farther away.",
       "I wasn't alone. A voice kept telling me to wait for a train. I found a ticket. It says Stillwater, 11:17. Can you take a look?"

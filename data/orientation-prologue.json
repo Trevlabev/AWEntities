@@ -6,7 +6,7 @@
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_briefing",
-      "text": "June vanished in yesterday’s Astral test. Her equipment shut down normally, but the chair she sat in was empty."
+      "text": "Yesterday's Astral test ended normally. We went to release June from the apparatus. The chair was empty."
     },
     {
       "speaker": "UNKNOWN CALLER",
@@ -26,7 +26,7 @@
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_concern",
-      "text": "Rhea, stop! If you step through, we could lose you too. Recruit, check the phone. We need to close this doorway without following it."
+      "text": "Rhea! Back away from the light. Now. Recruit, check the phone. We need to close that doorway without going through it."
     }
   ],
   "choices": {
@@ -42,7 +42,7 @@
           "role": "vale",
           "pose": "concern",
           "sceneAction": "vale_relief",
-          "text": "You gave the room a real headcount, and it stopped treating the caller as present. All three of us are here."
+          "text": "Three of us. The light closed when you counted. That is a result, not an explanation. I'll check the attendance record."
         },
         {
           "speaker": "AGENT RHEA",
@@ -56,7 +56,7 @@
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "Bring the clock and mail with that call. We can open a search based on where she might be, not just on a date."
+          "text": "Bring me the clock, the mail and the telephone record. The voice mentioned a station. That's something our search team can investigate."
         }
       ],
       "rival": "You stayed calm when the false doorway appeared. Let's see how we do in a training match.",
@@ -75,7 +75,7 @@
           "role": "vale",
           "pose": "concern",
           "sceneAction": "vale_relief",
-          "text": "Her tag was at the source of the echo. You found a physical trace without opening a route to the unknown."
+          "text": "June's attendance tag. The light closed when you found it. I don't know why yet."
         },
         {
           "speaker": "AGENT RHEA",
@@ -89,7 +89,7 @@
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "We have a station to look for. Match it with the clock and mail and I’ll open the search myself."
+          "text": "Bring me the clock, the mail and the telephone record. The voice mentioned a station. That's something our search team can investigate."
         }
       ],
       "rival": "You heard that voice too. Good. I'm glad somebody else did. Ready for a training match?",

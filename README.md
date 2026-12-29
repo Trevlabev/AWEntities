@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.60.0 Alpha — STILLNESS.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.61.0 Alpha — HUMANITY.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -7,6 +7,14 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 - **Field observation:** the prior 21 encounter species and both new base species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.61 Alpha — HUMANITY / MATERIALIS
+
+- Project HUMANITY II: source-indexed dialogue reconstruction, 92 revisions and 486 deliberate preserves. Eleven additional character beats (55 authored lines), adapted to existing guarded scenes with scene-local skipping and no additional quest flags.
+- The actual causal route remains Twelve Pines → surviving radio → Astral → recovered Return Switch → Compatibility Lab → Dark Place → June’s return, debrief, and future entry. Updated fresh-save dispatch/search guidance no longer sends the player to the legacy Expedition Chamber; established legacy saves retain their original path.
+- More concrete witness testimony, attendance and field records, independent evidence feedback, and wrong-action guidance. Puzzle answer keys, rewards, geometry, and state authority are unchanged.
+- Curated MATERIALIS assets: motel writing desk and register, Directorate terminal bank, Interstice collars and associated contact shading. Existing room art, key rack, tray and physical Key XIII behavior remain intact.
+- Source-aware qualification includes all three starter journeys, guarded narrative reachability, map geometry, key ritual, and Interstice regression. See `production/HUMANITY-II-0.61.md` for evidence and scope.
 
 ## 0.60 Alpha — STILLNESS
 

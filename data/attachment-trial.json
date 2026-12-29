@@ -2,8 +2,8 @@
   "map": "guest04",
   "object": "story-guest-four-card",
   "destination": "story-guest-four-case",
-  "prompt": "Place Inez's postcard in the outer pocket of her suitcase. Leave the room and come back. See if the card is still there.",
-  "placed": "The postcard is resting in the suitcase's outer pocket. Leave the room and return without touching anything else.",
+  "prompt": "Place Inez's postcard in the outer pocket of the packed suitcase, step out, then return. Check whether the postcard is still inside.",
+  "placed": "The postcard is inside the case. Leave the room, then return to check it.",
   "empty": "The place on the table is empty. The card is still in the suitcase. Take an independent reading from outside the room.",
   "returned": "The postcard is back on the table, exactly beneath the lamp. The suitcase still contains the bus ticket. Only the unsent message returned.",
   "pages": [

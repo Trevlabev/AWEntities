@@ -389,7 +389,7 @@
       {
         "speaker": "RHEA",
         "role": "rhea",
-        "text": "The motel, the test, the station. Three different phenomena. One repeated signal.",
+        "text": "Three people in a motel, June at a station, and you in the Astral. Every time, that same signal. I don't know what to make of it.",
         "pose": "talk",
         "sceneAction": "rhea_closing"
       },
@@ -685,7 +685,7 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "A retained route. We can compare it with the station call.",
+        "text": "The station is on her ticket, just as it was on the call. Keep a copy. We can test that address when you're back.",
         "pose": "talk"
       },
       {

@@ -3,7 +3,7 @@
     "kind": "motel_night",
     "art": "motel.png",
     "tag": "INCIDENT 00-13 / THE PREVIOUS NIGHT",
-    "line": "Three guests disappeared at Twelve Pines last night. A dead radio called Mara’s name.",
+    "line": "Last night, three guests disappeared from Twelve Pines. A dead radio called Mara by name.",
     "duration": 3.5,
     "zoom": 1.04
   },
@@ -11,7 +11,7 @@
     "kind": "motel_desk",
     "art": "mara-night.webp",
     "tag": "TWELVE PINES / RECEPTION",
-    "line": "Three guests never came downstairs. Their spare key just reappeared.",
+    "line": "The three never came downstairs. Then their spare key reappeared at reception.",
     "duration": 6.0,
     "zoom": 1.0
   },
@@ -19,7 +19,7 @@
     "kind": "street",
     "art": "street.webp",
     "tag": "06:42 / CENTRAL DIRECTORATE",
-    "line": "Morning. A new recruit arrives to investigate Twelve Pines.",
+    "line": "Morning. Central Directorate. Your first day.",
     "duration": 4.0,
     "zoom": 1.035
   },
@@ -27,7 +27,7 @@
     "kind": "entry",
     "art": "arrival.webp",
     "tag": "PROVISIONAL APPOINTMENT",
-    "line": "One of the new recruits, June, never came back from yesterday’s test. Your first task is finding a lead.",
+    "line": "One recruit is already missing.",
     "duration": 2.5,
     "zoom": 1.07
   }

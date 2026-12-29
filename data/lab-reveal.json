@@ -4,28 +4,28 @@
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_overview",
-    "text": "June's voice came from a station. To find her, we'll need a partner who can detect things we miss. Meet three candidates; none of them has to join you."
+    "text": "I can't send you into the field without a partner. These three notice things we miss, each in a different way. Take your time. See which one responds to you."
   },
   {
     "speaker": "INSTRUCTOR VALE",
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_memetic",
-    "text": "Whisplet answers your voice. Try an echo, or listen and let it call back."
+    "text": "Whisplet likes voices. Try an echo, or listen and see whether it calls back. We still don't know which part of it remembers."
   },
   {
     "speaker": "INSTRUCTOR VALE",
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_patterned",
-    "text": "Motif responds to pattern. Trace one for it and see what changes."
+    "text": "Look at Motif's shapes. They're repeating, but watch the one that changes when you trace a pattern."
   },
   {
     "speaker": "INSTRUCTOR VALE",
     "role": "vale",
     "pose": "concern",
     "sceneAction": "lab_astral",
-    "text": "Facet occupies two places at once. Try lining up its reflection."
+    "text": "Facet appears to occupy two places at once. Try lining up its reflection. That's one of the things we haven't managed to explain."
   },
   {
     "speaker": "AGENT RHEA",
@@ -39,6 +39,6 @@
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_overview",
-    "text": "Choose a partner, then meet me at the middle station. We'll practice Observe, Reconcile and Guard. Then Rhea will help with a supervised match."
+    "text": "Choose a partner, then come to the middle station. We'll practice Observe, Reconcile and Guard. Rhea's agreed to a supervised match."
   }
 ]

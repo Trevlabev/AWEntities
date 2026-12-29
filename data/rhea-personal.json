@@ -2,21 +2,21 @@
   "opening": [
     "Training's over. Everyone behind the glass has gone.",
     "Can I ask why you joined? You don't have to explain if you'd rather not.",
-    "June isn't the first person I've been waiting for. E. Ward taught me how to recognize a copied voice. Then she disappeared. I joined to look for her, and I don't want June to be another unanswered call."
+    "June isn't the first person I've waited for. E. Ward taught me how to recognize a copied voice. Then she disappeared. I joined to find her. I don't want to go through that again."
   ],
-  "won": "You made a good decision under pressure. I can still see three mistakes I made, which is annoying. The observers have gone now.",
-  "lost": "You stopped when your partner couldn't continue. Good. There is no prize for ignoring that. The evaluation was completed, not failed.",
-  "legacy": "I remember your evaluation. Whatever the score said, it wasn't a measure of whether you belong here.",
+  "won": "Well. I can think of three mistakes I made, which is infuriating. Don't look so pleased.",
+  "lost": "You stopped when your partner couldn't continue. Good call. They signed off the exercise, by the way. You didn't fail.",
+  "legacy": "I remember your evaluation. The score wasn't a measure of whether you belong here.",
   "choices": {
     "curiosity": {
       "label": "I NEED TO UNDERSTAND",
-      "reply": "I get it. I still have questions about Ward. Let's make sure the people we talk to get a chance to ask theirs.",
+      "reply": "I get it. I have questions about Ward that nobody will answer. If you figure anything out, promise you'll tell me.",
       "midpoint": "You told me you came here to understand. I don't want to take that away from you. I also don't want understanding to cost anyone their safety.",
       "closing": "I think I finally understand what you meant in the lab. Understanding doesn't have to mean possessing every answer."
     },
     "help": {
       "label": "I WANT TO HELP PEOPLE",
-      "reply": "Me too. Sometimes I rush in when I should ask somebody what they need. Don't let me do that.",
+      "reply": "Me too. I sometimes get so busy trying to help that I forget to ask what the person actually needs. Feel free to tell me when I'm doing it.",
       "midpoint": "You told me you wanted to help people. Me too, although I tend to make a checklist out of it. What's the right way to help here?",
       "closing": "When you told me you wanted to help, I thought it was a naïve answer. I don't think that anymore."
     },
@@ -28,7 +28,7 @@
     },
     "ambition": {
       "label": "I WANT TO EARN RESPONSIBILITY",
-      "reply": "I want them to trust us with real decisions too. I hope we earn it.",
+      "reply": "That's fair. I want them to trust me with more than a training match. Let's try to earn it.",
       "midpoint": "You wanted to earn responsibility. This is it, I suppose. There isn't a supervisor waiting to tell us which risk to take.",
       "closing": "If they put either of us in charge next time, remember this room. A title won't make the choices simpler."
     },

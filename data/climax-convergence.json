@@ -26,19 +26,19 @@
   "findings": [
     {
       "id": "attachment",
-      "title": "04 / SELECTIVE RESTORATION",
+      "title": "ROOM 04 / THE POSTCARD",
       "summary": "An unsent postcard returned while other belongings remained displaced.",
       "next": "Inspect Inez’s postcard and packed case; leave and return."
     },
     {
       "id": "recording",
-      "title": "08 / RETAINED INTENTION",
+      "title": "ROOM 08 / THE VOICE",
       "summary": "The unplugged receiver repeated Cal’s message rather than the chosen stimulus.",
       "next": "Compare Cal’s tape with the disconnected television."
     },
     {
       "id": "antechamber",
-      "title": "12 / SHARED REFUGE",
+      "title": "ROOM 12 / THE REFUGE",
       "summary": "The guests intended to leave together when ready.",
       "next": "Compare Noor’s bird and the three places, then enter the revealed alcove."
     }
@@ -46,7 +46,7 @@
   "options": [
     {
       "id": "secure",
-      "label": "SECURE CONTAINMENT",
+      "label": "ISOLATE THE CARRIER",
       "summary": "Isolate the carrier; protect the shelter pending a safety review.",
       "outcome": "External carrier isolated. The sanctuary remains sealed against involuntary entry.",
       "witness": "We can finally sleep. Tomorrow I'll ask Inez and Cal when they want to leave.",
@@ -54,7 +54,7 @@
     },
     {
       "id": "monitor",
-      "label": "INFORMED STABILIZATION",
+      "label": "MONITOR WITH CONSENT",
       "summary": "Voluntary monitoring with continued consent. Two Dimensional Anchors.",
       "outcome": "Voluntary observation protocol accepted. Two Dimensional Anchors issued.",
       "witness": "I'll tell you if the radio starts again. Tomorrow I want to call my mother.",
@@ -62,7 +62,7 @@
     },
     {
       "id": "protect",
-      "label": "COOPERATIVE SANCTUARY",
+      "label": "PROTECT THE REFUGE",
       "summary": "Let guests direct their refuge. Establishes a safe recovery point.",
       "outcome": "Room Thirteen is protected. Sanctuary recovery is available.",
       "witness": "We can stay tonight? Thank you. Tomorrow we'll ask Mara to help us leave.",

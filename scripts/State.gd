@@ -52,6 +52,7 @@ var habitats:Dictionary
 var realm_story:Dictionary
 var aftercare_definition:Dictionary
 var liminal_story:Dictionary
+var humanity_definition:Dictionary={}
 var g: Dictionary
 var starter_trial:Dictionary={}
 var last_message = ""
@@ -106,6 +107,8 @@ func _init():
 	realm_story=JSON.parse_string(FileAccess.get_file_as_string("res://data/realm-story.json"))
 	aftercare_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/twelve-pines-aftercare.json"))
 	liminal_story=JSON.parse_string(FileAccess.get_file_as_string("res://data/liminal-story.json"))
+	var humanity=JSON.parse_string(FileAccess.get_file_as_string("res://data/humanity-scenes.json"))
+	if humanity is Dictionary:humanity_definition=humanity
 	Aftercare.register_records(data,aftercare_definition)
 	Reception.register_records(data)
 	StarterContact.register_records(data)
@@ -238,7 +241,11 @@ func field_points()->Array:
 	var points=[]
 	for p in map_data().points:
 		if g.fieldPopulation.resolved.has(Population.site(str(g.map),p)) or (p.id=="wild101" and g.directExposure.resolved.has(Population.site(str(g.map),p))):continue
-		points.append(Population.projected(g.fieldPopulation,str(g.map),p))
+		var projected=Population.projected(g.fieldPopulation,str(g.map),p)
+		if causal_return() and g.map=="dark_platform" and p.id=="dark-exit-note" and flag("darkFiled") and not g.returnSpine.dark_exit:
+			projected=projected.duplicate()
+			projected.label="REAL EXIT LIGHT"
+		points.append(projected)
 	var spawn=habitat_point()
 	if not spawn.is_empty():points.append(spawn)
 	return points
@@ -942,10 +949,15 @@ func liminal_chapter_details()->Dictionary:
 	if r.hook:return {"title":"CHAPTER II / GEOMETRY WITHOUT MATTER","asset":"liminal-fold","body":room_objective() if str(g.map).begins_with("astral") or g.map=="expedition" else "Go north to Bureau Expeditions. Follow the surviving pulse."}
 	if flag("deployed"):return {"title":"CHAPTER I / THE MISSING ROOM","asset":"liminal-carrier","body":missing_room_progress().next}
 	return {"title":"PROLOGUE / THE MISSING ATTENDANCE","asset":"liminal-evidence","body":room_objective()}
+func humanity_pages(id:String)->Array:
+	return humanity_definition.get("scenes",{}).get(id,[]).duplicate(true)
 func liminal_pages(id:String)->Array:return liminal_story.pages.get(id,[]).duplicate(true)
 func liminal_scene(id:String,kind:String="dialogue")->Dictionary:
 	var pages=liminal_pages(id)
 	var message=str(pages[-1].text) if not pages.is_empty() else ""
+	if causal_return():
+		var scene_id={"m.mara":"A003","d.lost":"A008","d.epilogue":"A011"}.get(id,"")
+		if not scene_id.is_empty():pages.append_array(humanity_pages(scene_id))
 	note(message)
 	return {"kind":kind,"pages":pages,"message":message}
 func liminal_witnesses()->Dictionary:return Liminal.witnesses(g)
@@ -1017,6 +1029,15 @@ func june_search_details()->Dictionary:
 	var available=g.orientationDebrief!=null or flag("deployed")
 	var row={"available":available,"stage":"unopened","title":"","body":""}
 	if not available:return row
+	if causal_return() and not g.returnSpine.ruptured:
+		row.title="MISSING RECRUIT / JUNE — OPEN"
+		if not flag("deployed"):
+			row.stage="preparation"
+			row.body="Finish partner training and Rhea’s evaluation, then speak to the officer in Field Operations."
+		else:
+			row.stage="awaiting_route"
+			row.body=missing_room_progress().next
+		return row
 	if causal_return() and g.returnSpine.ruptured:
 		row.stage="reunited" if flag("darkReunited") else "return" if flag("darkFiled") else "station" if flag("astralFiled") else "astral"
 		row.title="JUNE / RESCUED" if flag("darkReunited") else "MISSING RECRUIT / JUNE — OPEN"
@@ -1283,19 +1304,19 @@ func astral_puzzle_details(kind:String)->Dictionary:
 	return AstralTopology.puzzle(g,kind)
 func astral_puzzle_action(kind:String,choice:String)->Dictionary:
 	var d=astral_puzzle_details(kind)
-	if d.is_empty():return {"ok":false,"message":"The required field observations are not available."}
+	if d.is_empty():return {"ok":false,"message":{"archive":"Read both addresses: the original lab record and the substituted station record.","gallery":"Inspect the near and far lens readings.","tribunal":"Inspect the origin and destination markers on opposite terraces.","guardian":"Inspect the guardian and retain both route records."}.get(kind,"Inspect the required records before submitting an answer.")}
 	var expected={"archive":"substituted","gallery":"convergent","tribunal":"both","guardian":AstralTopology.WITNESS_STEPS[mini(1,g.astralTopology.guardian_steps.size())]}.get(kind,"")
-	if choice!=expected:return {"ok":false,"message":"The relation is inconsistent with the independent readings. The geometry remains unchanged."}
+	if choice!=expected:return {"ok":false,"message":{"archive":"The departure number matches, but the destinations differ. Compare the two addresses.","gallery":"The span hasn't changed. The near and far views mark different edges of the same gap.","tribunal":"Both markers describe one departure. The geometry hasn't changed; keep the evidence in view.","guardian":"The guardian remains. Use what you observed at the lens and the two route markers."}.get(kind,"That choice doesn't match the readings. The geometry hasn't changed.")}
 	match kind:
 		"archive":
 			g.astralTopology.archive=choice
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Wait. The first address is our lab. The second is a station. That's still June's departure number. Someone changed where she was going."},{"speaker":"THE UNCOUNTED","role":"","text":"<ONE ROUTE / ONE RETURN. DISCARD THE OTHER.>"}],"message":"The Archive gateway now leads to the Observation Gallery."}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Wait. The first address is our lab. The second is a station. Same departure number. The destination changed during June's test. I don't know how yet."},{"speaker":"THE UNCOUNTED","role":"","text":"<ONE ROUTE / ONE RETURN. DISCARD THE OTHER.>"}],"message":"The Archive gateway now leads to the Observation Gallery."}
 		"gallery":
 			g.astralTopology.gallery=choice
 			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The stones are moving. I can see the far side now. The two images finally line up."},{"speaker":"RHEA / COMMS","role":"rhea","text":"I can see it too. One step at a time. I'm not losing both of you."}],"message":"The near and far observations reveal the physical bridge.","bridge":true}
 		"tribunal":
 			g.astralTopology.tribunal=choice
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"I'm keeping both. If I throw away the first one, how will June find her way home?"},{"speaker":"THE UNCOUNTED","role":"","text":"<REFUSAL / RETENTION. THE WITNESS WILL ANSWER.>"},{"speaker":"RHEA / COMMS","role":"rhea","text":"Look north. Something's moved out from behind the pillar. Stay close to your partner."}],"message":"Both positions are preserved. Phantaxis is revealed."}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"Both describe the same departure. If we erase either, we lose the route. Keep both."},{"speaker":"THE UNCOUNTED","role":"","text":"<REFUSAL / RETENTION. THE WITNESS WILL ANSWER.>"},{"speaker":"RHEA / COMMS","role":"rhea","text":"Look north. Something's moved out from behind the pillar. Stay close to your partner."}],"message":"Both positions are preserved. Phantaxis is revealed."}
 		"guardian":
 			g.astralTopology.guardian_steps.append(choice)
 			if g.astralTopology.guardian_steps.size()==1:
@@ -1461,13 +1482,16 @@ func enter_realm(id:String)->Dictionary:
 		if id!="dark" or g.map!="lab" or not nearby("return-switch") or g.returnSpine.artifact!="ready" or not g.liminalChapter.astral_return:return {"ok":false}
 	else:
 		if g.map!="expedition" or not nearby("realm-"+id) or not Liminal.realm_allowed(g,id):return {"ok":false}
+	var first_dark=id=="dark" and not g.visited.has("dark_street")
 	g.flags["astralAccess" if id=="astral" else "darkAccess"]=true
 	visit("astral_approach" if id=="astral" else "dark_street")
 	g.x=16;g.y=20 if id=="astral" else 19;g.dir="up"
 	if flag("darkFiled"):
 		var lines=["The return tether holds. June is safely back at the Bureau. The old lights are still here; you can investigate what happened without looking for her."] if id=="astral" else ["The street is quiet. June is back at the Bureau. The train no longer calls her name."]
 		var recap=realm_page("RECRUIT","",lines);recap.ok=true;return recap
-	var r=liminal_scene("a.enter" if id=="astral" else "d.enter") if liminal_strict() else realm_page("JUNE","june",realm_story[id].arrival);r.pages[0].speaker="ARRIVAL";r.pages[0].role="";r.pages[0].erase("sceneAction");r.ok=true;return r
+	var r=liminal_scene("a.enter" if id=="astral" else "d.enter") if liminal_strict() else realm_page("JUNE","june",realm_story[id].arrival);r.pages[0].speaker="ARRIVAL";r.pages[0].role="";r.pages[0].erase("sceneAction");r.ok=true
+	if causal_return() and first_dark:r.pages.append_array(humanity_pages("A007"))
+	return r
 func realm_page(speaker:String,role:String,lines:Array,expression:String="neutral")->Dictionary:
 	var r=witness_pages(speaker,role,lines,expression)
 	for p in r.pages:
@@ -1482,7 +1506,7 @@ func complete_astral(choice:String)->Dictionary:
 	if (astral_expanded() and not AstralTopology.guardian_open(g)) or choice not in ["listen","return"] or g.battle!=null or g.map!="astral_vault" or not nearby("astral-heart") or not flag("astralCrown") or not flag("astralAccess") or flag("astralFiled"):return {"ok":false}
 	if g.credits>99999960 or g.anchors.Dimensional>9998:return {"ok":false}
 	g.flags.astralFiled=true;g.realmChoices.astral=choice;g.credits+=40;g.anchors.Dimensional+=2
-	if first_astral_rupture():g.returnSpine.artifact="recovered";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The folded ticket reads Platform Three, 11:17. Beside it, an old switch is warm to the touch."},{"speaker":"UNKNOWN VOICE","role":"","text":"A return is not an exit. It is a relation. Take the instrument."},{"speaker":"FIELD RECORD","role":"","asset":"return-switch","text":"Return Switch recovered. The doorway at the Heart is now stable. Touch the Heart again to cross home."}],"message":"Return Switch recovered","music_cue":"intelligence"}
+	if first_astral_rupture():g.returnSpine.artifact="recovered";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The folded ticket reads Platform Three, 11:17. Beside it, an old switch is warm to the touch."},{"speaker":"UNKNOWN VOICE","role":"","text":"<ORIGIN RETAINED / DESTINATION RETAINED. TAKE THE SWITCH.>"},{"speaker":"FIELD RECORD","role":"","asset":"return-switch","text":"Return Switch recovered. The doorway at the Heart is now stable. Touch the Heart again to cross home."}],"message":"Return Switch recovered","music_cue":"intelligence"}
 	var r=realm_page("RECRUIT","",["The ticket still carries the station time, 11:17. June made it home, and now we have a record of where she was held."]) if flag("darkFiled") else liminal_scene("a.ticket") if liminal_strict() else realm_page("JUNE","june",realm_story.astral[choice]);r.ok=true;r.pages.append({"speaker":"FIELD RECORD","role":"","asset":"astral-transcript","text":"Astral expedition complete. +40 CR, two Dimensional Anchors. Return through the crossing to the expedition chamber."});r.music_cue="intelligence";return r
 func dark_puzzle_details(kind:String)->Dictionary:
 	if not dark_expanded() or g.battle!=null or direct_exposure_active():return {}
@@ -1559,7 +1583,7 @@ func resolve_dark(choice:String)->Dictionary:
 func return_from_heart()->Dictionary:
 	if not first_astral_rupture() or g.battle!=null or g.map!="astral_vault" or not nearby("astral-heart") or not flag("astralFiled") or g.returnSpine.artifact!="recovered":return {"ok":false}
 	g.returnSpine.returned=true;visit("lab");g.x=12;g.y=7;g.dir="right";recover()
-	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"RHEA","role":"rhea","expression":"relieved","text":"I thought I'd lost you too."},{"speaker":"VALE","role":"vale","text":"You returned somewhere that wasn't your departure point. We need to examine that switch."}],"message":"Returned to Compatibility Lab","music_cue":"return"}
+	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"RHEA","role":"rhea","expression":"relieved","text":"I thought I'd lost you too."},{"speaker":"VALE","role":"vale","text":"You returned somewhere that wasn't your departure point. We need to examine that switch."}]+humanity_pages("A005"),"message":"Returned to Compatibility Lab","music_cue":"return"}
 func return_switch_action(action:String)->Dictionary:
 	if not causal_return() or not g.returnSpine.returned or not g.liminalChapter.astral_return or g.battle!=null or direct_exposure_active() or g.map!="lab" or not nearby("return-switch"):return {"ok":false}
 	match action:
@@ -1568,15 +1592,15 @@ func return_switch_action(action:String)->Dictionary:
 			g.returnSpine.artifact="examined";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","asset":"return-switch","text":"The lamp didn't light. Look: the doorway reflection changed instead."},{"speaker":"RHEA","role":"rhea","text":"The switch doesn't turn on the light. It changes where the doorway opens."}],"message":"The switch changes the doorway, not the lamp."}
 		"socket":
 			if g.returnSpine.artifact!="examined":return {"ok":false}
-			g.returnSpine.artifact="socketed";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","text":"Platform Three, 11:17. The ticket tells us where; the switch tells us how. Keep your feet here while you establish the relation."}],"message":"The switch is anchored in the examination socket."}
+			g.returnSpine.artifact="socketed";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","text":"Platform Three, 11:17. Select that address. The socket keeps this end in the lab while we test the doorway."}],"message":"The switch is anchored in the examination socket."}
 		"prepare":
 			if g.returnSpine.artifact!="bound":return {"ok":false}
-			g.returnSpine.artifact="ready";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","text":"The exit light is independent of the station. Follow it, not the speaker."},{"speaker":"RHEA","role":"rhea","text":"Take a minute for your supplies and partners. Then come back here. Bring her home."}],"message":"Independent return tether verified."}
+			g.returnSpine.artifact="ready";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","text":"The exit light is independent of the station. Follow it, not the speaker."},{"speaker":"RHEA","role":"rhea","text":"Take a minute for your supplies and partners. Then come back here. Bring her home."}]+humanity_pages("A006"),"message":"Independent return tether verified."}
 	return {"ok":false}
 func leave_dark_with_june()->Dictionary:
 	if not causal_return() or not g.returnSpine.ruptured or g.returnSpine.dark_exit or not flag("darkFiled") or g.battle!=null or g.map!="dark_platform" or not nearby("dark-exit-note"):return {"ok":false}
 	g.returnSpine.dark_exit=true;visit("operations");g.x=11;g.y=7;g.dir="up"
-	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","text":"I'm going first. See you on the other side."},{"speaker":"RHEA","role":"rhea","text":"June? ... I thought I was hearing the recording again. Come here."}],"message":"June chose the exit and returned to the Directorate.","music_cue":"return"}
+	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","text":"We made it. That’s the Operations desk."},{"speaker":"RHEA","role":"rhea","text":"June? ... I thought I was hearing the recording again. Come here."}],"message":"June chose the exit and returned to the Directorate.","music_cue":"return"}
 func realm_interaction(id:String)->Dictionary:
 	match id:
 		"astral-fold-console":
@@ -1716,7 +1740,7 @@ func room_objective()->String:
 		return "Find June. Speak to the technician; start at the west array."
 	if g.map=="astral_approach":return "Walk north across the bridge." if flag("astralApproach") else "Ask your partner to bridge the gap." if flag("astralLamps") else "Light both beacons ("+str(int(flag("astralLampWest"))+int(flag("astralLampEast")))+"/2)."
 	if g.map=="astral":
-		if flag("astralFiled"):return "2/2 plinths. Return south to Bureau Expeditions."
+		if flag("astralFiled"):return "Continue to the Heart; use the recovered switch to return to the lab." if causal_return() and not g.returnSpine.returned else "The Heart is recorded." if causal_return() else "2/2 plinths. Return south to Bureau Expeditions."
 		if liminal_strict():
 			if not g.traversal.has("astral-fold"):return "Align the gold marks at the relation console on the west platform."
 			if not g.liminalChapter.lens:return "Cross the Fold and inspect the observation lens."
@@ -1962,16 +1986,16 @@ func interact(id: String) -> Dictionary:
 			return {"kind":"tribunalGuardianOffer","message":"The guardian is holding two angles at once. You may use the independent evidence to preserve the relation, or challenge its manifestation directly."}
 		if id=="tribunal-voice":
 			if not g.observations.has(id):g.observations.append(id)
-			return {"kind":"dialogue","pages":[{"speaker":"THE UNCOUNTED","role":"","text":"One departure. One arrival. The excess record must be surrendered."},{"speaker":"VALE / COMMS","role":"vale","text":"It is claiming a rule. Don't accept it without testing. Look at the origin and destination markers on opposite terraces."}],"message":"Compare the origin and destination marks."}
+			return {"kind":"dialogue","pages":[{"speaker":"THE UNCOUNTED","role":"","text":"One departure. One arrival. The excess record must be surrendered."},{"speaker":"VALE / COMMS","role":"vale","text":"It's asking you to destroy one of the records. Before you do anything, look at the origin and destination markers on the opposite terraces."}],"message":"Compare the origin and destination marks."}
 		if id=="gallery-echo":
 			if not g.observations.has(id):g.observations.append(id)
-			return {"kind":"dialogue","pages":[{"speaker":"JUNE / RETAINED IMAGE","role":"june","text":"Can you hear—"},{"speaker":"JUNE / RETAINED IMAGE","role":"june","text":"Can you hear—"},{"speaker":"VALE / COMMS","role":"vale","text":"That’s the same moment twice. We’re not talking to her. But the address she saw is real."}],"message":"Actual image observed beyond the bridge."}
+			return {"kind":"dialogue","pages":[{"speaker":"JUNE / RETAINED IMAGE","role":"june","text":"Can you hear—"},{"speaker":"JUNE / RETAINED IMAGE","role":"june","text":"Can you hear—"},{"speaker":"VALE / COMMS","role":"vale","text":"That’s the same moment twice. We’re hearing a retained echo, not speaking to June. Compare the two readings."}],"message":"Actual image observed beyond the bridge."}
 	if id=="return-radio":
 		if not flag("certification"):return certify_case()
 		if g.closingChoice==null:return {"kind":"closingChoice","pages":climax_definition.closing.duplicate(true),"message":"Rhea has the radio open.","music_cue":"rival_theme"}
 		return {"kind":"liminalHook","message":"The signal returns.","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Report received. Wait. The motel transmitter is disconnected, but the test array is receiving the same pulse."},{"speaker":"JUNE / COMMS","role":"june","text":"Is someone there? I can see the training room. I can't get to it."},{"speaker":"RHEA","role":"rhea","text":"That's June. Stay with me. Don't follow the voice."},{"speaker":"FIELD RECORD","role":"","text":"All the windows turn white. The radio lifts from the desk. The floor drops away beneath you and your partner."}]}
 	if id=="return-switch":
-		if not g.liminalChapter.astral_return:return {"kind":"liminalAstralReturn","pages":[{"speaker":"VALE","role":"vale","text":"The test was supposed to return you here. Something substituted a destination. We can prove that now, not who changed it."},{"speaker":"RHEA","role":"rhea","text":"June was sent somewhere. The ticket and switch may give us a way to follow her."}],"message":"Examine the artifact."}
+		if not g.liminalChapter.astral_return:return {"kind":"liminalAstralReturn","pages":[{"speaker":"VALE","role":"vale","text":"June's test was supposed to return her here. The lab and the station have the same departure number. We can show the destination changed, but not who changed it."},{"speaker":"RHEA","role":"rhea","text":"Her ticket and this switch might let us follow her. Let's see what the switch actually does first."}],"message":"Examine the artifact."}
 		match g.returnSpine.artifact:
 			"recovered":return {"kind":"returnSwitch","stage":"test","message":"The switch has two positions. Test it against an independent lamp."}
 			"examined":return {"kind":"returnSwitch","stage":"socket","message":"The bulb did not light. The doorway changed. Select the address recorded on the ticket."}
@@ -1981,10 +2005,10 @@ func interact(id: String) -> Dictionary:
 	if id=="return-june":
 		if flag("darkReunited"):return witness_pages("JUNE","june",["I’m here. For now, that’s enough."],"relieved")
 		g.flags.darkReunited=true
-		return {"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","expression":"relieved","text":"I keep waiting for the announcement. But it’s just the ventilation. I can hear the chairs moving upstairs."},{"speaker":"RHEA","role":"rhea","text":"I kept your chair. And your mug. Vale said I was being ridiculous."},{"speaker":"JUNE","role":"june","text":"Can we sit for a minute? I don’t want to explain it yet."},{"speaker":"RHEA","role":"rhea","text":"Of course. You’re not on the clock anymore."}],"message":"June is safe in the Directorate."}
+		return {"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","expression":"relieved","text":"I keep waiting for the announcement. But it’s just the ventilation. I can hear the chairs moving upstairs."},{"speaker":"RHEA","role":"rhea","text":"I kept your chair. And your mug. Vale said I was being ridiculous."},{"speaker":"JUNE","role":"june","text":"Can we sit for a minute? I don’t want to explain it yet."},{"speaker":"RHEA","role":"rhea","text":"Of course. You’re not on the clock anymore."}]+humanity_pages("A010"),"message":"June is safe in the Directorate."}
 	if id=="dark-exit-note" and causal_return() and flag("darkFiled") and not g.returnSpine.dark_exit:return {"kind":"returnDarkExit","message":"The real exit light remains on. June has stopped listening to the announcements. Walk home together."}
 	if id=="story-caseboard" and causal_return() and g.liminalChapter.debrief and not g.returnSpine.future:
-		g.returnSpine.future=true;return {"kind":"dialogue","pages":[{"speaker":"RHEA","role":"rhea","text":"Wait. This return slip was printed after the debrief. That's your name. The date is tomorrow."},{"speaker":"VALE","role":"vale","text":"It is a record, not a prediction. Leave it on the board. We will investigate."},{"speaker":"JUNE","role":"june","text":"I'm here. For now, that's enough."},{"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. You may continue exploring. The origin of the signal remains open."}],"message":"A future-dated return entry remains unresolved.","music_cue":"ending"}
+		g.returnSpine.future=true;return {"kind":"dialogue","pages":[{"speaker":"RHEA","role":"rhea","text":"Wait. This return slip was printed after the debrief. That's your name. The date is tomorrow."},{"speaker":"VALE","role":"vale","text":"We know when it printed. We don't know why tomorrow's date is on it. Leave it here. I'll log it."},{"speaker":"JUNE","role":"june","text":"I'm here. For now, that's enough."},{"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. You may continue exploring. The origin of the signal remains open."}],"message":"A future-dated return entry remains unresolved.","music_cue":"ending"}
 	if g.map==Interstice.MAP:
 		match id:
 			"interstice-exchange":return {"kind":"intersticeExchange"}
@@ -2142,11 +2166,12 @@ func interact(id: String) -> Dictionary:
 			if first:
 				r.pages=assignment_definition.pages.duplicate(true)
 				if liminal_strict():
-					r.pages[0].text="Three guests disappeared at Twelve Pines last night. Vale is still trying to stabilize the test array so we can follow June’s call."
-					r.pages[-1].text="First, take the east road to Twelve Pines. When you come back, we'll review what Vale found and prepare the expedition north."
+					r.pages[0].text="Three guests disappeared at Twelve Pines last night. Vale is working on June's call. Until she has a safe route, we have a case we can reach."
+					r.pages[-1].text="Take the east road to Twelve Pines. Tell Mara when the guests are safe, then report in on Rhea’s radio at reception. We'll tell you what Vale has found out." if causal_return() else "First, take the east road to Twelve Pines. When you come back, we'll review what Vale found and prepare the expedition north."
 					for page in r.pages:
 						if page.get("role","")=="rhea":page.text="I'll meet you on the road. Mara's been on her own all night. We can help the people we can reach."
 				if g.orientationDebrief!=null:r.pages.insert(3,{"speaker":"CASE OFFICER","role":"officer","text":orientation_definition.choices[g.orientationDebrief].dispatch})
+				if causal_return():r.pages.append_array(humanity_pages("A002"))
 			elif g.orientationDebrief!=null:r.pages[1].text=orientation_definition.choices[g.orientationDebrief].dispatch+" Your field kit is replenished."
 			return r
 		"heal","annexRecovery":
@@ -2553,7 +2578,7 @@ func carrier_field_action(choice:String)->Dictionary:
 	var d=carrier_field_details()
 	if d.is_empty():return {"ok":false}
 	var expected=["letter","recording","refuge"][int(d.stage)]
-	if choice!=expected:return {"ok":false,"message":"The signal surges; that conclusion contradicts the independent witness finding. Reconsider the evidence."}
+	if choice!=expected:return {"ok":false,"message":["The first voice still repeats. Inez's postcard came back before she chose to send it.","Cal's recording still overlaps his real voice. The disconnected TV repeated his old words, not what he just said.","The carrier still repeats. The shared room protects the guests; their refuge isn't the source of the transmission."][int(d.stage)]}
 	g.returnSpine.carrier_steps.append(choice)
 	if g.returnSpine.carrier_steps.size()<3:
 		note(["Inez takes the letter into her own hands. The first voice drops out of the repeated carrier.","Cal speaks once. His recording continues, but the two signals are now distinct."][d.stage]);return {"ok":true,"complete":false,"message":last_message}
@@ -2579,7 +2604,7 @@ func carrier_protocol()->Dictionary:
 	var b=g.battle
 	var ready=b!=null and b.kind=="boss" and int(b.phase)==2 and n==3 and b.observed and b.synced
 	var isolate_ready=b!=null and b.kind=="boss" and int(b.phase)==1 and n==3 and b.observed and b.scanned and b.synced
-	var reason="File the Room 04, 08 and 12 findings." if n<3 else "Observe and Reconcile against the carrier in phase two." if not ready else "All three findings and partner alignment corroborate the carrier's retained intentions."
+	var reason="File the Room 04, 08 and 12 findings." if n<3 else "Observe and Reconcile against the carrier in phase two." if not ready else "All three room findings support separation. Your partner is ready to isolate the carrier."
 	var isolate_hint="Three independent room findings required." if n<3 else "Observe the carrier, Scan Field to locate the signal, then Reconcile." if not isolate_ready else "Your partner can isolate the carrier without attacking it."
 	return {"ready":ready,"count":n,"reason":reason,"isolate_ready":isolate_ready,"isolate_hint":isolate_hint}
 func certify_case()->Dictionary:
@@ -2595,7 +2620,7 @@ func certify_case()->Dictionary:
 	match initial_theory:
 		"protective":opening="You identified a protective threshold before entering. You listened to the witnesses instead of treating the room as evidence to be seized. That is a good field report."
 		"hostile":opening="Your initial report suspected a hostile threshold. You changed your understanding when the witnesses spoke. Do not underestimate how difficult that can be."
-		"uncertain":opening="You refused to make uncertainty into an order. You listened, gathered evidence and resolved the threat. There is a difference between doubt and indecision."
+		"uncertain":opening="You left the cause open until you had evidence. That's a good report."
 	var pages=[opening]
 	if g.attachmentTrial=="filed":pages.append("Inez’s letter returned, but her luggage didn’t. The room was holding on to a memory she wasn't ready to lose.")
 	if recording_status()=="filed":pages.append("Cal’s television repeated his apology even with the power disconnected. Now he can decide when to say it himself.")
@@ -2617,6 +2642,7 @@ func resolve_closing(choice:String)->Dictionary:
 	g.closingChoice=choice
 	var r=witness_pages("AGENT RHEA","rhea",[climax_definition.responses[choice].reply,"Next time, I'm getting there first.","Rhea pauses, briefly smiling. Then she places a copy of your report in her satchel."])
 	for page in r.pages:page.sceneAction="rhea_closing";page.pose="talk"
+	if causal_return():r.pages.append_array(humanity_pages("A004"))
 	r.ok=true;r.music_cue="rival_theme";return r
 func resolve(choice: String) -> bool:
 	if not flag("boss") or flag("resolved") or g.battle!=null or not climax_definition.options.any(func(o):return o.id==choice):return false

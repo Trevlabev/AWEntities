@@ -345,7 +345,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.60 ALPHA  /  STILLNESS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.61 ALPHA  /  HUMANITY",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -475,8 +475,8 @@ func render_opening():
 		rect(opening_layer,Vector2.ZERO,Vector2(480,288),Color("#0a1115bf"))
 		var block=Control.new();block.name="InstitutionalTransmission";block.size=Vector2(480,288);opening_layer.add_child(block)
 		rect(block,Vector2(42,69),Vector2(4,133),Color("#ae4e45"))
-		var agency=label("FEDERAL BUREAU OF CONTROL",Vector2(55,65),Vector2(382,23),17,PAPER);block.add_child(agency)
-		var dept=label("DEPARTMENT OF PARANATURAL ENTITY RESEARCH",Vector2(56,96),Vector2(375,17),11,GOLD);block.add_child(dept)
+		var agency=label("CENTRAL DIRECTORATE",Vector2(55,65),Vector2(382,23),17,PAPER);block.add_child(agency)
+		var dept=label("PARANATURAL ENTITY RESEARCH DIVISION",Vector2(56,96),Vector2(375,17),11,GOLD);block.add_child(dept)
 		rect(block,Vector2(56,119),Vector2(367,1),Color("#617571"))
 		var program=label("FIELD COMPATIBILITY PROGRAM",Vector2(56,130),Vector2(368,23),15,PAPER);block.add_child(program)
 		var readout=label("TRANSMISSION 000 / PERSONNEL INTAKE",Vector2(56,177),Vector2(366,16),10,Color("#b3beb4"));block.add_child(readout)
@@ -675,6 +675,7 @@ func load_map():
 	var atmosphere=LivingAtmosphere.new();atmosphere.configure(art_profiles.get(state.g.map,{}),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion);world.add_child(atmosphere)
 	var objects=world.get_node("Objects")
 	var composition=SpatialComposition.new();composition.configure(world,m_data,str(state.g.map),art_profiles.get(state.g.map,{}));world.add_child(composition);world.move_child(composition,world.get_node("FloorDetails").get_index())
+	preload("res://scripts/Materialis.gd").install(world,str(state.g.map))
 	SynthesisLightfield.install(world,str(state.g.map),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion)
 	wayfinding=FieldWayfinding.new();wayfinding.name="FieldWayfinding";world.add_child(wayfinding)
 	if state.g.map in ["road","clearing","listening_gorge"]:
@@ -1439,6 +1440,8 @@ func refresh_hud():
 		var requested_action=state.aftercare_action_label(str(p.id))
 		if not requested_action.is_empty():verb=requested_action
 		var point_label=str(p.label)
+		if state.causal_return() and state.g.map=="dark_platform" and p.id=="dark-exit-note" and state.flag("darkFiled") and not state.g.returnSpine.dark_exit:
+			verb="RETURN";point_label="REAL EXIT LIGHT"
 		if state.flag("resolved"):
 			for id in state.aftercare_definition:
 				var record=state.aftercare_definition[id]
@@ -2113,7 +2116,7 @@ func handle(r:Dictionary):
 			show_panel("PHANTAXIS / THE UNSEEN ANGLE",str(r.message),[["STABILIZE REFLECTION",func():show_astral_puzzle("guardian")],["FACE PHANTAXIS",func():handle(state.start_tribunal_battle())],["LEAVE",close_panel]],"AWE-110-front")
 		"returnSwitch":show_return_switch(r)
 		"returnHeartExit":show_panel("THE HEART / THE DOOR HOME",r.message,[["CROSS HOME",func():commit_return_transition("heart")],["STAY HERE",close_panel]],"return-switch")
-		"returnDarkExit":show_panel("PLATFORM THREE / THE REAL EXIT",r.message,[["LET JUNE GO FIRST",func():commit_return_transition("dark")],["WAIT",close_panel]],"realm-signal")
+		"returnDarkExit":show_panel("PLATFORM THREE / THE REAL EXIT",r.message,[["LET JUNE GO FIRST",func():show_pages(state.humanity_pages("A009"),func():commit_return_transition("dark"))],["WAIT",close_panel]],"underpass-service-lamp")
 		"realmLaunch":show_realm_launch(str(r.realm),str(r.message))
 		"astralHeart":
 			if state.first_astral_rupture():show_panel("THE HEART / THE RETURN SWITCH",r.message,[["RECOVER SWITCH & TICKET",func():finish_realm("astral","return")],["LEAVE",close_panel]],"return-switch")
@@ -3000,7 +3003,11 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	rect(layer,Vector2(153,174),Vector2(302,1),Color("#6b8179"))
 	var sc=ScrollContainer.new();sc.position=Vector2(153,178);sc.size=Vector2(304,74);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var t=Label.new();t.text=str(p.text);t.custom_minimum_size.x=292;t.add_theme_font_size_override("font_size",12);t.add_theme_color_override("font_color",PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(t)
-	layer.add_child(button("CONTINUE",Vector2(10,262),Vector2(456,22),advance_conversation))
+	var group=str(p.get("humanityScene",""))
+	if group.is_empty():layer.add_child(button("CONTINUE",Vector2(10,262),Vector2(456,22),advance_conversation))
+	else:
+		layer.add_child(button("CONTINUE",Vector2(10,262),Vector2(300,22),advance_conversation))
+		var skip=button("SKIP SCENE",Vector2(318,262),Vector2(148,22),func():skip_humanity_scene(group));skip.name="SkipHumanityScene";layer.add_child(skip)
 	if not reduced_scene_motion:
 		var motion_card=portrait.create_tween();motion_card.tween_property(portrait,"modulate:a",1.0,.36).from(.32)
 	dialogue_text=t
@@ -3014,6 +3021,11 @@ func advance_conversation():
 	if is_instance_valid(dialogue_text) and dialogue_text.visible_ratio<1.0:
 		if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
 		dialogue_text.visible_ratio=1.0;return
+	advance_page()
+func skip_humanity_scene(group:String):
+	if group.is_empty():return
+	if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
+	while not page_queue.is_empty() and str(page_queue[0].get("humanityScene",""))==group:page_queue.pop_front()
 	advance_page()
 func advance_page():
 	if page_queue.is_empty():
@@ -3030,7 +3042,11 @@ func advance_page():
 	var expression=SynthesisPersonaCues.expression(p,role,synthesis_persona_cues)
 	var face=speaker_portrait(role,expression)
 	if face!=null:show_speaker_page(p,role,face)
-	else:show_panel(p.speaker,p.text,[["CONTINUE",advance_page]],str(p.get("asset",portrait)))
+	else:
+		var actions=[["CONTINUE",advance_page]]
+		var group=str(p.get("humanityScene",""))
+		if not group.is_empty():actions.append(["SKIP SCENE",func():skip_humanity_scene(group)])
+		show_panel(p.speaker,p.text,actions,str(p.get("asset",portrait)))
 func close_panel():
 	if state.direct_exposure_active():return
 	if is_instance_valid(recording_silence_timer):recording_silence_timer.stop();recording_silence_timer=null

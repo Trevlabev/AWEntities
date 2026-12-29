@@ -44996,7 +44996,7 @@
       "y": 8,
       "title": "Stopped punch clock",
       "asset": "bureau-clock",
-      "text": "June’s name is printed on two punch cards. Both bear her signature: one stamped yesterday, the other tomorrow. The clock is stuck at ten. Her mail might tell us whether this is a clock fault or a real discrepancy."
+      "text": "Two attendance cards bear June’s signature. One is stamped yesterday, the other tomorrow. The clock has stopped at ten. Check her mail to see whether its date agrees."
     },
     "story-notice": {
       "id": "story-notice",
@@ -45041,7 +45041,7 @@
       "y": 7,
       "title": "Disordered personnel drawer",
       "asset": "bureau-drawer",
-      "text": "One folder is filed by a date instead of a name. Later folders refer to it, but the original personnel sheet is absent. The archive is missing a record, not necessarily a person."
+      "text": "One folder is filed by date instead of name. Later folders cite it. The original personnel sheet is missing; the file does not say what happened to the person."
     },
     "story-monitor": {
       "id": "story-monitor",
@@ -45050,7 +45050,7 @@
       "y": 5,
       "title": "Security monitor",
       "asset": "bureau-monitor",
-      "text": "The picture shows a corridor with overlapping outlines in one doorway. The recording clock is stopped. The clerk’s testimony is still needed; a damaged image alone cannot establish what happened."
+      "text": "The recording shows overlapping outlines at one doorway. The recording clock is stopped. Ask Mara what she saw."
     },
     "story-intercom": {
       "id": "story-intercom",
@@ -45077,7 +45077,7 @@
       "y": 8,
       "title": "Abandoned suitcase",
       "asset": "motel-suitcase",
-      "text": "The suitcase was packed in a hurry. A scarf is caught in the latch. Nothing has been stolen; whoever left it expected to come back."
+      "text": "A scarf is caught in the latch of the packed suitcase. Nothing appears to have been stolen."
     },
     "story-television": {
       "id": "story-television",
@@ -45095,7 +45095,7 @@
       "y": 8,
       "title": "Shared chair and coats",
       "asset": "motel-coats",
-      "text": "Two coats have been folded together on the chair. A blanket has been placed within reach. The room is being lived in, not fought in."
+      "text": "Two coats have been folded together. A blanket lies within reach."
     },
     "story-mugs": {
       "id": "story-mugs",
@@ -45104,7 +45104,7 @@
       "y": 6,
       "title": "Three mugs and a paper bird",
       "asset": "motel-mugs",
-      "text": "Three cups have been put out. A paper bird rests beside the lamp. Deliberate little arrangements: someone is trying to make this impossible room feel like home."
+      "text": "Three cups stand beside the lamp. A paper bird sits between them."
     },
     "story-tray": {
       "id": "story-tray",
@@ -45113,7 +45113,7 @@
       "y": 8,
       "title": "Room-service tray",
       "asset": "motel-tray",
-      "text": "A cup and wrapped bread have been carefully set aside. Food was left for someone who may return. No solitary occupant could have made sense of this arrangement alone."
+      "text": "A cup and wrapped bread have been set aside. The food is untouched."
     },
     "story-quality-misdirected-mail": {
       "id": "story-quality-misdirected-mail",
@@ -45122,7 +45122,7 @@
       "y": 4,
       "title": "Misdirected Mail",
       "asset": "decor-mail-shelf",
-      "text": "The envelope is addressed to June, care of Personnel. Its delivery address is crossed out, but her name is untouched. Like her punch card, the envelope is dated tomorrow. Two independent records disagree with today's date."
+      "text": "Addressed to June, care of Personnel. The delivery address is crossed out, but her name is intact. The envelope is also dated tomorrow."
     },
     "story-quality-empty-queue": {
       "id": "story-quality-empty-queue",
@@ -45339,7 +45339,7 @@
       "y": 4,
       "title": "Mara / Ask who she is waiting for",
       "asset": "map-mara",
-      "text": "Mara remembers habitual, personal relationships among the guests; her account distinguishes the people from the Bureau's occupancy record.",
+      "text": "Mara remembers the guests’ habits and relationships, details absent from the occupancy record.",
       "source": "voluntary witness interview"
     },
     "interview-inez-letter": {
@@ -45349,7 +45349,7 @@
       "y": 7,
       "title": "Inez / Ask about the postcard",
       "asset": "map-inez",
-      "text": "Inez says the returned postcard preserved the opportunity to speak, not a chronological accident. She had not chosen to send it.",
+      "text": "Inez says she had not decided whether to send the postcard when it returned.",
       "source": "voluntary witness interview"
     },
     "interview-inez-future": {
@@ -45379,7 +45379,7 @@
       "y": 8,
       "title": "Cal / Offer him a moment of silence",
       "asset": "map-cal",
-      "text": "Cal chooses to ask Inez directly, accepting that she may decline. Repeated signals cannot substitute for consent.",
+      "text": "Cal says he will ask Inez directly and accept her answer.",
       "source": "voluntary witness interview"
     },
     "room04-bus-schedule": {
@@ -45389,7 +45389,7 @@
       "y": 6,
       "title": "FOLDED BUS SCHEDULE",
       "asset": "guest-bus-schedule",
-      "text": "The afternoon departure is marked twice in pencil. One mark is crossed out; the other says, “After I call.” The page is old, but the fold is fresh. The trip mattered less than the conversation before it."
+      "text": "The afternoon departure is marked twice. One mark is crossed out; beside the other: “After I call.” The fold is fresh."
     },
     "room08-power-plug": {
       "id": "room08-power-plug",
@@ -45425,7 +45425,7 @@
       "y": 5,
       "title": "DEPARTURE LEDGER / UNFILED",
       "asset": "key-staff-ledger",
-      "text": "Three blank checkout times; no signatures. Below, in Mara’s handwriting: “Leave their keys here. They have not asked to go yet.” She had left the departure fields open, deliberately. The room kept the key because returning was still possible. A passage is not permission to decide who goes through it."
+      "text": "Three checkout times are blank; no signatures. Mara wrote: “Leave their keys here. They have not asked to go yet.” She deliberately left the departure fields open."
     },
     "key-return-relation": {
       "id": "key-return-relation",
@@ -45434,7 +45434,7 @@
       "y": 5,
       "title": "ALTERED ITEM / RETURN RELATION",
       "asset": "key-thirteen",
-      "text": "Mara authorized an independent controlled test. Key XIII remained physically absent from the staff latch, yet returned from the dish to the original hook. The recorded relation preserves a choice to return, not ownership of an occupied room."
+      "text": "Mara authorized the test. Key XIII was absent from the staff latch, yet returned from the dish to the original hook. The key can return without opening the staff passage."
     },
     "astral-fragment": {
       "id": "astral-fragment",
@@ -45567,7 +45567,7 @@
     },
     "archive-substituted": {
       "title": "SUBSTITUTED RETURN RECORD",
-      "text": "The same departure number, J-00, appears here. The return destination has changed: a platform numbered III, at 11:17. Someone or something altered the relation.",
+      "text": "Departure J-00, same as the original test. RETURN DESTINATION: PLATFORM III, 11:17. The destination differs from the original lab address.",
       "asset": "astral-position-archive",
       "map": "astral_archive"
     },
@@ -45585,7 +45585,7 @@
     },
     "gallery-far": {
       "title": "FAR OBSERVATION",
-      "text": "The same image appears here, with the opposite alignment. Two observations of the same instant are not two people. The far mark aligns with the right side of the span.",
+      "text": "The same image appears with opposite alignment. The far mark lines up with the right side of the missing span.",
       "asset": "astral-lens-far",
       "map": "astral_gallery"
     },
@@ -45615,7 +45615,7 @@
     },
     "tribunal-right": {
       "title": "DESTINATION MARK",
-      "text": "The station address is recorded separately. It is possible for a route to retain its origin while admitting a different destination.",
+      "text": "The station address is carved separately from the lab address. Both records retain the same departure number.",
       "asset": "astral-position-archive",
       "map": "astral_tribunal"
     },
@@ -45722,7 +45722,7 @@
       "name": "Dead Air",
       "entity": "AWE-037",
       "level": 2,
-      "brief": "Lena fears the powerless logging radio is calling her in her brother's voice. Inspect the radio and shift log at the Logging Cut, study Staticub, then help her choose what to do with the recording.",
+      "brief": "Lena hears her brother on a powerless radio. At the Logging Cut, inspect the radio and shift log, study Staticub, then ask Lena what she wants done with the recording.",
       "reward": 15,
       "anchor": "Isolation"
     },
@@ -45730,7 +45730,7 @@
       "name": "Tomorrow’s Mistake",
       "entity": "AWE-061",
       "level": 2,
-      "brief": "A telephone receives calls from an unrealized future. Investigate the motel payphone and resolve its binding ritual, or record two observations of Ringring elsewhere. Return with the record.",
+      "brief": "The motel payphone answers calls that haven't happened. Resolve its binding ritual, or record two observations of Ringring elsewhere. Return with your findings.",
       "reward": 15,
       "anchor": "Material"
     },
@@ -45738,7 +45738,7 @@
       "name": "Good Intentions",
       "entity": "AWE-125",
       "bound": true,
-      "brief": "Pocket Absence appears beside people who need protection. It settles when someone stands guard rather than attacking. Establish a voluntary binding, then return.",
+      "brief": "Pocket Absence appears beside people in danger. Stand guard and observe how it responds. Establish a voluntary binding, then return.",
       "reward": 25,
       "anchor": "Dimensional"
     },
@@ -45746,7 +45746,7 @@
       "name": "Unfinished Business",
       "entity": "AWE-022",
       "bound": true,
-      "brief": "A stranded door organism cannot close. Bind Knocket after observing its behavior, then return.",
+      "brief": "A door organism is stuck open. Observe Knocket, bind it and report back.",
       "reward": 20,
       "anchor": "Dimensional"
     },
@@ -45754,7 +45754,7 @@
       "name": "Audience Participation",
       "entity": "AWE-063",
       "level": 2,
-      "brief": "Channelit broadcasts an event that never occurred. Record two observations and suppress the signal.",
+      "brief": "Channelit is broadcasting an event that never happened. Record two observations and suppress its signal.",
       "reward": 20,
       "anchor": "Isolation"
     },
@@ -45763,7 +45763,7 @@
       "entity": "AWE-039",
       "level": 2,
       "proof": "suppress",
-      "brief": "Relay 6 has transmitted a blank carrier for eleven years. Record two research marks on Broadcastor, including suppression of its carrier. The transmitter will remain operational.",
+      "brief": "Relay 6 has transmitted a blank carrier for eleven years. Record two research marks on Broadcastor, including carrier suppression. Leave the transmitter operational.",
       "reward": 35,
       "anchor": "Isolation"
     },
@@ -45772,7 +45772,7 @@
       "entity": "AWE-015",
       "level": 2,
       "proof": "field",
-      "brief": "The colony is sensing movement through the pump house. Record two research marks on Mycelord, including a field scan, and return with its signature. Do not confuse a nervous system with an infestation.",
+      "brief": "The colony reacts to movement in the pump house. Record two research marks on Mycelord, including a field scan. Return with its signature.",
       "reward": 35,
       "anchor": "Material"
     },
@@ -45781,7 +45781,7 @@
       "entity": "AWE-024",
       "level": 2,
       "proof": "observe",
-      "brief": "The archive door leads somewhere different every time. Record two research marks on Portallax, including an observation, and file its geometry. A successful record does not require binding.",
+      "brief": "The archive door changes destination. Record two research marks on Portallax, including an observation, and file its geometry. Binding is not required.",
       "reward": 35,
       "anchor": "Dimensional"
     }
@@ -45829,7 +45829,7 @@
   "dialogue": {
     "reception:register": {
       "kind": "dialogue",
-      "message": "Here's your badge. Orientation is through the east door. Vale is waiting.",
+      "message": "Here's your badge. Orientation is through the east door. Vale is expecting you.",
       "pages": [],
       "entity": null
     },

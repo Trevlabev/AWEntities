@@ -9,12 +9,12 @@
     {
       "speaker": "CASE OFFICER",
       "role": "officer",
-      "text": "At Twelve Pines, Mara has thirteen keys for twelve rooms. The radio copies the missing guests' voices. Help her find the real people."
+      "text": "Mara, the night clerk, has thirteen keys for twelve rooms. She heard the missing guests on the corridor radio."
     },
     {
       "speaker": "CASE OFFICER",
       "role": "officer",
-      "text": "Speak to Mara, read her register and check the corridor radio. Find out whether the guests are safe before trying to contain anything."
+      "text": "Start with Mara. Check the register and radio. Locate the guests before you attempt containment."
     },
     {
       "speaker": "AGENT RHEA",
