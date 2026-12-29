@@ -101,6 +101,33 @@ static func styled_texture(key:String)->Texture2D:
   if detailed:return detailed
  var path=ROOT+"finish-"+key+".png"
  return load(path) as Texture2D if ResourceLoader.exists(path) else load(ROOT+key+".png") as Texture2D
+static func realm_scenery(floor:Node2D,m:Dictionary,id:String):
+ if floor.has_node("RealmScenery"):return
+ var path=ROOT+"scenery-"+id.replace("_","-")+".webp"
+ if not ResourceLoader.exists(path):return
+ var tex=load(path) as Texture2D
+ if tex==null:return
+ # Baked alpha excludes every actual and potential dynamic walk cell and
+ # point/portal. This scenic layer cannot be collided with or interacted with.
+ var node=Sprite2D.new();node.name="RealmScenery";node.texture=tex;node.centered=false
+ node.scale=Vector2(float(m.width)*CELL/tex.get_width(),float(m.height)*CELL/tex.get_height())
+ node.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;node.set_meta("decorative_only",true)
+ floor.add_child(node);floor.move_child(node,0)
+ var finished=floor.get_node_or_null("FinishedRailwayArchitecture")
+ if finished:
+  for n in finished.get_children():
+   if str(n.name).begins_with("StreetEdge_") or str(n.name).begins_with("StationBay_"):n.hide()
+ if id.begins_with("dark_"):
+  var deco=floor.get_node_or_null("ArtDirection")
+  if deco:
+   for n in deco.get_children():
+    if not n is Sprite2D or not n.visible or n.texture==null:continue
+    if not n.texture.resource_path.ends_with("street-lantern.svg"):continue
+    var lamp=styled_texture("dark-lantern")
+    if lamp:
+     var height=n.texture.get_height()*n.scale.y
+     n.texture=lamp;n.scale=Vector2.ONE*height/lamp.get_height();n.offset=Vector2(0,-lamp.get_height()*.5)
+     n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 static func ground_props(world:Node2D,m:Dictionary,id:String):
  # Higher-resolution material art samples smoothly while character pixel
  # silhouettes retain their own established filtering.
@@ -152,4 +179,5 @@ static func configure(world:Node2D,m:Dictionary,id:String):
  var floor=world.get_node("FloorDetails")
  if id in MOTEL+BUREAU:indoor_wall(floor,m,id)
  if id.begins_with("dark_"):dark_architecture(floor,m,id)
+ if id.begins_with("dark_") or id.begins_with("astral"):realm_scenery(floor,m,id)
  ground_props(world,m,id)

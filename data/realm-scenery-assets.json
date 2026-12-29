@@ -1,0 +1,98 @@
+[
+  {
+    "asset": "realm-astral-archive-megalith.png",
+    "source": "astral-landmarks.png",
+    "sourceSHA256": "04ce6620aad893ff92a23efbeec92f97f42668fe478b9b3925dd36aadfd92223",
+    "sha256": "e84ce1e53ce416a2cadca72f805ab0de1fdaa21d4485bedc75c0129d3e0c874c",
+    "size": [
+      579,
+      567
+    ],
+    "provenance": "original generated GreenKappa Labs",
+    "status": "runtime derivative; integration pending"
+  },
+  {
+    "asset": "realm-astral-observation-megalith.png",
+    "source": "astral-landmarks.png",
+    "sourceSHA256": "04ce6620aad893ff92a23efbeec92f97f42668fe478b9b3925dd36aadfd92223",
+    "sha256": "f6e74f40089bc3d2aa93097b5c502e8e24f6c5517f4fc3a1d8546023ed84917a",
+    "size": [
+      617,
+      572
+    ],
+    "provenance": "original generated GreenKappa Labs",
+    "status": "runtime derivative; integration pending"
+  },
+  {
+    "asset": "realm-astral-tribunal-megalith.png",
+    "source": "astral-landmarks.png",
+    "sourceSHA256": "04ce6620aad893ff92a23efbeec92f97f42668fe478b9b3925dd36aadfd92223",
+    "sha256": "fff7e48a2a16694bc85303e6adb3fe9a385196132cf81a8476bfe365bf1910ab",
+    "size": [
+      630,
+      597
+    ],
+    "provenance": "original generated GreenKappa Labs",
+    "status": "runtime derivative; integration pending"
+  },
+  {
+    "asset": "realm-astral-suspended-terraces.png",
+    "source": "astral-landmarks.png",
+    "sourceSHA256": "04ce6620aad893ff92a23efbeec92f97f42668fe478b9b3925dd36aadfd92223",
+    "sha256": "7a2a5de51b86b7a973a6d30fd39a82b18c4621ccef093507df38cc19bc1833fe",
+    "size": [
+      658,
+      583
+    ],
+    "provenance": "original generated GreenKappa Labs",
+    "status": "runtime derivative; integration pending"
+  },
+  {
+    "asset": "realm-dark-window-arcade.png",
+    "source": "dark-architecture.png",
+    "sourceSHA256": "168febccb190323a140b776a68e9f5a69eeef28acd59415af615e1ce59621da2",
+    "sha256": "e0a1f03ea4de4c644d3f8e172ddeecb7fd6a1158ef0157be3b8b89758c586d73",
+    "size": [
+      696,
+      604
+    ],
+    "provenance": "original generated GreenKappa Labs",
+    "status": "runtime derivative; integration pending"
+  },
+  {
+    "asset": "realm-dark-alley-retaining-wall.png",
+    "source": "dark-architecture.png",
+    "sourceSHA256": "168febccb190323a140b776a68e9f5a69eeef28acd59415af615e1ce59621da2",
+    "sha256": "8afc06ff38af1bff07127eced3c9debf55f82c645360c611980f983ede99f549",
+    "size": [
+      576,
+      606
+    ],
+    "provenance": "original generated GreenKappa Labs",
+    "status": "runtime derivative; integration pending"
+  },
+  {
+    "asset": "realm-dark-waiting-interior.png",
+    "source": "dark-architecture.png",
+    "sourceSHA256": "168febccb190323a140b776a68e9f5a69eeef28acd59415af615e1ce59621da2",
+    "sha256": "032da82eda269e751fb2c8aa91d1378134fe1d9c815c008d3f76c4418f7f57e8",
+    "size": [
+      650,
+      599
+    ],
+    "provenance": "original generated GreenKappa Labs",
+    "status": "runtime derivative; integration pending"
+  },
+  {
+    "asset": "realm-dark-underpass-retaining-wall.png",
+    "source": "dark-architecture.png",
+    "sourceSHA256": "168febccb190323a140b776a68e9f5a69eeef28acd59415af615e1ce59621da2",
+    "sha256": "6def917fb90d17ca7287492dc3fcdfd00162d6a3a013db77d767b59cc433f358",
+    "size": [
+      611,
+      600
+    ],
+    "provenance": "original generated GreenKappa Labs",
+    "status": "runtime derivative; integration pending"
+  }
+]

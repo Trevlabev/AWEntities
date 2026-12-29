@@ -1,0 +1,835 @@
+{
+  "schema": 1,
+  "authority": "presentation only; every actual or possible route and point is masked",
+  "mapLayers": [
+    {
+      "map": "astral",
+      "asset": "assets/world/dressing/scenery-astral.webp",
+      "sha256": "33ac158b8a64a65d4daa2d7ce543bc2a2cc686797bed9e813856caec13f205bf",
+      "size": [
+        1440,
+        960
+      ],
+      "placement": [
+        {
+          "asset": "astral-archive-megalith",
+          "center": [
+            7.7,
+            3.3
+          ],
+          "widthCells": 6.2,
+          "alphaCoverage": 0.456
+        },
+        {
+          "asset": "astral-observation-megalith",
+          "center": [
+            22.2,
+            3.4
+          ],
+          "widthCells": 6.0,
+          "alphaCoverage": 0.471
+        },
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            7.0,
+            13.8
+          ],
+          "widthCells": 7.5,
+          "alphaCoverage": 0.475
+        },
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            23.1,
+            13.8
+          ],
+          "widthCells": 7.1,
+          "alphaCoverage": 0.417
+        }
+      ],
+      "protectedCells": 189,
+      "additionalTopologyCells": [],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "astral_approach",
+      "asset": "assets/world/dressing/scenery-astral-approach.webp",
+      "sha256": "82fa80dc8f7e94ef7f4f05cc0c9e14f6b4d01feb1ea6001be320f536c379ddd8",
+      "size": [
+        1536,
+        1152
+      ],
+      "placement": [
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            6.1,
+            8.8
+          ],
+          "widthCells": 7.6,
+          "alphaCoverage": 0.702
+        },
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            26.0,
+            8.7
+          ],
+          "widthCells": 7.4,
+          "alphaCoverage": 0.705
+        },
+        {
+          "asset": "astral-archive-megalith",
+          "center": [
+            8.0,
+            2.0
+          ],
+          "widthCells": 7.0,
+          "alphaCoverage": 0.437
+        },
+        {
+          "asset": "astral-observation-megalith",
+          "center": [
+            24.0,
+            2.6
+          ],
+          "widthCells": 6.5,
+          "alphaCoverage": 0.519
+        },
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            7.5,
+            21.1
+          ],
+          "widthCells": 5.6,
+          "alphaCoverage": 0.282
+        },
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            24.0,
+            21.1
+          ],
+          "widthCells": 5.6,
+          "alphaCoverage": 0.278
+        }
+      ],
+      "protectedCells": 260,
+      "additionalTopologyCells": [],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "astral_vault",
+      "asset": "assets/world/dressing/scenery-astral-vault.webp",
+      "sha256": "7a2ba1a24e600c616a12b20a1500512e30243223f3b21ca53f356bceb78ccc8c",
+      "size": [
+        1440,
+        960
+      ],
+      "placement": [
+        {
+          "asset": "astral-tribunal-megalith",
+          "center": [
+            4.8,
+            3.5
+          ],
+          "widthCells": 7.0,
+          "alphaCoverage": 0.531
+        },
+        {
+          "asset": "astral-observation-megalith",
+          "center": [
+            25.0,
+            3.6
+          ],
+          "widthCells": 7.1,
+          "alphaCoverage": 0.454
+        },
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            6.9,
+            14.6
+          ],
+          "widthCells": 7.7,
+          "alphaCoverage": 0.641
+        },
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            22.7,
+            14.6
+          ],
+          "widthCells": 7.3,
+          "alphaCoverage": 0.626
+        }
+      ],
+      "protectedCells": 198,
+      "additionalTopologyCells": [],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "astral_archive",
+      "asset": "assets/world/dressing/scenery-astral-archive.webp",
+      "sha256": "4d03b4662d0e6b6a42dbbfb626a8846da70f78261c654dad44fbc4d8aa0b071b",
+      "size": [
+        1728,
+        1200
+      ],
+      "placement": [
+        {
+          "asset": "astral-archive-megalith",
+          "center": [
+            7.6,
+            2.4
+          ],
+          "widthCells": 8.3,
+          "alphaCoverage": 0.615
+        },
+        {
+          "asset": "astral-archive-megalith",
+          "center": [
+            28.0,
+            2.6
+          ],
+          "widthCells": 8.0,
+          "alphaCoverage": 0.601
+        },
+        {
+          "asset": "astral-archive-megalith",
+          "center": [
+            8.6,
+            21.5
+          ],
+          "widthCells": 7.4,
+          "alphaCoverage": 0.477
+        },
+        {
+          "asset": "astral-archive-megalith",
+          "center": [
+            27.8,
+            21.5
+          ],
+          "widthCells": 7.4,
+          "alphaCoverage": 0.445
+        }
+      ],
+      "protectedCells": 366,
+      "additionalTopologyCells": [],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "astral_gallery",
+      "asset": "assets/world/dressing/scenery-astral-gallery.webp",
+      "sha256": "8efca6b29b62203bd2ba65c3d26f90ee4eb2100c1816769271f37c4252e96e3d",
+      "size": [
+        1728,
+        1248
+      ],
+      "placement": [
+        {
+          "asset": "astral-observation-megalith",
+          "center": [
+            16.8,
+            6.5
+          ],
+          "widthCells": 5.7,
+          "alphaCoverage": 0.569
+        },
+        {
+          "asset": "astral-observation-megalith",
+          "center": [
+            17.0,
+            18.5
+          ],
+          "widthCells": 5.9,
+          "alphaCoverage": 0.608
+        },
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            3.0,
+            13.7
+          ],
+          "widthCells": 5.6,
+          "alphaCoverage": 0.432
+        },
+        {
+          "asset": "astral-observation-megalith",
+          "center": [
+            32.2,
+            22.6
+          ],
+          "widthCells": 6.5,
+          "alphaCoverage": 0.547
+        },
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            9.2,
+            1.4
+          ],
+          "widthCells": 5.4,
+          "alphaCoverage": 0.484
+        }
+      ],
+      "protectedCells": 387,
+      "additionalTopologyCells": [
+        [
+          15,
+          12
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          17,
+          12
+        ],
+        [
+          18,
+          12
+        ]
+      ],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "astral_tribunal",
+      "asset": "assets/world/dressing/scenery-astral-tribunal.webp",
+      "sha256": "464526716ea8ba61209441b83e6a67560bea330d28af0e01a72301f3c7abfae0",
+      "size": [
+        1824,
+        1296
+      ],
+      "placement": [
+        {
+          "asset": "astral-tribunal-megalith",
+          "center": [
+            8.0,
+            4.3
+          ],
+          "widthCells": 8.9,
+          "alphaCoverage": 0.566
+        },
+        {
+          "asset": "astral-tribunal-megalith",
+          "center": [
+            30.2,
+            4.3
+          ],
+          "widthCells": 8.8,
+          "alphaCoverage": 0.557
+        },
+        {
+          "asset": "astral-suspended-terraces",
+          "center": [
+            5.5,
+            21.1
+          ],
+          "widthCells": 7.5,
+          "alphaCoverage": 0.505
+        },
+        {
+          "asset": "astral-tribunal-megalith",
+          "center": [
+            32.4,
+            21.0
+          ],
+          "widthCells": 7.5,
+          "alphaCoverage": 0.541
+        }
+      ],
+      "protectedCells": 438,
+      "additionalTopologyCells": [],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "dark_street",
+      "asset": "assets/world/dressing/scenery-dark-street.webp",
+      "sha256": "8c428a05f790ecb0bbd29e8dc9798c911ef38231958b33be2d97f85b9c5d6567",
+      "size": [
+        1632,
+        1056
+      ],
+      "placement": [
+        {
+          "asset": "dark-window-arcade",
+          "center": [
+            5.5,
+            3.4
+          ],
+          "widthCells": 7.6,
+          "alphaCoverage": 0.976
+        },
+        {
+          "asset": "dark-alley-retaining-wall",
+          "center": [
+            11.1,
+            3.5
+          ],
+          "widthCells": 6.4,
+          "alphaCoverage": 0.897
+        },
+        {
+          "asset": "dark-window-arcade",
+          "center": [
+            23.8,
+            3.5
+          ],
+          "widthCells": 7.1,
+          "alphaCoverage": 0.937
+        },
+        {
+          "asset": "dark-alley-retaining-wall",
+          "center": [
+            30.2,
+            3.3
+          ],
+          "widthCells": 6.1,
+          "alphaCoverage": 0.877
+        },
+        {
+          "asset": "dark-alley-retaining-wall",
+          "center": [
+            1.6,
+            12.0
+          ],
+          "widthCells": 4.4,
+          "alphaCoverage": 0.917
+        },
+        {
+          "asset": "dark-alley-retaining-wall",
+          "center": [
+            32.6,
+            12.0
+          ],
+          "widthCells": 4.2,
+          "alphaCoverage": 0.783
+        },
+        {
+          "asset": "dark-window-arcade",
+          "center": [
+            9.2,
+            20.0
+          ],
+          "widthCells": 5.8,
+          "alphaCoverage": 0.862
+        },
+        {
+          "asset": "dark-alley-retaining-wall",
+          "center": [
+            24.7,
+            20.0
+          ],
+          "widthCells": 5.8,
+          "alphaCoverage": 0.868
+        }
+      ],
+      "protectedCells": 324,
+      "additionalTopologyCells": [],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "dark_station",
+      "asset": "assets/world/dressing/scenery-dark-station.webp",
+      "sha256": "f42fe38a041f39228fda7ea2e642d2865e490478f3aa2d4565bf947f8848dca2",
+      "size": [
+        1440,
+        864
+      ],
+      "placement": [
+        {
+          "asset": "dark-waiting-interior",
+          "center": [
+            5.1,
+            1.4
+          ],
+          "widthCells": 7.0,
+          "alphaCoverage": 0.673
+        },
+        {
+          "asset": "dark-window-arcade",
+          "center": [
+            11.3,
+            1.4
+          ],
+          "widthCells": 6.7,
+          "alphaCoverage": 0.667
+        },
+        {
+          "asset": "dark-window-arcade",
+          "center": [
+            20.5,
+            1.4
+          ],
+          "widthCells": 6.7,
+          "alphaCoverage": 0.667
+        },
+        {
+          "asset": "dark-waiting-interior",
+          "center": [
+            26.1,
+            1.4
+          ],
+          "widthCells": 6.6,
+          "alphaCoverage": 0.726
+        },
+        {
+          "asset": "dark-waiting-interior",
+          "center": [
+            1.3,
+            10.2
+          ],
+          "widthCells": 4.6,
+          "alphaCoverage": 0.51
+        },
+        {
+          "asset": "dark-waiting-interior",
+          "center": [
+            28.7,
+            10.1
+          ],
+          "widthCells": 4.6,
+          "alphaCoverage": 0.474
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            8.1,
+            17.6
+          ],
+          "widthCells": 7.2,
+          "alphaCoverage": 0.221
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            23.0,
+            17.6
+          ],
+          "widthCells": 7.2,
+          "alphaCoverage": 0.221
+        }
+      ],
+      "protectedCells": 332,
+      "additionalTopologyCells": [],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "dark_platform",
+      "asset": "assets/world/dressing/scenery-dark-platform.webp",
+      "sha256": "692998ea6b4fae85d16bd717a200fdbb520df639259ce7f7bf302f72271f0efd",
+      "size": [
+        1536,
+        960
+      ],
+      "placement": [
+        {
+          "asset": "dark-window-arcade",
+          "center": [
+            5.5,
+            3.0
+          ],
+          "widthCells": 7.5,
+          "alphaCoverage": 0.929
+        },
+        {
+          "asset": "dark-window-arcade",
+          "center": [
+            13.0,
+            3.0
+          ],
+          "widthCells": 7.5,
+          "alphaCoverage": 0.917
+        },
+        {
+          "asset": "dark-window-arcade",
+          "center": [
+            20.2,
+            3.0
+          ],
+          "widthCells": 7.5,
+          "alphaCoverage": 0.917
+        },
+        {
+          "asset": "dark-window-arcade",
+          "center": [
+            27.4,
+            3.0
+          ],
+          "widthCells": 7.3,
+          "alphaCoverage": 0.917
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            7.0,
+            17.0
+          ],
+          "widthCells": 9.0,
+          "alphaCoverage": 0.827
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            24.6,
+            17.0
+          ],
+          "widthCells": 9.0,
+          "alphaCoverage": 0.814
+        }
+      ],
+      "protectedCells": 158,
+      "additionalTopologyCells": [],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "dark_underpass",
+      "asset": "assets/world/dressing/scenery-dark-underpass.webp",
+      "sha256": "20ad5c5cbf66679b8c34ccddad25f48b97a2fe175e711c26b4ab096f38caec3a",
+      "size": [
+        1680,
+        1152
+      ],
+      "placement": [
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            7.0,
+            4.3
+          ],
+          "widthCells": 10.1,
+          "alphaCoverage": 0.794
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            18.0,
+            9.5
+          ],
+          "widthCells": 7.2,
+          "alphaCoverage": 0.836
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            3.0,
+            13.2
+          ],
+          "widthCells": 5.4,
+          "alphaCoverage": 0.886
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            18.2,
+            19.4
+          ],
+          "widthCells": 7.8,
+          "alphaCoverage": 0.817
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            31.3,
+            17.0
+          ],
+          "widthCells": 7.3,
+          "alphaCoverage": 0.787
+        },
+        {
+          "asset": "dark-alley-retaining-wall",
+          "center": [
+            23.0,
+            1.8
+          ],
+          "widthCells": 6.2,
+          "alphaCoverage": 0.665
+        }
+      ],
+      "protectedCells": 291,
+      "additionalTopologyCells": [
+        [
+          16,
+          14
+        ],
+        [
+          17,
+          14
+        ],
+        [
+          18,
+          14
+        ],
+        [
+          19,
+          14
+        ],
+        [
+          20,
+          14
+        ],
+        [
+          16,
+          15
+        ],
+        [
+          17,
+          15
+        ],
+        [
+          18,
+          15
+        ],
+        [
+          19,
+          15
+        ],
+        [
+          20,
+          15
+        ]
+      ],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "dark_signal_house",
+      "asset": "assets/world/dressing/scenery-dark-signal-house.webp",
+      "sha256": "8aafb33f8719bfab30c8840bcdb3ecbbb948580349c80194a8245245cff2e5c5",
+      "size": [
+        1584,
+        1200
+      ],
+      "placement": [
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            6.5,
+            2.8
+          ],
+          "widthCells": 8.0,
+          "alphaCoverage": 0.732
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            26.0,
+            2.8
+          ],
+          "widthCells": 8.0,
+          "alphaCoverage": 0.705
+        },
+        {
+          "asset": "dark-alley-retaining-wall",
+          "center": [
+            2.0,
+            11.2
+          ],
+          "widthCells": 5.0,
+          "alphaCoverage": 0.58
+        },
+        {
+          "asset": "dark-alley-retaining-wall",
+          "center": [
+            31.4,
+            11.2
+          ],
+          "widthCells": 5.0,
+          "alphaCoverage": 0.716
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            7.1,
+            20.1
+          ],
+          "widthCells": 8.7,
+          "alphaCoverage": 0.846
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            27.2,
+            20.3
+          ],
+          "widthCells": 8.7,
+          "alphaCoverage": 0.894
+        }
+      ],
+      "protectedCells": 365,
+      "additionalTopologyCells": [],
+      "protectedPixelsClear": true
+    },
+    {
+      "map": "dark_lost_property",
+      "asset": "assets/world/dressing/scenery-dark-lost-property.webp",
+      "sha256": "d5bdd0aeeea520e15809be6a91b3f8fffcd8c66a58f5160d30f8adfae9bf39e1",
+      "size": [
+        912,
+        672
+      ],
+      "placement": [
+        {
+          "asset": "dark-waiting-interior",
+          "center": [
+            4.5,
+            1.5
+          ],
+          "widthCells": 6.0,
+          "alphaCoverage": 0.906
+        },
+        {
+          "asset": "dark-waiting-interior",
+          "center": [
+            14.5,
+            1.5
+          ],
+          "widthCells": 6.0,
+          "alphaCoverage": 0.908
+        },
+        {
+          "asset": "dark-alley-retaining-wall",
+          "center": [
+            1.1,
+            8.5
+          ],
+          "widthCells": 4.4,
+          "alphaCoverage": 0.559
+        },
+        {
+          "asset": "dark-alley-retaining-wall",
+          "center": [
+            17.8,
+            8.6
+          ],
+          "widthCells": 4.4,
+          "alphaCoverage": 0.557
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            5.1,
+            12.8
+          ],
+          "widthCells": 6.2,
+          "alphaCoverage": 0.437
+        },
+        {
+          "asset": "dark-underpass-retaining-wall",
+          "center": [
+            14.3,
+            12.8
+          ],
+          "widthCells": 6.2,
+          "alphaCoverage": 0.468
+        }
+      ],
+      "protectedCells": 112,
+      "additionalTopologyCells": [],
+      "protectedPixelsClear": true
+    }
+  ]
+}
