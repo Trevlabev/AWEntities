@@ -2,7 +2,7 @@ extends SceneTree
 # Render the actual Godot Vorbis playback object in bounded offline chunks.
 # No PCM output is written or retained. Human musical audition remains separate.
 const CHUNK=8192
-const ONE_SHOTS=["victory","acquire","manifestation","ending","return"]
+const ONE_SHOTS=preload("res://scripts/MusicPolicy.gd").ONE_SHOTS
 var failures=0
 func check(ok:bool,msg:String):
 	if not ok:failures+=1;push_error("FAIL "+msg)
@@ -104,6 +104,6 @@ func run():
 		records.append({"key":key,"audioId":row.id,"sourceSHA256":row.sha256,"loop":enabled,"mixRate":rate,"sourceDuration":duration,"manifestEndpoint":finish,"loopStart":start,"renderedFrames":frames,"wraps":wraps,"completeCyclesAfterInitialWrap":maxi(0,wraps.size()-1),"sampledRMS":rms,"sampledMaxMagnitude":maximum,"nonfiniteSampleCount":nonfinite,"nativeSeam":seam})
 		print("DECODER ",JSON.stringify(records[-1]))
 		play.stop()
-	check(records.size()==22,"all 20 prior exact assets plus direct exposure and Interstice covered")
+	check(records.size()==28,"all 22 prior exact assets plus six founder-supplied KINESIS derivatives covered")
 	print("MUSIC NATIVE DECODER FAILURES ",failures," TRACKS ",records.size())
 	quit(1 if failures else 0)

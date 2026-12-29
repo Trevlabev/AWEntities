@@ -1,10 +1,11 @@
 extends RefCounted
 # Pure presentation policy. The canonical game state is read, never modified.
-const ONE_SHOTS=["victory","acquire","manifestation","ending","return"]
+const ONE_SHOTS=["victory","acquire","manifestation","ending","return","channel_zero_reveal","phantaxis_reveal","broadcastor_reveal"]
 const FALLBACK={
 	"starter":"hq","stability":"hq","architecture":"restricted","research":"restricted",
 	"revelation":"restricted","rival_theme":"hq","astral":"restricted","astral_wild":"wild",
 	"intelligence":"astral","unobservable":"astral","astral_guardian":"boss","return":"restricted",
+	"channel_zero_battle":"boss","phantaxis_battle":"astral_guardian","broadcastor_battle":"boss",
 	"ending":"title","direct_exposure":"restricted","interstice":"research"
 }
 static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
@@ -23,6 +24,9 @@ static func resolve(running:bool,map_id:String,flags:Dictionary,has_partner:bool
 	if not running:return "title"
 	if prelude and context=="rival_theme":return context
 	if battle!=null:
+		if battle.enemy.id=="AWE-064" and battle.kind=="boss":return "channel_zero_battle"
+		if battle.enemy.id=="AWE-110" and battle.kind=="astral_guardian":return "phantaxis_battle"
+		if battle.enemy.id=="AWE-039" and battle.kind=="dark_guardian":return "broadcastor_battle"
 		if map_id.begins_with("astral"):return "astral_guardian" if battle.kind=="astral_guardian" else "astral_wild"
 		if battle.kind in ["boss","dark_guardian","last_call"]:return "boss"
 		return "agent" if battle.trainer else "wild"

@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.41.0 Alpha — Living Ecology.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.42.0 Alpha — Kinesis.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
 
@@ -7,6 +7,10 @@ The current alpha retains LIMINAL and GENESIS and introduces the first integrate
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.42 Alpha — KINESIS
+
+Three founder-produced boss reveal films and six matching original RESONANCE recordings are integrated into the actual newly committed Channel Zero, Phantaxis and Broadcastor encounters. Skipping, reduced motion and restored combat bypass the introduction without altering mechanical outcomes. The game plays the corresponding distinct battle theme afterward. Fifteen transparent animated affinity impacts from the KINESIS II handoff enrich committed technique feedback, with reduced-motion static variants; location-independent projection/return clips preserve the player's actual appearance and canonical Interstice anchor.
 
 ## 0.41 Alpha — LIVING ECOLOGY
 

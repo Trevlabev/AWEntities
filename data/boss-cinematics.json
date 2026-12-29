@@ -1,0 +1,248 @@
+[
+  {
+    "key": "channel_zero",
+    "battleKind": "boss",
+    "entity": "AWE-064",
+    "film": {
+      "source": "Channel_Reveal.mp4",
+      "source_sha256": "90193e486611c9fc2dc075993f471edf1f9f3f9f4a1122349731c8165803f685",
+      "derivative": "channel_zero-reveal.ogv",
+      "sha256": "12ed7d3e8c5e620c1965f0fa76daa074065de46148bbd99e08733311669058c1",
+      "size": 5762707,
+      "duration": 10.0,
+      "width": 960,
+      "height": 576,
+      "codec": "theora"
+    },
+    "reveal": {
+      "key": "channel_zero_reveal",
+      "source": {
+        "filename": "Channel Zero (Reveal) (Start at roughly 8 seconds in).wav",
+        "sha256": "fcc5ff692bb2939d245244cbc6dde6480156804989eda05ef73a8e8056367020",
+        "size": 9537658
+      },
+      "runtime": "channel_zero_reveal.ogg",
+      "sha256": "767bbe8e1f4d056063f5e92ec91d260bcad38d84d9439abe9c5979668703e681",
+      "duration": 10.0,
+      "sourceStartSec": 8.0,
+      "sourceEndSec": 18.0,
+      "gainDb": -1.59,
+      "runtimeLUFS": -14.89,
+      "runtimeTruePeak": -1.66,
+      "loop": {
+        "enabled": false
+      },
+      "credit": "RESONANCE \u2014 GreenKappa Labs",
+      "status": "TECHNICAL_EXCERPT_CANDIDATE",
+      "auditionStatus": "human audible inspection pending"
+    },
+    "battle": {
+      "source": {
+        "filename": "Channel Zero (Battle).wav",
+        "sha256": "5b0ca8664a090ed96f919a96b517fcbedfceafcd9a62ceeb68476cefa27f15bd",
+        "size": 35038666
+      },
+      "sourceLUFS": -13.97,
+      "sourceTruePeak": 0.2,
+      "sourceLRA": 3.4,
+      "sampleClippedCount": 68,
+      "rate": 48000,
+      "channels": 2,
+      "codec": "pcm_s16le",
+      "bits": 16,
+      "sourceDuration": 179.44533333333334,
+      "originalPreserved": true,
+      "sha256": "37abcb4d06cf23a796a2ec99da5ac5a0058741be9c6fa425b79ec1e78d7993a0",
+      "runtimeBytes": 2398938,
+      "runtimeSamples": 7128000,
+      "runtimeDuration": 148.5,
+      "runtimeLUFS": -15.53,
+      "runtimeTruePeak": -1.11,
+      "runtimeLRA": 3.1,
+      "gainDb": -1.7,
+      "loop": {
+        "enabled": true,
+        "startSample": 216000,
+        "endSample": 7128000,
+        "startSec": 4.5,
+        "endSec": 148.5,
+        "crossfadeSamples": 11520,
+        "featureMismatchScore": 0.051039658197836055,
+        "decodedSeamDelta": 0.003696162486448884,
+        "local99thAdjacentDelta": 0.004310856573283672,
+        "signalContinuityVerified": true,
+        "loopVerified": false,
+        "scope": "numerical candidate; musical audition pending"
+      },
+      "auditionStatus": "human audible inspection pending",
+      "key": "channel_zero_battle",
+      "title": "Channel Zero \u2014 Battle",
+      "credit": "RESONANCE \u2014 GreenKappa Labs",
+      "status": "TECHNICAL_LOOP_CANDIDATE"
+    }
+  },
+  {
+    "key": "phantaxis",
+    "battleKind": "astral_guardian",
+    "entity": "AWE-110",
+    "film": {
+      "source": "Phantaxis_Reveal.mp4",
+      "source_sha256": "c27e473a51ab1d6a0ea4d79604d2ccde51c9ddd50745785a91a0fac942a1da63",
+      "derivative": "phantaxis-reveal.ogv",
+      "sha256": "9e437964fe7b69c8dca14c0610e4138e820feaea91e954df62ba1cca71af9c3f",
+      "size": 6522927,
+      "duration": 10.0,
+      "width": 960,
+      "height": 576,
+      "codec": "theora"
+    },
+    "reveal": {
+      "key": "phantaxis_reveal",
+      "source": {
+        "filename": "Phantaxis (Reveal).wav",
+        "sha256": "4b153f3cd36694ec9b3295b6f6e4ed65b3eba5b5807bbcff031fe1f61378103a",
+        "size": 9749486
+      },
+      "runtime": "phantaxis_reveal.ogg",
+      "sha256": "8299940eb9dd373bb0b2daaa3df3cb2b4749f83d497f01ecafe4153e72614f74",
+      "duration": 10.0,
+      "sourceStartSec": 2.0,
+      "sourceEndSec": 12.0,
+      "gainDb": -1.54,
+      "runtimeLUFS": -19.86,
+      "runtimeTruePeak": -5.92,
+      "loop": {
+        "enabled": false
+      },
+      "credit": "RESONANCE \u2014 GreenKappa Labs",
+      "status": "TECHNICAL_EXCERPT_CANDIDATE",
+      "auditionStatus": "human audible inspection pending"
+    },
+    "battle": {
+      "source": {
+        "filename": "Phantaxis_ (Boss Battle).wav",
+        "sha256": "47eb7063f7948162820259960356c13e269e2a2f631059e33ab40d60eb13862d",
+        "size": 34563896
+      },
+      "sourceLUFS": -13.96,
+      "sourceTruePeak": 1.37,
+      "sourceLRA": 7.8,
+      "sampleClippedCount": 518,
+      "rate": 48000,
+      "channels": 2,
+      "codec": "pcm_s16le",
+      "bits": 16,
+      "sourceDuration": 176.064,
+      "originalPreserved": true,
+      "sha256": "fdf6efc90c3ad50f814d25afee24ffda0c9b875f18c7321574ba643a1c57d1bc",
+      "runtimeBytes": 2763373,
+      "runtimeSamples": 8078400,
+      "runtimeDuration": 168.3,
+      "runtimeLUFS": -16.89,
+      "runtimeTruePeak": -1.67,
+      "runtimeLRA": 7.9,
+      "gainDb": -2.87,
+      "loop": {
+        "enabled": true,
+        "startSample": 648000,
+        "endSample": 8078400,
+        "startSec": 13.5,
+        "endSec": 168.3,
+        "crossfadeSamples": 11520,
+        "featureMismatchScore": 0.16815912631640725,
+        "decodedSeamDelta": 0.005283869802951813,
+        "local99thAdjacentDelta": 0.00661995867267251,
+        "signalContinuityVerified": true,
+        "loopVerified": false,
+        "scope": "numerical candidate; musical audition pending"
+      },
+      "auditionStatus": "human audible inspection pending",
+      "key": "phantaxis_battle",
+      "title": "Phantaxis \u2014 Battle",
+      "credit": "RESONANCE \u2014 GreenKappa Labs",
+      "status": "TECHNICAL_LOOP_CANDIDATE"
+    }
+  },
+  {
+    "key": "broadcastor",
+    "battleKind": "dark_guardian",
+    "entity": "AWE-039",
+    "film": {
+      "source": "Broadcastor_Reveal.mp4",
+      "source_sha256": "d4aa987f2ccab8fbefc8ee097aeee3e5a9d046ad9141578a7a97f446020755f2",
+      "derivative": "broadcastor-reveal.ogv",
+      "sha256": "ee99d5bdb67d1c7417d6e1ccc6cb715967263de6249af1a91c0e92b28dc9f74a",
+      "size": 7128951,
+      "duration": 10.0,
+      "width": 960,
+      "height": 576,
+      "codec": "theora"
+    },
+    "reveal": {
+      "key": "broadcastor_reveal",
+      "source": {
+        "filename": "Broadcaster (Reveal).wav",
+        "sha256": "bb6d5939a17ec0d0ea7f400f74e0334d2d90c4f1df2a15c054ea048bb2a4925d",
+        "size": 9472772
+      },
+      "runtime": "broadcastor_reveal.ogg",
+      "sha256": "4a332fd41c07d4342f7723353e11c779cf4b04f420d8193766d01f21351455b3",
+      "duration": 10.0,
+      "sourceStartSec": 4.5,
+      "sourceEndSec": 14.5,
+      "gainDb": -1.53,
+      "runtimeLUFS": -15.39,
+      "runtimeTruePeak": -1.7,
+      "loop": {
+        "enabled": false
+      },
+      "credit": "RESONANCE \u2014 GreenKappa Labs",
+      "status": "TECHNICAL_EXCERPT_CANDIDATE",
+      "auditionStatus": "human audible inspection pending"
+    },
+    "battle": {
+      "source": {
+        "filename": "Broadcaster (Boss Battle).wav",
+        "sha256": "79f922b147c0ebdf84c2351baef3672d87d80c2582b64b771a8ed86008340391",
+        "size": 35197652
+      },
+      "sourceLUFS": -13.96,
+      "sourceTruePeak": 0.07,
+      "sourceLRA": 4.6,
+      "sampleClippedCount": 16,
+      "rate": 48000,
+      "channels": 2,
+      "codec": "pcm_s16le",
+      "bits": 16,
+      "sourceDuration": 179.79733333333334,
+      "originalPreserved": true,
+      "sha256": "0ce127503c3e5f05e72cac44f6374c78d40faba2969dd75c17b61e6c06f8b028",
+      "runtimeBytes": 2438311,
+      "runtimeSamples": 7233600,
+      "runtimeDuration": 150.7,
+      "runtimeLUFS": -15.35,
+      "runtimeTruePeak": -1.12,
+      "runtimeLRA": 4.1,
+      "gainDb": -1.57,
+      "loop": {
+        "enabled": true,
+        "startSample": 816000,
+        "endSample": 7233600,
+        "startSec": 17.0,
+        "endSec": 150.7,
+        "crossfadeSamples": 11520,
+        "featureMismatchScore": 0.043163127865639944,
+        "decodedSeamDelta": 0.011935636401176453,
+        "local99thAdjacentDelta": 0.006487495731562376,
+        "signalContinuityVerified": true,
+        "loopVerified": false,
+        "scope": "numerical candidate; musical audition pending"
+      },
+      "auditionStatus": "human audible inspection pending",
+      "key": "broadcastor_battle",
+      "title": "Broadcastor \u2014 Battle",
+      "credit": "RESONANCE \u2014 GreenKappa Labs",
+      "status": "TECHNICAL_LOOP_CANDIDATE"
+    }
+  }
+]

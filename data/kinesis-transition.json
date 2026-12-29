@@ -1,0 +1,24 @@
+{
+  "source": {
+    "filename": "Threshold.mp4",
+    "driveID": "1AFeDwDaLkXR4k3-OBkUneFJdOrSZj_Fn",
+    "sha256": "52bcff4db6f5c72c3e99d7d3b38824fb5ea124ba27adb5306363c11bcf709ed1"
+  },
+  "derivatives": [
+    {
+      "key": "project",
+      "file": "assets/cinematics/kinesis-transition/project.ogv",
+      "sha256": "cd5e788acc959cf3e1cc04697e6be2624acd4a9bb97e9687767635452b3ff698",
+      "start": 0.0,
+      "duration": 1.5
+    },
+    {
+      "key": "return",
+      "file": "assets/cinematics/kinesis-transition/return.ogv",
+      "sha256": "b4f1fa9f04363efa30dc29981d2fd48ffc5eb7c193f9b5fc7642dda5903ac5a9",
+      "start": 1.5,
+      "duration": 1.5
+    }
+  ],
+  "note": "Location-independent original threshold transition. First-visit/origin-specific footage reserved; actual player appearance remains visible through native afterimage."
+}

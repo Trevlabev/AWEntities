@@ -46,7 +46,7 @@ func run():
 	check(m.state.g.battle==null and m.state.g.party.any(func(p):return p.id=="AWE-001"),"actual bound entity acquired")
 	check(m.binding_audio.stream!=null and m.binding_audio.stream.resource_path=="res://assets/sfx/bind-accepted.wav","unassigned acquisition music uses its existing confirmed-acquisition SFX")
 	await cue(m,"restricted");check(m.music_one_shot.is_empty(),"no victory track stacked over successful binding")
-	m.close_panel();m.state.begin_battle("AWE-064","boss","Broadcast Interference",true);m.show_battle();await cue(m,"boss")
+	m.close_panel();m.state.begin_battle("AWE-064","boss","Broadcast Interference",true);m.show_battle();await cue(m,"channel_zero_battle")
 	# Isolated cue fixture only, not a claimed boss completion.
 	m.state.g.battle=null;m.clear(m.battle_layer);m.battle_layer=null;m.close_panel();await cue(m,"restricted")
 	var before=m.music_key;m.play_music("ancient");check(m.music_key==before,"missing unknown asset does not stop valid stream")

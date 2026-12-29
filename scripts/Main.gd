@@ -1,4 +1,5 @@
 extends Node2D
+const AffinityImpact=preload("res://scripts/AffinityImpactAtlas.gd")
 const ORC=preload("res://scripts/AffinityPresentation.gd")
 const BondField=preload("res://scripts/PartnerBondField.gd")
 const PoseLibrary=preload("res://scripts/ActorPoseLibrary.gd")
@@ -32,6 +33,9 @@ const ENTITY_MOTION_PROFILES={
 	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32],
 	"AWE-109":[3,.55],"AWE-110":[3,.43]
 }
+var boss_reveal:Control
+var boss_video:VideoStreamPlayer
+var boss_reveal_timer:Timer
 var state=State.new()
 var new_case_mode="Standard"
 var title_mode_button:Button
@@ -243,7 +247,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.41 ALPHA  /  LIVING ECOLOGY",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.42 ALPHA  /  KINESIS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -1262,6 +1266,8 @@ func _notification(what):
 		if is_instance_valid(binding_audio):binding_audio.stream_paused=true
 		if is_instance_valid(action_audio):action_audio.stream_paused=true
 		if is_instance_valid(ambience):ambience.stream_paused=true
+		if is_instance_valid(boss_video):boss_video.paused=true
+		if is_instance_valid(boss_reveal_timer):boss_reveal_timer.paused=true
 	elif what==NOTIFICATION_APPLICATION_FOCUS_IN:
 		audio_suspended=false
 		if is_instance_valid(music):music.stream_paused=false
@@ -1269,6 +1275,8 @@ func _notification(what):
 		if is_instance_valid(binding_audio):binding_audio.stream_paused=false
 		if is_instance_valid(action_audio):action_audio.stream_paused=false
 		if is_instance_valid(ambience):ambience.stream_paused=false
+		if is_instance_valid(boss_video):boss_video.paused=false
+		if is_instance_valid(boss_reveal_timer):boss_reveal_timer.paused=false
 func toggle_music():
 	muted=not muted
 	if music_fade and music_fade.is_valid():music_fade.kill()
@@ -1516,6 +1524,12 @@ func trace_node_at(pos:Vector2)->String:
 		if Rect2(Vector2.ZERO,item.size).has_point(local):return str(item.get_meta("trace_node"))
 	return ""
 func _input(event:InputEvent):
+	if is_instance_valid(boss_reveal):
+		if (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_SPACE]) or (event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_B):
+			get_viewport().set_input_as_handled();finish_boss_reveal();return
+		# Pointer/touch is reserved for the accessible Skip control.
+		if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			get_viewport().set_input_as_handled();return
 	# Pointer tracing and discrete focused node presses share the same procedure.
 	if is_instance_valid(layer) and layer.name=="StarterExperiment" and state.starter_trial.get("choice","")=="trace":
 		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
@@ -1887,8 +1901,8 @@ func handle(r:Dictionary):
 		"starter":
 			show_compatibility_dossier(str(r.entity))
 		"battle":
-			if not r.get("pages",[]).is_empty():show_pages(r.pages,show_battle)
-			else:show_battle()
+			if not r.get("pages",[]).is_empty():show_pages(r.pages,show_committed_battle)
+			else:show_committed_battle()
 		"relayTune":
 			var choices=[["TURN COUPLED",func():turn_dial(r.id,false)]]
 			if not state.relay_assist().is_empty():choices.append(["PARTNER ISOLATE",func():turn_dial(r.id,true)])
@@ -3045,8 +3059,17 @@ func request_projection():
 	field_transitioning=true;busy=true;modal=true;projection_skip=false
 	if is_instance_valid(layer):layer.queue_free();layer=null
 	var curtain=ColorRect.new();curtain.name="ProjectionCurtain";curtain.color=Color("#080e16");curtain.size=Vector2(480,288);curtain.mouse_filter=Control.MOUSE_FILTER_STOP;curtain.modulate.a=0;screen.add_child(curtain)
-	var text=label("RETURN RELATION" if returning else "ESTABLISHING PHYSICAL ANCHOR",Vector2(12,126),Vector2(456,35),16,Color("#a8d9cc"));text.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;curtain.add_child(text)
-	if first_view and not reduced_scene_motion:
+	# The specialist's location-neutral film is purely presentation; the
+	# recruit's actual afterimage and state-owned transfer remain unchanged.
+	if not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		var film_path="res://assets/cinematics/kinesis-transition/"+("return" if returning else "project")+".ogv"
+		if ResourceLoader.exists(film_path):
+			var clip=load(film_path)
+			if clip is VideoStream:
+				var film=VideoStreamPlayer.new();film.name="KinesisProjectionFilm";film.stream=clip;film.expand=true;film.size=Vector2(480,288);film.mouse_filter=Control.MOUSE_FILTER_IGNORE;curtain.add_child(film);film.play()
+				if not film.is_playing():film.queue_free()
+	var text=label("RETURN RELATION" if returning else "ESTABLISHING PHYSICAL ANCHOR",Vector2(12,18),Vector2(456,29),14,Color("#a8d9cc"));text.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;curtain.add_child(text)
+	if not reduced_scene_motion:
 		var skip=button("SKIP",Vector2(405,255),Vector2(62,24),func():
 			projection_skip=true
 			if is_instance_valid(projection_tween):projection_tween.set_speed_scale(100.0));curtain.add_child(skip)
@@ -3764,6 +3787,44 @@ func commit_direct_exposure(command:String):
 		if not r.get("artifact",false):play_one_shot("acquire")
 	show_panel("RESONANCE ESTABLISHED" if r.status=="bound" else "FIELD RECOVERY" if r.status=="blackout" else "WITHDRAWN",str(r.message),[["CONTINUE",close_panel]],"return-switch" if r.get("artifact",false) else "AWE-061-front")
 
+# Only the actual newly committed battle path calls this entry point. Resume
+# calls show_battle directly: cinematics never alter combat or replay on restore.
+func show_committed_battle():
+	var b=state.g.battle
+	if b==null or is_instance_valid(boss_reveal):return
+	var list=JSON.parse_string(FileAccess.get_file_as_string("res://data/boss-cinematics.json"))
+	var matches=list.filter(func(row):return row.battleKind==b.kind and row.entity==b.enemy.id)
+	if matches.size()!=1 or int(b.turn)!=0:
+		show_battle();return
+	var row=matches[0]
+	music_positions.erase(row.battle.key)
+	if reduced_scene_motion or DisplayServer.get_name()=="headless":
+		show_battle();return
+	var path="res://assets/cinematics/kinesis-boss/"+str(row.film.derivative)
+	if not ResourceLoader.exists(path):
+		show_battle();return
+	var stream=load(path)
+	if not stream is VideoStream:
+		show_battle();return
+	clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true
+	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+	boss_reveal=Control.new();boss_reveal.name="BossReveal";boss_reveal.size=Vector2(480,288);boss_reveal.mouse_filter=Control.MOUSE_FILTER_STOP;screen.add_child(boss_reveal)
+	rect(boss_reveal,Vector2.ZERO,Vector2(480,288),Color.BLACK)
+	boss_video=VideoStreamPlayer.new();boss_video.name="BossRevealFilm";boss_video.stream=stream;boss_video.expand=true;boss_video.size=Vector2(480,288);boss_video.mouse_filter=Control.MOUSE_FILTER_IGNORE;boss_reveal.add_child(boss_video)
+	var skip=button("SKIP  ·  ESC",Vector2(379,258),Vector2(93,23),finish_boss_reveal);skip.name="SkipBossReveal";boss_reveal.add_child(skip);skip.grab_focus()
+	boss_reveal_timer=Timer.new();boss_reveal_timer.one_shot=true;boss_reveal_timer.wait_time=float(row.film.duration)+1.5;boss_reveal.add_child(boss_reveal_timer)
+	boss_video.finished.connect(finish_boss_reveal);boss_reveal_timer.timeout.connect(finish_boss_reveal)
+	play_one_shot(str(row.reveal.key));boss_video.play()
+	if not boss_video.is_playing():
+		finish_boss_reveal();return
+	boss_video.paused=audio_suspended;boss_reveal_timer.start();boss_reveal_timer.paused=audio_suspended
+func finish_boss_reveal():
+	if not is_instance_valid(boss_reveal):return
+	var prior=boss_reveal;boss_reveal=null
+	if is_instance_valid(boss_video):boss_video.stop()
+	if is_instance_valid(boss_reveal_timer):boss_reveal_timer.stop()
+	boss_video=null;boss_reveal_timer=null;prior.queue_free()
+	music_one_shot="";show_battle()
 func show_battle():
 	refresh_ambience()
 	if is_instance_valid(scene_director):scene_director.reset();scene_director=null
@@ -4119,14 +4180,23 @@ func battle_fx(origin:Vector2,destination:Vector2,tint:Color,anchor=false,visual
 	return fx
 func battle_pulse(at:Vector2,tint:Color,caption:String,visual_id:String="Neutral"):
 	var fx=Node2D.new();fx.position=at;battle_effects.add_child(fx)
-	var graphic=encounter_sprite(fx,"vfx",visual_id,86)
+	var atlas
+	if not ORC.record(visual_id).is_empty():
+		var candidate=AffinityImpact.new()
+		if candidate.configure(visual_id,reduced_scene_motion):
+			atlas=candidate;atlas.modulate.a=.84;atlas.z_index=-1;fx.add_child(atlas)
+		else:candidate.free()
+	var graphic=encounter_sprite(fx,"vfx",visual_id,86) if atlas==null else null
 	if graphic!=null:graphic.scale*=.55;graphic.modulate.a=.9
 	var ring=Line2D.new();var points=PackedVector2Array();for j in range(33):points.append(Vector2(cos(float(j)*TAU/32),sin(float(j)*TAU/32))*15)
 	ring.points=points;ring.width=2;ring.default_color=tint;fx.add_child(ring)
 	var msg=label(caption,Vector2(-86,-28),Vector2(172,18),10,tint);msg.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;fx.add_child(msg)
 	var shards=Node2D.new();shards.name="ImpactShards";fx.add_child(shards)
 	var t=create_tween().set_parallel(true)
-	var count=0 if reduced_scene_motion else 10 if visual_id in ["Patterned","Resonance","Astral"] else 7
+	var count=0 if reduced_scene_motion or atlas!=null else 10 if visual_id in ["Patterned","Resonance","Astral"] else 7
+	if atlas!=null:
+		t.tween_method(atlas.set_progress,0.0,1.0,.42)
+		t.tween_property(atlas,"modulate:a",0.0,.42)
 	for i in range(count):
 		var direction=Vector2.from_angle(float(i)*TAU/count+0.27)
 		var shard=Polygon2D.new();shard.color=tint;shard.polygon=PackedVector2Array([Vector2(0,-3),Vector2(1.4,0),Vector2(0,3),Vector2(-1.4,0)])

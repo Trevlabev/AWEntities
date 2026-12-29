@@ -1,0 +1,231 @@
+{
+  "source": "Founder-supplied KINESIS II Affinities.zip (Drive 1pwaCFJueSPqHhl7-3VL0G9Hn4YHmxdcO); original 15 384px cell atlases, optimized runtime 192px preserves alpha and frame order.",
+  "sourceSHA256": "e7be7193dccb792f09f131a47d928e7188a1259475b5a339d1db55779af498f4",
+  "entries": [
+    {
+      "affinity": "Altered",
+      "path": "assets/encounter/kinesis-affinities/altered.webp",
+      "sourceSha256": "5cb1c7c54a988e1b3d9f3b0dac7008b6fec0c74365b1cde94bece45ed8da97b9",
+      "sha256": "e8ed5d04739651000422c39ea2c099c84354dec870bf7303637632da67874060",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Art",
+      "path": "assets/encounter/kinesis-affinities/art.webp",
+      "sourceSha256": "115beb769d4c1e3356dbeef4aa446a7e7323d7fe72e5c89eae9943168164a1d0",
+      "sha256": "326501039262d9bb23aa48e8bd0ddea79a634c9925fb7934d557982088f1c080",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Astral",
+      "path": "assets/encounter/kinesis-affinities/astral.webp",
+      "sourceSha256": "8143905020bb120ba51d85b643634b4eeb3ebd41969e3d2e60fea37ee74da553",
+      "sha256": "88c0421658e145fa5cd9838097fdb8e56e2ffe0be2d2dab3cfb97b2d61f7f706",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Darkness",
+      "path": "assets/encounter/kinesis-affinities/darkness.webp",
+      "sourceSha256": "e7fbec857a8224c125ffeef2cd2faf51bcbdb9a7582b6d148f49b9ae19b6669b",
+      "sha256": "4523d79b0f8488c55ec65d594524574c95bf71611f32b46a629de3a8697833a7",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Dream",
+      "path": "assets/encounter/kinesis-affinities/dream.webp",
+      "sourceSha256": "432a498def345c51a4fd9c826b3651362dfda969e87afc7cd02557b15de1fbd3",
+      "sha256": "77466abf0299c1552ec16f1db1dd7c0400f100d6d460a75db71ca4d1097f9648",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Entropy",
+      "path": "assets/encounter/kinesis-affinities/entropy.webp",
+      "sourceSha256": "f53a012e09eace5818611903b746d3ec750a8fb5500ec2fb8017618b038ae928",
+      "sha256": "14de4ed667aa9e6290fd50cdf599ed1446b294549f87d7fe9079fba2a5b0bcab",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Light",
+      "path": "assets/encounter/kinesis-affinities/light.webp",
+      "sourceSha256": "5b4044cd921d9320e529ec3955d98d5ce9101cc1d0138007ada0a91ab3811537",
+      "sha256": "ca67c72590c07d6c48109300ec3cfd072400d03f1c6f023c3e4ec1aa3d92dec3",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Memetic",
+      "path": "assets/encounter/kinesis-affinities/memetic.webp",
+      "sourceSha256": "3f589a53aa4fd6072725ca34f365f2d74f4f026db11d3e50ff13013ccad8f86b",
+      "sha256": "51e6cd99500c653fd1c8e5e17457aab1efe8c741ac6d91b66abc6bb8ed585cb9",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Mold",
+      "path": "assets/encounter/kinesis-affinities/mold.webp",
+      "sourceSha256": "64f17c8eb0a1ba45a2b549f95912274e61e927cb2031a0789d1e24ec7a6e7c26",
+      "sha256": "06bfb6777338066b572ad9abf5c4d1bc16d98f16d9efd1a673537dfb68de75e1",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Paradox",
+      "path": "assets/encounter/kinesis-affinities/paradox.webp",
+      "sourceSha256": "4ac180853fa0ea96c4f30ceba19fb64a4705d356e7310e66ba324d43b1da56d5",
+      "sha256": "efafa00d392786339d4cac71d396979dfcdec63fc0db58506ecd347163d60934",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Paranatural",
+      "path": "assets/encounter/kinesis-affinities/paranatural.webp",
+      "sourceSha256": "b5e0ec3174a240b7069395a095b6a0ed4106866b015e4717091e647857369c86",
+      "sha256": "5856402d9cd4f1cb2980b37557f5b7a16dc3f955ee33a9e61f9248f518ccf283",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Patterned",
+      "path": "assets/encounter/kinesis-affinities/patterned.webp",
+      "sourceSha256": "c2b14c54a72e100ebc823902a24f2196e6018fce78d632d5d15858971311815e",
+      "sha256": "04bf527a54feecdcac0aef6264777fbd1ffb84fca671129d0e5a6dc98bd9fe7b",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Telekinetic",
+      "path": "assets/encounter/kinesis-affinities/telekinetic.webp",
+      "sourceSha256": "537df225014aa927dd4aa1c2872a93e663ab92708df648dc3293576e44022171",
+      "sha256": "d0a8fd1cb75530624cb1becbfae9e7ed921bd757f14ab28ab559ad705c297a04",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Temporal",
+      "path": "assets/encounter/kinesis-affinities/temporal.webp",
+      "sourceSha256": "41d3edf0b1a5cfdbf99a1a720efc9c7246e23f01d5ab5246561bc3d609458e36",
+      "sha256": "f303325d84f52e8fe1f7d6a6962abed07f71ac17f0f6b6ed210ea4d1b3bf8b12",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    },
+    {
+      "affinity": "Threshold",
+      "path": "assets/encounter/kinesis-affinities/threshold.webp",
+      "sourceSha256": "770581349ab44b824105484d506036859488cd1f064a9c3dfa5cd1544c227133",
+      "sha256": "4f5968137b6dbdbac99cce17f64dde07d644cf527c977d679a48787ee3630a6d",
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        192,
+        192
+      ]
+    }
+  ]
+}
