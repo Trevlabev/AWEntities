@@ -1,0 +1,43 @@
+{
+  "source": {
+    "drive_id": "1a1b4PyhC4ah42mOjanriOSRTf5yrrWzF",
+    "source": "Other_Side.mp4",
+    "sha256": "e4d8224a0b4b3dc913be4b8f8779b662c4c7992ac070a0d97b7dec7c7a2b327c",
+    "provenance": "First-party GreenKappa Labs, founder-provided KINESIS II production."
+  },
+  "clips": {
+    "thirteen": {
+      "path": "assets/cinematics/kinesis-chapters/thirteen.ogv",
+      "offset": 0,
+      "duration": 3.8,
+      "sha256": "a9d737bbd2f991627f06841f428ae0340ac77bd0de92669e1555148c87825260",
+      "size": 1821395,
+      "event": "first committed entrance to Room XIII"
+    },
+    "astral": {
+      "path": "assets/cinematics/kinesis-chapters/astral.ogv",
+      "offset": 4,
+      "duration": 3.8,
+      "sha256": "785eecac79948e56bdb28809b07ab58fbc3bc587bd29e4b3088c667c0d5b0731",
+      "size": 1673792,
+      "event": "committed motel rupture into the Astral Plane"
+    },
+    "dark": {
+      "path": "assets/cinematics/kinesis-chapters/dark.ogv",
+      "offset": 9.8,
+      "duration": 2.1,
+      "sha256": "45251ef0608ed4255577754bffcb43aa8f50fd7b4666efb745f1edab3fceb61f",
+      "size": 1602828,
+      "event": "committed Return Switch passage to Last Street"
+    },
+    "rhea": {
+      "path": "assets/cinematics/kinesis-chapters/rhea.ogv",
+      "offset": 12.15,
+      "duration": 3.6,
+      "sha256": "914d575c30855cb951382a7506dc04ca1aa79aa00d984c048748eef42e1b2de5",
+      "size": 797425,
+      "event": "new committed first Rhea partner evaluation"
+    }
+  },
+  "behavior": "Skippable, reduced-motion bypass; presentation after committed event only; no save authority or fixed player depiction."
+}

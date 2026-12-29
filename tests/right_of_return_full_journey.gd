@@ -48,7 +48,12 @@ func run():
 		look(s,entry[1]);ck(s.choose(entry[0]),"voluntary partner "+entry[0]);look(s,"training")
 		for move in ["Observe","Reconcile","Guard"]:ck(s.action("move",move).ok,"actual practice "+move)
 		ck(s.action("calibrate","complete").get("training_calibrated",false),"nonviolent lesson")
-		look(s,"heal");look(s,"rival");if not fight(s,"rival"):continue
+		look(s,"heal")
+		if entry[0]=="AWE-004":
+			for q in s.field_points():
+				if q.id=="rival":go(s,Vector2i(q.x,q.y));break
+			ck(s.save_case("user://chapter-before-rhea.json"),"actual pre-evaluation fixture")
+		look(s,"rival");if not fight(s,"rival"):continue
 		look(s,"rival");ck(s.resolve_rhea_motivation("help").ok,"actual personal motivation")
 		door(s,"operations");ck(look(s,"deploy").pages.size()>=5,"actual first briefing");door(s,"road")
 		look(s,"rhea-field");var point=s.map_data().points.filter(func(p):return p.id=="wild10")[0]
@@ -61,6 +66,7 @@ func run():
 		door(s,"guest08");look(s,"story-guest-eight-tape");look(s,"story-guest-eight-screen");ck(s.start_recording_trial("silence"),"recording test");look(s,"story-guest-eight-screen");look(s,"story-guest-eight-tape");ck(s.recording_status()=="filed","actual retained intention");door(s,"hall")
 		door(s,"guest12");look(s,"story-guest-twelve-meal");look(s,"story-guest-twelve-bird");ck(s.open_antechamber("share"),"actual relationship threshold");look(s,"guest12-memory");ck(s.g.antechamber=="filed","shared refuge finding");door(s,"hall")
 		look(s,"rhea-midpoint");ck(s.resolve_rhea_midpoint("uncertain").ok,"midpoint");ck(s.submit_case_theory("00-13","protective"),"file hypothesis")
+		if entry[0]=="AWE-004":ck(s.save_case("user://chapter-before-thirteen.json"),"actual hall entry fixture")
 		door(s,"thirteen");look(s,"occupant");look(s,"occupant");ck(s.choose_witness("private"),"actual witness consent")
 		ck(s.save_case("user://playable-continuity-before.json"),"actual case checkpoint")
 		ck(look(s,"benediction").kind!="battle","must hear both guests")
@@ -162,6 +168,7 @@ func run():
 		ck(s.g.party.map(func(u):return str(u.specimen_id)+":"+str(int(u.hp)))==party.map(func(u):return str(u.specimen_id)+":"+str(int(u.hp))),"specimen identity and HP survive ritual restore");party=s.g.party.duplicate(true)
 		for action in ["anchor","attune","seal"]:ck(s.direct_exposure_action(action).ok,"artifact action "+action)
 		ck(s.g.returnSpine.artifact=="bound" and s.g.party==party and s.g.directExposure.resolved.is_empty(),"attuned artifact not a creature or duplicate reward")
+		if entry[0]=="AWE-004":ck(s.save_case("user://chapter-before-dark.json"),"actual first Return Switch launch fixture")
 		var proof=s.g.returnSpine.ritual_receipt.duplicate();s.g.returnSpine.ritual_receipt=[];ck(not s.save_case("user://forged-return-switch.json"),"reject forged artifact state without full ritual receipt");s.g.returnSpine.ritual_receipt=proof
 		ck(not s.start_direct_exposure("lab:return-switch").get("ok",false),"artifact cannot be rebound")
 		ck(not s.enter_realm("dark").ok,"no route until independent return tether verified")
@@ -195,8 +202,12 @@ func run():
 		var under_reload=State.new();ck(under_reload.load_case("user://return-underpass-bridge.json") and under_reload.position()==Vector2i(18,14),"reload exact walkway anchor");s=under_reload
 		ck(s.projection_available() and s.project_to_interstice().ok and s.return_from_interstice().ok and s.position()==Vector2i(18,14),"Interstice preserves new actual walkway anchor")
 		look(s,"underpass-chalk");ck(State.DarkTopology.crossed(s.g),"far mark independently confirms actual crossing")
-		door(s,"dark_lost_property");look(s,"dark-lost-bag");ck(s.acknowledge_liminal("lost"),"June corrects the bag record")
-		door(s,"dark_street");door(s,"dark_station");look(s,"dark-board");look(s,"dark-june")
+		door(s,"dark_lost_property");
+		if entry[0]=="AWE-004":ck(s.save_case("user://chapter-lost-property.json"),"actual lost property fixture")
+		look(s,"dark-lost-bag");ck(s.acknowledge_liminal("lost"),"June corrects the bag record")
+		door(s,"dark_street");door(s,"dark_station");
+		if entry[0]=="AWE-004":ck(s.save_case("user://chapter-station.json"),"actual station fixture")
+		look(s,"dark-board");look(s,"dark-june")
 		var legacy_platform=s.map_data().doors.filter(func(d):return d.to=="dark_platform")[0]
 		ck(not s.door_open(legacy_platform),"no platform shortcut around independent circuit")
 		door(s,"dark_signal_house");look(s,"signal-june");look(s,"signal-speaker-circuit");look(s,"signal-patchboard");ck(not s.dark_puzzle_action("circuit","isolate").ok,"single feed cannot establish independent exit")

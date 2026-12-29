@@ -36,6 +36,12 @@ const ENTITY_MOTION_PROFILES={
 var boss_reveal:Control
 var boss_video:VideoStreamPlayer
 var boss_reveal_timer:Timer
+# Shared video surface with the boss reveals, but chapter scenes remain
+# presentation-only and never own the state transition.
+signal story_film_finished
+var story_film_done:Callable
+var current_story_film:String=""
+
 var state=State.new()
 var new_case_mode="Standard"
 var title_mode_button:Button
@@ -189,6 +195,11 @@ func clear(node):
 	if is_instance_valid(node):
 		node.queue_free()
 func texture(key:String)->Texture2D:
+	# The original semantic keys remain stable for save and narrative records.
+	var station_alias={"realm-platform-speaker":"station-speaker-silent" if state.flag("darkFiled") else "station-speaker-active","realm-departures":"station-departures-cancelled" if state.flag("darkFiled") else "station-departures","realm-dark-ticket":"station-ticket-booth","lost-property-shelves":"station-lost-shelves"}
+	if station_alias.has(key):
+		var station_path="res://assets/world/dressing/"+station_alias[key]+".png"
+		if ResourceLoader.exists(station_path):return load(station_path)
 	for path in ["res://assets/ui/evidence/"+key+".png","res://assets/world/dressing/"+key+".svg","res://assets/world/dressing/"+key+".png","res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
 		if ResourceLoader.exists(path):return load(path)
 	return load("res://assets/sprites/map-console.png")
@@ -247,7 +258,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.44 ALPHA  /  REALM REVERBERATION",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.45 ALPHA  /  THE OTHER SIDE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -849,6 +860,23 @@ func refresh_authored_population(objects:Node):
 		if marker:
 			marker.visible=actor.visible
 			if actor.visible and available[p.id].get("roaming",false):marker.position=foot(Vector2i(available[p.id].x,available[p.id].y))-Vector2(0,39)
+# Use explicit committed station states. No new points, collision, or lore.
+func refresh_station_realization(objects:Node2D):
+	var replacements=[]
+	match str(state.g.map):
+		"dark_station":
+			replacements=[["Point_dark-board","realm-departures",52.0,76.0],["Point_dark-ticket-window","realm-dark-ticket",61.0,66.0]]
+		"dark_platform":replacements=[["Point_dark-speaker","realm-platform-speaker",62.0,39.0]]
+		"dark_street":replacements=[["Point_dark-ticket","realm-dark-ticket",48.0,52.0],["Point_dark-side-alley","dark-underpass-arch",58.0,55.0]]
+		"dark_lost_property":replacements=[["Obstacle_0","lost-property-shelves",70.0,94.0],["Obstacle_1","lost-property-shelves",70.0,94.0]]
+	for row in replacements:
+		var n=objects.get_node_or_null(row[0]) as Sprite2D
+		if n==null:continue
+		var art=texture(str(row[1]))
+		if n.texture==art and n.has_meta("station_realized"):continue
+		n.texture=art;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		n.scale=Vector2.ONE*minf(float(row[2])/art.get_height(),float(row[3])/art.get_width())
+		n.offset=Vector2(0,-art.get_height()*.5);n.set_meta("station_realized",true)
 func refresh_field_objects():
 	if not is_instance_valid(world):return
 	var incident=world.get_node_or_null("LastCallField")
@@ -856,6 +884,7 @@ func refresh_field_objects():
 	var objects=world.get_node("Objects")
 	refresh_habitat(objects)
 	refresh_authored_population(objects)
+	refresh_station_realization(objects)
 	if state.g.map==State.Interstice.MAP:refresh_interstice_occupants(objects)
 	refresh_key_environment(objects)
 	if state.g.map=="lab":
@@ -1507,6 +1536,7 @@ func do_step(d:Vector2i):
 	var prev=state.position();var prev_map=state.g.map;var prev_progress=int(state.g.annexProgress);var prev_spawn=int(state.g.ecology.serial)
 	var first_departure=prev_map=="operations" and not state.g.visited.has("road")
 	var first_motel=prev_map=="road" and not state.g.visited.has("motel")
+	var first_thirteen=not state.g.visited.has("thirteen")
 	if not state.step(d.x,d.y):
 		queue.clear();wanted_point={};set_player_frame(0);next_step=.12
 		var attempted=prev+d;var door=state.door_at(attempted)
@@ -1525,6 +1555,12 @@ func do_step(d:Vector2i):
 		elif state.lab_intro_pending():show_lab_intro()
 		elif first_departure and state.g.map=="road":show_departure_title()
 		elif first_motel and state.g.map=="motel":show_motel_arrival()
+		elif first_thirteen and state.g.map=="thirteen" and not movement_dirty:
+			# The real doorway has been traversed and saved. A reload never
+			# replays this shot, and the next room is the native interactive room.
+			busy=true;modal=true
+			await play_story_film_wait("thirteen")
+			busy=false;modal=false;refresh_hud()
 		return
 	if prev_map=="dark_street" and prev.distance_to(state.position())>1 and state.g.liminalChapter.loop==1:
 		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;player.position=foot(state.position());set_partner();movement_dirty=true;flush_movement();refresh_music()
@@ -2017,7 +2053,7 @@ func finish_liminal_event(event:String):
 		state.g=snapshot;show_panel("RECORD NOT SAVED","The chapter was not advanced. Please try again.",[["RETURN",close_panel]]);return
 	close_panel()
 	if from_map!=state.g.map:
-		transition_return_scene("CHAPTER II / GEOMETRY WITHOUT MATTER",{"kind":"dialogue","pages":[{"speaker":"UNKNOWN VOICE","role":"","text":"You arrived by a route that was not made for you."},{"speaker":"RHEA / COMMS","role":"rhea","text":"If you can hear me, stay near something that doesn't move."}],"message":"Establish the landing anchors."},Color("#e0dccb"));return
+		transition_return_scene("CHAPTER II / GEOMETRY WITHOUT MATTER",{"kind":"dialogue","pages":[{"speaker":"UNKNOWN VOICE","role":"","text":"You arrived by a route that was not made for you."},{"speaker":"RHEA / COMMS","role":"rhea","text":"If you can hear me, stay near something that doesn't move."}],"message":"Establish the landing anchors."},Color("#e0dccb"),"astral");return
 	refresh_hud()
 	if event in ["mara","lens","lost"]:
 		if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),{"mara":"ALL THREE ARE SAFE","lens":"TRACE VERIFIED","lost":"INVENTORY CORRECTED"}[event])
@@ -2025,7 +2061,7 @@ func finish_liminal_event(event:String):
 	var titles={"hook":"CHAPTER II / GEOMETRY WITHOUT MATTER","astral_return":"INTERLUDE / THE RETURN SWITCH" if state.causal_return() else "CHAPTER III / THE LAST DEPARTURE","debrief":"EPISODE ZERO / THE RETURN"}
 	var body={"hook":"Case 00-13 is filed. The surviving pulse leads to Bureau Expeditions, north of Operations.","astral_return":"Examine the switch at the bench and test the lamp." if state.causal_return() else "The 11:17 ticket supplies an address. The Dark Place array is ready.","debrief":"June is home. The guests are safe. Inspect the case board for the unexpected return entry." if state.causal_return() else "June is home. The guests are safe. The source of the signal remains unknown."}
 	show_panel(titles[event],body[event],[["CONTINUE",close_panel]],"return-switch" if event=="astral_return" and state.causal_return() else "realm-ticket" if event!="debrief" else "map-june")
-func transition_return_scene(title_text:String,r:Dictionary,curtain_color:Color):
+func transition_return_scene(title_text:String,r:Dictionary,curtain_color:Color,arrival:String=""):
 	# The State transaction and saved checkpoint already own the destination.
 	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;music_context="";music_one_shot=""
 	modal=true;busy=true;field_transitioning=true
@@ -2035,12 +2071,18 @@ func transition_return_scene(title_text:String,r:Dictionary,curtain_color:Color)
 		var rupture=white.create_tween().set_parallel(true);rupture.tween_property(white,"modulate:a",1.0,.65)
 		if is_instance_valid(radio):rupture.tween_property(radio,"position:y",radio.position.y-15,.50);rupture.tween_property(radio,"rotation",.22,.50)
 		await rupture.finished;white.queue_free()
+	if not arrival.is_empty():
+		# Refresh against the already saved destination for its real cue;
+		# the supplied film contains no fixed protagonist or invented outcome.
+		refresh_music()
+		await play_story_film_wait(arrival)
 	load_map();refresh_hud()
 	var curtain=ColorRect.new();curtain.name="ReturnSpineTransition";curtain.color=curtain_color;curtain.size=Vector2(480,288);curtain.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(curtain)
 	if not reduced_scene_motion:
 		var fade=curtain.create_tween();fade.tween_property(curtain,"modulate:a",0.0,.55).from(1.0);await fade.finished
 	curtain.queue_free();busy=false;field_transitioning=false
-	show_panel(title_text,"The route has changed. Your field record is preserved.",[["CONTINUE",func():handle(r)]],"return-switch" if state.g.returnSpine.returned else "liminal-fold")
+	var arrival_line="The radio is gone. Under your boots, the stone is still moving." if arrival=="astral" else "The lamp goes dark. Somewhere ahead, a station bell rings." if arrival=="dark" else "The familiar laboratory lights return. Someone is waiting at the bench." if state.g.map=="lab" else "The passage settles. You know the way from here."
+	show_panel(title_text,arrival_line,[["CONTINUE",func():handle(r)]],"return-switch" if state.g.returnSpine.returned else "liminal-fold")
 func show_carrier_field(feedback:String=""):
 	var d=state.carrier_field_details()
 	if d.is_empty():close_panel();return
@@ -2648,7 +2690,7 @@ func show_realm_launch(realm:String,body:String):
 		if r.get("ok",false):
 			if state.save_case():
 				close_panel()
-				if state.causal_return():transition_return_scene("CHAPTER III / THE LAST DEPARTURE",r,Color("#10202a"))
+				if state.causal_return():transition_return_scene("CHAPTER III / THE LAST DEPARTURE",r,Color("#10202a"),"dark" if not snapshot.visited.has("dark_street") else "")
 				else:load_map();handle(r)
 			else:state.g=snapshot;show_panel("RECORD NOT SAVED","The doorway was not crossed.",[["RETURN",close_panel]])
 		else:close_panel()))
@@ -3889,11 +3931,42 @@ func commit_direct_exposure(command:String):
 		if not r.get("artifact",false):play_one_shot("acquire")
 	show_panel("RESONANCE ESTABLISHED" if r.status=="bound" else "FIELD RECOVERY" if r.status=="blackout" else "WITHDRAWN",str(r.message),[["CONTINUE",close_panel]],"return-switch" if r.get("artifact",false) else str(r.get("species","AWE-061"))+"-front")
 
+# The caller must commit the associated native event before invoking this.
+# Only silent founder-authored excerpts are used; the current music director
+# remains the sole source of audio. No reward, progress, or save mutation.
+func start_story_film(key:String,on_finish:Callable)->bool:
+	if reduced_scene_motion or DisplayServer.get_name()=="headless" or is_instance_valid(boss_reveal):return false
+	var raw=JSON.parse_string(FileAccess.get_file_as_string("res://data/kinesis-chapters.json"))
+	if not raw is Dictionary or not raw.get("clips",{}).has(key):return false
+	var row=raw.clips[key];var path="res://"+str(row.path)
+	if not ResourceLoader.exists(path):return false
+	var stream=load(path)
+	if not stream is VideoStream:return false
+	story_film_done=on_finish;current_story_film=key
+	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+	boss_reveal=Control.new();boss_reveal.name="ChapterFilm";boss_reveal.size=Vector2(480,288);boss_reveal.mouse_filter=Control.MOUSE_FILTER_STOP;screen.add_child(boss_reveal)
+	rect(boss_reveal,Vector2.ZERO,Vector2(480,288),Color.BLACK)
+	boss_video=VideoStreamPlayer.new();boss_video.name="ChapterFilmVideo";boss_video.stream=stream;boss_video.expand=true;boss_video.size=Vector2(480,288);boss_video.mouse_filter=Control.MOUSE_FILTER_IGNORE;boss_reveal.add_child(boss_video)
+	var skip=button("SKIP  ·  ESC",Vector2(379,258),Vector2(93,23),finish_boss_reveal);skip.name="SkipChapterFilm";boss_reveal.add_child(skip);skip.grab_focus()
+	boss_reveal_timer=Timer.new();boss_reveal_timer.one_shot=true;boss_reveal_timer.wait_time=float(row.duration)+1.5;boss_reveal.add_child(boss_reveal_timer)
+	boss_video.finished.connect(finish_boss_reveal);boss_reveal_timer.timeout.connect(finish_boss_reveal)
+	boss_video.play()
+	if not boss_video.is_playing():
+		# Defer fallback so an awaiting caller has subscribed before completion.
+		finish_boss_reveal.call_deferred();return true
+	boss_video.paused=audio_suspended;boss_reveal_timer.start();boss_reveal_timer.paused=audio_suspended
+	return true
+func play_story_film_wait(key:String):
+	if start_story_film(key,func():story_film_finished.emit()):await story_film_finished
 # Only the actual newly committed battle path calls this entry point. Resume
 # calls show_battle directly: cinematics never alter combat or replay on restore.
 func show_committed_battle():
 	var b=state.g.battle
 	if b==null or is_instance_valid(boss_reveal):return
+	if b.kind=="rival" and int(b.turn)==0:
+		clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true
+		if start_story_film("rhea",show_battle):return
+		show_battle();return
 	var list=JSON.parse_string(FileAccess.get_file_as_string("res://data/boss-cinematics.json"))
 	var matches=list.filter(func(row):return row.battleKind==b.kind and row.entity==b.enemy.id)
 	if matches.size()!=1 or int(b.turn)!=0:
@@ -3926,6 +3999,8 @@ func finish_boss_reveal():
 	if is_instance_valid(boss_video):boss_video.stop()
 	if is_instance_valid(boss_reveal_timer):boss_reveal_timer.stop()
 	boss_video=null;boss_reveal_timer=null;prior.queue_free()
+	var continuation=story_film_done;story_film_done=Callable();current_story_film=""
+	if continuation.is_valid():continuation.call();return
 	music_one_shot="";show_battle()
 func show_battle():
 	refresh_ambience()

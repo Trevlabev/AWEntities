@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "id": "station-speaker-active",
+      "runtime": "assets/world/dressing/station-speaker-active.png",
+      "runtimeSHA256": "c9b589c924810f5dc838e870b7f8b92fb1d5518153400fedb8895124a982a885",
+      "dimensions": [
+        334,
+        512
+      ],
+      "source": "speaker-active.blend",
+      "sourceSHA256": "8721d506219708ae2a4cdd9440ac6cc48523f7e1fba80776815b265ac3273fb6",
+      "render": "speaker-active.png",
+      "renderSHA256": "16f89514f73001ae0f23bbcdd3052de0a4fa98866421af016fb6252f221d6464",
+      "license": "First-party GreenKappa Labs. Editable sources preserved owner-only.",
+      "status": "rendered/exported"
+    },
+    {
+      "id": "station-speaker-silent",
+      "runtime": "assets/world/dressing/station-speaker-silent.png",
+      "runtimeSHA256": "d8c2655d4d42e06825bf35209ff9e10ae8e2e757dbe7186889dea97721d03994",
+      "dimensions": [
+        334,
+        512
+      ],
+      "source": "speaker-silent.blend",
+      "sourceSHA256": "c6678fd1a8f466c0c15a9f58bc8f507ee2f84b88bc9c340031abfba6118cc591",
+      "render": "speaker-silent.png",
+      "renderSHA256": "d9e989dcd05a0b92ab333b8cd286405db87ed607fc20fe0c47dad01dab957f82",
+      "license": "First-party GreenKappa Labs. Editable sources preserved owner-only.",
+      "status": "rendered/exported"
+    },
+    {
+      "id": "station-departures",
+      "runtime": "assets/world/dressing/station-departures.png",
+      "runtimeSHA256": "bc6ec0b606e995b3588e9e131a9c5926a90bce9356c4ef825c4003073b3e4229",
+      "dimensions": [
+        422,
+        512
+      ],
+      "source": "departures.blend",
+      "sourceSHA256": "9348b5291c4a1ff62c2bd2f6ce772d9e3c86c3c97168f1d91d23971510e40e5a",
+      "render": "departures.png",
+      "renderSHA256": "d02294347f9314ccc0db7f9806d328f7741c92b16c8e9a8ce66a67a342a7dd3b",
+      "license": "First-party GreenKappa Labs. Editable sources preserved owner-only.",
+      "status": "rendered/exported"
+    },
+    {
+      "id": "station-departures-cancelled",
+      "runtime": "assets/world/dressing/station-departures-cancelled.png",
+      "runtimeSHA256": "9973e5aaedc16dd1557630ca48c4e50408ac989c366ca6a2bb9c9e880829ee60",
+      "dimensions": [
+        422,
+        512
+      ],
+      "source": "departures-cancelled.blend",
+      "sourceSHA256": "305f7c931b28125d3c223f6a90c345fff645f5a70996f5e1ee9973944646d8ba",
+      "render": "departures-cancelled.png",
+      "renderSHA256": "f08f193c353a3e93da6af406df6516afcd211fe973e38141c0c7cf6cff63d705",
+      "license": "First-party GreenKappa Labs. Editable sources preserved owner-only.",
+      "status": "rendered/exported"
+    },
+    {
+      "id": "station-lost-shelves",
+      "runtime": "assets/world/dressing/station-lost-shelves.png",
+      "runtimeSHA256": "8b644c4ab800e5bf544556c20687f3a4a06c110690ec899ac5cdfdda1fe68c1a",
+      "dimensions": [
+        442,
+        512
+      ],
+      "source": "lost-shelves.blend",
+      "sourceSHA256": "20ea7851e919ae56822f05ceaa88062c18e8a218e36ed57e88e6bf4264085908",
+      "render": "lost-shelves.png",
+      "renderSHA256": "b432796c35d609c0fa10cf10530c7a05bbf51f75083f99bc6f17f1d0d2637f6a",
+      "license": "First-party GreenKappa Labs. Editable sources preserved owner-only.",
+      "status": "rendered/exported"
+    },
+    {
+      "id": "station-ticket-booth",
+      "runtime": "assets/world/dressing/station-ticket-booth.png",
+      "runtimeSHA256": "84199369f4e267ec33162976bbdbfc073e8630ea590d7f6bad0ba2808f6cc3cd",
+      "dimensions": [
+        427,
+        512
+      ],
+      "source": "ticket-booth.blend",
+      "sourceSHA256": "006c2d004fb81d17c5c92c4115d1e2454dcf22f2332a3fe776b5dd83a0b8e636",
+      "render": "ticket-booth.png",
+      "renderSHA256": "e05144b9c26fb255b534e396832a55783a46722f42e6f6cd2b5babdeca661ad5",
+      "license": "First-party GreenKappa Labs. Editable sources preserved owner-only.",
+      "status": "rendered/exported"
+    }
+  ],
+  "notes": "Period railway props replacing active schematic markers; pose versions derive only from actual state. Runtime collision remains unchanged."
+}

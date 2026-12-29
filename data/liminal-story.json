@@ -431,19 +431,19 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "The marks match, but the platforms are far apart. Rotate the relationship, not the platform.",
+        "text": "See the gold marks on each edge? Turn the faces toward each other. The stones should line up even though they’re separated.",
         "pose": "talk"
       },
       {
-        "speaker": "FIELD RECORD",
+        "speaker": "RECRUIT",
         "role": "",
-        "text": "Matching marks face one another. A short passage materializes.",
+        "text": "There’s a floor where there wasn’t one.",
         "pose": "talk"
       },
       {
         "speaker": "RHEA / COMMS",
         "role": "rhea",
-        "text": "Your position on our diagram just changed. You didn’t move.",
+        "text": "Something just moved on my screen. Was that you? ... All right. I’m still here.",
         "pose": "talk"
       }
     ],
@@ -511,27 +511,27 @@
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "It says that no matter what I ask. Even when I ask it to stop.",
+        "text": "I asked it what time I got here. I asked it if Rhea was looking for me. Always the same answer.",
         "pose": "talk"
       },
       {
         "speaker": "RHEA / COMMS",
         "role": "rhea",
-        "text": "That isn’t Vale. Check the ticket window. We need something the voice can’t change.",
+        "text": "June, I’m right here. Listen to me, not that thing. Recruit, check the ticket window across the street.",
         "pose": "talk"
       }
     ],
     "d.ticket": [
       {
-        "speaker": "FIELD RECORD",
+        "speaker": "RECRUIT",
         "role": "",
-        "text": "The ticket window agrees: Platform 3, 11:17. The station entrance is north.",
+        "text": "Platform Three. 11:17. Same as the telephone. The entrance should be north, past the shop.",
         "pose": "talk"
       },
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "Okay. Let’s go together. Don’t let me get ahead of you.",
+        "text": "All right. Could you walk beside me? The last time I went alone, I ended up back at the phone.",
         "pose": "talk"
       }
     ],
@@ -539,45 +539,45 @@
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "That’s my bag. I left it in the training room.",
+        "text": "My bag. That little strip of tape is mine. I put it there so Rhea wouldn’t take the wrong one after training.",
         "pose": "talk"
       },
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "No. That’s what it looked like before I left. I put the jacket in the locker, not in the bag.",
+        "text": "But that jacket shouldn’t be inside it. I left it in the locker. It’s showing me what it thinks belongs to me.",
         "pose": "talk"
       },
       {
-        "speaker": "FIELD RECORD",
+        "speaker": "RECRUIT",
         "role": "",
-        "text": "The bag contains an old, inaccurate inventory. June corrects it herself.",
+        "text": "Then take what’s yours. We don’t need to make the rest of it true.",
         "pose": "talk"
       },
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "I don’t need to carry every version of it home. Just remind me what I said.",
+        "text": "I’m taking the tape. Just the tape. I don’t want to carry a whole life that never happened.",
         "pose": "talk"
       }
     ],
     "d.board": [
       {
-        "speaker": "FIELD RECORD",
+        "speaker": "RECRUIT",
         "role": "",
-        "text": "Every train is cancelled except Platform 3. Its status remains BOARDING.",
+        "text": "All the trains are cancelled except Three. Look at the clock. The minute hand hasn’t moved.",
         "pose": "talk"
       },
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "It never changes. I’ve been waiting for a train that isn’t coming.",
+        "text": "I kept looking up every time the board clicked. I really thought if I waited long enough, someone would come.",
         "pose": "talk"
       },
       {
         "speaker": "RHEA / COMMS",
         "role": "rhea",
-        "text": "Then the departure isn’t your exit. Find the actual exit light.",
+        "text": "We came. Now look for the exit light, not the train.",
         "pose": "talk"
       }
     ],
@@ -585,19 +585,19 @@
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "I wanted to get back before the briefing ended. I thought if I followed the directions exactly, someone would be waiting for me.",
+        "text": "I was scared Vale would think I couldn’t do the job. The door disappeared and I thought if I followed every instruction, I could fix it before anyone noticed.",
         "pose": "talk"
       },
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "It keeps saying my name, even when I stop asking.",
+        "text": "Then the station started saying my name. When I tried to leave, it called me back. I thought I was doing something wrong.",
         "pose": "talk"
       },
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "I don’t want to catch the train. I want to go home.",
+        "text": "I don’t want it to tell me where to go anymore. I want to go home.",
         "pose": "talk"
       }
     ],
@@ -625,13 +625,13 @@
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "We’ve passed that window before. I kept taking the route it gave me. What if we don’t?",
+        "text": "There’s that window again. It even has the same rain running down the glass. I’ve been doing this all night.",
         "pose": "talk"
       },
       {
-        "speaker": "FIELD RECORD",
+        "speaker": "RECRUIT",
         "role": "",
-        "text": "Your chalk mark stays visible. The side alley to the west hasn’t moved.",
+        "text": "The chalk stayed on the wall. That alley to the west is still there. Let’s try a route the signs didn’t give us.",
         "pose": "talk"
       }
     ],
@@ -639,13 +639,13 @@
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "This way. The sign still points to the station, but the street doesn’t repeat.",
+        "text": "This is different. I’ve never seen that doorway before. I thought there was nowhere else to go.",
         "pose": "talk"
       },
       {
-        "speaker": "FIELD RECORD",
+        "speaker": "RECRUIT",
         "role": "",
-        "text": "The side alley holds its position. The station entrance is now stable.",
+        "text": "We’ve broken the loop. The station entrance is still ahead.",
         "pose": "talk"
       }
     ],

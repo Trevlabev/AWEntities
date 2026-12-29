@@ -1220,7 +1220,7 @@ func astral_puzzle_action(kind:String,choice:String)->Dictionary:
 				return {"ok":true,"complete":false,"message":last_message}
 			g.liminalChapter.guardian="stabilize";g.credits+=10;learn("AWE-110",1)
 			var growth=award_field_growth(8)
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"FIELD RECORD","role":"","text":"Phantaxis folds into a quiet angle. Its reflection remains without taking the shape away."},{"speaker":"THE UNCOUNTED","role":"","text":"Origin and destination retained. Access admitted."},{"speaker":"VALE / COMMS","role":"vale","text":"The Heart is open. The recovered station address may guide us to June."}],"message":"Phantaxis withdraws; the Heart opens. "+growth,"music_cue":"intelligence"}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"FIELD RECORD","role":"","text":"Phantaxis folds into a quiet angle. Its reflection remains without taking the shape away."},{"speaker":"THE UNCOUNTED","role":"","text":"<TWO PLACES / ONE WITNESS. YOU MAY PASS.>"},{"speaker":"VALE / COMMS","role":"vale","text":"The passage is open. There might be something up there that can take us where she went."}],"message":"Phantaxis withdraws; the Heart opens. "+growth,"music_cue":"intelligence"}
 	return {"ok":false}
 func start_tribunal_battle()->Dictionary:
 	if not astral_expanded() or g.map!="astral_tribunal" or not nearby("tribunal-guardian") or not AstralTopology.guardian_open(g) or g.battle!=null or g.liminalChapter.guardian!=null:return {}
@@ -1490,7 +1490,7 @@ func return_switch_action(action:String)->Dictionary:
 func leave_dark_with_june()->Dictionary:
 	if not causal_return() or not g.returnSpine.ruptured or g.returnSpine.dark_exit or not flag("darkFiled") or g.battle!=null or g.map!="dark_platform" or not nearby("dark-exit-note"):return {"ok":false}
 	g.returnSpine.dark_exit=true;visit("operations");g.x=11;g.y=7;g.dir="up"
-	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","text":"I'm going first. See you on the other side."},{"speaker":"RHEA","role":"rhea","text":"June? You're here. You're really here."}],"message":"June chose the exit and returned to the Directorate.","music_cue":"return"}
+	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","text":"I'm going first. See you on the other side."},{"speaker":"RHEA","role":"rhea","text":"June? ... I thought I was hearing the recording again. Come here."}],"message":"June chose the exit and returned to the Directorate.","music_cue":"return"}
 func realm_interaction(id:String)->Dictionary:
 	match id:
 		"astral-fold-console":
@@ -1859,7 +1859,7 @@ func interact(id: String) -> Dictionary:
 			return {"kind":"dialogue","pages":[{"speaker":"THE UNCOUNTED","role":"","text":"One departure. One arrival. The excess record must be surrendered."},{"speaker":"VALE / COMMS","role":"vale","text":"It is claiming a rule. Don't accept it without testing. Look at the origin and destination markers on opposite terraces."}],"message":"Compare the origin and destination marks."}
 		if id=="gallery-echo":
 			if not g.observations.has(id):g.observations.append(id)
-			return {"kind":"dialogue","pages":[{"speaker":"JUNE / RETAINED IMAGE","role":"june","text":"Can you hear—"},{"speaker":"JUNE / RETAINED IMAGE","role":"june","text":"Can you hear—"},{"speaker":"VALE / COMMS","role":"vale","text":"The image is repeating. June isn’t here in this observation. The station address is our lead."}],"message":"Actual image observed beyond the bridge."}
+			return {"kind":"dialogue","pages":[{"speaker":"JUNE / RETAINED IMAGE","role":"june","text":"Can you hear—"},{"speaker":"JUNE / RETAINED IMAGE","role":"june","text":"Can you hear—"},{"speaker":"VALE / COMMS","role":"vale","text":"That’s the same moment twice. We’re not talking to her. But the address she saw is real."}],"message":"Actual image observed beyond the bridge."}
 	if id=="return-radio":
 		if not flag("certification"):return certify_case()
 		if g.closingChoice==null:return {"kind":"closingChoice","pages":climax_definition.closing.duplicate(true),"message":"Rhea has the radio open.","music_cue":"rival_theme"}
@@ -1875,7 +1875,7 @@ func interact(id: String) -> Dictionary:
 	if id=="return-june":
 		if flag("darkReunited"):return witness_pages("JUNE","june",["I’m here. For now, that’s enough."],"relieved")
 		g.flags.darkReunited=true
-		return {"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","expression":"relieved","text":"It's just the ventilation. I'd forgotten what ordinary noise sounded like."},{"speaker":"RHEA","role":"rhea","text":"Your chair is still here."},{"speaker":"JUNE","role":"june","text":"Can we just sit for a while?"},{"speaker":"RHEA","role":"rhea","text":"Of course."}],"message":"June is safe in the Directorate."}
+		return {"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","expression":"relieved","text":"I keep waiting for the announcement. But it’s just the ventilation. I can hear the chairs moving upstairs."},{"speaker":"RHEA","role":"rhea","text":"I kept your chair. And your mug. Vale said I was being ridiculous."},{"speaker":"JUNE","role":"june","text":"Can we sit for a minute? I don’t want to explain it yet."},{"speaker":"RHEA","role":"rhea","text":"Of course. You’re not on the clock anymore."}],"message":"June is safe in the Directorate."}
 	if id=="dark-exit-note" and causal_return() and flag("darkFiled") and not g.returnSpine.dark_exit:return {"kind":"returnDarkExit","message":"The real exit light remains on. June has stopped listening to the announcements. Walk home together."}
 	if id=="story-caseboard" and causal_return() and g.liminalChapter.debrief and not g.returnSpine.future:
 		g.returnSpine.future=true;return {"kind":"dialogue","pages":[{"speaker":"RHEA","role":"rhea","text":"Wait. This return slip was printed after the debrief. That's your name. The date is tomorrow."},{"speaker":"VALE","role":"vale","text":"It is a record, not a prediction. Leave it on the board. We will investigate."},{"speaker":"JUNE","role":"june","text":"I'm here. For now, that's enough."},{"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. You may continue exploring. The origin of the signal remains open."}],"message":"A future-dated return entry remains unresolved.","music_cue":"ending"}

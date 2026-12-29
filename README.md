@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.44.0 Alpha — Realm Reverberation.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.45.0 Alpha — Through the Other Side.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
 
@@ -7,6 +7,12 @@ The current alpha retains LIMINAL and GENESIS and introduces the first integrate
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.45 Alpha — THROUGH THE OTHER SIDE
+
+- Four actual original KINESIS II cinematic excerpts accompany the first Room XIII doorway, the committed Astral rupture, the first Return Switch crossing to Last Street, and Rhea’s inaugural evaluation. They are automatically played only at the relevant saved event, skippable, and bypassed in reduced-motion mode and on restoration. The original high-resolution silent films remain preserved.
+- Replaces active schematic Dark Place station furniture and instruments with editable, material-textured original Blender models: the speaking/silent emitter, functioning/cancelled departure board, ticket booth, and lost-property shelves. The actual state selects the two physical station variants. Existing authored collision, clue interaction, route and save authority remain unchanged.
+- June and Rhea’s conversations in Last Street, Lost Property, and the reunion use grounded personal memories and clearer action cues rather than procedural narration. The Astral guide’s dialogue explains the actual phenomenon and preserves the intentionally alien voice of the Uncounted.
 
 ## 0.44 Alpha — REALM REVERBERATION
 
