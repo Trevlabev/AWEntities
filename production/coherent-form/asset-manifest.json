@@ -1,0 +1,482 @@
+{
+  "AWE-043-front.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      0,
+      0,
+      512,
+      244
+    ],
+    "visible": [
+      37,
+      173,
+      475,
+      482
+    ],
+    "sha256": "e3bee1eaf35a1140d0b3aed2915c88283e7e902caa9733e3535b0515fcc1cfa2"
+  },
+  "AWE-043-back.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      512,
+      0,
+      1024,
+      244
+    ],
+    "visible": [
+      37,
+      186,
+      475,
+      482
+    ],
+    "sha256": "35084211dbeda165fe26e281d58ba0cd54142d1a47254808d999646e2f9097da"
+  },
+  "AWE-044-front.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      0,
+      244,
+      512,
+      488
+    ],
+    "visible": [
+      37,
+      197,
+      475,
+      482
+    ],
+    "sha256": "7b48c76c094a38840629e938b10681bcaf7f3392b3d2102d6580fcd233890108"
+  },
+  "AWE-044-back.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      512,
+      244,
+      1024,
+      488
+    ],
+    "visible": [
+      37,
+      192,
+      475,
+      482
+    ],
+    "sha256": "20700364dab07443fc8217cf0f8139fbc12d3e44aa64533bceaff4c852879134"
+  },
+  "AWE-045-front.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      0,
+      488,
+      512,
+      789
+    ],
+    "visible": [
+      37,
+      188,
+      475,
+      482
+    ],
+    "sha256": "92f057a5759537aa454699eb0f1edec6f78454975f3effe8fcf4f3c426d92732"
+  },
+  "AWE-045-back.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      512,
+      488,
+      1024,
+      789
+    ],
+    "visible": [
+      37,
+      170,
+      475,
+      482
+    ],
+    "sha256": "9653a873cb28356660f50416039f1a0ec7ce78dd8afbcfd5bd8e942a91c23ef9"
+  },
+  "AWE-049-front.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      0,
+      789,
+      512,
+      1010
+    ],
+    "visible": [
+      37,
+      146,
+      475,
+      482
+    ],
+    "sha256": "6d8d0a3ad7fd4ae3c5205b2cf107184c1d85f0140fe3b27c16e337294dd1559b"
+  },
+  "AWE-049-back.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      512,
+      789,
+      1024,
+      1010
+    ],
+    "visible": [
+      37,
+      150,
+      475,
+      482
+    ],
+    "sha256": "dfffe2ddfd68e0313d8b7d76fccd8d81895394fec0ad823c3104ac05784d3977"
+  },
+  "AWE-050-front.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      0,
+      1010,
+      512,
+      1246
+    ],
+    "visible": [
+      37,
+      218,
+      475,
+      482
+    ],
+    "sha256": "979f58b9c00c2e033ba194c79c8fb4ae7a185e6a6e61267991e681a65399a7be"
+  },
+  "AWE-050-back.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      512,
+      1010,
+      1024,
+      1246
+    ],
+    "visible": [
+      37,
+      230,
+      475,
+      482
+    ],
+    "sha256": "c34be0cff0a48caa6855739870286b0d0669d0e9fc9edc018b16e326bfa38666"
+  },
+  "AWE-051-front.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      0,
+      1246,
+      512,
+      1536
+    ],
+    "visible": [
+      37,
+      196,
+      475,
+      482
+    ],
+    "sha256": "82c9e991e1f5aa5fc4d475237eff5a5ba9fe9145dbcba4b58303b3e1ff632c4f"
+  },
+  "AWE-051-back.png": {
+    "source": "exec-f22554f2-da6b-47d4-a83c-a536a9a1f330.png",
+    "crop": [
+      512,
+      1246,
+      1024,
+      1536
+    ],
+    "visible": [
+      37,
+      191,
+      475,
+      482
+    ],
+    "sha256": "a5622d50ed841763123dafc622a199e762069649cb5a1bae1356c590c73c8c58"
+  },
+  "AWE-019-front.png": {
+    "source": "exec-3ef52dfc-5d44-485d-a918-a674ef2e8de9.png",
+    "crop": [
+      0,
+      0,
+      512,
+      246
+    ],
+    "visible": [
+      37,
+      191,
+      475,
+      482
+    ],
+    "sha256": "662d02491a42c884cd509c146c8002da98ec510dd85174c40a96fb21b5e71f5a"
+  },
+  "AWE-019-back.png": {
+    "source": "exec-3ef52dfc-5d44-485d-a918-a674ef2e8de9.png",
+    "crop": [
+      512,
+      0,
+      1024,
+      246
+    ],
+    "visible": [
+      37,
+      173,
+      475,
+      482
+    ],
+    "sha256": "90c8d61ab59f489780e29722ceb92013af8cc4f92f1d23adfd59a0141a9c2d71"
+  },
+  "AWE-020-front.png": {
+    "source": "exec-3ef52dfc-5d44-485d-a918-a674ef2e8de9.png",
+    "crop": [
+      0,
+      246,
+      512,
+      527
+    ],
+    "visible": [
+      37,
+      96,
+      475,
+      482
+    ],
+    "sha256": "dfede7b2375b96163ad751b04c72fe2bdb55a3f8ae6a1db039c6d52ee0e2bf3a"
+  },
+  "AWE-020-back.png": {
+    "source": "exec-3ef52dfc-5d44-485d-a918-a674ef2e8de9.png",
+    "crop": [
+      512,
+      246,
+      1024,
+      527
+    ],
+    "visible": [
+      37,
+      86,
+      475,
+      482
+    ],
+    "sha256": "1681f01bae1b9dae680570cc88efdb08a240d0e9df9d23c376dda9018f378794"
+  },
+  "AWE-021-front.png": {
+    "source": "exec-3ef52dfc-5d44-485d-a918-a674ef2e8de9.png",
+    "crop": [
+      0,
+      527,
+      512,
+      793
+    ],
+    "visible": [
+      37,
+      155,
+      475,
+      482
+    ],
+    "sha256": "13722259aab5c086dd495fec8f63d7285808c802bf03437e76a78b0bdad63119"
+  },
+  "AWE-021-back.png": {
+    "source": "exec-3ef52dfc-5d44-485d-a918-a674ef2e8de9.png",
+    "crop": [
+      512,
+      527,
+      1024,
+      793
+    ],
+    "visible": [
+      37,
+      157,
+      475,
+      482
+    ],
+    "sha256": "9b485395481c51dbcbd9ad4f9753dfc970edb965131b2fb2e4ff6dcf73d5f696"
+  },
+  "AWE-055-front.png": {
+    "source": "exec-3ef52dfc-5d44-485d-a918-a674ef2e8de9.png",
+    "crop": [
+      0,
+      793,
+      512,
+      1004
+    ],
+    "visible": [
+      37,
+      161,
+      475,
+      482
+    ],
+    "sha256": "968146ae14526b3d080833210f76e11e81a375a3d0324279a55ac1a8202f4c4f"
+  },
+  "AWE-055-back.png": {
+    "source": "exec-3ef52dfc-5d44-485d-a918-a674ef2e8de9.png",
+    "crop": [
+      512,
+      793,
+      1024,
+      1004
+    ],
+    "visible": [
+      37,
+      147,
+      475,
+      482
+    ],
+    "sha256": "1444dbacd3fa808057ec3de326b838b1eec2ccdd11c5d4b3f192f87a1b94c1a2"
+  },
+  "AWE-056-front.png": {
+    "source": "exec-3ef52dfc-5d44-485d-a918-a674ef2e8de9.png",
+    "crop": [
+      0,
+      1004,
+      512,
+      1233
+    ],
+    "visible": [
+      37,
+      171,
+      475,
+      482
+    ],
+    "sha256": "5f00af0c14d38e863c3c3626e114d806bac5e9d80453aa5c2494e51255afeab1"
+  },
+  "AWE-056-back.png": {
+    "source": "exec-3ef52dfc-5d44-485d-a918-a674ef2e8de9.png",
+    "crop": [
+      512,
+      1004,
+      1024,
+      1233
+    ],
+    "visible": [
+      37,
+      184,
+      475,
+      482
+    ],
+    "sha256": "8e5f31155344bfe41b683fc9fc47fe3c8c1ccbc0d63ff7f698050b6eebc2817b"
+  },
+  "AWE-031-front.png": {
+    "source": "third-sheet.png",
+    "crop": [
+      0,
+      0,
+      512,
+      280
+    ],
+    "visible": [
+      37,
+      97,
+      475,
+      482
+    ],
+    "sha256": "8315c4d728cf9f5f596db06aff07242ee8620a6e587946dc954fc76c172e561e"
+  },
+  "AWE-031-back.png": {
+    "source": "third-sheet.png",
+    "crop": [
+      512,
+      0,
+      1024,
+      280
+    ],
+    "visible": [
+      37,
+      100,
+      475,
+      482
+    ],
+    "sha256": "3da2809041b597434749b4cfe5713c3a29cb65407143e2a0de9636986b6d9ffb"
+  },
+  "AWE-032-front.png": {
+    "source": "third-sheet.png",
+    "crop": [
+      0,
+      280,
+      512,
+      610
+    ],
+    "visible": [
+      37,
+      132,
+      475,
+      482
+    ],
+    "sha256": "2e61e44ce54a71d057c659750f0e42356ccfbefd9d5609bf3f8440bc1ae56936"
+  },
+  "AWE-032-back.png": {
+    "source": "third-sheet.png",
+    "crop": [
+      512,
+      280,
+      1024,
+      610
+    ],
+    "visible": [
+      37,
+      130,
+      475,
+      482
+    ],
+    "sha256": "247a17e8b4ceac5b0077121e1b164dbdfbda50478d547ce23ce2907710b74026"
+  },
+  "AWE-033-front.png": {
+    "source": "third-sheet.png",
+    "crop": [
+      0,
+      610,
+      512,
+      1020
+    ],
+    "visible": [
+      37,
+      78,
+      475,
+      482
+    ],
+    "sha256": "fc5732d435861b2b981c54a05594b0233b5197481e1ef099056c73e5445d347e"
+  },
+  "AWE-033-back.png": {
+    "source": "third-sheet.png",
+    "crop": [
+      512,
+      610,
+      1024,
+      1020
+    ],
+    "visible": [
+      37,
+      80,
+      475,
+      482
+    ],
+    "sha256": "ebcaf9ed1f1667fdb87d5653e591c8d9d0294bcd0cfe0454560b8fe889016c4a"
+  },
+  "AWE-057-front.png": {
+    "source": "third-sheet.png",
+    "crop": [
+      0,
+      1020,
+      512,
+      1536
+    ],
+    "visible": [
+      37,
+      80,
+      475,
+      482
+    ],
+    "sha256": "a24b263aa2b1385cd0e11125c222b698e87000fc1bfc1915320782a9ee7a4979"
+  },
+  "AWE-057-back.png": {
+    "source": "third-sheet.png",
+    "crop": [
+      512,
+      1020,
+      1024,
+      1536
+    ],
+    "visible": [
+      37,
+      87,
+      475,
+      482
+    ],
+    "sha256": "5ef62aea1859c5b106d2a64cc6d22ccbea0e49af4944ccc6a7c8d34c3203e829"
+  }
+}

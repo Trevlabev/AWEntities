@@ -3,6 +3,7 @@ extends Node
 # dialogue portrait. Customized recruit masks are never replaced by default art.
 const Actors=preload("res://scripts/KinesisActorBank.gd")
 const Appearance=preload("res://scripts/RecruitAppearance.gd")
+const Poses=preload("res://scripts/ActorPoseLibrary.gd")
 var icon:TextureRect
 var speech:Label
 var role=""
@@ -48,3 +49,25 @@ func update_motion(delta:float):
   var t=Actors.npc_frame(role,action,elapsed,reduced)
   if t!=null:icon.texture=t;frame_index=i;icon.set_meta("SpeakerFrame",i)
  icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+ fit_motion(icon,role)
+
+# A fixed visible height and sole anchor across all poses. Never crop or
+# resize the atlas region itself; that would break customized UV masks.
+static func frame_box(target:TextureRect)->Rect2:
+ if not target.has_meta("SpeakerFrameBox"):target.set_meta("SpeakerFrameBox",Rect2(target.position,target.size))
+ return target.get_meta("SpeakerFrameBox")
+static func fit_bounds(target:TextureRect,bounds:Rect2):
+ if target.texture==null or bounds.size.y<=0:return
+ var box=frame_box(target)
+ var height=minf(36.0,box.size.y-3.0)
+ var scale=height/bounds.size.y
+ var area=target.texture.get_size()*scale
+ var feet=Vector2(box.get_center().x,box.end.y)
+ target.size=area
+ target.position=feet-Vector2(bounds.get_center().x,bounds.end.y)*scale
+static func fit_static(target:TextureRect):
+ if target.texture!=null:fit_bounds(target,Poses.visible_bounds(target.texture))
+static func fit_motion(target:TextureRect,role:String):
+ var h=164.0 if role=="recruit" else 192.0 if role=="merrin" else 180.0 if role=="lena" else 176.0
+ var bottom=188.0 if role=="recruit" else 199.0 if role=="merrin" else 194.0 if role=="lena" else 191.0
+ fit_bounds(target,Rect2(0,bottom-h,160,h))

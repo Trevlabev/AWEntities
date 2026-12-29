@@ -1,0 +1,20 @@
+[
+  {
+    "asset": "res://assets/synthesis/persona/expressions/mara-concern-life.webp",
+    "frames_cleaned": 64,
+    "sha256": "5e583394122797777cea6c0ed5e972e2cff40f025dee0a6d031c74251d39b153",
+    "bytes": 1858194
+  },
+  {
+    "asset": "res://assets/synthesis/persona/expressions/mara-focused-life.webp",
+    "frames_cleaned": 64,
+    "sha256": "b7a6e42972e1cbdea9aa755cdcfe9ff47b8e1cd7255a551d48a89848697ba740",
+    "bytes": 1608766
+  },
+  {
+    "asset": "res://assets/synthesis/persona/expressions/mara-relieved-life.webp",
+    "frames_cleaned": 64,
+    "sha256": "c81dd9d73a88c77559748274396ef345d1c22729b75f50e5512b5a311e9aa129",
+    "bytes": 1613906
+  }
+]

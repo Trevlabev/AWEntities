@@ -80,7 +80,7 @@
     "A003": [
       {
         "speaker": "MARA",
-        "role": "clerk",
+        "role": "mara",
         "expression": "concern",
         "pose": "concern",
         "text": "I called at two. They told me nobody could authorize a search until the morning manager signed the incident form.",
@@ -96,7 +96,7 @@
       },
       {
         "speaker": "MARA",
-        "role": "clerk",
+        "role": "mara",
         "expression": "neutral",
         "pose": "talk",
         "text": "They sent me another form. Would you like it?",

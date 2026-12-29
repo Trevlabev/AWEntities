@@ -3,6 +3,7 @@ const AffinityImpact=preload("res://scripts/AffinityImpactAtlas.gd")
 const ORC=preload("res://scripts/AffinityPresentation.gd")
 const BondField=preload("res://scripts/PartnerBondField.gd")
 const PoseLibrary=preload("res://scripts/ActorPoseLibrary.gd")
+const REDESIGNED_SPECIES=["AWE-019","AWE-020","AWE-021","AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057"]
 const CinematicRain=preload("res://scripts/CinematicRain.gd")
 const SceneDirector=preload("res://scripts/SceneEventDirector.gd")
 const ObjectiveSignal=preload("res://scripts/FieldObjectiveSignal.gd")
@@ -354,7 +355,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.68 ALPHA  /  SPECIMENS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.69 ALPHA  /  COHERENT FORM",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -555,7 +556,7 @@ func begin_field_prologue():
 	set_opening_frame("right",0)
 	var objects=world.get_node("Objects")
 	field_actor=Sprite2D.new();field_actor.name="PrologueRhea";field_actor.texture=texture("map-rhea");PoseLibrary.set_world_pose(field_actor,"rhea","idle")
-	field_actor.scale=Vector2.ONE*(38.0/field_actor.texture.get_height());field_actor.offset=Vector2(0,-field_actor.texture.get_height()/2.0)
+	field_actor.scale=Vector2.ONE*(36.0/176.0);field_actor.offset=Vector2(0,104-191)
 	field_actor.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;objects.add_child(field_actor);field_actor.position=foot(Vector2i(17,7));field_actor.hide()
 	opening_clock=objects.get_node("Point_story-punchclock")
 	field_signal=Node2D.new();field_signal.name="PrologueSignal";field_signal.position=opening_clock.position+opening_clock.get_meta("clock_projection_offset",Vector2(0,-19));objects.add_child(field_signal)
@@ -567,7 +568,14 @@ func begin_field_prologue():
 	render_field_stage()
 func set_opening_frame(dir:String,frame:int):
 	if not is_instance_valid(player):return
-	player.texture=texture("agent-walk-"+dir+"-"+str(frame));player.scale=Vector2.ONE*(39.0/player.texture.get_height());player.offset=Vector2(0,-player.texture.get_height()/2.0)
+	var profile=state.recruit_appearance()
+	var motion_tex=KinesisActors.recruit_frame(int(profile.base),dir,"walk",clampi(frame,0,7))
+	var palette=RecruitAppearance.motion_material(profile,"walk")
+	if motion_tex!=null and palette!=null:
+		player.texture=motion_tex;player.material=palette;player.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		player.scale=Vector2.ONE*(36.0/164.0);player.offset=Vector2(0,104-188)
+	else:
+		player.texture=RecruitAppearance.sprite_texture(profile,dir,frame);player.material=RecruitAppearance.material(profile,false);PoseLibrary.fit_static_world(player,36.0)
 func field_next_label()->String:
 	return "TAKE CONTROL" if field_stage==field_lines.size()-1 else "NEXT  ·  "+str(field_stage+1)+"/"+str(field_lines.size())
 func opening_next():
@@ -588,16 +596,20 @@ func render_field_stage():
 	rect(opening_layer,Vector2.ZERO,Vector2(480,21),Color("#101b24ed"))
 	opening_layer.add_child(label(line.section,Vector2(12,4),Vector2(460,15),10,GOLD))
 	rect(opening_layer,Vector2(0,185),Vector2(480,103),Color("#111b24f5"));rect(opening_layer,Vector2(10,188),Vector2(460,1),GOLD)
-	var role=str(line.portrait).trim_prefix("map-");var face=speaker_portrait(role)
+	var role=dialogue_role(line,str(line.portrait));var face=speaker_portrait(role,SynthesisPersonaCues.expression(line,role,synthesis_persona_cues))
+	var profile=dialogue_profile(role);var customized=RecruitAppearance.valid(profile)
+	var portrait:TextureRect=null
 	if face!=null:
-		var portrait=image(opening_layer,face,Vector2(8,172),Vector2(107,95),true);portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		opening_motion=create_tween();opening_motion.tween_property(portrait,"modulate:a",1.0,.32).from(.25)
+		portrait=image(opening_layer,face,Vector2(8,172),Vector2(107,95),true);portrait.name="ConversationPortrait";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		if customized:portrait.material=RecruitAppearance.material(profile,true)
 	else:image(opening_layer,texture(line.portrait),Vector2(10,216),Vector2(48,60))
-	var actor_icon=image(opening_layer,texture(line.portrait),Vector2(88,231),Vector2(28,42));actor_icon.name="AnimatedSpeakerSprite";animate_speaker(actor_icon,role,str(line.get("pose","talk")))
-	if not PoseLibrary.has(role):
-		var sprite_motion=actor_icon.create_tween();sprite_motion.tween_property(actor_icon,"position:y",228.0,.4).set_trans(Tween.TRANS_SINE);sprite_motion.tween_property(actor_icon,"position:y",231.0,.4).set_trans(Tween.TRANS_SINE)
-	opening_layer.add_child(label(line.speaker,Vector2(124,192),Vector2(340,18),12,GOLD))
+	var actor_icon=image(opening_layer,RecruitAppearance.sprite_texture(profile) if customized else texture(line.portrait),Vector2(88,231),Vector2(28,42));actor_icon.name="AnimatedSpeakerSprite"
+	if customized:actor_icon.material=RecruitAppearance.material(profile,false)
+	var spoken_name=str(state.g.get("name","RECRUIT")) if role=="recruit" else str(line.speaker)
+	opening_layer.add_child(label(spoken_name,Vector2(124,192),Vector2(340,18),12,GOLD))
 	field_text=label(line.text,Vector2(124,210),Vector2(342,56),11,PAPER);field_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;field_text.visible_ratio=0.0;opening_layer.add_child(field_text)
+	if portrait!=null:animate_dialogue_portrait(portrait,role,field_text,customized)
+	if SynthesisSpeakerMotion.attach(actor_icon,field_text,"recruit" if customized else role,str(line.get("pose","talk")),profile,reduced_scene_motion)==null:animate_speaker(actor_icon,role,str(line.get("pose","talk")))
 	opening_layer.add_child(button("SKIP",Vector2(12,267),Vector2(48,17),finish_opening))
 	field_next=button("REVEAL TEXT",Vector2(347,267),Vector2(121,17),opening_next);opening_layer.add_child(field_next)
 	field_text_motion=create_tween()
@@ -792,10 +804,10 @@ func project_full_resolution_witnesses(objects:Node):
 	for n in objects.get_children():
 		if not n is Sprite2D or not n.has_meta("point") or n.texture==null:continue
 		var point=n.get_meta("point")
-		if str(point.get("asset","")) not in ["map-june","map-inez","map-cal"]:continue
-		n.scale=Vector2.ONE*(38.0/float(n.texture.get_height()))
-		n.offset=Vector2(0,-n.texture.get_height()/2.0)
-		n.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+		if str(point.get("kind",""))!="npc":continue
+		if n.texture is AtlasTexture:continue
+		PoseLibrary.fit_static_world(n,36.0)
+		n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 func draw_additional_witnesses():
 	if state.g.map!="thirteen":return
 	var objects=world.get_node("Objects")
@@ -1344,7 +1356,7 @@ func draw_astral_topology_field(animate:bool=false):
 func foot(p:Vector2i)->Vector2:return Vector2(p.x*24+12,p.y*24+24)
 func set_player_frame(i:int):
 	if not is_instance_valid(player):return
-	var profile=state.g.get("recruitAppearance")
+	var profile=state.recruit_appearance()
 	if RecruitAppearance.valid(profile):
 		var palette_key=JSON.stringify(profile)
 		var action="idle" if i==0 or reduced_scene_motion else "run" if Input.is_action_pressed("field_sprint") else "walk"
@@ -1357,21 +1369,21 @@ func set_player_frame(i:int):
 			var motion_palette=player.material if player.get_meta("recruit_palette_key","")==motion_key else RecruitAppearance.motion_material(profile,action)
 			if motion_palette!=null:
 				player.texture=motion_tex;player.material=motion_palette;player.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-				player.scale=Vector2.ONE*(39.0/208.0);player.offset=Vector2(0,104-200)
+				player.scale=Vector2.ONE*(36.0/164.0);player.offset=Vector2(0,104-188)
 				player.set_meta("recruit_palette_key",motion_key);player.set_meta("recruit_frame_key",motion_frame_key);player.set_meta("VitalisAction",action)
 				return
 		var frame_key=palette_key+"/"+str(state.g.dir)+"/"+str(i)
 		if player.get_meta("recruit_frame_key","")==frame_key:return
 		var tex=RecruitAppearance.sprite_texture(profile,str(state.g.dir),i)
 		if tex!=null:
-			player.texture=tex;player.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;player.scale=Vector2.ONE*(39.0/tex.get_height());player.offset=Vector2(0,-tex.get_height()/2.0)
+			player.texture=tex;player.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;PoseLibrary.fit_static_world(player,36.0)
 			if player.get_meta("recruit_palette_key","")!=palette_key:
 				player.material=RecruitAppearance.material(profile,false);player.set_meta("recruit_palette_key",palette_key)
 			player.set_meta("recruit_frame_key",frame_key);return
 	player.material=null;player.set_meta("recruit_palette_key","");player.set_meta("recruit_frame_key","")
 	var key="agent-walk-"+str(state.g.dir)+"-"+str(i)
 	if player.texture!=null and player.texture.resource_path.ends_with(key+".png"):return
-	player.texture=texture(key);player.scale=Vector2.ONE*(39.0/player.texture.get_height());player.offset=Vector2(0,-player.texture.get_height()/2.0)
+	player.texture=texture(key);PoseLibrary.fit_static_world(player,36.0)
 func project_carried_postcard():
 	if not is_instance_valid(player):return
 	var held_card=player.get_node_or_null("CarriedPostcard") as Sprite2D
@@ -2983,31 +2995,61 @@ func show_scene_choice(speaker:String,role:String,body:String,choices:Array):
 	# and let the two or three meaningful responses have equal access.
 	rect(layer,Vector2(8,150),Vector2(464,134),Color("#16191df7"))
 	rect(layer,Vector2(8,150),Vector2(464,2),Color("#b29b73"))
-	var face=speaker_portrait(role)
+	role=dialogue_role({"speaker":speaker,"role":role})
+	var profile=dialogue_profile(role);var customized=RecruitAppearance.valid(profile)
+	var face=speaker_portrait(role,"concern")
+	var portrait:TextureRect=null
 	if face!=null:
-		var portrait=image(layer,face,Vector2(17,124),Vector2(130,130),true);portrait.name="ConversationPortrait";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		if not reduced_scene_motion:portrait.create_tween().tween_property(portrait,"modulate:a",1.0,.30).from(.40)
+		portrait=image(layer,face,Vector2(17,124),Vector2(130,130),true);portrait.name="ConversationPortrait";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		if customized:portrait.material=RecruitAppearance.material(profile,true)
 	else:image(layer,texture("map-"+role),Vector2(26,160),Vector2(95,93),true)
-	var sprite=image(layer,texture("map-"+role),Vector2(114,211),Vector2(26,43));sprite.name="SpeakerSprite";animate_speaker(sprite,role,"concern")
+	var sprite=image(layer,RecruitAppearance.sprite_texture(profile) if customized else texture("map-"+role),Vector2(114,211),Vector2(26,43));sprite.name="SpeakerSprite"
+	if customized:sprite.material=RecruitAppearance.material(profile,false)
 	layer.add_child(label(speaker,Vector2(154,158),Vector2(302,17),14,GOLD))
 	rect(layer,Vector2(154,179),Vector2(303,1),Color("#6b8179"))
 	var sc=ScrollContainer.new();sc.position=Vector2(154,184);sc.size=Vector2(304,71);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var line=Label.new();line.name="ChoiceDialogue";line.text=body;line.custom_minimum_size.x=294;line.add_theme_font_size_override("font_size",12);line.add_theme_color_override("font_color",PAPER);line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(line)
+	if portrait!=null:animate_dialogue_portrait(portrait,role,line,customized)
+	if SynthesisSpeakerMotion.attach(sprite,line,"recruit" if customized else role,"concern",profile,reduced_scene_motion)==null:animate_speaker(sprite,role,"concern")
 	for i in range(choices.size()):
 		var width=456.0/choices.size()
 		var b=button(choices[i][0],Vector2(12+i*width,262),Vector2(width-4,22),choices[i][1]);b.set_meta("preferred_focus",i==0);layer.add_child(b)
 func show_pages(pages:Array,done:Callable):
 	page_queue=pages.duplicate(true);panel_done=done;advance_page()
+# Dialogue content has historical role keys. Resolve only known human identities;
+# do not invent a face for documents, voices, or unidentified speakers.
+func dialogue_role(page:Dictionary,fallback:String="")->String:
+	var role=str(page.get("role",fallback)).strip_edges().to_lower().trim_prefix("map-")
+	var speaker=str(page.get("speaker","")).strip_edges().to_upper()
+	if DirectorateStaff.is_staff(role):return role
+	if speaker=="RECRUIT" or role in ["recruit","agent"] or (role.is_empty() and not str(state.g.get("name","")).is_empty() and speaker==str(state.g.name).to_upper()):return "recruit"
+	if speaker=="MARA" or role=="clerk":return "mara"
+	if speaker in ["ADRIAN MERCER","MERCER","CASE OFFICER"] or role=="case-officer":return "officer"
+	if speaker=="NOOR" or role=="noor":return "occupant"
+	return role
+func dialogue_profile(role:String)->Dictionary:
+	if DirectorateStaff.is_staff(role):return DirectorateStaff.profile(role)
+	if role=="recruit":return state.recruit_appearance()
+	return {}
 func speaker_portrait(role:String,expression:String="neutral")->Texture2D:
-	if DirectorateStaff.is_staff(role):return RecruitAppearance.portrait_texture(DirectorateStaff.profile(role))
-	if role=="recruit" and RecruitAppearance.valid(state.g.get("recruitAppearance")):
-		return RecruitAppearance.portrait_texture(state.recruit_appearance())
+	var profile=dialogue_profile(role)
+	if RecruitAppearance.valid(profile):return RecruitAppearance.portrait_texture(profile)
 	if expression in ["concern","relieved","focused"]:
 		var expressive="res://assets/cinematic/portraits/expressions/"+role+"-"+expression+".webp"
 		if ResourceLoader.exists(expressive):return load(expressive)
 	var path="res://assets/cinematic/portraits/"+role+".webp"
 	return load(path) if ResourceLoader.exists(path) else null
+func animate_dialogue_portrait(portrait:TextureRect,role:String,speech:Label,customized:bool=false):
+	if reduced_scene_motion:return
+	# The authored sheets supply blinking and expressions where available.
+	# Customized portraits retain their original masks and appearance.
+	if not customized and SynthesisPersonaMotion.attach(portrait,role,false,"res://assets/synthesis/persona",speech)!=null:return
+	portrait.pivot_offset=portrait.size*Vector2(.5,.78)
+	var breath=portrait.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	breath.tween_property(portrait,"scale",Vector2(1.012,1.012),1.55)
+	breath.tween_property(portrait,"scale",Vector2.ONE,1.55)
 func animate_speaker(icon:TextureRect,role:String,expression:String="talk"):
+	SynthesisSpeakerMotion.fit_static(icon)
 	if not PoseLibrary.has(role):return
 	var first=KinesisActors.npc_frame(role,expression,0.0,reduced_scene_motion)
 	if first!=null:
@@ -3046,9 +3088,8 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	rect(layer,Vector2(16,132),Vector2(125,125),Color("#25292d"))
 	var portrait=image(layer,face,Vector2(16,132),Vector2(125,125),true);portrait.name="ConversationPortrait";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var staff_style=DirectorateStaff.is_staff(role)
-	var recruit_style=role=="recruit" and RecruitAppearance.valid(state.g.get("recruitAppearance"))
-	var custom_style=recruit_style or staff_style
-	var custom_profile=DirectorateStaff.profile(role) if staff_style else state.recruit_appearance() if recruit_style else {}
+	var custom_profile=dialogue_profile(role)
+	var custom_style=RecruitAppearance.valid(custom_profile)
 	var icon=image(layer,RecruitAppearance.sprite_texture(custom_profile) if custom_style else texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite"
 	if custom_style:
 		portrait.material=RecruitAppearance.material(custom_profile,true);icon.material=RecruitAppearance.material(custom_profile,false)
@@ -3061,13 +3102,11 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	else:
 		layer.add_child(button("CONTINUE",Vector2(10,262),Vector2(300,22),advance_conversation))
 		var skip=button("SKIP SCENE",Vector2(318,262),Vector2(148,22),func():skip_humanity_scene(group));skip.name="SkipHumanityScene";layer.add_child(skip)
-	if not reduced_scene_motion:
-		var motion_card=portrait.create_tween();motion_card.tween_property(portrait,"modulate:a",1.0,.36).from(.32)
 	dialogue_text=t
-	if not custom_style:SynthesisPersonaMotion.attach(portrait,role,reduced_scene_motion,"res://assets/synthesis/persona",t)
 	var rate=float(TEXT_RATES[text_speed])
 	t.visible_ratio=1.0 if rate<=0.0 else 0.0
-	if SynthesisSpeakerMotion.attach(icon,t,"recruit" if staff_style else role,str(p.get("pose","talk")),custom_profile,reduced_scene_motion)==null and not custom_style:animate_speaker(icon,role,str(p.get("pose","talk")))
+	animate_dialogue_portrait(portrait,role,t,custom_style)
+	if SynthesisSpeakerMotion.attach(icon,t,"recruit" if custom_style else role,str(p.get("pose","talk")),custom_profile,reduced_scene_motion)==null:animate_speaker(icon,role,str(p.get("pose","talk")))
 	if rate>0.0:
 		dialogue_reveal=t.create_tween();dialogue_reveal.tween_property(t,"visible_ratio",1.0,clampf(float(t.text.length())/rate,.2,3.5))
 func advance_conversation():
@@ -3087,9 +3126,8 @@ func advance_page():
 		return
 	var p=page_queue.pop_front()
 	apply_scene_beat(p)
-	var role=str(p.get("role",""))
-	if str(p.get("speaker","")).to_upper()=="RECRUIT" and RecruitAppearance.valid(state.g.get("recruitAppearance")):
-		role="recruit";p.speaker=state.g.name
+	var role=dialogue_role(p)
+	if role=="recruit" and str(p.get("speaker","")).to_upper()=="RECRUIT" and not str(state.g.get("name","")).is_empty():p.speaker=state.g.name
 	var portrait="map-"+role
 	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
 	var expression=SynthesisPersonaCues.expression(p,role,synthesis_persona_cues)
@@ -3697,7 +3735,7 @@ func show_manifestation(result:Dictionary,index:int,in_reserve:bool):
 	var morph_path="res://assets/sprites/manifestation/"+str(result.from)+"-to-"+str(result.to).trim_prefix("AWE-")+".png"
 	var morph:TextureRect
 	var frame:AtlasTexture
-	if ResourceLoader.exists(morph_path):
+	if ResourceLoader.exists(morph_path) and str(result.from) not in REDESIGNED_SPECIES:
 		frame=AtlasTexture.new();frame.atlas=load(morph_path);frame.region=Rect2(0,0,256,256);frame.filter_clip=true
 		morph=image(panel,frame,Vector2(128,48),Vector2(224,184));morph.name="AnatomicalMorph";morph.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;morph.hide()
 	var incarnation_film:VideoStreamPlayer
@@ -4116,7 +4154,7 @@ func inverse_flame_pose(id:String,side:String,pose:String)->Texture2D:
 	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
 	battle_sprite_views[cache]=view;return view
 func battle_actor_texture(key:String)->Texture2D:
-	if key.left(7) in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"]:
+	if key.left(7) in REDESIGNED_SPECIES or key.left(7) in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"]:
 		return inverse_flame_pose(key.left(7),key.get_slice("-",2),"idle")
 	if battle_sprite_views.has(key):return battle_sprite_views[key]
 	var atlas=texture(key)
@@ -4209,7 +4247,7 @@ func select_battle_pose(view:TextureRect,pose:String)->bool:
 	var path="res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png"
 	if not ResourceLoader.exists(path):return false
 	if not battle_sprite_views.has(path):battle_sprite_views[path]=load(path)
-	view.texture=inverse_flame_pose(id,side,pose) if id in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
+	view.texture=inverse_flame_pose(id,side,pose) if id in REDESIGNED_SPECIES or id in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
 	view.set_meta("AuthoredBattlePose",pose)
 	return true
 func kinesis_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:

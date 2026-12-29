@@ -22,7 +22,9 @@ static func set_world_pose(sprite:Sprite2D,role:String,key:String,height:float=3
 	var atlas=Motion.npc_frame(role,key,0.0,reduced)
 	if atlas!=null:
 		sprite.texture=atlas;sprite.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		sprite.scale=Vector2.ONE*(height/208.0);sprite.offset=Vector2(0,104-200)
+		var art_height=192.0 if role=="merrin" else 180.0 if role=="lena" else 176.0
+		var soles=199.0 if role=="merrin" else 194.0 if role=="lena" else 191.0
+		sprite.scale=Vector2.ONE*(height/art_height);sprite.offset=Vector2(0,104-soles)
 		sprite.set_meta("ActorMotionKey",marker)
 		if not reduced and sprite.is_inside_tree():
 			var tween=sprite.create_tween().set_loops() if key=="idle" or key=="talk" else sprite.create_tween()
@@ -36,5 +38,23 @@ static func set_world_pose(sprite:Sprite2D,role:String,key:String,height:float=3
 	var frame=pose(role,key)
 	if frame==null or not is_instance_valid(sprite):return
 	sprite.texture=frame;sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.scale=Vector2.ONE*(height/float(frame.get_height()))
-	sprite.offset=Vector2(0,-frame.get_height()*.46)
+	fit_static_world(sprite,height)
+# Normalize visible silhouettes, not the padded image rectangle. Foot anchors
+# stay at the authoritative world position and never modify movement/collision.
+static var bounds_cache:Dictionary={}
+static func visible_bounds(tex:Texture2D)->Rect2:
+	if tex==null:return Rect2()
+	var id=tex.get_instance_id()
+	if not bounds_cache.has(id):
+		var im=tex.get_image()
+		var bounds=Rect2(im.get_used_rect()) if im!=null and not im.is_empty() else Rect2(Vector2.ZERO,tex.get_size())
+		if bounds.size.y<=0:bounds=Rect2(Vector2.ZERO,tex.get_size())
+		if bounds_cache.size()>512:bounds_cache.clear()
+		bounds_cache[id]=bounds
+	return bounds_cache[id]
+static func fit_static_world(sprite:Sprite2D,height:float=36.0):
+	if sprite.texture==null:return
+	var bounds=visible_bounds(sprite.texture)
+	if bounds.size.y<=0:return
+	sprite.scale=Vector2.ONE*(height/bounds.size.y)
+	sprite.offset=sprite.texture.get_size()*.5-Vector2(bounds.get_center().x,bounds.end.y)

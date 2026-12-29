@@ -2,6 +2,7 @@ extends RefCounted
 ## Native field-point definitions for the four already authored HUMANITY III
 ## ambient exchanges. All points are static, optional, and use State's existing
 ## validated adjacency/movement/interaction procedures. No durable facts.
+const Poses=preload("res://scripts/ActorPoseLibrary.gd")
 const Appearance=preload("res://scripts/RecruitAppearance.gd")
 const PAIRS=[
  {"id":"personnel","names":["Nadia Bell","Eli Carver"],"map":"reception","title":"Personnel staff","topic":"ambient_personnel","one":[2,8],"two":[4,8],"a":[1,3,3,1,5,1,1],"b":[3,6,1,3,1,6,0]},
@@ -84,8 +85,7 @@ static func project(objects:Node,state):
    if actor.texture==null:continue
    actor.material=Appearance.material(profile(id),false)
    actor.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-   actor.scale=Vector2.ONE*(37.0/actor.texture.get_height())
-   actor.offset=Vector2(0,-actor.texture.get_height()*.5)
+   Poses.fit_static_world(actor,36.0)
    actor.set_meta("staff_look","right" if id.ends_with("-one") else "left")
    objects.add_child(actor)
   # A legacy save may restore directly on an added point. Never cover the
@@ -103,4 +103,4 @@ static func animate(objects:Node,state,elapsed:float,reduced:bool):
    elif slot==1:dir="down"
   if actor.get_meta("staff_look","")==dir:continue
   var tex=look(id,dir)
-  if tex!=null:actor.texture=tex;actor.set_meta("staff_look",dir)
+  if tex!=null:actor.texture=tex;Poses.fit_static_world(actor,36.0);actor.set_meta("staff_look",dir)

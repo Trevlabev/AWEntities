@@ -1,8 +1,6 @@
-## Current 0.68 downloads
+# 0.69 Alpha — COHERENT FORM
 
-- [Windows x64 full installer (unsigned alpha)](https://github.com/Trevlabev/AWEntities/releases/download/v0.68.0-alpha/AWEntities-IRREGULAR-0.68-Setup.exe) — GitHub SHA-256 f56ad76379fc1905a2c8565ade123aa3f2ead085d59bdc3c3c3a47e220f6f057. Package-verified; physical Windows execution not independently verified.
-- [Official website and revised native 60 fps trailer](https://awentities.online/)
-- [Play Episode Zero in browser](https://awentities.online/play.html)
+15 revised entity forms, matching front/rear/action art and icons, unified speaker identity and scale, clean source expression sheets. The officially published 0.68 Windows installer remains available during candidate packaging.
 
 ## 0.68 Alpha — SPECIMENS
 
