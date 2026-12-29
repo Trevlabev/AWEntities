@@ -408,6 +408,38 @@
       "response": "Cryptodon studies the empty trail. A new set of prints curves around your position. It follows the path without touching you, then looks back.",
       "gain": 6,
       "motion": "approach"
+    },
+    "AWE-050": {
+      "id": "recurro-interval-study",
+      "zone": "autonomous",
+      "action": "OFFER TWO MEASURED BEATS",
+      "response": "Recurro holds its tail still for the first beat. A second ring returns before your hand moves. When you pause, both echoes resolve into one calm breath.",
+      "gain": 5,
+      "motion": "pulse"
+    },
+    "AWE-051": {
+      "id": "ourochron-closed-interval-study",
+      "zone": "autonomous",
+      "action": "WAIT AT THE CLOSED INTERVAL",
+      "response": "Ourochron’s trailing image returns to the beginning of your gesture. You wait instead of repeating it. The ring slowly closes, then opens on its own time.",
+      "gain": 6,
+      "motion": "pulse"
+    },
+    "AWE-056": {
+      "id": "erratick-surface-study",
+      "zone": "autonomous",
+      "action": "OFFER TWO INCOMPATIBLE SURFACES",
+      "response": "Erratick brushes the smooth panel, then the rough one. One shell remains smooth while the other grows new ridges. Neither response wins; it waits for you to accept both.",
+      "gain": 5,
+      "motion": "facet"
+    },
+    "AWE-057": {
+      "id": "contradict-mutual-condition-study",
+      "zone": "autonomous",
+      "action": "LEAVE BOTH CONDITIONS IN PLACE",
+      "response": "Contradict turns through two impossible angles and keeps both supported. You do not force a choice. Its eyes blink in succession; it settles in the space between your hands.",
+      "gain": 6,
+      "motion": "facet"
     }
   }
 }

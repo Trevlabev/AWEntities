@@ -1,6 +1,6 @@
 extends Node2D
 # Original authored semantic choreography: never owns damage, turn or PP.
-const TECHNIQUES=["Pulse","Shared Signal","Feedback Loop","Tessellate","Pattern Lock","Resonant Lattice","Fold","Aperture","Impossible Angle","Chromatic Sweep","Hyphal Touch","Hinge Lock","Umbra Bite","Dead Air","Object Shift","Quiet Ruin","Doorway Slip","Inverse Flame","Hollow Mantle","Mass Shift","Gravity Fold","Cryptid Rush","Unseen Witness","Late Arrival","Second Before","Contradict","Exception Clause","Orbit Break","Premonition Pounce","Gravitational Collapse","Future Stampede"]
+const TECHNIQUES=["Pulse","Shared Signal","Feedback Loop","Tessellate","Pattern Lock","Resonant Lattice","Fold","Aperture","Impossible Angle","Chromatic Sweep","Hyphal Touch","Hinge Lock","Umbra Bite","Dead Air","Object Shift","Quiet Ruin","Doorway Slip","Inverse Flame","Hollow Mantle","Mass Shift","Gravity Fold","Cryptid Rush","Unseen Witness","Late Arrival","Second Before","Contradict","Exception Clause","Orbit Break","Premonition Pounce","Gravitational Collapse","Future Stampede","Borrowed Second","Interval Fracture","False Premise","Ontic Exception"]
 var technique=""
 var destination=Vector2.ZERO
 var tint=Color.WHITE
@@ -37,6 +37,47 @@ func _draw():
 	var white=Color("#e9efdc",.86*opacity)
 	var direction=destination.normalized();var normal=direction.orthogonal()
 	match technique:
+		"Borrowed Second":
+			# A future imprint travels first; the delayed physical arc meets it.
+			for i in range(5):
+				var q=clampf(p*1.8-float(i)*.13,0.0,1.0)
+				var center=destination*q+normal*float(i-2)*5.0*(1.0-q)
+				draw_arc(center,12.0+float(i)*2.5,-PI*.70,PI*.55,24,dim if i>0 else col,2.0,true)
+				draw_line(center,center+Vector2.from_angle(float(i)*.7+motion_time*2.0)*10.0,white,1.2,true)
+			if p>.48:draw_arc(destination,16.0+16.0*smoothstep(.48,.84,p),0,TAU,36,white,1.5,true)
+		"Interval Fracture":
+			# Each interval is separated; when the last arrives the ring closes.
+			var meet=smoothstep(.08,.70,p)
+			var center=destination*meet
+			for i in range(8):
+				var a=float(i)*TAU/8.0
+				var separation=(1.0-meet)*20.0
+				var origin=center+Vector2.from_angle(a)*separation
+				draw_arc(origin,29.0,a+motion_time*.5,a+motion_time*.5+TAU/8.0-.12,12,col,2.7,true)
+				draw_line(origin+Vector2.from_angle(a)*24.0,origin+Vector2.from_angle(a)*34.0,dim,1.4,true)
+			if meet>.8:draw_arc(destination,29.0,0,TAU,48,white,2.1,true)
+		"False Premise":
+			# Two incompatible trajectories converge, then damp the target's outline.
+			var q=smoothstep(.04,.68,p)
+			var center=destination*q
+			for side in [-1,1]:
+				var offset=normal*float(side)*22.0*(1.0-q)
+				fold_plane(center+offset,direction.angle()+float(side)*(1.0-q)*PI/2.0,18.0,col if side>0 else dim)
+				draw_line(offset,center+offset,dim,1.2,true)
+			if q>.8:
+				for j in range(3):draw_arc(destination,21.0-float(j)*5.0,PI*.15,PI*1.85,28,dim,2.0,true)
+		"Ontic Exception":
+			# Contradictory physical planes leave a deliberate aperture for the strike.
+			var q=smoothstep(.08,.72,p)
+			var center=destination*q
+			for i in range(3):
+				var angle=float(i)*TAU/3.0+motion_time
+				var pos=center+Vector2.from_angle(angle)*lerpf(36.0,15.0,q)
+				fold_plane(pos,angle+PI*.25,15.0,col)
+				fold_plane(pos,-angle-PI*.3,11.0,dim)
+			if q>.76:
+				draw_line(center-direction*28.0,center+direction*18.0,white,3.0,true)
+				draw_arc(center,14.0,0,TAU,32,white,1.6,true)
 		"Gravitational Collapse":
 			# Multiple concentric orbits contract into a piercing singularity, then release.
 			var compression=smoothstep(.06,.68,p)

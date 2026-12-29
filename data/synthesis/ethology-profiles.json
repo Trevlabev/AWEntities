@@ -459,6 +459,42 @@
       "amplitude": 3.8,
       "ambient": "It briefly turns toward an open path and watches the visitor before it moves.",
       "canonical_experiment": "cryptodon-route-study"
+    },
+    "AWE-050": {
+      "name": "Recurro",
+      "zone": "autonomous",
+      "mode": "pulse",
+      "cycle": 7.1,
+      "amplitude": 3.1,
+      "ambient": "Two offset movements gradually settle on the same beat.",
+      "canonical_experiment": "recurro-interval-study"
+    },
+    "AWE-051": {
+      "name": "Ourochron",
+      "zone": "autonomous",
+      "mode": "pulse",
+      "cycle": 8.4,
+      "amplitude": 3.0,
+      "ambient": "The larger temporal ring closes, pauses, then begins again.",
+      "canonical_experiment": "ourochron-closed-interval-study"
+    },
+    "AWE-056": {
+      "name": "Erratick",
+      "zone": "autonomous",
+      "mode": "facet",
+      "cycle": 8.0,
+      "amplitude": 3.2,
+      "ambient": "The shell tilts through two incompatible textures without losing its shape.",
+      "canonical_experiment": "erratick-surface-study"
+    },
+    "AWE-057": {
+      "name": "Contradict",
+      "zone": "autonomous",
+      "mode": "facet",
+      "cycle": 9.0,
+      "amplitude": 3.0,
+      "ambient": "Opposed body surfaces move through incompatible orientations and return together.",
+      "canonical_experiment": "contradict-mutual-condition-study"
     }
   },
   "social_pairs": [

@@ -1,0 +1,54 @@
+[
+  {
+    "source": "AWE-049",
+    "target": "AWE-050",
+    "affinity": "Temporal",
+    "source_sha256": "55768758bbf20e5d82b456d21128e1c37d4c93e54e78c9f2c8f180cc284de88b",
+    "target_sha256": "c5f1712ff4e465a279e3f52022d11a355ff842afa20484d528673ee75851ffec",
+    "atlas": "AWE-049-to-050.png",
+    "sha256": "9f9f64ed7a4c4257670778873c6bea0a43f2b1695fc41625ae34eeff5c2fb261",
+    "frames": 20,
+    "columns": 5,
+    "frame_size": 256,
+    "endpoint_check": true
+  },
+  {
+    "source": "AWE-050",
+    "target": "AWE-051",
+    "affinity": "Temporal",
+    "source_sha256": "c5f1712ff4e465a279e3f52022d11a355ff842afa20484d528673ee75851ffec",
+    "target_sha256": "bd7685ef559bea1f31b3492822b56d804de9c181d44f29d26092f380f7fe486d",
+    "atlas": "AWE-050-to-051.png",
+    "sha256": "f969e96a1a374b2a0e0627aaf4c871b8d3dddb754b0953b7bee175927105aacb",
+    "frames": 20,
+    "columns": 5,
+    "frame_size": 256,
+    "endpoint_check": true
+  },
+  {
+    "source": "AWE-055",
+    "target": "AWE-056",
+    "affinity": "Paradox",
+    "source_sha256": "93ee2e21dabd86aa7c1c5ad18db1ec76a923105d42773296188ff5c138929c0d",
+    "target_sha256": "c8c6349996f06256299652cef9c8ebc7ccb3a5f575d3913236df8ef49c926fd0",
+    "atlas": "AWE-055-to-056.png",
+    "sha256": "3bbb9b11a1b950c64b72d136be33e62b3a386b89f882d67739dbfad29ddfc348",
+    "frames": 20,
+    "columns": 5,
+    "frame_size": 256,
+    "endpoint_check": true
+  },
+  {
+    "source": "AWE-056",
+    "target": "AWE-057",
+    "affinity": "Paradox",
+    "source_sha256": "c8c6349996f06256299652cef9c8ebc7ccb3a5f575d3913236df8ef49c926fd0",
+    "target_sha256": "f7b979e0789c56d4a2c1521c1ee5a420588df46e674d510523c45df0ec557473",
+    "atlas": "AWE-056-to-057.png",
+    "sha256": "ed6dec187fd65327ca8e76cd718dab1e303bbc8c653d0ecdba919cef051735b1",
+    "frames": 20,
+    "columns": 5,
+    "frame_size": 256,
+    "endpoint_check": true
+  }
+]

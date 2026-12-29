@@ -686,6 +686,118 @@
           "discovery": "trace-double-step"
         }
       }
+    },
+    "FAM-017": {
+      "forms": [
+        "AWE-049",
+        "AWE-050",
+        "AWE-051"
+      ],
+      "levels": [
+        9,
+        14
+      ],
+      "evidence": [
+        "replay_observation",
+        "recurro_interval"
+      ],
+      "role": "recursive timing / escalating repeat",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 1,
+        "res": 1,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Late Arrival"
+        ],
+        [
+          "Late Arrival",
+          "Second Before",
+          "Borrowed Second"
+        ],
+        [
+          "Late Arrival",
+          "Second Before",
+          "Borrowed Second",
+          "Interval Fracture"
+        ]
+      ],
+      "requirement_text": {
+        "replay_observation": "In the Interstice, wait through Loopling’s second echo and document the same specimen’s response.",
+        "recurro_interval": "In the Interstice, offer Recurro two measured beats and record its returning interval."
+      },
+      "native_base_hp_progression": true,
+      "specimen_requirements": {
+        "replay_observation": {
+          "species": "AWE-049",
+          "discovery": "replayed-second-study"
+        },
+        "recurro_interval": {
+          "species": "AWE-050",
+          "discovery": "recurro-interval-study"
+        }
+      }
+    },
+    "FAM-019": {
+      "forms": [
+        "AWE-055",
+        "AWE-056",
+        "AWE-057"
+      ],
+      "levels": [
+        9,
+        14
+      ],
+      "evidence": [
+        "mutual_reflection",
+        "erratick_surface"
+      ],
+      "role": "contradictory durability / disruption",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 1,
+        "res": 1,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Contradict"
+        ],
+        [
+          "Contradict",
+          "Exception Clause",
+          "False Premise"
+        ],
+        [
+          "Contradict",
+          "Exception Clause",
+          "False Premise",
+          "Ontic Exception"
+        ]
+      ],
+      "requirement_text": {
+        "mutual_reflection": "In the Interstice, offer Misfit two contradictory reflections and document the same specimen’s response.",
+        "erratick_surface": "In the Interstice, let Erratick examine two incompatible surfaces and record its chosen orientation."
+      },
+      "native_base_hp_progression": true,
+      "specimen_requirements": {
+        "mutual_reflection": {
+          "species": "AWE-055",
+          "discovery": "contradictory-reflection-study"
+        },
+        "erratick_surface": {
+          "species": "AWE-056",
+          "discovery": "erratick-surface-study"
+        }
+      }
     }
   }
 }
