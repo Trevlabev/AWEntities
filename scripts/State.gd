@@ -94,6 +94,8 @@ func _init():
 	var personhood_data=JSON.parse_string(FileAccess.get_file_as_string("res://data/personhood-dialogue.json"))
 	if personhood_data is Dictionary:personhood_definition=personhood_data
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
+	# ARSENAL last-resort action: never learned, equipped or stored in PP.
+	data.moves["Strain"]={"type":"Neutral","kind":"physical","power":7,"pp":0,"effect":"strain"}
 	data.family_progression=JSON.parse_string(FileAccess.get_file_as_string("res://data/family-progression.json")).families
 	data.interstice_experiments=JSON.parse_string(FileAccess.get_file_as_string("res://data/interstice-experiments.json")).experiments
 	case_definitions=JSON.parse_string(FileAccess.get_file_as_string("res://data/case-definitions.json"))
@@ -747,6 +749,7 @@ func unit(id: String,level=5) -> Dictionary:
 func owned_unit(id:String,level=5)->Dictionary:
 	var u=unit(id,level)
 	if not Specimens.assign(g,u):return {}
+	Progression.reconcile_equipped(data,u)
 	return u
 func partner_stats(u:Dictionary)->Dictionary:
 	return Progression.stats(data,u)
@@ -771,6 +774,40 @@ func manifest_partner(index:int,in_reserve=false)->Dictionary:
 	p.merge(m.unit,true);learn(p.id,1,true)
 	note(data.entities[m.from].name+" manifested as "+data.entities[m.to].name+".")
 	return {"ok":true,"from":m.from,"to":m.to,"learned":m.learned}
+# Loadout edits are ordinary State transactions; no PP, XP, inventory
+# or learned technique mutation. Existing active fights keep their old
+# command set until the encounter ends.
+func equipped_techniques(u:Dictionary)->Array:
+	return Progression.prepared(data,u,g.battle!=null and not g.battle.get("arsenal",false))
+func strain_available(u:Dictionary)->bool:
+	if g.battle==null or int(u.hp)<=0:return false
+	for name in equipped_techniques(u):
+		var m=data.moves[name]
+		if int(m.get("power",0))>0 and int(u.pp.get(name,m.get("pp",0)))>0:return false
+	return true
+func battle_techniques(u:Dictionary)->Array:
+	var names=equipped_techniques(u)
+	if strain_available(u):
+		# Show this emergency action in place of exhausted damaging techniques.
+		var supported=names.filter(func(n):return int(data.moves[n].get("power",0))==0 and int(u.pp.get(n,data.moves[n].get("pp",0)))>0)
+		return ["Strain"]+supported.slice(0,3)
+	return names
+func equip_technique(index:int,in_reserve:bool,name:String,replace_name:String="",path=SAVE_PATH)->Dictionary:
+	if g.battle!=null or direct_exposure_active():return {"ok":false,"reason":"Finish the current encounter or ritual."}
+	var roster=g.reserve if in_reserve else g.party
+	if index<0 or index>=roster.size():return {"ok":false,"reason":"No partner selected."}
+	var u=roster[index]
+	if not u.moves.has(name) or name in Progression.PROCEDURES:return {"ok":false,"reason":"This technique is not learned."}
+	var current=equipped_techniques(u);var next=current.duplicate()
+	if next.has(name):return {"ok":true,"unchanged":true}
+	if replace_name.is_empty() and next.size()<4:next.append(name)
+	elif next.has(replace_name):next[next.find(replace_name)]=name
+	else:return {"ok":false,"reason":"Choose which of the four equipped techniques to replace."}
+	var before=u.get("equipped_moves",current).duplicate()
+	u.equipped_moves=next
+	if not Progression.valid_equipped(data,u):u.equipped_moves=before;return {"ok":false,"reason":"Keep at least one damaging technique."}
+	if not save_case(path):u.equipped_moves=before;return {"ok":false,"reason":"The loadout was not saved."}
+	return {"ok":true,"equipped":next.duplicate()}
 func registry_details(id:String)->Dictionary:
 	if not data.entities.has(id):return {}
 	var rec=g.research.get(id,{})
@@ -2809,6 +2846,8 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	g.battle.xp_members=g.party.map(func(u):return str(u.specimen_id))
 	g.battle.xp_participants=[str(g.party[active].specimen_id)]
 	g.battle.xp_share=g.xpShare
+	for partner in g.party:Progression.reconcile_equipped(data,partner)
+	g.battle.arsenal=true
 	note("Encounter: "+data.entities[id].name)
 	return true
 func begin_rival_rematch()->bool:
@@ -2902,7 +2941,8 @@ func move_details(name:String)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)];var m=data.moves[name]
 	var is_utility=name in ["Observe","Reconcile","Scan Field"]
 	var pp=int(p.pp.get(name,m.get("pp",99)))
-	var allowed=(p.moves.has(name) or name in ["Observe","Reconcile","Scan Field","Guard"]) and (pp>0 or is_utility)
+	var allowed=(equipped_techniques(p).has(name) or name in Progression.PROCEDURES) and (pp>0 or is_utility)
+	if name=="Strain":allowed=strain_available(p);is_utility=true
 	var hit={"amount":0,"mult":1.0}
 	if int(m.get("power",0))>0:hit=damage(p,b.enemy,m,b.field)
 	var amount=0
@@ -3026,7 +3066,9 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	if p.hp>0 and effect(p)=="regen":p.hp=mini(int(p.maxHp),int(p.hp)+1)
 	note(msg+" · "+en.name+" uses "+name+" for "+str(actual)+" damage."+((" Restored "+str(healed)+" HP.") if healed>0 else ""))
 	var present={"ok":true,"enemy_action":"attack","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":actual,"enemy_healed":healed}
-	if p.hp==0:
+	return resolve_active_faint(b,present)
+func resolve_active_faint(b:Dictionary,present:Dictionary)->Dictionary:
+	if int(g.party[int(g.active)].hp)==0:
 		for i in range(g.party.size()):
 			if g.party[i].hp>0:
 				g.active=i;mark_battle_participant(b,i);b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
@@ -3125,8 +3167,9 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 			result.bound_specimen_id=u.specimen_id
 			result.binding_chance=chance;result.binding_aligned=aligned;return result
 		learn(e.id,1);prepare_turn(b);break_technique_chain(b);var rejection=enemy_turn("Anchor rejected. Research advanced",false,announced);rejection.binding_chance=chance;rejection.binding_aligned=aligned;return rejection
-	if kind!="move" or not data.moves.has(arg) or (not p.moves.has(arg) and not ["Observe","Reconcile","Scan Field","Guard"].has(arg)):return {"ok":false}
-	var m=data.moves[arg];var utility=["Observe","Reconcile","Scan Field"].has(arg)
+	if kind!="move" or not data.moves.has(arg) or not move_details(arg).get("allowed",false):return {"ok":false}
+	var strain=arg=="Strain"
+	var m=data.moves[arg];var utility=strain or ["Observe","Reconcile","Scan Field"].has(arg)
 	if not utility:
 		p.pp[arg]=int(p.pp.get(arg,m.pp))
 		if p.pp[arg]<=0:note("Technique exhausted.");return {"ok":false}
@@ -3157,14 +3200,33 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		var prior_hp=int(p.hp)
 		p.hp=mini(int(p.maxHp),prior_hp+maxi(1,roundi((before-b.enemy.hp)*.4)))
 		healed=int(p.hp)-prior_hp
+	var recoil=0
+	if strain:
+		recoil=mini(int(p.hp),maxi(1,ceili(float(p.maxHp)/8.0)))
+		p.hp-=recoil
 	var hp_after_player=int(p.hp)
 	var after=int(b.enemy.hp);var response:Dictionary
+	if strain and p.hp==0:
+		# No opponent attack after its target faints. If nobody remains, use
+		# the same retreat/recovery path as other failures, including Rhea.
+		var backup=g.party.find_custom(func(u):return int(u.hp)>0)
+		if backup<0:
+			response=resolve_active_faint(b,{"ok":true,"enemy_action":"none","enemy_damage":0})
+			response.merge({"player_damage":before-after,"enemy_hp_after_player":after,"player_recoil":recoil,"player_hp_after_player":0},true)
+			return response
+		# A conscious partner carries the encounter forward; no XP or free
+		# healing for the exhausted partner, even on a simultaneous KO.
+		g.active=backup;mark_battle_participant(b,backup);b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
+		if b.has("calibration_step"):b.calibration_step=0
 	if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty() and (b.enemy.hp==0 or (b.kind=="boss" and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt))):
 		response=shift_boss_phase(b,true)
 	elif b.enemy.hp==0:learn(e.id,1);response=advance_opponent(b)
 	elif b.kind=="boss" and int(b.get("phase",1))==1 and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt):response=shift_boss_phase(b)
+	elif strain and p.hp==0:
+		b.turn+=1;age_enemy_status(b);note("Strain exhausted the active partner. A conscious partner steps forward.")
+		response={"ok":true,"enemy_action":"none","enemy_damage":0}
 	else:response=enemy_turn(arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef=="suppress" or (b.kind=="boss" and ef=="observe" and carrier_protocol().count==3),announced)
-	response.player_damage=before-after;response.enemy_hp_after_player=after;response.player_healed=healed;response.player_hp_after_player=hp_after_player;return response
+	response.player_damage=before-after;response.enemy_hp_after_player=after;response.player_healed=healed;response.player_hp_after_player=hp_after_player;response.player_recoil=recoil;return response
 func portable_record()->PackedByteArray:
 	return JSON.stringify({"native_version":1,"case":g}).to_utf8_buffer()
 func stage_portable_record(bytes:PackedByteArray)->Dictionary:
@@ -3451,12 +3513,14 @@ func load_case(path=SAVE_PATH)->bool:
 			u[k]=int(value)
 		if u.level<1 or u.level>Progression.MAX_LEVEL or u.maxHp<1 or u.hp>u.maxHp:return false
 		for name in u.moves:
-			if not data.moves.has(name):return false
+			if not data.moves.has(name) or name=="Strain":return false
 		for name in u.pp:
 			var value=u.pp[name]
-			if not data.moves.has(name) or not (value is int or value is float) or value!=int(value) or value<0 or value>int(data.moves[name].get("pp",99)):return false
+			if not data.moves.has(name) or name=="Strain" or not (value is int or value is float) or value!=int(value) or value<0 or value>int(data.moves[name].get("pp",99)):return false
 			u.pp[name]=int(value)
 		Progression.reconcile(data,u)
+		Progression.reconcile_equipped(data,u)
+		if not Progression.valid_equipped(data,u):return false
 	if not Specimens.migrate(c):return false
 	if not c.has("directExposure"):c.directExposure=DirectExposure.fresh()
 	if not DirectExposure.valid(c,data):return false
@@ -3470,6 +3534,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if c.battle!=null:
 		var b=c.battle
 		if not b is Dictionary or not b.get("enemy") is Dictionary or not data.entities.has(b.enemy.get("id")):return false
+		if b.has("arsenal") and not b.arsenal is bool:return false
 		if not Phenomena.valid(b,str(c.map)):return false
 		var member_ids=c.party.map(func(u):return str(u.specimen_id))
 		if legacy_share and not b.has("xp_members") and not b.has("xp_participants") and not b.has("xp_share"):

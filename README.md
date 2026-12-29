@@ -1,3 +1,7 @@
+# 0.71 Alpha — ARSENAL
+
+Choose up to four equipped techniques while retaining the complete learned library. PP is not replenished by changing equipment; migration preserves the previous action set in existing active battles. A neutral Strain action becomes available when damaging techniques are depleted, costs one eighth maximum HP as recoil, and follows existing backup or field recovery rules. The actual field manual explains growth and tactical play. Native 14 loadout, 11 Strain, 311 old-save and 676 campaign checks pass. Entire planned tactical and narrative reconstruction continues incrementally.
+
 # 0.70 Alpha — METAMORPH II / VESTIGIA
 
 All 37 existing evolution edges: 21 level-only, 16 specific individual observations. Explicit field manual and precise requirements; preserves injury ratios, identity, accumulated XP and PP. Anika Rao of Meridian appears on the mandatory return from the Astral Plane, introducing independent institutional evidence and cross-domain divergence without delaying June’s rescue. Includes the original campaign, all cinematics, and unchanged future-dated record. Native 274 evolution checks, 676 full three-starter journey checks, 13 encounter-earned nonstarter tests and 283 old-save checks. Further DYNAMICS/VESTIGIA development is ongoing.

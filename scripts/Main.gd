@@ -355,7 +355,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.70 ALPHA  /  METAMORPH II",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.71 ALPHA  /  ARSENAL",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -3180,7 +3180,9 @@ func show_menu():
 		layer.add_child(c)
 	layer.add_child(button("RETURN TO FIELD",Vector2(23,244),Vector2(435,23),close_panel))
 func show_field_manual():
-	show_panel("FIELD MANUAL / PARTNER GROWTH","Defeat opponents or successfully bind entities to earn experience. Every 14 XP raises a partner one level, up to level 20 in this field assignment. The Party screen shows the next form and the actual minimum level. Most forms change through ordinary experience. A few require a particular individual observation: project to the Interstice, place that specimen in the appropriate habitat, and follow the action described in its profile. Another specimen’s discovery does not count. Returning from the Interstice or canceling a proposed manifestation never loses progress.\n\nManifestation is an explicit choice, not an automatic event. It preserves your partner’s identity, level, experience, discoveries, techniques and spent PP. Injuries remain proportional; an incapacitated partner remains incapacitated. Recover at the established recovery points. Experience Share includes conscious party members, not specimens in reserve.",[["RETURN TO TERMINAL",show_menu],["PARTY",show_party]])
+	show_panel("FIELD MANUAL / PARTNER GROWTH","Defeat opponents or successfully bind entities to earn experience. Every 14 XP raises a partner one level, up to level 20 in this field assignment. The Party screen shows the next form and the actual minimum level. Most forms change through ordinary experience. A few require a particular individual observation: project to the Interstice, place that specimen in the appropriate habitat, and follow the action described in its profile. Another specimen’s discovery does not count. Returning from the Interstice or canceling a proposed manifestation never loses progress.\n\nManifestation is an explicit choice, not an automatic event. It preserves your partner’s identity, level, experience, discoveries, techniques and spent PP. Injuries remain proportional; an incapacitated partner remains incapacitated. Recover at the established recovery points. Experience Share includes conscious party members, not specimens in reserve.",[["RETURN TO TERMINAL",show_menu],["TECHNIQUES",show_tactical_manual],["PARTY",show_party]])
+func show_tactical_manual():
+	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Watch the opponent’s telegraphed response; suppression interrupts a gathering surge. Marking a target improves your next damaging technique.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate your partner. Withdraw, switch or recover instead when possible.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
 func show_local_map():
 	if not running or state.g.battle!=null or state.elevator_in_transit() or state.lab_intro_pending():return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldMapTerminal"
@@ -3685,7 +3687,8 @@ func show_partner_details(index:int,in_reserve:bool):
 			var hint=label("EVIDENCE RECORDED" if form.evidence_ready else requirement,Vector2(184,134),Vector2(274,32),8,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hint.clip_text=false;hint.name="ManifestationRequirement";layer.add_child(hint)
 	var expanded=not form.next.is_empty() and not str(form.get("requirement","")).is_empty()
 	var tech_y=170 if expanded else 136
-	layer.add_child(label("TECHNIQUES  /  POWER & RESERVES",Vector2(184,tech_y),Vector2(274,14),10,GOLD))
+	var selection=state.equipped_techniques(u)
+	layer.add_child(label("TECHNIQUE LIBRARY  /  "+str(selection.size())+"/4 EQUIPPED",Vector2(184,tech_y),Vector2(274,14),10,GOLD))
 	var sc=ScrollContainer.new();sc.position=Vector2(184,tech_y+16);sc.size=Vector2(274,246-(tech_y+16));sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=256;list.add_theme_constant_override("separation",5);sc.add_child(list)
 	var ordered=State.Progression.unlocked(state.data,u).filter(func(n):return u.moves.has(n));ordered.reverse()
@@ -3697,7 +3700,10 @@ func show_partner_details(index:int,in_reserve:bool):
 		var move=state.data.moves[name];var pp=int(u.pp.get(name,move.get("pp",99)))
 		var row=PanelContainer.new();row.custom_minimum_size=Vector2(256,38);row.add_theme_stylebox_override("panel",style(Color("#20353a"),Color("#496b68")));list.add_child(row)
 		var contents=VBoxContainer.new();contents.add_theme_constant_override("separation",2);row.add_child(contents)
-		var heading=Label.new();heading.text=name+"    "+str(pp)+"/"+str(int(move.get("pp",99)))+" PP";heading.add_theme_font_size_override("font_size",12);heading.add_theme_color_override("font_color",GOLD);contents.add_child(heading)
+		var heading=Button.new()
+		heading.text=("EQUIPPED  ·  " if selection.has(name) else "LEARNED  ·  ")+name+"    "+str(pp)+"/"+str(int(move.get("pp",99)))+" PP"
+		heading.add_theme_font_size_override("font_size",10);heading.disabled=selection.has(name) or name in State.Progression.PROCEDURES
+		heading.pressed.connect(func():show_equip_technique(index,in_reserve,name));contents.add_child(heading)
 		var details=ORC.row([str(move.get("type","Procedure"))],14,true);contents.add_child(details)
 		var sub=Label.new();sub.text=" · "+(str(int(move.get("power",0)))+" PWR · "+str(move.get("kind","support")).capitalize() if int(move.get("power",0))>0 else str(move.get("effect","Support")).capitalize());sub.add_theme_font_size_override("font_size",10);sub.add_theme_color_override("font_color",PAPER);details.add_child(sub)
 	var can_deposit=not in_reserve and state.g.map==State.Interstice.MAP and state.g.party.size()>1
@@ -3710,6 +3716,24 @@ func show_partner_details(index:int,in_reserve:bool):
 			if not state.save_case():state.g=prior;show_panel("RECORD NOT SAVED","The transfer was not committed.",[["RETURN",show_party]]);return
 			set_partner();refresh_hud();show_party())
 		transfer.name="DepositSpecimen";layer.add_child(transfer)
+func show_equip_technique(index:int,in_reserve:bool,name:String):
+	var u=(state.g.reserve if in_reserve else state.g.party)[index]
+	var current=state.equipped_techniques(u)
+	if current.size()<4:
+		commit_equip_technique(index,in_reserve,name,"");return
+	modal=true;new_layer();layer.name="TechniqueLoadout"
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),BureauTheme.RED,34)
+	layer.add_child(label("REPLACE A TECHNIQUE",Vector2(22,17),Vector2(430,22),17,GOLD))
+	layer.add_child(label("Equip "+name+". Your library and all PP are retained.",Vector2(22,45),Vector2(430,17),11,PAPER))
+	for i in range(current.size()):
+		var old=str(current[i]);var m=state.data.moves[old];var pp=int(u.pp.get(old,m.get("pp",99)))
+		var c=button(old+"    "+str(pp)+"/"+str(m.get("pp",99))+" PP",Vector2(22,76+i*36),Vector2(436,30),func():commit_equip_technique(index,in_reserve,name,old))
+		layer.add_child(c)
+	layer.add_child(button("CANCEL",Vector2(22,244),Vector2(436,24),func():show_partner_details(index,in_reserve)))
+func commit_equip_technique(index:int,in_reserve:bool,name:String,replace_name:String):
+	var result=state.equip_technique(index,in_reserve,name,replace_name)
+	if not result.ok:show_panel("LOADOUT NOT CHANGED",str(result.reason),[["RETURN",func():show_partner_details(index,in_reserve)]]);return
+	show_partner_details(index,in_reserve)
 func confirm_manifestation(index:int,in_reserve:bool):
 	var d=state.manifestation_details(index,in_reserve)
 	if not d.ready:show_partner_details(index,in_reserve);return
@@ -4614,12 +4638,12 @@ func battle_affinity_forecast(d:Dictionary)->Dictionary:
 	var known=state.g.difficulty in ["Narrative","Standard"] or int(state.g.research.get(b.enemy.id,{}).get("level",0))>=2
 	return ORC.forecast(state.data,str(d.type),state.registry_details(b.enemy.id).get("affinities",[]),known,int(d.power)>0)
 func move_effect_text(d:Dictionary)->String:
-	var effects={"observe":"Observe response; advance research","sync":"Synchronize resonance","field":"Scan environment; advance research","guard":"Brace for next hit; appease","suppress":"Suppress response for two turns; interrupt surge","mark":"Mark for next damaging technique","fear":"Weaken two responses","repeat":"Establish recursion","drain":"Restore HP from damage","pierce":"Bypass part of defense"}
+	var effects={"strain":"Emergency attack; recoil costs 1/8 maximum HP","observe":"Observe response; advance research","sync":"Synchronize resonance","field":"Scan environment; advance research","guard":"Brace for next hit; appease","suppress":"Suppress response for two turns; interrupt surge","mark":"Mark for next damaging technique","fear":"Weaken two responses","repeat":"Establish recursion","drain":"Restore HP from damage","pierce":"Bypass part of defense"}
 	return str(effects.get(d.effect,"Damaging technique" if int(d.power)>0 else "Support procedure"))
 func move_hint(d:Dictionary)->String:
 	var f=battle_affinity_forecast(d)
 	var category=str(d.kind).capitalize()
-	var pp="Unlimited" if d.utility else str(d.pp)+"/"+str(d.max_pp)+" PP · cost 1"
+	var pp="No PP · recoil" if d.name=="Strain" else "Unlimited" if d.utility else str(d.pp)+"/"+str(d.max_pp)+" PP · cost 1"
 	var status="UNAVAILABLE · No remaining PP" if not d.allowed and int(d.pp)<=0 else "UNAVAILABLE · Not equipped" if not d.allowed else ""
 	if int(d.power)>0:
 		return "%s / %s · %s PWR · %s\n%s · %s%s"%[d.type,category,d.power,f.caption,pp,move_effect_text(d),(" · "+status) if not status.is_empty() else ""]
@@ -4651,7 +4675,7 @@ func battle_move_button(name:String,index:int,protocol=false,compact=false):
 	var d=state.move_details(name);if d.is_empty():return
 	var f=battle_affinity_forecast(d)
 	var short={"Observe":"Observe · research","Reconcile":"Reconcile · sync","Scan Field":"Scan Field · trace","Guard":"Guard · brace"}
-	var txt=short.get(name,name) if protocol else "%s · %s · %s · %s/%s PP"%[name,d.type,"PHY" if d.kind=="physical" else "SP" if d.kind=="special" else "SUP",d.pp,d.max_pp]
+	var txt="Strain · NEUTRAL · RECOIL" if name=="Strain" else short.get(name,name) if protocol else "%s · %s · %s · %s/%s PP"%[name,d.type,"PHY" if d.kind=="physical" else "SP" if d.kind=="special" else "SUP",d.pp,d.max_pp]
 	var row_height=20.0 if protocol or compact else 24.0
 	var c=battle_button(txt,Vector2(9+(index%2)*234,(226 if protocol or compact else 236)+floor(index/2.0)*row_height),Vector2(228,row_height-1),func():battle_use("move",name))
 	configure_orc_move(c,d,false,not protocol)
@@ -4683,20 +4707,20 @@ func render_battle_controls(mode:String="commands"):
 				c.add_theme_font_size_override("font_size",10);c.tooltip_text=move_hint(d)
 				c.mouse_entered.connect(func():set_battle_detail(move_hint(d)));c.focus_entered.connect(func():set_battle_detail(move_hint(d)))
 		else:
-			var names=state.g.party[int(state.g.active)].moves.filter(func(n):return n!="Guard")
+			var names=state.battle_techniques(state.g.party[int(state.g.active)])
 			var tall=names.size()<=4
 			for i in range(mini(6,names.size())):
 				var name=str(names[i]);var d=state.move_details(name)
 				var f=battle_affinity_forecast(d)
 				var category="PHY" if d.kind=="physical" else "SP" if d.kind=="special" else "SUP"
-				var text=("%s\n%s · %s · %s/%s PP"%[name,d.type,category,d.pp,d.max_pp]) if tall else "%s · %s PP"%[name,d.pp] if int(d.power)>0 else name+" · SUPPORT"
+				var text="Strain\nNEUTRAL · RECOIL" if name=="Strain" else ("%s\n%s · %s · %s/%s PP"%[name,d.type,category,d.pp,d.max_pp]) if tall else "%s · %s PP"%[name,d.pp] if int(d.power)>0 else name+" · SUPPORT"
 				var row_height=26.0 if tall else 20.0
 				var c=battle_button(text,Vector2(8+(i%2)*149,204+floor(i/2.0)*row_height),Vector2(145,row_height-1),func():battle_use("move",name))
 				configure_orc_move(c,d,true);c.name="Quick_"+name.validate_node_name();c.set_meta("quick_move",name)
 		var guidance=calibration.prompt if not calibration.is_empty() else State.Phenomena.hint(b)
 		var signal_case=state.last_call_combat()
 		if not signal_case.is_empty():guidance=signal_case.hint
-		battle_detail=label(guidance if not guidance.is_empty() else "Select a technique or review its effect.",Vector2(9,257 if not calibration.is_empty() or state.g.party[int(state.g.active)].moves.filter(func(n):return n!="Guard").size()<=4 else 265),Vector2(295,30 if not calibration.is_empty() or state.g.party[int(state.g.active)].moves.filter(func(n):return n!="Guard").size()<=4 else 22),9,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
+		battle_detail=label(guidance if not guidance.is_empty() else "Select a technique or review its effect.",Vector2(9,257 if not calibration.is_empty() or state.battle_techniques(state.g.party[int(state.g.active)]).size()<=4 else 265),Vector2(295,30 if not calibration.is_empty() or state.battle_techniques(state.g.party[int(state.g.active)]).size()<=4 else 22),9,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
 		var choices=[["PROTOCOL","protocol",func():render_battle_controls("protocol")],["BIND","bind",func():render_battle_controls("bind")],["FIELD KIT","bind",func():render_battle_controls("items")],["PARTY","party",show_battle_switch],["DOSSIER","dossier",func():render_battle_controls("dossier")],["WITHDRAW","withdraw",func():battle_use("retreat","")],["TECHNIQUES","technique",func():render_battle_controls("techniques")],["LOG","dossier",func():render_battle_controls("log")]]
 		if not calibration.is_empty():choices[5]=["FINISH LESSON","protocol",func():battle_use("calibrate","complete")]
 		if not signal_case.is_empty():choices[5]=["RELEASE SIGNAL","protocol",func():battle_use("last_call","release")]
@@ -4728,7 +4752,7 @@ func render_battle_controls(mode:String="commands"):
 		battle_detail=label("Choose a supply. The active partner uses it immediately.",Vector2(10,255),Vector2(460,25),10,PAPER);battle_controls.add_child(battle_detail)
 		return
 	if mode=="techniques" or mode=="protocol":
-		var names=state.g.party[int(state.g.active)].moves.duplicate() if mode=="techniques" else ["Observe","Reconcile","Scan Field","Guard"]
+		var names=state.battle_techniques(state.g.party[int(state.g.active)]) if mode=="techniques" else ["Observe","Reconcile","Scan Field","Guard"]
 		if mode=="techniques":names=names.filter(func(n):return n!="Guard")
 		battle_controls.add_child(label("TECHNIQUES" if mode=="techniques" else "CONTAINMENT PROCEDURES",Vector2(12,190),Vector2(320,15),11,GOLD))
 		battle_button("BACK",Vector2(403,191),Vector2(68,20),func():render_battle_controls())
@@ -4776,7 +4800,7 @@ func render_battle_controls(mode:String="commands"):
 		orc_row(battle_controls,state.registry_details(e.id).get("affinities",[]),Vector2(10,220),"ORCAnalysisAffinities",16)
 		battle_controls.add_child(label("RESEARCH "+str(d.research)+"/5 · "+d.protocol+" · "+("READY" if d.ready else "NOT YET READY"),Vector2(10,238),Vector2(460,14),10,PAPER))
 		var info=label(d.hint,Vector2(10,252),Vector2(460,20),9,PAPER);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;info.accessibility_name=d.hint;battle_controls.add_child(info)
-		var preview=state.g.party[int(state.g.active)].moves.filter(func(n):return int(state.data.moves[n].get("power",0))>0)
+		var preview=state.battle_techniques(state.g.party[int(state.g.active)]).filter(func(n):return int(state.data.moves[n].get("power",0))>0)
 		var relation:Array=[]
 		for name in preview:
 			var f=battle_affinity_forecast(state.move_details(name));relation.append(name+" "+str(f.short))
@@ -5041,8 +5065,12 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		ally_before=int(r.player_hp_after_player)
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#a4dfbc"),"+"+str(r.player_healed)+" HP","Mold")
 		await animate_health(battle_ally_hp,battle_ally_health,ally_before,p.maxHp,197)
+	if int(r.get("player_recoil",0))>0:
+		ally_before=int(r.player_hp_after_player)
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.player_recoil)+" HP","Neutral")
+		await animate_health(battle_ally_hp,battle_ally_health,ally_before,p.maxHp,197)
 	var incoming_damage=int(r.get("enemy_damage",maxi(0,ally_before-committed_ally)))
-	if not r.get("bound",false) and (incoming_damage>0 or r.get("lost",false)):
+	if not r.get("bound",false) and (incoming_damage>0 or (r.get("lost",false) and r.get("enemy_action","")=="attack")):
 		var enemy_type=str(r.get("enemy_type","Neutral"));play_coherence_sound(enemy_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(enemy_type,"neutral")))
 		await affinity_charge_cue(enemy_view.position+enemy_view.size*.5,enemy_type)
 		var signature=begin_signature(str(r.get("enemy_move","")),enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type))

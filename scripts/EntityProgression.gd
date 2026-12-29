@@ -39,6 +39,30 @@ static func reconcile(data:Dictionary,unit:Dictionary)->Array:
 	for name in unlocked(data,unit):
 		if not unit.moves.has(name):unit.moves.append(name);added.append(name)
 	return added
+# The existing moves array remains the learned library and PP keys stay
+# stable. A separate cosmetic loadout selects the four tactical techniques.
+const PROCEDURES=["Observe","Reconcile","Scan Field","Guard"]
+static func default_equipped(data:Dictionary,unit:Dictionary)->Array:
+	var learned=unit.moves.filter(func(n):return not n in PROCEDURES)
+	var equipped=learned.slice(0,4)
+	var sig=signature(data,str(unit.id))
+	if sig in learned and not equipped.has(sig):
+		if equipped.size()==4:equipped[3]=sig
+		else:equipped.append(sig)
+	return equipped
+static func valid_equipped(data:Dictionary,unit:Dictionary)->bool:
+	var equipped=unit.get("equipped_moves")
+	if not equipped is Array or equipped.size()>4:return false
+	var seen=[]
+	for name in equipped:
+		if not name is String or not data.moves.has(name) or not unit.moves.has(name) or name in PROCEDURES or seen.has(name):return false
+		seen.append(name)
+	# Preserve at least one damaging technique when the library has one.
+	return not unit.moves.any(func(n):return int(data.moves[n].get("power",0))>0) or equipped.any(func(n):return int(data.moves[n].get("power",0))>0)
+static func reconcile_equipped(data:Dictionary,unit:Dictionary)->void:
+	if not unit.has("equipped_moves"):unit.equipped_moves=default_equipped(data,unit)
+static func prepared(data:Dictionary,unit:Dictionary,legacy=false)->Array:
+	return unit.moves.filter(func(n):return not n in PROCEDURES) if legacy else unit.get("equipped_moves",default_equipped(data,unit)).duplicate()
 static func award(data:Dictionary,unit:Dictionary,experience:int)->Dictionary:
 	var p=unit.duplicate(true);var before=int(p.level);p.xp+=maxi(0,experience)
 	while p.xp>=XP_STEP and int(p.level)<MAX_LEVEL:

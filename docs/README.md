@@ -1,5 +1,5 @@
-# AWEntities: IRREGULAR — 0.70 Alpha / VESTIGIA: THE RETURNING SIGNAL
+# AWEntities: IRREGULAR — 0.71 Alpha / ARSENAL
 
-Native evolution eligibility for all 37 transitions; precise individual evidence, proportional HP and field manual. Meridian enters the mandatory Astral return scene; existing chapter routes and rescue unchanged. The 0.69 Windows installer remains available while the next package is qualified.
+Keep a learned technique library, prepare four tactical techniques outside battle, preserve PP and learn to use the emergency Strain action when damaging techniques are depleted. Existing evolution and VESTIGIA narrative remain intact. The verified 0.69 Windows installer remains available until a new native package is qualified.
 
 Official site: https://awentities.online/ · Play: https://awentities.online/play.html
