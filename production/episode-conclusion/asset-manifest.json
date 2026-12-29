@@ -1,0 +1,32 @@
+{
+  "family": "Future-dated return record",
+  "unique_master_geometry": 1,
+  "camera_derivatives": 2,
+  "provenance": "Original first-party Blender material and geometry. No third-party files. Actual recruit name and relative date must be rendered from existing state.",
+  "assets": [
+    {
+      "id": "future-return-slip-inspect",
+      "master": "source/future-return-slip-inspect.blend",
+      "master_sha256": "f0f9b45c8edd73eeb71468e1112eb9b923573b3667958f7b7d27f0f2df60da64",
+      "render_sha256": "0b79fd63e2abb759173e0b7c1fb51ad466eb60acd3d071999d4acaa1d1ac5b49",
+      "runtime_sha256": "dabee618ba6b840f24c2cf36bd7417dd3dd0a5f683fef6c4a0dff3486f8bf63d",
+      "size": [
+        596,
+        357
+      ],
+      "original": true
+    },
+    {
+      "id": "future-return-slip-world",
+      "master": "source/future-return-slip-world.blend",
+      "master_sha256": "7bfbcc689d14b030d8892b626c0c65fceee11d800a88f0596cfd5feaad3e96d4",
+      "render_sha256": "d27c4261513ec1ad384b4601b0cd3d9be3bbc843549dc6000be7053beec06543",
+      "runtime_sha256": "7ddf7386d439c8f151937aa59e9087c9cefeec62a25042d05cc5c8cfde496ce8",
+      "size": [
+        328,
+        156
+      ],
+      "original": true
+    }
+  ]
+}

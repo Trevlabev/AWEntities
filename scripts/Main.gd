@@ -284,6 +284,7 @@ func clear(node):
 const EvidenceProps=preload("res://scripts/EvidenceProps.gd")
 const LabInstruments=preload("res://scripts/LabInstruments.gd")
 const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
+const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
 func texture(key:String)->Texture2D:
 	var existing_evidence="res://assets/ui/evidence/"+key+".png"
 	if ResourceLoader.exists(existing_evidence):return load(existing_evidence)
@@ -352,7 +353,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.64 ALPHA  /  LIVING DIRECTORATE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.65 ALPHA  /  THE RIGHT OF RETURN",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -1029,6 +1030,7 @@ func refresh_field_objects():
 	EvidenceProps.project(objects,state)
 	LabInstruments.project(objects,state)
 	DirectorateStaff.project(objects,state)
+	EpisodeConclusion.project(objects,state)
 	if state.g.map=="expedition":
 		var dressing=world.get_node_or_null("FloorDetails/ArtDirection")
 		if dressing:
@@ -2107,6 +2109,7 @@ func handle(r:Dictionary):
 		else:show_panel("UNSENT POSTCARD",str(r.message)+"\n\nCarry it to the suitcase if you want to test why it keeps returning.",[["CARRY POSTCARD",func():change_attachment_carry(true)],["LEAVE IT",close_panel]],"guest-postcard")
 		return
 	match r.kind:
+		"episodeConclusion":show_episode_record()
 		"intersticeExchange":show_reserve()
 		"intersticeReturn":request_projection()
 		"intersticeHabitat":show_interstice_habitat(str(r.zone))
@@ -2200,7 +2203,8 @@ func handle(r:Dictionary):
 		_:
 			if not r.get("pages",[]).is_empty():show_pages(r.pages,finish_attendance_incident if r.get("attendance_followup",false) else close_panel)
 			elif r.has("observation"):
-				if r.has("artifact_use"):
+				if r.get("episode_review",false):show_panel(r.observation.title,str(r.message),[["REVIEW EPILOGUE",begin_episode_conclusion],["CONTINUE",close_panel]],r.observation.asset)
+				elif r.has("artifact_use"):
 					var found=state.artifact_details(str(r.artifact_use))
 					show_panel(r.observation.title,str(r.message),[[found.consult_label,func():consult_artifact(found.id,close_panel)],[ "CONTINUE",close_panel]],r.observation.asset)
 				elif r.observation.get("id","")=="call":show_attendance_phone(r)
@@ -3978,6 +3982,8 @@ func show_journal(mode:String="assignments"):
 		var main=state.main_assignment()
 		var chapter=state.liminal_chapter_details()
 		if not chapter.is_empty():dossier_line(list,chapter.title,chapter.body,chapter.asset,"LiminalChapter")
+		if EpisodeConclusion.ready(state):
+			var review=button("REVIEW EPISODE ZERO CONCLUSION",Vector2.ZERO,Vector2(418,24),begin_episode_conclusion);review.custom_minimum_size.y=24;review.name="ReviewEpisodeConclusion";list.add_child(review)
 		var local_missing=state.flag("deployed") and state.g.map in ["road","motel","hall","guest04","guest08","guest12","thirteen"]
 		if not local_missing and chapter.is_empty():dossier_line(list,"EPISODE 0 / "+str(main.done)+"/"+str(main.total)+" · "+main.title.to_upper(),main.location+"\n"+main.description)
 		if state.g.lastCall.accepted:
@@ -5192,6 +5198,14 @@ func show_coherence_survey_result(site:Dictionary,point:String,species:String):
 
 # HUMANITY III: characters are the entry point, not the optional study terminal.
 func interact_world(point:String):
+	if point=="story-caseboard" and state.causal_return() and state.g.liminalChapter.debrief and not state.g.returnSpine.future:
+		var previous=state.g.duplicate(true)
+		var event=state.interact(point)
+		if event.get("kind","")=="episodeConclusion":
+			if not state.save_case():
+				state.g=previous;show_panel("RETURN RECORD NOT SAVED","The entry is still available at the board. Please try again.",[["RETURN",close_panel]]);return
+			begin_episode_conclusion();return
+		handle(event);return
 	if not state.personhood_topics(point).is_empty():
 		show_personhood_topics(point)
 	else:handle(state.interact(point))
@@ -5272,3 +5286,59 @@ func play_personhood_topic(point:String,id:String,token:String):
 			else:close_panel())
 		return
 	close_panel()
+
+# Episode Zero's conclusion is a presentation of the already committed return
+# entry. A replay from the dossier never changes, awards or advances the case.
+func begin_episode_conclusion():
+	if not EpisodeConclusion.ready(state) or state.g.battle!=null or state.direct_exposure_active():return
+	music_context="ending";music_context_done=false;music_prelude=false
+	play_one_shot("ending");refresh_hud();show_episode_record()
+func show_episode_record():
+	var result=EpisodeConclusion.record(state)
+	if result.is_empty():close_panel();return
+	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;new_layer();layer.name="EpisodeReturnRecord"
+	if state.g.map=="operations":apply_scene_beat({"sceneAction":"episode_record"})
+	rect(layer,Vector2.ZERO,Vector2(480,288),Color("#0b1018bd"))
+	rect(layer,Vector2.ZERO,Vector2(480,35),Color("#10171fee"))
+	rect(layer,Vector2(0,34),Vector2(480,1),GOLD)
+	layer.add_child(label("EPISODE ZERO  /  FIELD OPERATIONS",Vector2(22,9),Vector2(436,20),13,GOLD))
+	var holder=Control.new();holder.name="PhysicalReturnRecord";holder.position=Vector2(72,40);holder.size=Vector2(336,202);layer.add_child(holder)
+	var paper=image(holder,load("res://assets/world/dressing/future-return-slip-inspect.png"),Vector2.ZERO,Vector2(336,202));paper.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var subject_text=str(result.subject).to_upper()
+	var subject_font=14
+	var face=BureauTheme.font_for(subject_font,subject_text)
+	while subject_font>8 and face.get_string_size(subject_text,HORIZONTAL_ALIGNMENT_LEFT,-1,subject_font).x>173.0:subject_font-=1
+	var subject=label(subject_text,Vector2(136,63),Vector2(177,20),subject_font,Color("#152831"));subject.name="ReturnSubject";subject.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;subject.tooltip_text=result.subject;holder.add_child(subject)
+	var date=label(str(result.date),Vector2(136,106),Vector2(177,21),14,Color("#98372f"));date.name="ReturnDate";holder.add_child(date)
+	if not reduced_scene_motion:
+		holder.modulate.a=0.0;holder.position.y+=11
+		var motion=holder.create_tween().set_parallel(true);motion.tween_property(holder,"modulate:a",1.0,.55);motion.tween_property(holder,"position:y",40.0,.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var proceed=button("READ RETURN ENTRY",Vector2(23,252),Vector2(286,25),show_episode_pages);proceed.name="ReadEpisodeEntry";proceed.set_meta("preferred_focus",true);layer.add_child(proceed)
+	var skip=button("SKIP TO CONCLUSION",Vector2(316,252),Vector2(141,25),show_episode_summary);skip.name="SkipToEpisodeConclusion";layer.add_child(skip)
+func show_episode_pages():
+	var pages=EpisodeConclusion.pages(state)
+	if pages.is_empty():close_panel();return
+	show_pages(pages,show_episode_summary)
+func show_episode_summary():
+	if not EpisodeConclusion.ready(state):close_panel();return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="EpisodeZeroConclusion"
+	# The actual field remains behind the closing typography, not a false map.
+	rect(layer,Vector2.ZERO,Vector2(480,288),Color("#0a1018ed"))
+	rect(layer,Vector2(20,20),Vector2(2,210),Color("#a23b38"))
+	var header=label("GREENKAPPA LABS  /  AWENTITIES: IRREGULAR",Vector2(35,19),Vector2(417,17),10,Color("#c5bfa9"));layer.add_child(header)
+	layer.add_child(label("EPISODE ZERO COMPLETE",Vector2(35,42),Vector2(410,24),18,GOLD))
+	layer.add_child(label("THE RIGHT OF RETURN",Vector2(35,69),Vector2(414,37),26,PAPER))
+	rect(layer,Vector2(35,108),Vector2(406,1),Color("#697a78"))
+	layer.add_child(label("TWELVE PINES  /  THE MISSING ROOM",Vector2(35,117),Vector2(400,18),13,PAPER))
+	layer.add_child(label("Inez, Cal and Noor were found.",Vector2(35,135),Vector2(400,16),10,Color("#a8bab8")))
+	layer.add_child(label("THE ASTRAL PLANE  /  THE RETURN SWITCH",Vector2(35,156),Vector2(400,18),13,PAPER))
+	layer.add_child(label("A way home was established.",Vector2(35,174),Vector2(400,16),10,Color("#a8bab8")))
+	layer.add_child(label("THE DARK PLACE  /  THE LAST DEPARTURE",Vector2(35,194),Vector2(400,18),13,PAPER))
+	layer.add_child(label("June is home. Your next return is dated tomorrow.",Vector2(35,212),Vector2(400,16),10,Color("#a8bab8")))
+	rect(layer,Vector2(35,233),Vector2(406,1),Color("#697a78"))
+	layer.add_child(label("The original signal remains unexplained.",Vector2(35,237),Vector2(406,15),10,GOLD))
+	var stay=button("CONTINUE EXPLORING",Vector2(22,257),Vector2(215,24),close_panel);stay.name="ContinueAfterEpisode";stay.set_meta("preferred_focus",true);layer.add_child(stay)
+	var title=button("SAVE & RETURN TO TITLE",Vector2(244,257),Vector2(214,24),finish_episode_title);title.name="EpisodeReturnToTitle";layer.add_child(title)
+func finish_episode_title():
+	if state.save_case():show_title()
+	else:show_panel("CASE NOT SAVED","Your case remains open. You can continue exploring or retry saving.",[["RETURN",show_episode_summary]])

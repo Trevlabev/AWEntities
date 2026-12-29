@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.64.0 Alpha — LIVING DIRECTORATE.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.65.0 Alpha — THE RIGHT OF RETURN.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -7,6 +7,16 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 - **Field observation:** the prior 21 encounter species and both new base species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## Official site
+
+[AWEntities.online](https://awentities.online/) · [Play in your browser](https://awentities.online/play.html)
+
+Browser saves are origin-specific; import an exported record when migrating from the former GitHub Pages address. The game remains an alpha.
+
+## 0.65 Alpha — THE RIGHT OF RETURN
+
+The already-authored future-dated return entry now becomes a physical record at the actual Operations case board, followed by staged native dialogue and a complete Episode Zero conclusion. The real recruit's name and the canonical relative date are presented on the record. All story flags and prior choices remain authoritative; the ending can be replayed from the board or case file, interrupted safely, or skipped to the conclusion. Continue exploring or save and return to title.
 
 ## 0.64 Alpha — LIVING DIRECTORATE
 

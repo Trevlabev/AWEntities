@@ -128,6 +128,12 @@ func play(action:String):
 			var obj=objects.get_node_or_null("Point_benediction") as Node2D
 			if is_instance_valid(obj):focus(obj.position+Vector2(0,12),2.65)
 			motion.tween_property(light,"color",Color("#9b8b9f"),.45)
+		"episode_record":
+			var board=objects.get_node_or_null("Point_story-caseboard") as Node2D
+			if is_instance_valid(board):focus(board.position+Vector2(0,-8),2.25)
+		"episode_june":
+			var june=objects.get_node_or_null("Point_return-june") as Node2D
+			if is_instance_valid(june):focus(june.position+Vector2(0,10),2.28)
 		"rhea_closing":
 			var actor=objects.get_node_or_null("Point_rhea-closing") as Sprite2D
 			if is_instance_valid(actor):

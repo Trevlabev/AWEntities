@@ -1,6 +1,7 @@
 extends RefCounted
 const Personhood=preload("res://scripts/Personhood.gd")
 const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
+const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
 var personhood_definition:Dictionary={}
 const CoherenceLedger=preload("res://coherence/COHERENCE_HANDOFF/runtime/CoherenceLedger.gd")
 var coherence=CoherenceLedger.new()
@@ -1727,6 +1728,7 @@ func room_objective()->String:
 			if not flag("darkReunited"):return "Speak with June beside Rhea."
 			if not g.liminalChapter.debrief:return "Speak with Rhea for the joint debrief."
 			if not g.returnSpine.future:return "An unexpected return entry is on the case board."
+			if EpisodeConclusion.ready(self):return "Episode Zero complete. Review the return record or explore optional cases."
 		if g.map=="operations" and g.returnSpine.returned and not g.returnSpine.dark_exit:return "Return west to the Compatibility Lab."
 	if g.map==Interstice.MAP:return "Meet reserve specimens, exchange your party, or return through the anchor."
 	if LastCall.is_map(str(g.map)):return LastCall.objective(g)
@@ -2017,7 +2019,7 @@ func interact(id: String) -> Dictionary:
 		return {"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","expression":"relieved","text":"I keep waiting for the announcement. But it’s just the ventilation. I can hear the chairs moving upstairs."},{"speaker":"RHEA","role":"rhea","text":"I kept your chair. And your mug. Vale said I was being ridiculous."},{"speaker":"JUNE","role":"june","text":"Can we sit for a minute? I don’t want to explain it yet."},{"speaker":"RHEA","role":"rhea","text":"Of course. You’re not on the clock anymore."}]+humanity_pages("A010"),"message":"June is safe in the Directorate."}
 	if id=="dark-exit-note" and causal_return() and flag("darkFiled") and not g.returnSpine.dark_exit:return {"kind":"returnDarkExit","message":"The real exit light remains on. June has stopped listening to the announcements. Walk home together."}
 	if id=="story-caseboard" and causal_return() and g.liminalChapter.debrief and not g.returnSpine.future:
-		g.returnSpine.future=true;return {"kind":"dialogue","pages":[{"speaker":"RHEA","role":"rhea","text":"Wait. This return slip was printed after the debrief. That's your name. The date is tomorrow."},{"speaker":"VALE","role":"vale","text":"We know when it printed. Tomorrow's date is the part I can't explain. Leave it with me. I'll log it."},{"speaker":"JUNE","role":"june","text":"I'm here. For now, that's enough."},{"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. You may continue exploring. The origin of the signal remains open."}],"message":"A future-dated return entry remains unresolved.","music_cue":"ending"}
+		g.returnSpine.future=true;return {"kind":"episodeConclusion","pages":EpisodeConclusion.pages(self),"message":"A future-dated return entry remains unresolved.","music_cue":"ending"}
 	if g.map==Interstice.MAP:
 		match id:
 			"interstice-exchange":return {"kind":"intersticeExchange"}
@@ -2069,6 +2071,7 @@ func interact(id: String) -> Dictionary:
 		if id=="deadair-radio" and flag("deadAirComplete"):
 			return {"kind":"dialogue","message":"The disconnected radio is quiet. Lena no longer waits for a reply.","pages":[]}
 		var r=note(field_board_message() if id=="story-caseboard" else o.text);r.observation={"id":id,"title":o.title,"asset":o.asset,"first":first}
+		if id=="story-caseboard" and EpisodeConclusion.ready(self):r.episode_review=true
 		if g.map=="reception" and not flag("orientation") and g.party.is_empty():
 			if id==Reception.CLOCK and Reception.stage(g)=="unseen":
 				r.kind="receptionClock";r.message="June’s punch cards bear the same signature, but one is dated tomorrow. The clock ticks without moving. Check the time mechanism or compare the dates with her mail."

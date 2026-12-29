@@ -8,7 +8,7 @@ Visual/runtime browser qualification is a separate mandatory check.
 """
 import json,re,gzip,hashlib,sys
 from pathlib import Path
-root=Path(sys.argv[1]);html=(root/'index.html').read_text()
+root=Path(sys.argv[1]);entry=root/'play.html' if (root/'play.html').is_file() else root/'index.html';html=entry.read_text()
 loader=re.search(r'<script src="(pack-loader\.[a-f0-9]+\.js)">',html).group(1)
 source=(root/loader).read_text()
 def extract(name):return json.loads(re.search(r' const '+name+r' = (.*?);\n',source).group(1))
