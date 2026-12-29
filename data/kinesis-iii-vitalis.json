@@ -1,0 +1,2725 @@
+{
+  "schema": 1,
+  "source_commit": "21dd093e380f0d1aecc0b702292fceb9b8f77a83",
+  "frame_size": [
+    160,
+    208
+  ],
+  "columns": 8,
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "pivot": [
+    80,
+    200
+  ],
+  "recruit": {
+    "0": {
+      "base": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/0-base-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d2cdc296dbfa0f2b36de4c2c33d5dda5cff62eb6fceef7164ab169bf5d93e041"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/0-base-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "3279dd3d3609e6c7cf0967fffaead29fc7bcca3260c98ccc99d88edbf11b3285"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/0-base-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "ec4e0af9be343aab60357f0df555678d7f3788434641ebadb412903812d45023"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/0-base-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "8f065c6b14152619b243edeef9d9669aaf003b7460de8701994bb2b8f11eefae"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/0-base-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7a0594a9c91a0ba2fcf1a6a4e445f86e7ad25626353aeb60531c03ccb6d6535b"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/0-base-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "38882a56b12e316a8c89e2a2b11e6e6191f20de5303362217f92936deb90fb67"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/0-base-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "35a2aafe7dc0c0f822f97bc6475ae31e95ac86ee7ec5a8d29dc981bc84365dbe"
+        }
+      },
+      "mask": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/0-mask-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "2e239d5e5ecedf00ca5f478c36f40073edb0055cbbafc3c15c1801c5d4e410f8"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/0-mask-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "385cacbd7af662dcb5e45a206b421804be154abd6c8e2b544666ea93ceec742c"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/0-mask-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "176540f6cc301e3c7a08a70cbada9667e80b67a9878c6df802381af3cd961a56"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/0-mask-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "4c3706b2978f21d4694f9c6c9ec059f70113cc2f17b34d2a489977493720b2db"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/0-mask-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "10370f2f4722559a409e52f1dfcf5d736d4076b82f7c78dc0cfcb88c373822f9"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/0-mask-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "2498ddf95685fa9de82e2e5aad93492324a11c890278eff8e33f8aaf2b9fc0f5"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/0-mask-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "2bfb10ad6c5a5dd3353a30457349784698b12ede239cf6fb035cf59eb865ce5f"
+        }
+      },
+      "details": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/0-details-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "e51c3cf4fd6a4e7ae98a9ea417706e31afaa525b8b4661b9b7156330baa6772b"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/0-details-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "95648d592cc313a442aa4e8879755fc910703451538f4be63104db20171288d9"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/0-details-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d1c85a8cb8bb0d5a40cc282704dc1d53ad7b14c4d6f79f32314a7ef1a89a762b"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/0-details-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "cbc19de9a44727695929761866749fb1072607f325d00ec460d3c13c5f3100f5"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/0-details-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "86f29a10ae6a23c6e71d979fb7b2f603c4e7e658562d34a9aabcaa6ac6c885ae"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/0-details-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7fa76af60dbec848163003b7aaa8744613974dfe8a94aea987cd94e043c91dfc"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/0-details-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7428326300072d91151f631e902cad0493ad38001f00e67aae415fbd78bcf8b7"
+        }
+      },
+      "accessory-1": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "852fd3247bdb2c557e2a1cf3ac865f232ee8b61e36fac420e5d6355f47ddd177"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "42657ca6688532a3b54d2b17d8a2546d44df749ec5d1dbd05996517079934998"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "0a021b873adce147044794fe6596ecfa80142797261866dd99ad50eb7d2ca58c"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "18d918668ee1c58aa0f0d70d83ade7145a9412b9163cccf095d602f65a28f469"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "854305477b6bc1c0f799b97a965ecfae6625ad7d3ee7ac04fd2ea66e4006506b"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "fa8247a698a12b121685409500afa9cf21506cad11e93679c09047cb9dacfdae"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "02191fe16ec289e19ed7e577eb132f4178b6ecda9c3b149bfe86e9551a7a8980"
+        }
+      },
+      "accessory-2": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d04f4d594ea6da9044040f0ff6cff48802a4a9fc75f0d009a701c7f30023c81b"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "9823518bd0897d0cdd07752e13491e555bc124a46854e8eb7ac992a9c2a7723e"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d032377696ba43b7e0f5ecf7bcd8d8cfe97f4ae874be5cab83b2a3a35d870f53"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "12792f98c8236e8ede9b8652f6353420e00f241952728bac775d146583f7745f"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "045fe18c70a8effee9e5c06a7d0983e1d8f075e90f6ba7d0d571a9609cacdedc"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c926d462b7be6f306cfc63e27cb53d97d0094e6e1522fce8a451828e81c842b4"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "58efb131f1b71e0adbfefb5319bab558c3fb5e237c5172f0427de32db7f58c1f"
+        }
+      },
+      "accessory-3": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "f748e5d789a360798ed66f42ba69032121287845a7f9f023cf0379f3e493fba9"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "8f4014e35818974a80c7bc9e06bc5431d2f3a0bfed39e1adb672f46e127218ed"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "7a1244371f28f7c5ea47013c8e67fd531dc55033f2cdb44287bdc85611659162"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "9d5f182b3687b7ce32f8e0311d129d685d1264459e34f7feed9c0423942d5782"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "e5d7940401da78c3213363c3ec654c43111c4000ecbcd9ce0fe0ad70dc2bb110"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "5e0f08718a51d1ff88d0ea4adcf3c3fc7fcd5fdd520241dbaa24df38733f11eb"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "cc263eff30b4690e92d7653b44cfc2b993ac52f0efd49e8c94fb9377b4fe62a4"
+        }
+      },
+      "accessory-4": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "b800e6875d3c43182f1350c13c91ec07c915137491dc329d6844f21fcc620015"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "62eb4b485135f86392bb5c8519f2023d30da40e1656950f2963f9d1c110c136a"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "701d63f7677308bc2168e9116aaa256b9185fcdc95e2207bc8e630824f4a4608"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "f83091da1001cb0c25be64962e8dc1e786850fd11fab954aa7442b41826e4b6a"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "df00a83a5d7782580213e5294e1023fc94204c64663e4193f890a6c7fc251899"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7c32bbb71373bca1c7c3c09d7a59f3b619f9ee37f1bfefef5e92ac4dadfc42cb"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "15b9f416d0564ebd816b330d5f44fea34c1be72bcef38d011590bae6fa0485f9"
+        }
+      }
+    },
+    "1": {
+      "base": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/1-base-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "6f827cb5285fb40267dd38d121c611bfa0c778da67556c5c87bb8b749f5efc35"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/1-base-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "991533c7ddf47c9b9d94cbc54cdb8c367ebadef2d2fa083ab88a0795679fc565"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/1-base-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "4e32b75ea12ab651d3b5aa2940eb705c0f5cc2e2f2741f7abac2c7ffd012435e"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/1-base-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "845d87a0fc44288f30224de31080eecc7aa4db734aad3f46c3063b085ad2acf0"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/1-base-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "437722d0bed522f8939bc547a74a812110c7b8148348a1d54b5718dc1a94f34f"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/1-base-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "991bc4d9a0531692e076107e17b7cbb3f3835b2a5079837f2b04a82d09ac5e28"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/1-base-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7661e8a788190b13e9893b48737b14b9ade107fd83e6a31b448ee7fd63dd1f15"
+        }
+      },
+      "mask": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/1-mask-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "98acca638be9803e290ae3bb3dd034426098d4b61de8e331167621a0d2f3ddfd"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/1-mask-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "49996b41bba0ebc82b99cc97d72b4d8cc1d8a471f5a815dade353a5993c6812d"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/1-mask-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "2319a1fbc625abcea8c61ba13f8201ae76967b5936d061b734ea5c7ab46c7603"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/1-mask-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "5436fd869e3e9eae6a6e8ecc2d6f77f75bd05d58e9f527be921b4ac102687e2c"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/1-mask-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "a27b198932d7c8949ec97c0c17f44b80829c1a61bebaea84f24f9b50db0e585e"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/1-mask-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "8d4555245eaca69fd3115469bec8c8f1dea6a6510cf0e7e44fa4e0f4403f5a33"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/1-mask-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "f2816b2e68fc8013f363f6e25cb22d5b30d15e61510fb9ecbd387ac5cdd6facd"
+        }
+      },
+      "details": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/1-details-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "4ab02a59de6c0409cc9f2f62b41c8d63b4d95f0262b1f3b05292019217a2be3b"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/1-details-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "971d8f9470946c967e6112a01179b0db5b54b7a53a4631534e582b904613e58d"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/1-details-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "8b7dc51bc34964c711c2ac88a38f837a26f307f8c145c2fab4888a29062f5b3a"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/1-details-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "89aac2bbfe452e4ccf98a2580c98d47153830e9cf279fe0f1b3e68e71ef9945a"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/1-details-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "93fd70857cd85df0e4afeba6404079bcd419166b2adbd9ae57e039effc52871f"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/1-details-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "e33996f31f1ca0896cd3b6ee4fd4cafec928ea6f4bc37ecc50a0e316c8de9c1b"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/1-details-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "39d75fc59754d20fc13b1da1fe85949981e61d0e853b05e48e18877fe5d7e09a"
+        }
+      },
+      "accessory-1": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-1-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "03a9adec91fda4734c95b56444e55f1b063b3b094516e6b8a030e7dee831e1de"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-1-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "f5c1afd3f46a53dba1560d63563ed0b76a7a4d8bf6af450a7059edac2ed87221"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-1-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "a83d0062344f5a09a13d7b4e893b5e6acf21344e3ea9e40236595088d565aca3"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-1-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "74369fa57d128885e6db86badfed218bd17cda52399e16239cafea6e70fcf0c0"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-1-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "616a3b551c5a7f5687e88462f8472629de39e8d0fcac85a4105beec1c1055977"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-1-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "d5244e16775a0d933bda2b2b5a5b7400e9599554be31a49168a480e75a37e596"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-1-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "cfac67005f2b957dc88f075660c34084d7f334dc66793cd7812f55538a2ca632"
+        }
+      },
+      "accessory-2": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-2-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d3b748e73dcee44e7d9ef52d569f446617b5b7dcd7861a67203278cf9241d321"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-2-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "650dca2309b7859b37d1a16558d1a622f8142ec951d6b907c0ae53559ebf555f"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-2-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d5d0f9dcb705392e3ce1d5b202567707167574aad7c9bc9243fbf9d65eda18da"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-2-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "f793dfb8e43ee1df17eea45dc2e0f192e7e845ba7e9570ea5a5903ba979bdd8e"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-2-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "664f387416f2a8816534cd6d5f3c19c1d1123a45a4954edf1cb73610e46d8637"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-2-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ead97ee3b8760277394d4d912566708a204bbde77bfb866f1f01c04a3eea56ba"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-2-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c506ca6100e83bed21b1f5b5c898be347baff26e3399db4b2387bf0aeac32df8"
+        }
+      },
+      "accessory-3": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-3-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "abe40607903a33e0ea52b6cf865c31fda15179a3598a6bee9e501894048b683e"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-3-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "085a33dfbac0e749f855ad7e8c355cafb3fbe3ff48d850d092a009c068c30f03"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-3-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "27f2becfdbfdc5c35bc3de8d26dcae8c52a1210d09e5c3954c5129b60a629fe1"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-3-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "91cd093730dd7a5e7213f3d2993b10adc1aba2c4f78d762dd6da29532f6c189d"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-3-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "411cfba29dfe47dd665a52fe5cf98045e1fcb4114d035cf4f3ce70f0c4e0e6aa"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-3-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "6fe4efeb0e4faaacbd6dc3a12a253e10509015a1f1d64606305b92ced935c018"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-3-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "b8690d754a376965eb7bfd5573b23a66ede8f75cafaef40f538aea1d2666d9af"
+        }
+      },
+      "accessory-4": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-4-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "909c5540d9535afe805a8f97f41bd6451a21e08b6111f599f748960ce96528dc"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-4-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "a55ca80c18539f808ae7947b92f43b2920340eab327c7bf3ec89e69339e84e4e"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-4-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "1c8ccb4a170e45dc95be8d14e9f1de719fcab6e5bce33b08ffe860f5d65378a8"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-4-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "3fae01b65b6f803b0b1bb9d2b8f86ab59e91eccbcab14d1f3c409cf1636c7c0d"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-4-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7b9cedc0c08de57d5ffeecdcfe73c6bf1680db8981ee202f3e4aae0d5c52522c"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-4-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "2ff6cf7c88c1ace671963b162c8a2fb66dde59ce4ea5cfc31b98b74f39e51579"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/1-accessory-4-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "407d1ad383d7a6c2f8c2d87b9e92559a024a7e95033d557d643a3140acdaf35b"
+        }
+      }
+    },
+    "2": {
+      "base": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/2-base-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "88bd55da6ccd6cbffa61b5ef98729818e5d33456d3c5d208b30193e052ded2e8"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/2-base-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "e7821b6f1884b057f654c2403476f0ae1bc95fb8aa4a6e968aef97560a850b53"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/2-base-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "78071fe16ed1f7e51381f679655f969b197dc96fadd73d1a7c91ae7f3b1ad3ae"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/2-base-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "f43bd38856d212fa8ec28a05b2d3b9557307138683f709ef065225ea29c86b02"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/2-base-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "98948ffd69e791645d276da0702f06fac94d230088151d9c9f854de32bf2f495"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/2-base-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7c9e41baf74bcd69cff964430ec3e7e3d60e0e057378c91aeef989dd0374c54e"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/2-base-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "672175944ca6914a30e26a627fe33b05535b9b0372ff0dd40cbe9d1a064bafcd"
+        }
+      },
+      "mask": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/2-mask-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "7328687a8e26efd6c997b4d1a2d3b3c513cc5cfe55f54c319013cf59f45ab235"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/2-mask-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "88a68b4133fdeaa1204ffe7f5c892e2205ab79063a42af0cce00fed97c2db534"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/2-mask-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "334ee36551641d8005a12851b02f60a13e227ce93ed4fccb1a42462df35031fe"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/2-mask-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "a913b9a3db70d06d75c9f05aa68dd7e5e33721625549e99f7ae76d01c882520c"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/2-mask-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "d3b0dfddbc727afd8d83544b73b35ba6e048b5ec6273137c167cc6469b943343"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/2-mask-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ebf07797f26b74801d865525e6815d53b6290a409b8efe0c0e6e0852013af8cd"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/2-mask-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "94cd54564cb25d5e56e162680e85ecc9b27edad643e7b91062fe50d19499fe68"
+        }
+      },
+      "details": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/2-details-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "7c535dc107b1087badd91d4f06fa67310bb3a4127664fc14c3fef716d87c6fad"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/2-details-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "8b29194d59b4d269efc8c22376250eab0ede0edcbc6ca8bb8bada693d794bdf2"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/2-details-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "4e572d23c14baa4ca03144e58b10bd5611c3abd6f730b2921998c2a9c6a61d8a"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/2-details-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "92ad569560e37d747b62b4720c79a620a41b3eab0e7b5500c2adde64d3a4a25c"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/2-details-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ad71158c4be198379b129d135d170d2b2f0970946b9f7877715569d4bf673b79"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/2-details-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "f5dbd23a35d209dfa7c97218f08d11be4ffc19d47486d3565cb6c39dfcdc5d88"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/2-details-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "396c97029ff1043e95ad40ef40af06eb7b95588e8346f07bd7d94e137d106491"
+        }
+      },
+      "accessory-1": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-1-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "03a9adec91fda4734c95b56444e55f1b063b3b094516e6b8a030e7dee831e1de"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-1-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "f5c1afd3f46a53dba1560d63563ed0b76a7a4d8bf6af450a7059edac2ed87221"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-1-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "a83d0062344f5a09a13d7b4e893b5e6acf21344e3ea9e40236595088d565aca3"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-1-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "74369fa57d128885e6db86badfed218bd17cda52399e16239cafea6e70fcf0c0"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-1-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "616a3b551c5a7f5687e88462f8472629de39e8d0fcac85a4105beec1c1055977"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-1-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "d5244e16775a0d933bda2b2b5a5b7400e9599554be31a49168a480e75a37e596"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-1-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "cfac67005f2b957dc88f075660c34084d7f334dc66793cd7812f55538a2ca632"
+        }
+      },
+      "accessory-2": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-2-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d3b748e73dcee44e7d9ef52d569f446617b5b7dcd7861a67203278cf9241d321"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-2-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "650dca2309b7859b37d1a16558d1a622f8142ec951d6b907c0ae53559ebf555f"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-2-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d5d0f9dcb705392e3ce1d5b202567707167574aad7c9bc9243fbf9d65eda18da"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-2-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "f793dfb8e43ee1df17eea45dc2e0f192e7e845ba7e9570ea5a5903ba979bdd8e"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-2-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "664f387416f2a8816534cd6d5f3c19c1d1123a45a4954edf1cb73610e46d8637"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-2-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ead97ee3b8760277394d4d912566708a204bbde77bfb866f1f01c04a3eea56ba"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-2-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c506ca6100e83bed21b1f5b5c898be347baff26e3399db4b2387bf0aeac32df8"
+        }
+      },
+      "accessory-3": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-3-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "866dd4e0bd2577f52704af9b94ff6de0e761b45a8d9baf075f72bf8dec15ce3b"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-3-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "e4e46afdc93201634e17a1283f5637c2106d5e26b47d29b1e1b29f9bfd153754"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-3-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "ff693dc0682e6e3cedbe4f53387c052e1685ee46336fb5059593c9d2bda969cc"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-3-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "15b26a0a9a2c3e55c4ebe53e026293f9fd263c8f7d852d64b2982e525a80ff61"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-3-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "3582eca89f8bec2b28c8bbf2235f01672cec4c31d2aa3660feb883f958dce2ef"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-3-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "39325c1432f68a7dd42219cbfc1430d1bebb7b3230630780b3c0bc806466db5c"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-3-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "b02adbbd079d38b09452356c4093493af9fa85cf5c7fd828c83f48d3c4bf9430"
+        }
+      },
+      "accessory-4": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-4-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "2e741e36e1ca502291bb5795f83f7b4715639782cf568b67dfbe906251001bb8"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-4-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "e4560eae28ed3aace0f3677498c46f2a5acfaf8923e3dd31e487787c43d7aa42"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-4-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "84c285e215033b3b0d09b8bbf24b5d2c59ccc38f8bcc86b46947aaa49bd373af"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-4-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ab8a2384fef9f07acd74ea42f8f2d7e508bf7f59005736dbe33860bb010f879a"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-4-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "d4d5781fb64293cdc40c67ec6ec5c8a2b1c3cc3a2dc0043635b962d9b22415f2"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-4-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "455df831f6cb89c976a8d9acc0730d774a09b088596f19e51c58c51211841423"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/2-accessory-4-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "b55aa06c1790c98708e08efcedb0adf4d92b57b95253b9703b1c1a0348fed6e6"
+        }
+      }
+    },
+    "3": {
+      "base": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/3-base-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "e3c6dbd29ac1c18437922bf89bed80b0c7e2642492c305eac36405370e0295ec"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/3-base-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "b450e03e2e302cc12461cc6cd2c326da4e706d2bf9861468d0ea674c78bb040e"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/3-base-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "cd92f40373eead48a1243c2614e5f22ff573d5211fefb19ef7fb2da1801813b7"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/3-base-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "a97686a2e2a55f609324b9708f4a1425b20fbe9bfeac5fcdf47e88d9e41d1da7"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/3-base-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "4b82dff2a8a07e90824f3e46264ba8741885cc3a56ff41762cdaa9896406c683"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/3-base-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "6aec4a2234393971ace672977d1615473138ee05cc671e2a1cad719a78797286"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/3-base-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "30bc86513d90def4834a66d92620c319efed7331392f0e9cad6b0c4416bd960c"
+        }
+      },
+      "mask": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/3-mask-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "4041986df6426fc05d61d7c98c02c8518926f709c3a85aca7a8e16ad009ae57e"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/3-mask-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "6c5afd24a14dcdaaad33a815a63ca2fdb2b03b7ea59e4171785f704d67ad9df0"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/3-mask-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "0d13a4d0bf9539210cfa162eaf5c6b6b36e4a6b91b8e5a26df01ab135d5e7fae"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/3-mask-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "b05dc2979db81206361d321ee9754f8c5e86a8a6e8bc8186a8d57315e6f562ef"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/3-mask-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "488e57ab24a43f79e3cc75d8c531f0155e6ca7d2e0ce9c6aab2de47ae1cba839"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/3-mask-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "32089939c651c2e4691453f96b493f59947169f8784e0964b1ec2e87e47ac985"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/3-mask-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "864599e8e9517d33dd7dd33e8ca92013d007f2f0888d4d3b82694085a4c491cd"
+        }
+      },
+      "details": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/3-details-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "a1293d7457620d98636a1ef209cb1d4ce50e05edf6f2289c895ce440aa8dd60d"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/3-details-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "b4f22c6e7248a3e274d0fe663a4ce8686546120202c998e8f0e29d393b6aaae4"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/3-details-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "b78a493dc60c0f0662c57debd6b5c99efb9a869924898697d653cd1ef8e1b909"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/3-details-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "6f90aa17de7c96fe769413e4c037cc68bce03ef33f658ca3e99132ad46301db1"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/3-details-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "628f2e7a2047472ecfe7b3296394551df05604963daf69ba6f2ba2c2d5489bfe"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/3-details-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "732a04060506b737265e1fe24cd17df7911e7082c228e67f6ea7272c66d47433"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/3-details-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "55c44aefcb01c2f4258e8f02ce22028fc481de6cae2e27a7bb273bf1a4c27d69"
+        }
+      },
+      "accessory-1": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-1-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "9f883f1baa9b040c3539d0f78ca84a6b61d313fab2a8c184a14720e8746f3e61"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-1-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "c543088ef32409ec77246c118eb6e2cac3ebf3eccf2ff2f8ca6a11ea20702bc8"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-1-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "cc8e8b7e8153128bbae77d5c5ec96c3548e49a3c8188afb1d0f96c07b5f4c1e8"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-1-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "000cbfcd227fe68c0039b7f8bbba941270108d144552cee7fdba2da6a99e4514"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-1-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "37c7dc99e6bd13622dea669e072bc49b111393c9d72b1b74a11c498133cf2566"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-1-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "adc183112ffe0004edc4b85805a8f0df0a02e29d481244f71f359fcf5800a798"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-1-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "731845f172d9592579dfbcf46025a8f1e96eb2dcb374da6004252967c1f4610b"
+        }
+      },
+      "accessory-2": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-2-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "006d8784f7073e6ae8fd2a74512d4d2cc165db29207f57a3b05f4c370d70734c"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-2-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "2b309b00bc840fc69b814ab3c56dc067d38575c8a46d05ff4394df4090a1e6fa"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-2-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "f51cb37667055f3e35f7303ea9ce2ac1ba9f034a0666eefe701564843ba38980"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-2-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "04965d6f2b87ac3a76f9532a8d1c218b6d01fa7043f88710c1575bfab0cee654"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-2-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "8e8bc56739ad5865200f23d1fc2f8532b7c1c4cb102f064d2cf39323b279629b"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-2-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "105b9a654ef489201cc07e041033c87b66cfe48d00cfbe3663d080d444ba9c94"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-2-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "e07224bb110ee4b6927660acbe20d587617faf9f5a2a12c229b6bd49a4e30aa7"
+        }
+      },
+      "accessory-3": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-3-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "80bd07e71ba1f2e573eeeed402ac4597a7704ded31239fc9ade6390b87b665fa"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-3-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "93d4a786a2d23ddf97963324d13ed00800742dfdb6232957ca4fa26fe0765c0d"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-3-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "b8f1fa4749236dba61567d1a3748faf6bafb0b9ef70f20a2b8395ad970d60bc8"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-3-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "e5cd8677e87835d8a1d0e27a77c5027c3705a45c676663f23fc9532f9a34d8a6"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-3-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7e53987de8f4e8f7dc3163ae51713ac2090496122fd088db09579809bb4a2c27"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-3-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7a9029d403ba5b557b1a469ab3b9c5d9fb6b746f71f1bdcafee7a589f630d359"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-3-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "730f57d626d3b52d576d2f12f83bf52df1fbac3ec51837189a973a84460dd6c8"
+        }
+      },
+      "accessory-4": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-4-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "9e2b2599de5aef6376ea71795ecc3d3d4d7b382844efc12d1735cb5695b24ebd"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-4-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "f883fdcef2e1f63f134637a25b3fa0f33e025487f0d2cecd511da6042cd45ad9"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-4-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "f7e993bfbcfbf9e130987ea2f40e4fb0f7daae2952991c58c83433dd78e0cca6"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-4-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "412c89e822c11036b85bbedc5ceb7c1c47f3d786534f4cfd37849922f2f5e7da"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-4-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "45dbbca002a5a48fd4b67730907be173664fe1b6ddcf16927996e7e32f270773"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-4-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "d556a47507faa0e7042168b2d7f8432d18a17c790f95c3205d9e7aece2f04a50"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/3-accessory-4-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7d487b8332f49503bc390e44140fc9f318229b132fe35c8540474874c8f792f1"
+        }
+      }
+    },
+    "4": {
+      "base": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/4-base-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "4e49639fe4742e92f92820db4d62272e61ce117579147d720d5416f644969dc2"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/4-base-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "1348e00ff8d333deb711a1653ee0cf6ae0fe338c776439911f515e7c7c0e4954"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/4-base-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "7a5c1bbb2292398069b162e96535341c69489c6f299b1b29eb1f6ee2628aa262"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/4-base-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "6f90e6a641e038eb28b0331231a35637d17f1d0db06d691c5131df4b422945f3"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/4-base-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "b92d776007b8ec6320b124a02a179dc7643a445e370b5ff41bcca9c9ef52c66e"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/4-base-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "59e8d7dc45c6ee3c7d2e91ef9b7b0d0b62210e0389173095d4dcad5d4edd8390"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/4-base-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "3efc249fcf8bafc1a6722b73ff087acc799f0827beb3bab64c1201dbf1ced645"
+        }
+      },
+      "mask": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/4-mask-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "2da6511ae4c1e1e628f489d83a190527103e8e2d705a9672ef52b84db4fdbcf7"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/4-mask-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "23d9d31b402f22292cc6771d909aff4719df87c4765b8462d788e3596af8242f"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/4-mask-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "733e01462434787279c68bc630be906720200f1dade6992e2e981c0130459006"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/4-mask-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "531334d0e69e5a6802f388bee81323f1bf0a91bc869327f387d7519b49a689d2"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/4-mask-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "fe2cabc5fdf9a34be33159684fcd9916a572537afec13c6df919ebdac6ef7654"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/4-mask-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "5c195665fb47b2a8338954e9f0bba26e58bb416e9c895a69b669e732296d9ebd"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/4-mask-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "3a82c78254ff6d23354b76232203e55a5035cae45925c9c8949604117bf93c3c"
+        }
+      },
+      "details": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/4-details-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d49948c80bf4f03edce2ac84b7b0e976365eb5541bc82960a50934b36ad027f2"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/4-details-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "9097458503b02b9e836b25e44e4da4010bf36125f7282f82397bfa68cb612c8b"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/4-details-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "6a63275e8b7c1913b691aa2d6e4790357ecb5467e85cfed4a923d6960ce48404"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/4-details-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "90150ad68029acaa18edcb4ca986075774ec1f9509cefb997057602f5c7d19ed"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/4-details-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "83602621410d70f1a9e35719d42247bff991422588b1b1003e396fb1bed276eb"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/4-details-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "afe7e780a714d2fa5d2606096faf7a85f106674701ed847619985a112e9027ae"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/4-details-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "a2028bab55834af968850de825dddeccb11478a7a6c7bf39cdee8bec2d6f42b9"
+        }
+      },
+      "accessory-1": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-1-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "03a9adec91fda4734c95b56444e55f1b063b3b094516e6b8a030e7dee831e1de"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-1-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "f5c1afd3f46a53dba1560d63563ed0b76a7a4d8bf6af450a7059edac2ed87221"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-1-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "a83d0062344f5a09a13d7b4e893b5e6acf21344e3ea9e40236595088d565aca3"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-1-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "74369fa57d128885e6db86badfed218bd17cda52399e16239cafea6e70fcf0c0"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-1-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "616a3b551c5a7f5687e88462f8472629de39e8d0fcac85a4105beec1c1055977"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-1-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "d5244e16775a0d933bda2b2b5a5b7400e9599554be31a49168a480e75a37e596"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-1-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "cfac67005f2b957dc88f075660c34084d7f334dc66793cd7812f55538a2ca632"
+        }
+      },
+      "accessory-2": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-2-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d3b748e73dcee44e7d9ef52d569f446617b5b7dcd7861a67203278cf9241d321"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-2-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "650dca2309b7859b37d1a16558d1a622f8142ec951d6b907c0ae53559ebf555f"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-2-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d5d0f9dcb705392e3ce1d5b202567707167574aad7c9bc9243fbf9d65eda18da"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-2-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "f793dfb8e43ee1df17eea45dc2e0f192e7e845ba7e9570ea5a5903ba979bdd8e"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-2-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "664f387416f2a8816534cd6d5f3c19c1d1123a45a4954edf1cb73610e46d8637"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-2-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ead97ee3b8760277394d4d912566708a204bbde77bfb866f1f01c04a3eea56ba"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-2-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c506ca6100e83bed21b1f5b5c898be347baff26e3399db4b2387bf0aeac32df8"
+        }
+      },
+      "accessory-3": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-3-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "3666caa002c9548386cc2250420e0d9ad825e79d0fac5e355eeb7a2cc63931f6"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-3-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "30e468953ba5206e3dac941847e129ca3c6f4e3fe8bb756b717c63907f3c83e2"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-3-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d0130be1b67061d5bfd2ee784e609ff88664e07bc442ccd8b2d3f61dedcf53e9"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-3-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "69a1291c79fc481ea37f9b0784e1eb5b35ccbb4dd58c04b75dc5318daacf5581"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-3-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "fa9b7d5560f45103423803383f238256313cdf3ab651cfe84ffb91d6194be67b"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-3-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ac0f23c0ef80c604caf9b335fa6287718ff33ec83917f40ea6d9325f889a9e3f"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-3-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "330986288f97cc353b8abb3ebba5e2729be9d5122b5d2c26af12109df2041af8"
+        }
+      },
+      "accessory-4": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-4-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "3b1577467e4cd799f44ea98831698dbff691aa88adbd06fa71f8035dc5cf8600"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-4-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "c36cacf8db53cd33c1dd3ba04db40ff19186e5c8070c7a12ce20f700fd881fa6"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-4-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "0b64a19eb3494f5bad033f8a0b24d8f6e59b4c2890952b65a0b07836de0d2e45"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-4-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "9469daa219f918b47e595d1df571e07012cf302ca6ecd9ee045eed93f7a8d4fb"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-4-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "dcc104beb26309f1761590bfbf9558fbfba3cebfeb9b45d4e6a2f69e5d14be6d"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-4-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "600b6615f0ac4692948126e24c020c4dc54a67433c561322c2ec83fb6ad074d4"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/4-accessory-4-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "dcfdc096a3935d8da18e97d5388a024b9807eba24fbfac7a5ae2556a7f8a568f"
+        }
+      }
+    },
+    "5": {
+      "base": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/5-base-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "3a8988ae2dbb7ccfe9aaf979df8c0711d2bbc485de36c6235851fbed79000a9c"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/5-base-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "494f6ba8d09e6cefb26dc46614b398c8ac44ff235504a96e05a61eb2ae649a8c"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/5-base-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "80e1c0c1d4af396603df0c5b440e1c2316519ec0b14dd60b875ed7323cc591cb"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/5-base-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c290ddad27c912f11251d2ae35e53dcb9da970be6e5d97585656755a4fb64ddf"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/5-base-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c0ccc2ed50cf0b2f9882fec9d0754bc0697745eb0c4a59268518436992f570df"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/5-base-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "f1a259b19c62195f5777a5c26c99a3dd1d4d6b939e1c8c529d7e9b02480b7bbb"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/5-base-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "2ef4838cc46f33e28c9a2fa90be608916fb1f611242844980f875c198d1b1fad"
+        }
+      },
+      "mask": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/5-mask-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "c29cfc60518472e27ad3f2e53d8638834cd2e982e5dc42c7e379c4a868d897e3"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/5-mask-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "e921c6ac56d0f6171e6b8269254f50b1875a19f6c4b49693bff90a65930f47ba"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/5-mask-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "dc7063aec489b628f7c62ddb730d4b58b15722d66ddeda7aeb96b432b7f2a22c"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/5-mask-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "5d33e25f379cf00a3b48900bd7afd7e21d9160a0d0f714a88932b83918391a91"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/5-mask-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "99784058da7ea2480e758a1cf835a7de41bac8035f7157480a2547111941dafe"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/5-mask-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "3af25457f10ad7041192fbf52710fa41091b41ef7abcabbb8aabde2f9777a3c7"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/5-mask-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "267731c93f884f0ef8a72395983c00670cb67573ab70d0b9c6fd3391d006e58b"
+        }
+      },
+      "details": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/5-details-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "779f8aaf0e6900e7b31500656c668a9e0989fa66b668549708decd7a832277cb"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/5-details-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "7a4cacdadc4bf782af0706c7f3170f8bd7b500155e4052112e8330332d84e344"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/5-details-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "1cf8c964b4c2d6e1d08c1a40d63e4b27b06fd43f23a230e694637b82ec3cc310"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/5-details-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "7ae1efda51db4a2b0ecaff414164d0799688bdeede89650a493d1f65634b32ad"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/5-details-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "10bc5079a57bdd1af7c4311029ee613c74f9c9b4ab7fbce5929ebd03be66dba4"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/5-details-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "94f88117571b2171320223c19f415f0e6fe72787b360efbdaf703f9b08ea5492"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/5-details-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "6e374886a169c6562a1c5e29fade5a33f0aad9e5e38bdb469b58078413a5c3bc"
+        }
+      },
+      "accessory-1": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-1-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "58b0e24d1d0cb39f5281cf5a5410e4c25fb72e9aa42691237430232d299c6866"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-1-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "51134da21031c95d8d45cdc824e39a2e11dbb1933a2cf7e6bc470da0d5609578"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-1-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "0c9f074551819bdce4f09053eb6264837d2f43b3c2d557bf055b49513c562fc2"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-1-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "81136ddafbc097aa02882aabfd8bd550676387a43164d9ba706772090b8a73e3"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-1-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "017754d599e3119da44356db278134efb43ca7bcaf40cc79c1225070d7060b8d"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-1-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "e54992c06903cdb546b07c568d31e7fb00d8161cf63892d5aebabf327912e511"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-1-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ed5c030648f5495633c5795dc409d226bf95257961368629c29c373b31e5cf68"
+        }
+      },
+      "accessory-2": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-2-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "4921a9e4480d1f488a5f603e640a4646f0093a7cad3be9d73141efa88ea37454"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-2-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "7c5b005b5ee70d82675a4b567bb8ca0c49c5cf4a8820077d75b602e72d34629e"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-2-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "4a98433bc8d1af7718775c5b1fb6fda13eb30ef8b7dc11ba6bc362af76371db2"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-2-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "2a79f86366754a304419126cb33ee8299fe0544f5c9c1f7a75df1fef76594ba1"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-2-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "3c6d303160245657a5d708d7d0b39c619a47420a1d062493866e28fdc96488f0"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-2-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "01a956848804017e1bbe97ae285e790a1bca2ad7b18bd86b23a97ff1743fe01c"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-2-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "0011e2e34a92c03eea125d2c3a87199b04d8a587bad158116ff5b90cbf53432f"
+        }
+      },
+      "accessory-3": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-3-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "ca4c09f8db76f091094863219960580ac5494737371e96356fda554f1ab8af8f"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-3-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "a718223dbe5fb18812b9da34b6ac49477fd3e13ddead6fc9cbf380c063d416a8"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-3-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "843e691de01418d76659da67c1c3518f1fc7f9c6c88bd7cfca5850e1bed11852"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-3-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c6e2a1d055a1384c0066fc0aeaebffd1a5e84c97d826e055e2806c4cecd72c9a"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-3-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "929d9fd4ea7d9e74d8cde246252ec183e06d9f73621f62fe82ac7732bd8bc053"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-3-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "cf10948b4fe3b05b08acd116cbdc982e42c119d0c7272a3104dbad1475833c68"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-3-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "544b4dba7672cd83408c8c6d26fcbabd79c7ce02a4e5be17229f0031b9ca5636"
+        }
+      },
+      "accessory-4": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-4-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "c7c8e8ab532dfdce737ee84c75fe7288527783533b2c3e8f6e1fa5d688093cbb"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-4-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "bebe1cce2ca91cf59e1f0635f3ea51206a216eefc7a7df1ee03da1048e425b32"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-4-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "4b3e6e05bb86b654a2d8546a3ccf1e0c5dcc4386a54e7d7cd04791573a5e0781"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-4-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "48ca41e7e368f3f020d56e1415d36c8c821314cf6c8badf27ec809acdd086357"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-4-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "348316589e587319fd0f2e2c0533d821d9e4ca01b57467393b1ddc1820f67b8a"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-4-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "a5fd51252a8f821892f59aa7dc10ef952feaf84bb988fed5771be0eab2e8e552"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/5-accessory-4-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "00a050d2341c127d3194c1f5d4a93d3aaec2617f6a25f40379fa4f5035505544"
+        }
+      }
+    },
+    "6": {
+      "base": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/6-base-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "c95967053acde7c8d78f33e6762a20990b9ee7d29951365c3e247cb779f80dc8"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/6-base-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "4beaa62374b5e964e2c2ffc085a04424c96a261a8ab3345566500e3bec0f49ea"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/6-base-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "00f9e7788d9c334394a138957af79677cce6d0234b4373a955aa054d16b554de"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/6-base-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ef138c86c3facc7d73f433393ce3227d357eea7e65b261ed1e2e84f2311bd8bb"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/6-base-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "23130600d4eee2136e5273a4b00511742b4bb67dcd39c805f47ceb70953e89c9"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/6-base-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "da81f808493a1527bbc1f4e02e55ff354bfc2c176f23ad4e2bda4249e836dc8c"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/6-base-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "441c7802df490fe2dce6bb344d84ee7f5f3c978790b18ba5d5c8621d0695b435"
+        }
+      },
+      "mask": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/6-mask-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "f8b1240bba3892c149acb30d428eb7fdbcd827a34b1013a7599c8ebe7c49268f"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/6-mask-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "1181a57140dd1b937a5e4e16d0155356ce287dc60cf0bae30db7bebd29538c0d"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/6-mask-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "583d746cd34abfed5495441e58d302ef704823e693e47eba95c758153e6f1b6b"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/6-mask-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "e05ded0a127e1a999e9657edeaef884eb8450a72d94afa6da4e8379e9c8c425b"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/6-mask-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "a2925b650645188ff3dff374ac5f8df653314e0ebf9c938394611304adb40040"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/6-mask-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "acb0c67cd9fa9f109e60b6e76f00a298e83902155233ed2857e07e798a598212"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/6-mask-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "a4888f2619ad1b27554c1b58b0f1d26284b47d79fd7d5436eb6db0c3345afd23"
+        }
+      },
+      "details": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/6-details-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "65807545b13b84016ce914970bf557c3cac04345d8fc8caa44f07258c0b9d2ed"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/6-details-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "f10fccd92889f7ad14424f3c93a8f7f9b581b5af6c9fb36879565fbcea1d7227"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/6-details-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "0156e349e27654a41651e42ceed8a42b1648a488b83a493a06d1d67abc324547"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/6-details-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "dd60e8b9d08ce028db212df83a8608c14f86dbfb49886fbbec62a4dc7620a615"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/6-details-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c9ac7c368b2da5397a73c51e49644484813ce1e6985a3374c317bf916c8b2b75"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/6-details-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "23091b5e2e5ea177d1fac9d1082e760fcc182f5905c285e80b0a520abf2ea4ae"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/6-details-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c3da8b9b43122c203ed6c63356b5b3a6a92605679c1570d8aec794334eebf024"
+        }
+      },
+      "accessory-1": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-1-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "c0d7034f3783cf3836360ff94ec9344439537061b0af141d3914fb06d47feb14"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-1-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "1a7281df53248514e5195bf5c0bdd5927be8ebc7884131bedaccc825b1ea9bce"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-1-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "605625f7808d693f1ff1866d0a42af2a0d164204633ba4fbeb9482f20554a724"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-1-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "49f10c6034581843b7de89267410be1d98f1daaeb3ff2b8f2c51f79c32e22be6"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-1-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "4f55023ca847b460873abcffb80dcac31c93fa96d1daee171f6e9839d0d2a682"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-1-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "b9d2498e9ad899d2c8f833839c03521c1ca851c4039f7133ddb687e18ec30934"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-1-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "a1954aac1abf8650d0bc3c69199247e38efa3ce992c61b7459a948781bdab588"
+        }
+      },
+      "accessory-2": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-2-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "4387b9d9691d622217e1db1bf284292617d13d91562d4dadc0887dc85022f44d"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-2-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "83806754924a13c22762e50d01e40091c318d481fad7c5d0a190e4e75271d446"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-2-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "7ec8e5a2e8eef126585c5d1c36cad62d70f424e30972dba73f618820072dccaa"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-2-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "29832e37f07d1bfce60c4ffb0e9cb889186486f415d601727309ccff67391295"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-2-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "3924cf9bc5060d51fd7ee7793baeeb8be9b5d035338dea530afc10cd6dff9371"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-2-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "5c4a6b0ca21e1285fdbc6350927bc8e04500f02d2a6b7da1b4739d965a1fccfb"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-2-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "a2873b30f5979c7d482a1d8d86933b2b93cb4aa0bd20fde4321ead22d83350ad"
+        }
+      },
+      "accessory-3": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-3-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "98006035007ebeca3ae454f199069248a076ac4f741b40db10e2c040d9708b7f"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-3-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "f40c004264a60f1e7c1fe926078ca06b6f6925237f74d68fac341d12d0fe7fa9"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-3-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "2dac8d5ed1653a2e0f2463fc289d2bab5cfe40ee20eced736b0b9e70e6b43f16"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-3-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "fc4405adb363cf1fe628608fbf2c950d265be9acf9deaec86b2c1d07d309db2a"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-3-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "edd0e41b657d8f8d023b847d59988a3347dfa1bfbdfb1f440441414c502d7810"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-3-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "174bb2ec09db3536b075821086954b7c0a3be037508744ad212b1f76c95689e0"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-3-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "d06c1aa19d3c4373b414557304595b6d9dc1d825e48c85f8c21f327615933ce6"
+        }
+      },
+      "accessory-4": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-4-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "9c5a51b63436809ccf7b063c926a87155d8a76e3f03780e45b68b1ef8bc77a72"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-4-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "e606a5fc57de197f5f04565c052c99f2f9e73e18527881e9e73416c45ceecb0b"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-4-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "dd49de8591d7febfe624bf82d7326547071426b98bc21c0a8ec8301321a9175d"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-4-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "16267e77e0129099e2a8c511bcfad1a53ae3a4bc113b3088003d2b28c2db1550"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-4-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "cd2a10c029d60015f67db9415c5fb5d3d3ca43ac193cdb1996fc2dc264367df6"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-4-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "b4ceda816428864a9c4140ee24ff3916ab50043d374104380cc3fc3e35c6ae9c"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/6-accessory-4-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "6df53fcd25c10f4584a2a0509843899852348c5c312411743968277c7006f86b"
+        }
+      }
+    },
+    "7": {
+      "base": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/7-base-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "7ff458b3b659540fb6ac07bd77959055a72d8dc1fd8c542294acf84021ad4053"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/7-base-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "a8984459b9550a8f0b308bc064846f2a20ccd52da523e75fd0929a9f346696a0"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/7-base-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "9bc39ec52f3a7dde52a55eea3ad7bb1724dd6e709fbe2d7c3e9a47849be150e5"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/7-base-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "8ae54a20d71e298baa3cf694613d27ca185ad5af32467e98f315a46820176c61"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/7-base-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c7f3077c59f216ecf247fd8eb2e39a64eb5914e2f23a62445d657892957dc547"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/7-base-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "bfe557d81d0765d05dd63625fed5af9f27022da3fccfb9fd854f0b9e45301395"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/7-base-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "d06b4c874be860d52949fca2de3333ed61fe174e4252404a5b97bf737a839e1f"
+        }
+      },
+      "mask": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/7-mask-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "6b5711a1cbe058a4cb95762ac52c1b200d9fda5fc489a21f42179902297c43f0"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/7-mask-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "52b57c1eda9cd21d40cab52cee242ba6b6f02e293b90006fd946ff58ca0f6e7a"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/7-mask-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "31feb93e6b1849606f0b181139a766d9ccdb7f73d081ba8072f3efceb0f2c88a"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/7-mask-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "0eb31f7695da8af122a25d44e7b90ac2360ea0cc4189e049af263567fe3bb054"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/7-mask-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "5f37f6a7e3ffb3d95d1dd752719e30559423436f7b46f2c138a4baa278fbf9a9"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/7-mask-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "f18d102834c1ad1c99453e6166e67c1458fff74632a0cc0fad49220c56c06cbc"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/7-mask-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "46d3627a24294ee10d689ebdb9a8fa85a2938c0ec17648a2ef8885be89e16876"
+        }
+      },
+      "details": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/7-details-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "b93662d3b41d799a2ff9390e6b6d5cb16ae37ea11567fedade8e9cee2d2fde80"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/7-details-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "eccf26a4da1274e1a13b0fc0730a02cb9fdb3063b2a27735a65aa0dac30adb1a"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/7-details-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "7956a3dc022f35aaafb43dce24797f5575f32c273a8566e5af8e1cbcaab0f985"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/7-details-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "829befc2f6095d9c2e608e9e45b3f05cd1f82c72589ef831a4fb43801a6bfc10"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/7-details-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "da38e8bbf2f768fa42c0d181ef4c4430acea454ef901bf5f674a3102dcb43094"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/7-details-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "e5eefa1b3e6aab37b08c4a06792f6fc69c2feb785a28ef046a4517d113b7e124"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/7-details-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "639312790c55f23462e7f0fb0a4be0151ee5c11559a3e5e9aefb5eff8f69490b"
+        }
+      },
+      "accessory-1": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-1-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "29d8a2b4ca0178b9707a80fb11b391cf48a08a690c82d22979f5d1517230bea1"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-1-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "1ab4a66d6b3a115f05eb08a2344022584b7654a3b56b36e1fea73b099473be91"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-1-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "6cd040fd620f0dc9db2a86f7fa4320aeb3aae35620392d7edade1cfdae3703f6"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-1-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "e96f0e44c0a48b775ee014535ce4695daa56b26623b51bb146d7fdb529b4265c"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-1-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "63b248ad620d2999b0f65bdd540f1552393fc7d52059623402ff4fd0ccd0a87a"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-1-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "04114cbd9aad50581422211446b7a812c149479c8c0b2ac74df5fe82bdb2bf5d"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-1-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "64195798de69a40bdf16b600acc19ec476ac67d9b06600a32d99b29339eb0a2f"
+        }
+      },
+      "accessory-2": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-2-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "faebe5d8346458b54573aec912b1e8620281b3ddc5f7d6abdf38c1edca5887b1"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-2-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "c96cda3a3ab7c8d1fc96c15191b71c13e7e034640681d9abb96e94795c23928e"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-2-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "d5d0f9dcb705392e3ce1d5b202567707167574aad7c9bc9243fbf9d65eda18da"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-2-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "f793dfb8e43ee1df17eea45dc2e0f192e7e845ba7e9570ea5a5903ba979bdd8e"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-2-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "664f387416f2a8816534cd6d5f3c19c1d1123a45a4954edf1cb73610e46d8637"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-2-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ead97ee3b8760277394d4d912566708a204bbde77bfb866f1f01c04a3eea56ba"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-2-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c506ca6100e83bed21b1f5b5c898be347baff26e3399db4b2387bf0aeac32df8"
+        }
+      },
+      "accessory-3": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-3-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "acb7f48732f2d0dd82aadf3b6906a7e3aa66ed104961331247aa3d8d2f4c526b"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-3-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "f82ad10302c6de3145b3f84047bcb683749fa83749d54d4d7d2eca105030a21e"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-3-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "f59c06bd0beaac46c79c378a07c2f3d29b43c5fdd0432d6dad0bb92c175bc94e"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-3-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "40d14c2086fa47fc7d3aa96e4119b30ac65403f77c197044319582584053afa3"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-3-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "01994f483cb7e40c93f0afbf56cc5c18ef7136abe5819b58810775c235761844"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-3-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "c6434df1f14dbbe59c072a3308c83acd3962ffae7903f498b95bb0746fbe7e51"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-3-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "ced8457910f53f701012545e82d95b0e4fab692f8e12acbf2f15441e1696b0c7"
+        }
+      },
+      "accessory-4": {
+        "walk": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-4-walk.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "706c58c0d476f7301cc4410cf5c28bd6b27dc00800f1681be248e7b844185dbc"
+        },
+        "run": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-4-run.webp",
+          "fps": 16,
+          "loop": true,
+          "sha256": "f296b04a74a62d2b1088393dc07acaa47f95cf6a632de4ee73e1f64ff9e55323"
+        },
+        "idle": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-4-idle.webp",
+          "fps": 12,
+          "loop": true,
+          "sha256": "40d689ce596dcd0ad525b72fb7325738d752c3355d2d3a30db4a50ceb52ac157"
+        },
+        "interact": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-4-interact.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "30b17672855f16db0fd82c91cd4cda362f7f6d1daed0df6bba3cfbe2a38c1d77"
+        },
+        "brace": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-4-brace.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "e2d125f2d94d7b21a98e9c2efff5fe92cfe65b153873f298bb6427fbc05b8be3"
+        },
+        "stagger": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-4-stagger.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "e25a70d04d94ef629b1ad7e9baec163a7187921d309e8566db9340f251eaf132"
+        },
+        "project": {
+          "path": "res://assets/kinesis_iii/vitalis/7-accessory-4-project.webp",
+          "fps": 12,
+          "loop": false,
+          "sha256": "87617deef2012ba02ff774321b000cc34974ababad9cb4d5025ad0267c826cb5"
+        }
+      }
+    }
+  },
+  "npc": {
+    "cal": {
+      "idle": {
+        "path": "res://assets/kinesis_iii/vitalis/cal-idle.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "e72c5d43488a36d357491072dbb8b2893390403b698507a81b140f54d6689d9c"
+      },
+      "talk": {
+        "path": "res://assets/kinesis_iii/vitalis/cal-talk.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "a2541f1314820fa8f5d31765b664d263f05b262253c74547bafb0823b51601bd"
+      },
+      "concern": {
+        "path": "res://assets/kinesis_iii/vitalis/cal-concern.webp",
+        "fps": 8,
+        "loop": false,
+        "sha256": "8af698b38a1bd2652b3d6c67dcd6d632de610a1104571e9db70285a2f068299f"
+      },
+      "step": {
+        "path": "res://assets/kinesis_iii/vitalis/cal-step.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "ee9256d77e051a40f012a2f6241509fe632f2ce128fe50e04ac1175d3f4da932"
+      }
+    },
+    "inez": {
+      "idle": {
+        "path": "res://assets/kinesis_iii/vitalis/inez-idle.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "a71f8b5ef172a71a371bf460bc816122082c9c839522bb6720d9303033ddfc72"
+      },
+      "talk": {
+        "path": "res://assets/kinesis_iii/vitalis/inez-talk.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "7ee2bdc0f308a244adce0310cc991778006f5bf31d9c9232fcc86d85723a13a5"
+      },
+      "concern": {
+        "path": "res://assets/kinesis_iii/vitalis/inez-concern.webp",
+        "fps": 8,
+        "loop": false,
+        "sha256": "aed344fdaa31361ae33c70c3a1e4a43c906d3f0078e8be7242dbd9829b7f388a"
+      },
+      "step": {
+        "path": "res://assets/kinesis_iii/vitalis/inez-step.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "9f904e9e97874e6ec80639830361aabb80787e700716f317c9eb2f14c477a3ee"
+      }
+    },
+    "june": {
+      "idle": {
+        "path": "res://assets/kinesis_iii/vitalis/june-idle.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "3f4c901596ec7d88895a39b97070f2e9d67e2b10183d4f45b0b52552a96141cb"
+      },
+      "talk": {
+        "path": "res://assets/kinesis_iii/vitalis/june-talk.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "2d1ce68940f29147fa46dbbedf0c837fd03544f705e09f75b19e07a653e4920d"
+      },
+      "concern": {
+        "path": "res://assets/kinesis_iii/vitalis/june-concern.webp",
+        "fps": 8,
+        "loop": false,
+        "sha256": "f5624ac65fd4db671f4715e0e9ff978a44eeabb31896270c8fc2fa381cc9802c"
+      },
+      "step": {
+        "path": "res://assets/kinesis_iii/vitalis/june-step.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "bdf324cd13f6e8afe413c82c21256e178a41a2c8242ae72ade057ba40ff3887e"
+      }
+    },
+    "lena": {
+      "idle": {
+        "path": "res://assets/kinesis_iii/vitalis/lena-idle.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "afa60cfced1c66507688e37f19498e924c4bda0b39299364d9e49e69bcf73f08"
+      },
+      "talk": {
+        "path": "res://assets/kinesis_iii/vitalis/lena-talk.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "23b9ea7556a44099eb5ce48d4814d27d5131c23ac9f825f060fa2793401d976b"
+      }
+    },
+    "mara": {
+      "idle": {
+        "path": "res://assets/kinesis_iii/vitalis/mara-idle.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "f285e48756916e99221211be35e5c37589ce7b2b5ac13dae3678b9ef050c87db"
+      },
+      "talk": {
+        "path": "res://assets/kinesis_iii/vitalis/mara-talk.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "f472dd2bb40b38968730f25c18d6f366e0c79570828d2069231e3f93f6e29b21"
+      },
+      "concern": {
+        "path": "res://assets/kinesis_iii/vitalis/mara-concern.webp",
+        "fps": 8,
+        "loop": false,
+        "sha256": "13f2429ad319625f95e5d582e8fbbb8b786580a85c8430f6524661eae73745bf"
+      },
+      "step": {
+        "path": "res://assets/kinesis_iii/vitalis/mara-step.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "a2ce8d620aa17dea65107f39314ffb43bf2fb8e1afbbe0e24f992f2270745c4b"
+      }
+    },
+    "merrin": {
+      "idle": {
+        "path": "res://assets/kinesis_iii/vitalis/merrin-idle.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "fcb61a26312c24364ff44ca4b3ec44189a0813cdbf7ac268c5f99922be82023b"
+      },
+      "talk": {
+        "path": "res://assets/kinesis_iii/vitalis/merrin-talk.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "7eda439a4dbc649c0003ed7ec2127ae2e792ba7310ff2d9aaa0c806da6c711f5"
+      },
+      "concern": {
+        "path": "res://assets/kinesis_iii/vitalis/merrin-concern.webp",
+        "fps": 8,
+        "loop": false,
+        "sha256": "c9434168122811882d6a2099d50a7cc32a9470cbf71c08fc1d7acee15a118381"
+      },
+      "step": {
+        "path": "res://assets/kinesis_iii/vitalis/merrin-step.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "07768f75fad3ac82f445f4e23dfef77e31788667031465009f99556b1b27d2c0"
+      }
+    },
+    "occupant": {
+      "idle": {
+        "path": "res://assets/kinesis_iii/vitalis/occupant-idle.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "d532f897819b3251f9b7260041782d4a2719c6d69c4e357575006315b72730a2"
+      },
+      "talk": {
+        "path": "res://assets/kinesis_iii/vitalis/occupant-talk.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "a66d88d6b9a04f9937cf8a9c8923ff3692076248c82cd8893214c9ab4adbaa3b"
+      },
+      "concern": {
+        "path": "res://assets/kinesis_iii/vitalis/occupant-concern.webp",
+        "fps": 8,
+        "loop": false,
+        "sha256": "e7c6d56674ae4a98371efcf69b23d78c715bcc9ae7b3f8deea9b6a13540fb9ff"
+      },
+      "step": {
+        "path": "res://assets/kinesis_iii/vitalis/occupant-step.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "aeb9b9604a7fab7dbec8ec25d81dc62bfe1646d9e69a0f616d46f319ec4adde5"
+      }
+    },
+    "rhea": {
+      "idle": {
+        "path": "res://assets/kinesis_iii/vitalis/rhea-idle.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "5040a0722d24d12a0f6905e82226e4fb0528a072d459680dfbc6c4de03198cda"
+      },
+      "talk": {
+        "path": "res://assets/kinesis_iii/vitalis/rhea-talk.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "97fe6c712d9bdeaf514769de92cd5f44a0372bde97b1b8776a18ec9af1bc7c19"
+      },
+      "concern": {
+        "path": "res://assets/kinesis_iii/vitalis/rhea-concern.webp",
+        "fps": 8,
+        "loop": false,
+        "sha256": "2bbaf4020030fa11d9a0e5fd5530d6612949e8e33f108cc763fdf251266694ec"
+      },
+      "step": {
+        "path": "res://assets/kinesis_iii/vitalis/rhea-step.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "ca0a6b9f67da3e12ea0ad3ff65776b1abee9c854683689a50b3f88fe49fae55e"
+      }
+    },
+    "vale": {
+      "idle": {
+        "path": "res://assets/kinesis_iii/vitalis/vale-idle.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "1873cf97134cc853f0479a81195026beb25df216475e4619acbce96162b3e76e"
+      },
+      "talk": {
+        "path": "res://assets/kinesis_iii/vitalis/vale-talk.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "eb4769f962fac8dfd3a2f793ecbfb6456e4959e4301a9b032f2548c4b0a7c147"
+      },
+      "concern": {
+        "path": "res://assets/kinesis_iii/vitalis/vale-concern.webp",
+        "fps": 8,
+        "loop": false,
+        "sha256": "86400dad9ec543f0e415557d415d5c8fd84bf66020c9f7da92e2aa76de575ea8"
+      },
+      "step": {
+        "path": "res://assets/kinesis_iii/vitalis/vale-step.webp",
+        "fps": 8,
+        "loop": true,
+        "sha256": "64f0c5bb9c0808c5fed39a6e577fe9a16fb1ce0f31a95aff44f72bf5c358a057"
+      }
+    }
+  }
+}

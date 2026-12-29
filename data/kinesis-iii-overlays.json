@@ -1,0 +1,982 @@
+{
+  "schema": 1,
+  "moves": {
+    "pulse": {
+      "path": "res://assets/kinesis_iii/effects/moves-pulse.webp",
+      "sha256": "85f306c029524e1656693e62d27ed446c682803efe34b36de26003e3b8d21119",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        28,
+        42,
+        328,
+        302
+      ],
+      "impact": 5
+    },
+    "shared_signal": {
+      "path": "res://assets/kinesis_iii/effects/moves-shared_signal.webp",
+      "sha256": "beca378832ab6740773982141baa5e72251bddc05c8394ab1e6462cd7fe1015e",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        28,
+        51,
+        328,
+        267
+      ],
+      "impact": 5
+    },
+    "feedback_loop": {
+      "path": "res://assets/kinesis_iii/effects/moves-feedback_loop.webp",
+      "sha256": "8d6fccc8fb9af401433362c86a19535f492e36bfb90fb284e6b3e7c3d2405cf1",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        39,
+        45,
+        303,
+        284
+      ],
+      "impact": 5
+    },
+    "tessellate": {
+      "path": "res://assets/kinesis_iii/effects/moves-tessellate.webp",
+      "sha256": "6db5c2ea15f6f5c2fd63fac0d4011abb6b4fb289e0505c54a0ba87efa3e47f31",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        34,
+        39,
+        330,
+        301
+      ],
+      "impact": 5
+    },
+    "pattern_lock": {
+      "path": "res://assets/kinesis_iii/effects/moves-pattern_lock.webp",
+      "sha256": "650ab6c79b9e376c4bb790c0e805961b1538312f68704894e15e06285ec5b0c8",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        48,
+        31,
+        288,
+        301
+      ],
+      "impact": 5
+    },
+    "resonant_lattice": {
+      "path": "res://assets/kinesis_iii/effects/moves-resonant_lattice.webp",
+      "sha256": "589c25897a7b8983e9cf503d5385efc76829e99aab9f661a170452797dbcccb5",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        46,
+        46,
+        293,
+        294
+      ],
+      "impact": 5
+    },
+    "fold": {
+      "path": "res://assets/kinesis_iii/effects/moves-fold.webp",
+      "sha256": "140b99d2ca6dbf35e6e63a914c45f45e4474ccc7be8d174a280f6270e2c85a88",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        43,
+        62,
+        295,
+        265
+      ],
+      "impact": 5
+    },
+    "aperture": {
+      "path": "res://assets/kinesis_iii/effects/moves-aperture.webp",
+      "sha256": "a1ed77b6f6145a457378868a400c3ca2d77b0664049808630da892fdad2325fa",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        28,
+        28,
+        328,
+        328
+      ],
+      "impact": 5
+    },
+    "impossible_angle": {
+      "path": "res://assets/kinesis_iii/effects/moves-impossible_angle.webp",
+      "sha256": "d57764049a1f8cf0bb622a26c3fb459dcb3990c3d4f2cb42599ba2a8272c6e99",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        40,
+        44,
+        297,
+        284
+      ],
+      "impact": 5
+    },
+    "chromatic_sweep": {
+      "path": "res://assets/kinesis_iii/effects/moves-chromatic_sweep.webp",
+      "sha256": "1b6c72b7fa85b7f6fd2bd4eca76b982959a24f7d4af283fb9dc0f247cf11a8ac",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        0,
+        55,
+        384,
+        271
+      ],
+      "impact": 5
+    },
+    "hyphal_touch": {
+      "path": "res://assets/kinesis_iii/effects/moves-hyphal_touch.webp",
+      "sha256": "5b00f79875929b869b7a496de2e41a41f371df52a2462319990dd8479b04a224",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        24,
+        34,
+        324,
+        326
+      ],
+      "impact": 5
+    },
+    "hinge_lock": {
+      "path": "res://assets/kinesis_iii/effects/moves-hinge_lock.webp",
+      "sha256": "7375a912c856878801695a9d5027b04b8e2672102d37621761327f9ffb73e0b3",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        0,
+        67,
+        384,
+        234
+      ],
+      "impact": 5
+    },
+    "umbra_bite": {
+      "path": "res://assets/kinesis_iii/effects/moves-umbra_bite.webp",
+      "sha256": "adfbb5e61b5f44b24be37761b7df5a559528d937ded6b5291be44a0d48a7b9f1",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        25,
+        49,
+        333,
+        296
+      ],
+      "impact": 5
+    },
+    "dead_air": {
+      "path": "res://assets/kinesis_iii/effects/moves-dead_air.webp",
+      "sha256": "4d07f8f42bfb7fb02d98fc9b936bb53a74858b9e857fc3cb27a4f7a0a59969fc",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        51,
+        61,
+        309,
+        268
+      ],
+      "impact": 5
+    },
+    "object_shift": {
+      "path": "res://assets/kinesis_iii/effects/moves-object_shift.webp",
+      "sha256": "52b4ea07d3cd9e61526eb246437cf9c61fc9df42a2880dec666b7f6f881be9ea",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        48,
+        66,
+        286,
+        261
+      ],
+      "impact": 5
+    },
+    "quiet_ruin": {
+      "path": "res://assets/kinesis_iii/effects/moves-quiet_ruin.webp",
+      "sha256": "b664ea518e477eba35858833d28a3b409cbc22ef04cf7778b514f83eb275ee5f",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        16,
+        44,
+        326,
+        310
+      ],
+      "impact": 8
+    },
+    "doorway_slip": {
+      "path": "res://assets/kinesis_iii/effects/moves-doorway_slip.webp",
+      "sha256": "b6562b542ccc7ee4f70f5f4fa3756a9496eff559cdcc4ff035700f97fc2e9acc",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        51,
+        28,
+        283,
+        329
+      ],
+      "impact": 5
+    },
+    "inverse_flame": {
+      "path": "res://assets/kinesis_iii/effects/moves-inverse_flame.webp",
+      "sha256": "2caeaae02682275cabcfe9af0f1ac40617e925c94afccdfa88e3b8feeb9040b0",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        70,
+        77,
+        240,
+        262
+      ],
+      "impact": 5
+    },
+    "hollow_mantle": {
+      "path": "res://assets/kinesis_iii/effects/moves-hollow_mantle.webp",
+      "sha256": "7a4b34d8f0cc897ef84bd66aed0968edda399e94cff939882d39d104396fc20a",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        25,
+        25,
+        334,
+        334
+      ],
+      "impact": 5
+    }
+  },
+  "exposure": {
+    "exposure_physical_impact": {
+      "path": "res://assets/kinesis_iii/effects/exposure-exposure_physical_impact.webp",
+      "sha256": "fc10193acce12becf82d586deb562a80c697e115811d73b5ef2eec1807cab32f",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        43,
+        35,
+        274,
+        299
+      ],
+      "impact": 5
+    },
+    "exposure_psychic_impact": {
+      "path": "res://assets/kinesis_iii/effects/exposure-exposure_psychic_impact.webp",
+      "sha256": "68a254aa171db0c8d0f48e6ac59b84f51b92c72cf25f78914ffce4ebd9e942df",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        29,
+        55,
+        326,
+        275
+      ],
+      "impact": 5
+    },
+    "exposure_binding_seal": {
+      "path": "res://assets/kinesis_iii/effects/exposure-exposure_binding_seal.webp",
+      "sha256": "9d856f0dbcee8a4eeeafa7cd60b8e135af2b384f1655e3f65cbb160f9537b109",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        41,
+        41,
+        302,
+        294
+      ],
+      "impact": 5
+    },
+    "exposure_blackout": {
+      "path": "res://assets/kinesis_iii/effects/exposure-exposure_blackout.webp",
+      "sha256": "0fff4113c266a1cea33c68330d3fc6ab8ea74ebd01da2ace6a8894632ca32c60",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        0,
+        0,
+        384,
+        384
+      ],
+      "impact": 8
+    },
+    "exposure_recovery": {
+      "path": "res://assets/kinesis_iii/effects/exposure-exposure_recovery.webp",
+      "sha256": "91779c794b7b76122ecbf1ddcdfccb4724d2b7fc530e720466fb08d1f9f530ca",
+      "frames": 16,
+      "fps": 20,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        33,
+        40,
+        312,
+        305
+      ],
+      "impact": 5
+    }
+  },
+  "experiments": {
+    "AWE-001--observe-relation": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-001--observe-relation.webp",
+      "sha256": "e93134c21f99d825111abc04c7caacbf56e1bc4b507acef3bd768bb34a754d6f",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        78,
+        110,
+        273,
+        336
+      ],
+      "impact": 6
+    },
+    "AWE-002--chorus-delay": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-002--chorus-delay.webp",
+      "sha256": "edd44484393dd62326fcecc2c349254068291a1ca87859f6575cc5bf32df1bc7",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        150,
+        110,
+        210,
+        100
+      ],
+      "impact": 6
+    },
+    "AWE-003--many-voices": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-003--many-voices.webp",
+      "sha256": "185eb07935d2115ca1ef7dcefd89bf2311825b300bd0e27b26bb5f43a99069ab",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        50,
+        107,
+        413,
+        117
+      ],
+      "impact": 6
+    },
+    "AWE-004--pattern-stimulus": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-004--pattern-stimulus.webp",
+      "sha256": "6902da222377087f4d0e6e72f9d14d01ce1c6f391709ea72d5232b19c67c7ca7",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        184,
+        307,
+        144,
+        96
+      ],
+      "impact": 6
+    },
+    "AWE-005--pattern-lattice": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-005--pattern-lattice.webp",
+      "sha256": "6b7b41e1cd155a68837619c8fb8e124f87c010c8ddbd580632d77984d01ade3c",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        131,
+        280,
+        266,
+        123
+      ],
+      "impact": 6
+    },
+    "AWE-006--golden-ratio": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-006--golden-ratio.webp",
+      "sha256": "6f54a136846ccefc086efc301a6f54b14559877ffbea006416ff04fc60149634",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        79,
+        255,
+        387,
+        148
+      ],
+      "impact": 6
+    },
+    "AWE-007--angle-response": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-007--angle-response.webp",
+      "sha256": "b817a622b88fb06df1517ad53f0a9d7e530ca6bcdc992872a7e6f7cd3c586085",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        246,
+        123,
+        198,
+        307
+      ],
+      "impact": 6
+    },
+    "AWE-008--reflected-angle": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-008--reflected-angle.webp",
+      "sha256": "bf8f10170d3ab2f3f64edaac07c8faf10ca614aa9e91086a12704bdcf519d4ba",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        142,
+        123,
+        303,
+        313
+      ],
+      "impact": 6
+    },
+    "AWE-009--folded-plane": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-009--folded-plane.webp",
+      "sha256": "0ab08ec4a2527d7084e0de6c18c0231d4b6b6302e06507ccf7df01b9278206bf",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        94,
+        80,
+        351,
+        356
+      ],
+      "impact": 6
+    },
+    "AWE-010--contour-response": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-010--contour-response.webp",
+      "sha256": "5951d4ac4a0d3863a003fb06bff514873e122cf5ae5f20698ae9c565e0e5316b",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        77,
+        338,
+        376,
+        106
+      ],
+      "impact": 6
+    },
+    "AWE-013--colony-response": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-013--colony-response.webp",
+      "sha256": "01e4def5cdf8e444e5205a19d14403cb5fdad4362104b75b36d8f5c47005885d",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        109,
+        332,
+        244,
+        123
+      ],
+      "impact": 6
+    },
+    "AWE-022--frame-relation": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-022--frame-relation.webp",
+      "sha256": "8db51abbd3d3ccc753ed2427fad870f9ef243c9c633c981a3786c467c0280fec",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        90,
+        121,
+        332,
+        307
+      ],
+      "impact": 6
+    },
+    "AWE-028--calm-shadow": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-028--calm-shadow.webp",
+      "sha256": "c153952968cd424c873c95b32fa3990a7ce8df8cc022c6c7943ec5a50c0ed002",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        77,
+        348,
+        269,
+        104
+      ],
+      "impact": 6
+    },
+    "AWE-037--signal-gap": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-037--signal-gap.webp",
+      "sha256": "bb349730d9d1466e2461f50485fb996bb1a8a795a1bf8fa8b3fea58cd7f0fe81",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        42,
+        350,
+        427,
+        92
+      ],
+      "impact": 6
+    },
+    "AWE-061--transmission-response": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-061--transmission-response.webp",
+      "sha256": "197568496e4f35e6b3728e9a8877ec8f9ee10a00fa71e741c6b0341ef8fd6967",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        42,
+        351,
+        427,
+        87
+      ],
+      "impact": 6
+    },
+    "AWE-063--carrier-response": {
+      "path": "res://assets/kinesis_iii/effects/experiments-AWE-063--carrier-response.webp",
+      "sha256": "8af2997bf9b6937112b514b1f120c721c6de0657f7d04a95d68c1d08834bb989",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        43,
+        104,
+        426,
+        325
+      ],
+      "impact": 6
+    }
+  },
+  "projection": {
+    "project_out": {
+      "path": "res://assets/kinesis_iii/effects/projection-project_out.webp",
+      "sha256": "b790248faf9bb7d0b55aa0a65b38c896c112c402314022ddf8f29544c9164e10",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        47,
+        92,
+        419,
+        280
+      ],
+      "impact": 6
+    },
+    "return_anchor": {
+      "path": "res://assets/kinesis_iii/effects/projection-return_anchor.webp",
+      "sha256": "7609536799887cffa958293c4e6530a921ea26afe8278a171b7256982190376c",
+      "frames": 16,
+      "fps": 16,
+      "cell": [
+        512,
+        512
+      ],
+      "columns": 4,
+      "loop": false,
+      "crop": [
+        47,
+        92,
+        419,
+        280
+      ],
+      "impact": 6
+    }
+  },
+  "props": {
+    "ics-anchor": {
+      "path": "res://assets/kinesis_iii/effects/props-ics-anchor.webp",
+      "sha256": "dbf0e7b4b559915a594efe699b14d608ebb85a48620d15e8ae6a9cc2f07053ad",
+      "frames": 16,
+      "fps": 12,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": true,
+      "crop": [
+        25,
+        50,
+        334,
+        322
+      ],
+      "impact": 0
+    },
+    "ics-column": {
+      "path": "res://assets/kinesis_iii/effects/props-ics-column.webp",
+      "sha256": "aea6e5fcea384cb7add4315e8f6adce5a3f84d15791f1eb6cf6e1e3964468d74",
+      "frames": 16,
+      "fps": 12,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": true,
+      "crop": [
+        25,
+        5,
+        334,
+        367
+      ],
+      "impact": 0
+    },
+    "ics-console": {
+      "path": "res://assets/kinesis_iii/effects/props-ics-console.webp",
+      "sha256": "9337891922ceea790bcc3e2ab5c73a302c5a6b7c7c5bf24c1d2ad18e554dd2fc",
+      "frames": 16,
+      "fps": 12,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": true,
+      "crop": [
+        25,
+        104,
+        334,
+        268
+      ],
+      "impact": 0
+    },
+    "ics-exchange": {
+      "path": "res://assets/kinesis_iii/effects/props-ics-exchange.webp",
+      "sha256": "9089f842ed61f8ace5163ad57ea4b5540be4a22522c73652804d5be0f1d65924",
+      "frames": 16,
+      "fps": 12,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": true,
+      "crop": [
+        8,
+        62,
+        368,
+        310
+      ],
+      "impact": 0
+    },
+    "ics-habitat-pod": {
+      "path": "res://assets/kinesis_iii/effects/props-ics-habitat-pod.webp",
+      "sha256": "9e16ebadf59ec4c949524765461788b9091836ceafdd55d07f618b321f9ba504",
+      "frames": 16,
+      "fps": 12,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": true,
+      "crop": [
+        8,
+        91,
+        368,
+        281
+      ],
+      "impact": 0
+    },
+    "ics-object-plinth": {
+      "path": "res://assets/kinesis_iii/effects/props-ics-object-plinth.webp",
+      "sha256": "93c70199b72a9a432865943197cd7e3151b0f1ca95873b24b57c2a7cf0bc4891",
+      "frames": 16,
+      "fps": 12,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": true,
+      "crop": [
+        25,
+        47,
+        334,
+        325
+      ],
+      "impact": 0
+    },
+    "ics-observation-screen": {
+      "path": "res://assets/kinesis_iii/effects/props-ics-observation-screen.webp",
+      "sha256": "bdad3677eab5c7385f32cdb05fd573af0bf6931a876cb76486f23aea932d47d3",
+      "frames": 16,
+      "fps": 12,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": true,
+      "crop": [
+        8,
+        86,
+        368,
+        286
+      ],
+      "impact": 0
+    },
+    "ics-specimen-terminal": {
+      "path": "res://assets/kinesis_iii/effects/props-ics-specimen-terminal.webp",
+      "sha256": "c15fc0680ce9bcf2097f88eb24efd865c68e21855107ad1fe54d2aba67a5ba7c",
+      "frames": 16,
+      "fps": 12,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": true,
+      "crop": [
+        25,
+        40,
+        334,
+        332
+      ],
+      "impact": 0
+    },
+    "ics-terrarium": {
+      "path": "res://assets/kinesis_iii/effects/props-ics-terrarium.webp",
+      "sha256": "1200027bf0c4b44692708f90e352ff91d2cb7dcbb341ca7f3a107eab792135a3",
+      "frames": 16,
+      "fps": 12,
+      "cell": [
+        384,
+        384
+      ],
+      "columns": 4,
+      "loop": true,
+      "crop": [
+        8,
+        120,
+        368,
+        252
+      ],
+      "impact": 0
+    }
+  }
+}

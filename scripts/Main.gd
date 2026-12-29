@@ -27,6 +27,10 @@ const InputBindings=preload("res://scripts/InputBindings.gd")
 const OutdoorWeather=preload("res://scripts/OutdoorWeather.gd")
 const AstralArchitecture=preload("res://scripts/AstralArchitecture.gd")
 const CreatureMotionShader=preload("res://scripts/CreatureMotion.gdshader")
+const KinesisBank=preload("res://scripts/KinesisMotionBank.gd")
+const KinesisActors=preload("res://scripts/KinesisActorBank.gd")
+const KinesisOverlay=preload("res://scripts/KinesisOverlay.gd")
+var kinesis_motion=KinesisBank.new()
 # Individual semantic appendage-start coordinates in each alpha-bounded source.
 const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
@@ -259,7 +263,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.51 ALPHA  /  WILD RELATIONS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.52 ALPHA  /  KINESIS III",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -505,7 +509,7 @@ func render_field_stage():
 			field_actor.show()
 			var start=foot(Vector2i(17,7));var end=foot(Vector2i(10,7))
 			field_actor.position=start
-			opening_motion.tween_method(func(t:float):field_actor.position=start.lerp(end,t)+Vector2(0,-abs(sin(t*PI*15))*2.5);PoseLibrary.set_world_pose(field_actor,"rhea","step" if int(t*9)%2==0 else "idle"),0.0,1.0,1.65)
+			opening_motion.tween_method(func(t:float):field_actor.position=start.lerp(end,t)+Vector2(0,-abs(sin(t*PI*15))*2.5);PoseLibrary.set_world_pose(field_actor,"rhea","step" if int(t*9)%2==0 else "idle",38.0,reduced_scene_motion),0.0,1.0,1.65)
 			target=Vector2(277,171);duration=1.65
 		"clock":
 			player.position=foot(state.position());set_opening_frame("right",0)
@@ -521,10 +525,10 @@ func render_field_stage():
 			field_signal.hide();opening_clock.modulate=Color.WHITE
 			var start=foot(Vector2i(10,7));var end=foot(Vector2i(18,6))
 			field_actor.show();field_actor.position=start
-			opening_motion.tween_method(func(t:float):field_actor.position=start.lerp(end,t)+Vector2(0,-abs(sin(t*PI*17))*2.0);PoseLibrary.set_world_pose(field_actor,"rhea","step" if int(t*9)%2==0 else "idle");field_actor.modulate.a=clampf((1.0-t)*5.0,0.0,1.0),0.0,1.0,1.6)
+			opening_motion.tween_method(func(t:float):field_actor.position=start.lerp(end,t)+Vector2(0,-abs(sin(t*PI*17))*2.0);PoseLibrary.set_world_pose(field_actor,"rhea","step" if int(t*9)%2==0 else "idle",38.0,reduced_scene_motion);field_actor.modulate.a=clampf((1.0-t)*5.0,0.0,1.0),0.0,1.0,1.6)
 			target=Vector2(225,161);duration=1.6
 		"rhea_close":
-			player.position=foot(state.position());field_actor.show();field_actor.position=foot(Vector2i(10,7));PoseLibrary.set_world_pose(field_actor,"rhea","talk");target=Vector2(245,170);duration=.85
+			player.position=foot(state.position());field_actor.show();field_actor.position=foot(Vector2i(10,7));PoseLibrary.set_world_pose(field_actor,"rhea","talk",38.0,reduced_scene_motion);target=Vector2(245,170);duration=.85
 		"officer":
 			field_signal.hide();opening_clock.modulate=Color.WHITE;target=Vector2(197,155);duration=.85
 		"handoff":
@@ -929,7 +933,9 @@ func refresh_field_objects():
 				if n!=null:
 					var art=texture(row[1]);n.texture=art;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;n.scale=Vector2.ONE*minf(36.0/art.get_height(),36.0/art.get_width());n.offset=Vector2(0,-art.get_height()*.5)
 	if state.g.map=="clearing":refresh_dead_air_field(objects)
-	if state.g.map==State.Interstice.MAP:refresh_interstice_occupants(objects)
+	if state.g.map==State.Interstice.MAP:
+		refresh_interstice_occupants(objects)
+		if not reduced_scene_motion:animate_interstice_props(world)
 	refresh_key_environment(objects)
 	if state.g.map=="lab":
 		var bays=world.get_node_or_null("FloorDetails/CompatibilityArchitecture")
@@ -1221,11 +1227,24 @@ func set_player_frame(i:int):
 	var profile=state.g.get("recruitAppearance")
 	if RecruitAppearance.valid(profile):
 		var palette_key=JSON.stringify(profile)
+		var action="idle" if i==0 or reduced_scene_motion else "run" if Input.is_action_pressed("field_sprint") else "walk"
+		var kframe=KinesisActors.recruit_index(int(profile.base),action,world_time,reduced_scene_motion)
+		var motion_key=palette_key+"/kinesis/"+action
+		var motion_frame_key=motion_key+"/"+str(state.g.dir)+"/"+str(kframe)
+		if player.get_meta("recruit_frame_key","")==motion_frame_key:return
+		var motion_tex=KinesisActors.recruit_frame(int(profile.base),str(state.g.dir),action,kframe)
+		if motion_tex!=null:
+			var motion_palette=player.material if player.get_meta("recruit_palette_key","")==motion_key else RecruitAppearance.motion_material(profile,action)
+			if motion_palette!=null:
+				player.texture=motion_tex;player.material=motion_palette;player.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+				player.scale=Vector2.ONE*(39.0/208.0);player.offset=Vector2(0,104-200)
+				player.set_meta("recruit_palette_key",motion_key);player.set_meta("recruit_frame_key",motion_frame_key);player.set_meta("VitalisAction",action)
+				return
 		var frame_key=palette_key+"/"+str(state.g.dir)+"/"+str(i)
 		if player.get_meta("recruit_frame_key","")==frame_key:return
 		var tex=RecruitAppearance.sprite_texture(profile,str(state.g.dir),i)
 		if tex!=null:
-			player.texture=tex;player.scale=Vector2.ONE*(39.0/tex.get_height());player.offset=Vector2(0,-tex.get_height()/2.0)
+			player.texture=tex;player.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;player.scale=Vector2.ONE*(39.0/tex.get_height());player.offset=Vector2(0,-tex.get_height()/2.0)
 			if player.get_meta("recruit_palette_key","")!=palette_key:
 				player.material=RecruitAppearance.material(profile,false);player.set_meta("recruit_palette_key",palette_key)
 			player.set_meta("recruit_frame_key",frame_key);return
@@ -1538,6 +1557,7 @@ func _process(delta):
 	if walk_active:
 		walk_idle_time+=delta
 		if walk_idle_time>=.085:set_player_frame(0);walk_active=false
+	else:set_player_frame(0)
 	next_step=maxf(0,next_step-delta)
 	if next_step>0:return
 	var d=field_direction()
@@ -2795,6 +2815,17 @@ func speaker_portrait(role:String,expression:String="neutral")->Texture2D:
 	return load(path) if ResourceLoader.exists(path) else null
 func animate_speaker(icon:TextureRect,role:String,expression:String="talk"):
 	if not PoseLibrary.has(role):return
+	var first=KinesisActors.npc_frame(role,expression,0.0,reduced_scene_motion)
+	if first!=null:
+		icon.texture=first;icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		if not reduced_scene_motion:
+			var animated=icon.create_tween().set_loops(2)
+			animated.tween_method(func(phase:float):
+				if is_instance_valid(icon):
+					var tex=KinesisActors.npc_frame(role,expression,phase,false)
+					if tex!=null:icon.texture=tex
+				,0.0,.999,1.0)
+		return
 	if reduced_scene_motion:
 		var still=PoseLibrary.pose(role,expression);if still!=null:icon.texture=still
 		return
@@ -3006,6 +3037,11 @@ func toggle_field_motion():
 		if clock:clock.set_reduced(reduced_scene_motion)
 		var attendance=world.get_node_or_null("Objects/AttendanceCaseField")
 		if attendance:attendance.set_reduced(reduced_scene_motion)
+		for sprite in world.find_children("*","Sprite2D",true,false):
+			if sprite.has_meta("KinesisProp"):
+				for child in sprite.get_children():
+					if child is KinesisOverlay:child.reduced=reduced_scene_motion;child.update_frame()
+		if not reduced_scene_motion and state.g.map==State.Interstice.MAP:animate_interstice_props(world)
 	show_presentation_settings()
 func show_presentation_settings():
 	if not running or battle_animating or state.g.battle!=null:return
@@ -3201,12 +3237,16 @@ func request_projection():
 	# The specialist's location-neutral film is purely presentation; the
 	# recruit's actual afterimage and state-owned transfer remain unchanged.
 	if not reduced_scene_motion and DisplayServer.get_name()!="headless":
-		var film_path="res://assets/cinematics/kinesis-transition/"+("return" if returning else "project")+".ogv"
+		var film_path="res://assets/cinematics/kinesis-iii/projection-"+("return" if returning else "arrival")+".ogv" if first_view or returning else "res://assets/cinematics/kinesis-transition/project.ogv"
+		if not ResourceLoader.exists(film_path):film_path="res://assets/cinematics/kinesis-transition/"+("return" if returning else "project")+".ogv"
 		if ResourceLoader.exists(film_path):
 			var clip=load(film_path)
 			if clip is VideoStream:
 				var film=VideoStreamPlayer.new();film.name="KinesisProjectionFilm";film.stream=clip;film.expand=true;film.size=Vector2(480,288);film.mouse_filter=Control.MOUSE_FILTER_IGNORE;curtain.add_child(film);film.play()
 				if not film.is_playing():film.queue_free()
+	if not reduced_scene_motion:
+		var transit=add_kinesis_overlay(curtain,"projection","return_anchor" if returning else "project_out",Vector2(240,144),230.0)
+		if transit!=null:transit.modulate.a=.52
 	var text=label("RETURN RELATION" if returning else "ESTABLISHING PHYSICAL ANCHOR",Vector2(12,18),Vector2(456,29),14,Color("#a8d9cc"));text.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;curtain.add_child(text)
 	if not reduced_scene_motion:
 		var skip=button("SKIP",Vector2(405,255),Vector2(62,24),func():
@@ -3230,6 +3270,18 @@ func request_projection():
 	await projection_tween.finished
 	curtain.queue_free();field_transitioning=false;busy=false;modal=false;movement_dirty=false;movement_unwritten=0;refresh_hud()
 	if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),"PHYSICAL RELATION RESTORED" if returning else "BODY ANCHORED · V RETURNS")
+func animate_interstice_props(objects:Node):
+	for sprite in objects.find_children("*","Sprite2D",true,false):
+		if sprite.texture==null or sprite.region_enabled or sprite.material!=null or sprite.has_meta("KinesisProp"):continue
+		var key=sprite.texture.resource_path.get_file().get_basename()
+		if not KinesisOverlay.records().get("props",{}).has(key):continue
+		var original_size=sprite.texture.get_size()
+		var overlay=add_kinesis_overlay(sprite,"props",key,sprite.offset,maxf(original_size.x,original_size.y))
+		if overlay==null:continue
+		# Preserve the existing physical footprint exactly, including nonuniform
+		# dimensions. The original is retained as a recoverable static fallback.
+		overlay.scale=original_size/overlay.frame_size
+		sprite.self_modulate.a=0;sprite.set_meta("KinesisProp",true)
 func refresh_interstice_occupants(objects:Node2D):
 	var signature=JSON.stringify(state.g.reserve.map(func(u):return [u.specimen_id,u.id,u.ics.bond]))
 	if signature==interstice_roster_signature and is_instance_valid(objects.get_node_or_null("IntersticeOccupants")):return
@@ -3275,6 +3327,8 @@ func show_interstice_specimen(zone:String,sid:String,feedback:String=""):
 	modal=true;new_layer();layer.name="IntersticeSpecimen";bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#81a99b"),35)
 	layer.add_child(label(data_name(u.id).to_upper()+" / "+sid,Vector2(22,17),Vector2(436,23),15,GOLD))
 	var art=image(layer,battle_actor_texture(u.id+"-front"),Vector2(18,48),Vector2(180,139));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;art.name="ContainedSpecimenArt"
+	if not feedback.is_empty() and not profile.is_empty():
+		add_kinesis_overlay(layer,"experiments",str(u.id)+"--"+str(profile.id),Vector2(109,117),134.0)
 	if not feedback.is_empty() and not reduced_scene_motion and not profile.is_empty():
 		var reaction=preload("res://scripts/IntersticeReaction.gd").new();reaction.position=Vector2(109,117);reaction.configure(u.id,str(state.data.entities[u.id].affinities[0]));layer.add_child(reaction)
 		art.pivot_offset=art.size*.5
@@ -3838,6 +3892,8 @@ func set_carrier_pose(pose:String):
 	enemy_view.texture=carrier_texture(pose)
 	configure_creature_pose(enemy_view,"AWE-064")
 func configure_creature_pose(node,id:String):
+	for key in ["KinesisAction","KinesisFrame","KinesisSpecies"]:
+		if node.has_meta(key):node.remove_meta(key)
 	node.set_meta("CreatureArtId",id)
 	# Cache by actual source region, never by cached presentation state.
 	var profile=ENTITY_MOTION_PROFILES.get(id,[])
@@ -3866,7 +3922,26 @@ func set_creature_phase(node,phase:float):
 func set_creature_drive(node,drive:float,direction:float):
 	if node.material is ShaderMaterial and node.material.shader==CreatureMotionShader:
 		node.material.set_shader_parameter("drive",drive);node.material.set_shader_parameter("facing",direction)
+# The supplied 2.5D anatomy sheets animate only the committed actor view.
+# Missing or invalid art falls back to the existing shader and authored poses.
+func set_kinesis_frame(view:TextureRect,action:String,elapsed:float)->bool:
+	if not is_instance_valid(view):return false
+	var id=str(view.get_meta("CreatureArtId",""))
+	var side="front" if view==enemy_view else "back"
+	if not kinesis_motion.has_motion(id,side,action):return false
+	var frame_index=kinesis_motion.frame_index(id,side,action,elapsed,reduced_scene_motion)
+	if frame_index<0:return false
+	if view.get_meta("KinesisSpecies","")==id and view.get_meta("KinesisAction","")==action and int(view.get_meta("KinesisFrame",-1))==frame_index:return true
+	var tex=kinesis_motion.frame(id,side,action,elapsed,reduced_scene_motion)
+	if tex==null:return false
+	view.texture=tex;view.material=null
+	view.set_meta("KinesisSpecies",id);view.set_meta("KinesisAction",action);view.set_meta("KinesisFrame",frame_index)
+	return true
 func animate_creature_idle(view:TextureRect,phase:float,charge:bool):
+	if set_kinesis_frame(view,"charge" if charge and not reduced_scene_motion else "idle",phase):
+		view.scale=Vector2.ONE;return
+	if reduced_scene_motion:
+		view.scale=Vector2.ONE;set_creature_drive(view,0.0,1.0);return
 	set_creature_phase(view,phase)
 	set_creature_drive(view,.42 if charge else 0.0,-1.0 if view==enemy_view else 1.0)
 	# The silhouette shifts very slightly, while the actual anatomy does the
@@ -3887,8 +3962,28 @@ func select_battle_pose(view:TextureRect,pose:String)->bool:
 	view.texture=inverse_flame_pose(id,side,pose) if id in ["AWE-031","AWE-043","AWE-049","AWE-055","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
 	view.set_meta("AuthoredBattlePose",pose)
 	return true
+func kinesis_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:
+	var action=String({"strike":"attack","recoil":"hit","focus":"charge","guard":"guard","bind_reaction":"bind_reaction","victory":"victory","collapse":"collapse"}.get(kind,""))
+	if action.is_empty() or not set_kinesis_frame(view,action,0.0):return false
+	var home=view.position
+	var duration=.72 if kind=="strike" else .44 if kind=="recoil" else .52 if kind in ["focus","guard"] else .86
+	var t=create_tween()
+	t.tween_method(func(progress:float):
+		if not is_instance_valid(view):return
+		set_kinesis_frame(view,action,minf(.999,progress))
+		var reach=0.0
+		if kind=="strike":reach=sin(progress*PI)*direction*18.0
+		elif kind=="recoil":reach=sin(progress*PI)*direction*8.0
+		view.position=home+Vector2(reach,-sin(progress*PI)*4.0 if kind=="strike" else 0.0)
+		,0.0,1.0,duration)
+	await t.finished
+	if is_instance_valid(view):
+		view.position=home
+		if kind!="collapse":set_kinesis_frame(view,"idle",0.0)
+	return true
 func actor_gesture(view:TextureRect,kind:String,direction:float):
 	if not is_instance_valid(view) or reduced_scene_motion:return
+	if await kinesis_actor_gesture(view,kind,direction):return
 	var original_texture=view.texture
 	var original_id=str(view.get_meta("CreatureArtId",""))
 	var has_pose=select_battle_pose(view,"alert")
@@ -3926,7 +4021,7 @@ func begin_direct_exposure(site:String):
 	if not state.save_case():
 		state.g=snapshot;show_panel("RECORD NOT SAVED","The field record could not be saved. The ritual has not started.",[["RETURN",close_panel]]);return
 	show_direct_exposure()
-func show_direct_exposure(warning:String=""):
+func show_direct_exposure(warning:String="",motion_action:String="idle"):
 	var d=state.direct_exposure_details()
 	if d.is_empty():return
 	modal=true;queue.clear();wanted_point={};panel_done=Callable();page_queue.clear()
@@ -3951,9 +4046,21 @@ func show_direct_exposure(warning:String=""):
 		shadow.polygon=contour;shadow.color=Color("#08141a85");layer.add_child(shadow)
 	var profile=state.g.get("recruitAppearance")
 	var rear:Texture2D=texture("agent-walk-up-0")
-	if RecruitAppearance.valid(profile):rear=RecruitAppearance.sprite_texture(profile,"up",0)
+	var animated_rear=false
+	if RecruitAppearance.valid(profile):
+		var frame=KinesisActors.recruit_frame(int(profile.base),"up",motion_action,0)
+		if frame!=null:rear=frame;animated_rear=true
+		else:rear=RecruitAppearance.sprite_texture(profile,"up",0)
 	var recruit=image(layer,rear,Vector2(32,59),Vector2(150,111));recruit.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;recruit.name="RitualRecruitBack"
-	if RecruitAppearance.valid(profile):recruit.material=RecruitAppearance.material(profile,false)
+	if RecruitAppearance.valid(profile):
+		recruit.material=RecruitAppearance.motion_material(profile,motion_action) if animated_rear else RecruitAppearance.material(profile,false)
+		if animated_rear and not reduced_scene_motion:
+			var animation=recruit.create_tween()
+			animation.tween_method(func(t:float):
+				if not is_instance_valid(recruit):return
+				var f=KinesisActors.recruit_frame(int(profile.base),"up",motion_action,KinesisActors.recruit_index(int(profile.base),motion_action,t))
+				if f!=null:recruit.texture=f
+				,0.0,.8,.8)
 	if d.artifact:
 		var socket=image(layer,texture("return-socket"),Vector2(276,100),Vector2(163,68));socket.name="RitualSocket";socket.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var anomaly=image(layer,texture("return-switch") if d.artifact else battle_actor_texture(d.species+"-front"),Vector2(298,67) if d.artifact else Vector2(275,61),Vector2(112,88) if d.artifact else Vector2(178,108));anomaly.name="RitualEntity";anomaly.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -3988,13 +4095,20 @@ func commit_direct_exposure(command:String):
 	if not state.save_case():
 		state.g=snapshot;state.last_message=before;show_direct_exposure("Could not save. The action was not committed.");return
 	if r.status=="active":
-		play_action_effect("field-scan");show_direct_exposure();return
+		play_action_effect("field-scan")
+		var old_r=State.DirectExposure.replay(snapshot.directExposure.active)
+		var new_r=state.direct_exposure_details()
+		var kind="exposure_physical_impact" if int(new_r.physical)<int(old_r.physical) else "exposure_psychic_impact" if int(new_r.psychic)<int(old_r.psychic) else "exposure_recovery"
+		show_direct_exposure("","brace" if command=="shield" or command=="ground" else "stagger" if kind!="exposure_recovery" else "interact")
+		add_kinesis_overlay(layer,"exposure",kind,Vector2(110,115),116.0)
+		return
 	refresh_music()
 	clear(layer);layer=null;modal=false;load_map();refresh_hud()
 	if r.status=="bound":
 		play_binding_feedback("bind-accepted")
 		if not r.get("artifact",false):play_one_shot("acquire")
 	show_panel("RESONANCE ESTABLISHED" if r.status=="bound" else "FIELD RECOVERY" if r.status=="blackout" else "WITHDRAWN",str(r.message),[["CONTINUE",close_panel]],"return-switch" if r.get("artifact",false) else str(r.get("species","AWE-061"))+"-front")
+	if r.status in ["bound","blackout"]:add_kinesis_overlay(layer,"exposure","exposure_binding_seal" if r.status=="bound" else "exposure_blackout",Vector2(240,119),150.0)
 
 # The caller must commit the associated native event before invoking this.
 # Only silent founder-authored excerpts are used; the current music director
@@ -4385,9 +4499,17 @@ func encounter_sprite(parent:Node,group:String,id:String,visual_size:float)->Spr
 func affinity_tint(affinity:String)->Color:
 	if not ORC.record(affinity).is_empty():return ORC.tint(affinity)
 	return Color("#9edbca") if affinity in ["Resonance","Broadcast"] else Color("#e1d4b4")
+func add_kinesis_overlay(parent:Node,group:String,key:String,point:Vector2,extent:float)->Sprite2D:
+	var effect=KinesisOverlay.new()
+	if not effect.configure(group,key,reduced_scene_motion,extent):effect.free();return null
+	effect.position=point;parent.add_child(effect)
+	return effect
 func begin_signature(move:String,origin:Vector2,target:Vector2,tint:Color)->Node2D:
 	if not SignatureTechnique.TECHNIQUES.has(move):return null
-	var fx=SignatureTechnique.new();fx.configure(move,origin,target,tint,reduced_scene_motion);battle_effects.add_child(fx);return fx
+	var fx=SignatureTechnique.new();fx.configure(move,origin,target,tint,reduced_scene_motion);battle_effects.add_child(fx)
+	var overlay=add_kinesis_overlay(fx,"moves",move.to_lower().replace(" ","_"),target-origin,112.0)
+	if overlay!=null:overlay.modulate.a=.78
+	return fx
 func finish_signature(fx:Node2D):
 	while is_instance_valid(fx) and not fx.settled:await get_tree().process_frame
 	clear(fx)
@@ -4491,7 +4613,11 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		play_binding_feedback("bind-field")
 		var original=enemy_view.modulate
 		var scan=create_tween();scan.tween_property(enemy_view,"modulate",Color("#b3eadb"),.50 if not reduced_scene_motion else .12).from(original);await scan.finished
-		var accepted=bool(r.get("bound",false));phase_label.text="RELATIONSHIP ESTABLISHED" if accepted else "FIELD UNSTABLE";seal.resolve_success(accepted)
+		var accepted=bool(r.get("bound",false))
+		if not reduced_scene_motion:
+			var side="front";var art_id=str(enemy_view.get_meta("CreatureArtId",""))
+			if kinesis_motion.has_motion(art_id,side,"bind_reaction"):await actor_gesture(enemy_view,"bind_reaction",-1.0)
+		phase_label.text="RELATIONSHIP ESTABLISHED" if accepted else "FIELD UNSTABLE";seal.resolve_success(accepted)
 		play_binding_feedback("bind-accepted" if accepted else "bind-rejected")
 		if accepted:
 			if available_music.has("acquire"):play_one_shot("acquire")
@@ -4522,7 +4648,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		else:
 			play_action_effect("field-scan")
 			var effect_art={"observe":"Memetic","sync":"Resonance","field":"Broadcast","guard":"Altered"}.get(str(visual.get("effect","")),"Neutral")
-			await actor_gesture(ally_view,"focus",1.0)
+			await actor_gesture(ally_view,"guard" if arg=="Guard" else "focus",1.0)
 			await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper(),effect_art)
 	elif kind=="last_call":
 		await actor_gesture(ally_view,"focus",1.0);await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e7da"),"VOICE RELEASED","Broadcast")
@@ -4611,11 +4737,15 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b9ddca"),"QUIET INTERVAL","Broadcast")
 	battle_animating=false;battle_menu_mode="commands"
 	if state.g.battle==null:
+		if not reduced_scene_motion and r.get("won",false) and not r.get("bound",false):
+			if kinesis_motion.has_motion(str(enemy_view.get_meta("CreatureArtId","")),"front","collapse"):await actor_gesture(enemy_view,"collapse",1.0)
+			if kinesis_motion.has_motion(str(ally_view.get_meta("CreatureArtId","")),"back","victory"):await actor_gesture(ally_view,"victory",1.0)
+		elif not reduced_scene_motion and r.get("lost",false) and kinesis_motion.has_motion(str(ally_view.get_meta("CreatureArtId","")),"back","collapse"):await actor_gesture(ally_view,"collapse",-1.0)
 		finish_battle(r,enemy_id,kind)
 		if r.get("won",false) and not r.get("bound",false):play_one_shot("victory")
 	else:build_battle()
 func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
-	clear(battle_layer);battle_layer=null;battle_controls=null;modal=false;if shown_map!=state.g.map:load_map()
+	clear(battle_layer);battle_layer=null;battle_controls=null;kinesis_motion.reset();modal=false;if shown_map!=state.g.map:load_map()
 	set_partner();refresh_music();refresh_ambience()
 	var title="ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
 	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)

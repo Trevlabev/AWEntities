@@ -1,0 +1,2391 @@
+{
+  "schema": 1,
+  "source_commit": "21dd093e380f0d1aecc0b702292fceb9b8f77a83",
+  "species": {
+    "AWE-001": {
+      "name": "Whisplet",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "123d23b280f2683103eee540e80284aabcb856abae829b6fdc8f107103253eae",
+              "runtime_sha256": "1fcc715df2c35b3f8a656ff30e685f01d6a08bbbe93def726f002529f80dd976",
+              "bytes": 170276
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "05ab36d901d2dcfc432312d621d3ebf212e1704ead16cbfa94b8779b26bb0c7d",
+              "runtime_sha256": "9864ab546f691a7117d334b3ad8fe845d09bfe15e08068b61b0975f530c43b42",
+              "bytes": 172308
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "214d7f5ef17e3bea82e0d2430cca43cc5127611cc802e0998c8db4f6c2a3b74d",
+              "runtime_sha256": "94fedb01e31c1fcc30aa88d3e02d2e7a93dbb835047fe5e4067d2ec879a74478",
+              "bytes": 174194
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "e34b31c17a62f544387438563054cae85f3f066e21c3a4ac1ae7c697d47201a3",
+              "runtime_sha256": "d5a887861f5bcaa57a67e360ab624d08f78acda6bd99b898fee99701e17919cf",
+              "bytes": 168500
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "865c2be62fdf072677c16b7736d7d11dd50fe9d22cdf1f6533a9c3c38cee3871",
+              "runtime_sha256": "2eff45dbcba501227500e2d0383342804239be1ae044ce021d2887480ef38d50",
+              "bytes": 170648
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "9d968868226fd92480a19347870e2c47dab4b473395d0a9844f12eb86a59e677",
+              "runtime_sha256": "b845fcf91f184b79062142fc8b77fe99884cdc95730d3503c4b207c4ebe207b7",
+              "bytes": 169262
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "ca5327ca8bb15cb542c2e5c740650eb1b5b1cb3b449802b7491becd233277f72",
+              "runtime_sha256": "34d40784c5720244782b29261492019cb06464968ce20b3a72d23bdb2cff247d",
+              "bytes": 168412
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "eb79e8dac3977fc77862002cd5a8759e316606247802e6f8e21e51cea45163e9",
+              "runtime_sha256": "ccc56f2eb5d04ee9f601a6f3ff523cf74b06567d048f3dc5262ba34f322c74c4",
+              "bytes": 178574
+            }
+          },
+          "crop": [
+            56,
+            27,
+            209,
+            268
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "1e1bab9ed6f7fb1d9224a5dce03a5dc5f0dc12b538766c0db46a53086b59e5b8",
+              "runtime_sha256": "17fb913bef303e992105bc308035c5144ff55601ea1e7e80d8729efe9b1c1f21",
+              "bytes": 173010
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "0b205ea2eca8d7d50f3b4830840b0db5636b2be2249d216857ab9632f94b0dd6",
+              "runtime_sha256": "6791d4a35d8ce44e1b78f051b40fdf3de5b8d6a2ce41c2eb5f430c2ae6d19110",
+              "bytes": 173456
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "874537d0f611c72b4957e828f614b844b9d5ec66fb1954496f5377dd6ed5587c",
+              "runtime_sha256": "b2bb5affa5c4af71560fe0e7d0afda355b99e54cff7866f8bd9d58c5145ccd4b",
+              "bytes": 179184
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "cfd2833eb683943ac904ff37ea7de561f8ea7ab521c72a37c0a6c5b2daa53f5e",
+              "runtime_sha256": "d6d5c20456867655543e1fe2d65de39bcad4470b6500534ca3871f8203555056",
+              "bytes": 170456
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "38bbcf250014105e0b5b4242ead4e0eff26e4149ad6acfb4226495edd9075867",
+              "runtime_sha256": "45d9de28cf1a2ebd7d80428c091bf8e117da98a60cb9021a5a1665c67c6f2d91",
+              "bytes": 171476
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "72c834e2aa433240f187a9387b96eb47fad3c473141243ac71e9b9dee798cfc0",
+              "runtime_sha256": "dfa65bd20b75be71e69120308fdd185ccd2d8ce98e2ef3d4b0182fbfaea09e5e",
+              "bytes": 169128
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "0a1e9e36d5a710208c54dc213a0dd19d4d80e89ef5ed1481c61c2da8bd9ff245",
+              "runtime_sha256": "bb3aae71bbabc9c5942ee50cd81809f8709cc9da9d2d519f3b1213f402437fb1",
+              "bytes": 172530
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-001-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "74801011446c2fa568819a6eccf8c7cbe9ffae36552622d67f2ab3fe2ac159e0",
+              "runtime_sha256": "36ad3ca4771fc58115f304fd6e3d5b47b297b243e997066a26b47fa3a8440b34",
+              "bytes": 173528
+            }
+          },
+          "crop": [
+            51,
+            23,
+            218,
+            274
+          ]
+        }
+      }
+    },
+    "AWE-002": {
+      "name": "Choralis",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "196ce34ea9aaf95fc736325d82af4f2121770f6adbcb50ecad661efa8dfc72be",
+              "runtime_sha256": "bdbdc4bc0844ccef7d9f6d5a4dfad5483585849f1870df35fa73a3963226f111",
+              "bytes": 192850
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "09f100bc0fb3201dbb6d5ddff8b321f0b3342e6c0ef66b1dbbfc28b25160547d",
+              "runtime_sha256": "57cbdad1538631404bdc60fb972dcfdcd8f63a258a706c3ee98a58d7b46f50e7",
+              "bytes": 190998
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "f7f5403881f28fbdacc1fd60b42088ca13dd7a8f46ffe74c6b4ace32cff6bc6b",
+              "runtime_sha256": "34d9eed13f90a3f616545274c13434cf48312e156dbeef15a2e962192d9e5d9c",
+              "bytes": 197038
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "34f32f518a66fdb8c464eab0b26cf5d479f7b50b784be9f4952ac9eb0c63b737",
+              "runtime_sha256": "707c0eea7e51c6e559311d256da6a5160459ef091be18ad73f79ece6f057283d",
+              "bytes": 192016
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "4a07f556382c5521eaa1d1b0c4e283b380b74b24bfdaeb5defd88545b27e7d09",
+              "runtime_sha256": "5adc9b2aea5f65dc04f441e29a5d633c2f8a7e4c26cb4f0b89fbfdd3e2248d41",
+              "bytes": 192930
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "654e68aa096620f318dd662a0159fa05fae6723a9ba2d6086bb6db907e3b32bf",
+              "runtime_sha256": "9249928aa1834c1dcb71d9e46ff76ec7e478f116ff582bf8deac60553c89b1fb",
+              "bytes": 189784
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "c2c54537f63847a88734b4ce87ff8b8d64e77a1c5b4d1f13d31f349d8e5f8e1d",
+              "runtime_sha256": "9ea128bb37b0532a485fcda60d2b954b3adfd91aa7734fed6bebfb97893ea1ca",
+              "bytes": 192286
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "49d41238824bf430f92c711508b96939e4791c016ca36d78e8800ff943fd0997",
+              "runtime_sha256": "b2fe6f31810dfb453d02f843d39e5da4d6c09da822ede42f45666bfeeb90e8f5",
+              "bytes": 192724
+            }
+          },
+          "crop": [
+            32,
+            56,
+            261,
+            236
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "1b0ce5196d89f26e6b47032a38d573780be59ea84a6a359b1fb58a2d5525185b",
+              "runtime_sha256": "c5e93474170c16f1a8aef8dc7a15799f65ab781f481e804dc41414407b732bb4",
+              "bytes": 182096
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "04fa5f293a154abed9031c93ea14a8072e8aa5272c5cb67f508083abe4e64533",
+              "runtime_sha256": "67a499dda37cfd526e93c5920b9929461f9b962319185ceb74aad8f7e97967d0",
+              "bytes": 179566
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "b9d4adf57ee4e1010c95cc1857ec01790d8daf2c8b1e324ea1fe81201d04e3d9",
+              "runtime_sha256": "8272c2e2777f548d1c23a4971c66d02f1cfaef87a5485816819f95b281515242",
+              "bytes": 186028
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "066d2febbb5e552f209b69719694411214647b77574f1c9bc9d7c871b07ec7fb",
+              "runtime_sha256": "d5f15d3e0c24415f29c3a192e689c4ff7d143188943149ae5da1faaf14b570e7",
+              "bytes": 181536
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "04f7b7866763676b4e91a08fce3b45e5b199ed395f7bb8eb103fdb726a282a2f",
+              "runtime_sha256": "0f3ce6239dce6e4697c59e436900452b30e3db7694be313a61a5c9759188c41b",
+              "bytes": 182530
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "d299e07672e381238c4a9541935d10a0f3a57eadab01a0112c87ec88c0aedf10",
+              "runtime_sha256": "b61ecab8bc29331a325c3aa515f71335fab9f0861eca411583a7622b7d0988a4",
+              "bytes": 179602
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "d49db78ace69d73f169e1c78775521215e28a85310317b3e49d8da38f5945653",
+              "runtime_sha256": "9441a37a573c47d0eefe6c08df5f48acfc258ee8442b1bf6ff4bedee16275936",
+              "bytes": 187054
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-002-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "c65d324851eee654e4a6f065f62604be7f541296ff4a47acfcef597d063cbcb5",
+              "runtime_sha256": "564f35f8f13d1b9595bda2ff6cbec8414d5b36a5de759b8834aec0b5561471a5",
+              "bytes": 184532
+            }
+          },
+          "crop": [
+            23,
+            51,
+            270,
+            243
+          ]
+        }
+      }
+    },
+    "AWE-003": {
+      "name": "Omnivox",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "7dedde348521f1c7450a0006bcaf0374b65443ba1fb2cdfdbb02accb02762a20",
+              "runtime_sha256": "f1e318fef355abd05c7a0fb9e185d9e22cdbf1a654c64c6cdf3d0ea0280000b9",
+              "bytes": 252918
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "6b8874936140c4d36429e1afa2108b4a57e59c06e4f92e637f084719e134b60b",
+              "runtime_sha256": "df7425e07d7e34d21a798c6de24048ba2270522808ad0bb2695cdc14566953c5",
+              "bytes": 251100
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "d4d75dae319bd3a01f376dae41231b4bc5626b0ff95b2e9fc8b8c87da2e94b3f",
+              "runtime_sha256": "76543ea7ec7c9febc9d65f37004820122d8ac884c26c33997e24e448787f888a",
+              "bytes": 259158
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "a4b74fb714b63810fc3630a292fd2df03e7937f72b8a4c51b99652f631b5c6d2",
+              "runtime_sha256": "1f311d0d76482ec75e7b3fb60cf883d7b59ffe7923e4c67976c9a6ad35259388",
+              "bytes": 253960
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "826f12efda0798e68576fc196a7f9bc67573e38b95247f9d3f04b0947d1818bd",
+              "runtime_sha256": "0517b26a6e75e6810de4f65cbf378bcbade86fd0b2696c7db334b0f5adfd75ec",
+              "bytes": 253534
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "f875a4e5d7337597f62fac113c81ccf2190178bb33b51d1f2be58249eed10c37",
+              "runtime_sha256": "f23f630a155913293f00b142df106c30b89b2cb2153313645fadd3da2c22fa76",
+              "bytes": 250490
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "5902e8fe5dd62b6124f9f5ac0fc2f5d92f8cbbc2247e77fc10b030b298571355",
+              "runtime_sha256": "c3b705680bafc14fd3fd7968354b1e0e466c1df577a8c8e8bf0b7c0f3535df49",
+              "bytes": 264208
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "7b0c8c50caac5d02a1bb936d0974ece2eff859979ec4dfe0e04a8d95d1178f1f",
+              "runtime_sha256": "56a5fbc1f6115f57546296ca9975cfb13a101f327116973ad01fbeb12e5ee968",
+              "bytes": 264946
+            }
+          },
+          "crop": [
+            27,
+            28,
+            266,
+            261
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "814719e39eb2c31aff274ae4ad9416ffdab921540909bca44cab6fae0c4aa4a3",
+              "runtime_sha256": "8b7c11d1103a87ec4894e1b5a60b53737a6c7135bb904b5da4632447afde4152",
+              "bytes": 255262
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "7e0ca8ccd12c1cd76428de5b11a43017e9168512dcca01dfc45cfb5e4ea372cd",
+              "runtime_sha256": "d771c291f8fdbeb7d5cdc826cb9fb58f40493475b1cd9d85b53cd182ca511a74",
+              "bytes": 252828
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "4312c6724a3453b71b8cb335612e59b6eb7bba2d8d8286a943bc33ff00bef58b",
+              "runtime_sha256": "091d2e5dcc3ba22f3d9d7c4e9f25a44ee445234047ecadfa1fcdf79d77959a79",
+              "bytes": 264498
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "cb2b83c0b1a22525b17521c9cbf9ae4d210dfc66ff382f287bf29791257bc470",
+              "runtime_sha256": "a0b636719b0ad6a9c6058ad79cf8ef178b9084035b5f195ce7160bb4b132c072",
+              "bytes": 250940
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "54dbe4d66f629407ace944483a972614fe886a37bfa3352f75712dd17a3ccd0b",
+              "runtime_sha256": "4b8f03bbc1514a7a6c7e273599d16994131995a60e1f5db1acd6088c566668fa",
+              "bytes": 243108
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "0a14f96e4b48e5c3c503e55a35955250ba3abc2c5f05d5314255864463ab6fd6",
+              "runtime_sha256": "a5e5b76be1f5fb58c7893dc146fcf275e51cff608e88809fdb60f479e101de8a",
+              "bytes": 253594
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "2abe94bfc58da949d9af94300aa08cf6662f5898ee7efbd0861d4f9cb6cfb348",
+              "runtime_sha256": "d004c8d06485fb7bb5106946f70b51df7c27e32aa683c01810dc554bfa181064",
+              "bytes": 246668
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-003-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_01",
+              "source_sha256": "bc85780d3666eb4e3068dd076d2d6a276cb7d5bab7a0bc745f0c263c089b0dfc",
+              "runtime_sha256": "0a42ab06bd84280a473ddccf9d7b4ecaceb6fbd75ce3ec01806ceefec3abcbf6",
+              "bytes": 256564
+            }
+          },
+          "crop": [
+            25,
+            23,
+            270,
+            267
+          ]
+        }
+      }
+    },
+    "AWE-004": {
+      "name": "Motif",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "8b60bf6692b2442e4189c28c110da1a3ee9a8025df233f9d512912deddd11cfd",
+              "runtime_sha256": "5392cf77eae0317ad18cc7700671bb4e09a40687d577602f3fdac5329651d9f5",
+              "bytes": 223094
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "3b51bfba4e81b11661536b0f2114e099fcb4a79f878ff85ecd2e54c77ee520f8",
+              "runtime_sha256": "132be4329c7f11a86405591207e9b625d5de608e4e21d50107f170e4c594f90f",
+              "bytes": 227044
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "6e2cd2e15f574a25385b765c0315f5f50d7cfcb0ab69dc65a6af32ac147f030f",
+              "runtime_sha256": "2c083d13c8840594013c6bef7447a53eff3bbe65b6105ce900a0545872d7abe8",
+              "bytes": 229848
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "5cd81eb1b1a1aeb78275de4d171410618ee7a00ef3e9aec1098cc956667011c5",
+              "runtime_sha256": "dc7b0586f36e6d13a15468a8179011adb19cb6cbdd3f4e07a304875a46694693",
+              "bytes": 227052
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "8c4bf716aecbfbd21f2965ecc72c43ccf1a1630b670e9c9e958f5e6f88b52284",
+              "runtime_sha256": "2edfd8478474c19e6e0fcc9740308f9926feb186ef801db7732cd2263e32728a",
+              "bytes": 224950
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "4ac94034b5e8ede2efddb695ff5f49f4f3964efa2e4c8d6496cf94fe061e65a5",
+              "runtime_sha256": "00eac007eb675e6a07bbb5d79ddcbd78cfda2db56a75c5082923ed592bb087ee",
+              "bytes": 224362
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "c3db30a49a25876ae6a5367e9dc5ecd6ea71cab76fec36037d895c3126175180",
+              "runtime_sha256": "98913164b580b17243fa283c81c884678a24c693b5b49a0a271e645936773b38",
+              "bytes": 229556
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "607f2cf19abe7b0fdbf5deea0007ffed8587a8a38c33f17b4fc0962e3ca5b5c0",
+              "runtime_sha256": "a669b0c0ffd3fab6bf45bbfabe768652c6aafdfd492d0e38f0fbf0fe224100ac",
+              "bytes": 222952
+            }
+          },
+          "crop": [
+            46,
+            76,
+            225,
+            216
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "2c646426915e0eccc390246c85885d1f1dc513173b9be543e373b5ad7eb06370",
+              "runtime_sha256": "8a3d40680209b6885ad10f7dcd83ec68679a03bcf1c6fd2d959fe44f261ebc76",
+              "bytes": 216630
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "12167def24b3447ac96a42a17de25bcf923c9d6aac40031645ececa1fe4204ee",
+              "runtime_sha256": "4d9fcb54fe46f1958bf948b6455a8cad5565f5f1264a14d63dacf1b2048462be",
+              "bytes": 218754
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "efa092de084e6a7dde0f55ab6d319957a4dbfcb2d6156b333e835137b5e89a80",
+              "runtime_sha256": "30f9f7b5f0812db1081bc52ea55ea717edd88c7d3d44f35b702586163249fa1b",
+              "bytes": 221966
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "dcb8cf0e4c3d5a3431932abccd5350b7b334696d541753193bcbac81c87bd052",
+              "runtime_sha256": "009624bf9e13e2d16156753f67dae1406e31c4ae86fe082b7750b229d104ff23",
+              "bytes": 219572
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "9562f10a80d26d0b698c4cdcca0f2c25d38e79a937f292e89cc97f316c3c2f1c",
+              "runtime_sha256": "7e439952e38660b51f69403079fa5ee40eeef089229c23fcb2687a4f4032003b",
+              "bytes": 219260
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "56ddba51a145299ee7a0380033d14d03b6de865e35f2896199c3455d1bbbd0ef",
+              "runtime_sha256": "7ba82a594ffaf71b24a098309f40368c2b33968f5e8c7042e8c05f51f1f3d2ac",
+              "bytes": 221396
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "c3971384204d1358bf6e01bccad113b648b914cc6960ed8f369db72e309aa203",
+              "runtime_sha256": "5fac6d840b4a9b3cca3a7f413bcdabb7b1ed8e9ac1bfc76a425d582950d8d038",
+              "bytes": 226218
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-004-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "82259f5ee47bf3e930c408ed8a1f551246ee56730f4fa98354bb23ac4247ea83",
+              "runtime_sha256": "534c3c9b12202527b124ce768d545af7f9c225f9f9236d56acaf6213e4cc6ca8",
+              "bytes": 219330
+            }
+          },
+          "crop": [
+            48,
+            78,
+            225,
+            212
+          ]
+        }
+      }
+    },
+    "AWE-005": {
+      "name": "Lattix",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "507ad4090e442e57db02d48bc46b7a1bae882a259ec59d16977c3976114d0629",
+              "runtime_sha256": "bf8f8dbba37a7b0e54bb42d976e7f06fcc579fb03c9db4cce379e1747ed00675",
+              "bytes": 307730
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "0056152c1be3bacea1635e5044a3f71b5609a94335fedebd72ed9d5d27b52db9",
+              "runtime_sha256": "eac9f99362bb6d1b37aa4386d2d15fed131965aa6f3c387c705806e479abaf9f",
+              "bytes": 310924
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "a8b7925a5703176660db52bc6af72a2976ec96e2821d9ddf0b847a0eb6543286",
+              "runtime_sha256": "bf69f911089c2a6521c68c6d8c480c32b86fa4eebe7560ed4d11c7499a229e10",
+              "bytes": 309002
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "8cc30fcb8492781725d1e7ed1e60ba0f381b63816c1a81edc047353f566cbf5a",
+              "runtime_sha256": "19c33142c427e4fc0709a31b1c20c749e2a9adbbb5ab56b92d3c0d47b41e2bc2",
+              "bytes": 320104
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "535d1db344943e9a55657bf6736d74b28474b798e563a444d733c5e08733c12c",
+              "runtime_sha256": "a7e0b188291af96e66c0fce34f34a96c196641cecd7bb2b0a8099f30e6968eb3",
+              "bytes": 307722
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "a4fdecd420bce4d9359087b5a076980384037cae43269c56ef2125e4400baf57",
+              "runtime_sha256": "4556968dd8851833438b9d31cd446102884ce27a7abafd4f91dcc32c74a1b3c9",
+              "bytes": 311626
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "c44d7080eee2dec493a0cae9f162c928a289b8f239fbcaac463ff35da6d6010e",
+              "runtime_sha256": "43182d995f0fadd126a2bea3353ee605bd9c2ff04ee38a13198cd7746b926aaf",
+              "bytes": 315344
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "cd75d0b6d06b9794eaae5df14e71a0ce57ae142a18ba6f24b849612ecee7d8d7",
+              "runtime_sha256": "c8eee231d8e045fc3e1325c11c4cdb3c74f2aee3836b35c9d2db0e773b77257d",
+              "bytes": 307328
+            }
+          },
+          "crop": [
+            52,
+            37,
+            216,
+            256
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "dc92e31f74ae8ec6b040273853ab04f8820b2c9f01b0fe0667c6242ffbf14747",
+              "runtime_sha256": "10869e92d3f587dec806affa2b89978800aa4642232812a8ee270fd8d5d81b5c",
+              "bytes": 296464
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "8ca0f21e33a8dacbb6a456e4c830ea12725875e35115dabf72f4b91c4560b4d8",
+              "runtime_sha256": "eae8cff6c6255dbc5d932b3dd85cfb4a9d94e70588798e12b8808d2f0b2fed39",
+              "bytes": 301846
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "1261beb2deb5eb2ec3bad0af7fb1aeac1677f01857178dbf34947ff8985bec73",
+              "runtime_sha256": "823c0a4ce7f3f5fc521c8772b652d8411c98d952c58eb02a6976af68d4eacc62",
+              "bytes": 298486
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "f3f0234e4b6dbd233b4e4d3302fc8338a5c0a6ff60c877df3bad7ce60b611309",
+              "runtime_sha256": "d927043b149f4b5649fd7989284fda96e8d8e54e2e1270328010a4229aa0b362",
+              "bytes": 303142
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "b5db4e13b632e85423522728f234373354b4c96b56d0e601b867ef4ce7210eae",
+              "runtime_sha256": "bfb699125a1682b03cb2dd7e86eb449945ea5409635e42af65aaf3582933bf1e",
+              "bytes": 299116
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "e40549bf6a36a0e17ee5411abcd994460fa7bbb1a6ff758319ca42e7444dfbd7",
+              "runtime_sha256": "02151f377fe3939b3a2148d1947da6de0aa41427b530c78f9217cc7ecf22c049",
+              "bytes": 300920
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "73d326b0ce4b6461af5c5603fd29038998ad98e0872959191c6d897d1675aa33",
+              "runtime_sha256": "a19feec58007716cfc75ef5b29db4a4fc303f682e9cf157e6c26657cd3debc35",
+              "bytes": 302784
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-005-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "5afbf6d64a383add02486f1272ecc75c2d5c597b838b582ee6f6827e528088eb",
+              "runtime_sha256": "93cf3f33a8c2f7cb637a98d287f6fe04f0805ade5773279828361c0673e5ed66",
+              "bytes": 294144
+            }
+          },
+          "crop": [
+            48,
+            37,
+            222,
+            255
+          ]
+        }
+      }
+    },
+    "AWE-006": {
+      "name": "Aurehedron",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "3a03c8ce845bcd9921869d008b1f405a9727bc7dd2dc330bdb45bca0fccfe810",
+              "runtime_sha256": "a5280abfdca49721f9dda25b2d995788c4b3aade52efd3819402fe89c96db486",
+              "bytes": 428646
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "d0a89f302cb1bbc71850f20d7158bf9a84a765712c911bdacc70b436c11129d5",
+              "runtime_sha256": "e7f36d4cf0c31cf3c46a9e5a61fb1b832a25771e025adb734b4a3415ff6e1c0d",
+              "bytes": 431634
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "a0fba7e873e7e2bcc8f42b924ce5c43c0b67ad432b2824f1876f414b77c9b632",
+              "runtime_sha256": "c5cf4c1b2f94f87ab402d2b035ceb60c3ce4f2b2a5e211da49f6b58628a7f366",
+              "bytes": 437620
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "7b05a807a20b658869c9d02f1d528980714265ab1f73e2441a43a752ce6f9abc",
+              "runtime_sha256": "8296dba60a76f3683bc445cee4ab7e481213aee3319cf0793c111b2c52e83822",
+              "bytes": 435126
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "d049a7da9d2f6c35f41e1d99e7fd48f0e8ffffe0a630268cd2160b91cae94052",
+              "runtime_sha256": "18e5521bbcc3e7c793ea706ca356c07c0f971d4977db69311b481e43cd1f873e",
+              "bytes": 425740
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "4edaeb9d15120a2b8b88ba7ec97e4a96552c0309a9e61d7306c891d60acd0054",
+              "runtime_sha256": "ce04a9efb47e84b9af0570acee0a849fe32e755132cb14516413d171e7f8c9d3",
+              "bytes": 434670
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "9a521280c6d6d061678e6167c2f8c3084d47541a1b0f0bc4cecdc5421ea7eb91",
+              "runtime_sha256": "bba34e4b5e6cf6128a3762c6ba8374a2712325f9636e2dd9daa7b4e5c3c97297",
+              "bytes": 437354
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "03df7cb43a929aaf01932db69805a0fb60533fe5d0d5596759f1f0acd76f4e0e",
+              "runtime_sha256": "b6e790b9ce11f935bdfd349b56337de1cc7198c5c2be10a34cef30ed1f1cedff",
+              "bytes": 419942
+            }
+          },
+          "crop": [
+            20,
+            31,
+            278,
+            259
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "a5e721dfa5873fbbc98dee129316ecdbc78e8e75469a769bcc124182c4db253e",
+              "runtime_sha256": "6bddcdc92c7168de878e8e4f4e2d6abe06bb1f42a700e34446de6467ce38c6af",
+              "bytes": 394000
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "c8587c50d41c948140e592f4d80c77a4d8851050314d111b4f16313f5ebb6a9d",
+              "runtime_sha256": "a351e32ee6d299575d38091d0c7b102e8b93250f70a6748ce5275fc466db870d",
+              "bytes": 390970
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "08040e866ef39708ced04199df6fd66156eea7ac4843db3ca51375bd100bc8e5",
+              "runtime_sha256": "918f009fab5446c36a4a9a89eee6ae7b8f587ac35ad0aa58111b25e709f0dcac",
+              "bytes": 391988
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "990215c70898829cc8afa8f0a705feab65b031b4b8093142b46fbfc94f0b6c9d",
+              "runtime_sha256": "0138823a6134d689f5c8a23e2e8a27da8f08143344cc328e3274e906deac0b92",
+              "bytes": 397486
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "793238b6a4fc62a55bbe945dcc6f17ab91d20202af89e2efcd342a71bb475bb5",
+              "runtime_sha256": "014b106b2a48daa377111379ea3247aa1eb002cc7d1b6fe0679978c20ab4af58",
+              "bytes": 385132
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "8da2ac72b1411ddaaf3dcd33242bbacfaa6a2fa2a1b88021781400f6830337bb",
+              "runtime_sha256": "8191fe11583afc21ab0add284ebb354fa94c2918bebea7c783ecf7e277806948",
+              "bytes": 394256
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "25500aa74164d56724c5302c9f507018cfa5c1690c8d2780b1bfb0e0df2bd36a",
+              "runtime_sha256": "e87a42fbb157b79364d08b5c16dd00e24c982763399c5b9adbc754de01f7cd70",
+              "bytes": 398352
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-006-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_02",
+              "source_sha256": "82dd828442c5b5a44f48c13885c433372114c87082d9a70e5a295cb17b45d3a3",
+              "runtime_sha256": "15e42d7c7f03fd86c540ec4c17b50ec2914d5e2f7b6a7f0c383d324dcdc3484f",
+              "bytes": 385836
+            }
+          },
+          "crop": [
+            23,
+            42,
+            272,
+            251
+          ]
+        }
+      }
+    },
+    "AWE-007": {
+      "name": "Facet",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "323fa23f82d67856ae35cf28dcd6c0735567ee0be0981c09f83452b6f94be576",
+              "runtime_sha256": "380a33915f31b4c126146f6f063e661a0d9e0e61f258ea415bb486a6c8633b98",
+              "bytes": 163774
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "e3cab96369498ed58d7cae376ef35372cbbe041dd2b65c52cf66e84681fb185a",
+              "runtime_sha256": "67fa9d36307d91448bacec9e92ade47320e3c6a2ecd38c2fa0c770173904aa83",
+              "bytes": 164602
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "248409bdbe3fb831f7464fc8ed9313a394e376d936f107b5a95f734220ff5add",
+              "runtime_sha256": "c664c2a926da49fe12107297e2f9aeac2f4398a4c2c15d2dce5de5b032a3b65f",
+              "bytes": 166886
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "9e0280d4dd88dc0b66c4e94ddf2972b7435dc7fd9535c1107a9a37ed444b6c19",
+              "runtime_sha256": "6b17ef020d2225b67ff46fd34d0c45fca4b5374a96d15eaa7f03387fa260c59e",
+              "bytes": 169216
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "9fce7caf892c0ca8e190eb476c8d2e3cea7f3de7d9a526cf4dcbe2d22f6a4c87",
+              "runtime_sha256": "9468f2f903c89897395e357158c7adeb32f2eeedd01fb0d8b5dc6d45e4af6695",
+              "bytes": 163426
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "cd7d5fd2c6a88aa8c2e1102aa0c465ddb350c57fb226133d7b293c58e768ce17",
+              "runtime_sha256": "ff7403667ebacda2c042e2f59e7e07b92f14caa94b3f5f19e91a8d21bd35c653",
+              "bytes": 169700
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "62466533e48eb0c81f90745fb72988f182eb1e6b28f18357dab61cbf2e964868",
+              "runtime_sha256": "73dcfd08a9106ed4664c06d478a2aa0ae85e80fe467a9d7c1b6ac4ffd8bf4ea0",
+              "bytes": 167982
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "b1c97c17fa6fcba82c3cfdbe70c85f3fe18cb04332d394987da8290b837ac4c8",
+              "runtime_sha256": "ea7df343add60d02bf80ce57bdd7cd8f3b39ab7ba4d531b3de2ed3241161e8df",
+              "bytes": 163636
+            }
+          },
+          "crop": [
+            42,
+            21,
+            240,
+            272
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "11a2a4b79770544fec7e39a9cf88a7c011121f675a1cf4c017dc379ab8661f78",
+              "runtime_sha256": "f63089e7141c4adcc09ec19671466c2d4ec3b82d3b30ceca781404ffe2e5a984",
+              "bytes": 157224
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "fc81e942de2ad3beee16173612c3b77b8400b3eeeb64a79687b30ea61f32fe7c",
+              "runtime_sha256": "60365fa3691c6ca52fd7a99a6e8a8766d8cb746c752d888ba6e01578f59ac2f9",
+              "bytes": 154866
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "41daaf9ad0c465e9fdef92495b3d5ab5169784864f2c8095ed242aa41d6b5cd4",
+              "runtime_sha256": "f190a2b2d84482b34efeb604d1ce104610f79ebf0ffe3c21b7658e699a848122",
+              "bytes": 159846
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "4e2b9befefd83270b0ee63d2575e1ed86e8ed088df19c3f19e0aec97bf5f7fe7",
+              "runtime_sha256": "3b425e3c8afb9adb71cb4b95059e36b8ff1253a4dc7df41960cf91f2943d36c6",
+              "bytes": 157396
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "62da69bac92625ff9a8936386569174b552f9b929cf847ca33559a8a3f3ed0ba",
+              "runtime_sha256": "3acef5d9f3519f72b0d9c7722ce6ad9f14549091c1475fcccf090b3124b49730",
+              "bytes": 155666
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "73228872d6b3e1f9e4f160476bceb3a1883d39a895364999891b95460c37a41b",
+              "runtime_sha256": "b432a59f6f2169a9792fa2c3372fe70a75c27f4d21435790b06949b96134b3ac",
+              "bytes": 157950
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "e259c604f611ee22d7598a461ed95a0afd5f31bd10f935d8e94347b6082e5b6a",
+              "runtime_sha256": "51fe5ee8dbdfe39767be897c20f65afc98cacdc111968446acffd1eb86eec231",
+              "bytes": 163188
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-007-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "c9c99e267c4740d540e84465687ed1447faed106d81d48ceda330b03e28b9663",
+              "runtime_sha256": "4debd65a00a27162950b0718c64a7b619538f9a898e34945f76440b28a001297",
+              "bytes": 155908
+            }
+          },
+          "crop": [
+            40,
+            27,
+            236,
+            266
+          ]
+        }
+      }
+    },
+    "AWE-008": {
+      "name": "Vesperon",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "99c58f9c3d200133986f5519dd889295b07ff61a0a89083fcbb9fb5a7f458746",
+              "runtime_sha256": "2399541e966c2fdfed021825c585467ed6ea88bcc6867a63b6f29819f1d91117",
+              "bytes": 200256
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "13bcdacbc0c69cd030cd04817c11e2f4b622d4febfaa1f8ee2717490915c472e",
+              "runtime_sha256": "8709bff1dcfc330c8829dee14bb09133fb7b6966650e9f0776d7d28342b824f2",
+              "bytes": 196130
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "adaed93a49f9d41accb256621755f7ba2ecbd54fc25a6913fbe4a367c29c61bd",
+              "runtime_sha256": "545bf23aaf6c233fdb47f47a1949c8efef9aa3f68191549cf0f5056331f758a4",
+              "bytes": 202246
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "0209a88e4a339c26008c3fcf2890d9107d869041664356310955fc23e01eee27",
+              "runtime_sha256": "989e9fb3c945f142f2f063b4e565bc27cc88fc3777d0cab87e636c8e1cd3f019",
+              "bytes": 197384
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "1a60f04d46f33ae4288ce1ad4b9b2b5a3d59ccea9cf66f68b63fe50818da0b71",
+              "runtime_sha256": "23b9d4e200003d69f165fd48ad113836580046a612cbb4e61aca08fa71af543b",
+              "bytes": 195136
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "8339ae1fb2a6258e9c27b57846ed1d7e1fc6ea996088167f8356dd07045b2583",
+              "runtime_sha256": "514700e46285d907a7aea45b8ba3c76c9af9e0f8fc1c18840dd8c51e2144c88d",
+              "bytes": 197960
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "f9392875ea3f4b41981630e617800d412a81452aca912a608f340c93156883d2",
+              "runtime_sha256": "088a7e6647a85ff6b75418d9257088c03fd6f932c3ba333b3fbd032b656913b3",
+              "bytes": 196634
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "3bd67db7192eb6c11dd03c359414c0ef4a4cf60c70ad38e9037b8bf4fe3bbc72",
+              "runtime_sha256": "a6ee78694bf70bcde148c7e185d131b384e692e2411495230c15bd51a03fb372",
+              "bytes": 192918
+            }
+          },
+          "crop": [
+            26,
+            32,
+            277,
+            259
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "7cad896fc743de55d94683d9c380a0cc8541a9cae6f2f79cc0805625db62bfac",
+              "runtime_sha256": "4247ae833e5d4efb7460f6407859ce7a625aeb297cabc22d32136d809c272aae",
+              "bytes": 196286
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "300b4b2d8c6d6eba398dd19898095284263d95317ddbe8227e1f0b847f1c3451",
+              "runtime_sha256": "7168990172f9aefd2ad0faffe26e4d76ee849033cf60951da8f62b35ef263798",
+              "bytes": 189938
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "39ae164293deb6ffdd8fd132a29082d7292163024aba226c358cb2e4295612c9",
+              "runtime_sha256": "8f6751dc0d5ecaca56fab0fcfb22aba1afd5416c24d25f9a5421a396aa8677b1",
+              "bytes": 198944
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "7a57ad403fbe4dccc8f347bc737e288a61ac0235b4a083fcb501c8cf84d5a163",
+              "runtime_sha256": "3ce2f20d92374fd310d863f089ecfd12396e81a186ea75804953610ad58b2854",
+              "bytes": 195834
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "61510edd3faba3b8a8ce190af56b6e9e136ab51e1f4abd133d61e57e982f0655",
+              "runtime_sha256": "57dd224aefde26f48d6a981f4d70978651c3f0081bbba2172624db8f8d26615c",
+              "bytes": 192456
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "98a3b05ec07c9c93565663d859225b4d7edea5b491f0cdce8c057beebc7fbcff",
+              "runtime_sha256": "63aae1003e0c371c298f9d2cb667ac637c8c92fd98c5da8419cdc6d9b8614c4f",
+              "bytes": 193160
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "fe0a240b42d533cdf8223d8708274e2bb4ff002ea2abaed012f798e03803a8a4",
+              "runtime_sha256": "4952c2075f9ea92478b353fb229bdc0c5e2582ae4e1d16112c56e36f7845c69f",
+              "bytes": 196088
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "dc3993b9d2a1d08f8d490ad2e53bd1689a379d063c25028b684a6013d3c9383d",
+              "runtime_sha256": "50539776a6308bc5f03bc02ed99d4ae1655910293e44ca8a647a7f93292494f7",
+              "bytes": 191600
+            }
+          },
+          "crop": [
+            19,
+            28,
+            277,
+            262
+          ]
+        }
+      }
+    },
+    "AWE-009": {
+      "name": "Archonate",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "4965b455d78287f1041a57c21f1f4f8f2299828bc974d2e995320b45e4a5f83a",
+              "runtime_sha256": "65f1d95aca451b3aa0c89dc89e44851dc13c9ba9cb4c0771b38fc5e1776b588c",
+              "bytes": 207834
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "bc1ad0563cb2aebc196a78d68819f4d5ca2ee600869320a096847eae0d43e8af",
+              "runtime_sha256": "9c37fd89bddc33c153cd3374102e63023798cb764337ee137b6084aa7a0ef65e",
+              "bytes": 206916
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "1f68e0144b1421a5d12f494a03b6899d6f8dac3696de0de68c61d8e09f1357e9",
+              "runtime_sha256": "e42bd4e19758d527f2eb2418b80ff012569d664c5a939ed7e5a817a863b1c9d7",
+              "bytes": 212642
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "d79d06f541f65c979ae971b82a273549d94c4c78c4b214f501ab8893e354f7a1",
+              "runtime_sha256": "f0e6d16743459568d6d2526640f426863af7f660d463661f0c3889c152f06f7c",
+              "bytes": 207318
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "7214e58652552c39c7b9ff6c397ca7b160a6c1b44c2bf486fa3d3d77f0f8135a",
+              "runtime_sha256": "c40e61909f0fbd3b6740a34bcc1540c2187fa6003856f457e64e63e6cf27780e",
+              "bytes": 207680
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "c0eb411acc7ebc5eb4d26482437d2a24ba5dea54d586f8e6f57fde1838e2e8db",
+              "runtime_sha256": "b8b40f952906cf9b86598522ced0b424c8353e9dc7d8ee070da6de7e81a8cc4c",
+              "bytes": 210930
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "4fa024e86a850d8ce489d972ca27dd53de68a5e3c7bbe90a9f01330f2c47c090",
+              "runtime_sha256": "9b5358e158aa89d689b5cd4d009f4da8b99a299ed9ad1d6399950665645ec7a4",
+              "bytes": 206106
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "207f538c649034cd59362b86e9f3380ad1af6e508121516dd00bda000f5cbbe0",
+              "runtime_sha256": "4c9f0d5707f60ba705cd9ab82f0ba2c73a8a7ec25d9a6a8c89e850961356b2ba",
+              "bytes": 206956
+            }
+          },
+          "crop": [
+            29,
+            81,
+            264,
+            219
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "9c12d2e7064b2b1d42a87d3adfcc2d060f14163b4a684a3c6ae078bb2aae2f9e",
+              "runtime_sha256": "0b960d102c62758ff3faa536ff9a64a355a20a30fdd333836c5c356049345e30",
+              "bytes": 213680
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "4f685aa583ac6e351e7308b7be7f9530d18dd5a3c7bbbc2c8087f426bb4fada7",
+              "runtime_sha256": "44d21cc6c92d70695a1fce39bfc72ca985e4bc455fbb2446ac7a795164dc765c",
+              "bytes": 205724
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "d3a49dc318053b543aace1a1cf803ff9ef1e534f4d4950535b91724e918c3dcb",
+              "runtime_sha256": "d1065be0f80fa04c97b126932989fcbdd867e90c6a8ac03fc098ef0067e48127",
+              "bytes": 214410
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "40cdfd7d67ad10e4e67e019050c814addd12abd646412269b57f1bf78d8acba0",
+              "runtime_sha256": "22b28d6d906d5e114c785c63e6d6225fa408ff74250a29102f782138e303cc41",
+              "bytes": 209704
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "ce0da1480f1df600bf6efa01d7e2e6b7c20734ae4176c36f080b8aa184ffa2f1",
+              "runtime_sha256": "12cadcdd3b7f9f6f9dbd21de72d3e343d83b9b23ff21217bc97c6fd112ee4297",
+              "bytes": 210662
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "1a9d9b7a7ffc1e84893b07130fba143d428a341ea1ab06fa09b52aafbd7647ba",
+              "runtime_sha256": "d1b2ece401d49a3b9758029938b415eaefb55b9746f38d2a5863191d2b6e2c29",
+              "bytes": 209428
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "20f7097eb58b84add306098a90153a696a5fa609122af7eb5c0c20a5382cf68c",
+              "runtime_sha256": "8db400ec871de507225422da8ccfec96c281da32843af854cd647f3f0a2de349",
+              "bytes": 209644
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-009-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "486bcaac0e5d0e588e551425264e13e21139e46e0962086ace3bb4780d2079d8",
+              "runtime_sha256": "5377cb5b9c524b6c7bb10f3978af8a8fa7226eac5c184dd7bf0634852c2c4ae1",
+              "bytes": 208820
+            }
+          },
+          "crop": [
+            25,
+            74,
+            271,
+            216
+          ]
+        }
+      }
+    }
+  }
+}

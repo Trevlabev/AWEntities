@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "films": {
+    "arrival": {
+      "source": "Projection_Arrival.mp4",
+      "source_sha256": "ff2de00ef81790c59ea0200aa43b566b055f76f13fa2983ac36369829eb70fda",
+      "path": "assets/cinematics/kinesis-iii/projection-arrival.ogv",
+      "sha256": "d1eac7f2c19b1fee9b77e2d040e5f90511ce2f9900e139883934916a803fdbcf",
+      "duration": 2.708333,
+      "width": 960,
+      "height": 540,
+      "audio": false
+    },
+    "return": {
+      "source": "Projection_Return.mp4",
+      "source_sha256": "fbc4e30e18a0b9b93ad8c69a4a500ae70e3250c7a1fa7a116f2c3d73338b9108",
+      "path": "assets/cinematics/kinesis-iii/projection-return.ogv",
+      "sha256": "1aa65511d29d60b0abfeee7455863d6c0cc69ff12fadf06bf8b799d44f170dac",
+      "duration": 2.708333,
+      "width": 960,
+      "height": 540,
+      "audio": false
+    }
+  }
+}

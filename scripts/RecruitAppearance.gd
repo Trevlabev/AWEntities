@@ -76,3 +76,24 @@ static func material(profile:Dictionary,portrait:bool)->ShaderMaterial:
  shader.set_shader_parameter("has_accessory",accessory>0)
  if accessory>0:shader.set_shader_parameter("accessory_layer",art_texture(p+"-accessory-"+str(accessory)+".png"))
  return shader
+
+# Preserve the canonical palette and customization choices; only swap the
+# synchronized textures for one actual motion state.
+const KinesisActors=preload("res://scripts/KinesisActorBank.gd")
+static func motion_material(profile:Dictionary,action:String)->ShaderMaterial:
+ if not valid(profile):return null
+ var b=int(profile.base)
+ var body=KinesisActors.layer_sheet(b,"base",action)
+ var mask=KinesisActors.layer_sheet(b,"mask",action)
+ var detail=KinesisActors.layer_sheet(b,"details",action)
+ if body==null or mask==null or detail==null or body.get_size()!=mask.get_size() or body.get_size()!=detail.get_size():return null
+ var result=material(profile,false)
+ if result==null:return null
+ result.set_shader_parameter("region_mask",mask)
+ result.set_shader_parameter("detail_mask",detail)
+ var accessory=int(profile.accessory)
+ if accessory>0:
+  var t=KinesisActors.layer_sheet(b,"accessory-"+str(accessory),action)
+  if t==null or t.get_size()!=body.get_size():return null
+  result.set_shader_parameter("accessory_layer",t)
+ return result

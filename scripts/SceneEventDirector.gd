@@ -24,8 +24,10 @@ func foot(x:float,y:float)->Vector2:return Vector2(x*24+12,y*24+24)
 func ensure_rhea()->Sprite2D:
 	if is_instance_valid(rhea):return rhea
 	rhea=Sprite2D.new();rhea.name="CinematicRhea";rhea.z_index=7;add_child(rhea)
-	Poses.set_world_pose(rhea,"rhea","idle");rhea.position=foot(17.5,6)
+	perform_pose(rhea,"rhea","idle");rhea.position=foot(17.5,6)
 	return rhea
+func perform_pose(actor:Sprite2D,role:String,key:String):
+	Poses.set_world_pose(actor,role,key,38.0,reduce_motion)
 func focus(target:Vector2,zoom:float):
 	if reduce_motion:return
 	motion.tween_property(camera,"position",target,.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -44,18 +46,18 @@ func play(action:String):
 				var actor=objects.get_node_or_null("Point_"+id) as Sprite2D
 				if is_instance_valid(actor):
 					if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
-					Poses.set_world_pose(actor,"june","talk");focus(actor.position+Vector2(-10,9),2.25);break
+					perform_pose(actor,"june","talk");focus(actor.position+Vector2(-10,9),2.25);break
 		"rhea_field":
 			var actor=objects.get_node_or_null("FieldRhea") as Sprite2D
 			if not is_instance_valid(actor):actor=objects.get_node_or_null("Point_rhea-field") as Sprite2D
 			if is_instance_valid(actor):
 				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
-				Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(0,12),2.05)
+				perform_pose(actor,"rhea","concern");focus(actor.position+Vector2(0,12),2.05)
 		"rhea_midpoint","rhea_refuge":
 			var actor=objects.get_node_or_null("Point_rhea-midpoint" if action=="rhea_midpoint" else "Point_rhea-thirteen") as Sprite2D
 			if is_instance_valid(actor):
 				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
-				Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(-11,13),2.3)
+				perform_pose(actor,"rhea","concern");focus(actor.position+Vector2(-11,13),2.3)
 		"lab_overview":
 			focus(foot(9.5,5),2.06)
 		"lab_memetic","lab_patterned","lab_astral":
@@ -66,13 +68,13 @@ func play(action:String):
 			var actor=objects.get_node_or_null("Point_rival") as Sprite2D
 			if is_instance_valid(actor):
 				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
-				Poses.set_world_pose(actor,"rhea","talk");focus(actor.position+Vector2(-14,-7),2.3)
+				perform_pose(actor,"rhea","talk");focus(actor.position+Vector2(-14,-7),2.3)
 		"inez_interview","cal_interview":
 			var role="inez" if action.begins_with("inez") else "cal"
 			var actor=objects.get_node_or_null("Point_"+role) as Sprite2D
 			if is_instance_valid(actor):
 				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
-				Poses.set_world_pose(actor,role,"concern");focus(actor.position+Vector2(0,16),2.18)
+				perform_pose(actor,role,"concern");focus(actor.position+Vector2(0,16),2.18)
 		"mara_desk","mara_key","noor_first","noor_concern":
 			var is_mara=action.begins_with("mara")
 			var actor=objects.get_node_or_null("Point_clerk" if is_mara else "Point_occupant") as Sprite2D
@@ -83,13 +85,13 @@ func play(action:String):
 					var start=actor.position;var end=field_original.position+Vector2(26,10)
 					motion.tween_method(func(t:float):
 						if is_instance_valid(actor):
-							actor.position=start.lerp(end,t);Poses.set_world_pose(actor,role,"step" if int(t*7)%2==0 else "idle")
+							actor.position=start.lerp(end,t);perform_pose(actor,role,"step" if int(t*7)%2==0 else "idle")
 						,0.0,1.0,.85)
-					motion.chain().tween_callback(func():if is_instance_valid(actor):Poses.set_world_pose(actor,role,"concern"))
+					motion.chain().tween_callback(func():if is_instance_valid(actor):perform_pose(actor,role,"concern"))
 					motion.tween_property(light,"color",Color("#b9a18f"),.7)
 					focus(end+Vector2(0,15),2.30)
 				else:
-					Poses.set_world_pose(actor,role,"concern" if action=="noor_concern" else "talk");focus(actor.position+Vector2(13,18),2.22)
+					perform_pose(actor,role,"concern" if action=="noor_concern" else "talk");focus(actor.position+Vector2(13,18),2.22)
 					if action=="noor_concern":motion.tween_property(light,"color",Color("#9fa6bf"),.65)
 		"rhea_arrives":
 			var actor=ensure_rhea()
@@ -98,9 +100,9 @@ func play(action:String):
 			if not reduce_motion:
 				motion.tween_method(func(p:float):
 					if is_instance_valid(actor):
-						actor.position=origin.lerp(end,p);Poses.set_world_pose(actor,"rhea","step" if int(p*18)%2==0 else "idle")
+						actor.position=origin.lerp(end,p);perform_pose(actor,"rhea","step" if int(p*18)%2==0 else "idle")
 					,0.0,1.0,1.7).set_trans(Tween.TRANS_SINE)
-				motion.chain().tween_callback(func():if is_instance_valid(actor):Poses.set_world_pose(actor,"rhea","concern"))
+				motion.chain().tween_callback(func():if is_instance_valid(actor):perform_pose(actor,"rhea","concern"))
 			focus(end+Vector2(0,12),2.15)
 		"rhea_carrier","rhea_anchor":
 			var actor=ensure_rhea();var obj=objects.get_node_or_null("Point_benediction" if action=="rhea_carrier" else "Point_resolve") as Node2D
@@ -110,9 +112,9 @@ func play(action:String):
 				if reduce_motion:actor.position=to
 				else:motion.tween_method(func(t:float):
 					if is_instance_valid(actor):
-						actor.position=from.lerp(to,t);Poses.set_world_pose(actor,"rhea","step" if int(t*6)%2==0 else "concern")
+						actor.position=from.lerp(to,t);perform_pose(actor,"rhea","step" if int(t*6)%2==0 else "concern")
 					,0.0,1.0,.55).set_trans(Tween.TRANS_SINE)
-			Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(18,8),2.3)
+			perform_pose(actor,"rhea","concern");focus(actor.position+Vector2(18,8),2.3)
 			motion.tween_property(light,"color",Color("#c8b6a4") if action=="rhea_carrier" else Color("#e0ddd0"),.65)
 		"room_reveal":
 			# The gameplay threshold is already unlocked by the actual third clue.
@@ -130,68 +132,68 @@ func play(action:String):
 			var actor=objects.get_node_or_null("Point_rhea-closing") as Sprite2D
 			if is_instance_valid(actor):
 				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
-				Poses.set_world_pose(actor,"rhea","talk");focus(actor.position+Vector2(-14,10),2.3)
+				perform_pose(actor,"rhea","talk");focus(actor.position+Vector2(-14,10),2.3)
 		"rhea_motel","rhea_hall","rhea_refuge_intro":
 			var actor=ensure_rhea()
 			var key="Point_clerk" if action=="rhea_motel" else "Point_broadcastClue" if action=="rhea_hall" else "Point_occupant"
 			var ref=objects.get_node_or_null(key) as Node2D
 			if is_instance_valid(ref):actor.position=ref.position+Vector2(38,20)
-			Poses.set_world_pose(actor,"rhea","talk");focus(actor.position+Vector2(-8,10),2.12)
+			perform_pose(actor,"rhea","talk");focus(actor.position+Vector2(-8,10),2.12)
 		"rhea_dispatch":
 			var actor=ensure_rhea();var desk=objects.get_node_or_null("Point_deploy") as Node2D
 			if is_instance_valid(desk):actor.position=desk.position+Vector2(38,22)
-			Poses.set_world_pose(actor,"rhea","talk");focus(actor.position+Vector2(-12,12),2.22)
+			perform_pose(actor,"rhea","talk");focus(actor.position+Vector2(-12,12),2.22)
 		"rhea_recording":
 			var actor=ensure_rhea();var tape=objects.get_node_or_null("Point_story-guest-eight-tape") as Node2D
 			if is_instance_valid(tape):actor.position=tape.position+Vector2(18,24)
-			Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(12,18),2.24)
+			perform_pose(actor,"rhea","concern");focus(actor.position+Vector2(12,18),2.24)
 		"rhea_guest":
 			var actor=ensure_rhea();var card=objects.get_node_or_null("Point_story-guest-four-card") as Node2D
 			if is_instance_valid(card):actor.position=card.position+Vector2(-18,24)
-			Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(12,18),2.25)
+			perform_pose(actor,"rhea","concern");focus(actor.position+Vector2(12,18),2.25)
 		"vale_briefing":
-			if is_instance_valid(vale):Poses.set_world_pose(vale,"vale","talk");focus(vale.position+Vector2(0,21),2.26)
+			if is_instance_valid(vale):perform_pose(vale,"vale","talk");focus(vale.position+Vector2(0,21),2.26)
 		"phone_ring":
-			if is_instance_valid(vale):Poses.set_world_pose(vale,"vale","concern")
+			if is_instance_valid(vale):perform_pose(vale,"vale","concern")
 			motion.tween_property(light,"color",Color("#7792aa"),.24).from(Color("#f2eee1"))
 			if is_instance_valid(phone):focus(phone.position+Vector2(0,18),2.35)
 		"vale_concern":
-			if is_instance_valid(vale):Poses.set_world_pose(vale,"vale","concern");focus(vale.position+Vector2(12,22),2.26)
+			if is_instance_valid(vale):perform_pose(vale,"vale","concern");focus(vale.position+Vector2(12,22),2.26)
 			motion.tween_property(light,"color",Color("#a2b1bd"),.55)
 		"rhea_enter":
 			var actor=ensure_rhea();var origin=foot(17.5,6)
 			var end=foot(12,6);actor.position=origin
 			motion.tween_method(func(p:float):
 				if is_instance_valid(actor):
-					actor.position=origin.lerp(end,p);Poses.set_world_pose(actor,"rhea","step" if int(p*9)%2==0 else "idle")
+					actor.position=origin.lerp(end,p);perform_pose(actor,"rhea","step" if int(p*9)%2==0 else "idle")
 			,0.0,1.0,1.3).set_trans(Tween.TRANS_LINEAR)
 			focus(foot(13,6),2.30)
-			motion.chain().tween_callback(func():if is_instance_valid(actor):Poses.set_world_pose(actor,"rhea","concern"))
+			motion.chain().tween_callback(func():if is_instance_valid(actor):perform_pose(actor,"rhea","concern"))
 		"rhea_concern":
-			var actor=ensure_rhea();actor.position=foot(12,6);Poses.set_world_pose(actor,"rhea","concern");focus(actor.position+Vector2(-9,5),2.3)
+			var actor=ensure_rhea();actor.position=foot(12,6);perform_pose(actor,"rhea","concern");focus(actor.position+Vector2(-9,5),2.3)
 		"rhea_depart":
 			var actor=ensure_rhea()
 			var origin=foot(12,6);var destination=foot(18.75,7)
 			actor.position=destination if reduce_motion else origin
-			Poses.set_world_pose(actor,"rhea","idle" if reduce_motion else "step")
+			perform_pose(actor,"rhea","idle" if reduce_motion else "step")
 			if not reduce_motion:
 				motion.tween_method(func(t:float):
 					if is_instance_valid(actor):
 						actor.position=origin.lerp(destination,t)
-						Poses.set_world_pose(actor,"rhea","step" if int(t*12)%2==0 else "idle")
+						perform_pose(actor,"rhea","step" if int(t*12)%2==0 else "idle")
 					,0.0,1.0,1.2).set_trans(Tween.TRANS_SINE)
 				motion.chain().tween_property(actor,"modulate:a",0.0,.35)
 			else:actor.hide()
 			focus(destination+Vector2(-36,5),2.12)
 		"vale_relief":
-			if is_instance_valid(vale):Poses.set_world_pose(vale,"vale","talk");focus(vale.position+Vector2(15,23),2.23)
+			if is_instance_valid(vale):perform_pose(vale,"vale","talk");focus(vale.position+Vector2(15,23),2.23)
 			motion.tween_property(light,"color",Color.WHITE,.6)
 func reset():
 	if motion and motion.is_valid():motion.kill()
 	if is_instance_valid(vale) and not saved_vale.is_empty():
-		vale.texture=saved_vale.texture;vale.scale=saved_vale.scale;vale.offset=saved_vale.offset
+		Poses.stop_world_motion(vale);vale.texture=saved_vale.texture;vale.scale=saved_vale.scale;vale.offset=saved_vale.offset
 	if is_instance_valid(field_actor) and not field_original.is_empty():
-		field_actor.texture=field_original.texture;field_actor.scale=field_original.scale;field_actor.offset=field_original.offset;field_actor.position=field_original.position
+		Poses.stop_world_motion(field_actor);field_actor.texture=field_original.texture;field_actor.scale=field_original.scale;field_actor.offset=field_original.offset;field_actor.position=field_original.position
 	if is_instance_valid(rhea):rhea.queue_free()
 	if is_instance_valid(light):light.color=Color.WHITE
 	if is_instance_valid(camera):camera.zoom=return_zoom;camera.reset_smoothing()

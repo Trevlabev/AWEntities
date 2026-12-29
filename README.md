@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.51.0 Alpha — Wild Relations.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.52.0 Alpha — Kinesis III.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -7,6 +7,12 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.52 Alpha — KINESIS III
+
+Original supplied animation production is integrated into the existing Godot presentation: nine starter-family entities, both battle perspectives and eight event-driven motions; eight customizable recruit bases with synchronized masks/details/accessories, seven movement or performance states, and four directions; nine recurring NPCs with authored dialogue and cutscene performances; 19 technique overlays; five direct-exposure responses; 16 Interstice specimen experiment overlays; two projection overlays; nine animated original sanctuary props; and silent projection film excerpts. Existing original higher-detail portraits, qualified music, combat authority, save format, world collision and visibility remain intact. The seven alternate props and unused production sources remain in the authorized production archive rather than replacing stronger canonical art.
+
+Animations never commit actions, introduce evidence, change outcomes or alter ownership. Existing art is the fallback, reduced motion selects static frames, and resource sheets are lazily decoded with bounded caches. This is a candidate until native and browser evidence and public deployment are independently verified.
 
 ## 0.51 Alpha — WILD RELATIONS
 
