@@ -1,0 +1,196 @@
+{
+  "source_baseline": "c913cb79ea92e38e5cb71d0474f26b046763c18a",
+  "visual_role": "Presentation only; no canonical state changes.",
+  "camera": "orthographic 26.565\u00b0 downward, slight lateral view",
+  "artifacts": [
+    {
+      "id": "astral-punched-ticket",
+      "source": "source/astral-punched-ticket.blend",
+      "source_sha256": "11bc4d4d795f7336e1b0b34d1b77575134510f51f54725a5037cff4f8e7f9af6",
+      "render": "renders/astral-punched-ticket.png",
+      "render_sha256": "69b2dcb7d80b1b0403e29aa2cd166de10f237510081b54a948cd5c2aeb2f38fb",
+      "runtime": "integration/assets/world/dressing/foundry-astral-punched-ticket.png",
+      "runtime_sha256": "5ffff03a4bc582860ab4890df6fe82bd7f554a7e2570a4d0e4b8c6fd4ea0add8",
+      "size": [
+        448,
+        130
+      ],
+      "runtime_bytes": 72976,
+      "alpha_bbox": [
+        4,
+        4,
+        444,
+        126
+      ],
+      "provenance": "Original first-party procedural Blender model and materials, GreenKappa Labs; no external art."
+    },
+    {
+      "id": "astral-training-transcript",
+      "source": "source/astral-training-transcript.blend",
+      "source_sha256": "50a961ca4689a9eb44a1a7006ed889b5dfb97b45043542d8e5842165907383d2",
+      "render": "renders/astral-training-transcript.png",
+      "render_sha256": "0f381f8654775c739f2ad0f2b942138136e18bfcb6c8be7bee363f9ed5a76c9e",
+      "runtime": "integration/assets/world/dressing/foundry-astral-training-transcript.png",
+      "runtime_sha256": "b3ed90223196210d2ee63a603765d2757c49635da64feedd7b42fed4016c1fe4",
+      "size": [
+        421,
+        448
+      ],
+      "runtime_bytes": 256932,
+      "alpha_bbox": [
+        4,
+        4,
+        417,
+        444
+      ],
+      "provenance": "Original first-party procedural Blender model and materials, GreenKappa Labs; no external art."
+    },
+    {
+      "id": "dark-street-witness-marked",
+      "source": "source/dark-street-witness-marked.blend",
+      "source_sha256": "670accb0b962e788fb6b10370c57073f1d104b772aeb328d4e004c70fd8698db",
+      "render": "renders/dark-street-witness-marked.png",
+      "render_sha256": "12c3d6e393a6231c43f45eb52e1f0f4d44a2eebf83e5eeafb4f46738d5536d3e",
+      "runtime": "integration/assets/world/dressing/foundry-dark-street-witness-marked.png",
+      "runtime_sha256": "dfb67af093baf9fc00c624dcc1456db1833527ec606eba7208ec439ab466a2bc",
+      "size": [
+        374,
+        448
+      ],
+      "runtime_bytes": 243121,
+      "alpha_bbox": [
+        4,
+        4,
+        370,
+        444
+      ],
+      "provenance": "Original first-party procedural Blender model and materials, GreenKappa Labs; no external art."
+    },
+    {
+      "id": "dark-street-witness-marker",
+      "source": "source/dark-street-witness-marker.blend",
+      "source_sha256": "eed91398bea21503fe10e51f145f02ff4021fff43a0e56b811a204684180ea95",
+      "render": "renders/dark-street-witness-marker.png",
+      "render_sha256": "61c5aac9168ddd3b75228eafcd33c59fac42f42aca9b2f6e94d89c51fa469327",
+      "runtime": "integration/assets/world/dressing/foundry-dark-street-witness-marker.png",
+      "runtime_sha256": "5f2a43a2a94583d7e2bde61b93c57063dbcafe7e6aca78ce0818f76bfd05945f",
+      "size": [
+        374,
+        448
+      ],
+      "runtime_bytes": 238439,
+      "alpha_bbox": [
+        4,
+        4,
+        370,
+        444
+      ],
+      "provenance": "Original first-party procedural Blender model and materials, GreenKappa Labs; no external art."
+    },
+    {
+      "id": "june-satchel",
+      "source": "source/june-satchel.blend",
+      "source_sha256": "a835118fb4a8c25fb6151d2082ce9dcf3b4543b871df0e7444f04fb3f11724bf",
+      "render": "renders/june-satchel.png",
+      "render_sha256": "ccd0515de646e443637b33c306c3f72c242af4d49211ec997a313ea40238a1d7",
+      "runtime": "integration/assets/world/dressing/foundry-june-satchel.png",
+      "runtime_sha256": "d459987b8097274cbbd87417579e86b904da42c043791ea8326eeaeb094dd3aa",
+      "size": [
+        448,
+        357
+      ],
+      "runtime_bytes": 210788,
+      "alpha_bbox": [
+        4,
+        4,
+        444,
+        353
+      ],
+      "provenance": "Original first-party procedural Blender model and materials, GreenKappa Labs; no external art."
+    },
+    {
+      "id": "platform-announcement-relay-silent",
+      "source": "source/platform-announcement-relay-silent.blend",
+      "source_sha256": "0fa966ea489e77cfe0df970c0ef5db476602b2e2b8e84848e28bca8c8e9b1e70",
+      "render": "renders/platform-announcement-relay-silent.png",
+      "render_sha256": "7ccee1222b25c5c169d57e07cff8f3a339c319ff62b6577b84e6107fa7016745",
+      "runtime": "integration/assets/world/dressing/foundry-platform-announcement-relay-silent.png",
+      "runtime_sha256": "fde2e2e9f8810702a383058f0dbaa171210e37dba191b759c2f8fe108d583fb5",
+      "size": [
+        288,
+        448
+      ],
+      "runtime_bytes": 178623,
+      "alpha_bbox": [
+        4,
+        4,
+        284,
+        444
+      ],
+      "provenance": "Original first-party procedural Blender model and materials, GreenKappa Labs; no external art."
+    },
+    {
+      "id": "platform-announcement-relay",
+      "source": "source/platform-announcement-relay.blend",
+      "source_sha256": "374a6756776e134f290f89086f9380bbbfab47c829bc1d59ce5c1e2370f928da",
+      "render": "renders/platform-announcement-relay.png",
+      "render_sha256": "3ce62d0bf76386f4891327434c899411e9ad5b5e4af551087acff18cb90abbdc",
+      "runtime": "integration/assets/world/dressing/foundry-platform-announcement-relay.png",
+      "runtime_sha256": "c6b8a2e835abfa7d32e9609a3eaaf407564d5cbfd5138fc8ed254f26317f36a2",
+      "size": [
+        288,
+        448
+      ],
+      "runtime_bytes": 178690,
+      "alpha_bbox": [
+        4,
+        4,
+        284,
+        444
+      ],
+      "provenance": "Original first-party procedural Blender model and materials, GreenKappa Labs; no external art."
+    },
+    {
+      "id": "staff-latch-plate",
+      "source": "source/staff-latch-plate.blend",
+      "source_sha256": "5f2bc0e7bee5c49ada6c23d1eb0985b6587c83641032c47191293b5f367d6ecb",
+      "render": "renders/staff-latch-plate.png",
+      "render_sha256": "c90a8e0924d761bd47bdaf10b81b58f57521c543bb7b1b5442aca5442ff34c19",
+      "runtime": "integration/assets/world/dressing/foundry-staff-latch-plate.png",
+      "runtime_sha256": "f5422d091fa10c4e2bbc5cd936ff9f75c133d9837e7d9b064e1f83f409c7fa11",
+      "size": [
+        211,
+        448
+      ],
+      "runtime_bytes": 144487,
+      "alpha_bbox": [
+        4,
+        4,
+        207,
+        444
+      ],
+      "provenance": "Original first-party procedural Blender model and materials, GreenKappa Labs; no external art."
+    },
+    {
+      "id": "station-dispatch-record",
+      "source": "source/station-dispatch-record.blend",
+      "source_sha256": "8b9482974ed771594721a89074f89ad15c954559b4f91e20665a59a4e85ca3ed",
+      "render": "renders/station-dispatch-record.png",
+      "render_sha256": "eac1e03c72c5f56a9891e454b587e0a75f3478e7123fa1eac51a80bc7f6164e9",
+      "runtime": "integration/assets/world/dressing/foundry-station-dispatch-record.png",
+      "runtime_sha256": "739dfbd0272b4b31b9758e8e39e46e9c3544858783aa3183f3c7ca75e7bcb74e",
+      "size": [
+        444,
+        320
+      ],
+      "runtime_bytes": 207875,
+      "alpha_bbox": [
+        4,
+        4,
+        440,
+        316
+      ],
+      "provenance": "Original first-party procedural Blender model and materials, GreenKappa Labs; no external art."
+    }
+  ]
+}

@@ -345,7 +345,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.61 ALPHA  /  HUMANITY",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.62 ALPHA  /  MATERIAL MEMORY",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -1009,6 +1009,7 @@ func refresh_dead_air_field(objects:Node):
 				if copy==null:
 					copy=Sprite2D.new();copy.name="DeadAirPrivateCopy";copy.texture=texture("deadair-copy");copy.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;copy.position=actor.position+Vector2(20,4);copy.scale=Vector2.ONE*18.0/copy.texture.get_height();copy.offset=Vector2(0,-copy.texture.get_height()*.5);objects.add_child(copy)
 				copy.visible=true
+const PhysicalProps=preload("res://scripts/PhysicalProps.gd")
 func refresh_field_objects():
 	if not is_instance_valid(world):return
 	var incident=world.get_node_or_null("LastCallField")
@@ -1017,6 +1018,7 @@ func refresh_field_objects():
 	refresh_habitat(objects)
 	refresh_authored_population(objects)
 	refresh_station_realization(objects)
+	PhysicalProps.project(objects,state)
 	if state.g.map=="expedition":
 		var dressing=world.get_node_or_null("FloorDetails/ArtDirection")
 		if dressing:
@@ -2922,7 +2924,9 @@ func show_panel(title:String,body:String,buttons:Array,asset=""):
 	rect(layer,Vector2(0,top),Vector2(480,h),Color("#14222cf7"));rect(layer,Vector2(0,top),Vector2(480,2),GOLD)
 	layer.add_child(label(title.to_upper(),Vector2(9,top+5),Vector2(450,20),14,GOLD))
 	var start=Vector2(10,top+27)
-	if not asset.is_empty():image(layer,texture(asset),Vector2(10,top+27),Vector2(68,64));start.x=86
+	if not asset.is_empty():
+		var inspection_art=PhysicalProps.inspection_texture(str(asset),state)
+		image(layer,inspection_art if inspection_art!=null else texture(asset),Vector2(10,top+27),Vector2(68,64));start.x=86
 	var sc=ScrollContainer.new();sc.position=start;sc.size=Vector2(width,h-54);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var t=Label.new();t.text=body;t.custom_minimum_size.x=width-8;t.size_flags_horizontal=Control.SIZE_EXPAND_FILL;t.add_theme_font_size_override("font_size",12);t.add_theme_color_override("font_color",PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(t)
 	for i in range(buttons.size()):

@@ -1,3 +1,3 @@
-# AWEntities: IRREGULAR — 0.61 Alpha / HUMANITY
+# AWEntities: IRREGULAR — 0.62 Alpha / MATERIAL MEMORY
 
-Character-led HUMANITY II dialogue, eleven integrated scenes, causal guidance and evidence-based feedback; curated MATERIALIS environmental props. Preserves native state and existing save routes.
+Seven original 2.5D hand-authored physical prop families with state-aware chalk and signal variants, perspective-correct runtime displays and evidence inspection. Preserves authored map coordinates, collision, canonical state and save routes.

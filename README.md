@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.61.0 Alpha — HUMANITY.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.62.0 Alpha — MATERIAL MEMORY.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -7,6 +7,12 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 - **Field observation:** the prior 21 encounter species and both new base species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.62 Alpha — MATERIAL MEMORY
+
+- Seven original textured, editable Blender prop families replace active schematic map representations: the Astral training transcript, punched Stillwater ticket, rail relay, street chalk marker, June's canvas satchel, dispatch record, and staff latch. Two state-specific visual variants and a reused existing threshold preserve established art and canonical state.
+- Visual-only projection preserves the original point IDs, position anchors, object footprint bounds, collision, and gameplay procedures. Existing saves and the 0.61 dialogue changes remain intact.
+- 101 native projection checks (15 visible placements and state transitions) and 732 campaign checks passed. Actual browser comparison supplements native checks; consumer acceptance is not claimed.
 
 ## 0.61 Alpha — HUMANITY / MATERIALIS
 
@@ -273,3 +279,4 @@ Episode Zero now presents a connected prologue and three ordered chapters: **The
 - Rebuilt combat decision surface: independent affinity symbols, named physical/special/support categories, PP reserves, exact known single/dual affinity multipliers and a contextual inspector. The current discovery gate prevents unrevealed projections on advanced difficulty. Neutral and Procedure remain outside the ORC taxonomy.
 - Separate identity and effectiveness colors; focused inspection never resolves an attack. Existing procedures, binding, party switching, boss encounters and motions remain functional. Known classifications appear in dossiers, party profiles, registry filters and a reference of the actual effectiveness relationships.
 - Original Liminal story, save compatibility and authorized soundtrack recordings are preserved. Project GENESIS is an incremental alpha; physical Windows/operator and human creative acceptance are separate.
+
