@@ -1143,6 +1143,12 @@ func missing_room_progress()->Dictionary:
 	return {"stage":stage,"title":title,"next":next,"records":g.evidence.size(),"findings":case_findings().filter(func(f):return f.filed).size()}
 # Both the HUD and case file project the same existing evidence ledger.
 func attendance_objective()->String:
+	if flag("darkReunited"):
+		if not g.liminalChapter.debrief:return "June is home. Meet Rhea in Field Operations for the debrief."
+		if causal_return() and not g.returnSpine.future:return "June is home. Read the new return entry on the Field Operations case board."
+		return "June is safe. Revisit the Directorate's optional records and artifact relations."
+	if flag("deployed"):return "Field clearance is active. Go east toward the lab and Field Operations."
+	if flag("rival"):return "Evaluation complete. Go east through the lab to Field Operations."
 	if g.orientationDebrief!=null:
 		if g.map=="reception":return "June’s search is open. Go east through Briefing to the lab."
 		return "Briefing secured. June is missing. Go east to the lab."
@@ -1981,7 +1987,7 @@ func room_objective()->String:
 		if not g.observations.has("deadair-radio"):return "Optional · Dead Air: inspect the disconnected radio beside Lena."
 		if not g.observations.has("deadair-log"):return "Optional · Dead Air: compare the shift log east of the clearing."
 		if quest_status("deadAir")=="ready":return "Optional · Dead Air: return to Lena with what you've learned."
-		return "Optional · Dead Air: observe or disrupt Staticub and record two research marks."
+		return "Optional · Dead Air: observe the site and study or disrupt Staticub to document the interference."
 	if g.map=="motel":
 		if flag("resolved") and liminal_strict() and g.liminalChapter.mara:return "Leave west for the road and Field Operations. You can return for personal requests."
 		if flag("resolved") and liminal_strict() and not g.liminalChapter.mara:return "Speak with Mara. Tell her all three guests are safe."
@@ -2972,6 +2978,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	for partner in g.party:Progression.reconcile_equipped(data,partner)
 	g.battle.arsenal=true
 	g.battle.episteme=true
+	g.battle.adversary=true
 	note("Encounter: "+data.entities[id].name)
 	return true
 func begin_rival_rematch()->bool:
@@ -3085,7 +3092,52 @@ func bind_details(anchor:String)->Dictionary:
 	for a in e.affinities:match_aff=match_aff or ANCHOR_AFFINITY[anchor].has(a)
 	var chance=bind_chance(anchor);var quantity=int(g.anchors.get(anchor,0))
 	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":"Ordinary containment" if b.get("episteme",false) and Phenomena.id(b).is_empty() and e.protocol!="Narrative" else Phenomena.protocol_label(b,str(e.protocol)),"hint":Phenomena.hint(b) if not Phenomena.id(b).is_empty() else "Weaken the manifestation; match an anchor to its affinities. Suppression or fear can help. Field research is optional." if b.get("episteme",false) and e.protocol!="Narrative" else e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
+# Forecasts and execution use one deterministic plan from committed state.
+# Scripted phases retain named attacks; ordinary opponents may only use learned
+# damaging techniques with PP remaining. Existing suspended encounters retain
+# the previous intent contract.
+func enemy_legal_damaging(b:Dictionary)->Array:
+	var u=b.enemy;var legal=[]
+	for name in u.moves:
+		if data.moves.has(name) and int(data.moves[name].get("power",0))>0 and int(u.pp.get(name,data.moves[name].get("pp",0)))>0:
+			legal.append(name)
+	return legal
 func enemy_intent()->Dictionary:
+	var plan=_authored_enemy_intent()
+	if g.battle==null or not g.battle.get("adversary",false):return plan
+	var b=g.battle;var legal=enemy_legal_damaging(b);var name=str(plan.get("move",""))
+	var scripted=b.kind in ["training","boss","astral_guardian","dark_guardian","last_call"] or not Phenomena.id(b).is_empty()
+	var attack=not name.is_empty()
+	var authored_legal=scripted and attack and data.moves.has(name) and int(data.moves[name].get("power",0))>0 and int(b.enemy.pp.get(name,data.moves[name].get("pp",0)))>0
+	if authored_legal:return plan
+	if legal.is_empty():
+		# Non-damaging authored phase mechanics still retain their identity;
+		# a normal exhausted enemy cannot charge forever or use a depleted Strike.
+		if not attack and scripted and plan.kind in ["settle","ward","reframe","reconnect","recover"]:return plan
+		return {"kind":"attack","move":"Strain","caption":"EXHAUSTED / STRAIN · recoil"}
+	if not attack:return plan
+	if scripted:
+		if name in legal:return plan
+		return {"kind":str(plan.kind),"move":str(legal[0]),"caption":"REVISED / "+str(legal[0]).to_upper()}
+	var target=g.party[int(g.active)]
+	var options=[]
+	for m in legal:
+		var effect_name=str(data.moves[m].get("effect",""))
+		var incoming=Rules.enemy_damage(data,b,target,int(g.active),m,str(plan.kind))
+		var score=float(incoming.amount)
+		if int(incoming.amount)>=int(target.hp):score+=12.0
+		if effect_name=="drain":score+=minf(float(b.enemy.maxHp-b.enemy.hp),float(incoming.amount)*.4)*.6
+		if effect_name in ["mark","fear","suppress"] and Rules.timer(b,"player_"+("suppression" if effect_name=="suppress" else effect_name))==0:score+=3.0
+		var pp=int(b.enemy.pp.get(m,data.moves[m].get("pp",0)))
+		if pp==1:score-=1.5
+		# Wild opponents vary within a reasonable margin, trained ones prefer
+		# lethal pressure, sustain and un-applied conditions.
+		if not b.trainer:score+=float(posmod(int(b.turn)*3+legal.find(m)*5+int(data.entities[b.enemy.id].index),7))
+		options.append({"move":m,"score":score})
+	options.sort_custom(func(a,z):return a.score>z.score)
+	var selected=str(options[0].move)
+	return {"kind":str(plan.kind),"move":selected,"caption":str(plan.kind).to_upper()+" / "+selected.to_upper()}
+func _authored_enemy_intent()->Dictionary:
 	if g.battle==null:return {}
 	var b=g.battle
 	if b.kind=="astral_guardian" and b.observed and b.scanned and b.synced:return {"kind":"settle","move":"","caption":"STABLE ANGLE · resolve"}
@@ -3188,14 +3240,25 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	if b.kind=="last_call":amount=maxi(1,roundi(amount*float(LastCall.definition().routes[g.lastCall.route].incoming_scale)))
 	var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
 	if not b.first_hits.has(int(g.active)):b.first_hits.append(int(g.active))
-	if Rules.modern(b):
+	if (Rules.modern(b) or b.get("adversary",false)) and name!="Strain":
 		if enemy.pp.has(name) or data.moves[name].has("pp"):enemy.pp[name]=maxi(0,int(enemy.pp.get(name,data.moves[name].get("pp",99)))-1)
-		age_enemy_status(b,true)
+	if Rules.modern(b):age_enemy_status(b,true)
 	if b.get("item_brace",false):b.item_brace=false
 	var actual=before-int(p.hp);var healed=commit_enemy_effect(b,name,actual)
 	if p.hp>0 and effect(p)=="regen":p.hp=mini(int(p.maxHp),int(p.hp)+1)
 	note(msg+" · "+en.name+" uses "+name+" for "+str(actual)+" damage."+((" Restored "+str(healed)+" HP.") if healed>0 else ""))
 	var present={"ok":true,"enemy_action":"attack","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":actual,"enemy_healed":healed}
+	if name=="Strain" and b.get("adversary",false):
+		var recoil=mini(int(enemy.hp),maxi(1,ceili(float(enemy.maxHp)/8.0)))
+		enemy.hp-=recoil;present.enemy_recoil=recoil
+		note(last_message+" · "+en.name+" suffers "+str(recoil)+" recoil.")
+		if int(p.hp)==0:
+			present=resolve_active_faint(b,present)
+			if present.get("lost",false):return present
+		if int(enemy.hp)==0:
+			var outcome=shift_boss_phase(b,true) if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty() else advance_opponent(b)
+			present.merge(outcome,true)
+			return present
 	return resolve_active_faint(b,present)
 func resolve_active_faint(b:Dictionary,present:Dictionary)->Dictionary:
 	if int(g.party[int(g.active)].hp)==0:
@@ -3667,6 +3730,7 @@ func load_case(path=SAVE_PATH)->bool:
 		if not b is Dictionary or not b.get("enemy") is Dictionary or not data.entities.has(b.enemy.get("id")):return false
 		if b.has("arsenal") and not b.arsenal is bool:return false
 		if b.has("episteme") and not b.episteme is bool:return false
+		if b.has("adversary") and not b.adversary is bool:return false
 		if not Phenomena.valid(b,str(c.map)):return false
 		var member_ids=c.party.map(func(u):return str(u.specimen_id))
 		if legacy_share and not b.has("xp_members") and not b.has("xp_participants") and not b.has("xp_share"):

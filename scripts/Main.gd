@@ -3182,7 +3182,7 @@ func show_menu():
 func show_field_manual():
 	show_panel("FIELD MANUAL / PARTNER GROWTH","Defeat opponents or successfully bind entities to earn experience. Every 14 XP raises a partner one level, up to level 20 in this field assignment. The Party screen shows the next form and the actual minimum level. Most forms change through ordinary experience. A few require a particular individual observation: project to the Interstice, place that specimen in the appropriate habitat, and follow the action described in its profile. Another specimen’s discovery does not count. Returning from the Interstice or canceling a proposed manifestation never loses progress.\n\nManifestation is an explicit choice, not an automatic event. It preserves your partner’s identity, level, experience, discoveries, techniques and spent PP. Injuries remain proportional; an incapacitated partner remains incapacitated. Recover at the established recovery points. Experience Share includes conscious party members, not specimens in reserve.",[["RETURN TO TERMINAL",show_menu],["TECHNIQUES",show_tactical_manual],["PARTY",show_party]])
 func show_tactical_manual():
-	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s telegraphed response; suppression interrupts a gathering surge. Marking a target improves your next damaging technique.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate your partner. Withdraw, switch or recover instead when possible.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
+	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s announced response; suppression interrupts a gathering surge. Ordinary opponents have limited technique PP too. Trained opponents prioritize knockouts and useful conditions; wild opponents vary their approach. Marking a target improves your next damaging technique. Different affinities and damage multipliers inform the choice before commitment.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate the attacker, including an exhausted opponent. Withdraw, switch or recover instead when possible. For ordinary containment, weaken the target and choose a compatible anchor; deliberate field research is separate. Special manifestations may require an observed relation.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
 func show_local_map():
 	if not running or state.g.battle!=null or state.elevator_in_transit() or state.lab_intro_pending():return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldMapTerminal"
@@ -3458,7 +3458,7 @@ func show_relation_puzzle(id:String,draft:Array,feedback:String=""):
 		for i in range(3):
 			var at=i;var x=18+i*147
 			layer.add_child(label("PAUSE "+str(i+1),Vector2(x,146),Vector2(142,16),10,GOLD))
-			var c=button(str(draft[i])+" TICKS  /  CHANGE",Vector2(x,166),Vector2(140,38),func():
+			var c=button(str(draft[i])+(" TICK  /  CHANGE" if int(draft[i])==1 else " TICKS  /  CHANGE"),Vector2(x,166),Vector2(140,38),func():
 				var next=draft.duplicate();next[at]=int(next[at])%3+1;show_relation_puzzle(id,next))
 			layer.add_child(c)
 	elif id=="clock":
@@ -4118,7 +4118,7 @@ func show_journal(mode:String="assignments"):
 				list.move_child(list.get_node("AftercareIntro"),0)
 		if state.flag("register") or state.g.map in ["reception","orientation"]:
 			var d=state.orientation_details()
-			dossier_line(list,"FILE 00-00 / BRIEFING INCIDENT  ·  "+("COMPLETE" if d.choice!=null else str(d.found)+"/3"),"The doorway closed. All three people in Briefing are safe. June is still missing; her separate search is open." if d.choice!=null else state.attendance_objective(),"map-vale","AttendanceFile")
+			dossier_line(list,"FILE 00-00 / BRIEFING INCIDENT  ·  "+("COMPLETE" if d.choice!=null else str(d.found)+"/3"),"The doorway closed. All three people in Briefing are safe. June has returned." if d.choice!=null and state.flag("darkReunited") else "The doorway closed. All three people in Briefing are safe. June’s separate search is open." if d.choice!=null else state.attendance_objective(),"map-vale","AttendanceFile")
 			if d.choice==null and state.g.map in ["reception","orientation"]:list.move_child(list.get_node("AttendanceFile"),0)
 		if state.g.rheaMotivation!=null:dossier_line(list,"RHEA / PERSONAL CONVERSATION",state.rhea_personal_definition.choices[state.g.rheaMotivation].label,"map-rhea")
 		var rescue=state.june_search_details()
@@ -4661,6 +4661,9 @@ func battle_affinity_forecast(d:Dictionary)->Dictionary:
 	return ORC.forecast(state.data,str(d.type),state.registry_details(b.enemy.id).get("affinities",[]),known,int(d.power)>0)
 func move_effect_text(d:Dictionary)->String:
 	var effects={"strain":"Emergency attack; recoil costs 1/8 maximum HP","observe":"Observe response; advance research","sync":"Synchronize resonance","field":"Scan environment; advance research","guard":"Brace for next hit; appease","suppress":"Suppress response for two turns; interrupt surge","mark":"Mark for next damaging technique","fear":"Weaken two responses","repeat":"Establish recursion","drain":"Restore HP from damage","pierce":"Bypass part of defense"}
+	if state.g.battle!=null and state.g.battle.get("episteme",false):
+		effects.observe="Read the response; deliberate case evidence only"
+		effects.field="Inspect field conditions; deliberate case evidence only"
 	return str(effects.get(d.effect,"Damaging technique" if int(d.power)>0 else "Support procedure"))
 func move_hint(d:Dictionary)->String:
 	var f=battle_affinity_forecast(d)
@@ -4697,6 +4700,8 @@ func battle_move_button(name:String,index:int,protocol=false,compact=false):
 	var d=state.move_details(name);if d.is_empty():return
 	var f=battle_affinity_forecast(d)
 	var short={"Observe":"Observe · research","Reconcile":"Reconcile · sync","Scan Field":"Scan Field · trace","Guard":"Guard · brace"}
+	if state.g.battle.get("episteme",false):
+		short.Observe="Observe · read";short["Scan Field"]="Scan Field · inspect"
 	var txt="Strain · NEUTRAL · RECOIL" if name=="Strain" else short.get(name,name) if protocol else "%s · %s · %s · %s/%s PP"%[name,d.type,"PHY" if d.kind=="physical" else "SP" if d.kind=="special" else "SUP",d.pp,d.max_pp]
 	var row_height=20.0 if protocol or compact else 24.0
 	var c=battle_button(txt,Vector2(9+(index%2)*234,(226 if protocol or compact else 236)+floor(index/2.0)*row_height),Vector2(228,row_height-1),func():battle_use("move",name))
@@ -5102,6 +5107,9 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
 		play_coherence_sound(enemy_type+":impact","field-impact");ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
 		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) else committed_ally,p.maxHp,197)
+	if int(r.get("enemy_recoil",0))>0:
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.enemy_recoil)+" HP","Neutral")
+		await animate_health(battle_enemy_hp,battle_enemy_health,maxi(0,committed_enemy-int(r.enemy_recoil)),e.maxHp,198)
 	if r.get("opponent_changed",false):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"PARTNER WITHDRAWN","Resonance")
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"NEW PARTNER INCOMING","Resonance")

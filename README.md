@@ -1,3 +1,7 @@
+# 0.74 Alpha — ADVERSARY / Orientation continuity
+
+Forecasts and actual adversary actions use committed state, finite PP, and legal available techniques. Exhausted enemies suffer Strain recoil through the existing battle resolution; scripted phases remain. Returned players no longer see false briefing objectives concerning June. 18 adversary, 18 research, 496 old-save and 676 native journey checks passed.
+
 # 0.73 Alpha — RITUALIS / EPISTEME
 
 Reconstruct three artifact relations as evidence-based submissions with safe retries and atomic persistence: Unlisted Extension cadence, Chronal Index alignment, Key XIII departure/return. New ordinary encounters no longer award repeat research for routine combat; ordinary containment relies on weakness and compatible anchors. Existing authored protocols, field evidence and old active battles remain valid. Neutral archival illustration replaces unrelated report image. Native 30 ritual, 18 research, 194 VESTIGIA, 283 old-save and 676 connected journey checks passed. Further DYNAMICS and narrative work remains underway.
