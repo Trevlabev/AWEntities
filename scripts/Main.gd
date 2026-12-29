@@ -32,7 +32,7 @@ const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
 	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
 	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32],
-	"AWE-109":[3,.55],"AWE-110":[3,.43]
+	"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
 }
 var boss_reveal:Control
 var boss_video:VideoStreamPlayer
@@ -259,7 +259,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.48 ALPHA  /  BETWEEN WORLDS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.49 ALPHA  /  THE INVERSE FLAME",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -3748,7 +3748,22 @@ func decorate_command(c:Button,key:String,tint:Color=Color("#b7cdb6"),active=fal
 		c.icon=load("res://assets/ui/icon-"+key+".svg");c.expand_icon=true;c.add_theme_constant_override("icon_max_width",13);c.alignment=HORIZONTAL_ALIGNMENT_LEFT
 # Use real alpha bounds so sparse square production canvases do not shrink
 # creatures into tiny floating thumbnails. Never crop opaque anatomy.
+func inverse_flame_pose(id:String,side:String,pose:String)->Texture2D:
+	# Use the shared union of all original frame bounds. The creature never
+	# jumps in size as the artwork changes between anticipation and impact.
+	var cache=id+":"+side+":"+pose+":shared"
+	if battle_sprite_views.has(cache):return battle_sprite_views[cache]
+	var original=texture(id+"-"+side);var region=original.get_image().get_used_rect()
+	for stage in ["alert","action"]:
+		var p="res://assets/sprites/action/"+id+"-"+side+"-"+stage+".png"
+		if ResourceLoader.exists(p):region=region.merge((load(p) as Texture2D).get_image().get_used_rect())
+	region=region.grow(7).intersection(Rect2i(Vector2i.ZERO,Vector2i(original.get_size())))
+	var atlas=original if pose=="idle" else load("res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png") as Texture2D
+	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
+	battle_sprite_views[cache]=view;return view
 func battle_actor_texture(key:String)->Texture2D:
+	if key.begins_with("AWE-083-") or key.begins_with("AWE-084-"):
+		return inverse_flame_pose(key.left(7),key.get_slice("-",2),"idle")
 	if battle_sprite_views.has(key):return battle_sprite_views[key]
 	var atlas=texture(key)
 	var used=atlas.get_image().get_used_rect()
@@ -3819,7 +3834,7 @@ func select_battle_pose(view:TextureRect,pose:String)->bool:
 	var path="res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png"
 	if not ResourceLoader.exists(path):return false
 	if not battle_sprite_views.has(path):battle_sprite_views[path]=load(path)
-	view.texture=battle_sprite_views[path];configure_creature_pose(view,id)
+	view.texture=inverse_flame_pose(id,side,pose) if id in ["AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
 	view.set_meta("AuthoredBattlePose",pose)
 	return true
 func actor_gesture(view:TextureRect,kind:String,direction:float):

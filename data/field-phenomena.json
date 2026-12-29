@@ -180,5 +180,19 @@
     "reading": "Separate the origin from both possible destinations.",
     "prep": "observe",
     "hint": "Document the two independent viewpoints."
+  },
+  "AWE-083": {
+    "visual": "inverse_flame",
+    "behavior": "The wax-coated creature emits a flame that casts no light. Nearby reflections draw toward it while the surrounding surface dims.",
+    "reading": "It gathers reflected light without burning the material. A mapped boundary responds to a steady pulse and then suppression.",
+    "prep": "scan",
+    "hint": "Scan Field, Reconcile, then Disrupt its draw. Use an Isolation anchor."
+  },
+  "AWE-084": {
+    "visual": "inverse_flame",
+    "behavior": "The tall hollow creature moves along the edge of the remaining lamplight. Its black flame absorbs the reflections of each step.",
+    "reading": "The mature form sustains its negative flame using reflected light. Remain guarded, align the rhythm, and interrupt the draw.",
+    "prep": "scan",
+    "hint": "Guard, Reconcile, then Disrupt after Scan Field. Use an Isolation anchor."
   }
 }

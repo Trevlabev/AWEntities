@@ -39712,15 +39712,15 @@
       "affinities": [
         "Darkness"
       ],
-      "hp": 35,
-      "atk": 11,
-      "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "hp": 34,
+      "atk": 8,
+      "def": 10,
+      "sp": 16,
+      "res": 15,
+      "spd": 8,
       "stage": 0,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Synchronization",
+      "hint": "Scan the displaced light, reconcile its pulse, then disrupt the draw. Isolation anchor.",
       "proposedStats": null
     },
     "AWE-084": {
@@ -39736,15 +39736,15 @@
         "Darkness",
         "Altered"
       ],
-      "hp": 42,
-      "atk": 14,
-      "def": 14,
-      "sp": 15,
-      "res": 14,
-      "spd": 12,
+      "hp": 43,
+      "atk": 12,
+      "def": 13,
+      "sp": 19,
+      "res": 18,
+      "spd": 10,
       "stage": 1,
-      "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "protocol": "Synchronization",
+      "hint": "Scan the hollow flame, Guard, Reconcile and disrupt its draw. Isolation anchor.",
       "proposedStats": null
     },
     "AWE-085": {
@@ -41676,6 +41676,20 @@
       "kind": "physical",
       "effect": "pierce",
       "pp": 5
+    },
+    "Inverse Flame": {
+      "type": "Darkness",
+      "power": 13,
+      "kind": "special",
+      "effect": "suppress",
+      "pp": 10
+    },
+    "Hollow Mantle": {
+      "type": "Darkness",
+      "power": 15,
+      "kind": "special",
+      "effect": "drain",
+      "pp": 8
     }
   },
   "starters": [
@@ -42835,11 +42849,11 @@
     "AWE-083": {
       "id": "AWE-083",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 34,
+      "maxHp": 34,
       "xp": 0,
       "moves": [
-        "Night Run",
+        "Inverse Flame",
         "Strike",
         "Disrupt",
         "Guard"
@@ -42849,12 +42863,12 @@
     "AWE-084": {
       "id": "AWE-084",
       "level": 5,
-      "hp": 42,
-      "maxHp": 42,
+      "hp": 43,
+      "maxHp": 43,
       "xp": 0,
       "moves": [
-        "Night Run",
-        "Strike",
+        "Hollow Mantle",
+        "Inverse Flame",
         "Disrupt",
         "Guard"
       ],
@@ -44211,14 +44225,14 @@
       "effect": "first"
     },
     "AWE-083": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
+      "name": "Light Eater",
+      "description": "The negative flame cushions the first incoming hit.",
       "effect": "first"
     },
     "AWE-084": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Hollow Flame",
+      "description": "A stable inverse flame restores 1 HP after each enemy turn if conscious.",
+      "effect": "regen"
     },
     "AWE-085": {
       "name": "Safe Passage",

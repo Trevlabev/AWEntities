@@ -328,6 +328,22 @@
       "response": "Elsewhere holds two distant courtyards in the same aperture. Each reflection has a stable origin; neither is a real exit here.",
       "gain": 5,
       "motion": "fold"
+    },
+    "AWE-083": {
+      "id": "inverse-flame-study",
+      "zone": "autonomous",
+      "action": "DIM THE INDEPENDENT LAMP",
+      "response": "Unlit’s flame follows the lamp’s reflection but leaves the lamp itself intact. In the quiet, it turns toward your hand.",
+      "gain": 4,
+      "motion": "glow"
+    },
+    "AWE-084": {
+      "id": "hollow-flame-study",
+      "zone": "autonomous",
+      "action": "OFFER A SECOND REFLECTION",
+      "response": "Blackwick holds two reflections inside the absence of its flame. It releases one without consuming the light source.",
+      "gain": 5,
+      "motion": "glow"
     }
   }
 }

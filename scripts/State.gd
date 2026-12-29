@@ -655,6 +655,8 @@ func route(target: Vector2i) -> Dictionary:
 	return {"steps":steps,"point":target_point}
 func unit(id: String,level=5) -> Dictionary:
 	var u=data.units[id].duplicate(true);u.level=level
+	if Progression.family(data,id).get("native_base_hp_progression",false):
+		u.maxHp+=maxi(0,int(level)-5)*2;u.hp=u.maxHp
 	Progression.reconcile(data,u)
 	return u
 # Owned-unit construction is only for an actual starter/capture commit.
@@ -1440,6 +1442,9 @@ func dark_puzzle_action(kind:String,choice:String)->Dictionary:
 	return {"ok":false}
 func dark_field_interaction(id:String)->Dictionary:
 	if not dark_expanded() or not DarkTopology.MAPS.has(g.map):return {}
+	# A temporary roaming specimen is not a canonical chapter observation.
+	# Admit only authored Underpass and Signal House records before mutation.
+	if not id in DarkTopology.UNDER_READINGS+DarkTopology.CIRCUIT_READINGS+["signal-june","signal-patchboard","signal-dispatch-record"]:return {}
 	if not g.observations.has(id):g.observations.append(id)
 	match id:
 		"underpass-june":return realm_page("JUNE","june",["I remember those steps. I came down them twice, and both times I ended up back at the telephone. But this time there's a way across.","See that work lamp? It has a battery. We don't need the station to turn it on. Or try your switch against the railing."])
@@ -2137,6 +2142,8 @@ func interact(id: String) -> Dictionary:
 		if not p.get("habitat",false):g.battle.field_origin=site
 		if p.get("habitat",false):
 			var spawn=g.ecology.regions[g.map].spawn
+			for entry in habitats[g.map].entries:
+				if entry.species==p.entity and entry.has("level"):g.battle.enemy=unit(str(p.entity),clampi(int(entry.level),1,Progression.MAX_LEVEL));break
 			g.battle.habitat_spawn=spawn.duplicate(true)
 			var phenotype=str(g.map)+":habitat-"+str(p.entity)
 			if Phenomena.SITES.get(phenotype,"")==p.entity:

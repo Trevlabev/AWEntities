@@ -547,6 +547,41 @@
       "requirement_text": {
         "intention_route": "Complete Hingelet’s direct ritual or document its individual Interstice route experiment."
       }
+    },
+    "FAM-032": {
+      "forms": [
+        "AWE-083",
+        "AWE-084"
+      ],
+      "levels": [
+        12
+      ],
+      "evidence": [
+        "inverse_flame_study"
+      ],
+      "role": "negative-light suppression and sustain",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 2,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Inverse Flame"
+        ],
+        [
+          "Hollow Mantle",
+          "Inverse Flame"
+        ]
+      ],
+      "requirement_text": {
+        "inverse_flame_study": "Document Unlit in the field, then conduct this specimen’s lamp experiment in the Interstice."
+      },
+      "native_base_hp_progression": true
     }
   }
 }

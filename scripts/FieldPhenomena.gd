@@ -28,6 +28,19 @@ func _draw():
   var wave=0.5 if reduced else (sin(t*2.1)+1.0)*.5
   var col:Color
   match str(row.profile.visual):
+   "inverse_flame":
+    var center=at+Vector2(0,-16)
+    var darkness=Color("#141119");darkness.a=.58*f
+    var rim=Color("#b8a6c3");rim.a=.64*f
+    draw_circle(center,8.0+wave*3.0,darkness,true,-1,true)
+    for i in range(5):
+     var a=float(i)*TAU/5.0
+     var q=.55 if reduced else fmod(t*.45+float(i)*.24,1.0)
+     var radius=lerpf(24.0,6.0,q)
+     var start=center+Vector2.from_angle(a)*radius
+     var end=center+Vector2.from_angle(a)*maxf(4.0,radius-6.0)
+     draw_line(start,end,rim,1.4,true)
+     draw_circle(end,1.4,rim,true,-1,true)
    "roots":
     col=Color("#b1daa5");col.a=.58*f
     for i in range(5):

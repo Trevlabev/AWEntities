@@ -37,6 +37,13 @@ void fragment(){
 		q.y-=wing*cos(phase*2.6+side*0.42)*0.034*edge;
 		float crest=(1.0-smoothstep(0.05,0.26,p.y))*smoothstep(0.06,0.31,abs(p.x-0.5));
 		q.x-=crest*(sin(phase*1.8)*0.025+drive*facing*0.035)*edge;
+	}else if(family==4){
+		// Negative-light flame bends independently above the rigid wax shell.
+		float flame=1.0-smoothstep(0.07,appendage_start,p.y);
+		q.x-=flame*(sin(phase*2.4+p.y*10.0)*0.036+drive*facing*0.052)*edge;
+		q.y-=flame*sin(phase*2.0+p.x*7.0)*0.013*edge;
+		float legs=smoothstep(.65,.9,p.y)*(1.0-smoothstep(.9,.98,p.y));
+		q.x-=legs*sin(phase*2.2+p.x*12.0)*0.011*edge;
 	}
 	if(q.x<0.0||q.y<0.0||q.x>1.0||q.y>1.0){COLOR=vec4(0.0);}
 	else{COLOR=texture(TEXTURE,uv_rect.xy+q*uv_rect.zw)*tint;}

@@ -14,6 +14,11 @@ const SITES={
  "astral:habitat-AWE-016":"AWE-016",
  "dark_street:habitat-AWE-085":"AWE-085",
  "dark_street:habitat-AWE-093":"AWE-093",
+ "dark_street:habitat-AWE-083":"AWE-083",
+ "dark_underpass:habitat-AWE-083":"AWE-083",
+ "dark_underpass:habitat-AWE-084":"AWE-084",
+ "dark_underpass:habitat-AWE-085":"AWE-085",
+ "dark_underpass:habitat-AWE-093":"AWE-093",
  "road:wild13":"AWE-013",
  "road:wild37":"AWE-037",
  "road:wild28":"AWE-028",
@@ -33,6 +38,8 @@ static func valid(b:Dictionary,map_id:String)->bool:
  return b.field_site is String and not id(b).is_empty() and b.field_site.begins_with(map_id+":")
 static func ready(b:Dictionary)->bool:
  match id(b):
+  "AWE-083":return b.scanned and b.synced and int(b.status.suppression)>0
+  "AWE-084":return b.scanned and b.synced and b.guard and int(b.status.suppression)>0
   "AWE-016":return b.scanned and b.synced
   "AWE-085":return b.observed and b.guard
   "AWE-093":return b.scanned and b.guard
@@ -48,6 +55,8 @@ static func ready(b:Dictionary)->bool:
  return false
 static func hint(b:Dictionary)->String:
  match id(b):
+  "AWE-083":return "Scan Field, Reconcile, then Disrupt the inverse flame." if not ready(b) else "Inverse flame isolated. Isolation anchor."
+  "AWE-084":return "Scan Field, Guard, Reconcile, then Disrupt its mantle." if not ready(b) else "Hollow flame stable. Isolation anchor."
   "AWE-016":return "Scan the advance image, then Reconcile its signal." if not ready(b) else "Future trace aligned. Standard anchor."
   "AWE-085":return "Observe the tail aperture, then Guard without forcing a passage." if not ready(b) else "Safe opening. Standard anchor."
   "AWE-093":return "Scan the bitten shadow, then Guard without attacking." if not ready(b) else "Stable shadow edge. Standard anchor."
@@ -62,12 +71,15 @@ static func hint(b:Dictionary)->String:
   "AWE-125":return "Guard, then Reconcile without attacking." if not ready(b) else "It accepts your presence. Dimensional anchor can bind safely."
  return ""
 static func protocol_label(b:Dictionary,fallback:String)->String:
- return {"AWE-016":"Future Trace","AWE-085":"Passage","AWE-093":"Shadow Boundary","AWE-109":"Indirect Observation","AWE-014":"Isolation","AWE-010":"Outline","AWE-013":"Network","AWE-037":"Suppression","AWE-028":"Appeasement","AWE-061":"Recursion","AWE-022":"Boundary","AWE-125":"Trust"}.get(id(b),fallback)
+ return {"AWE-083":"Inverse Flame","AWE-084":"Hollow Mantle","AWE-016":"Future Trace","AWE-085":"Passage","AWE-093":"Shadow Boundary","AWE-109":"Indirect Observation","AWE-014":"Isolation","AWE-010":"Outline","AWE-013":"Network","AWE-037":"Suppression","AWE-028":"Appeasement","AWE-061":"Recursion","AWE-022":"Boundary","AWE-125":"Trust"}.get(id(b),fallback)
 static func guaranteed_anchor(b:Dictionary)->String:
  if not ready(b):return ""
- return {"AWE-016":"Standard","AWE-085":"Standard","AWE-093":"Standard","AWE-109":"Dimensional","AWE-014":"Material","AWE-010":"Material","AWE-013":"Material","AWE-037":"Isolation","AWE-028":"Standard","AWE-061":"Material","AWE-022":"Dimensional","AWE-125":"Dimensional"}.get(id(b),"")
+ return {"AWE-083":"Isolation","AWE-084":"Isolation","AWE-016":"Standard","AWE-085":"Standard","AWE-093":"Standard","AWE-109":"Dimensional","AWE-014":"Material","AWE-010":"Material","AWE-013":"Material","AWE-037":"Isolation","AWE-028":"Standard","AWE-061":"Material","AWE-022":"Dimensional","AWE-125":"Dimensional"}.get(id(b),"")
 static func damage_scale(b:Dictionary,name:String,m:Dictionary)->float:
  match id(b):
+  "AWE-083","AWE-084":
+   if not b.scanned:return .60
+   if not b.synced and m.get("effect","")!="suppress":return .84
   "AWE-016":
    if not b.scanned:return .48
   "AWE-085":
@@ -105,6 +117,18 @@ static func plan(b:Dictionary)->Dictionary:
  if b.charging:
   return {"kind":"surge","move":"Dead Air","caption":"CARRIER SURGE / Disrupt"} if phenotype=="AWE-037" else {}
  match phenotype:
+  "AWE-083":
+   if ready(b):return {"kind":"settle","move":"","caption":"INVERSE FLAME ISOLATED / Isolation anchor"}
+   if not b.scanned and turn%2==0:return {"kind":"ward","move":"","caption":"LIGHT DRAW / Scan Field","counter":"Scan Field"}
+   if b.scanned and not b.synced:return {"kind":"test","move":"Night Run","caption":"MAPPED FLAME / Reconcile"}
+   if turn%3==0:return {"kind":"ward","move":"","caption":"DRAW RENEWS / Disrupt","counter":"Disrupt"}
+   return {"kind":"attack","move":"Inverse Flame","caption":"DRAWING REFLECTIONS / Disrupt"}
+  "AWE-084":
+   if ready(b):return {"kind":"settle","move":"","caption":"HOLLOW FLAME STABLE / Isolation anchor"}
+   if not b.scanned:return {"kind":"ward","move":"","caption":"HOLLOW BOUNDARY / Scan Field","counter":"Scan Field"} if turn%2==0 else {"kind":"attack","move":"Inverse Flame","caption":"HOLLOW BOUNDARY / Scan Field"}
+   if not b.guard:return {"kind":"test","move":"Night Run","caption":"WITHDRAW LIGHT / Guard"}
+   if not b.synced:return {"kind":"ward","move":"","caption":"REFLECTED PULSE / Reconcile","counter":"Reconcile"}
+   return {"kind":"attack","move":"Hollow Mantle" if turn%2==0 else "Inverse Flame","caption":"HOLLOW DRAW / Disrupt"}
   "AWE-016":
    if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"FUTURE TRACE ALIGNED / Standard anchor"}
    if b.scanned and not b.synced:return {"kind":"test","move":"Strike","caption":"ADVANCE TRACE / Reconcile"}

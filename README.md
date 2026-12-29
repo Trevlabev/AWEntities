@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.48.0 Alpha — Between Worlds.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.49.0 Alpha — The Inverse Flame.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
 
@@ -7,6 +7,10 @@ The current alpha retains LIMINAL and GENESIS and introduces the first integrate
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.49 Alpha — THE INVERSE FLAME
+
+Unlit and its existing canonical evolution Blackwick join the actual Dark Place ecology. Original front/back idle, anticipation and action art, individual field readings, distinctive inverse-flame combat techniques, optional regional encounters, and specimen-specific Interstice evidence support an integrated new species family. Existing captures, save state, affinity matrix and mechanical outcome authority remain intact.
 
 ## 0.48 Alpha — BETWEEN WORLDS
 

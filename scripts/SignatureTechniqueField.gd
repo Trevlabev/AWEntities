@@ -1,6 +1,6 @@
 extends Node2D
 # Original authored semantic choreography: never owns damage, turn or PP.
-const TECHNIQUES=["Pulse","Shared Signal","Feedback Loop","Tessellate","Pattern Lock","Resonant Lattice","Fold","Aperture","Impossible Angle","Chromatic Sweep","Hyphal Touch","Hinge Lock","Umbra Bite","Dead Air","Object Shift","Quiet Ruin","Doorway Slip"]
+const TECHNIQUES=["Pulse","Shared Signal","Feedback Loop","Tessellate","Pattern Lock","Resonant Lattice","Fold","Aperture","Impossible Angle","Chromatic Sweep","Hyphal Touch","Hinge Lock","Umbra Bite","Dead Air","Object Shift","Quiet Ruin","Doorway Slip","Inverse Flame","Hollow Mantle"]
 var technique=""
 var destination=Vector2.ZERO
 var tint=Color.WHITE
@@ -37,6 +37,20 @@ func _draw():
 	var white=Color("#e9efdc",.86*opacity)
 	var direction=destination.normalized();var normal=direction.orthogonal()
 	match technique:
+		"Inverse Flame","Hollow Mantle":
+			# Reflected motes collapse into a dark, expanding void at the target.
+			var q=smoothstep(.04,.64,p)
+			var center=destination*q
+			var radius=lerpf(6.0,25.0,q) if technique=="Inverse Flame" else lerpf(10.0,33.0,q)
+			var black=Color("#0d0c12",.93*opacity)
+			draw_circle(center,radius,black,true,-1,true)
+			draw_arc(center,radius,0,TAU,48,col,1.7,true)
+			for i in range(8):
+				var a=float(i)*TAU/8.0
+				var r=lerpf(40.0,4.0,clampf(p*1.28,0,1))
+				var tip=center+Vector2.from_angle(a)*r
+				draw_line(tip+Vector2.from_angle(a)*7,tip,white,1.25,true)
+				if technique=="Hollow Mantle":draw_arc(center,radius+5.0+float(i%2)*3,a,a+.45,8,dim,1.5,true)
 		"Pulse":
 			for i in range(4):
 				var q=clampf(p*1.35-float(i)*.12,0.0,1.0);var center=destination*q

@@ -4,7 +4,7 @@ const MAX_LEVEL=20
 const XP_STEP=14
 # Existing phenomenon-specific encounter techniques are also the learnable
 # identities of bound partners. Starter family thresholds remain separate.
-const SIGNATURES={"AWE-001":"Shared Signal","AWE-002":"Feedback Loop","AWE-003":"Feedback Loop","AWE-004":"Pattern Lock","AWE-005":"Resonant Lattice","AWE-006":"Resonant Lattice","AWE-007":"Aperture","AWE-008":"Impossible Angle","AWE-009":"Impossible Angle","AWE-010":"Chromatic Sweep","AWE-016":"Whiteout","AWE-085":"Prism Ray","AWE-093":"Night Shelter","AWE-013":"Hyphal Touch","AWE-022":"Hinge Lock","AWE-028":"Umbra Bite","AWE-037":"Dead Air","AWE-061":"Object Shift","AWE-063":"Dead Air","AWE-064":"Dead Air","AWE-101":"Hinge Lock","AWE-102":"Doorway Slip","AWE-109":"Aperture","AWE-110":"Impossible Angle","AWE-125":"Quiet Ruin","AWE-129":"Doorway Slip"}
+const SIGNATURES={"AWE-001":"Shared Signal","AWE-002":"Feedback Loop","AWE-003":"Feedback Loop","AWE-004":"Pattern Lock","AWE-005":"Resonant Lattice","AWE-006":"Resonant Lattice","AWE-007":"Aperture","AWE-008":"Impossible Angle","AWE-009":"Impossible Angle","AWE-010":"Chromatic Sweep","AWE-016":"Whiteout","AWE-083":"Inverse Flame","AWE-084":"Hollow Mantle","AWE-085":"Prism Ray","AWE-093":"Night Shelter","AWE-013":"Hyphal Touch","AWE-022":"Hinge Lock","AWE-028":"Umbra Bite","AWE-037":"Dead Air","AWE-061":"Object Shift","AWE-063":"Dead Air","AWE-064":"Dead Air","AWE-101":"Hinge Lock","AWE-102":"Doorway Slip","AWE-109":"Aperture","AWE-110":"Impossible Angle","AWE-125":"Quiet Ruin","AWE-129":"Doorway Slip"}
 static func signature(data:Dictionary,id:String)->String:
 	var name=str(SIGNATURES.get(id,""))
 	return name if data.moves.has(name) else ""
@@ -54,6 +54,7 @@ static func meets_evidence(data:Dictionary,unit:Dictionary,case:Dictionary,key:S
 	if f.is_empty():return false
 	# Individual Interstice evidence is tied to the specimen across forms.
 	# Save validation verifies all such observations and their species proof.
+	if key=="inverse_flame_study":return unit.get("ics",{}).get("discoveries",[]).has("inverse-flame-study") and case.get("research",{}).get("AWE-083",{}).get("proof",{}).get("field_observation",false)
 	if not unit.get("ics",{}).get("discoveries",[]).is_empty():return true
 	if key=="lens_reading":return case.get("liminalChapter",{}).get("lens",false)
 	for id in f.forms:

@@ -1,0 +1,126 @@
+[
+  {
+    "id": "AWE-083",
+    "side": "front",
+    "stage": "idle",
+    "file": "AWE-083-front.png",
+    "sha256": "d4e3efc3d750e59dac855cd6d40e33f76965d379c6a4d780d9979caf99b1c6b9",
+    "source": "idle.png",
+    "sourceSHA256": "9ceacd5ab93d5d576601f42c43d11773da7d105a21bd9138a0dd0948c670cd6f"
+  },
+  {
+    "id": "AWE-083",
+    "stage": "icon",
+    "file": "AWE-083-icon.png",
+    "sha256": "b1831427e468acff23123a9cc84f03ed7e14336c360d5e839bb9f47b74b6064d",
+    "source": "idle.png",
+    "sourceSHA256": "9ceacd5ab93d5d576601f42c43d11773da7d105a21bd9138a0dd0948c670cd6f"
+  },
+  {
+    "id": "AWE-083",
+    "side": "back",
+    "stage": "idle",
+    "file": "AWE-083-back.png",
+    "sha256": "5395a5940eed54f94499c8607a317a9a10562e18ca1131d85a44f86e8f2ce96b",
+    "source": "idle.png",
+    "sourceSHA256": "9ceacd5ab93d5d576601f42c43d11773da7d105a21bd9138a0dd0948c670cd6f"
+  },
+  {
+    "id": "AWE-084",
+    "side": "front",
+    "stage": "idle",
+    "file": "AWE-084-front.png",
+    "sha256": "08acf5757fc6495ddddb521706ae92514b6b979623f48c164472aa9a0519b38c",
+    "source": "idle.png",
+    "sourceSHA256": "9ceacd5ab93d5d576601f42c43d11773da7d105a21bd9138a0dd0948c670cd6f"
+  },
+  {
+    "id": "AWE-084",
+    "stage": "icon",
+    "file": "AWE-084-icon.png",
+    "sha256": "2dfe5fcc7940b8b37d3ca3cbbcdadc8d8a975ed7781bbf86162d0f14d246fe9b",
+    "source": "idle.png",
+    "sourceSHA256": "9ceacd5ab93d5d576601f42c43d11773da7d105a21bd9138a0dd0948c670cd6f"
+  },
+  {
+    "id": "AWE-084",
+    "side": "back",
+    "stage": "idle",
+    "file": "AWE-084-back.png",
+    "sha256": "d8c03362137645d71cb657e6ecc51494521eca0b9cf78c11b8a0a8f14625acc4",
+    "source": "idle.png",
+    "sourceSHA256": "9ceacd5ab93d5d576601f42c43d11773da7d105a21bd9138a0dd0948c670cd6f"
+  },
+  {
+    "id": "AWE-083",
+    "side": "front",
+    "stage": "alert",
+    "file": "action/AWE-083-front-alert.png",
+    "sha256": "b05dbf84ddacc179ffb297ddd71bf9d2b3a71749f3f88e5b27b8da3a7b8c4210",
+    "source": "alert.png",
+    "sourceSHA256": "f58b45e9196dc506106272d9363f5b2e6830e48699a7e2d1a13d23502a2ae54a"
+  },
+  {
+    "id": "AWE-083",
+    "side": "back",
+    "stage": "alert",
+    "file": "action/AWE-083-back-alert.png",
+    "sha256": "1d0e3cd03d240e99f185f7707c2f8d4ef5e0703835b7e836ccd9004df2ad6730",
+    "source": "alert.png",
+    "sourceSHA256": "f58b45e9196dc506106272d9363f5b2e6830e48699a7e2d1a13d23502a2ae54a"
+  },
+  {
+    "id": "AWE-084",
+    "side": "front",
+    "stage": "alert",
+    "file": "action/AWE-084-front-alert.png",
+    "sha256": "bb3cf1f9d29f283196716e20d0d0ea580d6cf7c3e71ff4f1ac875fd78d143368",
+    "source": "alert.png",
+    "sourceSHA256": "f58b45e9196dc506106272d9363f5b2e6830e48699a7e2d1a13d23502a2ae54a"
+  },
+  {
+    "id": "AWE-084",
+    "side": "back",
+    "stage": "alert",
+    "file": "action/AWE-084-back-alert.png",
+    "sha256": "8df24ac1b9a665784973db73b424c02724aafb2ae77ddc0ba20dbf38c988367d",
+    "source": "alert.png",
+    "sourceSHA256": "f58b45e9196dc506106272d9363f5b2e6830e48699a7e2d1a13d23502a2ae54a"
+  },
+  {
+    "id": "AWE-083",
+    "side": "front",
+    "stage": "action",
+    "file": "action/AWE-083-front-action.png",
+    "sha256": "2621b472fb3fbc0d5371152da5c23f10c2d67bfc053d5b7e920435a389cf7b62",
+    "source": "action.png",
+    "sourceSHA256": "13c16b0fc3b2815b67c47654f68c972965bdc012b2e1740ca705af199640afa9"
+  },
+  {
+    "id": "AWE-083",
+    "side": "back",
+    "stage": "action",
+    "file": "action/AWE-083-back-action.png",
+    "sha256": "f91c5b781926b4d50f784a40c024586b164fa32c8e7d5ebe2a1c99d91eac696a",
+    "source": "action.png",
+    "sourceSHA256": "13c16b0fc3b2815b67c47654f68c972965bdc012b2e1740ca705af199640afa9"
+  },
+  {
+    "id": "AWE-084",
+    "side": "front",
+    "stage": "action",
+    "file": "action/AWE-084-front-action.png",
+    "sha256": "9a3a00640ef08440756ef1bd38c1b79cc817213e0d1c34d9f9300a86b1126d46",
+    "source": "action.png",
+    "sourceSHA256": "13c16b0fc3b2815b67c47654f68c972965bdc012b2e1740ca705af199640afa9"
+  },
+  {
+    "id": "AWE-084",
+    "side": "back",
+    "stage": "action",
+    "file": "action/AWE-084-back-action.png",
+    "sha256": "023073c3063c11e67e807d791e2b2d23bfc6f2782a1e54c9f482a0de80d15205",
+    "source": "action.png",
+    "sourceSHA256": "13c16b0fc3b2815b67c47654f68c972965bdc012b2e1740ca705af199640afa9"
+  }
+]

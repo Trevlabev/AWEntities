@@ -35,8 +35,8 @@ func spawn_by_walking(s)->Dictionary:
 func run():
  var folder=OS.get_environment("HABITAT_FIXTURES")
  if folder.is_empty():folder="/tmp/awe-p6/data/godot/app_userdata/AWEntities- IRREGULAR"
- var paths={"road":"habitat-road-entry","clearing":"habitat-road-entry","astral":"return-before-fold","dark_street":"return-street-upgrade"}
- var procedures={"AWE-010":[["Reconcile"],"Material"],"AWE-013":[[],"Material"],"AWE-028":[[],"Standard"],"AWE-037":[["Disrupt"],"Isolation"],"AWE-014":[["Disrupt"],"Material"],"AWE-109":[["Observe","Scan Field"],"Dimensional"],"AWE-016":[["Reconcile"],"Standard"],"AWE-085":[["Guard"],"Standard"],"AWE-093":[["Guard"],"Standard"]}
+ var paths={"road":"habitat-road-entry","clearing":"habitat-road-entry","astral":"return-before-fold","dark_street":"return-street-upgrade","dark_underpass":"return-underpass-bridge"}
+ var procedures={"AWE-010":[["Reconcile"],"Material"],"AWE-013":[[],"Material"],"AWE-028":[[],"Standard"],"AWE-037":[["Disrupt"],"Isolation"],"AWE-014":[["Disrupt"],"Material"],"AWE-109":[["Observe","Scan Field"],"Dimensional"],"AWE-016":[["Reconcile"],"Standard"],"AWE-085":[["Guard"],"Standard"],"AWE-093":[["Guard"],"Standard"],"AWE-083":[["Reconcile","Disrupt"],"Isolation"],"AWE-084":[["Guard","Reconcile","Disrupt"],"Isolation"]}
  for map_id in paths:
   var base=State.new()
   ck(base.load_case(folder+"/"+paths[map_id]+".json"),"actual reviewed fixture "+map_id)
