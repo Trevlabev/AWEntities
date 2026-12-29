@@ -23,7 +23,7 @@ func run():
  var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
  if not await load_record(m,"return-archive-before"):quit(1);return
  await capture("astral-archive-restored")
- ck(m.world.get_node("ContinuousFloor").texture.resource_path.ends_with("floor-astral-archive.webp"),"actual restored archive floor")
+ ck(m.world.get_node("ContinuousFloor").texture.resource_path.ends_with("finish-astral-archive.webp"),"actual restored archive floor")
  var route=m.state.route(Vector2i(11,7));ck(not route.is_empty(),"native walking route to Hingelet")
  for d in route.steps:await m.do_step(d);await process_frame
  ck(m.state.nearby("wild101"),"walk to the actual threshold entity")

@@ -19,6 +19,7 @@ const ManifestationSeal=preload("res://scripts/ManifestationSeal.gd")
 const MusicPolicy=preload("res://scripts/MusicPolicy.gd")
 const LivingAtmosphere=preload("res://scripts/LivingAtmosphere.gd")
 const SpatialComposition=preload("res://scripts/WorldComposition.gd")
+const EnvironmentFinish=preload("res://scripts/EnvironmentFinish.gd")
 const FieldWayfinding=preload("res://scripts/FieldWayfinding.gd")
 const ReceiverTraceField=preload("res://scripts/ReceiverTraceField.gd")
 const FieldPhenomena=preload("res://scripts/FieldPhenomena.gd")
@@ -258,7 +259,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.45 ALPHA  /  THE OTHER SIDE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.46 ALPHA  /  DEPTH OF FIELD",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -867,7 +868,7 @@ func refresh_station_realization(objects:Node2D):
 		"dark_station":
 			replacements=[["Point_dark-board","realm-departures",52.0,76.0],["Point_dark-ticket-window","realm-dark-ticket",61.0,66.0]]
 		"dark_platform":replacements=[["Point_dark-speaker","realm-platform-speaker",62.0,39.0]]
-		"dark_street":replacements=[["Point_dark-ticket","realm-dark-ticket",48.0,52.0],["Point_dark-side-alley","dark-underpass-arch",58.0,55.0]]
+		"dark_street":replacements=[["Point_dark-ticket","realm-dark-ticket",48.0,52.0],["Point_dark-side-alley","finish-dark-alley-door",44.0,30.0]]
 		"dark_lost_property":replacements=[["Obstacle_0","lost-property-shelves",70.0,94.0],["Obstacle_1","lost-property-shelves",70.0,94.0]]
 	for row in replacements:
 		var n=objects.get_node_or_null(row[0]) as Sprite2D
@@ -947,9 +948,7 @@ func refresh_field_objects():
 	if state.g.map=="thirteen":
 		var floor=world.get_node_or_null("ContinuousFloor") as Sprite2D
 		if is_instance_valid(floor):
-			var room_material="chapter-thirteen-settled" if state.flag("boss") else "chapter-thirteen-tension"
-			var art=load("res://assets/world/dressing/"+room_material+".webp") as Texture2D
-			if art!=null and floor.texture!=art:floor.texture=art;floor.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+			EnvironmentFinish.apply_plate(world,state.map_data(),"thirteen",state.flag("boss"))
 		draw_additional_witnesses()
 		var anchor=objects.get_node_or_null("Point_resolve") as Sprite2D
 		var carrier=objects.get_node_or_null("Point_benediction") as Sprite2D

@@ -13,7 +13,9 @@ func run():
 		m.load_map();await process_frame
 		check(m.world.get_node("Ground") is TileMapLayer,id+" editor-native ground intact")
 		var floor=m.world.get_node_or_null("ContinuousFloor")
-		check((floor is Sprite2D and floor.texture.get_size()==(Vector2(m.state.map_data().width*48,m.state.map_data().height*48) if id in ["expedition","listening_vault","interstice"] or id.begins_with("astral") or id.begins_with("dark_") else Vector2(960,576))) if id not in ["road","clearing","listening_gorge"] else floor==null and m.world.get_node_or_null("OutdoorTerrain")!=null,id+" continuous interior material or original outdoor terrain")
+		var finish_available=ResourceLoader.exists("res://assets/world/dressing/finish-"+("thirteen-tension" if id=="thirteen" else id.replace("_","-"))+".webp")
+		var expected_size=Vector2(m.state.map_data().width*72,m.state.map_data().height*72) if finish_available else (Vector2(m.state.map_data().width*48,m.state.map_data().height*48) if id in ["expedition","listening_vault","interstice"] or id.begins_with("astral") or id.begins_with("dark_") else Vector2(960,576))
+		check((floor is Sprite2D and floor.texture.get_size()==expected_size) if id not in ["road","clearing","listening_gorge"] else floor==null and m.world.get_node_or_null("OutdoorTerrain")!=null,id+" continuous interior material or original outdoor terrain")
 		var decor=m.world.get_node_or_null("FloorDetails/ArtDirection")
 		check(decor!=null,id+" authored scene dressing")
 		if decor:

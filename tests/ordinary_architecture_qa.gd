@@ -12,9 +12,9 @@ func run():
   g.state.visit(id);g.state.g.x=2;g.state.g.y=6
   var before=g.state.g.duplicate(true);g.load_map();await process_frame
   var floor=g.world.get_node("ContinuousFloor")
-  ck(floor.texture.resource_path.ends_with("interior-"+id+".webp"),id+" scale-authored material plate")
+  ck(floor.texture.resource_path.ends_with("finish-"+id+".webp"),id+" scale-authored material plate")
   mats[floor.texture.resource_path]=true
-  ck(floor.texture.get_size()==Vector2(960,576),id+" true 2x room resolution")
+  ck(floor.texture.get_size()==Vector2(1440,864),id+" true 3x room resolution")
   for d in g.state.map_data().doors:
    var portal=g.world.get_node("Objects/Door_"+str(d.to))
    var meta=portal.get_meta("physical_threshold")

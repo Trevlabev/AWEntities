@@ -7,7 +7,7 @@ func _initialize():call_deferred("run")
 func run():
 	var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame;m.start_case()
 	m.state.choose("AWE-004");m.state.g.flags.deployed=true;m.state.g.flags.astralAccess=true;m.state.visit("astral");m.state.g.x=15;m.state.g.y=17;m.load_map();await process_frame
-	check(m.world.get_node("Ground") is TileMapLayer and m.world.get_node("ContinuousFloor").texture.resource_path.ends_with("floor-astral.webp"),"actual editable Astral map renders original floor")
+	check(m.world.get_node("Ground") is TileMapLayer and m.world.get_node("ContinuousFloor").texture.resource_path.ends_with("finish-astral.webp"),"actual editable Astral map renders original floor")
 	check(m.world.get_node("Objects/Point_wild109").texture.resource_path.ends_with("AWE-109-front.png"),"Glimph original sprite loaded")
 	check(m.world.get_node("Objects/Point_wild110").texture.resource_path.ends_with("AWE-110-front.png"),"Phantaxis original sprite loaded")
 	check(m.hint.text.contains("0/2"),"actual objective projects quest progress")

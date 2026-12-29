@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.45.0 Alpha — Through the Other Side.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.46.0 Alpha — Depth of Field.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
 
@@ -7,6 +7,10 @@ The current alpha retains LIMINAL and GENESIS and introduces the first integrate
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.46 Alpha — DEPTH OF FIELD
+
+Unifies the overworld's successful painterly 2.5D terrain language across Twelve Pines, the Directorate, Astral Plane and Dark Place through textured material plates, genuine dimensional architectural modules, localized practical lighting and footprint-aligned contact shadows. Preserves each realm's own palette, exact walk masks, scene points, doors, encounter and persistence authority. Source material and architecture atlases remain in the private production archive. The outdoor benchmark remains unchanged.
 
 ## 0.45 Alpha — THROUGH THE OTHER SIDE
 

@@ -2,6 +2,7 @@ extends Node2D
 # Spatial presentation consumes the existing authored reference map. It owns no
 # collision, story flags, discoveries, routing or durable campaign state.
 const CELL=24.0
+const EnvironmentFinish=preload("res://scripts/EnvironmentFinish.gd")
 const ROOT="res://assets/world/dressing/"
 const INTERIOR_PLATES=["reception","orientation","lab","operations","motel","hall","office","service","relay","reservoir","archive","annex"]
 const EXTERNAL={"road":{"operations":"county-transfer","motel":"motel-access","clearing":"logging-trail"},"clearing":{"road":"county-return","relay":"relay-trail"},"relay":{"listening_gorge":"lastcall-gorge"},"listening_gorge":{"relay":"lastcall-relay","listening_vault":"relay-trail"}}
@@ -10,6 +11,7 @@ var region=""
 var accent=Color("#958469")
 var theme_family="bureau"
 var thresholds:Array=[]
+var finish_border:Texture2D
 static func family(id:String)->String:
 	return "motel" if id in ["motel","hall","office","thirteen","guest04","guest08","guest12"] else "bureau"
 static func route_key(id:String,dest:String)->String:
@@ -27,10 +29,13 @@ static func threshold_texture(meta:Dictionary,open:bool)->Texture2D:
 		return load(ROOT+"route-"+str(meta.route)+"-v2.png")
 	if meta.get("astral_heart_gate",false):return load(ROOT+"astral-threshold-painterly.png")
 	if str(meta.direction)=="astral":return load(ROOT+"astral-threshold-painterly.png") if open else load(ROOT+"astral-beacon-real.png")
-	if str(meta.direction)=="dark":return load(ROOT+"dark-underpass-arch.png") if meta.get("dark_arch",false) else load(ROOT+"threshold-motel-north-"+("open" if open else "secured")+".png")
-	if meta.get("recessed",false):return load(ROOT+"recessed-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
-	if meta.get("cutaway",false):return load(ROOT+"cutaway-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
-	return load(ROOT+"threshold-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured")+".png")
+	if str(meta.direction)=="dark":
+		if meta.get("dark_arch",false):return load(ROOT+"dark-underpass-arch.png")
+		if meta.get("dark_destination","")=="dark_station":return EnvironmentFinish.styled_texture("dark-station-entry")
+		return EnvironmentFinish.styled_texture("dark-alley-door")
+	if meta.get("recessed",false):return EnvironmentFinish.styled_texture("recessed-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured"))
+	if meta.get("cutaway",false):return EnvironmentFinish.styled_texture("cutaway-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured"))
+	return EnvironmentFinish.styled_texture("threshold-"+str(meta.family)+"-"+str(meta.direction)+"-"+("open" if open else "secured"))
 static func refresh_portal(s:Sprite2D,open:bool):
 	if not s.has_meta("physical_threshold"):return
 	var met=s.get_meta("physical_threshold")
@@ -43,6 +48,9 @@ static func refresh_portal(s:Sprite2D,open:bool):
 		s.scale=Vector2.ONE*minf(70.0/tex.get_width(),57.0/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;s.modulate=Color.WHITE if open else Color("#858b88")
 	elif met.get("dark_arch",false):
 		s.scale=Vector2.ONE*minf(94.0/tex.get_width(),70.0/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;s.modulate=Color.WHITE if open else Color("#858b88")
+	elif met.direction=="dark":
+		var extent=Vector2(79,70) if met.get("dark_destination","")=="dark_station" else Vector2(40,55)
+		s.scale=Vector2.ONE*minf(extent.x/tex.get_width(),extent.y/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;s.modulate=Color.WHITE if open else Color("#767a78")
 	elif met.has("landmark"):
 		var extent=Vector2(140,86) if met.landmark=="landmark-motor-lodge-v2" else Vector2(156,104) if met.landmark=="lastcall-house" else Vector2(91,88)
 		s.scale=Vector2.ONE*minf(extent.x/tex.get_width(),extent.y/tex.get_height())
@@ -50,6 +58,7 @@ static func refresh_portal(s:Sprite2D,open:bool):
 	s.offset=Vector2.ZERO if met.get("recessed",false) and met.direction=="south" else Vector2(0,-tex.get_height()/2.0)
 func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 	name="SpatialComposition";area=m;region=id;theme_family=family(id);accent=Color(profile.get("ink","#958469"));thresholds=m.doors
+	finish_border=EnvironmentFinish.styled_texture("motel-border" if theme_family=="motel" else "bureau-border")
 	# The original collision map and editor-native floor are retained. New art
 	# is layered between the floor and y-sorted actors. Replaces debug stencils.
 	var floor=world.get_node("FloorDetails")
@@ -87,7 +96,7 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 		var direction="north" if d.get("created_with","")=="convergence-022" and id=="office" else orientation_for(id,d,m)
 		var integrated=direction in ["west","east"] and int(d.x) in [1,int(m.width)-2] and not id in ["road","clearing","expedition"]
 		var recessed=(direction=="north" and int(d.y)==2 or direction=="south" and int(d.y)==int(m.height)-2) and not id in ["road","clearing","expedition"]
-		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed,"astral_heart_gate":(id=="astral" and d.to=="astral_vault") or d.get("created_with","")=="liminal-ii-astral","dark_arch":id=="dark_underpass" or d.to=="dark_underpass"})
+		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed,"astral_heart_gate":(id=="astral" and d.to=="astral_vault") or d.get("created_with","")=="liminal-ii-astral","dark_arch":id=="dark_underpass" or d.to=="dark_underpass","dark_destination":str(d.to)})
 		if (id=="road" and d.to=="motel") or (id=="clearing" and d.to=="relay") or (id=="listening_gorge" and d.to=="listening_vault"):
 			var mark=portal.get_meta("physical_threshold");mark.landmark="landmark-motor-lodge-v2" if id=="road" else "lastcall-house" if id=="listening_gorge" else "landmark-relay-station-v2";portal.set_meta("physical_threshold",mark)
 		refresh_portal(portal,not d.has("gate"))
@@ -142,6 +151,7 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 	if not m.get("reconstruction",[]).is_empty():install_partitions(world,objects,m)
 	install_narrative_props(objects,m)
 	install_realm_restoration(floor,objects,id,m)
+	EnvironmentFinish.configure(world,m,id)
 func install_realm_restoration(floor:Node2D,objects:Node2D,id:String,m:Dictionary):
 	var layouts={
 		"dark_underpass":[["dark-signal-facade",4,6,126],["dark-signal-facade",32,3,126],["expedition-brick-shop",8,14,115],["expedition-railcar",30,19,130]],
@@ -260,7 +270,7 @@ func install_partitions(world:Node2D,objects:Node2D,m:Dictionary):
 			var shape=RectangleShape2D.new();shape.size=Vector2(CELL,CELL)
 			var block=CollisionShape2D.new();block.position=tile+Vector2(12,12);block.shape=shape;block.name="Layout_%d_%d"%[q.x,q.y];collision.add_child(block)
 func world_sprite(parent:Node2D,key:String,at:Vector2,size:Vector2)->Sprite2D:
-	var tex:Texture2D=load(ROOT+key+".png")
+	var tex:Texture2D=EnvironmentFinish.styled_texture(key)
 	var s=Sprite2D.new();s.name=key.validate_node_name();s.texture=tex;s.position=at;s.scale=Vector2.ONE*minf(size.x/tex.get_width(),size.y/tex.get_height());s.offset=Vector2(0,-tex.get_height()/2.0);s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;parent.add_child(s);return s
 func install_landmarks(objects:Node2D,id:String,m:Dictionary):
 	# Landmarks use authored, already blocked footprints. No phantom barrier or
@@ -300,7 +310,8 @@ func _draw():
 			var yp=float(y)*CELL
 			draw_rect(Rect2(xp,yp,CELL,CELL),dark)
 			var left=xp if x==0 else xp+6
-			draw_rect(Rect2(left,yp,18,CELL),wall)
+			if finish_border:draw_texture_rect(finish_border,Rect2(left,yp,18,CELL),false)
+			else:draw_rect(Rect2(left,yp,18,CELL),wall)
 			var edge=xp+18 if x==0 else xp+6
 			draw_line(Vector2(edge,yp),Vector2(edge,yp+CELL),trim,2.0)
 			draw_rect(Rect2(xp+18 if x==0 else xp,yp,6,CELL),Color("#151c21b0"))

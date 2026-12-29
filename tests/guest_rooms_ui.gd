@@ -13,7 +13,7 @@ func run():
 		s.visit(room);s.g.x=10;s.g.y=9;m.load_map();await process_frame
 		var map=s.map_data();var primary=map.points[0]
 		var surface=m.world.get_node("ContinuousFloor")
-		check(surface.texture!=null and surface.texture.resource_path.ends_with("chapter-"+room+".webp"),room+" actual complete authored floor")
+		check(surface.texture!=null and surface.texture.resource_path.ends_with("finish-"+room+".webp"),room+" actual complete authored floor")
 		var obj=m.world.get_node("Objects/Point_"+primary.id)
 		check(obj is Sprite2D and (obj.texture.resource_path.ends_with("chapter-cassette-recorder.png") if room=="guest08" else obj.texture.resource_path.ends_with(".svg")),room+" actual authored prop art")
 		check(m.world.get_node("Ground") is TileMapLayer and m.world.get_node("CollisionFromReference").get_child_count()>0,room+" actual editable world and collision")

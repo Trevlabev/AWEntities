@@ -11,7 +11,7 @@ func run():
  var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
  var base=OS.get_environment("CHAPTER_FIXTURES")
  for sample in [
-  ["return-street-upgrade",{"Point_dark-ticket":"station-ticket-booth","Point_dark-side-alley":"dark-underpass-arch"}],
+  ["return-street-upgrade",{"Point_dark-ticket":"station-ticket-booth","Point_dark-side-alley":"finish-dark-alley-door"}],
   ["chapter-lost-property",{"Obstacle_0":"station-lost-shelves","Obstacle_1":"station-lost-shelves"}],
   ["chapter-station",{"Point_dark-board":"station-departures","Point_dark-ticket-window":"station-ticket-booth"}],
   ["return-platform-prepared",{"Point_dark-speaker":"station-speaker-active"}],

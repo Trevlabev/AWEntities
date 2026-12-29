@@ -1,0 +1,591 @@
+{
+  "schema": 1,
+  "visual_identity": "Unified painterly 2.5D; actual playable outdoor road benchmark, distinct regional palettes, original material sources and directional contact shadows",
+  "masters": {
+    "material": "3e2aa336011adc9b82a49a6820d4f0027323b00cf33419e3cd6cf92724edb666",
+    "architecture": "975a17d217ce83ea06d41bb63428577d810790f8d715aabc0cb6c1f60a5fceef",
+    "furniture": "a63181dd2a6192e6e2f83b2673ee9fdefd8047ebf9bf2860e5ed10f3afd788d4",
+    "street": "4965f8fef47e1418016bcff191acfac76dc9ff41764d27128edf4e391a30df12"
+  },
+  "maps": [
+    {
+      "map": "motel",
+      "variant": "motel",
+      "asset": "assets/world/dressing/finish-motel.webp",
+      "sha256": "6fec73639db27ab194af9bf4aa1c3f9ceeff951bfd9f9e015ff6e9651bad3385",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-motel.webp",
+      "walkSha256": "e7098d45045bcfbec9783835288ac9beedfc5d0b246aaebebd087ae662daa4bc"
+    },
+    {
+      "map": "hall",
+      "variant": "hall",
+      "asset": "assets/world/dressing/finish-hall.webp",
+      "sha256": "e019f5fbab65a58ec137364b29d88ad5fc1491153c246f36f8580d3f199cf7eb",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-hall.webp",
+      "walkSha256": "4697e7ea30b1f48be877f004928f9306a361db8eef50ad28fc8f5a0ee3b7e48d"
+    },
+    {
+      "map": "office",
+      "variant": "office",
+      "asset": "assets/world/dressing/finish-office.webp",
+      "sha256": "6558e7663941dacaa8dbb0ee50e59dbf437d575bc4bd935b474170434749ac97",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-office.webp",
+      "walkSha256": "795ff02ef087f2f4ea49a29a8ead8d506e452838904c33488fa6b468f273df71"
+    },
+    {
+      "map": "guest04",
+      "variant": "guest04",
+      "asset": "assets/world/dressing/finish-guest04.webp",
+      "sha256": "c9a3f8eaccd0ec8ce522a583815a3ee5854f531f487ee05aaebef534430805ef",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "chapter-guest04.webp",
+      "walkSha256": "8e48d4de75ee024afaf6395017b1827948d5b7d827564460acc19fa5a6b5521c"
+    },
+    {
+      "map": "guest08",
+      "variant": "guest08",
+      "asset": "assets/world/dressing/finish-guest08.webp",
+      "sha256": "12664345e27d11f4d765201dd263e916696ebb54a566e3009dccf46f2de0ad80",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "chapter-guest08.webp",
+      "walkSha256": "a9c9b2fb90bddcc24d138eb78bfac5ebc5f2a76dd83bb1cc141197d48a2795eb"
+    },
+    {
+      "map": "guest12",
+      "variant": "guest12",
+      "asset": "assets/world/dressing/finish-guest12.webp",
+      "sha256": "70182090deeefa98eee95d4411062f6ed270dd0429320dec5867d93ce4d5b664",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "chapter-guest12.webp",
+      "walkSha256": "4aa1e4d4eadda01d083e2946679e445dfdd2f062cda250269a83e2393d5aafa8"
+    },
+    {
+      "map": "thirteen",
+      "variant": "thirteen-tension",
+      "asset": "assets/world/dressing/finish-thirteen-tension.webp",
+      "sha256": "d01466d0a48568ebbdd8510e35a27c00d4cfd19b33111ac3ed05ca9af546950c",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "chapter-thirteen-tension.webp",
+      "walkSha256": "5f3b166aa747bfebd33d28abf4bab256a325db04545df528d66238ebbc32d1f2"
+    },
+    {
+      "map": "thirteen",
+      "variant": "thirteen-settled",
+      "asset": "assets/world/dressing/finish-thirteen-settled.webp",
+      "sha256": "3ed5359c7c9814fe6e0e2172b35dc80c8c0120c4314aad8c0f3df2429e9ad975",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "chapter-thirteen-settled.webp",
+      "walkSha256": "5f3b166aa747bfebd33d28abf4bab256a325db04545df528d66238ebbc32d1f2"
+    },
+    {
+      "map": "reception",
+      "variant": "reception",
+      "asset": "assets/world/dressing/finish-reception.webp",
+      "sha256": "7fb557b5912447bc8ed9043ca2468b73482a3f431180a94ee8c743ffd0d084ff",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-reception.webp",
+      "walkSha256": "779adf36b49552981158116a15253a34586285df148a4ca7c0d10fa42d06612a"
+    },
+    {
+      "map": "orientation",
+      "variant": "orientation",
+      "asset": "assets/world/dressing/finish-orientation.webp",
+      "sha256": "b824b76de6cf15bdfbdd5882ea865c44606cbb62edcff001a37696ea177bdf82",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-orientation.webp",
+      "walkSha256": "45e64a39e052444a2f11400d1dc0618f3f91f27d7b53559e8fc07fb6d223169f"
+    },
+    {
+      "map": "lab",
+      "variant": "lab",
+      "asset": "assets/world/dressing/finish-lab.webp",
+      "sha256": "61bd09e4b1fd0a73b367a9d85ba15c27de2954aa954adebcf3b43fe67cdcdfd4",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-lab.webp",
+      "walkSha256": "0745384a8d107d5689a06d206793f435eecb1c727ef0dfc12753e74d10e3e0af"
+    },
+    {
+      "map": "operations",
+      "variant": "operations",
+      "asset": "assets/world/dressing/finish-operations.webp",
+      "sha256": "aa2c672eea2194559924c199e385f75d861d5dd5a894fac5f5cc6dc05578c971",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-operations.webp",
+      "walkSha256": "07b83a8466b2ebdb934fb6059481254ddf4228eec0ddc31bd40580dadae37232"
+    },
+    {
+      "map": "service",
+      "variant": "service",
+      "asset": "assets/world/dressing/finish-service.webp",
+      "sha256": "2d40fe39c087cdfc00f14c82852a9bafe35056d9931bed7f2411b0101f7ebedb",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-service.webp",
+      "walkSha256": "16b0b25d304ea4cc09e6db1f47beb6e00be80fcceb80fc1884134f7142deb1a1"
+    },
+    {
+      "map": "relay",
+      "variant": "relay",
+      "asset": "assets/world/dressing/finish-relay.webp",
+      "sha256": "9800d10b4cd777ab338c904173dbd9787303531e9e0a757048cd533befa1328d",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-relay.webp",
+      "walkSha256": "af25848dbe8b4e44798b38883112b4a60a4de33e00dc47df3f6102d3f070b331"
+    },
+    {
+      "map": "reservoir",
+      "variant": "reservoir",
+      "asset": "assets/world/dressing/finish-reservoir.webp",
+      "sha256": "818652cc3ee0f65b398a99beed34987607caa7c5065750bc89324eddd26a14e5",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-reservoir.webp",
+      "walkSha256": "915dfe1caff54a032757c360073861bbfd725499e6a4fc94dac415e6e9766560"
+    },
+    {
+      "map": "archive",
+      "variant": "archive",
+      "asset": "assets/world/dressing/finish-archive.webp",
+      "sha256": "0bf179f72cb05adb74c2fa825371fc947b34072b762b715c5e5741df71b1eb26",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-archive.webp",
+      "walkSha256": "58099efcda4a6c9c9cf9d4e680069d35104dbab0ed7577484bbf68d0664f8f13"
+    },
+    {
+      "map": "annex",
+      "variant": "annex",
+      "asset": "assets/world/dressing/finish-annex.webp",
+      "sha256": "5e3a71586645738fb1918bbf76557abeaf7f59935744cdf7a455ebfe5d281ab1",
+      "size": [
+        1440,
+        864
+      ],
+      "source_plate": "interior-annex.webp",
+      "walkSha256": "a2beebd8ae2037fdc91609f4556d0fdb1407afdd85fcdb2ab2c7f2cb05134774"
+    },
+    {
+      "map": "dark_station",
+      "variant": "dark_station",
+      "asset": "assets/world/dressing/finish-dark-station.webp",
+      "sha256": "420ed71f7cd65503765a72242e9815db17aecda2173477fa1449f52e493a67f5",
+      "size": [
+        2160,
+        1296
+      ],
+      "source_plate": "floor-dark-station.webp",
+      "walkSha256": "370fa810f80cb7cd9bffea86f135c08c9d77c73ce7c3916a141c3dba277eff00"
+    },
+    {
+      "map": "dark_platform",
+      "variant": "dark_platform",
+      "asset": "assets/world/dressing/finish-dark-platform.webp",
+      "sha256": "2359f0589b702de3b40dc40a99106971614f6a05cb56e477fdc9956aaa50765d",
+      "size": [
+        2304,
+        1440
+      ],
+      "source_plate": "floor-dark-platform.webp",
+      "walkSha256": "7b59b0648ea200306bb79a13f76d782c3176cd441ffb2dcc3b57b2d5774130a2"
+    },
+    {
+      "map": "dark_lost_property",
+      "variant": "dark_lost_property",
+      "asset": "assets/world/dressing/finish-dark-lost-property.webp",
+      "sha256": "1ab077cbf674a1d7bd4eb3daab017340e5a6c46f1f2e53191ef9c9612cf95985",
+      "size": [
+        1368,
+        1008
+      ],
+      "source_plate": "floor-dark-lost-property.webp",
+      "walkSha256": "724e79fc12e912b8a7a53b100b9b177f65d09f54a2eb8016dbd7dd242c23acb9"
+    },
+    {
+      "map": "dark_underpass",
+      "variant": "dark_underpass",
+      "asset": "assets/world/dressing/finish-dark-underpass.webp",
+      "sha256": "07bff723e4522a6981f25dbba57f4c88c103fc4ba710fd8b89b758aaa8f38d53",
+      "size": [
+        2520,
+        1728
+      ],
+      "source_plate": "floor-dark-underpass.webp",
+      "walkSha256": "bddddc12c8c815221260bd427ef8bb61bbff0e0b7a03d2ba48281cba6f69ac9e"
+    },
+    {
+      "map": "dark_signal_house",
+      "variant": "dark_signal_house",
+      "asset": "assets/world/dressing/finish-dark-signal-house.webp",
+      "sha256": "dfab3b9908393546085655dedc2089fc9d0ba650320a77d5fe565b551b059358",
+      "size": [
+        2376,
+        1800
+      ],
+      "source_plate": "floor-dark-signal-house.webp",
+      "walkSha256": "e6be48ac6983f3693e3e60d999dfba5857b9acd624fdc1987e7414d3b2f668cb"
+    },
+    {
+      "map": "expedition",
+      "variant": "expedition",
+      "asset": "assets/world/dressing/finish-expedition.webp",
+      "sha256": "070307eee91efb0db4eaf1ff8acf130aef956383b2ce0a88cb0e5c3b4511628f",
+      "size": [
+        1800,
+        1080
+      ],
+      "source_plate": "floor-expedition.webp",
+      "walkSha256": "1a45872deff6d84934e0cb988b1c24bed835bc7b551312b9e50f609c91cf70df"
+    },
+    {
+      "map": "astral",
+      "variant": "astral",
+      "asset": "assets/world/dressing/finish-astral.webp",
+      "sha256": "b292727cf70b42d108502bf2a64b2033c227816c7ec9135e3d2c3009eba7da0a",
+      "size": [
+        2160,
+        1440
+      ],
+      "source_plate": "floor-astral.webp",
+      "walkSha256": "2d0e92105f7238a8a4628f516056e490487c919019af253e13c4629dab9e0c27"
+    },
+    {
+      "map": "astral_approach",
+      "variant": "astral_approach",
+      "asset": "assets/world/dressing/finish-astral-approach.webp",
+      "sha256": "80ef9c066613f4c72b09890d40a2eee0e54711b004fd8a840a75c2c3e72dbc1a",
+      "size": [
+        2304,
+        1728
+      ],
+      "source_plate": "floor-astral-approach.webp",
+      "walkSha256": "395027c9ab0b3dfa15f6a8fb1723c6e7205d20788ef429b9519e19f4c3d5a3e2"
+    },
+    {
+      "map": "astral_vault",
+      "variant": "astral_vault",
+      "asset": "assets/world/dressing/finish-astral-vault.webp",
+      "sha256": "4dc0a83a8099ac3b6e567548ce2a97e804b52def23464a68ef5017d8ee041010",
+      "size": [
+        2160,
+        1440
+      ],
+      "source_plate": "floor-astral-vault.webp",
+      "walkSha256": "536f03ffc3c37f9c6303a09b69b740df330277e9f141f36e828ce46054e6d4c2"
+    },
+    {
+      "map": "astral_archive",
+      "variant": "astral_archive",
+      "asset": "assets/world/dressing/finish-astral-archive.webp",
+      "sha256": "f261ec6a41b90b470796741477d14fba81b3289954610f92cc037a254c4b8b2b",
+      "size": [
+        2592,
+        1800
+      ],
+      "source_plate": "floor-astral-archive.webp",
+      "walkSha256": "b2adde42a1110dc1be2b75b0758317a44dafa7fc88b0ad832f4e58ec2b553550"
+    },
+    {
+      "map": "astral_gallery",
+      "variant": "astral_gallery",
+      "asset": "assets/world/dressing/finish-astral-gallery.webp",
+      "sha256": "ef869adfcc9d9804892168c3599410077e61ce9cafc62f630f7fe6003eafdfe5",
+      "size": [
+        2592,
+        1872
+      ],
+      "source_plate": "floor-astral-gallery.webp",
+      "walkSha256": "ca2ce246f8dc5328bb960f6eafa24e96ff16664f6eec67d31cbb6558eafa2ba1"
+    },
+    {
+      "map": "astral_tribunal",
+      "variant": "astral_tribunal",
+      "asset": "assets/world/dressing/finish-astral-tribunal.webp",
+      "sha256": "2718a57f18aa7e5017943843b9199469340362c4561c797eb271b31b88d0b65f",
+      "size": [
+        2736,
+        1944
+      ],
+      "source_plate": "floor-astral-tribunal.webp",
+      "walkSha256": "1b5e088de6a1af497fe82527651301003a4ffc1a9db0df08a93250d1c3365068"
+    },
+    {
+      "map": "dark_street",
+      "variant": "dark_street",
+      "asset": "assets/world/dressing/finish-dark-street.webp",
+      "sha256": "4089be3e851b2a73b5b0074ac111df670db2403f07a97630825614be5e35c756",
+      "size": [
+        2448,
+        1584
+      ],
+      "source_plate": "floor-dark-street.webp",
+      "walkSha256": "03f2d10245abe2ca347aee085d0ecc7dfaf0305ed775a28e62be77c0cc526e46"
+    }
+  ],
+  "modules": [
+    {
+      "asset": "assets/world/dressing/finish-motel-wall.png",
+      "sha256": "0fe0060db78a30c3cbf530b957b59b8fc6b6f09bd973ae4a3a0964c18f003faa"
+    },
+    {
+      "asset": "assets/world/dressing/finish-bureau-wall.png",
+      "sha256": "2218cd6ff21c91acedcc2b1422650a97ad05c788111a4c8aef10112d3b674177"
+    },
+    {
+      "asset": "assets/world/dressing/finish-dark-arcade.png",
+      "sha256": "84b03669b0ef9046aff5967a10301e7cc07e4d31b0dad2ab0dd7a32fc3e9b065"
+    },
+    {
+      "asset": "assets/world/dressing/finish-astral-terrace.png",
+      "sha256": "0b2b290e5f546bf864f11e3c43f8d20d3703fafbd3b30d55cdc1c6b1b0e4668a"
+    },
+    {
+      "asset": "assets/world/dressing/finish-bureau-desk.png",
+      "sha256": "47ce5f0ceb6b49680378ceb477e4db5fbb36884bcc31d70df0e6e67ac0751b8e"
+    },
+    {
+      "asset": "assets/world/dressing/finish-terminal-bank.png",
+      "sha256": "19baba7a494ab6592837a371edf57b002873555210628df4eec44a907d40f319"
+    },
+    {
+      "asset": "assets/world/dressing/finish-waiting-bench.png",
+      "sha256": "cb3238e584d192026eeeba0d7e0e1a3f178f73b981f304300a9cdf80e9aee0d0"
+    },
+    {
+      "asset": "assets/world/dressing/finish-motel-sofa.png",
+      "sha256": "13c1ce902e6e904783b910c0ca765b2c21dfd2be15738240abf16a977fc34430"
+    },
+    {
+      "asset": "assets/world/dressing/finish-dark-lantern.png",
+      "sha256": "478c6f207447dc24cb57fed7c3d497e337d0c094f0eabe3419f6339e5ba70e65"
+    },
+    {
+      "asset": "assets/world/dressing/finish-dark-alley-door.png",
+      "sha256": "47020b2e5da73a85091362d864adcd07c5d10270942b61a833979a3607c569fb"
+    },
+    {
+      "asset": "assets/world/dressing/finish-dark-storefront.png",
+      "sha256": "592ad58dd41b6458cb273b0dc958e7bb372acced858f7b898131e4c0712fba40"
+    },
+    {
+      "asset": "assets/world/dressing/finish-dark-station-entry.png",
+      "sha256": "5dc09c91e9dbf1a8971a5ac661020a74773fd7513b38c85e14d6be027ebdb85b"
+    },
+    {
+      "asset": "assets/world/dressing/finish-cutaway-bureau-east-open.png",
+      "sha256": "1cd3247f0f744d88c1f25e5f49d4ca8c8f244b357290be4cc2e3fc868c649a68"
+    },
+    {
+      "asset": "assets/world/dressing/finish-cutaway-bureau-east-secured.png",
+      "sha256": "d4cbaf37068e0326cd01b0b6ebfaaa60759b0413773a36f88cb828227a466308"
+    },
+    {
+      "asset": "assets/world/dressing/finish-cutaway-bureau-west-open.png",
+      "sha256": "ac7b3b588c3f81761d62afb0d86c24dbcf299e5773b2691a43c61a52bac67b20"
+    },
+    {
+      "asset": "assets/world/dressing/finish-cutaway-bureau-west-secured.png",
+      "sha256": "a6bd10a95100c46f487df647b9b9943f373bc26bee910a4043f3889f4b1e2b84"
+    },
+    {
+      "asset": "assets/world/dressing/finish-cutaway-motel-east-open.png",
+      "sha256": "f9410c1ad8f922554669899118aca169e1e70a29f16981a0e4b8ab47da00bee6"
+    },
+    {
+      "asset": "assets/world/dressing/finish-cutaway-motel-east-secured.png",
+      "sha256": "c96d3f14e3118aa9ac32445d8e8b29e5376c3a350bac4035068cee5213d1d01d"
+    },
+    {
+      "asset": "assets/world/dressing/finish-cutaway-motel-west-open.png",
+      "sha256": "0458719f0b4b12e4b1f63a23585be74ad4b83c0747daefd4ec0a3dcd55ae8702"
+    },
+    {
+      "asset": "assets/world/dressing/finish-cutaway-motel-west-secured.png",
+      "sha256": "94084300a07d53ff28d32118f1ec01f851a74d7192eeba63fa8cf1a21222a32b"
+    },
+    {
+      "asset": "assets/world/dressing/finish-partition-bureau-body.png",
+      "sha256": "2f3adabc04d8be88b02ce064455a6a840eea1988bb96d37fe44da26427bd32fb"
+    },
+    {
+      "asset": "assets/world/dressing/finish-partition-bureau-end.png",
+      "sha256": "718f97fe7ca140ca8c8b4a0e4025610de5ed40e890d7710538b374d0a5537448"
+    },
+    {
+      "asset": "assets/world/dressing/finish-partition-bureau-horizontal-body.png",
+      "sha256": "cfed142aed3957eb818735308edc0339244d88364b13c395481d17795bbe8641"
+    },
+    {
+      "asset": "assets/world/dressing/finish-partition-bureau-vertical-body.png",
+      "sha256": "fe4fbed7ecc92589bc24b6547953cf748e2255156490e850df6e3cf358045273"
+    },
+    {
+      "asset": "assets/world/dressing/finish-partition-motel-body.png",
+      "sha256": "6ee87a1ee2dba8575dd570c4b3dc4ec34a74f926ae7cc7c2a8a39f50b8300b03"
+    },
+    {
+      "asset": "assets/world/dressing/finish-partition-motel-end.png",
+      "sha256": "45f91da3a1d15f87abbed93b65d2de1f359ef1324f36932017424a0fdbf6da95"
+    },
+    {
+      "asset": "assets/world/dressing/finish-partition-motel-horizontal-body.png",
+      "sha256": "439ad073a87d457779c8481450fed9e45d07527642d726e055f40248a1f7006d"
+    },
+    {
+      "asset": "assets/world/dressing/finish-partition-motel-vertical-body.png",
+      "sha256": "786cc4652c84abc470c5b469118edd79404d035efd4f9a121257f53f2dc8dc0c"
+    },
+    {
+      "asset": "assets/world/dressing/finish-recessed-bureau-north-open.png",
+      "sha256": "443308b2bba54e9a0473b361b6df9c4afec341c1c9b7d0ca0da16c4fbb54884d"
+    },
+    {
+      "asset": "assets/world/dressing/finish-recessed-bureau-north-secured.png",
+      "sha256": "7f6f69fede15764aa155d5986a5c72a6757a88be151719e8eef3d6f270341307"
+    },
+    {
+      "asset": "assets/world/dressing/finish-recessed-bureau-south-open.png",
+      "sha256": "d9e5a61f219957b4f43e98b15db170f61134cf46e11691e7cbab4b943d0a2995"
+    },
+    {
+      "asset": "assets/world/dressing/finish-recessed-bureau-south-secured.png",
+      "sha256": "5445ae5d5716652abbae37b0c57404e844b905260821b6d3164627edaaff23bb"
+    },
+    {
+      "asset": "assets/world/dressing/finish-recessed-motel-north-open.png",
+      "sha256": "70537f62a021f1508eb861603e40bc77c9f2de66fd52d61cd58b320389cfad26"
+    },
+    {
+      "asset": "assets/world/dressing/finish-recessed-motel-north-secured.png",
+      "sha256": "240dd7bf90a81ffcf1a74f669e46d6186e817db924a3e86dd1141873b3a4ff82"
+    },
+    {
+      "asset": "assets/world/dressing/finish-recessed-motel-south-open.png",
+      "sha256": "a957686f093880a67e229e632a83ecc5df4a03dd23784e182457a73fa500f1db"
+    },
+    {
+      "asset": "assets/world/dressing/finish-recessed-motel-south-secured.png",
+      "sha256": "06a2e903497313af2e286718ed48ba87074228324f958a278aa6ce91f0212ff6"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-bureau-east-open.png",
+      "sha256": "f35c9260b2a18a258d2e76097eb27a213f9a682b7d4035c89a5eda39844cc234"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-bureau-east-secured.png",
+      "sha256": "5610a420a8e95ce1ca49d32c4f5ddb4a8b538a559b8913d069c6b95698b87e8e"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-bureau-north-open.png",
+      "sha256": "52f55b51074575ed8667ec66dda1b5f14e5477ef2ca93dac697843f19b6d2b7d"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-bureau-north-secured.png",
+      "sha256": "d908aa1325ca57b12b66005e08f7c9b7e3151883e092bb2aaf174734683cd0dc"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-bureau-south-open.png",
+      "sha256": "811e5fc2472915c32f5b8f74d82cd43ff57875d2b82be02c283d2dac5ae850d2"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-bureau-south-secured.png",
+      "sha256": "fb587c6d7e861376a79ab8cda9d79554c651432aa240e84e2a0677d3cef1d746"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-bureau-west-open.png",
+      "sha256": "79090ef23b5126bb8d466e70077c6b08ba3a358a8ef41f82dea6d6784e82a342"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-bureau-west-secured.png",
+      "sha256": "1ce323768d20a3f6a5d08010339447eb09509b3ba6bd7c783f3a36c1f1715d58"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-motel-east-open.png",
+      "sha256": "1992e3040159b755a9376081b8dcd69ed5e85990faa8e37b4329671a5ae04336"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-motel-east-secured.png",
+      "sha256": "4b918fe80804750d816ec1212fe31ada91c87aff58718fbb85167baa66b63797"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-motel-north-open.png",
+      "sha256": "b288a3a06a28fa20f5ce3b44f4788eea5c49aa8d16a55e9da02161eb3a0909a4"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-motel-north-secured.png",
+      "sha256": "5188c8132d559d7114affcaa26fdcd7558913c65275aa8e46a09ac794a0a9b45"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-motel-south-open.png",
+      "sha256": "fb19b56bca935231dfc64eb99ef49ab1b2fa6ef5832e18019d42afc51f0e4422"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-motel-south-secured.png",
+      "sha256": "eb9a93ac6bb4e75e6ed435f7431c75b2feec8a9592bfdce9d90519a16fb66dde"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-motel-west-open.png",
+      "sha256": "144ecc0e0f1dde3646338914e37068e923641e188fd90c4603f4dbb8861f306a"
+    },
+    {
+      "asset": "assets/world/dressing/finish-threshold-motel-west-secured.png",
+      "sha256": "2a065cef865afaf6dc0d2c0f1494ec727d46dc35199fc1a1324f42ac55f23ea4"
+    },
+    {
+      "asset": "assets/world/dressing/finish-motel-border.png",
+      "sha256": "62a2d62d4ed09bee2c41b599166cd394753d653e1093a4e3dfe3346dc13f0728"
+    },
+    {
+      "asset": "assets/world/dressing/finish-bureau-border.png",
+      "sha256": "f61a486f5e44b86c61bba30a3d919fa465529b6f815ef5792bd8b5fe2aeb157b"
+    }
+  ],
+  "authority": "Presentation only; exact canonical walk, doors, points and collision remain unchanged."
+}
