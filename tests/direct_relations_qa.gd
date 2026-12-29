@@ -1,0 +1,36 @@
+extends SceneTree
+const State=preload("res://scripts/State.gd")
+var checks=0;var failures=0
+func ck(p:bool,m:String):
+ if p:checks+=1;print("PASS ",m)
+ else:failures+=1;push_error(m)
+func _initialize():call_deferred("run")
+func run():
+ var root=OS.get_environment("LEGACY")
+ var s=State.new();ck(s.load_case(root+"/return-switch-mid.json"),"load exact 0.74 active ritual")
+ ck(s.direct_exposure_details().step==1 and not s.g.directExposure.active.actions.has("relation:v2"),"legacy receipt and position retained")
+ for a in ["anchor","attune","seal"]:ck(s.direct_exposure_action(a).ok,"legacy action remains valid "+a)
+ ck(s.g.returnSpine.artifact=="bound" and s.save_case("user://legacy-ritual-finished.json"),"legacy receipt completed and preserved")
+ s=State.new();ck(s.load_case(root+"/return-switch-offer.json"),"load actual socketed Return Switch")
+ var party=s.g.party.duplicate(true);var balance=s.g.credits
+ ck(s.start_direct_exposure("lab:return-switch").ok,"actual admitted direct ritual")
+ var d=s.direct_exposure_details()
+ ck(d.next=="" and d.step==0 and d.mode=="relation:v2","new ritual doesn't expose an answer")
+ ck(s.direct_exposure_action("seal").status=="active" and s.direct_exposure_details().step==0,"premature seal does not establish relation")
+ ck(s.direct_exposure_action("withdraw").status=="withdrawn" and s.g.party==party,"withdraw safe and restorable")
+ ck(s.start_direct_exposure("lab:return-switch").ok,"reenter real instrument")
+ ck(s.direct_exposure_action("anchor").status=="active" and s.direct_exposure_details().relations.has("anchor"),"alternate independent origin can be established first")
+ ck(s.direct_exposure_action("observe").status=="active" and s.direct_exposure_details().step==1,"actual evidence action costs exposure without free progress")
+ ck(s.save_case("user://relation-new-mid.json"),"persist alternate order")
+ var t=State.new();ck(t.load_case("user://relation-new-mid.json") and t.direct_exposure_details().relations==["anchor"],"actual reload reconstructs alternate facts")
+ s=t
+ ck(s.direct_exposure_action("inscribe").status=="active","address recorded after anchor")
+ ck(s.direct_exposure_action("attune").status=="active","authored address relation established")
+ ck(s.direct_exposure_action("seal").status=="bound","seal establishes real unique artifact")
+ ck(s.g.returnSpine.artifact=="bound" and s.g.party==party and s.g.credits==balance and s.g.directExposure.resolved.is_empty(),"no creature, duplicate reward or unrelated mutation")
+ ck(s.save_case("user://relation-new-bound.json"),"new receipt passes native save authority")
+ t=State.new();ck(t.load_case("user://relation-new-bound.json") and t.g.returnSpine.artifact=="bound","new receipt survives reload")
+ ck(not t.enter_realm("dark").ok,"independent lamp remains mandatory")
+ ck(t.return_switch_action("prepare").ok and t.enter_realm("dark").ok,"real Dark Place entry following independent tether qualification")
+ print("ACTUAL RELATIONS ",checks," checks / ",failures," failures")
+ quit(1 if failures else 0)

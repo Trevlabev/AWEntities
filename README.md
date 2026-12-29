@@ -1,3 +1,7 @@
+# 0.75 Alpha — RITUALIS / Independent relations
+
+Direct exposures establish independently ordered facts, optional observation evidence and risk feedback rather than revealing a prescribed next command. The unique Return Switch still requires its separate independent return tether. Historical receipts replay without reinterpretation. Exact native 30 pure, 24 actual legacy/alternate relation, 283 old-save and 676 connected journey checks passed.
+
 # 0.74 Alpha — ADVERSARY / Orientation continuity
 
 Forecasts and actual adversary actions use committed state, finite PP, and legal available techniques. Exhausted enemies suffer Strain recoil through the existing battle resolution; scripted phases remain. Returned players no longer see false briefing objectives concerning June. 18 adversary, 18 research, 496 old-save and 676 native journey checks passed.

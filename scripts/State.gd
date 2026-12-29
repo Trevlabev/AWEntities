@@ -2048,7 +2048,7 @@ func field_phenomenon_details(id:String)->Dictionary:
 		d.habitat=true;d.recorded=g.ecology.regions[g.map].spawn.read;d.used=false
 	if DirectExposure.SITES.has(key):
 		if g.directExposure.resolved.has(key):return {}
-		d.hint=str(DirectExposure.SITES[key].get("hint","Ground before answering; attune to the repeated tone, anchor the receiver, then seal the relation. This is a direct ritual, not partner combat."))
+		d.hint="This is direct exposure, not partner combat. Read the object’s evidence, establish independent relational facts, protect yourself from the announced hazard, and seal only when the relationship is supported."
 	return d
 func read_field_phenomenon(id:String)->Dictionary:
 	var d=field_phenomenon_details(id)
@@ -2913,7 +2913,7 @@ func start_direct_exposure(site:String)->Dictionary:
 	if parts[0]!=g.map or not nearby(parts[1]):return {}
 	var p=map_data().points.filter(func(q):return q.id==parts[1])
 	if p.size()!=1 or abs(int(p[0].x)-int(g.x))+abs(int(p[0].y)-int(g.y))!=1:return {}
-	var candidate={"site":site,"actions":[]}
+	var candidate={"site":site,"actions":DirectExposure.new_actions()}
 	g.directExposure.active=candidate
 	if not profile.get("artifact",false):learn(profile.species)
 	return {"ok":true,"kind":"directExposure"}
@@ -2924,7 +2924,7 @@ func direct_exposure_details()->Dictionary:
 	var n=DirectExposure.replay(a)
 	if n.is_empty() or n.status!="active":return {}
 	var hazard=p.hazards[int(n.turn)%p.hazards.size()]
-	n.site=a.site;n.name=p.name;n.species=p.get("species","");n.artifact=p.get("artifact",false);n.visual=p.get("visual","telephone");n.inscribe=p.sequence.has("inscribe");n.next=p.sequence[int(n.step)];n.clue=p.clues[int(n.step)];n.hazard=hazard[0];n.damage=hazard[1];n.total=p.sequence.size()
+	n.site=a.site;n.name=p.name;n.species=p.get("species","");n.artifact=p.get("artifact",false);n.visual=p.get("visual","telephone");n.inscribe=p.sequence.has("inscribe");n.next="" if n.get("mode","")==DirectExposure.RELATION_MODE else p.sequence[int(n.step)];n.clue=DirectExposure.relation_clue(a.site,n) if n.get("mode","")==DirectExposure.RELATION_MODE else p.clues[int(n.step)];n.hazard=hazard[0];n.damage=hazard[1];n.total=p.sequence.size()
 	return n
 func direct_exposure_action(action_id:String)->Dictionary:
 	if not direct_exposure_active() or not DirectExposure.valid(g,data):return {"ok":false}

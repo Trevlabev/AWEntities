@@ -24,11 +24,89 @@ const SITES={"motel:wild61":{
  "clues":["Inscribe the address on June’s ticket: Platform Three, 11:17.","Anchor the socket to the lab before operating the switch.","Attune the doorway’s reflection; the lamp stays off.","Seal the aligned doorway while keeping the lab as your point of departure."],
  "safe":[12,7],"intro":"The switch is in the examination socket. The independent lamp remains off. Enter the resonance field yourself and establish a return relation."
 }}
-const ACTIONS=["ground","attune","anchor","seal","shield","stabilize","withdraw","inscribe"]
+const ACTIONS=["ground","attune","anchor","seal","shield","stabilize","withdraw","inscribe","observe"]
+# The marker is a versioned replay receipt, not a command. Historical actions,
+# including unsuccessful ones, replay exactly under their original rules.
+const RELATION_MODE="relation:v2"
+const DIPLOMATIC_FACTS={
+ "motel:wild61":{
+  "ground":"Boundary between the caller and the recruit is stable.",
+  "anchor":"The receiver is held in the lobby's physical relation.",
+  "attune":"The repeated cadence has been distinguished from the borrowed voice.",
+  "seal":"The receiver's return is established."},
+ "astral_archive:wild101":{
+  "inscribe":"The Archive is specified as destination.",
+  "anchor":"The origin is fixed on the terrace.",
+  "ground":"The projection no longer pulls the recruit toward memory.",
+  "attune":"The aperture agrees with the intended destination.",
+  "seal":"The observed spatial relation is established."},
+ "lab:return-switch":{
+  "inscribe":"The ticket establishes Platform Three, 11:17.",
+  "anchor":"The socket remains at the lab.",
+  "attune":"The doorway reflects the addressed relation.",
+  "seal":"The object is attuned; the independent exit-light check remains."}}
+static func new_actions()->Array:return [RELATION_MODE]
+static func relation_requirements(site:String,action:String)->Array:
+ match site:
+  "motel:wild61":
+   match action:
+    "attune":return ["ground"]
+    "seal":return ["ground","anchor","attune"]
+  "astral_archive:wild101":
+   match action:
+    "attune":return ["inscribe","ground"]
+    "seal":return ["inscribe","anchor","ground","attune"]
+  "lab:return-switch":
+   match action:
+    "attune":return ["inscribe"]
+    "seal":return ["inscribe","anchor","attune"]
+ return []
+static func relation_clue(site:String,s:Dictionary)->String:
+ var done:Array=s.get("relations",[])
+ if site=="motel:wild61":
+  if done.has("ground") and done.has("anchor") and done.has("attune"):return "The tone and its physical origin agree. No voice needs an answer."
+  return "Three different voices share the same pause pattern. The handset is physically in the lobby." if s.get("evidence",false) else "Three calls, different voices. The same handset keeps ringing. Your thoughts feel unfamiliar."
+ if site=="astral_archive:wild101":
+  if done.size()==4:return "The aperture now shows the intended Archive twice; its origin is stable."
+  return "The terrace is fixed while the aperture follows your memories. The Archive location is written on the survey." if s.get("evidence",false) else "The aperture shows familiar rooms, then an impossible platform. The ground remains unchanged."
+ if done.size()==3:return "The ticket, doorway and laboratory socket agree. The lamp is still an independent test."
+ return "Ticket: Platform Three, 11:17. Socket: lab. The doorway responds to the address; the lamp is independent." if s.get("evidence",false) else "The ticket rests beside the socket. The doorway changes, but the examination lamp remains dark."
+static func relation_turn(s:Dictionary,profile:Dictionary,action:String)->Dictionary:
+ if s.status!="active" or not action in ACTIONS:return {}
+ var n=s.duplicate(true);var site:String=s.site
+ if action=="withdraw":n.status="withdrawn";n.feedback="You step away. No relation is committed.";return n
+ var hazard:Array=profile.hazards[int(s.turn)%profile.hazards.size()]
+ var channel:String=hazard[0];var damage:int=hazard[1]
+ var known:Dictionary=DIPLOMATIC_FACTS[site];var done:Array=n.relations
+ var needed=relation_requirements(site,action)
+ var independent=known.has(action) and not done.has(action) and needed.all(func(x):return done.has(x)) and int(n.focus)>=10
+ if independent:
+  n.focus-=10;done.append(action);n.step=done.size()
+  n.feedback=known[action]
+ elif action=="observe":
+  n.evidence=true;n.feedback="Observed: a new physical reading is available." if not s.get("evidence",false) else "The repeated reading adds no new proof."
+ elif action=="stabilize":
+  n.focus=mini(100,int(n.focus)+25);n.feedback="You collect your thoughts."
+ elif action in ["shield","ground"]:
+  n.feedback="You brace; the relation is unchanged."
+ elif done.has(action):
+  n.feedback="Already established; repeating it creates no new evidence."
+ else:
+  n.focus=maxi(0,int(n.focus)-5)
+  n.feedback="The relationship is unsupported." if action!="seal" else "The incomplete relation snaps back."
+  if action=="seal":damage+=10
+ if (action=="shield" and channel=="physical") or (action=="ground" and channel=="psychic"):damage=ceili(damage/4.0)
+ if action=="observe" and n.evidence:damage=maxi(1,ceili(damage*.65))
+ n[channel]=maxi(0,int(n[channel])-damage);n.turn+=1
+ n.feedback+=" "+str(damage)+" "+channel+" exposure."
+ if int(n.physical)==0 or int(n.psychic)==0:n.status="blackout"
+ elif done.has("seal"):n.status="bound"
+ return n
 static func fresh()->Dictionary:return {"active":null,"resolved":{}}
 static func initial()->Dictionary:return {"physical":100,"psychic":100,"focus":100,"step":0,"turn":0,"status":"active","feedback":"The ringing begins."}
 static func turn(s:Dictionary,profile:Dictionary,action:String)->Dictionary:
- if s.status!="active" or not action in ACTIONS:return {}
+ if s.get("mode","")==RELATION_MODE:return relation_turn(s,profile,action)
+ if s.status!="active" or not action in ACTIONS or action=="observe":return {}
  var n=s.duplicate(true)
  if action=="withdraw":n.status="withdrawn";n.feedback="You step away from the resonance field.";return n
  var hazard:Array=profile.hazards[int(s.turn)%profile.hazards.size()]
@@ -54,7 +132,11 @@ static func replay(active:Dictionary)->Dictionary:
  var result=initial()
  if profile.get("artifact",false):result.feedback="The independent lamp remains dark."
  elif profile.get("visual","")=="threshold":result.feedback="The aperture waits for an intended destination."
- for action in active.actions:
+ var actions:Array=active.actions
+ if not actions.is_empty() and actions[0]==RELATION_MODE:
+  result.mode=RELATION_MODE;result.site=active.site;result.relations=[];result.evidence=false
+  actions=actions.slice(1)
+ for action in actions:
   if not action is String:return {}
   result=turn(result,profile,action)
   if result.is_empty():return {}
@@ -86,3 +168,4 @@ static func valid(c:Dictionary,data:Dictionary)->bool:
  if pt.size()!=1 or abs(int(c.x)-int(pt[0].x))+abs(int(c.y)-int(pt[0].y))!=1:return false
  var result=replay(a)
  return not result.is_empty() and result.status=="active"
+

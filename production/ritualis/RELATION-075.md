@@ -1,0 +1,6 @@
+# 0.75 Direct relation
+Exact base 0.74 main dd8378d20a4e91b243912bcb295c3f6569cddb9f. Native 35de285f98ebdd695a3036f857c2a9b4c646c9f477531a83fa9194b59bec3476; title 49ee0a0a48c2edda50f211da2eb07dd6b3489dcba52e1cb15cfd8ef1a581925b. Unchanged media and final HD trailer.
+- New direct exposures use a version marker in the existing action receipt. Legacy receipts and suspended sessions replay original semantics; new direct relations allow independent ordering, hypotheses, evidence action, physical/psychic risk, retreat, and explicit confirmation. No new authority, rewards, species or progression gates.
+- 30 pure, 24 actual legacy/alternate native, 283 old saves, 676 connected journey checks pass exact final.
+- Actual browser loaded the real socketed Switch through an earned save; anchored first, observed new cue (cost 10 physical), inscribed, attuned, sealed. Final screen explicitly requires independent exit-light circuit; no creature recruited. Seven inspected screenshots, zero page errors.
+- Existing model still has further room for environmental experimentation and more elaborate encounters. No physical Windows acceptance. Further DYNAMICS technique/AI and VESTIGIA scene refinement remain.

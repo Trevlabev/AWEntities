@@ -4420,17 +4420,19 @@ func show_direct_exposure(warning:String="",motion_action:String="idle"):
 		if int(d.turn)>0:
 			var reaction=recruit.create_tween();reaction.tween_property(recruit,"modulate",Color("#efc9c1") if "psychic" in str(d.feedback) else Color("#e6c4a8"),.09);reaction.tween_property(recruit,"modulate",Color.WHITE,.24)
 	rect(layer,Vector2(8,171),Vector2(464,112),Color("#101419fc"))
-	layer.add_child(label("RELATION   "+str(d.step)+"/"+str(d.total)+"   /   NEXT: "+str(d.next).to_upper(),Vector2(15,175),Vector2(210,15),11,GOLD))
+	var relationship_mode=d.get("mode","")==State.DirectExposure.RELATION_MODE
+	layer.add_child(label("RELATION   "+str(d.step)+"/"+str(d.total)+("   /   "+str(d.relations.size())+" FACTS" if relationship_mode else "   /   NEXT: "+str(d.next).to_upper()),Vector2(15,175),Vector2(238,15),11,GOLD))
 	var threat=label("INCOMING  "+str(d.hazard).to_upper()+"  "+str(d.damage),Vector2(267,175),Vector2(195,15),10,Color("#e6a17f"));threat.name="RitualThreat";layer.add_child(threat)
-	var clue=label(str(d.clue),Vector2(15,193),Vector2(450,15),10,PAPER);clue.name="RitualClue";layer.add_child(clue)
-	var feedback=label(warning if not warning.is_empty() else str(d.feedback),Vector2(15,209),Vector2(450,14),9,Color("#b8c2cc"));feedback.name="RitualFeedback";layer.add_child(feedback)
+	var clue=label(str(d.clue),Vector2(15,191),Vector2(450,30),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;clue.name="RitualClue";layer.add_child(clue)
+	var feedback=label(warning if not warning.is_empty() else str(d.feedback),Vector2(15,216),Vector2(450,13),8,Color("#b8c2cc"));feedback.name="RitualFeedback";layer.add_child(feedback)
 	var cmds=["inscribe","anchor","attune","seal","shield","ground","stabilize","withdraw"] if d.inscribe else ["ground","attune","anchor","seal","shield","stabilize","withdraw"]
+	if relationship_mode:cmds.insert(0,"observe")
 	for i in range(cmds.size()):
-		var command=cmds[i];var x=15+(i%4)*113;var y=228+floori(i/4.0)*25
-		var control=button(command.to_upper(),Vector2(x,y),Vector2(106,22),func():commit_direct_exposure(command))
+		var command=cmds[i];var columns=5 if relationship_mode else 4;var spacing=90 if relationship_mode else 113;var x=15+(i%columns)*spacing;var y=230+floori(i/float(columns))*24
+		var control=button(command.to_upper(),Vector2(x,y),Vector2(85 if relationship_mode else 106,22),func():commit_direct_exposure(command))
 		control.name="RitualAction_"+command
-		control.tooltip_text={"inscribe":"Record the address on the examination socket.","ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding."}[command]
-		control.set_meta("preferred_focus",command==("inscribe" if d.inscribe else "ground"));layer.add_child(control)
+		control.tooltip_text={"observe":"Read the anomaly at lower exposure; no automatic relationship.","inscribe":"Record the address on the examination socket.","ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding."}[command]
+		control.set_meta("preferred_focus",command=="observe" if relationship_mode else command==("inscribe" if d.inscribe else "ground"));layer.add_child(control)
 	refresh_music()
 func commit_direct_exposure(command:String):
 	var snapshot=state.g.duplicate(true);var before=state.last_message
