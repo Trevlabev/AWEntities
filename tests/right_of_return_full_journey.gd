@@ -37,6 +37,11 @@ func fight(s,kind:String)->bool:
 	ck(s.flag(kind) and s.g.battle==null,"actual "+kind+" victory")
 	return s.flag(kind)
 func run():
+	var old_dark=OS.get_environment("OLD_DARK_FIXTURE")
+	if not old_dark.is_empty():
+		var old=State.new();ck(old.load_case(old_dark) and not old.dark_expanded() and old.g.map=="dark_platform","actual 0.39 active dark save retains legacy chapter")
+		var legacy=old.map_data().doors.filter(func(d):return d.to=="dark_station")[0]
+		ck(old.door_open(legacy),"legacy waiting room doorway stays open")
 	for entry in [["AWE-001","starter1","protect"],["AWE-004","starter4","protect"],["AWE-007","starter7","protect"]]:
 		var s=State.new();look(s,"register");ck(s.register_recruit("Marlow").ok,"actual registration")
 		look(s,"story-punchclock");look(s,"story-quality-misdirected-mail");door(s,"orientation");ck(s.complete_elevator(),"elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"choose grounding");look(s,"story-notice");look(s,"briefing");ck(s.resolve_orientation_debrief("witness").ok,"file June search");door(s,"lab");ck(s.complete_lab_intro(),"lab reveal")
@@ -166,8 +171,57 @@ func run():
 		ck(go(s,Vector2i(station.x,station.y)) and s.g.map=="dark_street" and s.g.liminalChapter.loop==1,"the street physically returns once")
 		ck(s.position()==Vector2i(8,12),"return to telephone")
 		look(s,"dark-loop-marker");look(s,"dark-side-alley");ck(s.g.liminalChapter.loop==3,"mark and side passage stabilize")
-		door(s,"dark_lost_property");look(s,"dark-lost-bag");ck(s.acknowledge_liminal("lost"),"June corrects the bag record");door(s,"dark_street");door(s,"dark_station");look(s,"dark-board");look(s,"dark-june");door(s,"dark_platform");look(s,"dark-signal");look(s,"dark-speaker")
-		ck(s.resolve_dark("silence").ok,"actual platform resolution");ck(not s.flag("darkReunited"),"speaker silence is not rescue");look(s,"dark-exit-note");
+		if entry[0]=="AWE-004":
+			ck(s.save_case("user://return-street-upgrade.json"),"actual street stage save")
+			var historical=JSON.parse_string(FileAccess.get_file_as_string("user://return-street-upgrade.json"));historical.case.erase("darkTopology")
+			var f=FileAccess.open("user://return-street-old-shape.json",FileAccess.WRITE);f.store_string(JSON.stringify(historical));f.close()
+			var upgraded=State.new();ck(upgraded.load_case("user://return-street-old-shape.json") and upgraded.dark_expanded() and upgraded.position()==s.position() and upgraded.g.liminalChapter.loop==3,"old-shape street save upgrades without losing earned loop findings");s=upgraded
+		var direct_lost=s.map_data().doors.filter(func(d):return d.to=="dark_lost_property")[0]
+		ck(not s.door_visible(direct_lost) and not s.door_open(direct_lost),"no direct Lost Property shortcut before Underpass")
+		door(s,"dark_underpass");ck(s.dark_expanded(),"new connected chapter physically entered")
+		for q in State.DarkTopology.BRIDGE:ck(not s.valid_cell(q,s.map_data()),"unlit cell blocked "+str(q))
+		ck(not s.dark_puzzle_action("switch","align").ok,"no remote operation of artifact")
+		look(s,"underpass-june")
+		var method="lamp" if entry[0]=="AWE-001" else "switch"
+		var controls="underpass-"+method
+		ck(look(s,controls).kind=="darkPuzzle","real light method "+method)
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-underpass-before.json"),"actual dark puzzle fixture")
+		var wrong="platform" if method=="lamp" else "announcement"
+		ck(not s.dark_puzzle_action(method,wrong).ok and s.g.darkTopology.light==null,"wrong alignment leaves path blocked")
+		ck(s.dark_puzzle_action(method,"aim" if method=="lamp" else "align").ok,"illuminate actual walkway using "+method)
+		for q in State.DarkTopology.BRIDGE:ck(s.valid_cell(q,s.map_data()),"real committed walkway cell "+str(q))
+		ck(go(s,Vector2i(18,14)),"walk physically onto newly admitted grate")
+		ck(s.save_case("user://return-underpass-bridge.json"),"save on actual physical Dark Place crossing")
+		var under_reload=State.new();ck(under_reload.load_case("user://return-underpass-bridge.json") and under_reload.position()==Vector2i(18,14),"reload exact walkway anchor");s=under_reload
+		ck(s.projection_available() and s.project_to_interstice().ok and s.return_from_interstice().ok and s.position()==Vector2i(18,14),"Interstice preserves new actual walkway anchor")
+		look(s,"underpass-chalk");ck(State.DarkTopology.crossed(s.g),"far mark independently confirms actual crossing")
+		door(s,"dark_lost_property");look(s,"dark-lost-bag");ck(s.acknowledge_liminal("lost"),"June corrects the bag record")
+		door(s,"dark_street");door(s,"dark_station");look(s,"dark-board");look(s,"dark-june")
+		var legacy_platform=s.map_data().doors.filter(func(d):return d.to=="dark_platform")[0]
+		ck(not s.door_open(legacy_platform),"no platform shortcut around independent circuit")
+		door(s,"dark_signal_house");look(s,"signal-june");look(s,"signal-speaker-circuit");look(s,"signal-patchboard");ck(not s.dark_puzzle_action("circuit","isolate").ok,"single feed cannot establish independent exit")
+		look(s,"signal-exit-circuit");ck(look(s,"signal-patchboard").kind=="darkPuzzle","two observed feeds admit actual test")
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-signal-before.json"),"actual signal test fixture")
+		ck(not s.dark_puzzle_action("circuit","both").ok and s.g.darkTopology.circuit.is_empty(),"wrong test does not isolate feeds")
+		ck(s.dark_puzzle_action("circuit","isolate").ok and not State.DarkTopology.verified(s.g),"first circuit test is not completion")
+		ck(s.save_case("user://return-circuit-mid.json"),"persist independent test stage")
+		var circuit_reload=State.new();ck(circuit_reload.load_case("user://return-circuit-mid.json") and circuit_reload.g.darkTopology.circuit==["isolate"],"reload partially isolated circuit");s=circuit_reload
+		ck(s.dark_puzzle_action("circuit","verify").ok and State.DarkTopology.verified(s.g),"real exit independently verified")
+		var reads=s.g.observations.duplicate();s.g.observations.erase("signal-exit-circuit");ck(not s.save_case("user://fake-circuit.json"),"save rejects fabricated independent feed");s.g.observations=reads
+		door(s,"dark_platform");look(s,"dark-signal");look(s,"dark-speaker");ck(not s.resolve_dark("confront").ok,"cannot bypass June's agency")
+		look(s,"dark-june-platform");ck(look(s,"dark-speaker").kind=="darkResolution","actual informed choice for confrontation")
+		ck(not s.resolve_dark("silence").ok,"cannot bypass prepared circuit procedure")
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-platform-prepared.json"),"actual platform prepared fixture")
+		if entry[0]=="AWE-007":
+			ck(s.resolve_dark("confront").ok and s.g.battle.kind=="dark_guardian","actual Broadcastor fight")
+			if not fight(s,"darkFiled"):continue
+		else:
+			ck(not s.dark_puzzle_action("intervention","exit").ok,"protect the exit line")
+			ck(s.dark_puzzle_action("intervention","disconnect").ok and not s.flag("darkFiled"),"isolating horn not completed rescue")
+			ck(s.save_case("user://return-platform-mid.json"),"persist isolated horn with exit powered")
+			var platform_reload=State.new();ck(platform_reload.load_case("user://return-platform-mid.json"),"restore prepared intervention");s=platform_reload
+			ck(s.dark_puzzle_action("intervention","keep_exit").ok and s.flag("darkFiled"),"complete prepared platform resolution")
+		ck(not s.flag("darkReunited"),"speaker silence is not rescue");look(s,"dark-exit-note");
 		if entry[0]=="AWE-004":ck(s.save_case("user://return-dark-exit.json"),"actual platform exit fixture")
 		ck(s.leave_dark_with_june().ok and s.g.map=="operations","June chooses real exit");look(s,"return-june");ck(s.flag("darkReunited"),"June reunited");look(s,"rhea-closing");ck(s.acknowledge_liminal("debrief"),"joint debrief completes arc");look(s,"story-caseboard");ck(s.g.returnSpine.future,"future return entry")
 		var file="user://right-of-return-full.json";ck(s.save_case(file),"save entire journey");var restored=State.new();ck(restored.load_case(file) and restored.g.completed and restored.g.closingChoice=="figured" and restored.g.decision==entry[2] and restored.flag("carrierSeparated") and restored.flag("trainingCalibrated") and restored.flag("darkReunited") and restored.g.party.size()==2,"all independently earned state survives one record")

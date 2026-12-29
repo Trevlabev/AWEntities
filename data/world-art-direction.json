@@ -2156,5 +2156,113 @@
         118
       ]
     ]
+  },
+  "dark_underpass": {
+    "label": "",
+    "ink": "#d4ad76",
+    "tint": "#78909b",
+    "walls": [],
+    "dressing": [
+      [
+        "expedition-brick-shop",
+        2,
+        6,
+        92
+      ],
+      [
+        "street-lantern",
+        15,
+        6,
+        48
+      ],
+      [
+        "expedition-railcar",
+        31,
+        17,
+        125
+      ],
+      [
+        "expedition-station-bench",
+        2,
+        20,
+        72
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        11,
+        18
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        14,
+        14
+      ],
+      [
+        27,
+        7
+      ]
+    ],
+    "atmosphere": "mist",
+    "battle": "dark",
+    "floor": "dark-underpass"
+  },
+  "dark_signal_house": {
+    "label": "",
+    "ink": "#d4ad76",
+    "tint": "#817f64",
+    "walls": [],
+    "dressing": [
+      [
+        "expedition-station-bench",
+        2,
+        7,
+        65
+      ],
+      [
+        "street-lantern",
+        13,
+        5,
+        48
+      ],
+      [
+        "street-lantern",
+        20,
+        5,
+        48
+      ],
+      [
+        "expedition-station-bench",
+        30,
+        12,
+        70
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        7,
+        8
+      ],
+      [
+        25,
+        8
+      ],
+      [
+        15,
+        10
+      ],
+      [
+        15,
+        20
+      ]
+    ],
+    "atmosphere": "dust",
+    "battle": "dark",
+    "floor": "dark-signal-house"
   }
 }

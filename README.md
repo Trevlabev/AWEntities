@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.39.0 Alpha — The Uncounted.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.40.0 Alpha — The Last Departure.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
 
@@ -7,6 +7,15 @@ The current alpha retains LIMINAL and GENESIS and introduces the first integrate
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.40 Alpha — THE LAST DEPARTURE
+- Two new connected native Dark Place maps, the Underpass and independent Signal House, give the chapter a playable spatial route from Last Street to Lost Property, the waiting room, and Platform Three.
+- Establish a light-dependent physical crossing with either the Return Switch or an independent work lamp; all ten formerly blocked steel grates become traversable. Walk, save, reload, and return from the Interstice on the actual span.
+- Trace the two separate feeds and isolate the announcement without cutting the independent exit light. Wrong observations cannot open gates. Speak to June before choosing the two-step prepared intervention or entering the actual Broadcastor encounter.
+- June chooses the exit; silencing the speaker is not itself the rescue. Completed old route records retain their earned events; saves on Last Street prior to entering the old claims room can adopt the new route without losing progress.
+- Eight original Blender-authored runtime assets, with editable masters preserved separately.
+- Qualification: 166 native suites, including one music-transition timing failure during concurrent testing that passed an isolated exact-source rerun; 660 connected assertions across three starters, 19 headed native controls, exact split-browser touch alignment, real walking/reload/export on the walkway, and both independent circuit tests with zero console errors. Web/Windows export inventories match (2,121 checked entries). All 22 previous music tracks remain byte-identical. Physical Windows run and unfamiliar human acceptance remain separate.
+- Remaining ecology and evolution expansion, standalone KINESIS cinematic integration, and unfamiliar human acceptance are not complete.
 
 ## 0.39 Alpha — THE UNCOUNTED
 - An expanded connected Astral chapter now includes the Archive of Positions, Observation Gallery and the Uncounted’s Tribunal, with distinct native topology, physical instruments and read-only visual architecture. Six Astral regions in total. Existing 0.38 active Astral records retain their original playable route.

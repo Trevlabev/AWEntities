@@ -634,27 +634,27 @@ size = Vector2(24, 24)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0ki3f"]
 size = Vector2(24, 24)
 
-[node name="Map_dark_station" type="Node2D" unique_id=961437151]
+[node name="Map_dark_station" type="Node2D" unique_id=1919111595]
 metadata/sector_id = "dark_station"
 
-[node name="Ground" type="TileMapLayer" parent="." unique_id=275201227]
+[node name="Ground" type="TileMapLayer" parent="." unique_id=124191084]
 texture_filter = 1
 scale = Vector2(0.5, 0.5)
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAABAAAAAAACAAAAAAACAAAAAAADAAAAAAADAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAABAAAAAAAGAAAAAAACAAAAAAAHAAAAAAADAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAABAAAAAAAKAAAAAAACAAAAAAALAAAAAAADAAAAAAAMAAAAAAAAAAAAAAANAAAAAAABAAAAAAAOAAAAAAACAAAAAAAPAAAAAAADAAAAAAAQAAAAAAAAAAAAAAARAAAAAAABAAAAAAASAAAAAAACAAAAAAATAAAAAAADAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAABAAAAAAAWAAAAAAACAAAAAAAXAAAAAAADAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAABAAAAAAAaAAAAAAACAAAAAAAbAAAAAAADAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAABAAAAAAAAAAEAAAABAAAAAAABAAEAAAACAAAAAAACAAEAAAADAAAAAAADAAEAAAAAAAAAAAAEAAEAAAABAAAAAAAFAAEAAAACAAAAAAAGAAEAAAADAAAAAAAHAAEAAAAAAAAAAAAIAAEAAAABAAAAAAAJAAEAAAACAAAAAAAKAAEAAAADAAAAAAALAAEAAAAAAAAAAAAMAAEAAAABAAAAAAANAAEAAAACAAAAAAAOAAEAAAADAAAAAAAPAAEAAAAAAAAAAAAQAAEAAAABAAAAAAARAAEAAAACAAAAAAASAAEAAAADAAAAAAATAAEAAAAAAAAAAAAUAAEAAAABAAAAAAAVAAEAAAACAAAAAAAWAAEAAAADAAAAAAAXAAEAAAAAAAAAAAAYAAEAAAABAAAAAAAZAAEAAAACAAAAAAAaAAEAAAADAAAAAAAbAAEAAAAAAAAAAAAcAAEAAAABAAAAAAAdAAEAAAACAAAAAAAAAAIAAAACAAAAAAABAAIAAAADAAAAAAACAAIAAAAAAAAAAAADAAIAAAABAAAAAAAEAAIAAAACAAAAAAAFAAIAAAADAAAAAAAGAAIAAAAAAAAAAAAHAAIAAAABAAAAAAAIAAIAAAACAAAAAAAJAAIAAAADAAAAAAAKAAIAAAAAAAAAAAALAAIAAAABAAAAAAAMAAIAAAACAAAAAAANAAIAAAADAAAAAAAOAAIAAAAAAAAAAAAPAAIAAAABAAAAAAAQAAIAAAACAAAAAAARAAIAAAADAAAAAAASAAIAAAAAAAAAAAATAAIAAAABAAAAAAAUAAIAAAACAAAAAAAVAAIAAAADAAAAAAAWAAIAAAAAAAAAAAAXAAIAAAABAAAAAAAYAAIAAAACAAAAAAAZAAIAAAADAAAAAAAaAAIAAAAAAAAAAAAbAAIAAAABAAAAAAAcAAIAAAACAAAAAAAdAAIAAAADAAAAAAAAAAMAAAADAAAAAAABAAMAAAAAAAAAAAACAAMAAAABAAAAAAADAAMAAAACAAAAAAAEAAMAAAADAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAABAAAAAAAHAAMAAAACAAAAAAAIAAMAAAADAAAAAAAJAAMAAAAAAAAAAAAKAAMAAAABAAAAAAALAAMAAAACAAAAAAAMAAMAAAADAAAAAAANAAMAAAAAAAAAAAAOAAMAAAABAAAAAAAPAAMAAAACAAAAAAAQAAMAAAADAAAAAAARAAMAAAAAAAAAAAASAAMAAAABAAAAAAATAAMAAAACAAAAAAAUAAMAAAADAAAAAAAVAAMAAAAAAAAAAAAWAAMAAAABAAAAAAAXAAMAAAACAAAAAAAYAAMAAAADAAAAAAAZAAMAAAAAAAAAAAAaAAMAAAABAAAAAAAbAAMAAAACAAAAAAAcAAMAAAADAAAAAAAdAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAABAAAAAAACAAQAAAACAAAAAAADAAQAAAADAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAABAAAAAAAGAAQAAAACAAAAAAAHAAQAAAADAAAAAAAIAAQAAAAAAAAAAAAJAAQAAAABAAAAAAAKAAQAAAACAAAAAAALAAQAAAADAAAAAAAMAAQAAAAAAAAAAAANAAQAAAABAAAAAAAOAAQAAAACAAAAAAAPAAQAAAADAAAAAAAQAAQAAAAAAAAAAAARAAQAAAABAAAAAAASAAQAAAACAAAAAAATAAQAAAADAAAAAAAUAAQAAAAAAAAAAAAVAAQAAAABAAAAAAAWAAQAAAACAAAAAAAXAAQAAAADAAAAAAAYAAQAAAAAAAAAAAAZAAQAAAABAAAAAAAaAAQAAAACAAAAAAAbAAQAAAADAAAAAAAcAAQAAAAAAAAAAAAdAAQAAAABAAAAAAAAAAUAAAABAAAAAAABAAUAAAACAAAAAAACAAUAAAADAAAAAAADAAUAAAAAAAAAAAAEAAUAAAABAAAAAAAFAAUAAAACAAAAAAAGAAUAAAADAAAAAAAHAAUAAAAAAAAAAAAIAAUAAAABAAAAAAAJAAUAAAACAAAAAAAKAAUAAAADAAAAAAALAAUAAAAAAAAAAAAMAAUAAAABAAAAAAANAAUAAAACAAAAAAAOAAUAAAADAAAAAAAPAAUAAAAAAAAAAAAQAAUAAAABAAAAAAARAAUAAAACAAAAAAASAAUAAAADAAAAAAATAAUAAAAAAAAAAAAUAAUAAAABAAAAAAAVAAUAAAACAAAAAAAWAAUAAAADAAAAAAAXAAUAAAAAAAAAAAAYAAUAAAABAAAAAAAZAAUAAAACAAAAAAAaAAUAAAADAAAAAAAbAAUAAAAAAAAAAAAcAAUAAAABAAAAAAAdAAUAAAACAAAAAAAAAAYAAAACAAAAAAABAAYAAAADAAAAAAACAAYAAAAAAAAAAAADAAYAAAABAAAAAAAEAAYAAAACAAAAAAAFAAYAAAADAAAAAAAGAAYAAAAAAAAAAAAHAAYAAAABAAAAAAAIAAYAAAACAAAAAAAJAAYAAAADAAAAAAAKAAYAAAAAAAAAAAALAAYAAAABAAAAAAAMAAYAAAACAAAAAAANAAYAAAADAAAAAAAOAAYAAAAAAAAAAAAPAAYAAAABAAAAAAAQAAYAAAACAAAAAAARAAYAAAADAAAAAAASAAYAAAAAAAAAAAATAAYAAAABAAAAAAAUAAYAAAACAAAAAAAVAAYAAAADAAAAAAAWAAYAAAAAAAAAAAAXAAYAAAABAAAAAAAYAAYAAAACAAAAAAAZAAYAAAADAAAAAAAaAAYAAAAAAAAAAAAbAAYAAAABAAAAAAAcAAYAAAACAAAAAAAdAAYAAAADAAAAAAAAAAcAAAADAAAAAAABAAcAAAAAAAAAAAACAAcAAAABAAAAAAADAAcAAAACAAAAAAAEAAcAAAADAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAABAAAAAAAHAAcAAAACAAAAAAAIAAcAAAADAAAAAAAJAAcAAAAAAAAAAAAKAAcAAAABAAAAAAALAAcAAAACAAAAAAAMAAcAAAADAAAAAAANAAcAAAAAAAAAAAAOAAcAAAABAAAAAAAPAAcAAAACAAAAAAAQAAcAAAADAAAAAAARAAcAAAAAAAAAAAASAAcAAAABAAAAAAATAAcAAAACAAAAAAAUAAcAAAADAAAAAAAVAAcAAAAAAAAAAAAWAAcAAAABAAAAAAAXAAcAAAACAAAAAAAYAAcAAAADAAAAAAAZAAcAAAAAAAAAAAAaAAcAAAABAAAAAAAbAAcAAAACAAAAAAAcAAcAAAADAAAAAAAdAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAABAAgAAAABAAAAAAACAAgAAAACAAAAAAADAAgAAAADAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAABAAAAAAAGAAgAAAACAAAAAAAHAAgAAAADAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAABAAAAAAAKAAgAAAACAAAAAAALAAgAAAADAAAAAAAMAAgAAAAAAAAAAAANAAgAAAABAAAAAAAOAAgAAAACAAAAAAAPAAgAAAADAAAAAAAQAAgAAAAAAAAAAAARAAgAAAABAAAAAAASAAgAAAACAAAAAAATAAgAAAADAAAAAAAUAAgAAAAAAAAAAAAVAAgAAAABAAAAAAAWAAgAAAACAAAAAAAXAAgAAAADAAAAAAAYAAgAAAAAAAAAAAAZAAgAAAABAAAAAAAaAAgAAAACAAAAAAAbAAgAAAADAAAAAAAcAAgAAAAAAAAAAAAdAAgAAAABAAAAAAAAAAkAAAABAAAAAAABAAkAAAACAAAAAAACAAkAAAADAAAAAAADAAkAAAAAAAAAAAAEAAkAAAABAAAAAAAFAAkAAAACAAAAAAAGAAkAAAADAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAABAAAAAAAJAAkAAAACAAAAAAAKAAkAAAADAAAAAAALAAkAAAAAAAAAAAAMAAkAAAABAAAAAAANAAkAAAACAAAAAAAOAAkAAAADAAAAAAAPAAkAAAAAAAAAAAAQAAkAAAABAAAAAAARAAkAAAACAAAAAAASAAkAAAADAAAAAAATAAkAAAAAAAAAAAAUAAkAAAABAAAAAAAVAAkAAAACAAAAAAAWAAkAAAADAAAAAAAXAAkAAAAAAAAAAAAYAAkAAAABAAAAAAAZAAkAAAACAAAAAAAaAAkAAAADAAAAAAAbAAkAAAAAAAAAAAAcAAkAAAABAAAAAAAdAAkAAAACAAAAAAAAAAoAAAACAAAAAAABAAoAAAADAAAAAAACAAoAAAAAAAAAAAADAAoAAAABAAAAAAAEAAoAAAACAAAAAAAFAAoAAAADAAAAAAAGAAoAAAAAAAAAAAAHAAoAAAABAAAAAAAIAAoAAAACAAAAAAAJAAoAAAADAAAAAAAKAAoAAAAAAAAAAAALAAoAAAABAAAAAAAMAAoAAAACAAAAAAANAAoAAAADAAAAAAAOAAoAAAAAAAAAAAAPAAoAAAABAAAAAAAQAAoAAAACAAAAAAARAAoAAAADAAAAAAASAAoAAAAAAAAAAAATAAoAAAABAAAAAAAUAAoAAAACAAAAAAAVAAoAAAADAAAAAAAWAAoAAAAAAAAAAAAXAAoAAAABAAAAAAAYAAoAAAACAAAAAAAZAAoAAAADAAAAAAAaAAoAAAAAAAAAAAAbAAoAAAABAAAAAAAcAAoAAAACAAAAAAAdAAoAAAADAAAAAAAAAAsAAAADAAAAAAABAAsAAAAAAAAAAAACAAsAAAABAAAAAAADAAsAAAACAAAAAAAEAAsAAAADAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAABAAAAAAAHAAsAAAACAAAAAAAIAAsAAAADAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAABAAAAAAALAAsAAAACAAAAAAAMAAsAAAADAAAAAAANAAsAAAAAAAAAAAAOAAsAAAABAAAAAAAPAAsAAAACAAAAAAAQAAsAAAADAAAAAAARAAsAAAAAAAAAAAASAAsAAAABAAAAAAATAAsAAAACAAAAAAAUAAsAAAADAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAABAAAAAAAXAAsAAAACAAAAAAAYAAsAAAADAAAAAAAZAAsAAAAAAAAAAAAaAAsAAAABAAAAAAAbAAsAAAACAAAAAAAcAAsAAAADAAAAAAAdAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAABAAwAAAABAAAAAAACAAwAAAACAAAAAAADAAwAAAADAAAAAAAEAAwAAAAAAAAAAAAFAAwAAAABAAAAAAAGAAwAAAACAAAAAAAHAAwAAAADAAAAAAAIAAwAAAAAAAAAAAAJAAwAAAABAAAAAAAKAAwAAAACAAAAAAALAAwAAAADAAAAAAAMAAwAAAAAAAAAAAANAAwAAAABAAAAAAAOAAwAAAACAAAAAAAPAAwAAAADAAAAAAAQAAwAAAAAAAAAAAARAAwAAAABAAAAAAASAAwAAAACAAAAAAATAAwAAAADAAAAAAAUAAwAAAAAAAAAAAAVAAwAAAABAAAAAAAWAAwAAAACAAAAAAAXAAwAAAADAAAAAAAYAAwAAAAAAAAAAAAZAAwAAAABAAAAAAAaAAwAAAACAAAAAAAbAAwAAAADAAAAAAAcAAwAAAAAAAAAAAAdAAwAAAABAAAAAAAAAA0AAAABAAAAAAABAA0AAAACAAAAAAACAA0AAAADAAAAAAADAA0AAAAAAAAAAAAEAA0AAAABAAAAAAAFAA0AAAACAAAAAAAGAA0AAAADAAAAAAAHAA0AAAAAAAAAAAAIAA0AAAABAAAAAAAJAA0AAAACAAAAAAAKAA0AAAADAAAAAAALAA0AAAAAAAAAAAAMAA0AAAABAAAAAAANAA0AAAACAAAAAAAOAA0AAAADAAAAAAAPAA0AAAAAAAAAAAAQAA0AAAABAAAAAAARAA0AAAACAAAAAAASAA0AAAADAAAAAAATAA0AAAAAAAAAAAAUAA0AAAABAAAAAAAVAA0AAAACAAAAAAAWAA0AAAADAAAAAAAXAA0AAAAAAAAAAAAYAA0AAAABAAAAAAAZAA0AAAACAAAAAAAaAA0AAAADAAAAAAAbAA0AAAAAAAAAAAAcAA0AAAABAAAAAAAdAA0AAAACAAAAAAAAAA4AAAACAAAAAAABAA4AAAADAAAAAAACAA4AAAAAAAAAAAADAA4AAAABAAAAAAAEAA4AAAACAAAAAAAFAA4AAAADAAAAAAAGAA4AAAAAAAAAAAAHAA4AAAABAAAAAAAIAA4AAAACAAAAAAAJAA4AAAADAAAAAAAKAA4AAAAAAAAAAAALAA4AAAABAAAAAAAMAA4AAAACAAAAAAANAA4AAAADAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAABAAAAAAAQAA4AAAACAAAAAAARAA4AAAADAAAAAAASAA4AAAAAAAAAAAATAA4AAAABAAAAAAAUAA4AAAACAAAAAAAVAA4AAAADAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAABAAAAAAAYAA4AAAACAAAAAAAZAA4AAAADAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAABAAAAAAAcAA4AAAACAAAAAAAdAA4AAAADAAAAAAAAAA8AAAADAAAAAAABAA8AAAAAAAAAAAACAA8AAAABAAAAAAADAA8AAAACAAAAAAAEAA8AAAADAAAAAAAFAA8AAAAAAAAAAAAGAA8AAAABAAAAAAAHAA8AAAACAAAAAAAIAA8AAAADAAAAAAAJAA8AAAAAAAAAAAAKAA8AAAABAAAAAAALAA8AAAACAAAAAAAMAA8AAAADAAAAAAANAA8AAAAAAAAAAAAOAA8AAAABAAAAAAAPAA8AAAACAAAAAAAQAA8AAAADAAAAAAARAA8AAAAAAAAAAAASAA8AAAABAAAAAAATAA8AAAACAAAAAAAUAA8AAAADAAAAAAAVAA8AAAAAAAAAAAAWAA8AAAABAAAAAAAXAA8AAAACAAAAAAAYAA8AAAADAAAAAAAZAA8AAAAAAAAAAAAaAA8AAAABAAAAAAAbAA8AAAACAAAAAAAcAA8AAAADAAAAAAAdAA8AAAAAAAAAAAAAABAAAAAAAAAAAAABABAAAAABAAAAAAACABAAAAACAAAAAAADABAAAAADAAAAAAAEABAAAAAAAAAAAAAFABAAAAABAAAAAAAGABAAAAACAAAAAAAHABAAAAADAAAAAAAIABAAAAAAAAAAAAAJABAAAAABAAAAAAAKABAAAAACAAAAAAALABAAAAADAAAAAAAMABAAAAAAAAAAAAANABAAAAABAAAAAAAOABAAAAACAAAAAAAPABAAAAADAAAAAAAQABAAAAAAAAAAAAARABAAAAABAAAAAAASABAAAAACAAAAAAATABAAAAADAAAAAAAUABAAAAAAAAAAAAAVABAAAAABAAAAAAAWABAAAAACAAAAAAAXABAAAAADAAAAAAAYABAAAAAAAAAAAAAZABAAAAABAAAAAAAaABAAAAACAAAAAAAbABAAAAADAAAAAAAcABAAAAAAAAAAAAAdABAAAAABAAAAAAAAABEAAAABAAAAAAABABEAAAACAAAAAAACABEAAAADAAAAAAADABEAAAAAAAAAAAAEABEAAAABAAAAAAAFABEAAAACAAAAAAAGABEAAAADAAAAAAAHABEAAAAAAAAAAAAIABEAAAABAAAAAAAJABEAAAACAAAAAAAKABEAAAADAAAAAAALABEAAAAAAAAAAAAMABEAAAABAAAAAAANABEAAAACAAAAAAAOABEAAAADAAAAAAAPABEAAAAAAAAAAAAQABEAAAABAAAAAAARABEAAAACAAAAAAASABEAAAADAAAAAAATABEAAAAAAAAAAAAUABEAAAABAAAAAAAVABEAAAACAAAAAAAWABEAAAADAAAAAAAXABEAAAAAAAAAAAAYABEAAAABAAAAAAAZABEAAAACAAAAAAAaABEAAAADAAAAAAAbABEAAAAAAAAAAAAcABEAAAABAAAAAAAdABEAAAACAAAAAAA=")
 tile_set = ExtResource("1_nv0j3")
 
-[node name="ContinuousFloor" type="Sprite2D" parent="." unique_id=2025073019]
+[node name="ContinuousFloor" type="Sprite2D" parent="." unique_id=1993563541]
 texture_filter = 2
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_iodl4")
 centered = false
 
-[node name="FloorDetails" type="Node2D" parent="." unique_id=1468212914]
+[node name="FloorDetails" type="Node2D" parent="." unique_id=1407900116]
 
-[node name="ArtDirection" type="Node2D" parent="FloorDetails" unique_id=1780840389]
+[node name="ArtDirection" type="Node2D" parent="FloorDetails" unique_id=1570067533]
 metadata/art_profile = "dark_station"
 
-[node name="Dressing_00" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=1608389146]
+[node name="Dressing_00" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=1584125411]
 texture_filter = 1
 position = Vector2(180, 167)
 scale = Vector2(0.15929204, 0.15929204)
@@ -663,7 +663,7 @@ offset = Vector2(0, -181)
 metadata/decorative_cell = Vector2i(7, 6)
 metadata/decorative_only = true
 
-[node name="Dressing_01" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=437256127]
+[node name="Dressing_01" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=854139866]
 texture_filter = 1
 position = Vector2(540, 167)
 scale = Vector2(0.15929204, 0.15929204)
@@ -672,7 +672,7 @@ offset = Vector2(0, -181)
 metadata/decorative_cell = Vector2i(22, 6)
 metadata/decorative_only = true
 
-[node name="Dressing_02" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=2051589396]
+[node name="Dressing_02" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=688569036]
 texture_filter = 1
 position = Vector2(156, 311)
 scale = Vector2(0.15929204, 0.15929204)
@@ -681,7 +681,7 @@ offset = Vector2(0, -181)
 metadata/decorative_cell = Vector2i(6, 12)
 metadata/decorative_only = true
 
-[node name="Dressing_03" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=1677746753]
+[node name="Dressing_03" type="Sprite2D" parent="FloorDetails/ArtDirection" unique_id=915700157]
 texture_filter = 1
 position = Vector2(564, 311)
 scale = Vector2(0.15929204, 0.15929204)
@@ -690,844 +690,844 @@ offset = Vector2(0, -181)
 metadata/decorative_cell = Vector2i(23, 12)
 metadata/decorative_only = true
 
-[node name="CollisionFromReference" type="StaticBody2D" parent="." unique_id=218935286]
+[node name="CollisionFromReference" type="StaticBody2D" parent="." unique_id=2010680794]
 
-[node name="@CollisionShape2D@2" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1775198567]
+[node name="@CollisionShape2D@426" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1327911961]
 position = Vector2(12, 12)
 shape = SubResource("RectangleShape2D_mxwu0")
 
-[node name="@CollisionShape2D@3" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1404957878]
+[node name="@CollisionShape2D@427" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2088903309]
 position = Vector2(36, 12)
 shape = SubResource("RectangleShape2D_a6lgf")
 
-[node name="@CollisionShape2D@4" type="CollisionShape2D" parent="CollisionFromReference" unique_id=36821728]
+[node name="@CollisionShape2D@428" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1508743537]
 position = Vector2(60, 12)
 shape = SubResource("RectangleShape2D_hjw2f")
 
-[node name="@CollisionShape2D@5" type="CollisionShape2D" parent="CollisionFromReference" unique_id=987912048]
+[node name="@CollisionShape2D@429" type="CollisionShape2D" parent="CollisionFromReference" unique_id=862897589]
 position = Vector2(84, 12)
 shape = SubResource("RectangleShape2D_6kirq")
 
-[node name="@CollisionShape2D@6" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1888136634]
+[node name="@CollisionShape2D@430" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1226540717]
 position = Vector2(108, 12)
 shape = SubResource("RectangleShape2D_nrjv0")
 
-[node name="@CollisionShape2D@7" type="CollisionShape2D" parent="CollisionFromReference" unique_id=425199718]
+[node name="@CollisionShape2D@431" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1789138620]
 position = Vector2(132, 12)
 shape = SubResource("RectangleShape2D_d7i88")
 
-[node name="@CollisionShape2D@8" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1747957583]
+[node name="@CollisionShape2D@432" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1785062646]
 position = Vector2(156, 12)
 shape = SubResource("RectangleShape2D_kfjp7")
 
-[node name="@CollisionShape2D@9" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1915032500]
+[node name="@CollisionShape2D@433" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2041715973]
 position = Vector2(180, 12)
 shape = SubResource("RectangleShape2D_0rkx6")
 
-[node name="@CollisionShape2D@10" type="CollisionShape2D" parent="CollisionFromReference" unique_id=431188684]
+[node name="@CollisionShape2D@434" type="CollisionShape2D" parent="CollisionFromReference" unique_id=63497338]
 position = Vector2(204, 12)
 shape = SubResource("RectangleShape2D_s14uj")
 
-[node name="@CollisionShape2D@11" type="CollisionShape2D" parent="CollisionFromReference" unique_id=821906191]
+[node name="@CollisionShape2D@435" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1066658852]
 position = Vector2(228, 12)
 shape = SubResource("RectangleShape2D_hp23h")
 
-[node name="@CollisionShape2D@12" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1902978112]
+[node name="@CollisionShape2D@436" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1434214583]
 position = Vector2(252, 12)
 shape = SubResource("RectangleShape2D_k24po")
 
-[node name="@CollisionShape2D@13" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1731684213]
+[node name="@CollisionShape2D@437" type="CollisionShape2D" parent="CollisionFromReference" unique_id=419592662]
 position = Vector2(276, 12)
 shape = SubResource("RectangleShape2D_el6lc")
 
-[node name="@CollisionShape2D@14" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1201193073]
+[node name="@CollisionShape2D@438" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1880040567]
 position = Vector2(300, 12)
 shape = SubResource("RectangleShape2D_qbusy")
 
-[node name="@CollisionShape2D@15" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1848847539]
+[node name="@CollisionShape2D@439" type="CollisionShape2D" parent="CollisionFromReference" unique_id=582099379]
 position = Vector2(324, 12)
 shape = SubResource("RectangleShape2D_10bfn")
 
-[node name="@CollisionShape2D@16" type="CollisionShape2D" parent="CollisionFromReference" unique_id=351294791]
+[node name="@CollisionShape2D@440" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2000451839]
 position = Vector2(348, 12)
 shape = SubResource("RectangleShape2D_u17s8")
 
-[node name="@CollisionShape2D@17" type="CollisionShape2D" parent="CollisionFromReference" unique_id=842432840]
+[node name="@CollisionShape2D@441" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2029488906]
 position = Vector2(372, 12)
 shape = SubResource("RectangleShape2D_0di6u")
 
-[node name="@CollisionShape2D@18" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1926650960]
+[node name="@CollisionShape2D@442" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1951884769]
 position = Vector2(396, 12)
 shape = SubResource("RectangleShape2D_d8fep")
 
-[node name="@CollisionShape2D@19" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1942646982]
+[node name="@CollisionShape2D@443" type="CollisionShape2D" parent="CollisionFromReference" unique_id=22914609]
 position = Vector2(420, 12)
 shape = SubResource("RectangleShape2D_k3f1i")
 
-[node name="@CollisionShape2D@20" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1341456386]
+[node name="@CollisionShape2D@444" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1216757106]
 position = Vector2(444, 12)
 shape = SubResource("RectangleShape2D_le803")
 
-[node name="@CollisionShape2D@21" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1288792876]
+[node name="@CollisionShape2D@445" type="CollisionShape2D" parent="CollisionFromReference" unique_id=825562462]
 position = Vector2(468, 12)
 shape = SubResource("RectangleShape2D_ocd7v")
 
-[node name="@CollisionShape2D@22" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1378456702]
+[node name="@CollisionShape2D@446" type="CollisionShape2D" parent="CollisionFromReference" unique_id=294077367]
 position = Vector2(492, 12)
 shape = SubResource("RectangleShape2D_ix6f0")
 
-[node name="@CollisionShape2D@23" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1874781119]
+[node name="@CollisionShape2D@447" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1328368640]
 position = Vector2(516, 12)
 shape = SubResource("RectangleShape2D_c3m67")
 
-[node name="@CollisionShape2D@24" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1068686514]
+[node name="@CollisionShape2D@448" type="CollisionShape2D" parent="CollisionFromReference" unique_id=403927035]
 position = Vector2(540, 12)
 shape = SubResource("RectangleShape2D_vvyjv")
 
-[node name="@CollisionShape2D@25" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1513844937]
+[node name="@CollisionShape2D@449" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1428731558]
 position = Vector2(564, 12)
 shape = SubResource("RectangleShape2D_nsui7")
 
-[node name="@CollisionShape2D@26" type="CollisionShape2D" parent="CollisionFromReference" unique_id=701344682]
+[node name="@CollisionShape2D@450" type="CollisionShape2D" parent="CollisionFromReference" unique_id=551875053]
 position = Vector2(588, 12)
 shape = SubResource("RectangleShape2D_1qcci")
 
-[node name="@CollisionShape2D@27" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1398148939]
+[node name="@CollisionShape2D@451" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1561730434]
 position = Vector2(612, 12)
 shape = SubResource("RectangleShape2D_nmphf")
 
-[node name="@CollisionShape2D@28" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1656981309]
+[node name="@CollisionShape2D@452" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1190078186]
 position = Vector2(636, 12)
 shape = SubResource("RectangleShape2D_stqnf")
 
-[node name="@CollisionShape2D@29" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1697684556]
+[node name="@CollisionShape2D@453" type="CollisionShape2D" parent="CollisionFromReference" unique_id=640013908]
 position = Vector2(660, 12)
 shape = SubResource("RectangleShape2D_a6krm")
 
-[node name="@CollisionShape2D@30" type="CollisionShape2D" parent="CollisionFromReference" unique_id=88946470]
+[node name="@CollisionShape2D@454" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1030631743]
 position = Vector2(684, 12)
 shape = SubResource("RectangleShape2D_l6ghv")
 
-[node name="@CollisionShape2D@31" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1203887087]
+[node name="@CollisionShape2D@455" type="CollisionShape2D" parent="CollisionFromReference" unique_id=19127726]
 position = Vector2(708, 12)
 shape = SubResource("RectangleShape2D_cdbxq")
 
-[node name="@CollisionShape2D@32" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1710360132]
+[node name="@CollisionShape2D@456" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1679001372]
 position = Vector2(12, 36)
 shape = SubResource("RectangleShape2D_lkhg5")
 
-[node name="@CollisionShape2D@33" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1470229503]
+[node name="@CollisionShape2D@457" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1287332194]
 position = Vector2(36, 36)
 shape = SubResource("RectangleShape2D_yyuem")
 
-[node name="@CollisionShape2D@34" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2138796019]
+[node name="@CollisionShape2D@458" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1499383439]
 position = Vector2(60, 36)
 shape = SubResource("RectangleShape2D_bvm8o")
 
-[node name="@CollisionShape2D@35" type="CollisionShape2D" parent="CollisionFromReference" unique_id=876814845]
+[node name="@CollisionShape2D@459" type="CollisionShape2D" parent="CollisionFromReference" unique_id=36031605]
 position = Vector2(84, 36)
 shape = SubResource("RectangleShape2D_rbkar")
 
-[node name="@CollisionShape2D@36" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1010944021]
+[node name="@CollisionShape2D@460" type="CollisionShape2D" parent="CollisionFromReference" unique_id=677042121]
 position = Vector2(108, 36)
 shape = SubResource("RectangleShape2D_px16e")
 
-[node name="@CollisionShape2D@37" type="CollisionShape2D" parent="CollisionFromReference" unique_id=567692703]
+[node name="@CollisionShape2D@461" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1564414794]
 position = Vector2(132, 36)
 shape = SubResource("RectangleShape2D_f04qk")
 
-[node name="@CollisionShape2D@38" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1920713045]
+[node name="@CollisionShape2D@462" type="CollisionShape2D" parent="CollisionFromReference" unique_id=54934270]
 position = Vector2(156, 36)
 shape = SubResource("RectangleShape2D_1g5ru")
 
-[node name="@CollisionShape2D@39" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1914239198]
+[node name="@CollisionShape2D@463" type="CollisionShape2D" parent="CollisionFromReference" unique_id=761913473]
 position = Vector2(180, 36)
 shape = SubResource("RectangleShape2D_s1x0n")
 
-[node name="@CollisionShape2D@40" type="CollisionShape2D" parent="CollisionFromReference" unique_id=492663762]
+[node name="@CollisionShape2D@464" type="CollisionShape2D" parent="CollisionFromReference" unique_id=441006914]
 position = Vector2(204, 36)
 shape = SubResource("RectangleShape2D_pebx5")
 
-[node name="@CollisionShape2D@41" type="CollisionShape2D" parent="CollisionFromReference" unique_id=199141627]
+[node name="@CollisionShape2D@465" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1707107634]
 position = Vector2(228, 36)
 shape = SubResource("RectangleShape2D_23p8e")
 
-[node name="@CollisionShape2D@42" type="CollisionShape2D" parent="CollisionFromReference" unique_id=667518860]
+[node name="@CollisionShape2D@466" type="CollisionShape2D" parent="CollisionFromReference" unique_id=875621799]
 position = Vector2(252, 36)
 shape = SubResource("RectangleShape2D_55dw1")
 
-[node name="@CollisionShape2D@43" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1721945815]
+[node name="@CollisionShape2D@467" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1267113491]
 position = Vector2(276, 36)
 shape = SubResource("RectangleShape2D_jt86b")
 
-[node name="@CollisionShape2D@44" type="CollisionShape2D" parent="CollisionFromReference" unique_id=128199610]
+[node name="@CollisionShape2D@468" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1204353763]
 position = Vector2(300, 36)
 shape = SubResource("RectangleShape2D_akm53")
 
-[node name="@CollisionShape2D@45" type="CollisionShape2D" parent="CollisionFromReference" unique_id=620163795]
+[node name="@CollisionShape2D@469" type="CollisionShape2D" parent="CollisionFromReference" unique_id=783241354]
 position = Vector2(324, 36)
 shape = SubResource("RectangleShape2D_vaqjq")
 
-[node name="@CollisionShape2D@46" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2037679407]
+[node name="@CollisionShape2D@470" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1181226087]
 position = Vector2(348, 36)
 shape = SubResource("RectangleShape2D_hdecd")
 
-[node name="@CollisionShape2D@47" type="CollisionShape2D" parent="CollisionFromReference" unique_id=323097486]
+[node name="@CollisionShape2D@471" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1796687494]
 position = Vector2(372, 36)
 shape = SubResource("RectangleShape2D_8cbf4")
 
-[node name="@CollisionShape2D@48" type="CollisionShape2D" parent="CollisionFromReference" unique_id=808446854]
+[node name="@CollisionShape2D@472" type="CollisionShape2D" parent="CollisionFromReference" unique_id=871314479]
 position = Vector2(396, 36)
 shape = SubResource("RectangleShape2D_wyf6o")
 
-[node name="@CollisionShape2D@49" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1088808412]
+[node name="@CollisionShape2D@473" type="CollisionShape2D" parent="CollisionFromReference" unique_id=932347055]
 position = Vector2(420, 36)
 shape = SubResource("RectangleShape2D_5j2c1")
 
-[node name="@CollisionShape2D@50" type="CollisionShape2D" parent="CollisionFromReference" unique_id=652472362]
+[node name="@CollisionShape2D@474" type="CollisionShape2D" parent="CollisionFromReference" unique_id=493942066]
 position = Vector2(444, 36)
 shape = SubResource("RectangleShape2D_bvxga")
 
-[node name="@CollisionShape2D@51" type="CollisionShape2D" parent="CollisionFromReference" unique_id=543308586]
+[node name="@CollisionShape2D@475" type="CollisionShape2D" parent="CollisionFromReference" unique_id=72758536]
 position = Vector2(468, 36)
 shape = SubResource("RectangleShape2D_q20qm")
 
-[node name="@CollisionShape2D@52" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1563987282]
+[node name="@CollisionShape2D@476" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1336739427]
 position = Vector2(492, 36)
 shape = SubResource("RectangleShape2D_8he1c")
 
-[node name="@CollisionShape2D@53" type="CollisionShape2D" parent="CollisionFromReference" unique_id=237625826]
+[node name="@CollisionShape2D@477" type="CollisionShape2D" parent="CollisionFromReference" unique_id=958212403]
 position = Vector2(516, 36)
 shape = SubResource("RectangleShape2D_ep8fl")
 
-[node name="@CollisionShape2D@54" type="CollisionShape2D" parent="CollisionFromReference" unique_id=539523959]
+[node name="@CollisionShape2D@478" type="CollisionShape2D" parent="CollisionFromReference" unique_id=472596505]
 position = Vector2(540, 36)
 shape = SubResource("RectangleShape2D_5i3tr")
 
-[node name="@CollisionShape2D@55" type="CollisionShape2D" parent="CollisionFromReference" unique_id=872749848]
+[node name="@CollisionShape2D@479" type="CollisionShape2D" parent="CollisionFromReference" unique_id=338759515]
 position = Vector2(564, 36)
 shape = SubResource("RectangleShape2D_pfc5t")
 
-[node name="@CollisionShape2D@56" type="CollisionShape2D" parent="CollisionFromReference" unique_id=773452809]
+[node name="@CollisionShape2D@480" type="CollisionShape2D" parent="CollisionFromReference" unique_id=884463711]
 position = Vector2(588, 36)
 shape = SubResource("RectangleShape2D_b7efg")
 
-[node name="@CollisionShape2D@57" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1840725076]
+[node name="@CollisionShape2D@481" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2145449847]
 position = Vector2(612, 36)
 shape = SubResource("RectangleShape2D_7s64l")
 
-[node name="@CollisionShape2D@58" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1591467709]
+[node name="@CollisionShape2D@482" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2024617431]
 position = Vector2(636, 36)
 shape = SubResource("RectangleShape2D_sf0c0")
 
-[node name="@CollisionShape2D@59" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1341580647]
+[node name="@CollisionShape2D@483" type="CollisionShape2D" parent="CollisionFromReference" unique_id=819403633]
 position = Vector2(660, 36)
 shape = SubResource("RectangleShape2D_712m2")
 
-[node name="@CollisionShape2D@60" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1552454763]
+[node name="@CollisionShape2D@484" type="CollisionShape2D" parent="CollisionFromReference" unique_id=303064111]
 position = Vector2(684, 36)
 shape = SubResource("RectangleShape2D_b3o3u")
 
-[node name="@CollisionShape2D@61" type="CollisionShape2D" parent="CollisionFromReference" unique_id=86568589]
+[node name="@CollisionShape2D@485" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1385136562]
 position = Vector2(708, 36)
 shape = SubResource("RectangleShape2D_k0eda")
 
-[node name="@CollisionShape2D@62" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1383198227]
+[node name="@CollisionShape2D@486" type="CollisionShape2D" parent="CollisionFromReference" unique_id=904688426]
 position = Vector2(12, 60)
 shape = SubResource("RectangleShape2D_p0jvs")
 
-[node name="@CollisionShape2D@63" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1357656617]
+[node name="@CollisionShape2D@487" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1928129460]
 position = Vector2(36, 60)
 shape = SubResource("RectangleShape2D_00yms")
 
-[node name="@CollisionShape2D@64" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1125806212]
+[node name="@CollisionShape2D@488" type="CollisionShape2D" parent="CollisionFromReference" unique_id=130458565]
 position = Vector2(60, 60)
 shape = SubResource("RectangleShape2D_qqqgo")
 
-[node name="@CollisionShape2D@65" type="CollisionShape2D" parent="CollisionFromReference" unique_id=881138945]
+[node name="@CollisionShape2D@489" type="CollisionShape2D" parent="CollisionFromReference" unique_id=849642016]
 position = Vector2(84, 60)
 shape = SubResource("RectangleShape2D_xqcca")
 
-[node name="@CollisionShape2D@66" type="CollisionShape2D" parent="CollisionFromReference" unique_id=85792717]
+[node name="@CollisionShape2D@490" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1512896076]
 position = Vector2(108, 60)
 shape = SubResource("RectangleShape2D_oprse")
 
-[node name="@CollisionShape2D@67" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2037208868]
+[node name="@CollisionShape2D@491" type="CollisionShape2D" parent="CollisionFromReference" unique_id=578882683]
 position = Vector2(132, 60)
 shape = SubResource("RectangleShape2D_o65lx")
 
-[node name="@CollisionShape2D@68" type="CollisionShape2D" parent="CollisionFromReference" unique_id=28916416]
+[node name="@CollisionShape2D@492" type="CollisionShape2D" parent="CollisionFromReference" unique_id=215493915]
 position = Vector2(156, 60)
 shape = SubResource("RectangleShape2D_4p3rj")
 
-[node name="@CollisionShape2D@69" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1064980899]
+[node name="@CollisionShape2D@493" type="CollisionShape2D" parent="CollisionFromReference" unique_id=399332377]
 position = Vector2(180, 60)
 shape = SubResource("RectangleShape2D_ij0a1")
 
-[node name="@CollisionShape2D@70" type="CollisionShape2D" parent="CollisionFromReference" unique_id=683464319]
+[node name="@CollisionShape2D@494" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1259856543]
 position = Vector2(204, 60)
 shape = SubResource("RectangleShape2D_rtvvf")
 
-[node name="@CollisionShape2D@71" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1938351261]
+[node name="@CollisionShape2D@495" type="CollisionShape2D" parent="CollisionFromReference" unique_id=268890394]
 position = Vector2(228, 60)
 shape = SubResource("RectangleShape2D_dgyfh")
 
-[node name="@CollisionShape2D@72" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1798696062]
+[node name="@CollisionShape2D@496" type="CollisionShape2D" parent="CollisionFromReference" unique_id=544511708]
 position = Vector2(252, 60)
 shape = SubResource("RectangleShape2D_vrsfi")
 
-[node name="@CollisionShape2D@73" type="CollisionShape2D" parent="CollisionFromReference" unique_id=465839881]
+[node name="@CollisionShape2D@497" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1616519880]
 position = Vector2(276, 60)
 shape = SubResource("RectangleShape2D_bfa67")
 
-[node name="@CollisionShape2D@74" type="CollisionShape2D" parent="CollisionFromReference" unique_id=643031661]
+[node name="@CollisionShape2D@498" type="CollisionShape2D" parent="CollisionFromReference" unique_id=84919550]
 position = Vector2(300, 60)
 shape = SubResource("RectangleShape2D_dm5bt")
 
-[node name="@CollisionShape2D@75" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1992313451]
+[node name="@CollisionShape2D@499" type="CollisionShape2D" parent="CollisionFromReference" unique_id=627931769]
 position = Vector2(324, 60)
 shape = SubResource("RectangleShape2D_v85xv")
 
-[node name="@CollisionShape2D@76" type="CollisionShape2D" parent="CollisionFromReference" unique_id=567013881]
+[node name="@CollisionShape2D@500" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1415432451]
 position = Vector2(348, 60)
 shape = SubResource("RectangleShape2D_lpl53")
 
-[node name="@CollisionShape2D@77" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1381020350]
+[node name="@CollisionShape2D@501" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1685278507]
 position = Vector2(372, 60)
 shape = SubResource("RectangleShape2D_ss4s0")
 
-[node name="@CollisionShape2D@78" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1793273809]
+[node name="@CollisionShape2D@502" type="CollisionShape2D" parent="CollisionFromReference" unique_id=474251799]
 position = Vector2(396, 60)
 shape = SubResource("RectangleShape2D_ky32e")
 
-[node name="@CollisionShape2D@79" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1976820183]
+[node name="@CollisionShape2D@503" type="CollisionShape2D" parent="CollisionFromReference" unique_id=796120708]
 position = Vector2(420, 60)
 shape = SubResource("RectangleShape2D_bgjxw")
 
-[node name="@CollisionShape2D@80" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1906241217]
+[node name="@CollisionShape2D@504" type="CollisionShape2D" parent="CollisionFromReference" unique_id=69651517]
 position = Vector2(444, 60)
 shape = SubResource("RectangleShape2D_lm1vx")
 
-[node name="@CollisionShape2D@81" type="CollisionShape2D" parent="CollisionFromReference" unique_id=647652431]
+[node name="@CollisionShape2D@505" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1911804622]
 position = Vector2(468, 60)
 shape = SubResource("RectangleShape2D_38ffb")
 
-[node name="@CollisionShape2D@82" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1435827855]
+[node name="@CollisionShape2D@506" type="CollisionShape2D" parent="CollisionFromReference" unique_id=529393579]
 position = Vector2(492, 60)
 shape = SubResource("RectangleShape2D_6dpld")
 
-[node name="@CollisionShape2D@83" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1306240869]
+[node name="@CollisionShape2D@507" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1073129242]
 position = Vector2(516, 60)
 shape = SubResource("RectangleShape2D_ea4re")
 
-[node name="@CollisionShape2D@84" type="CollisionShape2D" parent="CollisionFromReference" unique_id=547119326]
+[node name="@CollisionShape2D@508" type="CollisionShape2D" parent="CollisionFromReference" unique_id=643569250]
 position = Vector2(540, 60)
 shape = SubResource("RectangleShape2D_yxaeu")
 
-[node name="@CollisionShape2D@85" type="CollisionShape2D" parent="CollisionFromReference" unique_id=606677355]
+[node name="@CollisionShape2D@509" type="CollisionShape2D" parent="CollisionFromReference" unique_id=777608409]
 position = Vector2(564, 60)
 shape = SubResource("RectangleShape2D_cs5fo")
 
-[node name="@CollisionShape2D@86" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1148729236]
+[node name="@CollisionShape2D@510" type="CollisionShape2D" parent="CollisionFromReference" unique_id=501856299]
 position = Vector2(588, 60)
 shape = SubResource("RectangleShape2D_6cfe0")
 
-[node name="@CollisionShape2D@87" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1932868466]
+[node name="@CollisionShape2D@511" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1076226496]
 position = Vector2(612, 60)
 shape = SubResource("RectangleShape2D_evdna")
 
-[node name="@CollisionShape2D@88" type="CollisionShape2D" parent="CollisionFromReference" unique_id=335723794]
+[node name="@CollisionShape2D@512" type="CollisionShape2D" parent="CollisionFromReference" unique_id=719969027]
 position = Vector2(636, 60)
 shape = SubResource("RectangleShape2D_5kckl")
 
-[node name="@CollisionShape2D@89" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2136399656]
+[node name="@CollisionShape2D@513" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2041592061]
 position = Vector2(660, 60)
 shape = SubResource("RectangleShape2D_ahmxs")
 
-[node name="@CollisionShape2D@90" type="CollisionShape2D" parent="CollisionFromReference" unique_id=829638423]
+[node name="@CollisionShape2D@514" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1203137614]
 position = Vector2(684, 60)
 shape = SubResource("RectangleShape2D_7gc7q")
 
-[node name="@CollisionShape2D@91" type="CollisionShape2D" parent="CollisionFromReference" unique_id=404444923]
+[node name="@CollisionShape2D@515" type="CollisionShape2D" parent="CollisionFromReference" unique_id=184118548]
 position = Vector2(708, 60)
 shape = SubResource("RectangleShape2D_je3j3")
 
-[node name="@CollisionShape2D@92" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1412439898]
+[node name="@CollisionShape2D@516" type="CollisionShape2D" parent="CollisionFromReference" unique_id=429036518]
 position = Vector2(12, 84)
 shape = SubResource("RectangleShape2D_d1hj7")
 
-[node name="@CollisionShape2D@93" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1728147528]
+[node name="@CollisionShape2D@517" type="CollisionShape2D" parent="CollisionFromReference" unique_id=732352284]
 position = Vector2(36, 84)
 shape = SubResource("RectangleShape2D_q5orh")
 
-[node name="@CollisionShape2D@94" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1539148831]
+[node name="@CollisionShape2D@518" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1977594951]
 position = Vector2(684, 84)
 shape = SubResource("RectangleShape2D_oiryg")
 
-[node name="@CollisionShape2D@95" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1238282379]
+[node name="@CollisionShape2D@519" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1185754423]
 position = Vector2(708, 84)
 shape = SubResource("RectangleShape2D_qwixm")
 
-[node name="@CollisionShape2D@96" type="CollisionShape2D" parent="CollisionFromReference" unique_id=289950135]
+[node name="@CollisionShape2D@520" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1970569905]
 position = Vector2(12, 108)
 shape = SubResource("RectangleShape2D_p87xr")
 
-[node name="@CollisionShape2D@97" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2001924672]
+[node name="@CollisionShape2D@521" type="CollisionShape2D" parent="CollisionFromReference" unique_id=404484724]
 position = Vector2(36, 108)
 shape = SubResource("RectangleShape2D_14j3q")
 
-[node name="@CollisionShape2D@98" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1686231834]
+[node name="@CollisionShape2D@522" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2094082344]
 position = Vector2(684, 108)
 shape = SubResource("RectangleShape2D_67ack")
 
-[node name="@CollisionShape2D@99" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1179621368]
+[node name="@CollisionShape2D@523" type="CollisionShape2D" parent="CollisionFromReference" unique_id=8446788]
 position = Vector2(708, 108)
 shape = SubResource("RectangleShape2D_13tx1")
 
-[node name="@CollisionShape2D@100" type="CollisionShape2D" parent="CollisionFromReference" unique_id=398246862]
+[node name="@CollisionShape2D@524" type="CollisionShape2D" parent="CollisionFromReference" unique_id=474562060]
 position = Vector2(12, 132)
 shape = SubResource("RectangleShape2D_x4dqk")
 
-[node name="@CollisionShape2D@101" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1763917125]
+[node name="@CollisionShape2D@525" type="CollisionShape2D" parent="CollisionFromReference" unique_id=832074284]
 position = Vector2(36, 132)
 shape = SubResource("RectangleShape2D_tivm6")
 
-[node name="@CollisionShape2D@102" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1615962503]
+[node name="@CollisionShape2D@526" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1423702775]
 position = Vector2(156, 132)
 shape = SubResource("RectangleShape2D_njh4r")
 
-[node name="@CollisionShape2D@103" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1764204887]
+[node name="@CollisionShape2D@527" type="CollisionShape2D" parent="CollisionFromReference" unique_id=820036286]
 position = Vector2(180, 132)
 shape = SubResource("RectangleShape2D_tm3ug")
 
-[node name="@CollisionShape2D@104" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1107600949]
+[node name="@CollisionShape2D@528" type="CollisionShape2D" parent="CollisionFromReference" unique_id=613191619]
 position = Vector2(204, 132)
 shape = SubResource("RectangleShape2D_wleps")
 
-[node name="@CollisionShape2D@105" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1464260397]
+[node name="@CollisionShape2D@529" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1602340587]
 position = Vector2(228, 132)
 shape = SubResource("RectangleShape2D_wvjg2")
 
-[node name="@CollisionShape2D@106" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1379591667]
+[node name="@CollisionShape2D@530" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1765264647]
 position = Vector2(492, 132)
 shape = SubResource("RectangleShape2D_p6h0t")
 
-[node name="@CollisionShape2D@107" type="CollisionShape2D" parent="CollisionFromReference" unique_id=211160804]
+[node name="@CollisionShape2D@531" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1172977052]
 position = Vector2(516, 132)
 shape = SubResource("RectangleShape2D_j5kjh")
 
-[node name="@CollisionShape2D@108" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1276765259]
+[node name="@CollisionShape2D@532" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1435146194]
 position = Vector2(540, 132)
 shape = SubResource("RectangleShape2D_c005a")
 
-[node name="@CollisionShape2D@109" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1128567967]
+[node name="@CollisionShape2D@533" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1965553201]
 position = Vector2(564, 132)
 shape = SubResource("RectangleShape2D_dug3r")
 
-[node name="@CollisionShape2D@110" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1122221220]
+[node name="@CollisionShape2D@534" type="CollisionShape2D" parent="CollisionFromReference" unique_id=664402309]
 position = Vector2(684, 132)
 shape = SubResource("RectangleShape2D_ba1u7")
 
-[node name="@CollisionShape2D@111" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2077631024]
+[node name="@CollisionShape2D@535" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1796186490]
 position = Vector2(708, 132)
 shape = SubResource("RectangleShape2D_uavj0")
 
-[node name="@CollisionShape2D@112" type="CollisionShape2D" parent="CollisionFromReference" unique_id=111587281]
+[node name="@CollisionShape2D@536" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1710301697]
 position = Vector2(12, 156)
 shape = SubResource("RectangleShape2D_lra25")
 
-[node name="@CollisionShape2D@113" type="CollisionShape2D" parent="CollisionFromReference" unique_id=580906930]
+[node name="@CollisionShape2D@537" type="CollisionShape2D" parent="CollisionFromReference" unique_id=580110777]
 position = Vector2(36, 156)
 shape = SubResource("RectangleShape2D_11gj0")
 
-[node name="@CollisionShape2D@114" type="CollisionShape2D" parent="CollisionFromReference" unique_id=363674673]
+[node name="@CollisionShape2D@538" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1226110999]
 position = Vector2(156, 156)
 shape = SubResource("RectangleShape2D_pj04y")
 
-[node name="@CollisionShape2D@115" type="CollisionShape2D" parent="CollisionFromReference" unique_id=435627765]
+[node name="@CollisionShape2D@539" type="CollisionShape2D" parent="CollisionFromReference" unique_id=848908213]
 position = Vector2(180, 156)
 shape = SubResource("RectangleShape2D_4458t")
 
-[node name="@CollisionShape2D@116" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1794193395]
+[node name="@CollisionShape2D@540" type="CollisionShape2D" parent="CollisionFromReference" unique_id=964616222]
 position = Vector2(204, 156)
 shape = SubResource("RectangleShape2D_xutde")
 
-[node name="@CollisionShape2D@117" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1718575948]
+[node name="@CollisionShape2D@541" type="CollisionShape2D" parent="CollisionFromReference" unique_id=957093275]
 position = Vector2(228, 156)
 shape = SubResource("RectangleShape2D_4n721")
 
-[node name="@CollisionShape2D@118" type="CollisionShape2D" parent="CollisionFromReference" unique_id=400542097]
+[node name="@CollisionShape2D@542" type="CollisionShape2D" parent="CollisionFromReference" unique_id=367334824]
 position = Vector2(492, 156)
 shape = SubResource("RectangleShape2D_h3hfx")
 
-[node name="@CollisionShape2D@119" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1987055120]
+[node name="@CollisionShape2D@543" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1228603723]
 position = Vector2(516, 156)
 shape = SubResource("RectangleShape2D_4yae2")
 
-[node name="@CollisionShape2D@120" type="CollisionShape2D" parent="CollisionFromReference" unique_id=180948041]
+[node name="@CollisionShape2D@544" type="CollisionShape2D" parent="CollisionFromReference" unique_id=618540270]
 position = Vector2(540, 156)
 shape = SubResource("RectangleShape2D_8244w")
 
-[node name="@CollisionShape2D@121" type="CollisionShape2D" parent="CollisionFromReference" unique_id=550994196]
+[node name="@CollisionShape2D@545" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1190170534]
 position = Vector2(564, 156)
 shape = SubResource("RectangleShape2D_nak72")
 
-[node name="@CollisionShape2D@122" type="CollisionShape2D" parent="CollisionFromReference" unique_id=766747891]
+[node name="@CollisionShape2D@546" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1948924433]
 position = Vector2(684, 156)
 shape = SubResource("RectangleShape2D_dm1kr")
 
-[node name="@CollisionShape2D@123" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1538079584]
+[node name="@CollisionShape2D@547" type="CollisionShape2D" parent="CollisionFromReference" unique_id=93807139]
 position = Vector2(708, 156)
 shape = SubResource("RectangleShape2D_gijet")
 
-[node name="@CollisionShape2D@124" type="CollisionShape2D" parent="CollisionFromReference" unique_id=883767569]
+[node name="@CollisionShape2D@548" type="CollisionShape2D" parent="CollisionFromReference" unique_id=983280025]
 position = Vector2(12, 180)
 shape = SubResource("RectangleShape2D_lb3uu")
 
-[node name="@CollisionShape2D@125" type="CollisionShape2D" parent="CollisionFromReference" unique_id=163618591]
+[node name="@CollisionShape2D@549" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1645871297]
 position = Vector2(36, 180)
 shape = SubResource("RectangleShape2D_s14yn")
 
-[node name="@CollisionShape2D@126" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2058445943]
+[node name="@CollisionShape2D@550" type="CollisionShape2D" parent="CollisionFromReference" unique_id=824225158]
 position = Vector2(684, 180)
 shape = SubResource("RectangleShape2D_te4fs")
 
-[node name="@CollisionShape2D@127" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1922232267]
+[node name="@CollisionShape2D@551" type="CollisionShape2D" parent="CollisionFromReference" unique_id=23906051]
 position = Vector2(708, 180)
 shape = SubResource("RectangleShape2D_csjfd")
 
-[node name="@CollisionShape2D@128" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1405254819]
+[node name="@CollisionShape2D@552" type="CollisionShape2D" parent="CollisionFromReference" unique_id=220299102]
 position = Vector2(12, 204)
 shape = SubResource("RectangleShape2D_h2pcv")
 
-[node name="@CollisionShape2D@129" type="CollisionShape2D" parent="CollisionFromReference" unique_id=877080902]
+[node name="@CollisionShape2D@553" type="CollisionShape2D" parent="CollisionFromReference" unique_id=120292058]
 position = Vector2(36, 204)
 shape = SubResource("RectangleShape2D_umg1c")
 
-[node name="@CollisionShape2D@130" type="CollisionShape2D" parent="CollisionFromReference" unique_id=639012228]
+[node name="@CollisionShape2D@554" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1897049500]
 position = Vector2(684, 204)
 shape = SubResource("RectangleShape2D_6d7s7")
 
-[node name="@CollisionShape2D@131" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1609775752]
+[node name="@CollisionShape2D@555" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1892536524]
 position = Vector2(708, 204)
 shape = SubResource("RectangleShape2D_cmsgj")
 
-[node name="@CollisionShape2D@132" type="CollisionShape2D" parent="CollisionFromReference" unique_id=638479801]
+[node name="@CollisionShape2D@556" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1281915456]
 position = Vector2(12, 228)
 shape = SubResource("RectangleShape2D_nk4vo")
 
-[node name="@CollisionShape2D@133" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1354419823]
+[node name="@CollisionShape2D@557" type="CollisionShape2D" parent="CollisionFromReference" unique_id=41683368]
 position = Vector2(36, 228)
 shape = SubResource("RectangleShape2D_j6hyv")
 
-[node name="@CollisionShape2D@134" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1755008823]
+[node name="@CollisionShape2D@558" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1830466232]
 position = Vector2(684, 228)
 shape = SubResource("RectangleShape2D_3htbd")
 
-[node name="@CollisionShape2D@135" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1576601550]
+[node name="@CollisionShape2D@559" type="CollisionShape2D" parent="CollisionFromReference" unique_id=874292936]
 position = Vector2(708, 228)
 shape = SubResource("RectangleShape2D_vc862")
 
-[node name="@CollisionShape2D@136" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1155536858]
+[node name="@CollisionShape2D@560" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1296785811]
 position = Vector2(12, 252)
 shape = SubResource("RectangleShape2D_uysrk")
 
-[node name="@CollisionShape2D@137" type="CollisionShape2D" parent="CollisionFromReference" unique_id=580421970]
+[node name="@CollisionShape2D@561" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1775203315]
 position = Vector2(36, 252)
 shape = SubResource("RectangleShape2D_wwbsa")
 
-[node name="@CollisionShape2D@138" type="CollisionShape2D" parent="CollisionFromReference" unique_id=17397650]
+[node name="@CollisionShape2D@562" type="CollisionShape2D" parent="CollisionFromReference" unique_id=524304480]
 position = Vector2(684, 252)
 shape = SubResource("RectangleShape2D_n47cf")
 
-[node name="@CollisionShape2D@139" type="CollisionShape2D" parent="CollisionFromReference" unique_id=569873975]
+[node name="@CollisionShape2D@563" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1798878100]
 position = Vector2(708, 252)
 shape = SubResource("RectangleShape2D_cwoxh")
 
-[node name="@CollisionShape2D@140" type="CollisionShape2D" parent="CollisionFromReference" unique_id=124635739]
+[node name="@CollisionShape2D@564" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1546034124]
 position = Vector2(12, 276)
 shape = SubResource("RectangleShape2D_imgle")
 
-[node name="@CollisionShape2D@141" type="CollisionShape2D" parent="CollisionFromReference" unique_id=645873199]
+[node name="@CollisionShape2D@565" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1459148111]
 position = Vector2(36, 276)
 shape = SubResource("RectangleShape2D_j0t7t")
 
-[node name="@CollisionShape2D@142" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1468141339]
+[node name="@CollisionShape2D@566" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1038137307]
 position = Vector2(132, 276)
 shape = SubResource("RectangleShape2D_a77rh")
 
-[node name="@CollisionShape2D@143" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1682107705]
+[node name="@CollisionShape2D@567" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1934470405]
 position = Vector2(156, 276)
 shape = SubResource("RectangleShape2D_kq4jp")
 
-[node name="@CollisionShape2D@144" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1496531920]
+[node name="@CollisionShape2D@568" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1302146875]
 position = Vector2(180, 276)
 shape = SubResource("RectangleShape2D_hy0gf")
 
-[node name="@CollisionShape2D@145" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1536364919]
+[node name="@CollisionShape2D@569" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1552363993]
 position = Vector2(204, 276)
 shape = SubResource("RectangleShape2D_lwb58")
 
-[node name="@CollisionShape2D@146" type="CollisionShape2D" parent="CollisionFromReference" unique_id=106503989]
+[node name="@CollisionShape2D@570" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1501955493]
 position = Vector2(516, 276)
 shape = SubResource("RectangleShape2D_o6y0x")
 
-[node name="@CollisionShape2D@147" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1654112263]
+[node name="@CollisionShape2D@571" type="CollisionShape2D" parent="CollisionFromReference" unique_id=575158966]
 position = Vector2(540, 276)
 shape = SubResource("RectangleShape2D_i1t21")
 
-[node name="@CollisionShape2D@148" type="CollisionShape2D" parent="CollisionFromReference" unique_id=767188183]
+[node name="@CollisionShape2D@572" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1787230063]
 position = Vector2(564, 276)
 shape = SubResource("RectangleShape2D_x10ku")
 
-[node name="@CollisionShape2D@149" type="CollisionShape2D" parent="CollisionFromReference" unique_id=534937650]
+[node name="@CollisionShape2D@573" type="CollisionShape2D" parent="CollisionFromReference" unique_id=683308468]
 position = Vector2(588, 276)
 shape = SubResource("RectangleShape2D_tl37y")
 
-[node name="@CollisionShape2D@150" type="CollisionShape2D" parent="CollisionFromReference" unique_id=347717456]
+[node name="@CollisionShape2D@574" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1032992927]
 position = Vector2(684, 276)
 shape = SubResource("RectangleShape2D_d46wr")
 
-[node name="@CollisionShape2D@151" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1350632968]
+[node name="@CollisionShape2D@575" type="CollisionShape2D" parent="CollisionFromReference" unique_id=123447629]
 position = Vector2(708, 276)
 shape = SubResource("RectangleShape2D_ubld8")
 
-[node name="@CollisionShape2D@152" type="CollisionShape2D" parent="CollisionFromReference" unique_id=650846389]
+[node name="@CollisionShape2D@576" type="CollisionShape2D" parent="CollisionFromReference" unique_id=754520127]
 position = Vector2(12, 300)
 shape = SubResource("RectangleShape2D_vrgkj")
 
-[node name="@CollisionShape2D@153" type="CollisionShape2D" parent="CollisionFromReference" unique_id=691949231]
+[node name="@CollisionShape2D@577" type="CollisionShape2D" parent="CollisionFromReference" unique_id=127845746]
 position = Vector2(36, 300)
 shape = SubResource("RectangleShape2D_kja6f")
 
-[node name="@CollisionShape2D@154" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1410249195]
+[node name="@CollisionShape2D@578" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1420659119]
 position = Vector2(132, 300)
 shape = SubResource("RectangleShape2D_nv0xn")
 
-[node name="@CollisionShape2D@155" type="CollisionShape2D" parent="CollisionFromReference" unique_id=132093789]
+[node name="@CollisionShape2D@579" type="CollisionShape2D" parent="CollisionFromReference" unique_id=28241438]
 position = Vector2(156, 300)
 shape = SubResource("RectangleShape2D_ogyb4")
 
-[node name="@CollisionShape2D@156" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1361121133]
+[node name="@CollisionShape2D@580" type="CollisionShape2D" parent="CollisionFromReference" unique_id=614289118]
 position = Vector2(180, 300)
 shape = SubResource("RectangleShape2D_eo1pm")
 
-[node name="@CollisionShape2D@157" type="CollisionShape2D" parent="CollisionFromReference" unique_id=397845]
+[node name="@CollisionShape2D@581" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1882013192]
 position = Vector2(204, 300)
 shape = SubResource("RectangleShape2D_cv21b")
 
-[node name="@CollisionShape2D@158" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1338639607]
+[node name="@CollisionShape2D@582" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1872926022]
 position = Vector2(516, 300)
 shape = SubResource("RectangleShape2D_32x76")
 
-[node name="@CollisionShape2D@159" type="CollisionShape2D" parent="CollisionFromReference" unique_id=365467997]
+[node name="@CollisionShape2D@583" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1958826722]
 position = Vector2(540, 300)
 shape = SubResource("RectangleShape2D_f1pbh")
 
-[node name="@CollisionShape2D@160" type="CollisionShape2D" parent="CollisionFromReference" unique_id=668689432]
+[node name="@CollisionShape2D@584" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1813072969]
 position = Vector2(564, 300)
 shape = SubResource("RectangleShape2D_7w6gm")
 
-[node name="@CollisionShape2D@161" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1282009955]
+[node name="@CollisionShape2D@585" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1065626485]
 position = Vector2(588, 300)
 shape = SubResource("RectangleShape2D_72k6w")
 
-[node name="@CollisionShape2D@162" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1695435001]
+[node name="@CollisionShape2D@586" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2133543160]
 position = Vector2(684, 300)
 shape = SubResource("RectangleShape2D_yf8i7")
 
-[node name="@CollisionShape2D@163" type="CollisionShape2D" parent="CollisionFromReference" unique_id=951162496]
+[node name="@CollisionShape2D@587" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2093336616]
 position = Vector2(708, 300)
 shape = SubResource("RectangleShape2D_0hngm")
 
-[node name="@CollisionShape2D@164" type="CollisionShape2D" parent="CollisionFromReference" unique_id=8614062]
+[node name="@CollisionShape2D@588" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1487473473]
 position = Vector2(12, 324)
 shape = SubResource("RectangleShape2D_dysx6")
 
-[node name="@CollisionShape2D@165" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1246626821]
+[node name="@CollisionShape2D@589" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1841469041]
 position = Vector2(36, 324)
 shape = SubResource("RectangleShape2D_05xah")
 
-[node name="@CollisionShape2D@166" type="CollisionShape2D" parent="CollisionFromReference" unique_id=357189295]
+[node name="@CollisionShape2D@590" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1457595319]
 position = Vector2(684, 324)
 shape = SubResource("RectangleShape2D_nycch")
 
-[node name="@CollisionShape2D@167" type="CollisionShape2D" parent="CollisionFromReference" unique_id=17374245]
+[node name="@CollisionShape2D@591" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1458474630]
 position = Vector2(708, 324)
 shape = SubResource("RectangleShape2D_4ug5m")
 
-[node name="@CollisionShape2D@168" type="CollisionShape2D" parent="CollisionFromReference" unique_id=804338234]
+[node name="@CollisionShape2D@592" type="CollisionShape2D" parent="CollisionFromReference" unique_id=125950298]
 position = Vector2(12, 348)
 shape = SubResource("RectangleShape2D_j5vf3")
 
-[node name="@CollisionShape2D@169" type="CollisionShape2D" parent="CollisionFromReference" unique_id=164994747]
+[node name="@CollisionShape2D@593" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1923638819]
 position = Vector2(36, 348)
 shape = SubResource("RectangleShape2D_dfylj")
 
-[node name="@CollisionShape2D@170" type="CollisionShape2D" parent="CollisionFromReference" unique_id=64183394]
+[node name="@CollisionShape2D@594" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2039232033]
 position = Vector2(684, 348)
 shape = SubResource("RectangleShape2D_tia0b")
 
-[node name="@CollisionShape2D@171" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1869589494]
+[node name="@CollisionShape2D@595" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1154500463]
 position = Vector2(708, 348)
 shape = SubResource("RectangleShape2D_4prxj")
 
-[node name="@CollisionShape2D@172" type="CollisionShape2D" parent="CollisionFromReference" unique_id=518531742]
+[node name="@CollisionShape2D@596" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1890236534]
 position = Vector2(12, 372)
 shape = SubResource("RectangleShape2D_bq6rd")
 
-[node name="@CollisionShape2D@173" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1547379265]
+[node name="@CollisionShape2D@597" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1861808815]
 position = Vector2(36, 372)
 shape = SubResource("RectangleShape2D_ww3tm")
 
-[node name="@CollisionShape2D@174" type="CollisionShape2D" parent="CollisionFromReference" unique_id=124264828]
+[node name="@CollisionShape2D@598" type="CollisionShape2D" parent="CollisionFromReference" unique_id=65197772]
 position = Vector2(684, 372)
 shape = SubResource("RectangleShape2D_03paf")
 
-[node name="@CollisionShape2D@175" type="CollisionShape2D" parent="CollisionFromReference" unique_id=36767915]
+[node name="@CollisionShape2D@599" type="CollisionShape2D" parent="CollisionFromReference" unique_id=524098822]
 position = Vector2(708, 372)
 shape = SubResource("RectangleShape2D_m8b0o")
 
-[node name="@CollisionShape2D@176" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1094643039]
+[node name="@CollisionShape2D@600" type="CollisionShape2D" parent="CollisionFromReference" unique_id=161742347]
 position = Vector2(12, 396)
 shape = SubResource("RectangleShape2D_meyal")
 
-[node name="@CollisionShape2D@177" type="CollisionShape2D" parent="CollisionFromReference" unique_id=143680357]
+[node name="@CollisionShape2D@601" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1687918581]
 position = Vector2(36, 396)
 shape = SubResource("RectangleShape2D_6eltg")
 
-[node name="@CollisionShape2D@178" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1746734076]
+[node name="@CollisionShape2D@602" type="CollisionShape2D" parent="CollisionFromReference" unique_id=272069157]
 position = Vector2(684, 396)
 shape = SubResource("RectangleShape2D_xh8w4")
 
-[node name="@CollisionShape2D@179" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1031582591]
+[node name="@CollisionShape2D@603" type="CollisionShape2D" parent="CollisionFromReference" unique_id=63915094]
 position = Vector2(708, 396)
 shape = SubResource("RectangleShape2D_tcvkx")
 
-[node name="@CollisionShape2D@180" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2028113282]
+[node name="@CollisionShape2D@604" type="CollisionShape2D" parent="CollisionFromReference" unique_id=775961108]
 position = Vector2(12, 420)
 shape = SubResource("RectangleShape2D_sru6g")
 
-[node name="@CollisionShape2D@181" type="CollisionShape2D" parent="CollisionFromReference" unique_id=380595032]
+[node name="@CollisionShape2D@605" type="CollisionShape2D" parent="CollisionFromReference" unique_id=367142141]
 position = Vector2(36, 420)
 shape = SubResource("RectangleShape2D_51d4x")
 
-[node name="@CollisionShape2D@182" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1969246658]
+[node name="@CollisionShape2D@606" type="CollisionShape2D" parent="CollisionFromReference" unique_id=96709198]
 position = Vector2(60, 420)
 shape = SubResource("RectangleShape2D_353ym")
 
-[node name="@CollisionShape2D@183" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1615821241]
+[node name="@CollisionShape2D@607" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2021178498]
 position = Vector2(84, 420)
 shape = SubResource("RectangleShape2D_5plob")
 
-[node name="@CollisionShape2D@184" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1052811228]
+[node name="@CollisionShape2D@608" type="CollisionShape2D" parent="CollisionFromReference" unique_id=582641854]
 position = Vector2(108, 420)
 shape = SubResource("RectangleShape2D_kdjw0")
 
-[node name="@CollisionShape2D@185" type="CollisionShape2D" parent="CollisionFromReference" unique_id=322093388]
+[node name="@CollisionShape2D@609" type="CollisionShape2D" parent="CollisionFromReference" unique_id=797697098]
 position = Vector2(132, 420)
 shape = SubResource("RectangleShape2D_o4jw6")
 
-[node name="@CollisionShape2D@186" type="CollisionShape2D" parent="CollisionFromReference" unique_id=810823766]
+[node name="@CollisionShape2D@610" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1771363711]
 position = Vector2(156, 420)
 shape = SubResource("RectangleShape2D_td3nb")
 
-[node name="@CollisionShape2D@187" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2099156805]
+[node name="@CollisionShape2D@611" type="CollisionShape2D" parent="CollisionFromReference" unique_id=882658786]
 position = Vector2(180, 420)
 shape = SubResource("RectangleShape2D_ko0sc")
 
-[node name="@CollisionShape2D@188" type="CollisionShape2D" parent="CollisionFromReference" unique_id=342253440]
+[node name="@CollisionShape2D@612" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1298884426]
 position = Vector2(204, 420)
 shape = SubResource("RectangleShape2D_a7rt8")
 
-[node name="@CollisionShape2D@189" type="CollisionShape2D" parent="CollisionFromReference" unique_id=89955897]
+[node name="@CollisionShape2D@613" type="CollisionShape2D" parent="CollisionFromReference" unique_id=902459647]
 position = Vector2(228, 420)
 shape = SubResource("RectangleShape2D_v7scx")
 
-[node name="@CollisionShape2D@190" type="CollisionShape2D" parent="CollisionFromReference" unique_id=601010622]
+[node name="@CollisionShape2D@614" type="CollisionShape2D" parent="CollisionFromReference" unique_id=582680436]
 position = Vector2(252, 420)
 shape = SubResource("RectangleShape2D_fnnjx")
 
-[node name="@CollisionShape2D@191" type="CollisionShape2D" parent="CollisionFromReference" unique_id=339297568]
+[node name="@CollisionShape2D@615" type="CollisionShape2D" parent="CollisionFromReference" unique_id=413144312]
 position = Vector2(276, 420)
 shape = SubResource("RectangleShape2D_hfuar")
 
-[node name="@CollisionShape2D@192" type="CollisionShape2D" parent="CollisionFromReference" unique_id=200637458]
+[node name="@CollisionShape2D@616" type="CollisionShape2D" parent="CollisionFromReference" unique_id=580376235]
 position = Vector2(300, 420)
 shape = SubResource("RectangleShape2D_tcbd7")
 
-[node name="@CollisionShape2D@193" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2050375776]
+[node name="@CollisionShape2D@617" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1331235265]
 position = Vector2(324, 420)
 shape = SubResource("RectangleShape2D_fkiqc")
 
-[node name="@CollisionShape2D@194" type="CollisionShape2D" parent="CollisionFromReference" unique_id=710015031]
+[node name="@CollisionShape2D@618" type="CollisionShape2D" parent="CollisionFromReference" unique_id=842185989]
 position = Vector2(348, 420)
 shape = SubResource("RectangleShape2D_h5otj")
 
-[node name="@CollisionShape2D@195" type="CollisionShape2D" parent="CollisionFromReference" unique_id=262158378]
+[node name="@CollisionShape2D@619" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1953516154]
 position = Vector2(372, 420)
 shape = SubResource("RectangleShape2D_shnbs")
 
-[node name="@CollisionShape2D@196" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2096435665]
+[node name="@CollisionShape2D@620" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1075486353]
 position = Vector2(396, 420)
 shape = SubResource("RectangleShape2D_0fex2")
 
-[node name="@CollisionShape2D@197" type="CollisionShape2D" parent="CollisionFromReference" unique_id=420418761]
+[node name="@CollisionShape2D@621" type="CollisionShape2D" parent="CollisionFromReference" unique_id=925766417]
 position = Vector2(420, 420)
 shape = SubResource("RectangleShape2D_la8cb")
 
-[node name="@CollisionShape2D@198" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1014071715]
+[node name="@CollisionShape2D@622" type="CollisionShape2D" parent="CollisionFromReference" unique_id=110207550]
 position = Vector2(444, 420)
 shape = SubResource("RectangleShape2D_37enb")
 
-[node name="@CollisionShape2D@199" type="CollisionShape2D" parent="CollisionFromReference" unique_id=986711767]
+[node name="@CollisionShape2D@623" type="CollisionShape2D" parent="CollisionFromReference" unique_id=284971501]
 position = Vector2(468, 420)
 shape = SubResource("RectangleShape2D_majue")
 
-[node name="@CollisionShape2D@200" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1754672241]
+[node name="@CollisionShape2D@624" type="CollisionShape2D" parent="CollisionFromReference" unique_id=821738356]
 position = Vector2(492, 420)
 shape = SubResource("RectangleShape2D_4yogn")
 
-[node name="@CollisionShape2D@201" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1510444595]
+[node name="@CollisionShape2D@625" type="CollisionShape2D" parent="CollisionFromReference" unique_id=985356273]
 position = Vector2(516, 420)
 shape = SubResource("RectangleShape2D_j1hjn")
 
-[node name="@CollisionShape2D@202" type="CollisionShape2D" parent="CollisionFromReference" unique_id=2015359427]
+[node name="@CollisionShape2D@626" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1444324275]
 position = Vector2(540, 420)
 shape = SubResource("RectangleShape2D_un8tn")
 
-[node name="@CollisionShape2D@203" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1964018472]
+[node name="@CollisionShape2D@627" type="CollisionShape2D" parent="CollisionFromReference" unique_id=892022040]
 position = Vector2(564, 420)
 shape = SubResource("RectangleShape2D_gbvjs")
 
-[node name="@CollisionShape2D@204" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1618141474]
+[node name="@CollisionShape2D@628" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1543779669]
 position = Vector2(588, 420)
 shape = SubResource("RectangleShape2D_oleab")
 
-[node name="@CollisionShape2D@205" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1461113673]
+[node name="@CollisionShape2D@629" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1462743749]
 position = Vector2(612, 420)
 shape = SubResource("RectangleShape2D_qoxox")
 
-[node name="@CollisionShape2D@206" type="CollisionShape2D" parent="CollisionFromReference" unique_id=661808818]
+[node name="@CollisionShape2D@630" type="CollisionShape2D" parent="CollisionFromReference" unique_id=961172496]
 position = Vector2(636, 420)
 shape = SubResource("RectangleShape2D_txr16")
 
-[node name="@CollisionShape2D@207" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1487017297]
+[node name="@CollisionShape2D@631" type="CollisionShape2D" parent="CollisionFromReference" unique_id=1137056157]
 position = Vector2(660, 420)
 shape = SubResource("RectangleShape2D_cf7e5")
 
-[node name="@CollisionShape2D@208" type="CollisionShape2D" parent="CollisionFromReference" unique_id=403719827]
+[node name="@CollisionShape2D@632" type="CollisionShape2D" parent="CollisionFromReference" unique_id=525900815]
 position = Vector2(684, 420)
 shape = SubResource("RectangleShape2D_5e6ck")
 
-[node name="@CollisionShape2D@209" type="CollisionShape2D" parent="CollisionFromReference" unique_id=156075820]
+[node name="@CollisionShape2D@633" type="CollisionShape2D" parent="CollisionFromReference" unique_id=798086287]
 position = Vector2(708, 420)
 shape = SubResource("RectangleShape2D_0ki3f")
 
-[node name="Objects" type="Node2D" parent="." unique_id=1814364615]
+[node name="Objects" type="Node2D" parent="." unique_id=876157812]
 y_sort_enabled = true
 
-[node name="Door_dark_street" type="Sprite2D" parent="Objects" unique_id=299211215]
+[node name="Door_dark_street" type="Sprite2D" parent="Objects" unique_id=2108225944]
 texture_filter = 1
 position = Vector2(372, 408)
 scale = Vector2(0.18589744, 0.18589744)
@@ -1543,7 +1543,7 @@ metadata/portal = {
 "y": 16.0
 }
 
-[node name="PortalLabel_dark_street" type="Label" parent="Objects" unique_id=62276879]
+[node name="PortalLabel_dark_street" type="Label" parent="Objects" unique_id=1771769047]
 offset_left = 330.0
 offset_top = 407.0
 offset_right = 427.0
@@ -1565,7 +1565,7 @@ metadata/portal_label = {
 "y": 16.0
 }
 
-[node name="Door_dark_platform" type="Sprite2D" parent="Objects" unique_id=815241698]
+[node name="Door_dark_platform" type="Sprite2D" parent="Objects" unique_id=1864299946]
 texture_filter = 1
 position = Vector2(372, 96)
 scale = Vector2(0.19594595, 0.19594595)
@@ -1582,7 +1582,7 @@ metadata/portal = {
 "y": 3.0
 }
 
-[node name="PortalLabel_dark_platform" type="Label" parent="Objects" unique_id=900931927]
+[node name="PortalLabel_dark_platform" type="Label" parent="Objects" unique_id=125215601]
 offset_left = 330.0
 offset_top = 95.0
 offset_right = 428.0
@@ -1605,7 +1605,47 @@ metadata/portal_label = {
 "y": 3.0
 }
 
-[node name="Point_dark-board" type="Sprite2D" parent="Objects" unique_id=2121037832]
+[node name="Door_dark_signal_house" type="Sprite2D" parent="Objects" unique_id=251591967]
+texture_filter = 1
+position = Vector2(660, 360)
+scale = Vector2(0.19594595, 0.19594595)
+texture = ExtResource("5_i47cm")
+offset = Vector2(0, -96)
+metadata/portal = {
+"created_with": "liminal-ii-dark",
+"gate": "darkStationCleared",
+"label": "SIGNAL HOUSE",
+"to": "dark_signal_house",
+"tx": 15.0,
+"ty": 22.0,
+"x": 27.0,
+"y": 14.0
+}
+
+[node name="PortalLabel_dark_signal_house" type="Label" parent="Objects" unique_id=2004775317]
+offset_left = 618.0
+offset_top = 359.0
+offset_right = 768.0
+offset_bottom = 382.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.92156863, 0.8509804, 0.6901961, 1)
+theme_override_colors/font_shadow_color = Color(0.07450981, 0.12941177, 0.16862746, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "THE SIGNAL HOUSE"
+horizontal_alignment = 1
+metadata/portal_label = {
+"created_with": "liminal-ii-dark",
+"gate": "darkStationCleared",
+"label": "SIGNAL HOUSE",
+"to": "dark_signal_house",
+"tx": 15.0,
+"ty": 22.0,
+"x": 27.0,
+"y": 14.0
+}
+
+[node name="Point_dark-board" type="Sprite2D" parent="Objects" unique_id=642280168]
 texture_filter = 1
 position = Vector2(228, 189)
 scale = Vector2(0.2578125, 0.2578125)
@@ -1621,17 +1661,17 @@ metadata/point = {
 "y": 7.0
 }
 
-[node name="Marker_dark-board" type="Polygon2D" parent="Objects" unique_id=2049094752]
+[node name="Marker_dark-board" type="Polygon2D" parent="Objects" unique_id=2064366637]
 position = Vector2(228, 150)
 color = Color(0.8509804, 0.7882353, 0.6, 1)
 polygon = PackedVector2Array(0, -3, 3, 0, 0, 3, -3, 0)
 
-[node name="Point_dark-june" type="Sprite2D" parent="Objects" unique_id=1081393415]
+[node name="Point_dark-june" type="Sprite2D" parent="Objects" unique_id=353906710]
 texture_filter = 1
 position = Vector2(468, 189)
-scale = Vector2(0.4318182, 0.4318182)
+scale = Vector2(0.19, 0.19)
 texture = ExtResource("7_dl5wg")
-offset = Vector2(0, -44)
+offset = Vector2(0, -100)
 metadata/point = {
 "asset": "map-june",
 "created_with": "convergence-023",
@@ -1642,12 +1682,12 @@ metadata/point = {
 "y": 7.0
 }
 
-[node name="Marker_dark-june" type="Polygon2D" parent="Objects" unique_id=1301455776]
+[node name="Marker_dark-june" type="Polygon2D" parent="Objects" unique_id=1995066246]
 position = Vector2(468, 150)
 color = Color(0.8509804, 0.7882353, 0.6, 1)
 polygon = PackedVector2Array(0, -3, 3, 0, 0, 3, -3, 0)
 
-[node name="Point_dark-ticket-window" type="Sprite2D" parent="Objects" unique_id=1598223321]
+[node name="Point_dark-ticket-window" type="Sprite2D" parent="Objects" unique_id=734761904]
 texture_filter = 1
 position = Vector2(348, 285)
 scale = Vector2(0.328125, 0.328125)
@@ -1663,12 +1703,12 @@ metadata/point = {
 "y": 11.0
 }
 
-[node name="Marker_dark-ticket-window" type="Polygon2D" parent="Objects" unique_id=1706822815]
+[node name="Marker_dark-ticket-window" type="Polygon2D" parent="Objects" unique_id=1786346451]
 position = Vector2(348, 246)
 color = Color(0.8509804, 0.7882353, 0.6, 1)
 polygon = PackedVector2Array(0, -3, 3, 0, 0, 3, -3, 0)
 
-[node name="Point_wild62dark" type="Sprite2D" parent="Objects" unique_id=14012958]
+[node name="Point_wild62dark" type="Sprite2D" parent="Objects" unique_id=461381690]
 texture_filter = 1
 position = Vector2(588, 333)
 scale = Vector2(0.12890625, 0.12890625)
@@ -1685,7 +1725,7 @@ metadata/point = {
 "y": 13.0
 }
 
-[node name="Marker_wild62dark" type="Polygon2D" parent="Objects" unique_id=1414053329]
+[node name="Marker_wild62dark" type="Polygon2D" parent="Objects" unique_id=1090715929]
 position = Vector2(588, 294)
 color = Color(0.7764706, 0.7058824, 0.8901961, 1)
 polygon = PackedVector2Array(0, -3, 3, 0, 0, 3, -3, 0)

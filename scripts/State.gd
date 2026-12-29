@@ -1,6 +1,7 @@
 extends RefCounted
 const ReturnSpine=preload("res://scripts/ReturnSpine.gd")
 const AstralTopology=preload("res://scripts/AstralTopology.gd")
+const DarkTopology=preload("res://scripts/DarkTopology.gd")
 const Interstice=preload("res://scripts/IntersticeRules.gd")
 const DirectExposure=preload("res://scripts/DirectExposure.gd")
 const Specimens=preload("res://scripts/SpecimenIdentity.gd")
@@ -110,6 +111,7 @@ func new_case():
 	g.liminalChapter=Liminal.fresh()
 	g.returnSpine=ReturnSpine.fresh()
 	g.astralTopology=AstralTopology.fresh()
+	g.darkTopology=DarkTopology.fresh()
 	g.progressionSchema=2
 	g.worldLayoutSchema=1
 	g.countyLayoutSchema=1
@@ -157,6 +159,8 @@ func flag(k: String) -> bool:
 	if k=="astralTribunalReturn":return astral_expanded() and g.liminalChapter.guardian!=null
 	if k=="astralApproach":return g.traversal.has("astral-approach-span")
 	if k=="astralCrown":return g.flags.get("astralWest",false) and g.flags.get("astralEast",false) and (not liminal_strict() or g.liminalChapter.guardian!=null)
+	if k=="darkUnderpassCrossed":return DarkTopology.crossed(g)
+	if k=="darkSignalVerified":return DarkTopology.verified(g)
 	if k=="liminalLostAccess":return liminal_strict() and g.liminalChapter.loop==3
 	if k=="darkStreetCleared":return g.flags.get("darkPhone",false) and g.flags.get("darkTicket",false) and (not liminal_strict() or (g.liminalChapter.loop==3 and g.liminalChapter.lost))
 	if k=="darkStationCleared":return g.flags.get("darkBoard",false) and g.flags.get("darkJune",false) and (not liminal_strict() or g.liminalChapter.lost)
@@ -164,14 +168,20 @@ func flag(k: String) -> bool:
 func map_data() -> Dictionary: return data.maps[g.map]
 func position() -> Vector2i: return Vector2i(int(g.x),int(g.y))
 func valid_cell(pos: Vector2i, m: Dictionary) -> bool:
-	return pos.x>=0 and pos.y>=0 and pos.x<int(m.width) and pos.y<int(m.height) and (m.walk[pos.y*int(m.width)+pos.x] or (g.map=="guest12" and str(m.get("name"))==str(map_data().name) and g.antechamber in ["open","filed"] and pos in [Vector2i(14,3),Vector2i(15,3)]) or (str(m.get("name"))==str(map_data().name) and (Traversal.extra_cell(traversal_definitions,g.traversal,str(g.map),pos) or LastCall.extra_cell(g,str(g.map),pos) or AstralTopology.extra_cell(g,str(g.map),pos)))) and not (g.map=="annex" and pos==Vector2i(9,6) and not flag("annexSolved"))
+	return pos.x>=0 and pos.y>=0 and pos.x<int(m.width) and pos.y<int(m.height) and (m.walk[pos.y*int(m.width)+pos.x] or (g.map=="guest12" and str(m.get("name"))==str(map_data().name) and g.antechamber in ["open","filed"] and pos in [Vector2i(14,3),Vector2i(15,3)]) or (str(m.get("name"))==str(map_data().name) and (Traversal.extra_cell(traversal_definitions,g.traversal,str(g.map),pos) or LastCall.extra_cell(g,str(g.map),pos) or AstralTopology.extra_cell(g,str(g.map),pos) or DarkTopology.extra_cell(g,str(g.map),pos)))) and not (g.map=="annex" and pos==Vector2i(9,6) and not flag("annexSolved"))
 func causal_return()->bool:return ReturnSpine.causal(g)
 func astral_expanded()->bool:return AstralTopology.active(g)
-func door_visible(d:Dictionary)->bool:return AstralTopology.visible_door(g,str(g.map),d)
+func dark_expanded()->bool:return DarkTopology.active(g)
+func door_visible(d:Dictionary)->bool:return AstralTopology.visible_door(g,str(g.map),d) and DarkTopology.visible_door(g,str(g.map),d)
 func first_astral_rupture()->bool:return causal_return() and g.returnSpine.ruptured and not g.returnSpine.returned
 func return_blocks_door(d:Dictionary)->bool:
 	return causal_return() and g.returnSpine.ruptured and d.to=="expedition" and (str(g.map).begins_with("astral") and not g.returnSpine.returned or str(g.map).begins_with("dark_") and flag("darkFiled") and not g.returnSpine.dark_exit)
 func point_available(id:String)->bool:
+	if DarkTopology.MAPS.has(g.map):
+		if not dark_expanded():return false
+		if id=="underpass-chalk":return g.darkTopology.light!=null
+		if id in DarkTopology.CIRCUIT_READINGS or id=="signal-patchboard":return g.observations.has("signal-june")
+		if flag("darkFiled") and id in ["underpass-june","signal-june"]:return false
 	if AstralTopology.MAPS.has(g.map):
 		if not astral_expanded():return false
 		if id=="gallery-echo" or id=="gallery-extra" or id=="gallery-wild24":return g.astralTopology.gallery!=null
@@ -486,6 +496,8 @@ func field_objectives(holding_postcard:bool=false)->Array:
 		elif g.map=="operations" and g.returnSpine.returned and not g.returnSpine.dark_exit:ids=[];exits=["lab"]
 	var astral_goals=AstralTopology.objectives(g)
 	if not astral_goals.is_empty():ids=astral_goals.ids;exits=astral_goals.exits;optional=astral_goals.optional;optional_exits=astral_goals.optional_exits
+	var dark_goals=DarkTopology.objectives(g)
+	if not dark_goals.is_empty():ids=dark_goals.ids;exits=dark_goals.exits;optional=dark_goals.optional;optional_exits=dark_goals.optional_exits
 	var result=[]
 	for p in map_data().points:
 		if (p.id in ids or p.id in optional) and point_available(str(p.id)):
@@ -753,6 +765,7 @@ func main_assignment()->Dictionary:
 			progress=[g.liminalChapter.astral_return,stage>=2,stage>=3,stage>=4,stage>=5]
 		else:
 			title="THE LAST DEPARTURE";progress=[g.liminalChapter.lost,flag("darkFiled"),g.returnSpine.dark_exit,flag("darkReunited"),g.liminalChapter.debrief,g.returnSpine.future]
+			if dark_expanded():progress=[g.darkTopology.light!=null,DarkTopology.crossed(g),g.liminalChapter.lost,DarkTopology.verified(g),DarkTopology.ready(g),flag("darkFiled"),g.returnSpine.dark_exit,flag("darkReunited"),g.liminalChapter.debrief,g.returnSpine.future]
 			if g.liminalChapter.debrief:title="EPISODE ZERO / DEBRIEF"
 		return {"title":title,"location":location,"description":liminal_chapter_details().body if g.liminalChapter.debrief else room_objective(),"done":progress.count(true),"total":progress.size()}
 	if flag("register") and g.orientationDebrief==null and g.map in ["reception","orientation"] and not g.visited.has("lab"):
@@ -792,7 +805,7 @@ func acknowledge_liminal(event:String)->bool:
 	if g.battle!=null or not g.liminalChapter.has(event) or g.liminalChapter[event]:return false
 	match event:
 		"lost":
-			if g.map!="dark_lost_property" or not nearby("dark-lost-bag") or g.liminalChapter.loop!=3:return false
+			if g.map!="dark_lost_property" or not nearby("dark-lost-bag") or g.liminalChapter.loop!=3 or (dark_expanded() and not DarkTopology.crossed(g)):return false
 		"lens":
 			if g.map!="astral" or not nearby("astral-witness-lens") or not g.traversal.has("astral-fold"):return false
 		"mara":
@@ -1311,16 +1324,74 @@ func complete_astral(choice:String)->Dictionary:
 	g.flags.astralFiled=true;g.realmChoices.astral=choice;g.credits+=40;g.anchors.Dimensional+=2
 	if first_astral_rupture():g.returnSpine.artifact="recovered";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The folded ticket reads Platform Three, 11:17. Beside it, an old switch is warm to the touch."},{"speaker":"UNKNOWN VOICE","role":"","text":"A return is not an exit. It is a relation. Take the instrument."},{"speaker":"FIELD RECORD","role":"","asset":"return-switch","text":"Return Switch recovered. The doorway at the Heart is now stable. Touch the Heart again to cross home."}],"message":"Return Switch recovered","music_cue":"intelligence"}
 	var r=realm_page("RECRUIT","",["The ticket still carries the station time, 11:17. June made it home, and now we have a record of where she was held."]) if flag("darkFiled") else liminal_scene("a.ticket") if liminal_strict() else realm_page("JUNE","june",realm_story.astral[choice]);r.ok=true;r.pages.append({"speaker":"FIELD RECORD","role":"","asset":"astral-transcript","text":"Astral expedition complete. +40 CR, two Dimensional Anchors. Return through the crossing to the expedition chamber."});r.music_cue="intelligence";return r
+func dark_puzzle_details(kind:String)->Dictionary:
+	if not dark_expanded() or g.battle!=null or direct_exposure_active():return {}
+	match kind:
+		"switch","lamp":
+			var id="underpass-switch" if kind=="switch" else "underpass-lamp"
+			if g.map!="dark_underpass" or not nearby(id) or not DarkTopology.observed(g,["underpass-june",id]):return {}
+			if kind=="switch" and g.returnSpine.artifact!="ready":return {}
+		"circuit":
+			if g.map!="dark_signal_house" or not nearby("signal-patchboard") or not DarkTopology.observed(g,DarkTopology.CIRCUIT_READINGS+["signal-june"]):return {}
+		"intervention":
+			if g.map!="dark_platform" or not nearby("dark-speaker") or not DarkTopology.ready(g) or flag("darkFiled"):return {}
+		_:return {}
+	return DarkTopology.puzzle(g,kind)
+func dark_puzzle_action(kind:String,choice:String)->Dictionary:
+	var task=dark_puzzle_details(kind)
+	if task.is_empty():return {"ok":false,"message":"The required physical observation is not available here."}
+	var expected={"switch":"align","lamp":"aim","circuit":DarkTopology.CIRCUIT_STEPS[mini(1,g.darkTopology.circuit.size())],"intervention":DarkTopology.INTERVENTION_STEPS[mini(1,g.darkTopology.intervention.size())]}.get(kind,"")
+	if choice!=expected:return {"ok":false,"message":"That choice contradicts the evidence. The walkway or circuit is unchanged."}
+	match kind:
+		"switch","lamp":
+			g.darkTopology.light=kind
+			var pages=[{"speaker":"JUNE","role":"june","text":"That's the first new thing I've seen in hours."},{"speaker":"RECRUIT","role":"","text":"The boards are holding. Cross slowly; let's check your mark at the far end."}]
+			if kind=="switch":pages.push_front({"speaker":"FIELD RECORD","role":"","text":"The near and far railings meet. The Switch aligns the doorway relation; the station horn continues."})
+			else:pages.push_front({"speaker":"FIELD RECORD","role":"","text":"The independent lamp illuminates the steel walkway. The narrow boards remain in view."})
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":pages,"message":"Actual walkway revealed.","bridge":true}
+		"circuit":
+			g.darkTopology.circuit.append(choice)
+			if g.darkTopology.circuit.size()==1:
+				return {"ok":true,"complete":false,"message":"Amber ANNOUNCE is isolated at the test relay. White EXIT remains lit. Observe that separate result."}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","text":"That light stays on even when the announcement stops."},{"speaker":"RECRUIT","role":"","text":"The announcement can't control that exit. We can return from the platform."}],"message":"Independent exit verified. Platform Three doorway is stable."}
+		"intervention":
+			g.darkTopology.intervention.append(choice)
+			if g.darkTopology.intervention.size()==1:return {"ok":true,"complete":false,"message":"The horn has gone quiet. The white exit light is still powered. June is watching the door."}
+			var r=resolve_dark("silence")
+			if not r.get("ok",false):g.darkTopology.intervention.pop_back();return {"ok":false,"message":"The final relation was not committed."}
+			r.complete=true;return r
+	return {"ok":false}
+func dark_field_interaction(id:String)->Dictionary:
+	if not dark_expanded() or not DarkTopology.MAPS.has(g.map):return {}
+	if not g.observations.has(id):g.observations.append(id)
+	match id:
+		"underpass-june":return realm_page("JUNE","june",["I've walked this way before, but the boards were never here.","That work lamp has its own battery. Your Switch might align the two railings too. We can try either, not the station's power."])
+		"underpass-switch","underpass-lamp":
+			if g.darkTopology.light!=null:return note("The walkway holds. Follow it to the far side.")
+			if not g.observations.has("underpass-june"):return note("Ask June beside the service stairs first. She knows what happens here.")
+			return {"kind":"darkPuzzle","task":"switch" if id=="underpass-switch" else "lamp"}
+		"underpass-chalk":
+			return realm_page("JUNE","june",["That's my mark. Fresh, not the one on Last Street. We really crossed.","The claims office is just up the stairs. I think my bag is inside."])
+		"signal-june":return realm_page("JUNE","june",["Every announcement sounds like a deadline. But there are two different lights here.","Let's find out whether the speaker can actually control the exit."])
+		"signal-speaker-circuit":return note("The amber ANNOUNCE relay feeds the horn. Its cable does not lead to the exit lamp.")
+		"signal-exit-circuit":return note("The white EXIT breaker has a separate battery. No connection to the horn's amber relay.")
+		"signal-patchboard":
+			if DarkTopology.verified(g):return note("The EXIT indicator remains independently powered.")
+			return {"kind":"darkPuzzle","task":"circuit"} if not dark_puzzle_details("circuit").is_empty() else note("Inspect both separately marked feeds first.")
+		"signal-dispatch-record":return note("11:17. June's name reappears, but no departure is acknowledged.")
+	return {}
 func resolve_dark(choice:String)->Dictionary:
 	if choice not in ["silence","confront"] or g.battle!=null or g.map!="dark_platform" or not nearby("dark-speaker") or not flag("darkAccess") or not flag("darkStationCleared") or flag("darkFiled"):return {"ok":false}
+	if dark_expanded() and (not DarkTopology.ready(g) or (choice=="silence" and g.darkTopology.intervention!=DarkTopology.INTERVENTION_STEPS)):return {"ok":false}
 	if choice=="confront":
 		if not begin_battle("AWE-039","dark_guardian","Broadcast Interference",true):return {"ok":false}
 		var enemy=unit("AWE-039",7);g.battle.enemy=enemy
+		if dark_expanded():g.darkTopology.intervention=[]
 		var r=realm_page("JUNE","june",["There it is, on the speaker. Please be careful. If the exit goes dark, we can still go back the way we came."])
 		r.kind="battle";r.ok=true;return r
 	if not flag("darkSignal") or g.credits>99999965:return {"ok":false}
 	g.flags.darkFiled=true;g.realmChoices.dark="silence";g.credits+=35
-	var r=realm_page("JUNE","june",realm_story.dark.silence,"relieved")
+	var r=realm_page("JUNE","june",["The silence is strange. It feels like the first real minute I've had here.","The exit light is still on. I want to leave, not wait for another announcement."] if dark_expanded() else realm_story.dark.silence,"relieved")
 	var growth=award_field_growth(4)
 	r.pages.append({"speaker":"FIELD RECORD","role":"","asset":"realm-signal","text":"The Dark Place expedition is complete. +35 CR. "+growth});r.ok=true;return r
 func return_from_heart()->Dictionary:
@@ -1359,6 +1430,7 @@ func realm_interaction(id:String)->Dictionary:
 			g.liminalChapter.loop=3;return liminal_scene("d.loop_exit")
 		"dark-lost-bag":
 			if liminal_strict() and not g.liminalChapter.lost:
+				if dark_expanded() and not DarkTopology.crossed(g):return note("Cross the Underpass and inspect the far chalk mark first.")
 				if g.liminalChapter.loop!=3:return note("Find the side alley before approaching the station.")
 				return liminal_scene("d.lost","liminalLost")
 			return note("The bag is unchanged. June corrected the inventory; you can leave it here.")
@@ -1384,7 +1456,12 @@ func realm_interaction(id:String)->Dictionary:
 			var reunion=realm_page("JUNE","june",realm_story.dark.reunion[str(g.realmChoices.dark)],"relieved")
 			reunion.pages.append_array(liminal_pages("d.reunion"))
 			return reunion
-		"dark-june-platform":return liminal_scene("d.platform") if liminal_strict() else realm_page("JUNE","june",realm_story.dark.platform_june,"concern")
+		"dark-june-platform":
+			if dark_expanded() and not flag("darkFiled"):
+				if not flag("darkSignal"):return note("Verify the independent light at the eastern signal panel first.")
+				if not g.observations.has(id):g.observations.append(id)
+				return realm_page("JUNE","june",["I don't want to catch the train. I want to go home.","We know the exit has its own power now. If we cut the announcement, or stop the thing making it, I'll choose the door myself."],"concern")
+			return liminal_scene("d.platform") if liminal_strict() else realm_page("JUNE","june",realm_story.dark.platform_june,"concern")
 		"realm-return-desk":
 			if flag("darkFiled"):return realm_page("FIELD TECHNICIAN","",["June came through! Vale has been sitting with her. She's over by the return desk.", "Go talk to her. She asked me to thank you."])
 			if flag("astralFiled"):
@@ -1424,14 +1501,20 @@ func realm_interaction(id:String)->Dictionary:
 			g.flags.darkJune=true;return liminal_scene("d.june") if liminal_strict() else realm_page("JUNE","june",realm_story.dark.june)
 		"dark-signal":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["The signal is quiet. The exit light is still on."])
-			realm_observe(id,"darkSignal");return liminal_scene("d.circuit") if liminal_strict() else realm_page("JUNE","june",realm_story.dark.signal,"focused")
+			if dark_expanded() and not DarkTopology.verified(g):return note("Test the independent feeds in the Signal House first.")
+			realm_observe(id,"darkSignal")
+			if dark_expanded():return note("The white exit indicator is powered independently. Ask June what she wants before confronting the loudspeaker.")
+			return liminal_scene("d.circuit") if liminal_strict() else realm_page("JUNE","june",realm_story.dark.signal,"focused")
 		"dark-speaker":
 			if flag("darkFiled"):return realm_page("RECRUIT","",["The speaker is silent. The platform is empty. Follow the stairs south to the waiting room."])
-			return {"kind":"darkResolution","message":realm_story.dark.resolution,"can_silence":flag("darkSignal")}
+			if dark_expanded() and not DarkTopology.ready(g):return note("Verify the real exit light and speak with June first.")
+			return {"kind":"darkResolution","message":"June has chosen to leave. The two feeds are separate; you can stop the voice without cutting the exit light, or confront Broadcastor." if dark_expanded() else realm_story.dark.resolution,"can_silence":flag("darkSignal"),"prepared":dark_expanded()}
 	return {}
 func room_objective()->String:
 	var astral_goals=AstralTopology.objectives(g)
 	if not astral_goals.is_empty():return astral_goals.text
+	var dark_goals=DarkTopology.objectives(g)
+	if not dark_goals.is_empty():return dark_goals.text
 	if causal_return():
 		if g.map=="motel" and flag("resolved") and g.liminalChapter.mara and not g.liminalChapter.hook:return "Use Rhea’s radio beside Mara’s desk when ready to file the case."
 		if g.map in ["operations","road"] and flag("resolved") and not g.liminalChapter.hook:return "Return to Twelve Pines and file the case through Rhea’s radio."
@@ -1672,6 +1755,9 @@ func interact(id: String) -> Dictionary:
 	for candidate in map_data().points:
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
+	if dark_expanded() and DarkTopology.MAPS.has(g.map):
+		var result=dark_field_interaction(id)
+		if not result.is_empty():return result
 	if astral_expanded() and AstralTopology.MAPS.has(g.map):
 		var kinds={"archive-correlator":"archive","gallery-alignment":"gallery","tribunal-choice":"tribunal"}
 		if kinds.has(id):
@@ -2758,7 +2844,7 @@ func commit_portable_record(staged:Dictionary,path=SAVE_PATH)->bool:
 	if not save_case(path):g=previous;return false
 	note("Portable record restored.");return true
 func save_case(path=SAVE_PATH)->bool:
-	if not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g):return false
+	if not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
 	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if f==null:return false
 	f.store_string(JSON.stringify({"native_version":1,"case":g}));f.close()
@@ -2850,6 +2936,13 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("witnessCase"):c.witnessCase={"offered":false,"choice":null,"reported":false}
 	if not data.maps.has(c.get("map")) or not c.get("party") is Array or not c.get("flags") is Dictionary:return false
 	if not c.has("astralTopology"):c.astralTopology=AstralTopology.fresh(not c.flags.get("astralAccess",false))
+	if not c.has("darkTopology"):
+		# A save on Last Street has not yet committed the old chapter topology.
+		# Migrate it forward; retain established routes only once the old claims room
+		# or station was visited, so no player needs to repeat already earned events.
+		var prior_dark=c.get("visited",[])
+		var route_started=prior_dark is Array and prior_dark.any(func(id):return id in ["dark_lost_property","dark_station","dark_platform"])
+		c.darkTopology=DarkTopology.fresh(not c.flags.get("darkAccess",false) or (not route_started and not c.flags.get("darkFiled",false)))
 	if not c.has("traversal"):c.traversal={}
 	if not c.get("rituals",{}) is Dictionary or not Traversal.valid(traversal_definitions,c.traversal,data,c.get("rituals",{}),c.flags):return false
 	if not c.has("antechamber"):c.antechamber="unseen"
@@ -2890,7 +2983,7 @@ func load_case(path=SAVE_PATH)->bool:
 			if nearest.x<0:return false
 			pos=nearest;c.x=pos.x;c.y=pos.y
 	c.countyLayoutSchema=1
-	if pos.x<0 or pos.y<0 or pos.x>=m.width or pos.y>=m.height or (not m.walk[pos.y*int(m.width)+pos.x] and not Traversal.extra_cell(traversal_definitions,c.traversal,str(c.map),pos) and not LastCall.extra_cell(c,str(c.map),pos) and not AstralTopology.extra_cell(c,str(c.map),pos) and not (c.map=="guest12" and c.antechamber in ["open","filed"] and pos==Vector2i(14,3))):return false
+	if pos.x<0 or pos.y<0 or pos.x>=m.width or pos.y>=m.height or (not m.walk[pos.y*int(m.width)+pos.x] and not Traversal.extra_cell(traversal_definitions,c.traversal,str(c.map),pos) and not LastCall.extra_cell(c,str(c.map),pos) and not AstralTopology.extra_cell(c,str(c.map),pos) and not DarkTopology.extra_cell(c,str(c.map),pos) and not (c.map=="guest12" and c.antechamber in ["open","filed"] and pos==Vector2i(14,3))):return false
 	if not c.get("observations") is Array or not c.get("evidence") is Array or not c.get("visited") is Array:return false
 	if c.antechamber!="unseen" and (not c.flags.get("deployed",false) or c.party.is_empty() or not c.observations.has(antechamber_definition.meal) or not c.observations.has(antechamber_definition.bird)):return false
 	if not c.has("recordingTrial"):c.recordingTrial=RecordingTrial.fresh()
@@ -2902,7 +2995,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("liminalChapter"):c.liminalChapter=Liminal.legacy()
 	if not Liminal.valid(c):return false
 	if not c.has("returnSpine"):c.returnSpine=ReturnSpine.fresh(not c.flags.get("certification",false) and not c.flags.get("astralAccess",false))
-	if not ReturnSpine.valid(c) or not AstralTopology.valid(c):return false
+	if not ReturnSpine.valid(c) or not AstralTopology.valid(c) or not DarkTopology.valid(c):return false
 	if not c.has("midpointChoice"):c.midpointChoice=null
 	if c.midpointChoice!=null and (not c.midpointChoice is String or not midpoint_definition.choices.has(c.midpointChoice) or not c.flags.get("deployed",false) or not c.flags.get("roomAccess",false)):return false
 	if not c.has("labIntro"):c.labIntro="legacy" if not c.party.is_empty() or c.flags.get("training",false) else "unseen"
@@ -2982,6 +3075,7 @@ func load_case(path=SAVE_PATH)->bool:
 			seen_participants.append(sid)
 		var guardian_place_ok=(c.map=="astral_tribunal" and AstralTopology.guardian_open(c)) if AstralTopology.active(c) else c.map=="astral"
 		if b.kind=="astral_guardian" and (not guardian_place_ok or b.enemy.id!="AWE-110" or not b.get("trainer",false) or not c.liminalChapter.lens or c.liminalChapter.guardian!=null or not c.flags.get("astralWest",false) or not c.flags.get("astralEast",false)):return false
+		if b.kind=="dark_guardian" and DarkTopology.active(c) and (c.map!="dark_platform" or not DarkTopology.ready(c) or not c.darkTopology.intervention.is_empty() or b.enemy.id!="AWE-039" or not b.get("trainer",false) or c.flags.get("darkFiled",false)):return false
 		if b.has("calibration_step"):
 			var stage=b.calibration_step
 			if b.kind!="training" or c.map!="lab" or not b.get("trainer",false) or b.enemy.id!="AWE-010" or c.flags.get("training",false):return false

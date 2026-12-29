@@ -3,6 +3,7 @@ extends RefCounted
 const MAP="interstice"
 const ARRIVAL=Vector2i(12,16)
 const AstralTopology=preload("res://scripts/AstralTopology.gd")
+const DarkTopology=preload("res://scripts/DarkTopology.gd")
 const Traversal=preload("res://scripts/TraversalRules.gd")
 const LastCall=preload("res://scripts/LastCall.gd")
 const Specimens=preload("res://scripts/SpecimenIdentity.gd")
@@ -30,7 +31,7 @@ static func origin_valid(c:Dictionary,a:Variant,data:Dictionary,trav:Dictionary)
  if a.map=="annex" and p==Vector2i(9,6) and not c.flags.get("annexSolved",false):return false
  if str(a.map).begins_with("astral") and not c.flags.get("astralAccess",false):return false
  if str(a.map).begins_with("dark_") and not c.flags.get("darkAccess",false):return false
- return bool(m.walk[p.y*int(m.width)+p.x]) or Traversal.extra_cell(trav,c.get("traversal",{}),a.map,p) or LastCall.extra_cell(c,a.map,p) or AstralTopology.extra_cell(c,a.map,p) or (a.map=="guest12" and c.get("antechamber") in ["open","filed"] and p in [Vector2i(14,3),Vector2i(15,3)])
+ return bool(m.walk[p.y*int(m.width)+p.x]) or Traversal.extra_cell(trav,c.get("traversal",{}),a.map,p) or LastCall.extra_cell(c,a.map,p) or AstralTopology.extra_cell(c,a.map,p) or DarkTopology.extra_cell(c,a.map,p) or (a.map=="guest12" and c.get("antechamber") in ["open","filed"] and p in [Vector2i(14,3),Vector2i(15,3)])
 static func available(c:Dictionary,data:Dictionary,trav:Dictionary)->bool:
  if not cleared(c) or c.get("battle")!=null or c.get("directExposure",{}).get("active")!=null or c.get("vestibule",{}).get("projection")!=null or c.get("map")==MAP:return false
  # A placed postcard is a still-active physical experiment. Projection may not complete it.

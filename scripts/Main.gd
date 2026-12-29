@@ -243,7 +243,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.39 ALPHA  /  THE UNCOUNTED",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.40 ALPHA  /  THE LAST DEPARTURE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -600,7 +600,7 @@ func load_map():
 		if n.has_meta("portal_label"):
 			var d=n.get_meta("portal_label")
 			n.visible=state.door_visible(d)
-			if d.get("created_with","")=="liminal-ii-astral":n.text=str(d.get("label","PASSAGE"))+("" if state.door_open(d) else " / SEALED")
+			if d.get("created_with","") in ["liminal-ii-astral","liminal-ii-dark"]:n.text=str(d.get("label","PASSAGE"))+("" if state.door_open(d) else " / SEALED")
 			if d.to=="thirteen" and state.flag("roomAccess"):n.text="ROOM XIII"
 			if state.g.map=="hall" and (str(d.to).begins_with("guest") or d.to=="service"):
 				n.clip_text=true
@@ -973,7 +973,7 @@ func refresh_field_objects():
 	if is_instance_valid(form):form.visible=not state.g.rheaCase.found
 	for n in objects.get_children():
 		var point_id=str(n.name).trim_prefix("Point_").trim_prefix("Marker_")
-		if (str(n.name).begins_with("Point_") or str(n.name).begins_with("Marker_")) and (State.AstralTopology.MAPS.has(state.g.map) or point_id in ["astral-terminus","wild110","astral-fold-console","astral-witness-lens","traversal-astral-fold","dark-loop-marker","dark-side-alley","return-radio","return-switch","return-june"]):
+		if (str(n.name).begins_with("Point_") or str(n.name).begins_with("Marker_")) and (State.AstralTopology.MAPS.has(state.g.map) or State.DarkTopology.MAPS.has(state.g.map) or point_id in ["astral-terminus","wild110","astral-fold-console","astral-witness-lens","traversal-astral-fold","dark-loop-marker","dark-side-alley","return-radio","return-switch","return-june"]):
 			n.visible=state.point_available(point_id)
 		if n is Polygon2D and str(n.name).begins_with("Marker_story-guest-"):
 			n.visible=not state.g.observations.has(str(n.name).trim_prefix("Marker_"))
@@ -1015,6 +1015,42 @@ func refresh_field_objects():
 			n.add_theme_color_override("font_color",Color("#b9e8b0") if aligned else GOLD)
 	AftercareField.project(objects,state,texture,reduced_scene_motion)
 	draw_astral_topology_field()
+	draw_dark_topology_field()
+func draw_dark_topology_field(animate:bool=false):
+	if not state.dark_expanded() or state.g.map not in ["dark_underpass","dark_signal_house","dark_platform"] or not is_instance_valid(world):return
+	var floor=world.get_node("FloorDetails");var d=state.g.darkTopology
+	var signature=str([state.g.map,d.light,d.circuit,d.intervention,state.flag("darkSignal"),state.flag("darkFiled"),state.g.observations.has("signal-speaker-circuit"),state.g.observations.has("signal-exit-circuit")])
+	var old=floor.get_node_or_null("DarkFieldProjection")
+	if is_instance_valid(old) and old.get_meta("signature")==signature:return
+	if is_instance_valid(old):floor.remove_child(old);old.queue_free()
+	var field=Node2D.new();field.name="DarkFieldProjection";field.set_meta("signature",signature);floor.add_child(field)
+	if state.g.map=="dark_underpass":
+		var committed=d.light!=null;field.set_meta("committed_walkable",committed)
+		if committed:
+			for i in range(State.DarkTopology.BRIDGE.size()):
+				var q=State.DarkTopology.BRIDGE[i]
+				var slab=Sprite2D.new();slab.name="Grate_"+str(i);slab.texture=texture("dark-walkway-grate");slab.position=Vector2(q)*24+Vector2(12,12);slab.scale=Vector2(24,24)/slab.texture.get_size();slab.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;slab.set_meta("walkable",true);field.add_child(slab)
+				if animate and not reduced_scene_motion:
+					slab.modulate.a=0.0;var tween=create_tween();tween.tween_interval(i%5*.10);tween.tween_property(slab,"modulate:a",1.0,.27)
+			var edge=Line2D.new();edge.width=1.6;edge.default_color=Color("#d7e3bd");edge.points=PackedVector2Array([Vector2(15.4,14.14)*24,Vector2(21.6,14.14)*24]);edge.antialiased=true;field.add_child(edge)
+			var lower=Line2D.new();lower.width=1.6;lower.default_color=Color("#d7e3bd");lower.points=PackedVector2Array([Vector2(15.4,15.86)*24,Vector2(21.6,15.86)*24]);lower.antialiased=true;field.add_child(lower)
+			var name_label=Label.new();name_label.text="INDEPENDENT LAMP" if d.light=="lamp" else "ALIGNED WALKWAY";name_label.position=Vector2(16*24,13*24+8);name_label.add_theme_color_override("font_color",Color("#f0e4b8"));name_label.add_theme_font_size_override("font_size",9);name_label.mouse_filter=Control.MOUSE_FILTER_IGNORE;field.add_child(name_label)
+	elif state.g.map=="dark_signal_house":
+		# Trace actual separate conduits, switching only the announcement when isolated.
+		var seen_a=state.g.observations.has("signal-speaker-circuit");var seen_e=state.g.observations.has("signal-exit-circuit")
+		if seen_a:
+			var line=Line2D.new();line.name="AnnounceTest";line.width=2.8;line.default_color=Color("#8a675d") if not d.circuit.is_empty() else Color("#ed9f61");line.antialiased=true;line.points=PackedVector2Array([Vector2(7.55,8.5)*24,Vector2(7.55,13.55)*24,Vector2(15.55,13.55)*24,Vector2(15.55,10.5)*24]);line.set_meta("isolated",not d.circuit.is_empty());field.add_child(line)
+		if seen_e:
+			var line=Line2D.new();line.name="ExitTest";line.width=2.8;line.default_color=Color("#c6e7d5");line.antialiased=true;line.points=PackedVector2Array([Vector2(25.45,8.5)*24,Vector2(25.45,12.55)*24,Vector2(16.55,12.55)*24,Vector2(16.55,10.5)*24]);line.set_meta("powered",true);field.add_child(line)
+		for row in [["ANNOUNCE / ISOLATED" if not d.circuit.is_empty() else "ANNOUNCE / ACTIVE",Vector2(7,9),Color("#d28e58") if d.circuit.is_empty() else Color("#ac9a92"),seen_a],["EXIT / INDEPENDENT",Vector2(24,9),Color("#c6e7d5"),seen_e]]:
+			if not row[3]:continue
+			var l=Label.new();l.text=row[0];l.position=row[1]*24-Vector2(32,-8);l.add_theme_font_size_override("font_size",9);l.add_theme_color_override("font_color",row[2]);l.mouse_filter=Control.MOUSE_FILTER_IGNORE;field.add_child(l)
+	else:
+		if state.flag("darkSignal"):
+			var exit_lamp=Sprite2D.new();exit_lamp.name="ActualExitLight";exit_lamp.texture=texture("underpass-service-lamp");exit_lamp.position=Vector2(8.5,9.1)*24;exit_lamp.scale=Vector2.ONE*23.0/exit_lamp.texture.get_height();exit_lamp.set_meta("powered",true);field.add_child(exit_lamp)
+			var l=Label.new();l.text="EXIT / INDEPENDENT";l.position=Vector2(7.0,11.2)*24;l.add_theme_font_size_override("font_size",9);l.add_theme_color_override("font_color",Color("#c6e7d5"));l.mouse_filter=Control.MOUSE_FILTER_IGNORE;field.add_child(l)
+		if not d.intervention.is_empty() or state.flag("darkFiled"):
+			var l=Label.new();l.name="HornState";l.text="ANNOUNCEMENT / SILENT";l.position=Vector2(14.0,10.8)*24;l.add_theme_font_size_override("font_size",9);l.add_theme_color_override("font_color",Color("#ac9a92"));l.mouse_filter=Control.MOUSE_FILTER_IGNORE;field.add_child(l)
 func draw_astral_topology_field(animate:bool=false):
 	if state.g.map!="astral_gallery" or not state.astral_expanded() or not is_instance_valid(world):return
 	var floor=world.get_node("FloorDetails")
@@ -1773,6 +1809,7 @@ func handle(r:Dictionary):
 		"carrierFieldOffer":
 			show_panel("CHANNEL ZERO / PREPARED INTERVENTION",str(r.message),[["ISOLATE SIGNAL",show_carrier_field],["FACE CARRIER",func():handle(state.start_carrier_combat())],["LEAVE",close_panel]],"liminal-carrier")
 		"astralPuzzle":show_astral_puzzle(str(r.task))
+		"darkPuzzle":show_dark_puzzle(str(r.task))
 		"tribunalGuardianOffer":
 			show_panel("PHANTAXIS / THE UNSEEN ANGLE",str(r.message),[["STABILIZE REFLECTION",func():show_astral_puzzle("guardian")],["FACE PHANTAXIS",func():handle(state.start_tribunal_battle())],["LEAVE",close_panel]],"AWE-110-front")
 		"returnSwitch":show_return_switch(r)
@@ -1786,7 +1823,9 @@ func handle(r:Dictionary):
 			else:show_panel("JUNE / THE HEART",r.message,[["CALL TO JUNE",func():finish_realm("astral","listen")],["KEEP THE TICKET",func():finish_realm("astral","return")],["LEAVE",close_panel]],"realm-ticket")
 		"darkResolution":
 			var choices=[]
-			if r.can_silence:choices.append(["CUT THE SPEAKER",func():finish_realm("dark","silence")])
+			if r.can_silence:
+				if r.get("prepared",false):choices.append(["ISOLATE ANNOUNCEMENT",func():show_dark_puzzle("intervention")])
+				else:choices.append(["CUT THE SPEAKER",func():finish_realm("dark","silence")])
 			choices.append(["FACE THE CREATURE",func():finish_realm("dark","confront")])
 			choices.append(["LEAVE",close_panel])
 			show_panel("JUNE / THE LAST TRAIN",r.message,choices,"realm-platform-speaker")
@@ -1969,6 +2008,36 @@ func commit_astral_puzzle(kind:String,choice:String):
 	close_panel()
 	if r.get("bridge",false):
 		draw_astral_topology_field(true);busy=true;await get_tree().create_timer(.64 if not reduced_scene_motion else .01).timeout;busy=false
+	refresh_field_objects();refresh_hud();handle(r)
+func show_dark_puzzle(kind:String,feedback:String=""):
+	var d=state.dark_puzzle_details(kind)
+	if d.is_empty():close_panel();return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="DarkPuzzle"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,35)
+	layer.add_child(label(str(d.title),Vector2(19,15),Vector2(440,18),13,GOLD))
+	if kind in ["circuit","intervention"]:
+		var is_off=not state.g.darkTopology.circuit.is_empty() if kind=="circuit" else not state.g.darkTopology.intervention.is_empty()
+		var art=image(layer,texture("signal-house-patchboard"),Vector2(20,45),Vector2(140,90));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		var amber=label("ANNOUNCE: ISOLATED" if is_off else "ANNOUNCE: ACTIVE",Vector2(20,139),Vector2(155,13),9,Color("#e5a568") if not is_off else Color("#aca59e"));amber.name="AnnounceIndicator";layer.add_child(amber)
+		var exit=label("EXIT: LIT / INDEPENDENT",Vector2(20,155),Vector2(155,13),9,Color("#baf0cf"));exit.name="ExitIndicator";layer.add_child(exit)
+	else:
+		var art=image(layer,texture(str(d.asset)),Vector2(20,46),Vector2(140,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var sc=ScrollContainer.new();sc.position=Vector2(178,43);sc.size=Vector2(276,132);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var cue=Label.new();cue.name="DarkFindingText";cue.text=str(d.prompt)+"\n\n"+feedback;cue.custom_minimum_size.x=264;cue.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cue.add_theme_font_size_override("font_size",12);cue.add_theme_color_override("font_color",PAPER);sc.add_child(cue)
+	var choices=[]
+	for c in d.choices:
+		var choice=str(c[0]);choices.append([str(c[1]),func():commit_dark_puzzle(kind,choice)])
+	choices.append(["LEAVE",close_panel])
+	for i in range(choices.size()):
+		var b=button(choices[i][0],Vector2(18,189+i*27),Vector2(444,23),choices[i][1]);b.name="DarkPuzzleChoice"+str(i);layer.add_child(b)
+func commit_dark_puzzle(kind:String,choice:String):
+	var snapshot=state.g.duplicate(true);var r=state.dark_puzzle_action(kind,choice)
+	if not r.get("ok",false):show_dark_puzzle(kind,str(r.get("message","The observation is not available.")));return
+	if not state.save_case():state.g=snapshot;show_dark_puzzle(kind,"Record not saved. No action committed.");return
+	if not r.complete:refresh_field_objects();show_dark_puzzle(kind,r.message);return
+	close_panel()
+	if r.get("bridge",false):
+		draw_dark_topology_field(true);busy=true;await get_tree().create_timer(.66 if not reduced_scene_motion else .01).timeout;busy=false
 	refresh_field_objects();refresh_hud();handle(r)
 func show_return_switch(r:Dictionary):
 	var buttons=[]

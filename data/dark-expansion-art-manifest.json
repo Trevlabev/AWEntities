@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "asset": "floor-dark-underpass",
+      "runtime": "assets/world/dressing/floor-dark-underpass.webp",
+      "runtimeSha256": "d029a1e17c846def21f1feb027e4a99500f287100c2382c2b3a3858b7fe48815",
+      "source": "dark-underpass-floor.blend",
+      "sourceSha256": "5693a65ace55545e62666b4377db0c2d3e64ab1578a0624fec2fab25d5c00477",
+      "render": "floor-dark-underpass.png",
+      "renderSha256": "ba884ef106d2c4a138664dcd49e4fb807514f827dd1da26bfa47cfcdc9b01448",
+      "runtimeSize": [
+        1680,
+        1152
+      ],
+      "provenance": "GreenKappa Labs original Blender production. Editable masters preserved privately.",
+      "status": "exported"
+    },
+    {
+      "asset": "floor-dark-signal-house",
+      "runtime": "assets/world/dressing/floor-dark-signal-house.webp",
+      "runtimeSha256": "232e850c3dc31a3ebbb61742fd1aecac29fc662efa12b2cb0f8d39c2cdaa33c2",
+      "source": "dark-signal-house-floor.blend",
+      "sourceSha256": "8feefcfa6fa429b25e9f8ada87c23a6b6efd08f70f9388249b2d1514c2b647cf",
+      "render": "floor-dark-signal-house.png",
+      "renderSha256": "d9da1b1a239ecd3a8f94491b14c61fffd916916379440aa516129fdaff1084bf",
+      "runtimeSize": [
+        1584,
+        1200
+      ],
+      "provenance": "GreenKappa Labs original Blender production. Editable masters preserved privately.",
+      "status": "exported"
+    },
+    {
+      "asset": "underpass-service-lamp",
+      "runtime": "assets/world/dressing/underpass-service-lamp.png",
+      "runtimeSha256": "e6addf24a7503f7b7b89527dbc230c0e850525ebd192a5042649c88a63c8f863",
+      "source": "underpass-service-lamp.blend",
+      "sourceSha256": "33062097e5ba7e9c124ad5932d99b9a3119a2abde1f0d4ad35e0b501c4f3717b",
+      "render": "underpass-service-lamp.png",
+      "renderSha256": "0ca58ac594cbf091a62716be46bc7f146fa4ed644804e83c84b16d1a610d6e49",
+      "runtimeSize": [
+        316,
+        373
+      ],
+      "provenance": "GreenKappa Labs original Blender production. Editable masters preserved privately.",
+      "status": "exported"
+    },
+    {
+      "asset": "underpass-chalk-mark",
+      "runtime": "assets/world/dressing/underpass-chalk-mark.png",
+      "runtimeSha256": "cdbe47d48e7ff3253da93316fd70f3b88dffa1ea90750d607e816608b945b346",
+      "source": "underpass-chalk-mark.blend",
+      "sourceSha256": "02bd6fd9926eab43f465b4ef6f63edacf839e52bff51b854d03ddf5710f955db",
+      "render": "underpass-chalk-mark.png",
+      "renderSha256": "15f908510d96dd6922d582894d3c916cd5d42adea3a31d0c503ccfecdeb094da",
+      "runtimeSize": [
+        226,
+        230
+      ],
+      "provenance": "GreenKappa Labs original Blender production. Editable masters preserved privately.",
+      "status": "exported"
+    },
+    {
+      "asset": "dark-walkway-grate",
+      "runtime": "assets/world/dressing/dark-walkway-grate.png",
+      "runtimeSha256": "01a760c6c0dceeadc2cc40f13953dd8e45cdca0897990379437a67751bf768d5",
+      "source": "dark-walkway-grate.blend",
+      "sourceSha256": "dbcd1e59f78317eec1cfcc371ba7489e4e012f2369b257f51affb1cf68dec6a7",
+      "render": "dark-walkway-grate.png",
+      "renderSha256": "5a6dc3b883bbbf25931f739bb0a5e5cddfc4871f9195ccb0a1b8a184b933bcbf",
+      "runtimeSize": [
+        384,
+        384
+      ],
+      "provenance": "GreenKappa Labs original Blender production. Editable masters preserved privately.",
+      "status": "exported"
+    },
+    {
+      "asset": "signal-house-speaker-relay",
+      "runtime": "assets/world/dressing/signal-house-speaker-relay.png",
+      "runtimeSha256": "a022f19932adf8403523358bdb12d4e8b9a156e5aabba2b98dc97756e3e6a79f",
+      "source": "signal-house-speaker-relay.blend",
+      "sourceSha256": "d3ea79efabc0bf39c66e9550eb284adb7b05a4119a7bf4113ce67779ff15b193",
+      "render": "signal-house-speaker-relay.png",
+      "renderSha256": "180d3de2f1396dab4f36a4d8a5702f315e695a6ff57ba2b907ee0f6d65f9e0a1",
+      "runtimeSize": [
+        344,
+        369
+      ],
+      "provenance": "GreenKappa Labs original Blender production. Editable masters preserved privately.",
+      "status": "exported"
+    },
+    {
+      "asset": "signal-house-exit-breaker",
+      "runtime": "assets/world/dressing/signal-house-exit-breaker.png",
+      "runtimeSha256": "63616c18f8120f0e672fa9e499ba21283a727b3d940468024c7da8eceb65048f",
+      "source": "signal-house-exit-breaker.blend",
+      "sourceSha256": "d472ed35aec4e746240e967732dd35b2f0b44cf8dce6f4606b5da742227e9dc2",
+      "render": "signal-house-exit-breaker.png",
+      "renderSha256": "36377415515076b2ad214ad4b764cd80eb894b096e9dfe27ee729c89783f0a5e",
+      "runtimeSize": [
+        344,
+        369
+      ],
+      "provenance": "GreenKappa Labs original Blender production. Editable masters preserved privately.",
+      "status": "exported"
+    },
+    {
+      "asset": "signal-house-patchboard",
+      "runtime": "assets/world/dressing/signal-house-patchboard.png",
+      "runtimeSha256": "3a8b3a1d29e1a48b1c6411752500d8d6c1069044d1cfbe4638caaf4c488a63f3",
+      "source": "signal-house-patchboard.blend",
+      "sourceSha256": "0257dd2d821672ed96cf7e8eed508ace5b265ba939cd8cc6ad2296a0f48c3c5e",
+      "render": "signal-house-patchboard.png",
+      "renderSha256": "902545679d1f2d941532d68647564c1c45aadebe6bf7d9f5231c845b6ca3d93f",
+      "runtimeSize": [
+        384,
+        370
+      ],
+      "provenance": "GreenKappa Labs original Blender production. Editable masters preserved privately.",
+      "status": "exported"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "baseline": "37c3a27306e35f4c621f43625c1a34ac21ba8ba5",
   "scope": "LIMINAL II / ECOLOGY / VESTIBULE, plus RESONANCE Waves III\u2013VI",
-  "status": "0.39 native qualified; exact browser and deployment pending; human creative acceptance and remaining chapters outstanding",
+  "status": "0.40 locally qualified native and exact split browser; deployment pending; human creative acceptance and ecology/roster/cinematics outstanding",
   "requirements": [
     {
       "id": "V-01",
@@ -94,8 +94,8 @@
     {
       "id": "L-05",
       "requirement": "Dark Place authored streets/loops/underpass/lost property/station/circuit, Broadcastor confrontation and June agency/reunion",
-      "status": "physical exit and June agency, existing street loop/lost property retained; larger district and independent speaker circuitry outstanding",
-      "evidence": "right_of_return_full_journey.gd"
+      "status": "integrated: 34 native maps total; Underpass physical crossing, independent circuit, actual prepared or combat resolution, June chooses exit; new street-state migration, continuous native and exact browser qualified",
+      "evidence": "right_of_return_full_journey.gd (660 checks); dark_expanded_ui.gd (19 headed checks); exact split-browser walkthrough and save/reload"
     },
     {
       "id": "L-06",
@@ -106,18 +106,19 @@
     {
       "id": "F-01",
       "requirement": "Replace active schematic props only after runtime trace, complete original environment and entity art/animation, render-inspect-correct",
-      "status": "seven additional original Blender-authored prop and floor assets; schematic atmosphere cubes removed; other active placeholder replacements remain",
+      "status": "eight new original Dark Place environment/prop rendered assets; original Blender masters; further asset refinement ongoing",
       "evidence": "data/cartographer-art-manifest.json; data/return-art-manifest.json"
     },
     {
       "id": "R-01",
       "requirement": "Audit new Wave III\u2013VI originals/alternates, retain successful existing tracks; prepare runtime derivatives, actual cue mapping, loop and listening qualification",
-      "status": "two contextual new cues integrated and actual native playback plus three decoder loop cycles; 52 source inventory entries, six distinct WAVs measured; auditory review and remaining tracks pending"
+      "status": "two contextual new cues integrated and actual native playback plus three decoder loop cycles; 52 source inventory entries, six distinct WAVs measured; auditory review and remaining tracks pending",
+      "remaining": "Six user-supplied KINESIS WAV masters inspected technically and source IDs preserved; original reveal footage reviewed; cue editing, loop qualification, and integration pending"
     },
     {
       "id": "Q-01",
       "requirement": "Continuous native and browser journeys all starters, alternate resolutions, recovery, migration, accessibility, performance, actual visual evidence, versioned release",
-      "status": "native and real browser subsystem journeys qualified; full reconstructed chapter journey not yet implemented"
+      "status": "0.40: 166 suites including isolated music timing retry; all three connected starter journeys, 19 headed controls, actual split browser traversal/reload and independent circuit verification; physical Windows and unfamiliar player acceptance outstanding"
     }
   ]
 }

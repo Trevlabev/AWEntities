@@ -275,6 +275,7 @@ func _initialize():
 			if id in ["astral_archive","astral_gallery","astral_tribunal"]:
 				if key in ["astral-position-archive","astral-lens-near","astral-lens-far","astral-witness-pillar"]:size=Vector2(58,66)
 				if p.id=="tribunal-guardian":size=Vector2(72,78)
+			if id in ["dark_underpass","dark_signal_house"] and key in ["underpass-service-lamp","underpass-chalk-mark","signal-house-speaker-relay","signal-house-exit-breaker","signal-house-patchboard"]:size=Vector2(51,54)
 			if p.id=="return-switch":size=Vector2(45,41)
 			if p.id=="dark-ticket":key="expedition-news-kiosk";size=Vector2(53,70)
 			var sprite=prop(root,objects,key,feet,size,"Point_"+p.id)
