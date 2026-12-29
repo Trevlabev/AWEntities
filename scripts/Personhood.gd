@@ -84,6 +84,7 @@ static func offered(state,definition:Dictionary,point:String)->Array:
  var g=state.g
  var first=[];var chosen=[];var greeting_groups={}
  for source in definition.get("topics",[]):
+  if source.role=="ambient":continue # Now spoken by the actual personnel on the map.
   if point not in source.points or not gate(state,source.guard,source.role):continue
   var row=source.duplicate(true);var token=str(row.id)
   match str(row.policy):

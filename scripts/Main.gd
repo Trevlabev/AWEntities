@@ -282,6 +282,8 @@ func clear(node):
 	if is_instance_valid(node):
 		node.queue_free()
 const EvidenceProps=preload("res://scripts/EvidenceProps.gd")
+const LabInstruments=preload("res://scripts/LabInstruments.gd")
+const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
 func texture(key:String)->Texture2D:
 	var existing_evidence="res://assets/ui/evidence/"+key+".png"
 	if ResourceLoader.exists(existing_evidence):return load(existing_evidence)
@@ -350,7 +352,7 @@ func show_title():
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.63 ALPHA  /  PERSONHOOD",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.64 ALPHA  /  LIVING DIRECTORATE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
 		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
@@ -1025,6 +1027,8 @@ func refresh_field_objects():
 	refresh_station_realization(objects)
 	PhysicalProps.project(objects,state)
 	EvidenceProps.project(objects,state)
+	LabInstruments.project(objects,state)
+	DirectorateStaff.project(objects,state)
 	if state.g.map=="expedition":
 		var dressing=world.get_node_or_null("FloorDetails/ArtDirection")
 		if dressing:
@@ -1618,6 +1622,8 @@ func _process(delta):
 	poll_media_admission(delta)
 	update_recording_silence()
 	world_time+=delta
+	if running and is_instance_valid(world) and (state.g.map in ["reception","lab","operations"]):
+		DirectorateStaff.animate(world.get_node("Objects"),state,world_time,reduced_scene_motion)
 	if is_instance_valid(layer) and layer.name=="StarterExperiment" and state.starter_trial.get("choice","") in ["listen","wait"]:
 		var id=str(state.starter_trial.id)
 		var result=state.starter_experiment_tick(delta)
@@ -2961,6 +2967,7 @@ func show_scene_choice(speaker:String,role:String,body:String,choices:Array):
 func show_pages(pages:Array,done:Callable):
 	page_queue=pages.duplicate(true);panel_done=done;advance_page()
 func speaker_portrait(role:String,expression:String="neutral")->Texture2D:
+	if DirectorateStaff.is_staff(role):return RecruitAppearance.portrait_texture(DirectorateStaff.profile(role))
 	if role=="recruit" and RecruitAppearance.valid(state.g.get("recruitAppearance")):
 		return RecruitAppearance.portrait_texture(state.recruit_appearance())
 	if expression in ["concern","relieved","focused"]:
@@ -3006,10 +3013,13 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	rect(layer,Vector2(6,142),Vector2(468,140),Color("#151719f7"));rect(layer,Vector2(6,142),Vector2(468,2),GOLD)
 	rect(layer,Vector2(16,132),Vector2(125,125),Color("#25292d"))
 	var portrait=image(layer,face,Vector2(16,132),Vector2(125,125),true);portrait.name="ConversationPortrait";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var staff_style=DirectorateStaff.is_staff(role)
 	var recruit_style=role=="recruit" and RecruitAppearance.valid(state.g.get("recruitAppearance"))
-	var icon=image(layer,RecruitAppearance.sprite_texture(state.recruit_appearance()) if recruit_style else texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite"
-	if recruit_style:
-		portrait.material=RecruitAppearance.material(state.recruit_appearance(),true);icon.material=RecruitAppearance.material(state.recruit_appearance(),false)
+	var custom_style=recruit_style or staff_style
+	var custom_profile=DirectorateStaff.profile(role) if staff_style else state.recruit_appearance() if recruit_style else {}
+	var icon=image(layer,RecruitAppearance.sprite_texture(custom_profile) if custom_style else texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite"
+	if custom_style:
+		portrait.material=RecruitAppearance.material(custom_profile,true);icon.material=RecruitAppearance.material(custom_profile,false)
 	layer.add_child(label(str(p.speaker).to_upper(),Vector2(153,152),Vector2(306,20),14,GOLD))
 	rect(layer,Vector2(153,174),Vector2(302,1),Color("#6b8179"))
 	var sc=ScrollContainer.new();sc.position=Vector2(153,178);sc.size=Vector2(304,74);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
@@ -3022,10 +3032,10 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	if not reduced_scene_motion:
 		var motion_card=portrait.create_tween();motion_card.tween_property(portrait,"modulate:a",1.0,.36).from(.32)
 	dialogue_text=t
-	if not recruit_style:SynthesisPersonaMotion.attach(portrait,role,reduced_scene_motion,"res://assets/synthesis/persona",t)
+	if not custom_style:SynthesisPersonaMotion.attach(portrait,role,reduced_scene_motion,"res://assets/synthesis/persona",t)
 	var rate=float(TEXT_RATES[text_speed])
 	t.visible_ratio=1.0 if rate<=0.0 else 0.0
-	if SynthesisSpeakerMotion.attach(icon,t,role,str(p.get("pose","talk")),state.recruit_appearance() if recruit_style else {},reduced_scene_motion)==null and not recruit_style:animate_speaker(icon,role,str(p.get("pose","talk")))
+	if SynthesisSpeakerMotion.attach(icon,t,"recruit" if staff_style else role,str(p.get("pose","talk")),custom_profile,reduced_scene_motion)==null and not custom_style:animate_speaker(icon,role,str(p.get("pose","talk")))
 	if rate>0.0:
 		dialogue_reveal=t.create_tween();dialogue_reveal.tween_property(t,"visible_ratio",1.0,clampf(float(t.text.length())/rate,.2,3.5))
 func advance_conversation():

@@ -1,3 +1,3 @@
-# AWEntities: IRREGULAR — 0.63 Alpha / PERSONHOOD
+# AWEntities: IRREGULAR — 0.64 Alpha / LIVING DIRECTORATE
 
-HUMANITY III contextual NPC topics, original Mercer/Vale characterization, and twelve individually authored guest evidence assets. Preserves canonical state, optional conversations, existing map coordinates, and save routes.
+Eight physical Directorate staff with state-aware conversations and synchronized portraits; three matched Compatibility Lab instruments. Original campaign authority and mandatory routes preserved.

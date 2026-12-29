@@ -1,5 +1,6 @@
 extends RefCounted
 const Personhood=preload("res://scripts/Personhood.gd")
+const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
 var personhood_definition:Dictionary={}
 const CoherenceLedger=preload("res://coherence/COHERENCE_HANDOFF/runtime/CoherenceLedger.gd")
 var coherence=CoherenceLedger.new()
@@ -198,6 +199,7 @@ func first_astral_rupture()->bool:return causal_return() and g.returnSpine.ruptu
 func return_blocks_door(d:Dictionary)->bool:
 	return causal_return() and g.returnSpine.ruptured and d.to=="expedition" and (str(g.map).begins_with("astral") and not g.returnSpine.returned or str(g.map).begins_with("dark_") and flag("darkFiled") and not g.returnSpine.dark_exit)
 func point_available(id:String)->bool:
+	if DirectorateStaff.is_staff(id):return DirectorateStaff.available(self,id)
 	if g.map=="expedition" and causal_return() and id in ["realm-astral","realm-dark","realm-return-desk","realm-june-return"]:return false
 	if g.fieldPopulation.resolved.has(str(g.map)+":"+id):return false
 	if id=="wild101" and g.directExposure.resolved.has(str(g.map)+":"+id):return false
@@ -253,6 +255,7 @@ func field_points()->Array:
 		points.append(projected)
 	var spawn=habitat_point()
 	if not spawn.is_empty():points.append(spawn)
+	points.append_array(DirectorateStaff.points(self))
 	return points
 func set_ecology_enabled(enabled:bool)->bool:
 	if g.battle!=null or direct_exposure_active():return false
@@ -1977,6 +1980,7 @@ func interact(id: String) -> Dictionary:
 	for candidate in field_points():
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
+	if DirectorateStaff.is_staff(id):return DirectorateStaff.dialogue(self,personhood_definition,id)
 	if dark_expanded() and DarkTopology.MAPS.has(g.map):
 		var result=dark_field_interaction(id)
 		if not result.is_empty():return result

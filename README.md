@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.63.0 Alpha — PERSONHOOD.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.64.0 Alpha — LIVING DIRECTORATE.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
@@ -7,6 +7,10 @@ The current alpha integrates the connected Twelve Pines, Astral Plane and Dark P
 - **Field observation:** the prior 21 encounter species and both new base species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.64 Alpha — LIVING DIRECTORATE
+
+Four HUMANITY III workplace exchanges now belong to eight actual individuals in Reception, Compatibility Lab and Field Operations. Speak to them directly; synchronized portraits, sprite appearance and restrained glances distinguish staff. Their optional remarks respond to registration, training, deployment and the completed June debrief while mandatory case interactions retain priority. No new save flags, rewards or investigation dependencies. Three original Blender-rendered workstation banks distinguish the Memetic, Patterned and Astral chambers, preserve existing anchors and leave the canonical pod mechanism unchanged.
 
 ## 0.63 Alpha — PERSONHOOD / KEEPSAKES
 

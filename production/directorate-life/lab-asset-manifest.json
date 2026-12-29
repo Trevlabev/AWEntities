@@ -1,0 +1,42 @@
+{
+  "source_baseline": "28e7a645e5ab849d537487b3a456a73f8e95d73a",
+  "purpose": "Three distinct lab terminal banks; scene-only; bound-pod state stays native",
+  "assets": [
+    {
+      "id": "lab-astral-terminal",
+      "source": "source/lab-astral-terminal.blend",
+      "source_sha": "cf71714ce2371993ff0ac4f343582155c762ec9b00d68d9d7bc1c7104ad321ba",
+      "full_render_sha": "63a9886e68f0b13e345ebf10bd9cee83dd20d228243522f98b679db074c5cb69",
+      "runtime_sha": "8ad69af9f0aa5f88a8c9a0be24853942b1796b1c3d5a9e5e357a5512f1f53e89",
+      "runtime_size": [
+        448,
+        335
+      ],
+      "provenance": "Original GKL Blender geometry and material work; no external art."
+    },
+    {
+      "id": "lab-memetic-terminal",
+      "source": "source/lab-memetic-terminal.blend",
+      "source_sha": "191814431e3d533eda1ee555d5996e668c7d3d2ab64118914716f27014ae9784",
+      "full_render_sha": "bdde786d960e2979b2e1b08933a3da6ce9843798ee01ba3c38e268ca0e5bfbf7",
+      "runtime_sha": "ab573239f283ad2e83c8bda0c4e5e2ba94ca3027628b0df15d8241459b10e81d",
+      "runtime_size": [
+        448,
+        335
+      ],
+      "provenance": "Original GKL Blender geometry and material work; no external art."
+    },
+    {
+      "id": "lab-patterned-terminal",
+      "source": "source/lab-patterned-terminal.blend",
+      "source_sha": "5a71ffdd92ee3b6a7b23d181d4ae2aac6b09dccfb60eef207fa4234670a6fc4e",
+      "full_render_sha": "b6884dbe12040d0d5cb7667bcb997d723f0028a21cb58830465cb11c62db4717",
+      "runtime_sha": "4895b8cc6c98e57062c536bdb1b7585bb97aafd128e900f7a986243af996d56b",
+      "runtime_size": [
+        448,
+        335
+      ],
+      "provenance": "Original GKL Blender geometry and material work; no external art."
+    }
+  ]
+}
