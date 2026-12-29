@@ -13,12 +13,12 @@ func run():
 		m.load_map();await process_frame
 		check(m.world.get_node("Ground") is TileMapLayer,id+" editor-native ground intact")
 		var floor=m.world.get_node_or_null("ContinuousFloor")
-		check((floor is Sprite2D and floor.texture.get_size()==(Vector2(m.state.map_data().width*48,m.state.map_data().height*48) if id in ["expedition","listening_vault"] or id.begins_with("astral") or id.begins_with("dark_") else Vector2(960,576))) if id not in ["road","clearing","listening_gorge"] else floor==null and m.world.get_node_or_null("OutdoorTerrain")!=null,id+" continuous interior material or original outdoor terrain")
+		check((floor is Sprite2D and floor.texture.get_size()==(Vector2(m.state.map_data().width*48,m.state.map_data().height*48) if id in ["expedition","listening_vault","interstice"] or id.begins_with("astral") or id.begins_with("dark_") else Vector2(960,576))) if id not in ["road","clearing","listening_gorge"] else floor==null and m.world.get_node_or_null("OutdoorTerrain")!=null,id+" continuous interior material or original outdoor terrain")
 		var decor=m.world.get_node_or_null("FloorDetails/ArtDirection")
 		check(decor!=null,id+" authored scene dressing")
 		if decor:
 			var signature=str(decor.get_meta("art_profile",""));designs[signature]=true
-			check(not signature.is_empty() and (decor.get_child_count()>=4 or (id in ["listening_gorge","listening_vault"] and m.world.get_node_or_null("LastCallField")!=null and m.world.get_node("Objects").get_child_count()>=8)),id+" distinct profile and actual environment nodes")
+			check(not signature.is_empty() and (decor.get_child_count()>=4 or (id=="interstice" and m.world.get_node("Objects").get_children().filter(func(n):return n is Sprite2D and n.texture!=null and n.texture.resource_path.contains("/ics-")).size()==6) or (id in ["listening_gorge","listening_vault"] and m.world.get_node_or_null("LastCallField")!=null and m.world.get_node("Objects").get_child_count()>=8)),id+" distinct profile and actual environment nodes")
 			for anchor in decor.find_children("*","Sprite2D",true,false):
 				if anchor.has_meta("decorative_cell"):
 					var q=Vector2i(anchor.get_meta("decorative_cell"));var map=m.state.map_data()
@@ -30,7 +30,7 @@ func run():
 			await create_timer(.2).timeout
 			check(sample.position!=initial,id+" actual atmospheric motion")
 			check(m.state.g==before,id+" atmosphere does not change canonical state")
-	check(designs.size()==28,"28 unique environmental profiles")
+	check(designs.size()==29,"29 unique environmental profiles")
 	m.state.new_case();m.state.choose("AWE-004");m.state.visit("road");m.state.g.x=2;m.state.g.y=6;m.load_map();await process_frame
 	check(m.partner.visible and m.partner.texture.resource_path.ends_with("AWE-004-front.png"),"visible companion uses actual creature artwork instead of an icon")
 	var battle_ids=["relay","reservoir","annex","thirteen"]

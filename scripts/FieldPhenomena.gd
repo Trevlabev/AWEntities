@@ -16,7 +16,9 @@ func _draw():
  if state==null or state.g.battle!=null:return
  var player=Vector2(state.position())*24+Vector2(12,12)
  for row in rows:
-  var p=row.point;var at=Vector2(float(p.x)*24+12,float(p.y)*24+18)
+  var p=row.point
+  if state.g.directExposure.resolved.has(str(state.g.map)+":"+str(p.id)):continue
+  var at=Vector2(float(p.x)*24+12,float(p.y)*24+18)
   var distance=at.distance_to(player)
   if distance>112 or not state.point_available(str(p.id)):continue
   var f=clampf(1.0-distance/130.0,.17,1.0);var t=time+float(p.x+p.y)*.27

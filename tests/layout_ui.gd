@@ -53,7 +53,7 @@ func run():
 	m.render_battle_controls("techniques");await process_frame;await process_frame;buttons_ok(m.battle_controls,"technique selection")
 	m.render_battle_controls("protocol");await process_frame;await process_frame;buttons_ok(m.battle_controls,"protocol procedures")
 	m.render_battle_controls("dossier");await process_frame;await process_frame;buttons_ok(m.battle_controls,"battle dossier")
-	m.state.g.battle=null;m.state.g.party.append(m.state.unit("AWE-007"));m.state.begin_battle("AWE-001","wild","Native QA",false);m.show_battle();await process_frame;await process_frame
+	m.state.g.battle=null;m.state.g.party.append(m.state.owned_unit("AWE-007"));m.state.begin_battle("AWE-001","wild","Native QA",false);m.show_battle();await process_frame;await process_frame
 	buttons_ok(m.battle_controls,"wild battle with switch, bind and withdrawal")
 	m.render_battle_controls("bind");await process_frame;await process_frame;buttons_ok(m.battle_controls,"all anchor choices and bind confirmation")
 	m.show_battle_switch();await process_frame;await process_frame

@@ -39,7 +39,7 @@ func run():
 	check(int(p.pp.get("Hyphal Touch",-1))==s.data.moves["Hyphal Touch"].pp-1,"signature spends exactly one PP")
 	# Genuine committed first action by one partner does not seed another's
 	# repeat bonus, even if both share the same generic attack.
-	var t=State.new();t.choose("AWE-004");t.g.party.append(t.unit("AWE-001"))
+	var t=State.new();t.choose("AWE-004");t.g.party.append(t.owned_unit("AWE-001"))
 	for u in t.g.party:u.hp=100;u.maxHp=100
 	t.begin_battle("AWE-013","wild","Mycelial Network",false);t.g.battle.enemy.hp=200;t.g.battle.enemy.maxHp=200
 	t.action("move","Strike");t.action("switch","1")
@@ -54,13 +54,13 @@ func run():
 	t.g.party[1].hp=40
 	t.action("item","salve")
 	check(tb.last=="" and not tb.recent_repeat and tb.repeat,"item ends consecutive technique chain but preserves research evidence")
-	var forced=State.new();forced.choose("AWE-004");forced.g.party.append(forced.unit("AWE-001"));forced.g.party[0].hp=1
+	var forced=State.new();forced.choose("AWE-004");forced.g.party.append(forced.owned_unit("AWE-001"));forced.g.party[0].hp=1
 	forced.begin_battle("AWE-013","wild","Mycelial Network",false)
 	var f_b=forced.g.battle;forced.action("move","Strike")
 	check(forced.g.battle!=null and forced.g.active==1 and f_b.last=="" and not f_b.recent_repeat,"fainted partner cannot transmit technique chain to replacement")
 	# Existing 0.20 save without the unlocked signature: no lost identity, PP,
 	# injury, level, experience or roster ordering, and original bytes backed up.
-	var old=State.new();old.choose("AWE-004");old.g.party.append(old.unit("AWE-013"))
+	var old=State.new();old.choose("AWE-004");old.g.party.append(old.owned_unit("AWE-013"))
 	var legacy=old.g.party[1];legacy.moves.erase("Hyphal Touch");legacy.hp=13;legacy.level=7;legacy.xp=9;legacy.pp.Strike=2
 	old.g.progressionSchema=1
 	var path="user://partner-signature-legacy-"+str(Time.get_ticks_usec())+".json"

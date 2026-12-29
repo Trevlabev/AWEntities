@@ -6,9 +6,9 @@ func check(ok:bool,msg:String):
 	else:failures+=1;push_error("FAIL "+msg)
 func _initialize():call_deferred("run")
 func run():
-	var s=State.new();s.choose("AWE-004");s.g.reserve.append(s.unit("AWE-007"))
+	var s=State.new();s.choose("AWE-004");s.g.reserve.append(s.owned_unit("AWE-007"))
 	check(s.exchange_partner(0,1) and s.g.party.size()==2 and s.g.reserve.is_empty(),"empty slot admits reserve without duplication")
-	s.g.reserve.append(s.unit("AWE-001"))
+	s.g.reserve.append(s.owned_unit("AWE-001"))
 	check(s.exchange_partner(0,0) and s.g.party[0].id=="AWE-001" and s.g.reserve[0].id=="AWE-004","exchange moves unique partner between rosters")
 	s.g.reserve[0].hp=0
 	check(not s.exchange_partner(0,0),"cannot strand field lead")

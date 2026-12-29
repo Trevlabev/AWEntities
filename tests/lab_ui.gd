@@ -34,7 +34,7 @@ func run():
 	var chosen=m.world.get_node("Objects/Point_starter4/Specimen_starter4")
 	check(not chosen.visible,"assigned specimen removed from its pod")
 	check(m.world.get_node("Objects/Point_starter1/Specimen_starter1").visible and m.world.get_node("Objects/Point_starter7/Specimen_starter7").visible,"other specimens retained")
-	m.state.g.party.append(m.state.unit("AWE-022"));m.state.set_field_lead(1);m.load_map();await process_frame
+	m.state.g.party.append(m.state.owned_unit("AWE-022"));m.state.set_field_lead(1);m.load_map();await process_frame
 	check(not m.world.get_node("Objects/Point_starter4/Specimen_starter4").visible,"assigned pod stays empty after lead switch")
 	check(m.camera.zoom==Vector2(2,2),"normal map camera reliably restored")
 	m.queue_free();await process_frame;quit(1 if failures else 0)

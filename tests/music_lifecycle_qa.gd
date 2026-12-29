@@ -30,7 +30,7 @@ func run():
 	await create_timer(.5).timeout
 	check(actual_track(m,"title"),"title uses exact approved Ogg packet sequence")
 	m.start_case();check(m.state.choose("AWE-004"),"fixture starter selected")
-	m.state.g.party[0]=m.state.unit("AWE-004",14)
+	m.state.g.party[0].merge(m.state.unit("AWE-004",14),true)
 	m.refresh_music();await create_timer(.7).timeout
 	check(actual_track(m,"hq"),"HQ exact regional cue")
 	var hq_pos=position(m)

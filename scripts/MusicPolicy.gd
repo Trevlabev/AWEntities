@@ -5,10 +5,11 @@ const FALLBACK={
 	"starter":"hq","stability":"hq","architecture":"restricted","research":"restricted",
 	"revelation":"restricted","rival_theme":"hq","astral":"restricted","astral_wild":"wild",
 	"intelligence":"astral","unobservable":"astral","astral_guardian":"boss","return":"restricted",
-	"ending":"title"
+	"ending":"title","direct_exposure":"restricted","interstice":"research"
 }
 static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
 	match map_id:
+		"interstice":return "interstice"
 		"reception","orientation","operations","expedition":return "hq"
 		"lab":return "hq" if has_partner else "starter"
 		"archive":return "research"

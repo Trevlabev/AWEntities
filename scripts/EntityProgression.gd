@@ -57,3 +57,18 @@ static func manifested(data:Dictionary,unit:Dictionary)->Dictionary:
 	out.id=d.next;out.maxHp=int(unit.maxHp)+gain;out.hp=clampi(int(unit.hp)+gain,1,int(out.maxHp))
 	var learned=reconcile(data,out)
 	return {"unit":out,"learned":learned,"from":unit.id,"to":out.id}
+
+# LIMINAL II / ECOLOGY: pure award calculation; State commits once on victory.
+static func xp_awards(base: int, finisher: String, start_ids: Array, conscious: Array, participants: Array, share: bool) -> Dictionary:
+	var result := {}
+	if base < 0 or not start_ids.has(finisher) or not conscious.has(finisher):
+		return result
+	var seen := {}
+	for id in start_ids:
+		if seen.has(id):
+			return {}
+		seen[id] = true
+		if conscious.has(id) and (share or id == finisher):
+			result[id] = base if id == finisher or participants.has(id) else floori(base / 2.0)
+	return result
+

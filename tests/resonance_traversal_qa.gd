@@ -22,5 +22,5 @@ func run():
 	# Incompatible lead can use another conscious party partner, or an independently earned artifact relation.
 	var m=State.new();m.choose("AWE-001");m.g.flags.deployed=true;m.visit("road");m.g.x=25;m.g.y=12
 	check(not m.establish_traversal("eastern-span","partner",0),"incompatible lead cannot invent traversal power")
-	m.g.party.append(m.unit("AWE-007"));check(m.establish_traversal("eastern-span","partner",1),"nonlead compatible partner offers traversal equally")
+	m.g.party.append(m.owned_unit("AWE-007"));check(m.establish_traversal("eastern-span","partner",1),"nonlead compatible partner offers traversal equally")
 	print("TRAVERSAL QA FAILURES ",failures);quit(1 if failures else 0)

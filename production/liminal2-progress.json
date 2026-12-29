@@ -1,0 +1,116 @@
+{
+  "baseline": "0a640b3ada90de443a068690c5c8a5b88d9c0831",
+  "scope": "LIMINAL II / ECOLOGY / VESTIBULE, plus RESONANCE Waves III\u2013VI",
+  "status": "0.37.0-alpha milestone release candidate; publish only after exact qualification",
+  "requirements": [
+    {
+      "id": "V-01",
+      "requirement": "Stable individual specimen identities; migration, acquisition, evolution, exchanges",
+      "status": "integrated and native tested",
+      "evidence": "vestibule_identity_qa.gd"
+    },
+    {
+      "id": "E-01",
+      "requirement": "XP Share and participation-derived rewards including duplicates; fresh on, legacy off",
+      "status": "integrated and native tested",
+      "evidence": "ecology_xp_share_qa.gd"
+    },
+    {
+      "id": "E-02",
+      "requirement": "Distinct protagonist-versus-anomaly rituals; physical, psychic, focus, telegraphed reactions; recoverable status; no party damage",
+      "status": "first production slice integrated and native tested",
+      "evidence": "ecology_direct_exposure_qa.gd; ecology_direct_exposure_ui.gd",
+      "remaining": "Other object/spatial entities; unique mechanics; separate artifact ritual; assist tuning and full browser journey"
+    },
+    {
+      "id": "E-03",
+      "requirement": "Separate ordinary creature combat and research; migrate training/carrier/Last Call/guardian and case proof first",
+      "status": "partial",
+      "remaining": "Field evidence replacements for each affected route, no removal of legacy active battles"
+    },
+    {
+      "id": "E-04",
+      "requirement": "Regional autonomous habitat encounters, rarity, deterministic persisted state, opt-out, authored encounters preserved",
+      "status": "pending"
+    },
+    {
+      "id": "E-05",
+      "requirement": "Fully realize 42 illustrated species (32 + ten) and future 65, retain 151 registry; ecology, unique mechanics, move kits and artwork",
+      "status": "pending"
+    },
+    {
+      "id": "E-06",
+      "requirement": "Nonstarter family progression, evolution conditions/branching, ability/technique growth, unique evolution visuals",
+      "status": "pending"
+    },
+    {
+      "id": "V-02",
+      "requirement": "Interstice unlock after training/deployment, safe projection and return, save/load exact origin, no bypass/free healing",
+      "status": "integrated and native/browser tested",
+      "evidence": "vestibule_projection_qa.gd; vestibule_projection_ui.gd; actual browser import/project/reload/return and exported origin record"
+    },
+    {
+      "id": "V-03",
+      "requirement": "Spatial containment map: entrance, console, autonomous/object/spatial habitats, reserve-derived specimen visitors and accessible exchange",
+      "status": "integrated and native tested",
+      "evidence": "Map_interstice.tscn; actual map interactions and stable specimen projection, exchange and deposit"
+    },
+    {
+      "id": "V-04",
+      "requirement": "Distinct animation and interaction per specimen, relationships and one-time containment research, persistent bond and discoveries",
+      "status": "initial six species profiles and actual one-time individual experiments integrated",
+      "remaining": "expanded species-specific animations/experiments and larger habitat paging"
+    },
+    {
+      "id": "V-05",
+      "requirement": "Story onboarding, post-Astral significance, optional audiovisual projection sequence and reduced motion",
+      "status": "first/repeat/reduced-motion projection presentation and The Continuum integrated",
+      "remaining": "post-Astral and Dark Place narrative changes"
+    },
+    {
+      "id": "L-01",
+      "requirement": "Twelve Pines comprehensible investigation, authentic emotional dialogue, witness outcomes, authoritative journal/wayfinding",
+      "status": "pending integrated reconstruction; retain prior LIMINAL"
+    },
+    {
+      "id": "L-02",
+      "requirement": "Channel Zero phase-specific mechanics, transformed arena, original cinematic climax, certification and surviving signal rupture",
+      "status": "pending"
+    },
+    {
+      "id": "L-03",
+      "requirement": "Organic involuntary Astral entry; new chapter, expanded topology, three spatial puzzle mechanisms, original ominous voice, cinematic transition",
+      "status": "pending"
+    },
+    {
+      "id": "L-04",
+      "requirement": "Phantaxis boss and reward Return Switch artifact; debrief and taught artifact ritual; no selectable expedition shortcut",
+      "status": "pending"
+    },
+    {
+      "id": "L-05",
+      "requirement": "Dark Place authored streets/loops/underpass/lost property/station/circuit, Broadcastor confrontation and June agency/reunion",
+      "status": "pending"
+    },
+    {
+      "id": "L-06",
+      "requirement": "Demo closing debrief, personal consequences, future chapter hook, skippable cinematic and semi-cinematic sprite scenes",
+      "status": "pending"
+    },
+    {
+      "id": "F-01",
+      "requirement": "Replace active schematic props only after runtime trace, complete original environment and entity art/animation, render-inspect-correct",
+      "status": "pending larger program; quiet payphone reuses existing authored prop"
+    },
+    {
+      "id": "R-01",
+      "requirement": "Audit new Wave III\u2013VI originals/alternates, retain successful existing tracks; prepare runtime derivatives, actual cue mapping, loop and listening qualification",
+      "status": "two contextual new cues integrated and actual native playback plus three decoder loop cycles; 52 source inventory entries, six distinct WAVs measured; auditory review and remaining tracks pending"
+    },
+    {
+      "id": "Q-01",
+      "requirement": "Continuous native and browser journeys all starters, alternate resolutions, recovery, migration, accessibility, performance, actual visual evidence, versioned release",
+      "status": "native and real browser subsystem journeys qualified; full reconstructed chapter journey not yet implemented"
+    }
+  ]
+}

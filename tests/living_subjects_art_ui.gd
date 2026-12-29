@@ -28,7 +28,7 @@ func run():
   ck(found>0,zone+" actual actor exists")
  m.close_panel()
  for id in ["AWE-010","AWE-013","AWE-028","AWE-037"]:
-  m.state.new_case();m.state.choose("AWE-004");m.state.g.party[0]=m.state.unit(id);m.state.visit("road");m.state.begin_battle(id,"wild","Standard Environment",false)
+  m.state.new_case();m.state.choose("AWE-004");m.state.g.party[0].merge(m.state.unit(id),true);m.state.visit("road");m.state.begin_battle(id,"wild","Standard Environment",false)
   m.load_map();m.show_battle();await process_frame
   var before=JSON.stringify(m.state.g)
   var original=m.ally_view.texture;var enemy=m.enemy_view.texture

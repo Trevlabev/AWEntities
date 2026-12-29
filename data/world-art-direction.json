@@ -1840,5 +1840,123 @@
     "atmosphere": "dust",
     "battle": "dark",
     "floor": "dark-lost-property"
+  },
+  "interstice": {
+    "label": "INTERSTICE",
+    "ink": "#b8cfc4",
+    "tint": "#83ada2",
+    "walls": [],
+    "dressing": [
+      [
+        "ics-column",
+        9,
+        3,
+        47
+      ],
+      [
+        "ics-column",
+        9,
+        9,
+        47
+      ],
+      [
+        "ics-column",
+        19,
+        3,
+        47
+      ],
+      [
+        "ics-column",
+        19,
+        9,
+        47
+      ],
+      [
+        "ics-column",
+        9,
+        13,
+        47
+      ],
+      [
+        "ics-column",
+        19,
+        13,
+        47
+      ],
+      [
+        "ics-observation-screen",
+        19,
+        5,
+        43
+      ],
+      [
+        "ics-observation-screen",
+        19,
+        15,
+        43
+      ],
+      [
+        "ics-observation-screen",
+        19,
+        19,
+        43
+      ],
+      [
+        "ics-terrarium",
+        9,
+        5,
+        43
+      ],
+      [
+        "ics-terrarium",
+        1,
+        5,
+        43
+      ],
+      [
+        "ics-terrarium",
+        1,
+        8,
+        43
+      ],
+      [
+        "astral-folded-structure",
+        9,
+        15,
+        47
+      ],
+      [
+        "astral-suspended-stack",
+        9,
+        19,
+        46
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        5,
+        5
+      ],
+      [
+        23,
+        5
+      ],
+      [
+        5,
+        15
+      ],
+      [
+        23,
+        15
+      ],
+      [
+        14,
+        16
+      ]
+    ],
+    "atmosphere": "motes",
+    "battle": "",
+    "floor": "interstice"
   }
 }

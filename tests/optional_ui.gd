@@ -34,7 +34,7 @@ func run():
 		if n.has_meta("relay_phase"):check(n.text.ends_with(str(int(m.state.data.relayTarget[int(n.get_meta("relay_phase"))]))),"display phase matches committed state")
 	m.state.g.x=int(console.x);m.state.g.y=int(console.y)+1;m.handle(m.state.interact("relay-calibration"));press(m,"CONTINUE");await process_frame
 	check(m.state.relay_status().state=="complete" and m.state.g.credits==25,"native console claims exact reward")
-	m.state.g.party.append(m.state.unit("AWE-007"));m.show_party();await process_frame
+	m.state.g.party.append(m.state.owned_unit("AWE-007"));m.show_party();await process_frame
 	var buttons=m.layer.find_children("*","Button",true,false).filter(func(n):return n.text=="SET LEAD")
 	check(buttons.size()==1,"actual field party control");buttons[0].pressed.emit();await process_frame
 	check(m.state.g.party[0].id=="AWE-007","player selects compatible field lead");press(m,"RETURN")

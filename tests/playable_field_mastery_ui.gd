@@ -21,7 +21,11 @@ func run():
  for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
   var c=Vector2i(p.x,p.y)+d
   if m.state.valid_cell(c,m.state.map_data()) and m.state.point_at(c).is_empty() and m.state.door_at(c).is_empty():m.state.g.x=c.x;m.state.g.y=c.y;break
- m.load_map();m.handle(m.state.interact("wild61"));await process_frame
+ m.load_map()
+ # Legacy active Ringring battle remains fully playable after upgrade.
+ m.state.begin_battle("AWE-061","wild","Standard Environment",false)
+ m.state.g.battle.field_site="motel:wild61";m.state.g.battle.field_rules=2
+ m.show_battle();await process_frame
  ck(m.battle_layer.get_node("EnemyIntent").text.contains("CALL REPEATS"),"Ringring-specific advance forecast")
  ck(m.battle_layer.get_node_or_null("EncounterPhenomenonVisual")!=null,"real Ringring visualization")
  for i in range(2):

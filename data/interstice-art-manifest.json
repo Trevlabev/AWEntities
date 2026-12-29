@@ -1,0 +1,92 @@
+[
+  {
+    "path": "assets/world/dressing/floor-interstice.webp",
+    "width": 1392,
+    "height": 1104,
+    "channels": "RGB",
+    "sha256": "0d5cd460e0906f98426d45ea1d2600f3350db3863c6a0aea1000c3f204d534c8",
+    "provenance": "first-party original Blender production, GreenKappa Labs",
+    "source_generator": "production/interstice/render_floor.py"
+  },
+  {
+    "path": "assets/world/dressing/ics-anchor.png",
+    "width": 326,
+    "height": 309,
+    "channels": "RGBA",
+    "sha256": "70e37b906f060b3855c3f4b8a7703891403a56a46d41e054f08ff370ec12968a",
+    "provenance": "first-party original Blender production, GreenKappa Labs",
+    "source_generator": "production/interstice/render_props.py"
+  },
+  {
+    "path": "assets/world/dressing/ics-column.png",
+    "width": 326,
+    "height": 354,
+    "channels": "RGBA",
+    "sha256": "11af61e3e0eee2113995db801a56b87c413b4b9af153d597eca1497bd524a112",
+    "provenance": "first-party original Blender production, GreenKappa Labs",
+    "source_generator": "production/interstice/render_props.py"
+  },
+  {
+    "path": "assets/world/dressing/ics-console.png",
+    "width": 326,
+    "height": 260,
+    "channels": "RGBA",
+    "sha256": "84a170fa09bf94d090b68ea7bf087f1c22c346e66d5e7df2f94adac7621914f5",
+    "provenance": "first-party original Blender production, GreenKappa Labs",
+    "source_generator": "production/interstice/render_props.py"
+  },
+  {
+    "path": "assets/world/dressing/ics-exchange.png",
+    "width": 384,
+    "height": 318,
+    "channels": "RGBA",
+    "sha256": "0dad62e0979367c9e98f167b416937e07f0b7e7ec0ef7e0190a6c85977565469",
+    "provenance": "first-party original Blender production, GreenKappa Labs",
+    "source_generator": "production/interstice/render_props.py"
+  },
+  {
+    "path": "assets/world/dressing/ics-habitat-pod.png",
+    "width": 384,
+    "height": 291,
+    "channels": "RGBA",
+    "sha256": "03d2617aab0f3b80d4ce59f66dde2aa9c498241c5c11e1f0d6ce2961ad433bbb",
+    "provenance": "first-party original Blender production, GreenKappa Labs",
+    "source_generator": "production/interstice/render_props.py"
+  },
+  {
+    "path": "assets/world/dressing/ics-object-plinth.png",
+    "width": 326,
+    "height": 317,
+    "channels": "RGBA",
+    "sha256": "2a3d4c6c3881949b6d6a3543d77b67c2dca995485a3997f6fab8895a09098e61",
+    "provenance": "first-party original Blender production, GreenKappa Labs",
+    "source_generator": "production/interstice/render_props.py"
+  },
+  {
+    "path": "assets/world/dressing/ics-observation-screen.png",
+    "width": 384,
+    "height": 297,
+    "channels": "RGBA",
+    "sha256": "89cabb119c9a5630e6ea1c667d602a2022596a4756ae21ba2f42b1e1aa79771d",
+    "provenance": "first-party original Blender production, GreenKappa Labs",
+    "source_generator": "production/interstice/render_props.py"
+  },
+  {
+    "path": "assets/world/dressing/ics-specimen-terminal.png",
+    "width": 326,
+    "height": 324,
+    "channels": "RGBA",
+    "sha256": "b76dfca08dcf0393488d6733ba0cde1eafc41fc7d747e5c454b52b7491186557",
+    "provenance": "first-party original Blender production, GreenKappa Labs",
+    "source_generator": "production/interstice/render_props.py"
+  },
+  {
+    "path": "assets/world/dressing/ics-terrarium.png",
+    "width": 384,
+    "height": 260,
+    "channels": "RGBA",
+    "sha256": "fe94bf8cf0516cdaf9272bbd9a6e95a2d80cb9a6ee83c876a7494261eea43be8",
+    "provenance": "first-party original Blender production, GreenKappa Labs",
+    "source_generator": "production/interstice/render_props.py"
+  }
+]

@@ -11,8 +11,11 @@ func press(parent,caption):
 	await process_frame
 func run():
 	var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
-	m.start_case();m.state.choose("AWE-004");m.state.g.reserve.append(m.state.unit("AWE-007"));m.show_party();await process_frame
+	m.start_case();m.state.choose("AWE-004");m.state.g.reserve.append(m.state.owned_unit("AWE-007"));m.show_party();await process_frame
+	await press(m.layer,"XP SHARE: ON");check(not m.state.g.xpShare,"visible XP share toggles off")
+	await press(m.layer,"XP SHARE: OFF");check(m.state.g.xpShare,"visible XP share toggles on")
 	await press(m.layer,"DETAILS")
+	check(m.layer.find_children("*","Label",true,false).any(func(n):return n.text.contains(str(m.state.g.party[0].specimen_id))),"profile exposes stable specimen identity")
 	check(m.layer.find_children("*","Label",true,false).any(func(n):return n.text.contains("Tessellate") and n.text.contains("PP")),"actual detail screen displays owned techniques")
 	await press(m.layer,"BACK");await press(m.layer,"RESERVE");await press(m.layer,"Facet")
 	await press(m.layer,"MOVE TO PARTY");await press(m.layer,"ADD TO EMPTY SLOT")

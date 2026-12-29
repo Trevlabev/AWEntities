@@ -11,7 +11,12 @@ func setup(site:Array,mode:String,starter="AWE-004")->State:
  for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
   var c=Vector2i(p.x,p.y)+d
   if s.valid_cell(c,s.map_data()) and s.point_at(c).is_empty() and s.door_at(c).is_empty():s.g.x=c.x;s.g.y=c.y;break
- ck(s.interact(site[1]).get("kind")=="battle","actual "+str(site)+" approach")
+ if site==["motel","wild61"]:
+  # The current payphone is a direct ritual. Preserve this exact pre-migration
+  # authored encounter as an in-progress legacy compatibility fixture.
+  ck(s.begin_battle("AWE-061","wild","Standard Environment",false),"legacy Ringring encounter restored")
+  s.g.battle.field_site="motel:wild61";s.g.battle.field_rules=2
+ else:ck(s.interact(site[1]).get("kind")=="battle","actual "+str(site)+" approach")
  return s
 func run():
  var site=["road","wild10"]

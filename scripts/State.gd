@@ -1,4 +1,7 @@
 extends RefCounted
+const Interstice=preload("res://scripts/IntersticeRules.gd")
+const DirectExposure=preload("res://scripts/DirectExposure.gd")
+const Specimens=preload("res://scripts/SpecimenIdentity.gd")
 const RecruitAppearance=preload("res://scripts/RecruitAppearance.gd")
 const Liminal=preload("res://scripts/LiminalChapter.gd")
 # Native state authority. All presentation consumes committed state.
@@ -98,6 +101,9 @@ func _init():
 func new_case():
 	cancel_starter_experiment()
 	g = data.initial.duplicate(true)
+	g.vestibule=Specimens.fresh()
+	g.directExposure=DirectExposure.fresh()
+	g.xpShare=true
 	g.supplies=INITIAL_SUPPLIES.duplicate(true)
 	g.liminalChapter=Liminal.fresh()
 	g.progressionSchema=2
@@ -127,8 +133,11 @@ func new_case():
 	g.witnessCase={"offered":false,"choice":null,"reported":false}
 	last_message = "Report to Personnel & Training."
 func set_difficulty(mode:String)->bool:
-	if g.battle!=null or not Difficulty.MODES.has(mode):return false
+	if direct_exposure_active() or g.battle!=null or not Difficulty.MODES.has(mode):return false
 	g.difficulty=mode;return true
+func set_xp_share(enabled:bool)->bool:
+	if direct_exposure_active() or g.battle!=null:return false
+	g.xpShare=enabled;return true
 func note(text: String) -> Dictionary:
 	last_message = text
 	g.log.append(text)
@@ -187,12 +196,15 @@ func visit(map_id: String):
 	cancel_starter_experiment();g.map=map_id
 	if not g.visited.has(map_id):g.visited.append(map_id)
 func step(dx: int,dy: int) -> bool:
-	if g.battle!=null or elevator_in_transit() or lab_intro_pending() or abs(dx)+abs(dy)!=1:return false
+	if direct_exposure_active() or g.battle!=null or elevator_in_transit() or lab_intro_pending() or abs(dx)+abs(dy)!=1:return false
 	var p=position()+Vector2i(dx,dy)
 	g.dir="right" if dx>0 else "left" if dx<0 else "down" if dy>0 else "up"
 	if not valid_cell(p,map_data()):
 		if g.map=="annex" and p==Vector2i(9,6) and not flag("annexSolved"):note("The shutter holds. Align the three seals first.")
 		return false
+	if g.map==Interstice.MAP:
+		if not point_at(p).is_empty():return false
+		g.x=p.x;g.y=p.y;return true
 	var door=door_at(p)
 	if not door.is_empty():
 		if g.map=="dark_street" and door.to=="dark_station" and liminal_strict() and g.liminalChapter.loop==0 and flag("darkPhone") and flag("darkTicket"):
@@ -228,6 +240,8 @@ func field_objectives(holding_postcard:bool=false)->Array:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return []
 	var ids=[];var exits=[];var optional=[];var optional_exits=[]
 	match str(g.map):
+		"interstice":
+			ids=["interstice-return"];optional=["interstice-exchange","interstice-autonomous","interstice-object","interstice-spatial","interstice-resonance"]
 		"reception":
 			if not flag("register"):ids=["register"]
 			elif g.orientationDebrief==null and not g.visited.has("lab") and not g.observations.has(Reception.CLOCK):ids=[Reception.CLOCK]
@@ -504,14 +518,21 @@ func unit(id: String,level=5) -> Dictionary:
 	var u=data.units[id].duplicate(true);u.level=level
 	Progression.reconcile(data,u)
 	return u
+# Owned-unit construction is only for an actual starter/capture commit.
+# Enemy and preview construction uses unit() and never consumes an identity.
+func owned_unit(id:String,level=5)->Dictionary:
+	var u=unit(id,level)
+	if not Specimens.assign(g,u):return {}
+	return u
 func partner_stats(u:Dictionary)->Dictionary:
 	return Progression.stats(data,u)
 func manifestation_details(index:int,in_reserve=false)->Dictionary:
 	var roster=g.reserve if in_reserve else g.party
 	if index<0 or index>=roster.size():return {"ready":false,"next":"","minimum":0}
-	var d=Progression.manifestation(data,roster[index]);d.ready=d.ready and g.battle==null
+	var d=Progression.manifestation(data,roster[index]);d.ready=d.ready and g.battle==null and not direct_exposure_active()
 	return d
 func manifest_partner(index:int,in_reserve=false)->Dictionary:
+	if direct_exposure_active():return {"ok":false}
 	if not manifestation_details(index,in_reserve).ready:return {"ok":false}
 	var roster=g.reserve if in_reserve else g.party;var p=roster[index]
 	var m=Progression.manifested(data,p)
@@ -577,15 +598,17 @@ func meet_starter(id:String,choice:String)->Dictionary:
 func choose(id: String) -> bool:
 	if lab_intro_pending():return false
 	if not g.party.is_empty() or not data.starters.has(id):return false
-	cancel_starter_experiment();g.party.append(unit(id));learn(id,1,true);g.flags.starter=true;note(data.entities[id].name+" is now your partner.");return true
+	var u=owned_unit(id)
+	if u.is_empty():return false
+	cancel_starter_experiment();g.party.append(u);learn(id,1,true);g.flags.starter=true;note(data.entities[id].name+" is now your partner.");return true
 func set_field_lead(index:int)->bool:
-	if g.battle!=null or index<0 or index>=g.party.size() or g.party[index].hp<=0:return false
+	if direct_exposure_active() or g.battle!=null or index<0 or index>=g.party.size() or g.party[index].hp<=0:return false
 	if index==0:return true
 	var selected=g.party.pop_at(index);g.party.push_front(selected);g.active=0
 	note(data.entities[selected.id].name+" is now your field lead.")
 	return true
 func exchange_partner(reserve_index:int,party_index:int)->bool:
-	if g.battle!=null or reserve_index<0 or reserve_index>=g.reserve.size():return false
+	if direct_exposure_active() or g.battle!=null or reserve_index<0 or reserve_index>=g.reserve.size():return false
 	if party_index<0 or party_index>g.party.size() or party_index>=6:return false
 	var chosen=g.reserve[reserve_index]
 	if party_index==g.party.size():
@@ -597,7 +620,23 @@ func exchange_partner(reserve_index:int,party_index:int)->bool:
 		var old=g.party[party_index];g.party[party_index]=chosen;g.reserve[reserve_index]=old
 	note(data.entities[chosen.id].name+" joined the active party.")
 	return true
+func deposit_partner(index:int)->bool:
+	# Physical containment workflow, not destruction or a second roster.
+	if g.map!=Interstice.MAP or g.vestibule.projection==null or direct_exposure_active() or g.battle!=null or g.party.size()<=1 or index<0 or index>=g.party.size():return false
+	var remaining=g.party.duplicate()
+	var moved=remaining.pop_at(index)
+	if remaining[0].hp<=0:
+		var substitute=-1
+		for i in range(remaining.size()):
+			if remaining[i].hp>0:substitute=i;break
+		if substitute<0:return false
+		remaining.push_front(remaining.pop_at(substitute))
+	g.party=remaining;g.reserve.append(moved);g.active=0
+	note(data.entities[moved.id].name+" has returned to its Interstice habitat.")
+	return true
+
 func recover():
+	if g.map==Interstice.MAP or direct_exposure_active():return
 	for p in g.party+g.reserve:p.hp=p.maxHp;p.pp={}
 	for k in g.anchors:g.anchors[k]=maxi(int(g.anchors[k]),5 if k=="Standard" else 1)
 func supply_details(id:String,index:int)->Dictionary:
@@ -635,7 +674,7 @@ func consume_supply(id:String,index:int)->Dictionary:
 	g.supplies[id]-=1
 	return {"ok":true,"name":d.name,"healed":healed}
 func use_supply(id:String,index:int)->Dictionary:
-	if g.battle!=null:return {"ok":false}
+	if direct_exposure_active() or g.battle!=null:return {"ok":false}
 	var r=consume_supply(id,index)
 	if r.ok:note(r.name+" used on "+data.entities[g.party[index].id].name+".")
 	return r
@@ -777,7 +816,7 @@ func reception_rhea()->Dictionary:
 func recruit_appearance()->Dictionary:
 	return RecruitAppearance.normalize(g.recruitAppearance) if RecruitAppearance.valid(g.get("recruitAppearance")) else RecruitAppearance.default()
 func set_recruit_appearance(profile:Variant)->bool:
-	if g.battle!=null or not RecruitAppearance.valid(profile):return false
+	if direct_exposure_active() or g.battle!=null or not RecruitAppearance.valid(profile):return false
 	g.recruitAppearance=RecruitAppearance.normalize(profile);return true
 func register_recruit(name_in:String,profile:Variant=null)->Dictionary:
 	if flag("register") or g.battle!=null or g.map!="reception" or not nearby("register"):return {"ok":false}
@@ -1232,6 +1271,7 @@ func realm_interaction(id:String)->Dictionary:
 			return {"kind":"darkResolution","message":realm_story.dark.resolution,"can_silence":flag("darkSignal")}
 	return {}
 func room_objective()->String:
+	if g.map==Interstice.MAP:return "Meet reserve specimens, exchange your party, or return through the anchor."
 	if LastCall.is_map(str(g.map)):return LastCall.objective(g)
 	if g.map=="relay" and g.lastCall.accepted and not g.lastCall.reported:return LastCall.objective(g)
 	if liminal_strict() and flag("resolved") and not g.liminalChapter.mara:
@@ -1334,11 +1374,14 @@ func recording_interaction(id:String,r:Dictionary)->Dictionary:
 		if not growth.is_empty():r.pages.append({"speaker":"PARTNER RECORD","role":"","text":growth});note(growth)
 	return r
 func field_phenomenon_details(id:String)->Dictionary:
-	if g.battle!=null or not flag("deployed") or g.party.is_empty() or g.party[0].hp<=0 or not nearby(id):return {}
+	if direct_exposure_active() or g.battle!=null or not flag("deployed") or g.party.is_empty() or g.party[0].hp<=0 or not nearby(id):return {}
 	var points=map_data().points.filter(func(p):return p.id==id and p.kind=="wild")
 	if points.is_empty() or not field_phenomena.has(points[0].entity):return {}
 	var entity=str(points[0].entity);var d=field_phenomena[entity].duplicate(true);var key=str(g.map)+":"+id
 	d.entity=entity;d.id=id;d.key=key;d.name=data.entities[entity].name;d.preparation=d.prep;d.recorded=g.fieldReadings.has(key);d.used=g.fieldReadings.get(key,{}).get("used",false)
+	if DirectExposure.SITES.has(key):
+		if g.directExposure.resolved.has(key):return {}
+		d.hint="Ground before answering; attune to the repeated tone, anchor the receiver, then seal the relation. This is a direct ritual, not partner combat."
 	return d
 func read_field_phenomenon(id:String)->Dictionary:
 	var d=field_phenomenon_details(id)
@@ -1446,12 +1489,21 @@ func field_board_message()->String:
 	return text
 
 func interact(id: String) -> Dictionary:
+	if direct_exposure_active():return {}
 	if elevator_in_transit() or lab_intro_pending():return {}
 	if g.battle!=null or not point_available(id):return {}
 	var p:Dictionary={}
 	for candidate in map_data().points:
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
+	if g.map==Interstice.MAP:
+		match id:
+			"interstice-exchange":return {"kind":"intersticeExchange"}
+			"interstice-return":return {"kind":"intersticeReturn"}
+			"interstice-resonance":return note("The instruments hold a quiet interval. Your body remains at the anchored world position; your partners are not healed simply because you are here.")
+		for zone in Interstice.ZONES:
+			if id==Interstice.ZONES[zone].point:return {"kind":"intersticeHabitat","zone":zone}
+		return {}
 	if id in LastCall.POINTS:return last_call_interaction(id)
 	if id=="rhea-thirteen":
 		var lines=["Listen. It’s quiet. I’d almost forgotten what a quiet room sounds like."]
@@ -1593,6 +1645,7 @@ func interact(id: String) -> Dictionary:
 		"deploy":
 			var first=not flag("deployed")
 			g.flags.deployed=true;recover()
+			if Interstice.cleared(g):g.vestibule.unlocked=true
 			var r=dialogue(id)
 			if first:
 				r.pages=assignment_definition.pages.duplicate(true)
@@ -1718,6 +1771,11 @@ func interact(id: String) -> Dictionary:
 		if not g.party.is_empty():return note("Your compatibility assignment is already established.")
 		return {"kind":"starter","entity":p.entity,"message":data.entities[p.entity].concept}
 	if id.begins_with("wild"):
+		var exposure_site=str(g.map)+":"+id
+		if DirectExposure.SITES.has(exposure_site):
+			if g.directExposure.resolved.has(exposure_site):return note("The payphone is quiet. Your partner has left the repeating call behind.")
+			if not flag("deployed") or g.party.is_empty():return note("Complete deployment before approaching the receiver.")
+			return {"kind":"directExposureOffer","site":exposure_site,"message":DirectExposure.SITES[exposure_site].intro}
 		if g.party.is_empty():return note("You need a partner before entering containment.")
 		var a=data.entities[p.entity].affinities
 		var field="Astral Plane" if str(g.map).begins_with("astral") else "Encroaching Darkness" if str(g.map).begins_with("dark_") else "Threshold Intersection" if g.map=="thirteen" or a.has("Threshold") else "Broadcast Interference" if a.has("Memetic") else "Mycelial Network" if a.has("Mold") else "Encroaching Darkness" if a.has("Darkness") else "Standard Environment"
@@ -1992,8 +2050,98 @@ func resolve(choice: String) -> bool:
 	var option=climax_definition.options.filter(func(o):return o.id==choice)[0]
 	note(option.outcome)
 	return true
+func projection_available()->bool:
+	return Interstice.available(g,data,traversal_definitions)
+func project_to_interstice()->Dictionary:
+	if not projection_available():return {"ok":false,"message":"Projection is unavailable during an encounter, active experiment or unsafe position."}
+	var first=not g.vestibule.first_visit
+	g.vestibule.unlocked=true
+	g.vestibule.projection={"map":str(g.map),"x":int(g.x),"y":int(g.y),"dir":str(g.dir)}
+	g.vestibule.first_visit=true;g.map=Interstice.MAP;g.x=Interstice.ARRIVAL.x;g.y=Interstice.ARRIVAL.y;g.dir="up"
+	note("Physical relation anchored. Welcome to the Interstice." if first else "Physical relation anchored.")
+	return {"ok":true,"first":first}
+func return_from_interstice()->Dictionary:
+	if g.map!=Interstice.MAP or g.vestibule.projection==null or not Interstice.valid(g,data,traversal_definitions):return {"ok":false,"message":"The physical anchor cannot be verified. Your record is preserved."}
+	var a=g.vestibule.projection
+	g.map=a.map;g.x=int(a.x);g.y=int(a.y);g.dir=a.dir;g.vestibule.projection=null
+	note("Physical relation restored.")
+	return {"ok":true}
+func interstice_specimens(zone:String)->Array:
+	if not Interstice.ZONES.has(zone):return []
+	var rows=[]
+	for u in g.reserve:
+		if Interstice.zone(data,str(u.id))!=zone:continue
+		var d=Interstice.EXPERIMENTS.get(u.id,{})
+		rows.append({"specimen_id":u.specimen_id,"species":u.id,"name":data.entities[u.id].name,"bond":u.ics.bond,"discoveries":u.ics.discoveries.duplicate(),"profile":d.duplicate(true)})
+	rows.sort_custom(func(a,b):return a.specimen_id<b.specimen_id)
+	return rows
+func interstice_reserve_index(sid:String)->int:
+	for index in range(g.reserve.size()):
+		if g.reserve[index].specimen_id==sid:return index
+	return -1
+func interstice_experiment(sid:String,record:String)->Dictionary:
+	if g.map!=Interstice.MAP or g.vestibule.projection==null or g.battle!=null:return {"ok":false}
+	var index=interstice_reserve_index(sid)
+	if index<0:return {"ok":false}
+	var u=g.reserve[index];var d=Interstice.EXPERIMENTS.get(u.id,{})
+	if d.is_empty() or d.id!=record or not nearby(Interstice.ZONES[d.zone].point) or u.ics.discoveries.has(record):return {"ok":false}
+	var proof="ics_"+record;var prior=bool(g.research.get(u.id,{}).get("proof",{}).get(proof,false))
+	u.ics.discoveries.append(record);u.ics.bond=mini(100,int(u.ics.bond)+int(d.gain))
+	learn(u.id,0 if prior else 1,true);g.research[u.id].proof[proof]=true
+	note(d.response)
+	return {"ok":true,"message":d.response,"bond":u.ics.bond,"species_research":not prior}
+
+func direct_exposure_active()->bool:return g.get("directExposure",{}).get("active")!=null
+func start_direct_exposure(site:String)->Dictionary:
+	if direct_exposure_active() or g.battle!=null or not DirectExposure.SITES.has(site) or g.directExposure.resolved.has(site) or not flag("deployed") or g.party.is_empty() or elevator_in_transit() or lab_intro_pending():return {}
+	var parts=site.split(":")
+	if parts[0]!=g.map or not nearby(parts[1]):return {}
+	var p=map_data().points.filter(func(q):return q.id==parts[1])
+	if p.size()!=1 or abs(int(p[0].x)-int(g.x))+abs(int(p[0].y)-int(g.y))!=1:return {}
+	var candidate={"site":site,"actions":[]}
+	g.directExposure.active=candidate
+	learn(DirectExposure.SITES[site].species)
+	return {"ok":true,"kind":"directExposure"}
+func direct_exposure_details()->Dictionary:
+	if not direct_exposure_active():return {}
+	var a=g.directExposure.active
+	var p=DirectExposure.SITES[a.site]
+	var n=DirectExposure.replay(a)
+	if n.is_empty() or n.status!="active":return {}
+	var hazard=p.hazards[int(n.turn)%p.hazards.size()]
+	n.site=a.site;n.name=p.name;n.species=p.species;n.next=p.sequence[int(n.step)];n.clue=p.clues[int(n.step)];n.hazard=hazard[0];n.damage=hazard[1];n.total=p.sequence.size()
+	return n
+func direct_exposure_action(action_id:String)->Dictionary:
+	if not direct_exposure_active() or not DirectExposure.valid(g,data):return {"ok":false}
+	var a=g.directExposure.active
+	var s=DirectExposure.replay(a);var p=DirectExposure.SITES[a.site];var n=DirectExposure.turn(s,p,action_id)
+	if n.is_empty():return {"ok":false}
+	if n.status=="active":
+		a.actions.append(action_id)
+		return {"ok":true,"status":"active","message":n.feedback}
+	if n.status=="bound":
+		var u=owned_unit(p.species,4)
+		if u.is_empty():return {"ok":false}
+		var destination="party" if g.party.size()<6 else "reserve"
+		if destination=="party":g.party.append(u)
+		else:g.reserve.append(u)
+		learn(p.species,2,true)
+		g.research[p.species].proof.direct_ritual=true
+		g.directExposure.resolved[a.site]=u.specimen_id
+		g.directExposure.active=null
+		note("Ringring accepts the anchor. The repeating call falls quiet. Bound partner sent to "+destination+".")
+		return {"ok":true,"status":"bound","destination":destination,"specimen":u.specimen_id,"message":last_message}
+	g.directExposure.active=null
+	if n.status=="blackout":
+		var safe=Vector2i(p.safe[0],p.safe[1])
+		if valid_cell(safe,map_data()) and point_at(safe).is_empty() and door_at(safe).is_empty():g.x=safe.x;g.y=safe.y;g.dir="right"
+		note("Mara helps you back to the lobby. The call is still repeating. Your partners and investigation are untouched.")
+	else:note("You step back from the receiver. Nothing was bound.")
+	return {"ok":true,"status":n.status,"message":last_message}
+
 func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
-	if g.battle!=null:return false
+	if g.map==Interstice.MAP:return false
+	if direct_exposure_active() or g.battle!=null:return false
 	var active=-1
 	for i in range(g.party.size()):
 		if g.party[i].hp>0:active=i;break
@@ -2003,6 +2151,9 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	if kind=="boss":e.hp=48;e.maxHp=48
 	elif kind=="rival":e.hp=29;e.maxHp=29
 	g.battle={"enemy":e,"trainer":trainer,"kind":kind,"field":field,"turn":0,"observed":false,"synced":false,"suppressed":false,"guard":false,"scanned":false,"repeat":false,"last":"","marked":false,"feared":false,"charging":false,"status":Rules.STATUSES.duplicate(true),"difficulty":g.difficulty,"recent_repeat":false, "first_hits":[],"enemy_queue":[],"opponent_count":1,"opponent_index":0,"defeated":[],"phase":1,"phase_cap":2 if kind=="boss" else 1,"modern":false}
+	g.battle.xp_members=g.party.map(func(u):return str(u.specimen_id))
+	g.battle.xp_participants=[str(g.party[active].specimen_id)]
+	g.battle.xp_share=g.xpShare
 	note("Encounter: "+data.entities[id].name)
 	return true
 func begin_rival_rematch()->bool:
@@ -2121,6 +2272,15 @@ func victory(bound=false)->Dictionary:
 	var experience=(5 if bound else 8)+additional*4
 	var credit_reward=(5 if bound else 10)+additional*5
 	var growth=Progression.award(data,p,experience);p.merge(growth.unit,true)
+	var team_awards=[]
+	var conscious=g.party.filter(func(u):return int(u.hp)>0).map(func(u):return str(u.specimen_id))
+	var amounts=Progression.xp_awards(experience,str(p.specimen_id),b.get("xp_members",[]),conscious,b.get("xp_participants",[]),b.get("xp_share",false))
+	for member in g.party:
+		var sid=str(member.specimen_id)
+		var amount=int(amounts.get(sid,0))
+		if sid==p.specimen_id or amount<=0:continue
+		var award=Progression.award(data,member,amount);member.merge(award.unit,true)
+		team_awards.append({"specimen_id":sid,"name":data.entities[member.id].name,"xp":amount,"level_before":award.level_before,"level_after":award.level_after,"learned":award.learned})
 	var level_before=int(growth.level_before)
 	if ["training","rival","boss"].has(b.kind):g.flags[b.kind]=true
 	if b.kind=="rival":g.rheaEvaluation="won"
@@ -2129,7 +2289,10 @@ func victory(bound=false)->Dictionary:
 		g.flags.darkFiled=true;g.realmChoices.dark="confront";credit_reward+=35
 	g.credits+=credit_reward;g.battle=null
 	note("The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "Encounter resolved. Procedure complete.")
-	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","bound":bound,"xp":experience,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p).ready}
+	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","bound":bound,"xp":experience,"team_xp":team_awards,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p).ready}
+func mark_battle_participant(b:Dictionary,index:int):
+	var sid=str(g.party[index].specimen_id)
+	if b.get("xp_members",[]).has(sid) and not b.xp_participants.has(sid):b.xp_participants.append(sid)
 func break_technique_chain(b:Dictionary):
 	if b.kind=="last_call":b.last_call.chain=0
 	# This is consecutive active-partner history, not accumulated research.
@@ -2188,7 +2351,7 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	if p.hp==0:
 		for i in range(g.party.size()):
 			if g.party[i].hp>0:
-				g.active=i;b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
+				g.active=i;mark_battle_participant(b,i);b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
 				if b.has("calibration_step"):b.calibration_step=0
 				return present
 		g.battle=null
@@ -2254,7 +2417,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	if kind=="switch":
 		var i=int(arg)
 		if i<0 or i>=g.party.size() or i==g.active or g.party[i].hp<=0:return {"ok":false}
-		prepare_turn(b);g.active=i;b.guard=false;b.status.guard=0;b.observed=false;break_technique_chain(b)
+		prepare_turn(b);g.active=i;mark_battle_participant(b,i);b.guard=false;b.status.guard=0;b.observed=false;break_technique_chain(b)
 		if b.has("calibration_step"):b.calibration_step=0
 		return enemy_turn("Partner switched",false,announced)
 	if kind=="item":
@@ -2269,13 +2432,17 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		if b.trainer or int(g.anchors.get(arg,0))<=0 or chance<=0:note("Protocol blocked: "+e.hint);return {"ok":false}
 		g.anchors[arg]-=1
 		if (randf() if roll<0 else roll)<chance:
-			var u=unit(e.id,b.enemy.level);u.hp=maxi(1,int(b.enemy.hp))
+			var u=owned_unit(e.id,b.enemy.level)
+			if u.is_empty():
+				g.anchors[arg]+=1;return {"ok":false}
+			u.hp=maxi(1,int(b.enemy.hp))
 			var destination="party" if g.party.size()<6 else "reserve"
 			if destination=="party":g.party.append(u)
 			else:g.reserve.append(u)
 			learn(e.id,1,true);var result=victory(true);result.bound_destination=destination
 			var signature=Progression.signature(data,str(u.id))
 			result.bound_signature=signature if u.moves.has(signature) else ""
+			result.bound_specimen_id=u.specimen_id
 			result.binding_chance=chance;result.binding_aligned=aligned;return result
 		learn(e.id,1);prepare_turn(b);break_technique_chain(b);var rejection=enemy_turn("Anchor rejected. Research advanced",false,announced);rejection.binding_chance=chance;rejection.binding_aligned=aligned;return rejection
 	if kind!="move" or not data.moves.has(arg) or (not p.moves.has(arg) and not ["Observe","Reconcile","Scan Field","Guard"].has(arg)):return {"ok":false}
@@ -2342,6 +2509,7 @@ func commit_portable_record(staged:Dictionary,path=SAVE_PATH)->bool:
 	if not save_case(path):g=previous;return false
 	note("Portable record restored.");return true
 func save_case(path=SAVE_PATH)->bool:
+	if not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions):return false
 	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if f==null:return false
 	f.store_string(JSON.stringify({"native_version":1,"case":g}));f.close()
@@ -2350,6 +2518,8 @@ func save_case(path=SAVE_PATH)->bool:
 		# New guest-room IDs are additive but old runtimes do not know them.
 		# Keep the pre-expansion save byte-for-byte before its first upgrade.
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("vestibule") and not FileAccess.file_exists(path+".pre-vestibule"):
+			if DirAccess.copy_absolute(to,to+".pre-vestibule")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("liminalChapter") and not FileAccess.file_exists(path+".pre-liminal-chapters"):
 			if DirAccess.copy_absolute(to,to+".pre-liminal-chapters")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("realmChoices") and not FileAccess.file_exists(path+".pre-realm-levels"):
@@ -2534,11 +2704,28 @@ func load_case(path=SAVE_PATH)->bool:
 			if not data.moves.has(name) or not (value is int or value is float) or value!=int(value) or value<0 or value>int(data.moves[name].get("pp",99)):return false
 			u.pp[name]=int(value)
 		Progression.reconcile(data,u)
+	if not Specimens.migrate(c):return false
+	if not c.has("directExposure"):c.directExposure=DirectExposure.fresh()
+	if not DirectExposure.valid(c,data):return false
+	if not Interstice.valid(c,data,traversal_definitions):return false
+	# Older deployed records unlock the existing relation without replaying training.
+	if Interstice.cleared(c):c.vestibule.unlocked=true
+	var legacy_share=not c.has("xpShare")
+	if legacy_share:c.xpShare=false
+	if not c.xpShare is bool:return false
 	c.progressionSchema=2
 	if c.battle!=null:
 		var b=c.battle
 		if not b is Dictionary or not b.get("enemy") is Dictionary or not data.entities.has(b.enemy.get("id")):return false
 		if not Phenomena.valid(b,str(c.map)):return false
+		var member_ids=c.party.map(func(u):return str(u.specimen_id))
+		if legacy_share and not b.has("xp_members") and not b.has("xp_participants") and not b.has("xp_share"):
+			b.xp_members=member_ids.duplicate();b.xp_participants=[];b.xp_share=false
+		if not b.get("xp_members") is Array or b.xp_members!=member_ids or not b.get("xp_participants") is Array or not b.get("xp_share") is bool or b.xp_share!=c.xpShare:return false
+		var seen_participants=[]
+		for sid in b.xp_participants:
+			if not sid is String or not member_ids.has(sid) or seen_participants.has(sid):return false
+			seen_participants.append(sid)
 		if b.kind=="astral_guardian" and (c.map!="astral" or b.enemy.id!="AWE-110" or not b.get("trainer",false) or not c.liminalChapter.lens or c.liminalChapter.guardian!=null or not c.flags.get("astralWest",false) or not c.flags.get("astralEast",false)):return false
 		if b.has("calibration_step"):
 			var stage=b.calibration_step

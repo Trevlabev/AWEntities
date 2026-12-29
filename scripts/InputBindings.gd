@@ -1,8 +1,8 @@
 extends RefCounted
 # Explicit central action registry. Physical key bindings are preserved from
 # established builds; controller and keyboard now share one named vocabulary.
-const KEYS={"field_left":[KEY_A,KEY_LEFT],"field_right":[KEY_D,KEY_RIGHT],"field_up":[KEY_W,KEY_UP],"field_down":[KEY_S,KEY_DOWN],"field_confirm":[KEY_E,KEY_SPACE,KEY_ENTER],"field_cancel":[KEY_ESCAPE,KEY_BACKSPACE],"field_terminal":[KEY_TAB],"field_partner":[KEY_Q],"field_sprint":[KEY_SHIFT],"field_cases":[KEY_J],"field_party":[KEY_P],"field_kit":[KEY_I],"field_map":[KEY_L],"field_audio":[KEY_M],"field_fullscreen":[KEY_F11]}
-const JOY={"field_left":[JOY_BUTTON_DPAD_LEFT],"field_right":[JOY_BUTTON_DPAD_RIGHT],"field_up":[JOY_BUTTON_DPAD_UP],"field_down":[JOY_BUTTON_DPAD_DOWN],"field_confirm":[JOY_BUTTON_A],"field_cancel":[JOY_BUTTON_B],"field_terminal":[JOY_BUTTON_START],"field_partner":[JOY_BUTTON_X],"field_sprint":[JOY_BUTTON_LEFT_SHOULDER]}
+const KEYS={"field_left":[KEY_A,KEY_LEFT],"field_right":[KEY_D,KEY_RIGHT],"field_up":[KEY_W,KEY_UP],"field_down":[KEY_S,KEY_DOWN],"field_confirm":[KEY_E,KEY_SPACE,KEY_ENTER],"field_cancel":[KEY_ESCAPE,KEY_BACKSPACE],"field_terminal":[KEY_TAB],"field_partner":[KEY_Q],"field_sprint":[KEY_SHIFT],"field_cases":[KEY_J],"field_party":[KEY_P],"field_kit":[KEY_I],"field_map":[KEY_L],"field_audio":[KEY_M],"field_projection":[KEY_V],"field_fullscreen":[KEY_F11]}
+const JOY={"field_left":[JOY_BUTTON_DPAD_LEFT],"field_right":[JOY_BUTTON_DPAD_RIGHT],"field_up":[JOY_BUTTON_DPAD_UP],"field_down":[JOY_BUTTON_DPAD_DOWN],"field_confirm":[JOY_BUTTON_A],"field_cancel":[JOY_BUTTON_B],"field_terminal":[JOY_BUTTON_START],"field_partner":[JOY_BUTTON_X],"field_sprint":[JOY_BUTTON_LEFT_SHOULDER],"field_projection":[JOY_BUTTON_RIGHT_SHOULDER]}
 static func install():
 	for action in KEYS:
 		if InputMap.has_action(action):continue

@@ -28,7 +28,7 @@ func fight(s):
 	check(tries<40,"battle resolves")
 func _initialize():
 	var s=State.new()
-	check(s.data.maps.size()==28 and s.data.maps.has("dark_lost_property") and s.data.maps.has("listening_gorge") and s.data.maps.has("listening_vault") and s.data.entities.size()==151,"recovered reference, guest rooms, expeditions and two connected listening house maps")
+	check(s.data.maps.size()==29 and s.data.maps.has("interstice") and s.data.maps.has("dark_lost_property") and s.data.maps.has("listening_gorge") and s.data.maps.has("listening_vault") and s.data.entities.size()==151,"recovered reference, guest rooms, expeditions, listening house and Interstice maps")
 	for id in s.data.maps:
 		var node=load("res://scenes/Map_"+id+".tscn").instantiate()
 		check(node.get_node("Ground") is TileMapLayer and node.get_node("Ground").get_used_cells().size()==int(s.data.maps[id].width*s.data.maps[id].height),"actual editable scene "+id)
