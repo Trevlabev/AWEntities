@@ -89,10 +89,19 @@ static func dark_architecture(floor:Node2D,m:Dictionary,id:String):
   if blocked_foot(m,positions[i]):
    var sprite=scene_sprite(group,"dark-arcade",positions[i],148.0,91.0,"StationBay_"+str(i))
    if sprite:sprite.modulate=Color(.80,.83,.86,1)
+static func detail_texture(key:String)->Texture2D:
+ var path=ROOT+"detail-"+key+".png";return load(path) as Texture2D if ResourceLoader.exists(path) else null
 static func styled_texture(key:String)->Texture2D:
+ var direct=detail_texture(key)
+ if direct:return direct
+ var partition=key.split("-")
+ if partition.size()>=3 and partition[0]=="partition":
+  var body="end" if key.ends_with("-end") else "horizontal" if key.ends_with("-horizontal-body") else "vertical"
+  var detailed=detail_texture(partition[1]+"-partition-"+body)
+  if detailed:return detailed
  var path=ROOT+"finish-"+key+".png"
  return load(path) as Texture2D if ResourceLoader.exists(path) else load(ROOT+key+".png") as Texture2D
-static func ground_props(world:Node2D,m:Dictionary):
+static func ground_props(world:Node2D,m:Dictionary,id:String):
  # Higher-resolution material art samples smoothly while character pixel
  # silhouettes retain their own established filtering.
  var objects=world.get_node_or_null("Objects")
@@ -104,14 +113,32 @@ static func ground_props(world:Node2D,m:Dictionary):
     var index=int(str(n.name).get_slice("_",1))
     if index>=0 and index<m.obstacles.size():
      var o=m.obstacles[index]
+     var detail_key:String={"motel-desk":"motel-writing-desk","motel-bed":"motel-bed","lab-bench":"lab-bench","server-bank":"bureau-server-bank","archive-shelf":"bureau-filing-cabinet"}.get(str(o.asset),"")
+     if str(o.asset)=="bookshelf":
+      detail_key="motel-bookcase" if id in MOTEL else "bureau-filing-cabinet"
+     var richer=detail_texture(detail_key) if not detail_key.is_empty() else null
+     if richer:
+      n.texture=richer
+      var extent=Vector2(float(o.w)*CELL+5,maxf(34,float(o.h)*CELL+24))
+      if str(o.asset) in ["bookshelf","archive-shelf","server-bank","motel-desk"]:extent.y=maxf(extent.y,60.0)
+      n.scale=Vector2.ONE*minf(extent.x/richer.get_width(),extent.y/richer.get_height());n.offset=Vector2(0,-richer.get_height()*.5)
+      n.set_meta("detail_prop",detail_key)
      var replacement:String={"reception-desk":"bureau-desk","terminal-bank":"terminal-bank","waiting-bench":"waiting-bench","sofa":"motel-sofa"}.get(str(o.asset),"")
-     if not replacement.is_empty():
+     if not replacement.is_empty() and not richer:
       var tex=styled_texture(replacement)
       if tex:
        n.texture=tex;n.scale=Vector2.ONE*minf((float(o.w)*CELL+5)/tex.get_width(),maxf(34,float(o.h)*CELL+24)/tex.get_height())
        n.offset=Vector2(0,-tex.get_height()/2.0)
    if n.has_meta("point"):
     var p=n.get_meta("point")
+    var key:String={"story-keyrack":"motel-key-rack","story-punchclock":"directorate-punch-clock"}.get(str(p.get("id","")),"")
+    if not key.is_empty():
+     var tex=detail_texture(key)
+     if tex:
+      var height=48.0 if key=="directorate-punch-clock" else 41.0
+      n.texture=tex;n.scale=Vector2.ONE*height/tex.get_height();n.offset=Vector2(0,-tex.get_height()*.5)
+      n.set_meta("detail_prop",key)
+      if key=="directorate-punch-clock":n.set_meta("clock_projection_offset",Vector2(-3.8,-41.0))
     if str(p.get("kind","")) not in ["npc","wild","trainer","pod"] and not str(p.get("asset","")).begins_with("AWE-"):
      if not str(p.get("asset","")).begins_with("map-") or str(p.get("asset","")) in ["map-console","map-files","map-threshold","map-phone"]:
       n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -125,4 +152,4 @@ static func configure(world:Node2D,m:Dictionary,id:String):
  var floor=world.get_node("FloorDetails")
  if id in MOTEL+BUREAU:indoor_wall(floor,m,id)
  if id.begins_with("dark_"):dark_architecture(floor,m,id)
- ground_props(world,m)
+ ground_props(world,m,id)

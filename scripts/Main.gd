@@ -259,7 +259,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.46 ALPHA  /  DEPTH OF FIELD",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.47 ALPHA  /  ARCHITECTURAL MEMORY",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -446,7 +446,7 @@ func begin_field_prologue():
 	field_actor.scale=Vector2.ONE*(38.0/field_actor.texture.get_height());field_actor.offset=Vector2(0,-field_actor.texture.get_height()/2.0)
 	field_actor.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;objects.add_child(field_actor);field_actor.position=foot(Vector2i(17,7));field_actor.hide()
 	opening_clock=objects.get_node("Point_story-punchclock")
-	field_signal=Node2D.new();field_signal.name="PrologueSignal";field_signal.position=opening_clock.position+Vector2(0,-19);objects.add_child(field_signal)
+	field_signal=Node2D.new();field_signal.name="PrologueSignal";field_signal.position=opening_clock.position+opening_clock.get_meta("clock_projection_offset",Vector2(0,-19));objects.add_child(field_signal)
 	var ring=Line2D.new();ring.width=1.35;ring.default_color=Color("#f6ac91")
 	var points=PackedVector2Array()
 	for j in range(33):points.append(Vector2(cos(float(j)*TAU/32),sin(float(j)*TAU/32))*15.0)
@@ -784,7 +784,7 @@ func refresh_key_environment(objects:Node2D):
 			if key==null:
 				key=Sprite2D.new();key.name="PhysicalGuestKey";key.texture=texture("key-thirteen");key.scale=Vector2.ONE*12.0/key.texture.get_width();key.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;key.z_index=5;objects.add_child(key)
 			var placed=int(state.g.rituals.get("key",{}).get("step",0))==1
-			key.position=tray.position if placed else rack.position+Vector2(3,-20)
+			key.position=tray.position if placed else rack.position+(Vector2(12,-13) if rack.get_meta("detail_prop","")=="motel-key-rack" else Vector2(3,-20))
 			key.rotation=0.26 if placed else PI*.5
 	if state.g.map not in ["hall","office"]:return
 	var open=state.flag("keyPassage");var target="office" if state.g.map=="hall" else "hall"
@@ -910,7 +910,7 @@ func refresh_field_objects():
 		if clock_node:
 			var display=objects.get_node_or_null("ReceptionClockField")
 			if display==null:
-				display=load("res://scripts/ReceptionClockField.gd").new();display.configure(clock_node.position+Vector2(-4,-26),reduced_scene_motion);display.z_index=2;objects.add_child(display)
+				display=load("res://scripts/ReceptionClockField.gd").new();display.configure(clock_node.position+clock_node.get_meta("clock_projection_offset",Vector2(-4,-26)),reduced_scene_motion);display.z_index=2;objects.add_child(display)
 			display.update_stage(state.reception_clock_stage())
 	if state.g.map=="operations":
 		var board=objects.get_node_or_null("Point_story-caseboard") as Sprite2D

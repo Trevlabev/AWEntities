@@ -1,5 +1,5 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.46.0 Alpha — Depth of Field.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.47.0 Alpha — Architectural Memory.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
 The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
 
@@ -7,6 +7,10 @@ The current alpha retains LIMINAL and GENESIS and introduces the first integrate
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.47 Alpha — ARCHITECTURAL MEMORY
+
+The existing Directorate and motel furnishings, bedroom and lab objects, and actual cutaway partitions are replaced with eighteen original detailed painterly 2.5D resources, including matching open/secured room thresholds. The original twelve key-rack hooks, eleven occupied slots, and separate canonical Key XIII anchor are preserved, as is the reception clock's gameplay and field response. Existing map footprints, navigation and case state remain authoritative.
 
 ## 0.46 Alpha — DEPTH OF FIELD
 

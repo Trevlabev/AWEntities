@@ -1,0 +1,191 @@
+[
+  {
+    "asset": "detail-motel-writing-desk.png",
+    "source": "room-detail-atlas.png",
+    "sourceSHA256": "aedc5def20f03120776497d58288cd479d71aa45130e56c1f349f932b4022f02",
+    "sha256": "11ec24bd0c8175cb7f3ccbb86f8e3221cb0630e3299bea40516c824c0a56c8ff",
+    "width": 604,
+    "height": 559,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-motel-bookcase.png",
+    "source": "room-detail-atlas.png",
+    "sourceSHA256": "aedc5def20f03120776497d58288cd479d71aa45130e56c1f349f932b4022f02",
+    "sha256": "192e63ac850051b9b8f8f5c004829726222d15d2fe19ef2f2666440653b3300f",
+    "width": 405,
+    "height": 560,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-motel-key-rack.png",
+    "source": "room-detail-atlas.png",
+    "sourceSHA256": "aedc5def20f03120776497d58288cd479d71aa45130e56c1f349f932b4022f02",
+    "sha256": "38ce22dae6b0461d9a324e0abb3359f935470fac45ac6d5e847a929470e420e5",
+    "width": 499,
+    "height": 561,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately",
+    "canonicalHookCount": 12,
+    "occupiedHooks": 11,
+    "emptyHooks": 1
+  },
+  {
+    "asset": "detail-directorate-punch-clock.png",
+    "source": "room-detail-atlas.png",
+    "sourceSHA256": "aedc5def20f03120776497d58288cd479d71aa45130e56c1f349f932b4022f02",
+    "sha256": "1fb741c97bd4fdfd1321abd14861fd5d237f4a890ef8f9e024f15fad59d7fe9b",
+    "width": 424,
+    "height": 591,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-motel-bed.png",
+    "source": "guest-and-lab-atlas.png",
+    "sourceSHA256": "5e8313a63a251b1ef328d352bbe6d63e429f61b6ad903f85ee8cbf8710052c6e",
+    "sha256": "f3cb8a1dc22f4b1bbfe8f0c32f32a9cb91391ecbde78efb49f46c8cb6c339ff4",
+    "width": 589,
+    "height": 571,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-lab-bench.png",
+    "source": "guest-and-lab-atlas.png",
+    "sourceSHA256": "5e8313a63a251b1ef328d352bbe6d63e429f61b6ad903f85ee8cbf8710052c6e",
+    "sha256": "3593218fabb40d4ed8a124457810e49b185ffdf27ff19adf646bcf0af34f8e11",
+    "width": 640,
+    "height": 553,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-bureau-filing-cabinet.png",
+    "source": "guest-and-lab-atlas.png",
+    "sourceSHA256": "5e8313a63a251b1ef328d352bbe6d63e429f61b6ad903f85ee8cbf8710052c6e",
+    "sha256": "2029f2983e4ce145b50cbb0f3e976e1e7f4f0b30ab1c1c09f886e40d4bdd7641",
+    "width": 309,
+    "height": 610,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-bureau-server-bank.png",
+    "source": "guest-and-lab-atlas.png",
+    "sourceSHA256": "5e8313a63a251b1ef328d352bbe6d63e429f61b6ad903f85ee8cbf8710052c6e",
+    "sha256": "74d950d421c31b2ef3a0f087e50dfa0b70aa9957d12edf12616b163996fa54fc",
+    "width": 499,
+    "height": 598,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-bureau-partition-end.png",
+    "source": "partition-detail-atlas.png",
+    "sourceSHA256": "c8c00dc47edc67e3c6a56bc65dbf946ac3275cbc19618ded31b6b77d25cf7d29",
+    "sha256": "7e0c3b6aaaa139d85ec212f94033244d82b8c096ad2988addf216e1984d39136",
+    "width": 256,
+    "height": 640,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-motel-partition-end.png",
+    "source": "partition-detail-atlas.png",
+    "sourceSHA256": "c8c00dc47edc67e3c6a56bc65dbf946ac3275cbc19618ded31b6b77d25cf7d29",
+    "sha256": "5e6a5e5ab31562f4bc25959d1a99bfbaaba7f16ba273a089d2675b130882178d",
+    "width": 260,
+    "height": 640,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-bureau-partition-horizontal.png",
+    "source": "partition-detail-atlas.png",
+    "sourceSHA256": "c8c00dc47edc67e3c6a56bc65dbf946ac3275cbc19618ded31b6b77d25cf7d29",
+    "sha256": "e34f29766fffca09c82d540ae39f86026dd32fc06ac671ddd083f59c703a4706",
+    "width": 555,
+    "height": 414,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-motel-partition-horizontal.png",
+    "source": "partition-detail-atlas.png",
+    "sourceSHA256": "c8c00dc47edc67e3c6a56bc65dbf946ac3275cbc19618ded31b6b77d25cf7d29",
+    "sha256": "1363c54a2e99861744bfd8418771314b194d79a0e7050b72b7f66c5374951dfb",
+    "width": 557,
+    "height": 414,
+    "provenance": "original generated for GreenKappa Labs",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-bureau-partition-vertical.png",
+    "source": "partition-bureau-vertical-body.png",
+    "sourceSHA256": "9406a8eee1f2eeb39847c20573880a83658edf6a215a6a84f980c6403a3af104",
+    "materialMaster": "partition-detail-atlas.png",
+    "sha256": "d93bf07c6a273dc1fa3fc24245f59932f6e564ca71c1ab6c6344592997a2aa84",
+    "width": 192,
+    "height": 192,
+    "provenance": "original authored material on exact existing alpha silhouette",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-motel-partition-vertical.png",
+    "source": "partition-motel-vertical-body.png",
+    "sourceSHA256": "1456c8732fd4bd772ee1f43bc04671ca8927ce8b55406b58554fd6f66cd19e71",
+    "materialMaster": "partition-detail-atlas.png",
+    "sha256": "d25cce462813489272dd9ee44b96f04921db24fd4c74bc4034be01feadc9001a",
+    "width": 192,
+    "height": 192,
+    "provenance": "original authored material on exact existing alpha silhouette",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-recessed-motel-north-open.png",
+    "source": "doorway-atlas.png",
+    "sourceSHA256": "21641fccfc233b4fc63c9f2cf4f6d032042bebd4ffba02cb354edd770fda488b",
+    "sha256": "71e149dd90866ef110ba7d4daba4fc1963bfddf0a327aa7cdf14b107b44170f8",
+    "width": 439,
+    "height": 585,
+    "state": "open",
+    "provenance": "original authored paired portal",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-recessed-motel-north-secured.png",
+    "source": "doorway-atlas.png",
+    "sourceSHA256": "21641fccfc233b4fc63c9f2cf4f6d032042bebd4ffba02cb354edd770fda488b",
+    "sha256": "30e41f58214a9b242044196c8fed09725b834a42979786a368ca53e1295a07f2",
+    "width": 439,
+    "height": 585,
+    "state": "secured",
+    "provenance": "original authored paired portal",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-recessed-bureau-north-open.png",
+    "source": "doorway-atlas.png",
+    "sourceSHA256": "21641fccfc233b4fc63c9f2cf4f6d032042bebd4ffba02cb354edd770fda488b",
+    "sha256": "ee4b42c7af774793600086399b504c9a3f24564b5ffc008d0dd3209b210570c1",
+    "width": 463,
+    "height": 604,
+    "state": "open",
+    "provenance": "original authored paired portal",
+    "status": "native integrated; qualification evidence recorded separately"
+  },
+  {
+    "asset": "detail-recessed-bureau-north-secured.png",
+    "source": "doorway-atlas.png",
+    "sourceSHA256": "21641fccfc233b4fc63c9f2cf4f6d032042bebd4ffba02cb354edd770fda488b",
+    "sha256": "94d9d8795b442c4db256404c2bf8a0baed31321af7a301af35fa0577f3a228d9",
+    "width": 463,
+    "height": 604,
+    "state": "secured",
+    "provenance": "original authored paired portal",
+    "status": "native integrated; qualification evidence recorded separately"
+  }
+]
