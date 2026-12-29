@@ -26,3 +26,6 @@ Twelve independently painted idle, talk, step and concern poses for June, Inez a
 
 ### Road entity action art
 Sixteen original first-party illustrated poses for existing playable and encounter species Scribbit, Sporelet, Wispup and Staticub (front/back, anticipation/action), reusing canonical sprite identities and actual battle action presentation. Source crop and output digests recorded in data/road-action-art.json. Existing independent mechanical phenomena and idle artwork remain unchanged.
+
+### Dead Air narrative realization (0.50)
+Original AI-assisted GreenKappa Labs rendered props: the disconnected forestry radio with active/quiet material states, shift ledger and private copy, plus Lena's two expressive portraits and two consistent full-body actor poses. Both source atlases are privately archived; exact runtime derivatives and SHA-256 hashes are recorded in data/dead-air-art-manifest.json. This original content replaces prior generic radio and incorrectly assigned survey signage for the new investigation. The sources are excluded from distributed runtime.

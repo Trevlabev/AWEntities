@@ -1,12 +1,21 @@
 # AWEntities: IRREGULAR — Episode Zero: THE THINGS WE KEEP
-**0.49.0 Alpha — The Inverse Flame.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
+**0.50.0 Alpha — The Thread That Remains.** Original paranatural RPG by GreenKappa Labs, built in Godot 4.8.
 
-The current alpha retains LIMINAL and GENESIS and introduces the first integrated ECOLOGY/VESTIBULE gameplay milestone. The deeper LIMINAL II chapter reconstruction remains in production.
+The current alpha integrates the connected Twelve Pines, Astral Plane and Dark Place campaign, VESTIBULE, ECOLOGY, GENESIS, and ongoing first-party visual production. It remains an alpha; independent human experiential acceptance is not complete.
 
 - **Key XIII / Return Relation:** investigate Mara's key and register, place the physical object in an enamel dish, travel to the staff latch, return and attest the anomaly, then use the recorded relation to open a genuine staff passage. Discover the optional departure ledger. The ritual uses no combat anchors; progress and the physical shortcut survive save/reopen.
 - **Field observation:** all 21 existing encounter species have distinctive phenomena and authored field readings. Observe with your partner using Q (or the observation button). A reading gives one-time growth and research; appropriate readings carry a single scan, observation or defensive preparation into the next actual encounter. Suppression and recursion requirements are not bypassed.
 - **Rhea:** the supervised first evaluation admits a genuine defeat without rewarding it as victory or blocking the story. Five optional motivations influence later conversations, midpoint and closing. The field ledger can also inform the final report.
 - Existing 0.21 systems remain intact, including nine reconstructed rooms, original key cinematic, ambient/action effects, six anatomical manifestations, partner traversal, direct battle commands, three independent motel investigations and the five-act Episode Zero path.
+
+## 0.50 Alpha — THE THREAD THAT REMAINS
+
+- Corrects the false end-of-orientation journal state after Twelve Pines certification and keeps the active radio follow-up, Room Anchor resolution, returned artifact and real final debrief coherent across the guide, HUD and journal.
+- Removes the obsolete expedition selector from the causal campaign path while allowing old saves within the room to exit and preserving genuinely legacy launch routes. Real rendered server cabinets replace schematic monitors; inactive legacy apparatus cannot impersonate functioning gameplay.
+- Fixes pointer metadata on Rhea's corridor interaction and Room 12's manifested evidence surface. Adds local field-contact and recovery guidance.
+- Six formerly one-shot investigations can recover from a defeated or incompletely studied individual via a real seeded new manifestation in the relevant habitat; the old individual remains gone. Existing legitimate field-reading preparations count toward the corresponding proof, without fabricating suppression or damage. The actual prior record is retained before new recovery states are saved.
+- Rebuilds Dead Air into Lena's human story, with two inspectable physical records, actual Staticub research, two durable dispositions, original expressive actor art, physical quiet aftermath and contextual existing RESONANCE soundtrack cues. No duplicate rewards, no forced capture.
+- A fresh three-starter journey with ordinary roaming enabled and a separate sweep of actual restored public 0.49 states and UI objectives inform the qualification. Public release status must be verified independently of local tests.
 
 ## 0.49 Alpha — THE INVERSE FLAME
 

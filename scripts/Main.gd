@@ -259,7 +259,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.49 ALPHA  /  THE INVERSE FLAME",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.50 ALPHA  /  THE THREAD THAT REMAINS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -616,6 +616,7 @@ func load_map():
 		if n.has_meta("portal_label"):
 			var d=n.get_meta("portal_label")
 			n.visible=state.door_visible(d)
+			if state.g.map=="operations" and d.to=="expedition" and state.causal_return():n.text="RESEARCH CLOSED"
 			if d.get("created_with","") in ["liminal-ii-astral","liminal-ii-dark"]:n.text=str(d.get("label","PASSAGE"))+("" if state.door_open(d) else " / SEALED")
 			if d.to=="thirteen" and state.flag("roomAccess"):n.text="ROOM XIII"
 			if state.g.map=="hall" and (str(d.to).begins_with("guest") or d.to=="service"):
@@ -878,6 +879,32 @@ func refresh_station_realization(objects:Node2D):
 		n.texture=art;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 		n.scale=Vector2.ONE*minf(float(row[2])/art.get_height(),float(row[3])/art.get_width())
 		n.offset=Vector2(0,-art.get_height()*.5);n.set_meta("station_realized",true)
+func refresh_dead_air_field(objects:Node):
+	# Render authored native points, not a parallel map. All visibility and
+	# aftermath derive from committed state.
+	for p in state.map_data().points:
+		if p.id not in ["deadair-radio","deadair-log","quest-deadAir"]:continue
+		var actor=objects.get_node_or_null("Point_"+p.id) as Sprite2D
+		if actor==null:
+			actor=Sprite2D.new();actor.name="Point_"+p.id;actor.position=foot(Vector2i(p.x,p.y));actor.set_meta("point",p);objects.add_child(actor)
+		var key=str(p.asset)
+		if p.id=="deadair-radio" and state.flag("deadAirComplete"):key="deadair-radio-quiet" if ResourceLoader.exists("res://assets/world/dressing/deadair-radio-quiet.png") else key
+		if p.id=="quest-deadAir" and ResourceLoader.exists("res://assets/sprites/map-lena.png"):key="map-lena";actor.set_meta("point",p)
+		var art=texture(key)
+		actor.texture=art;actor.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		var ht=38.0 if p.id=="quest-deadAir" else 28.0 if p.id=="deadair-radio" else 31.0
+		actor.scale=Vector2.ONE*minf(ht/art.get_height(),34.0/art.get_width())
+		actor.offset=Vector2(0,-art.get_height()*.5);actor.visible=true
+		if p.id=="deadair-radio":
+			var wave=actor.get_node_or_null("RadioInterference")
+			if not is_instance_valid(wave):
+				wave=load("res://scripts/ThirteenSignal.gd").new();wave.configure(actor.scale,art.get_height(),reduced_scene_motion);actor.add_child(wave)
+			wave.set_quiet(state.flag("deadAirComplete"))
+			var copy=objects.get_node_or_null("DeadAirPrivateCopy") as Sprite2D
+			if state.g.observations.has("deadair-sealed") and ResourceLoader.exists("res://assets/world/dressing/deadair-copy.png"):
+				if copy==null:
+					copy=Sprite2D.new();copy.name="DeadAirPrivateCopy";copy.texture=texture("deadair-copy");copy.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;copy.position=actor.position+Vector2(20,4);copy.scale=Vector2.ONE*18.0/copy.texture.get_height();copy.offset=Vector2(0,-copy.texture.get_height()*.5);objects.add_child(copy)
+				copy.visible=true
 func refresh_field_objects():
 	if not is_instance_valid(world):return
 	var incident=world.get_node_or_null("LastCallField")
@@ -886,6 +913,22 @@ func refresh_field_objects():
 	refresh_habitat(objects)
 	refresh_authored_population(objects)
 	refresh_station_realization(objects)
+	if state.g.map=="expedition":
+		var dressing=world.get_node_or_null("FloorDetails/ArtDirection")
+		if dressing:
+			for n in dressing.get_children():
+				if n is Sprite2D and str(n.name).begins_with("Dressing_") and not n.has_meta("expedition_replaced"):
+					var art=texture("detail-bureau-server-bank");n.texture=art;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;n.scale=Vector2.ONE*minf(47.0/art.get_height(),49.0/art.get_width());n.offset=Vector2(0,-art.get_height()*.5);n.set_meta("expedition_replaced",true)
+		for id in ["realm-astral","realm-dark","realm-return-desk","realm-june-return"]:
+			for prefix in ["Point_","Marker_"]:
+				var n=objects.get_node_or_null(prefix+id)
+				if is_instance_valid(n):n.visible=state.point_available(id)
+		if not state.causal_return():
+			for row in [["realm-astral","astral-relation-console-painterly"],["realm-dark","signal-house-patchboard"]]:
+				var n=objects.get_node_or_null("Point_"+row[0]) as Sprite2D
+				if n!=null:
+					var art=texture(row[1]);n.texture=art;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;n.scale=Vector2.ONE*minf(36.0/art.get_height(),36.0/art.get_width());n.offset=Vector2(0,-art.get_height()*.5)
+	if state.g.map=="clearing":refresh_dead_air_field(objects)
 	if state.g.map==State.Interstice.MAP:refresh_interstice_occupants(objects)
 	refresh_key_environment(objects)
 	if state.g.map=="lab":
@@ -980,6 +1023,8 @@ func refresh_field_objects():
 		var actor=objects.get_node_or_null("Point_rhea-midpoint") as Sprite2D
 		if not is_instance_valid(actor):
 			actor=Sprite2D.new();actor.name="Point_rhea-midpoint";actor.position=foot(Vector2i(state.midpoint_definition.x,state.midpoint_definition.y));objects.add_child(actor)
+			for point in state.map_data().points:
+				if point.id=="rhea-midpoint":actor.set_meta("point",point)
 			PoseLibrary.set_world_pose(actor,"rhea","idle")
 			var marker=ObjectiveSignal.new();marker.name="MidpointSignal";marker.position=Vector2(0,-25);marker.z_index=7;actor.add_child(marker)
 		actor.visible=state.point_available("rhea-midpoint")
@@ -1013,6 +1058,8 @@ func refresh_field_objects():
 		var prop=objects.get_node_or_null("Point_guest12-memory") as Sprite2D
 		if not is_instance_valid(prop):
 			prop=Sprite2D.new();prop.name="Point_guest12-memory";prop.texture=texture("chapter-memory-table");prop.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;prop.scale=Vector2.ONE*(29.0/prop.texture.get_height());prop.offset=Vector2(0,-prop.texture.get_height()/2.0);prop.position=foot(Vector2i(15,3));objects.add_child(prop)
+			for point in state.map_data().points:
+				if point.id=="guest12-memory":prop.set_meta("point",point)
 			# This is a retained-memory projection of the three places, not an extra physical paper bird.
 			var mark=ObjectiveSignal.new();mark.name="AlcoveSignal";mark.position=Vector2(0,-prop.texture.get_height()*1.4);prop.add_child(mark)
 		prop.visible=opened
@@ -1078,6 +1125,7 @@ func refresh_field_objects():
 		if n.has_meta("portal_label"):
 			var d=n.get_meta("portal_label")
 			n.visible=state.door_visible(d)
+			if state.g.map=="operations" and d.to=="expedition" and state.causal_return():n.text="RESEARCH CLOSED"
 			if d.get("created_with","")=="liminal-ii-astral":n.text=str(d.get("label","PASSAGE"))+("" if state.door_open(d) else " / SEALED")
 			if state.g.map=="orientation" and d.to=="lab":n.text="LAB" if state.door_open(d) else "LAB / FILE FIRST"
 			if d.to=="thirteen":n.text="ROOM XIII" if state.flag("roomAccess") else "UNNUMBERED"
@@ -1231,10 +1279,10 @@ func refresh_hud():
 		objective=state.attendance_objective() if not m.visited.has("lab") or m.orientationDebrief!=null else "Compatibility lab is east."
 	if m.map in ["lab","operations"]:objective=state.room_objective()
 	if m.map=="thirteen" and state.flag("resolved"):objective=state.room_objective()
-	if m.map=="thirteen" and state.flag("boss") and not state.flag("resolved"):objective="Resolve the Room Anchor."
+	if m.map=="thirteen" and state.flag("boss") and not state.flag("resolved"):objective=state.room_objective()
 	if m.map=="annex":objective=state.annex_objective()
-	if m.map=="archive" and state.flag("astralAccess"):objective="Astral expeditions launch from Field Operations."
-	if m.map=="relay" and state.relay_status().state!="unread" and not (state.g.lastCall.accepted and not state.g.lastCall.reported):objective="ARRAY 06 / "+state.phase_text()
+	if m.map=="archive" and state.flag("astralAccess") and not state.causal_return() and state.local_case_focus().is_empty():objective="Astral expeditions launch from Field Operations."
+	if m.map=="relay" and state.relay_status().state!="unread" and state.local_case_focus().is_empty() and not (state.g.lastCall.accepted and not state.g.lastCall.reported):objective="ARRAY 06 / "+state.phase_text()
 	var trace=state.receiver_trace_details()
 	if not trace.is_empty() and state.position().distance_to(Vector2i(27,7))<=7 and not state.g.rheaCase.found:objective=str(trace.hint)
 	if attachment_carry and m.map=="guest04":objective="Carry the postcard to the suitcase (or return it to the desk)."
@@ -1975,6 +2023,8 @@ func handle(r:Dictionary):
 			else:show_panel("SUITCASE / OUTER POCKET","The pocket has room for the postcard. Return to Inez's writing desk and carry it here if you want to test the room.",[["RETURN TO FIELD",close_panel]],"chapter-open-suitcase")
 		"orientationResponse":show_orientation_response(r)
 		"orientationDebrief":show_orientation_debrief()
+		"deadAirChoice":
+			show_scene_choice("LENA","lena",r.message,[["END THE LOOP",func():finish_dead_air("grounded")],["KEEP ONE COPY",func():finish_dead_air("sealed")],["NOT YET",close_panel]])
 		"rheaCaseChoice":
 			show_scene_choice("RHEA","rhea",r.message,[["RETURN PRIVATELY",func():finish_rhea_case("private")],["AUTHORIZE SEALED COPY",func():finish_rhea_case("sealed")],["NOT YET",close_panel]])
 		"traversal":show_traversal(str(r.id))
@@ -4608,3 +4658,8 @@ func show_containment_report(id:String,result:Dictionary={}):
 	if not extra_growth.is_empty():growth_note+="\nShared XP: "+str(extra_growth.size())+" partner(s)"
 	var msg=label(state.last_message+"\n+"+str(result.get("xp",0))+" XP / +"+str(result.get("credits",0))+" CR"+growth_note,Vector2(225,report_y),Vector2(216,214-report_y),10 if not signature.is_empty() else 11,PAPER);msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(msg)
 	var c=button("CONTINUE",Vector2(225,222),Vector2(220,30),close_panel);decorate_command(c,"dossier",Color("#d9d4a0"),true);layer.add_child(c)
+
+func finish_dead_air(choice:String):
+	var result=state.choose_dead_air(choice)
+	if result.is_empty():close_panel();return
+	refresh_field_objects();handle(result)

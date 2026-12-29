@@ -22,7 +22,7 @@ func run():
    for step in range(100):
     a=Eco.step(a,key,h,cells,player);b=Eco.step(b,key,h,cells,player)
     check(a==b,"deterministic equivalent inputs")
-    if step<7:check(a.regions[key].spawn==null,"minimum steps respected")
+    if step<int(h.min_steps)-1:check(a.regions[key].spawn==null,"authored region minimum steps respected")
     if a.regions[key].spawn!=null:break
    check(Eco.valid(a,reg,maps),"actual native spawn state valid")
    check(a.regions[key].spawn!=null,"eligible manifestation eventually occurs")

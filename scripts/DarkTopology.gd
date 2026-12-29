@@ -81,6 +81,14 @@ static func goals(ids:Array,exits:Array,text:String,optional:Array=[],optional_e
 static func objectives(c:Dictionary)->Dictionary:
  if not active(c):return {}
  var d=c.darkTopology;var m=str(c.map);var o=c.observations;var f=c.flags;var l=c.liminalChapter
+ if f.get("darkFiled",false) and c.returnSpine.dark_exit:
+  match m:
+   "dark_platform":return goals([],["dark_signal_house"],"The station is quiet. Return south through the Signal House.")
+   "dark_signal_house":return goals([],["dark_station"],"Both feeds are stable. Return to the waiting room.",[],["dark_platform"])
+   "dark_station":return goals([],["dark_street"],"June is home. Return south to Last Street.",[],["dark_signal_house"])
+   "dark_lost_property":return goals([],["dark_street"],"The personal belongings are safe. Return through the claims shutter.")
+   "dark_underpass":return goals([],["dark_street"],"The walkway holds. Return west to Last Street.",[],["dark_lost_property"])
+   "dark_street":return goals([],["expedition"],"The street is quiet. Return south through the tether to the Compatibility Lab.")
  if m=="dark_street" and l.loop==3 and not l.lost:return goals([],["dark_underpass"],"The side alley is stable. Enter the Underpass southwest.",[],["expedition"])
  if m=="dark_underpass":
   if crossed(c):return goals([],["dark_lost_property"],"The far chalk mark is real. Walk north through the Lost Property doorway.",[],["dark_street"])

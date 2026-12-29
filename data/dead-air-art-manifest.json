@@ -1,0 +1,131 @@
+{
+  "sourceSha256": {
+    "dead-air-props-master.png": "104de5de4bb73b586cdb21483077278dfb27e70f8569acc8a29ab5c9db9147a2",
+    "lena-portrait-sprite-master.png": "fff56d26bdbb91ed877e711bc5765ce59986f1aa6bf3c14f9cf789e14380fd9c"
+  },
+  "masterAtlases": 2,
+  "distinctRuntimeDerivatives": 8,
+  "runtimeFiles": 10,
+  "assets": [
+    {
+      "id": "deadair-radio",
+      "path": "assets/world/dressing/deadair-radio.png",
+      "master": "dead-air-props-master.png",
+      "sha256": "428b6027a2de92e88176e2beef36e62f6db0a875ab2a5d1271b0d5ea02ad31e2",
+      "size": [
+        472,
+        480
+      ],
+      "alpha": true,
+      "provenance": "GreenKappa Labs original image-generated production asset; no third-party game materials"
+    },
+    {
+      "id": "deadair-radio-quiet",
+      "path": "assets/world/dressing/deadair-radio-quiet.png",
+      "master": "dead-air-props-master.png",
+      "sha256": "937817593c23015f86290f3de441779e0760e7fe8b3332b1ea83e7ce57181699",
+      "size": [
+        472,
+        480
+      ],
+      "alpha": true,
+      "provenance": "GreenKappa Labs original image-generated production asset; no third-party game materials"
+    },
+    {
+      "id": "deadair-shift-log",
+      "path": "assets/world/dressing/deadair-shift-log.png",
+      "master": "dead-air-props-master.png",
+      "sha256": "4a23673d5b78c61f5a24f46050dbdde6ac23b238094a83b700ec768b53df109a",
+      "size": [
+        480,
+        475
+      ],
+      "alpha": true,
+      "provenance": "GreenKappa Labs original image-generated production asset; no third-party game materials"
+    },
+    {
+      "id": "deadair-copy",
+      "path": "assets/world/dressing/deadair-copy.png",
+      "master": "dead-air-props-master.png",
+      "sha256": "005f0f2bf601fb79a4fc6f065bb369ad79068300b0a2f1028d2215ec3af85e3b",
+      "size": [
+        480,
+        415
+      ],
+      "alpha": true,
+      "provenance": "GreenKappa Labs original image-generated production asset; no third-party game materials"
+    },
+    {
+      "id": "lena",
+      "path": "assets/cinematic/portraits/lena.webp",
+      "master": "lena-portrait-sprite-master.png",
+      "sha256": "557c84db94da3e54e49130e82f31296ff82d0f90a355da85014823acc5f78ad1",
+      "size": [
+        432,
+        432
+      ],
+      "alpha": true,
+      "provenance": "GreenKappa Labs original image-generated production asset; no third-party game materials"
+    },
+    {
+      "id": "lena-concern",
+      "path": "assets/cinematic/portraits/expressions/lena-concern.webp",
+      "master": "lena-portrait-sprite-master.png",
+      "sha256": "557c84db94da3e54e49130e82f31296ff82d0f90a355da85014823acc5f78ad1",
+      "size": [
+        432,
+        432
+      ],
+      "alpha": true,
+      "provenance": "GreenKappa Labs original image-generated production asset; no third-party game materials"
+    },
+    {
+      "id": "lena-relieved",
+      "path": "assets/cinematic/portraits/expressions/lena-relieved.webp",
+      "master": "lena-portrait-sprite-master.png",
+      "sha256": "d4d849860e0707e59f3c6e2a02400648da5d57488abbeae065c05f612c107732",
+      "size": [
+        432,
+        432
+      ],
+      "alpha": true,
+      "provenance": "GreenKappa Labs original image-generated production asset; no third-party game materials"
+    },
+    {
+      "id": "lena-idle",
+      "path": "assets/sprites/actors/lena-idle.png",
+      "master": "lena-portrait-sprite-master.png",
+      "sha256": "6ecd451b1d26032040d07ea771ea8845c77812cf23d2e5571284589c90bbd8ff",
+      "size": [
+        140,
+        272
+      ],
+      "alpha": true,
+      "provenance": "GreenKappa Labs original image-generated production asset; no third-party game materials"
+    },
+    {
+      "id": "map-lena",
+      "path": "assets/sprites/map-lena.png",
+      "master": "lena-portrait-sprite-master.png",
+      "sha256": "6ecd451b1d26032040d07ea771ea8845c77812cf23d2e5571284589c90bbd8ff",
+      "size": [
+        140,
+        272
+      ],
+      "alpha": true,
+      "provenance": "GreenKappa Labs original image-generated production asset; no third-party game materials"
+    },
+    {
+      "id": "lena-talk",
+      "path": "assets/sprites/actors/lena-talk.png",
+      "master": "lena-portrait-sprite-master.png",
+      "sha256": "c417a7a689da544031efed0f027da856866ceacd409b6185f8f750f2c70ef561",
+      "size": [
+        140,
+        272
+      ],
+      "alpha": true,
+      "provenance": "GreenKappa Labs original image-generated production asset; no third-party game materials"
+    }
+  ]
+}

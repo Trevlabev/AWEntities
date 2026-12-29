@@ -24,7 +24,9 @@ const SITES={
  "road:wild28":"AWE-028",
  "motel:wild61":"AWE-061",
  "hall:wild22":"AWE-022",
- "thirteen:wild125":"AWE-125"
+ "thirteen:wild125":"AWE-125",
+ "office:habitat-AWE-125":"AWE-125",
+ "service:habitat-AWE-022":"AWE-022"
 }
 static func revised(b:Dictionary)->bool:
  return int(b.get("field_rules",1))==2 and b.has("field_site")

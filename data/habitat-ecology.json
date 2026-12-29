@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "Right of Return habitat baseline; Inverse Flame adds original Unlit/Blackwick and Underpass ecology with qualified level profiles.",
+  "source": "Right of Return habitat baseline; Inverse Flame adds original Unlit/Blackwick and Underpass ecology with qualified level profiles.; Optional case recovery adds new individuals only after a previous authored specimen is defeated/contained and the accepted case still lacks evidence.",
   "habitats": {
     "road": {
       "min_steps": 8,
@@ -193,6 +193,123 @@
           "phenomenon_ready": true,
           "status": "eligible",
           "level": 9
+        }
+      ]
+    },
+    "office": {
+      "min_steps": 4,
+      "cooldown_steps": 7,
+      "base_percent": 18,
+      "increment_percent": 6,
+      "max_percent": 65,
+      "entries": [
+        {
+          "species": "AWE-125",
+          "weight": 100,
+          "requires_ready_asset": true,
+          "name": "Pocket Absence",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 6,
+          "recovery_case": "goodIntentions",
+          "lost_site": "thirteen:wild125"
+        }
+      ]
+    },
+    "service": {
+      "min_steps": 4,
+      "cooldown_steps": 7,
+      "base_percent": 18,
+      "increment_percent": 6,
+      "max_percent": 65,
+      "entries": [
+        {
+          "species": "AWE-022",
+          "weight": 50,
+          "requires_ready_asset": true,
+          "name": "Knocket",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 5,
+          "recovery_case": "unfinished",
+          "lost_site": "hall:wild22"
+        },
+        {
+          "species": "AWE-063",
+          "weight": 50,
+          "requires_ready_asset": true,
+          "name": "Channelit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 5,
+          "recovery_case": "audience",
+          "lost_site": "service:wild63"
+        }
+      ]
+    },
+    "relay": {
+      "min_steps": 4,
+      "cooldown_steps": 7,
+      "base_percent": 18,
+      "increment_percent": 6,
+      "max_percent": 65,
+      "entries": [
+        {
+          "species": "AWE-039",
+          "weight": 100,
+          "requires_ready_asset": true,
+          "name": "Broadcastor",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 6,
+          "recovery_case": "carrier",
+          "lost_site": "relay:wild39"
+        }
+      ]
+    },
+    "reservoir": {
+      "min_steps": 4,
+      "cooldown_steps": 7,
+      "base_percent": 18,
+      "increment_percent": 6,
+      "max_percent": 65,
+      "entries": [
+        {
+          "species": "AWE-015",
+          "weight": 100,
+          "requires_ready_asset": true,
+          "name": "Mycelord",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 6,
+          "recovery_case": "waterline",
+          "lost_site": "reservoir:wild15"
+        }
+      ]
+    },
+    "archive": {
+      "min_steps": 4,
+      "cooldown_steps": 7,
+      "base_percent": 18,
+      "increment_percent": 6,
+      "max_percent": 65,
+      "entries": [
+        {
+          "species": "AWE-024",
+          "weight": 100,
+          "requires_ready_asset": true,
+          "name": "Portallax",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 6,
+          "recovery_case": "unwritten",
+          "lost_site": "archive:wild24"
         }
       ]
     }

@@ -186,6 +186,7 @@ func first_astral_rupture()->bool:return causal_return() and g.returnSpine.ruptu
 func return_blocks_door(d:Dictionary)->bool:
 	return causal_return() and g.returnSpine.ruptured and d.to=="expedition" and (str(g.map).begins_with("astral") and not g.returnSpine.returned or str(g.map).begins_with("dark_") and flag("darkFiled") and not g.returnSpine.dark_exit)
 func point_available(id:String)->bool:
+	if g.map=="expedition" and causal_return() and id in ["realm-astral","realm-dark","realm-return-desk","realm-june-return"]:return false
 	if g.fieldPopulation.resolved.has(str(g.map)+":"+id):return false
 	if id=="wild101" and g.directExposure.resolved.has(str(g.map)+":"+id):return false
 	if DarkTopology.MAPS.has(g.map):
@@ -264,11 +265,23 @@ func habitat_candidates()->Array:
 				elif valid_cell(next,m):open_sides+=1
 			if not near_point and open_sides>=3:candidates.append(cell)
 	return candidates
+func active_habitat_profile(map_id:String)->Dictionary:
+	var h=habitats.get(map_id,{})
+	if h.is_empty():return {}
+	var profile=h.duplicate(true)
+	var eligible=[]
+	for e in profile.entries:
+		var case_id=str(e.get("recovery_case",""))
+		if case_id.is_empty():eligible.append(e);continue
+		if quest_status(case_id)=="active" and g.fieldPopulation.resolved.has(str(e.get("lost_site",""))):eligible.append(e)
+	profile.entries=eligible
+	return profile
 func advance_ecology():
 	if not g.ecology.enabled or not habitats.has(g.map) or not flag("deployed") or g.party.is_empty() or g.party[0].hp<=0:return
 	var spawn=habitat_point()
 	if spawn.is_empty():
-		g.ecology=Ecology.step(g.ecology,g.map,habitats[g.map],habitat_candidates(),position())
+		var profile=active_habitat_profile(g.map)
+		if not profile.get("entries",[]).is_empty():g.ecology=Ecology.step(g.ecology,g.map,profile,habitat_candidates(),position())
 	elif (int(g.steps)+1)%2==0:
 		var blocked=[]
 		for p in field_points():
@@ -286,6 +299,7 @@ func point_at(pos: Vector2i) -> Dictionary:
 func door_open(d:Dictionary)->bool:
 	if d.is_empty() or not door_visible(d):return false
 	if return_blocks_door(d):return false
+	if causal_return() and g.map=="operations" and d.to=="expedition":return false
 	if d.has("gate") and not flag(d.gate):
 		if g.map=="dark_street" and d.to=="dark_station" and liminal_strict() and g.liminalChapter.loop==0 and flag("darkPhone") and flag("darkTicket"):return true
 		return false
@@ -315,7 +329,9 @@ func step(dx: int,dy: int) -> bool:
 		if not door_visible(door):return false
 		if return_blocks_door(door):
 			note("The route is not stable. Follow the current investigation to the real exit.");return false
-		if causal_return() and g.map=="dark_street" and door.to=="expedition" and not flag("darkFiled"):
+		if causal_return() and g.map=="operations" and door.to=="expedition":
+			note("The old test chamber is decommissioned. Follow the Twelve Pines case and Vale’s investigation instead.");return false
+		if causal_return() and g.map=="dark_street" and door.to=="expedition" and (not flag("darkFiled") or g.returnSpine.dark_exit):
 			visit("lab");g.x=12;g.y=7;g.dir="right";g.steps+=1;note("The independent tether brings you back to the Compatibility Lab. The switch remains attuned.");return true
 		if g.map=="dark_street" and door.to=="dark_station" and liminal_strict() and g.liminalChapter.loop==0 and flag("darkPhone") and flag("darkTicket"):
 			g.liminalChapter.loop=1;g.x=8;g.y=12;g.dir="up";g.steps+=1
@@ -354,6 +370,19 @@ func property_phase()->int:
 	return 0
 # Wayfinding presents only explicit current-case objectives. It never unlocks
 # a door, reads a clue, starts an encounter, or changes a committed selection.
+func local_case_focus()->Dictionary:
+	if g.map not in ["office","service","reservoir","archive","relay"]:return {}
+	for p in map_data().points:
+		var key=str(p.id)
+		if not key.begins_with("quest-"):continue
+		var id=key.trim_prefix("quest-");var status=quest_status(id)
+		if status=="ready":return {"id":key,"text":"Optional · "+str(data.cases[id].name)+": return to "+str(p.label).capitalize()+" with your findings."}
+		if status!="active":continue
+		for live in field_points():
+			if live.get("entity","")==data.cases[id].entity and point_available(live.id):return {"id":live.id,"text":"Optional · "+str(data.cases[id].name)+": "+str(data.cases[id].brief)}
+		var recovery=str(quest_details(id).get("recovery",""))
+		if not recovery.is_empty():return {"id":"","text":recovery}
+	return {}
 func field_objectives(holding_postcard:bool=false)->Array:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return []
 	var ids=[];var exits=[];var optional=[];var optional_exits=[]
@@ -411,8 +440,24 @@ func field_objectives(holding_postcard:bool=false)->Array:
 		"clearing":
 			if flag("mileAccepted") and not flag("mileSurvey"):optional=["mile-survey"]
 			optional.append("quest-deadAir")
+			if flag("deadAirAccepted") and not flag("deadAirComplete"):
+				for clue in ["deadair-radio","deadair-log"]:
+					if not g.observations.has(clue):optional.append(clue)
 			exits=["road"]
 			optional_exits=["relay"]
+		"office","service","reservoir","archive","relay","annex":
+			var back={"office":"motel","service":"hall","reservoir":"office","archive":"service","relay":"clearing","annex":"archive"}
+			exits=[back[g.map]]
+			for p in map_data().points:
+				if str(p.id).begins_with("quest-") and quest_status(str(p.id).trim_prefix("quest-"))!="complete":optional.append(p.id)
+			for d in map_data().doors:
+				if d.to!=back[g.map]:optional_exits.append(d.to)
+			if g.map=="archive" and not flag("annexAccess"):optional.append("annexScanner")
+			if g.map=="annex":
+				if not flag("annexInscription"):ids=["annexInscription"];optional_exits=exits;exits=[]
+				elif flag("annexSolved") and not flag("annexRecorded"):ids=["annexRecord" if flag("annexWitness") else "annexWitness"];optional_exits=exits;exits=[]
+			if g.map=="relay" and g.relayArray!=null and not g.relayArray.claimed:
+				optional.append_array(["relay-calibration"] if g.relayArray.solved else RELAY_IDS)
 		"motel":
 			if flag("resolved"):
 				if (liminal_strict() and not g.liminalChapter.mara) or aftercare_status("noor")==2 or (g.witnessCase.choice!=null and not g.witnessCase.reported):ids=["clerk"]
@@ -576,7 +621,13 @@ func field_objectives(holding_postcard:bool=false)->Array:
 	var dark_goals=DarkTopology.objectives(g)
 	if not dark_goals.is_empty():ids=dark_goals.ids;exits=dark_goals.exits;optional=dark_goals.optional;optional_exits=dark_goals.optional_exits
 	var result=[]
-	for p in map_data().points:
+	var focus=local_case_focus()
+	if not focus.is_empty() and not (g.map=="relay" and g.lastCall.accepted and not g.lastCall.reported):
+		if not str(focus.id).is_empty():
+			if not ids.has(focus.id):ids.append(focus.id)
+			optional.erase(focus.id)
+		optional_exits.append_array(exits);exits=[]
+	for p in field_points():
 		if (p.id in ids or p.id in optional) and point_available(str(p.id)):
 			result.append({"id":str(p.id),"target":Vector2i(p.x,p.y),"label":str(p.label),"kind":"point","optional":p.id in optional})
 	for dest in exits+optional_exits:
@@ -831,6 +882,13 @@ func main_assignment()->Dictionary:
 	var result=Cases.main_assignment(case_definitions,g.flags)
 	# The field terminal follows the active chapter after the first certification.
 	# This projection never creates a separate progression authority.
+	if causal_return() and flag("resolved") and not g.returnSpine.ruptured:
+		var title="THE MISSING ROOM" if not flag("certification") else "THE SURVIVING SIGNAL"
+		var progress=[g.liminalChapter.mara,flag("certification"),g.closingChoice!=null,g.liminalChapter.hook]
+		var goal="Twelve Pines Motel"
+		var desc=room_objective()
+		if g.map not in ["motel","hall","thirteen","road","operations"]:desc="Return to Twelve Pines reception and check in with Mara and Rhea."
+		return {"title":title,"location":goal,"description":desc,"done":progress.count(true),"total":progress.size()}
 	if causal_return() and g.returnSpine.ruptured:
 		var location=str(map_data().name).get_slice(" / ",1) if str(map_data().name).contains(" / ") else str(map_data().name)
 		var title="GEOMETRY WITHOUT MATTER";var progress:Array=[]
@@ -845,7 +903,7 @@ func main_assignment()->Dictionary:
 		else:
 			title="THE LAST DEPARTURE";progress=[g.liminalChapter.lost,flag("darkFiled"),g.returnSpine.dark_exit,flag("darkReunited"),g.liminalChapter.debrief,g.returnSpine.future]
 			if dark_expanded():progress=[g.darkTopology.light!=null,DarkTopology.crossed(g),g.liminalChapter.lost,DarkTopology.verified(g),DarkTopology.ready(g),flag("darkFiled"),g.returnSpine.dark_exit,flag("darkReunited"),g.liminalChapter.debrief,g.returnSpine.future]
-			if g.liminalChapter.debrief:title="EPISODE ZERO / DEBRIEF"
+			if g.liminalChapter.debrief:title="EPISODE ZERO / COMPLETE" if g.returnSpine.future else "EPISODE ZERO / DEBRIEF"
 		return {"title":title,"location":location,"description":liminal_chapter_details().body if g.liminalChapter.debrief else room_objective(),"done":progress.count(true),"total":progress.size()}
 	if flag("register") and g.orientationDebrief==null and g.map in ["reception","orientation"] and not g.visited.has("lab"):
 		result.title="The Missing Attendance";result.location="Reception and Briefing";result.description=attendance_objective()
@@ -855,6 +913,7 @@ func main_assignment()->Dictionary:
 	elif g.map in ["lab","operations"] and not flag("resolved"):
 		result.description=room_objective()
 	elif flag("deployed") and g.map in ["road","motel","hall","guest04","guest08","guest12","thirteen"] and not flag("certification"):
+		result.location=str(map_data().name).get_slice(" / ",1)
 		# The filed case and field guidance share the real scene and committed evidence.
 		result.description=room_objective()
 	return result
@@ -916,7 +975,7 @@ func missing_room_progress()->Dictionary:
 		stage="unassigned";title="Not yet assigned";next="Complete field evaluation and speak with the case officer."
 	elif flag("certification"):
 		stage="closed";title="Case filed";next="The radio is silent and the guests are safe. Your report records their choice."
-		if not g.liminalChapter.hook:next+=(" File the surviving pulse at Rhea’s radio in the motel." if causal_return() else " Speak to Rhea in Operations about the signal that survived.")
+		if not g.liminalChapter.hook:next+=((" Discuss the case with Rhea at the motel radio." if g.closingChoice==null else " Use the motel radio again to follow June’s surviving signal.") if causal_return() else " Speak to Rhea in Operations about the signal that survived.")
 		else:next+=(" The receiver opened a passage into the Astral Plane." if causal_return() else " Follow the surviving pulse to Bureau Expeditions.")
 	elif flag("resolved"):
 		stage="report";title="The guests are safe";next="Return to Mara and tell her all three are safe. Respect their private testimony." if liminal_strict() and not g.liminalChapter.mara else "When ready, use Rhea’s radio in motel reception and file the report." if causal_return() else "You stopped the transmission. Return west to Field Operations and speak to Certification."
@@ -1065,9 +1124,21 @@ func quest_details(id:String)->Dictionary:
 	var requirements=[]
 	if q.get("bound",false):requirements.append("Binding: "+("established" if r.get("bound",false) else "pending"))
 	else:requirements.append("Research: %s/%s"%[mini(int(r.get("level",0)),int(q.get("level",0))),int(q.get("level",0))])
+	if id=="deadAir":
+		requirements.append("Signal trace: "+("recorded" if r.get("proof",{}).get("field_observation",false) or r.get("proof",{}).get("suppress",false) else "observe or disrupt Staticub"))
+		for clue in ["deadair-radio","deadair-log"]:requirements.append(str(data.environmentStories[clue].title).capitalize()+": "+("recorded" if g.observations.has(clue) else "pending"))
 	var proof=case_proof(id)
-	if not proof.is_empty():requirements.append(proof.capitalize()+": "+("recorded" if r.get("proof",{}).get(proof,false) else "pending"))
-	return {"status":status,"location":location,"requirements":requirements,"reward":q.reward,"anchor":q.anchor}
+	if not proof.is_empty():requirements.append(proof.capitalize()+": "+("recorded" if case_proof_recorded(id,r) else "pending"))
+	var recovery=""
+	if status=="active":
+		for map_id in habitats:
+			for entry in habitats[map_id].entries:
+				if entry.get("recovery_case","")==id and g.fieldPopulation.resolved.has(str(entry.get("lost_site",""))):
+					recovery="The original manifestation has withdrawn. Walk the "+str(data.maps[map_id].name).get_slice(" / ",1)+" to encounter another individual."
+					if not g.ecology.enabled:recovery+=" Enable Roaming Entities in Display settings to search again."
+					requirements.append(recovery)
+	if status=="complete" and id=="deadAir" and not g.observations.has("deadair-grounded") and not g.observations.has("deadair-sealed"):requirements=["Previous case resolution retained."]
+	return {"status":status,"location":location,"requirements":requirements,"reward":q.reward,"anchor":q.anchor,"recovery":recovery}
 func dialogue(id: String) -> Dictionary:
 	var r=data.dialogue.get(g.map+":"+id,{}).duplicate(true)
 	if r.is_empty():return note("No irregularity detected.")
@@ -1518,6 +1589,7 @@ func realm_interaction(id:String)->Dictionary:
 		"dark-lost-june":
 			return realm_page("JUNE","june",["I remember leaving my jacket in the locker. That isn't the bag I packed."] if not g.liminalChapter.lost else ["The things in here don’t tell us who I am now. Let's get back to the station."],"concern")
 		"realm-guide":
+			if causal_return():return realm_page("FIELD TECHNICIAN","",["These test arrays have been shut down since June disappeared. Go south to Field Operations. Vale is investigating what happened in the Compatibility Lab." if not flag("darkReunited") else "June is home. Vale is keeping the old arrays offline while the incident is reviewed. The exit is south."])
 			if flag("darkFiled"):return realm_page("FIELD TECHNICIAN","",["June is safe. Vale has been helping her settle in. We can still investigate either realm without asking her to return."])
 			if flag("astralFiled"):return liminal_scene("d.brief") if Liminal.realm_allowed(g,"dark") else note("Bring the 11:17 ticket to the return desk first.")
 			return liminal_scene("a.brief") if liminal_strict() else realm_page("FIELD TECHNICIAN","",[str(realm_story.hub[0]),str(realm_story.hub[1]),str(realm_story.hub[2])])
@@ -1597,7 +1669,10 @@ func room_objective()->String:
 	var dark_goals=DarkTopology.objectives(g)
 	if not dark_goals.is_empty():return dark_goals.text
 	if causal_return():
-		if g.map=="motel" and flag("resolved") and g.liminalChapter.mara and not g.liminalChapter.hook:return "Use Rhea’s radio beside Mara’s desk when ready to file the case."
+		if g.map=="motel" and flag("resolved") and g.liminalChapter.mara and not g.liminalChapter.hook:
+			if not flag("certification"):return "File the Twelve Pines case at Rhea’s radio beside Mara’s desk."
+			if g.closingChoice==null:return "Use Rhea’s radio again to discuss the case with her."
+			return "Use the radio once more. Vale has new information about June’s signal."
 		if g.map in ["operations","road"] and flag("resolved") and not g.liminalChapter.hook:return "Return to Twelve Pines and file the case through Rhea’s radio."
 		if g.map=="lab" and g.returnSpine.returned and not g.returnSpine.dark_exit:
 			if not g.liminalChapter.astral_return:return "Speak to Vale at the Return Switch examination bench."
@@ -1614,6 +1689,8 @@ func room_objective()->String:
 	if g.map==Interstice.MAP:return "Meet reserve specimens, exchange your party, or return through the anchor."
 	if LastCall.is_map(str(g.map)):return LastCall.objective(g)
 	if g.map=="relay" and g.lastCall.accepted and not g.lastCall.reported:return LastCall.objective(g)
+	var local_focus=local_case_focus()
+	if not local_focus.is_empty():return str(local_focus.text)
 	if liminal_strict() and flag("resolved") and not g.liminalChapter.mara:
 		match g.map:
 			"thirteen":return "All three guests are safe. Speak to Mara in reception; personal requests are optional."
@@ -1622,6 +1699,7 @@ func room_objective()->String:
 	var aftermath=Aftercare.objective(g,aftercare_definition)
 	if not aftermath.is_empty():return aftermath
 	if g.map=="expedition":
+		if causal_return():return "The old test chamber is decommissioned. Leave south for Field Operations."
 		if not Liminal.realm_allowed(g,"astral"):return "Finish the Twelve Pines report and speak to Rhea first."
 		if flag("darkFiled"):return "June is safe. Return south to Field Operations." if flag("darkReunited") else "June is back. Speak with her by the return desk."
 		if flag("astralFiled"):return "Report the 11:17 ticket to the expedition desk." if not Liminal.realm_allowed(g,"dark") else "11:17 • Platform Three. Enter the Dark Place (east array)."
@@ -1641,7 +1719,12 @@ func room_objective()->String:
 	if g.map=="dark_lost_property":return "Return to the street. The station entrance is stable." if g.liminalChapter.lost else "Inspect June’s bag tag and verify the inventory with her."
 	if g.map=="dark_street" and liminal_strict() and g.liminalChapter.loop==3 and not g.liminalChapter.lost:return "Enter Lost Property at the west end of the side alley."
 	if g.map=="dark_station" and liminal_strict() and not g.liminalChapter.lost:return "Return to Last Street; visit Lost Property first."
-	if g.map=="dark_street":return "June is safe. Return south through the tether." if flag("darkFiled") else "The station entrance is north." if flag("darkStreetCleared") else "Find the ringing phone and ticket window."
+	if g.map=="dark_street":
+		if flag("darkFiled"):return "June is safe. Return south through the tether."
+		if flag("darkStreetCleared"):return "The station entrance is north."
+		if not flag("darkPhone"):return "Find the ringing telephone."
+		if not flag("darkTicket"):return "Find the ticket window; record the departure time."
+		return "Find the station entrance."
 	if g.map=="dark_station":return "Return south to Last Street." if flag("darkFiled") else "Platform three is north." if flag("darkStationCleared") else "Read the departures board and talk to June."
 	if g.map=="dark_platform":return "Return south when ready." if flag("darkFiled") else "Find the signal switch and the loudspeaker."
 
@@ -1666,6 +1749,11 @@ func room_objective()->String:
 		if g.rheaCase.offered and g.rheaCase.found and g.rheaCase.choice==null:return "Return the form to Rhea, or travel east to Twelve Pines."
 		if not g.visited.has("motel"):return "Twelve Pines is east. Rhea waits by the recovery wagon."
 		return "Twelve Pines is east. The marked forest and survey trails are optional."
+	if g.map=="clearing" and flag("deadAirAccepted") and not flag("deadAirComplete"):
+		if not g.observations.has("deadair-radio"):return "Optional · Dead Air: inspect the disconnected radio beside Lena."
+		if not g.observations.has("deadair-log"):return "Optional · Dead Air: compare the shift log east of the clearing."
+		if quest_status("deadAir")=="ready":return "Optional · Dead Air: return to Lena with what you've learned."
+		return "Optional · Dead Air: observe or disrupt Staticub and record two research marks."
 	if g.map=="motel":
 		if flag("resolved") and liminal_strict() and g.liminalChapter.mara:return "Leave west for the road and Field Operations. You can return for personal requests."
 		if flag("resolved") and liminal_strict() and not g.liminalChapter.mara:return "Speak with Mara. Tell her all three guests are safe."
@@ -1677,7 +1765,10 @@ func room_objective()->String:
 		if flag("roomAccess"):return "Room XIII is east. Rooms 04, 08 and 12 are optional." if case_findings().any(func(f):return not f.filed) else "Three findings filed. Room XIII is at the eastern end."
 		return "Inspect the room-number discrepancy and return to Mara if needed."
 	if g.map=="thirteen" and not flag("spoke"):return "Speak to Noor before approaching the carrier."
-	if g.map=="thirteen" and not flag("boss"):return "Ask both Inez and Cal what they want; then approach the carrier." if liminal_strict() and not liminal_witnesses().values().all(func(v):return v) else "Approach Benediction. Stop the carrier, not the room."
+	if g.map=="thirteen" and not flag("boss"):
+		if liminal_strict() and not liminal_witnesses().values().all(func(v):return v):return "Ask Inez and Cal about both topics; then approach the carrier."
+		return "Approach Benediction. Stop the carrier, not the room."
+	if g.map=="thirteen" and flag("boss") and not flag("resolved"):return "The carrier is quiet. Choose a resolution at the Room Anchor."
 	if g.map=="guest04":
 		match attachment_status():
 			"placed":return "Leave Room 04. Return to compare the arrangement."
@@ -1927,10 +2018,13 @@ func interact(id: String) -> Dictionary:
 	for key in traversal_definitions:
 		var t=traversal_details(key)
 		if key!="staff-passage" and t.point==id:return note("The aligned passage remains stable.") if t.active else {"kind":"traversal","id":key,"message":t.description}
+	if id in ["deadair-radio","deadair-log"] and not flag("deadAirAccepted"):return note("An old radio still crackles. Lena, the forestry technician beside the trail, might know why." if id=="deadair-radio" else "The shift log is marked with a name. Ask Lena before inspecting her records.")
 	if data.environmentStories.has(id):
 		var first=not g.observations.has(id)
 		if first:g.observations.append(id)
 		var o=data.environmentStories[id]
+		if id=="deadair-radio" and flag("deadAirComplete"):
+			return {"kind":"dialogue","message":"The disconnected radio is quiet. Lena no longer waits for a reply.","pages":[]}
 		var r=note(field_board_message() if id=="story-caseboard" else o.text);r.observation={"id":id,"title":o.title,"asset":o.asset,"first":first}
 		if g.map=="reception" and not flag("orientation") and g.party.is_empty():
 			if id==Reception.CLOCK and Reception.stage(g)=="unseen":
@@ -2103,7 +2197,7 @@ func interact(id: String) -> Dictionary:
 			if not flag("boss"):return note("The interfering transmitter prevents stable contact.")
 			if flag("resolved"):
 				if g.decision=="protect":recover()
-				return note("The sanctuary is stable. Return to Field Operations.")
+				return note("The sanctuary is stable. Tell Mara the guests are safe, then use Rhea’s radio beside her desk." if causal_return() and not g.liminalChapter.hook else "The sanctuary is stable. Your chosen protection remains in place.")
 			return {"kind":"resolve","message":"The carrier is quiet. Choose how to preserve the guests’ safety and freedom to leave.","options":climax_definition.options.duplicate(true),"pages":liminal_pages("m.resolve") if liminal_strict() else []}
 		"certify":
 			if causal_return() and not g.liminalChapter.hook:return note("File this case through Rhea’s radio at Twelve Pines, when Mara knows the guests are safe.")
@@ -2167,14 +2261,24 @@ func interact(id: String) -> Dictionary:
 func case_proof(id:String)->String:
 	if not data.cases.has(id):return ""
 	return data.cases[id].get("proof",{"audience":"suppress","unfinished":"observe","goodIntentions":"guard"}.get(id,""))
+func case_proof_recorded(id:String,record:Dictionary)->bool:
+	var proof=case_proof(id)
+	if proof.is_empty():return true
+	var evidence=record.get("proof",{})
+	if not evidence is Dictionary:return false
+	if evidence.get(proof,false):return true
+	if not evidence.get("field_observation",false):return false
+	var prep=str(field_phenomena.get(data.cases[id].entity,{}).get("prep",""))
+	return (proof=="field" and prep=="scan") or (proof=="observe" and prep=="observe") or (proof=="guard" and prep=="guard")
 func quest_status(id:String)->String:
 	if not data.cases.has(id):return "unknown"
 	if flag(id+"Complete"):return "complete"
 	if not flag(id+"Accepted"):return "unassigned"
 	var q=data.cases[id];var r=g.research.get(q.entity,{})
 	var ready=bool(r.get("bound",false)) if q.get("bound",false) else int(r.get("level",0))>=int(q.get("level",0))
+	if id=="deadAir":ready=ready and ["deadair-radio","deadair-log"].all(func(clue):return g.observations.has(clue)) and (r.get("proof",{}).get("field_observation",false) or r.get("proof",{}).get("suppress",false))
 	var proof=case_proof(id)
-	return "ready" if ready and (proof.is_empty() or r.get("proof",{}).get(proof,false)) else "active"
+	return "ready" if ready and case_proof_recorded(id,r) else "active"
 const CASE_VOICE={
 	"deadAir":["FORESTRY TECH","That radio has no battery. Every evening it calls my name using somebody else's voice.","The signal is recorded. I can finally stop writing down the names."],
 	"tomorrow":["NIGHT MANAGER","Every time it rings, someone apologizes for a mistake they haven't made.","The calls can remain unanswered now. Thank you for listening."],
@@ -2188,6 +2292,7 @@ const CASE_VOICE={
 func quest_interaction(id:String)->Dictionary:
 	if not data.cases.has(id):return note("Unknown field file.")
 	var q=data.cases[id];var status=quest_status(id)
+	if id=="deadAir":return dead_air_contact(status)
 	if status=="complete":return note(q.name+" remains closed. Thank you, Agent.")
 	if status=="ready":
 		if g.credits>100000000-int(q.reward) or g.anchors[q.anchor]>9998:return note("Make room for the requisition before filing this case.")
@@ -2196,8 +2301,34 @@ func quest_interaction(id:String)->Dictionary:
 		return note(str(voice[0])+": "+str(voice[2])+" CASE CLOSED / +"+str(int(q.reward))+" CR / 2 "+q.anchor+" Anchors.")
 	var accepted=flag(id+"Accepted")
 	g.flags[id+"Accepted"]=true
+	var recovery=str(quest_details(id).get("recovery",""))
+	if not recovery.is_empty():return note(recovery)
 	var voice=CASE_VOICE.get(id,["FIELD OFFICER","",""])
 	return note(str(voice[0])+": "+(str(voice[1])+" " if not accepted else "")+q.brief)
+# Dead Air is an optional human-scale incident. Existing quest flags own completion;
+# observations establish physical evidence and the specific durable disposition.
+func dead_air_contact(status:String)->Dictionary:
+	if status=="complete":
+		var line="I still miss him. But I can leave the radio here now."
+		if g.observations.has("deadair-sealed"):line="I have the recording. Just one. If I want to hear him, I can decide when."
+		return {"kind":"dialogue","pages":[{"speaker":"LENA","role":"lena","expression":"relieved","pose":"talk","text":line}],"message":"Dead Air remains closed."}
+	if status=="unassigned":
+		g.flags.deadAirAccepted=true
+		return {"kind":"dialogue","pages":[{"speaker":"LENA","role":"lena","expression":"concern","pose":"talk","text":"Sorry. I thought you were somebody else. My brother and I worked this cut together."},{"speaker":"LENA","role":"lena","expression":"concern","pose":"talk","text":"He never came back from his last shift. Three nights ago this old radio started calling me. I took the batteries out. It won't stop."},{"speaker":"LENA","role":"lena","expression":"concern","pose":"talk","text":"Can you check the radio and his shift log? Something out in the trees seems to answer it. I don't want to hear a stranger pretending to be him."}],"message":"Dead Air accepted. Inspect the radio and shift log.","music_cue":"research"}
+	if status=="ready":
+		return {"kind":"deadAirChoice","music_cue":"revelation","message":"It's just the same four seconds, isn't it? Not him waiting for me. I don't know if I want to hear it again. Could you stop the loop? I can keep one private copy, or leave the recording behind."}
+	if not g.observations.has("deadair-radio"):return note("LENA: The radio is behind me, by the north clearing. Its batteries are out.")
+	if not g.observations.has("deadair-log"):return note("LENA: The shift log is farther east, on the old survey table.")
+	return note("LENA: You've found both records. Observe Staticub in the clearing or on the road, or disrupt its repeating signal. Two research marks are enough; you don't have to bind it.")
+func choose_dead_air(choice:String)->Dictionary:
+	if g.map!="clearing" or g.battle!=null or not nearby("quest-deadAir") or quest_status("deadAir")!="ready" or choice not in ["grounded","sealed"]:return {}
+	var q=data.cases.deadAir
+	if g.credits>100000000-int(q.reward) or g.anchors[q.anchor]>9998:return note("Make room for the requisition before filing this case.")
+	g.observations.append("deadair-"+choice);g.flags.deadAirComplete=true;g.credits+=int(q.reward);g.anchors[q.anchor]+=2
+	var line="Thank you. I don't have to wait for him anymore." if choice=="grounded" else "One recording is enough. I'll listen when I choose to, not every time it wants me to."
+	var reward="Dead Air closed. +"+str(int(q.reward))+" CR / 2 "+q.anchor+" anchors."
+	note(reward)
+	return {"kind":"dialogue","pages":[{"speaker":"LENA","role":"lena","expression":"relieved","pose":"talk","text":line},{"speaker":"LENA","role":"lena","expression":"relieved","pose":"talk","text":"I'm going to call my sister. I haven't spoken to her in weeks."}],"message":reward,"music_cue":"stability"}
 const RELAY_IDS=["relay-tuner-a","relay-tuner-b","relay-tuner-c"]
 func relay_assist()->String:
 	if g.party.is_empty() or g.party[0].hp<=0:return ""
@@ -2754,6 +2885,11 @@ func restore_habitat_after_escape(b:Dictionary):
 	if not b.has("habitat_spawn") or not habitats.has(g.map):return
 	var record=g.ecology.regions.get(g.map,{})
 	if record.is_empty() or record.spawn!=null:return
+	# Recovery-only manifestations may leave after the requested evidence is
+	# obtained. Otherwise retreat preserves the exact individual and serial.
+	for entry in habitats[g.map].entries:
+		var case_id=str(entry.get("recovery_case",""))
+		if entry.species==b.habitat_spawn.species and not case_id.is_empty() and quest_status(case_id) in ["ready","complete"]:return
 	record.spawn=b.habitat_spawn.duplicate(true);record.cooldown=0;record.steps=0
 func break_technique_chain(b:Dictionary):
 	if b.kind=="last_call":b.last_call.chain=0
@@ -2996,8 +3132,30 @@ func valid_ecology_record(c:Dictionary)->bool:
 		var b=c.battle;var region=c.ecology.regions.get(c.map,{})
 		if not c.ecology.enabled or not habitats.has(c.map) or not Ecology.eligible(habitats[c.map],b.enemy.id) or region.get("spawn")!=null or int(region.get("cooldown",-1))!=int(habitats[c.map].cooldown_steps):return false
 	return true
+func valid_dead_air_record(c:Dictionary)->bool:
+	if not c.get("observations") is Array or not c.get("flags") is Dictionary or not c.get("visited") is Array:return false
+	var obs=c.observations
+	for key in ["deadair-radio","deadair-log","deadair-grounded","deadair-sealed"]:
+		if obs.count(key)>1:return false
+	var outcomes=int(obs.has("deadair-grounded"))+int(obs.has("deadair-sealed"))
+	if outcomes>1:return false
+	var have_clue=obs.has("deadair-radio") or obs.has("deadair-log")
+	if have_clue and (not c.flags.get("deadAirAccepted",false) or not c.visited.has("clearing")):return false
+	if outcomes==0:return true
+	if not c.get("research") is Dictionary:return false
+	var research=c.research.get("AWE-037",{})
+	if not research is Dictionary or not research.get("proof",{}) is Dictionary or not (research.get("level",0) is int or research.get("level",0) is float):return false
+	return c.flags.get("deadAirAccepted",false) and c.flags.get("deadAirComplete",false) and c.visited.has("clearing") and obs.has("deadair-radio") and obs.has("deadair-log") and int(research.get("level",0))>=2 and (research.get("proof",{}).get("field_observation",false) or research.get("proof",{}).get("suppress",false))
+func has_expanded_case_record(c:Dictionary)->bool:
+	var obs=c.get("observations",[])
+	if obs is Array and obs.any(func(id):return str(id).begins_with("deadair-")):return true
+	var ecology=c.get("ecology",{})
+	if not ecology is Dictionary or not ecology.get("regions",{}) is Dictionary:return false
+	for map_id in ecology.get("regions",{}):
+		if map_id in ["office","service","reservoir","archive","relay"]:return true
+	return false
 func save_case(path=SAVE_PATH)->bool:
-	if not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
+	if not valid_dead_air_record(g) or not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
 	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if f==null:return false
 	f.store_string(JSON.stringify({"native_version":1,"case":g}));f.close()
@@ -3006,6 +3164,8 @@ func save_case(path=SAVE_PATH)->bool:
 		# New guest-room IDs are additive but old runtimes do not know them.
 		# Keep the pre-expansion save byte-for-byte before its first upgrade.
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("case") is Dictionary and has_expanded_case_record(g) and not has_expanded_case_record(existing.case) and not FileAccess.file_exists(path+".pre-case-recovery"):
+			if DirAccess.copy_absolute(to,to+".pre-case-recovery")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("ecology") and not FileAccess.file_exists(path+".pre-habitat-ecology"):
 			if DirAccess.copy_absolute(to,to+".pre-habitat-ecology")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("returnSpine") and not FileAccess.file_exists(path+".pre-return-spine"):
@@ -3168,6 +3328,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if c.flags.get("carrierSeparated",false) and (not c.flags.get("boss",false) or c.attachmentTrial!="filed" or c.recordingTrial.stage!="filed" or c.antechamber!="filed"):return false
 	for id in c.observations:
 		if not data.environmentStories.has(id):return false
+	if not valid_dead_air_record(c):return false
 	if not valid_correlation(c) or not valid_witness(c) or not Aftercare.valid(c,aftercare_definition) or not Reception.valid(c) or not StarterContact.valid(c):return false
 	if not c.has("realmChoices"):c.realmChoices={"astral":"legacy" if c.flags.get("astralFiled",false) else null,"dark":null}
 	if not c.realmChoices is Dictionary or c.realmChoices.size()!=2 or not c.realmChoices.has("astral") or not c.realmChoices.has("dark"):return false

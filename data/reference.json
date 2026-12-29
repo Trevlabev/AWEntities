@@ -8404,9 +8404,9 @@
           "x": 5,
           "y": 5,
           "id": "quest-deadAir",
-          "label": "FORESTRY TECH",
+          "label": "LENA / FORESTRY TECH",
           "kind": "npc",
-          "asset": "map-tech"
+          "asset": "map-lena"
         },
         {
           "x": 13,
@@ -8450,6 +8450,22 @@
           "label": "SURVEY CACHE",
           "kind": "story",
           "asset": "decor-survey-cache"
+        },
+        {
+          "id": "deadair-radio",
+          "x": 7,
+          "y": 6,
+          "label": "DISCONNECTED RADIO",
+          "kind": "story",
+          "asset": "deadair-radio"
+        },
+        {
+          "id": "deadair-log",
+          "x": 18,
+          "y": 6,
+          "label": "SHIFT LOG",
+          "kind": "story",
+          "asset": "deadair-shift-log"
         }
       ],
       "width": 30,
@@ -45547,6 +45563,38 @@
       "text": "June chooses to go home, not to board the train.",
       "asset": "map-june",
       "map": "dark_platform"
+    },
+    "deadair-radio": {
+      "id": "deadair-radio",
+      "map": "clearing",
+      "x": 7,
+      "y": 6,
+      "title": "DISCONNECTED RADIO",
+      "asset": "deadair-radio",
+      "text": "The batteries have been removed. The radio still repeats four seconds of a man's voice: ‘Lena, are you still there?’ The speaker flickers in time with Staticub's interference, not any broadcast station."
+    },
+    "deadair-log": {
+      "id": "deadair-log",
+      "map": "clearing",
+      "x": 18,
+      "y": 6,
+      "title": "SHIFT LOG",
+      "asset": "deadair-shift-log",
+      "text": "The last ordinary call was logged three winters ago. Lena had answered and asked her brother to wait at the gate. His reply ended halfway through. A note beneath today's replay reads: Same words. Same breath. Never an answer."
+    },
+    "deadair-grounded": {
+      "id": "deadair-grounded",
+      "map": "clearing",
+      "title": "A quiet radio",
+      "asset": "deadair-radio-quiet",
+      "text": "Lena disconnected the speaker after the retained phrase was identified. She can leave on her own terms."
+    },
+    "deadair-sealed": {
+      "id": "deadair-sealed",
+      "map": "clearing",
+      "title": "One recording, no loop",
+      "asset": "deadair-copy",
+      "text": "Lena chose to retain one recording and disabled the repeating signal. The recording is private."
     }
   },
   "caseEvidence": {
@@ -45559,7 +45607,7 @@
       "name": "Dead Air",
       "entity": "AWE-037",
       "level": 2,
-      "brief": "A radio speaks in a chorus of voices. Observe Staticub twice and bring back the signal signature.",
+      "brief": "Lena fears the powerless logging radio is calling her in her brother's voice. Inspect the radio and shift log at the Logging Cut, study Staticub, then help her choose what to do with the recording.",
       "reward": 15,
       "anchor": "Isolation"
     },
