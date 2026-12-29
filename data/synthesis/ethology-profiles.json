@@ -387,6 +387,42 @@
       "amplitude": 1.0,
       "ambient": "Its silhouette dims and recovers in a deliberate rhythm.",
       "canonical_experiment": "hollow-flame-study"
+    },
+    "AWE-031": {
+      "name": "Pebblift",
+      "zone": "autonomous",
+      "mode": "orbit",
+      "cycle": 5.8,
+      "amplitude": 3.4,
+      "ambient": "Loose pebbles settle into short, measured orbits.",
+      "canonical_experiment": "place-weight-study"
+    },
+    "AWE-032": {
+      "name": "Gravolt",
+      "zone": "autonomous",
+      "mode": "orbit",
+      "cycle": 7.0,
+      "amplitude": 3.1,
+      "ambient": "The larger fragments tilt against an unseen pull, then return to balance.",
+      "canonical_experiment": "align-orbit-study"
+    },
+    "AWE-043": {
+      "name": "Bristlet",
+      "zone": "autonomous",
+      "mode": "approach",
+      "cycle": 5.2,
+      "amplitude": 3.2,
+      "ambient": "It starts toward the visitor, pauses, then follows its predicted track.",
+      "canonical_experiment": "wait-for-print"
+    },
+    "AWE-044": {
+      "name": "Cryptusk",
+      "zone": "autonomous",
+      "mode": "approach",
+      "cycle": 6.6,
+      "amplitude": 3.8,
+      "ambient": "It makes a short anticipatory movement and waits for the visitor to acknowledge it.",
+      "canonical_experiment": "trace-double-step"
     }
   },
   "social_pairs": [

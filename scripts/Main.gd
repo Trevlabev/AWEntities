@@ -41,7 +41,7 @@ const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
 	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
 	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32],
-	"AWE-031":[5,.4],"AWE-043":[6,.65],"AWE-049":[7,.50],"AWE-055":[8,.52],"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
+	"AWE-031":[5,.4],"AWE-032":[5,.42],"AWE-043":[6,.65],"AWE-044":[6,.64],"AWE-049":[7,.50],"AWE-055":[8,.52],"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
 }
 var boss_reveal:Control
 var boss_video:VideoStreamPlayer
@@ -275,7 +275,7 @@ func show_title():
 	var resume=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),func():if state.load_case():start_case())
 	var existing=State.new();resume.disabled=not existing.load_case(state.SAVE_PATH);title_layer.add_child(resume)
 	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
-	title_layer.add_child(label("0.53 ALPHA  /  SYNTHESIS",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	title_layer.add_child(label("0.54 ALPHA  /  EMERGENCE",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
 	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
@@ -3900,7 +3900,7 @@ func inverse_flame_pose(id:String,side:String,pose:String)->Texture2D:
 	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
 	battle_sprite_views[cache]=view;return view
 func battle_actor_texture(key:String)->Texture2D:
-	if key.left(7) in ["AWE-031","AWE-043","AWE-049","AWE-055","AWE-083","AWE-084"]:
+	if key.left(7) in ["AWE-031","AWE-032","AWE-043","AWE-044","AWE-049","AWE-055","AWE-083","AWE-084"]:
 		return inverse_flame_pose(key.left(7),key.get_slice("-",2),"idle")
 	if battle_sprite_views.has(key):return battle_sprite_views[key]
 	var atlas=texture(key)
@@ -3993,7 +3993,7 @@ func select_battle_pose(view:TextureRect,pose:String)->bool:
 	var path="res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png"
 	if not ResourceLoader.exists(path):return false
 	if not battle_sprite_views.has(path):battle_sprite_views[path]=load(path)
-	view.texture=inverse_flame_pose(id,side,pose) if id in ["AWE-031","AWE-043","AWE-049","AWE-055","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
+	view.texture=inverse_flame_pose(id,side,pose) if id in ["AWE-031","AWE-032","AWE-043","AWE-044","AWE-049","AWE-055","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
 	view.set_meta("AuthoredBattlePose",pose)
 	return true
 func kinesis_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:

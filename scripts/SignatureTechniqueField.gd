@@ -1,6 +1,6 @@
 extends Node2D
 # Original authored semantic choreography: never owns damage, turn or PP.
-const TECHNIQUES=["Pulse","Shared Signal","Feedback Loop","Tessellate","Pattern Lock","Resonant Lattice","Fold","Aperture","Impossible Angle","Chromatic Sweep","Hyphal Touch","Hinge Lock","Umbra Bite","Dead Air","Object Shift","Quiet Ruin","Doorway Slip","Inverse Flame","Hollow Mantle","Mass Shift","Gravity Fold","Cryptid Rush","Unseen Witness","Late Arrival","Second Before","Contradict","Exception Clause"]
+const TECHNIQUES=["Pulse","Shared Signal","Feedback Loop","Tessellate","Pattern Lock","Resonant Lattice","Fold","Aperture","Impossible Angle","Chromatic Sweep","Hyphal Touch","Hinge Lock","Umbra Bite","Dead Air","Object Shift","Quiet Ruin","Doorway Slip","Inverse Flame","Hollow Mantle","Mass Shift","Gravity Fold","Cryptid Rush","Unseen Witness","Late Arrival","Second Before","Contradict","Exception Clause","Orbit Break","Premonition Pounce"]
 var technique=""
 var destination=Vector2.ZERO
 var tint=Color.WHITE
@@ -37,6 +37,34 @@ func _draw():
 	var white=Color("#e9efdc",.86*opacity)
 	var direction=destination.normalized();var normal=direction.orthogonal()
 	match technique:
+		"Orbit Break":
+			# Six orbital fragments converge into a dense pressure point, then burst outward.
+			var q=smoothstep(.05,.61,p);var release=smoothstep(.65,.92,p)
+			var center=destination*q
+			for i in range(6):
+				var a=float(i)*TAU/6+motion_time*3.8
+				var radius=lerpf(31.0,8.0,q)+release*25.0
+				var point=center+Vector2.from_angle(a)*radius
+				var trail=PackedVector2Array()
+				for j in range(12):trail.append(center+Vector2.from_angle(a-float(j)*.10)*radius)
+				draw_polyline(trail,dim,1.8,true)
+				polygon_ring(point,5.0+float(i%3),a,5,col,2.2)
+			draw_arc(center,9.0+release*36.0,0,TAU,36,white,1.8,true)
+		"Premonition Pounce":
+			# Anticipatory tracks arrive first; a second offset copy resolves at impact.
+			for i in range(7):
+				var q=float(i+1)/7.0;var stamp=destination*q+normal*(5.0 if i%2==0 else -5.0)
+				if q>minf(p*2.5,1.0):continue
+				var strength=clampf((p*2.5-q)*2.0,.1,1.0)
+				draw_set_transform(stamp,direction.angle(),Vector2.ONE)
+				draw_circle(Vector2.ZERO,4.4,Color(tint,.6*strength*opacity),true,-1,true)
+				for toe in [-1,0,1]:draw_circle(Vector2(5.0,float(toe)*3.0),1.6,Color(white,strength*opacity),true,-1,true)
+				draw_set_transform(Vector2.ZERO)
+			var travel=smoothstep(.27,.82,p)
+			for i in range(3):
+				var a=destination*clampf(travel-float(i)*.12,0.0,1.0)
+				draw_arc(a,9.0+float(i)*4.0,direction.angle()-1.0,direction.angle()+1.0,20,col if i==0 else dim,2.5,true)
+			if travel>.85:draw_arc(destination,5.0+16.0*smoothstep(.85,1.0,travel),0,TAU,26,white,1.5,true)
 		"Mass Shift","Gravity Fold":
 			# Convergent momentum: weights rise and fall toward the target.
 			for i in range(6):

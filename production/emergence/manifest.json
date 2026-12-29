@@ -1,0 +1,70 @@
+{
+  "parent": "112a465a723e8cf174b0e10deb5d0f099b76f0bd",
+  "asset_master": {
+    "source_sha256": "9068181c20c1b8eb3f80a2315f695cf834fb650ddbfb5736f8888e9db68f108f",
+    "license": "GreenKappa first-party supplied authorized creative work",
+    "species": {
+      "AWE-032": "Gravolt",
+      "AWE-044": "Cryptusk"
+    },
+    "processing": "512-square original atlas crops, low-alpha noise suppression, 22px feather at cell boundary, center fit without destructive source modification. Action artwork is front-oriented only; no back action fabricated.",
+    "files": {
+      "AWE-044-back.png": "4011cc5f62e4af28484a4c5930370e4667de9d4b1d00e9761fe301ece1f7f0ba",
+      "AWE-044-action.png": "0a0e4360278a57016e1cc0fe47d1f899f6202f5e67e92f540235998cf85f923b",
+      "AWE-032-action.png": "d9cb4d577afb8e1f907cd7f978be418f70e81fe29024f191c8c690da9d52d5b8",
+      "AWE-032-front.png": "c8a3ab629922f771d232df662b1c964471108873ebb7d1385e92f764b9925879",
+      "contact.jpg": "5a89b44d9239a40dfb3cbc5949ebfc7316f79a05005efcc3edc10edab637b900",
+      "AWE-032-back.png": "3942009163fb7d76b312ea6f4f0fe10936a47d3f90b7c9aed09d4d9a8c93f901",
+      "Gravolt-Cryptusk-master.png": "9068181c20c1b8eb3f80a2315f695cf834fb650ddbfb5736f8888e9db68f108f",
+      "AWE-044-front.png": "507006187fbd82fd2f34ca78977b1ebaa6ad244d7413649d7ee93b4a7e759fea",
+      "AWE-044-icon.png": "2c86fd8bfce17da09b1a996f4060c5d2fffa8f38adf67d18031c0753114f0d29",
+      "AWE-032-icon.png": "5d296e82c5c09727f1d784983de272b89423173e70addfed961a3cd1dd38c068"
+    },
+    "status": "source-prepared; not integrated into 0.53 candidate, do after release and canonical evolution qualification",
+    "source_archive": "GreenKappa Labs retained original production master; use recorded SHA-256 for source reconciliation."
+  },
+  "morphs": [
+    {
+      "source": "AWE-031",
+      "target": "AWE-032",
+      "affinity": "Telekinetic",
+      "source_sha256": "6f75fd3348078b25e4ca6ea18e3978d83afd46e15667ef3d9da7f7e6066293bd",
+      "target_sha256": "c8a3ab629922f771d232df662b1c964471108873ebb7d1385e92f764b9925879",
+      "atlas": "AWE-031-to-032.png",
+      "sha256": "4bc5022e8bf950b257fd130a4b08860aba72810d794712e6ee8ba260bd6af469",
+      "frames": 20,
+      "columns": 5,
+      "frame_size": 256,
+      "endpoint_check": true
+    },
+    {
+      "source": "AWE-043",
+      "target": "AWE-044",
+      "affinity": "Paranatural",
+      "source_sha256": "1815419df8d2e07e02320b799f04fcfe004126d58125c38de8aa17833a9d35d8",
+      "target_sha256": "507006187fbd82fd2f34ca78977b1ebaa6ad244d7413649d7ee93b4a7e759fea",
+      "atlas": "AWE-043-to-044.png",
+      "sha256": "366a75e484f029d654d9c389bd36c31a79e202c4db600b7cbd6dd3f0093abad3",
+      "frames": 20,
+      "columns": 5,
+      "frame_size": 256,
+      "endpoint_check": true
+    }
+  ],
+  "native_checks": {
+    "family_ui": 70,
+    "interstice": 46,
+    "four_affinity": 75,
+    "synthesis": 253,
+    "connected_campaign": 661
+  },
+  "limitations": "Only authored first family edges. No new independent encounters or final forms. Browser acceptance and physical Windows acceptance separate.",
+  "pack_qualification": {
+    "web_sha256": "1bdaad609aa0d747a8544ef29e85dd35541162940699ee73b7385a2264ca2673",
+    "windows_sha256": "e6617a8c71ba1c0264189cfaaf92724e233465088ff46bcd403fc68fb760904e",
+    "members": 4117,
+    "identical_content_members": 4116,
+    "uid_cache_equivalence": "Same 1975 ID-to-resource mappings, differing serialization order only.",
+    "private_inputs": false
+  }
+}

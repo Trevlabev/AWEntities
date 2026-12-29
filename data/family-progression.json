@@ -582,6 +582,78 @@
         "inverse_flame_study": "Document Unlit in the field, then conduct this specimen’s lamp experiment in the Interstice."
       },
       "native_base_hp_progression": true
+    },
+    "FAM-011": {
+      "forms": [
+        "AWE-031",
+        "AWE-032"
+      ],
+      "levels": [
+        9
+      ],
+      "evidence": [
+        "gravity_reading"
+      ],
+      "role": "gravity field / pressure",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 1,
+        "res": 1,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Mass Shift"
+        ],
+        [
+          "Mass Shift",
+          "Gravity Fold",
+          "Orbit Break"
+        ]
+      ],
+      "requirement_text": {
+        "gravity_reading": "Document the gravity field at the reservoir or observe Pebblift’s weight experiment in the Interstice."
+      },
+      "native_base_hp_progression": true
+    },
+    "FAM-015": {
+      "forms": [
+        "AWE-043",
+        "AWE-044"
+      ],
+      "levels": [
+        9
+      ],
+      "evidence": [
+        "premonition_reading"
+      ],
+      "role": "advance trace / physical initiative",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 1,
+        "res": 1,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Cryptid Rush"
+        ],
+        [
+          "Cryptid Rush",
+          "Unseen Witness",
+          "Premonition Pounce"
+        ]
+      ],
+      "requirement_text": {
+        "premonition_reading": "Document the anticipatory footprints at Listening Gorge or observe Bristlet’s approach experiment in the Interstice."
+      },
+      "native_base_hp_progression": true
     }
   }
 }

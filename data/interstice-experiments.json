@@ -344,6 +344,38 @@
       "response": "Blackwick holds two reflections inside the absence of its flame. It releases one without consuming the light source.",
       "gain": 5,
       "motion": "glow"
+    },
+    "AWE-031": {
+      "id": "place-weight-study",
+      "zone": "autonomous",
+      "action": "PLACE TWO EQUAL WEIGHTS",
+      "response": "Pebblift raises the lighter-looking stone by exactly the same distance as its twin. You move your hand away; the stones remain suspended.",
+      "gain": 4,
+      "motion": "hover"
+    },
+    "AWE-032": {
+      "id": "align-orbit-study",
+      "zone": "autonomous",
+      "action": "ALIGN THE COUNTERWEIGHT",
+      "response": "Gravolt gathers three fragments into a stable ring. When you move the weight, the ring tilts before the fragments follow.",
+      "gain": 5,
+      "motion": "hover"
+    },
+    "AWE-043": {
+      "id": "wait-for-print",
+      "zone": "autonomous",
+      "action": "WAIT BESIDE THE FIRST TRACK",
+      "response": "A print appears beside your boot. Bristlet waits until you make room for it, then steps into the impression.",
+      "gain": 4,
+      "motion": "approach"
+    },
+    "AWE-044": {
+      "id": "trace-double-step",
+      "zone": "autonomous",
+      "action": "TRACE THE TWO FOOTPRINTS",
+      "response": "Two prints appear without a body between them. Cryptusk takes the longer route around your hand and fills both marks, safely.",
+      "gain": 5,
+      "motion": "approach"
     }
   }
 }
