@@ -709,7 +709,9 @@ func build_hud():
 	log_line=label("",Vector2(206,263),Vector2(91,19),10,GOLD);hud.add_child(log_line)
 	field_controls_tip=label("MOVE: WASD / ARROWS OR CLICK\nINTERACT: E / CLICK OBJECT · GUIDE: G",Vector2(108,261),Vector2(189,23),9,PAPER)
 	field_controls_tip.name="FieldControlsTip";field_controls_tip.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;field_controls_tip.tooltip_text="Move with WASD, arrows or left stick. E, controller A or click a visible object to interact. G or left-stick click toggles the guide.";hud.add_child(field_controls_tip)
-	action_button=button("E · INTERACT",Vector2(301,261),Vector2(172,23),func():use_near());action_button.visible=false;hud.add_child(action_button)
+	action_button=button("E · INTERACT",Vector2(301,261),Vector2(172,23),use_advertised_action);action_button.visible=false;hud.add_child(action_button)
+	action_button.button_down.connect(func():action_button.set_meta("pressed_field_context",action_button.get_meta("advertised_field_context",{}).duplicate(true)))
+	action_button.button_up.connect(func():call_deferred("clear_field_action_press"))
 	observation_button=button("Q · OBSERVE",Vector2(206,261),Vector2(91,23),partner_action);observation_button.name="FieldObservationButton";observation_button.hide();hud.add_child(observation_button)
 	projection_button=button("V · PROJECT",Vector2(206,261),Vector2(91,23),request_projection);projection_button.name="ProjectionButton";projection_button.hide();hud.add_child(projection_button)
 	coherence_button=button("F · FIELD STUDY",Vector2(331,233),Vector2(142,22),show_coherence_field);coherence_button.name="SupplementalFieldStudy";coherence_button.tooltip_text="Optional observation or conversation; never required for the main case.";coherence_button.hide();hud.add_child(coherence_button)
@@ -1545,9 +1547,9 @@ func current_field_objective()->String:
 	if not trace.is_empty() and state.position().distance_to(Vector2i(27,7))<=7 and not state.g.rheaCase.found:objective=str(trace.hint)
 	if attachment_carry and m.map=="guest04":objective="Carry the postcard to the suitcase (or return it to the desk)."
 	return objective
-func refresh_hud():
+func refresh_hud(refresh_objects:bool=true):
 	if not is_instance_valid(loc):return
-	refresh_field_objects()
+	if refresh_objects:refresh_field_objects()
 	loc.text=state.map_data().name
 	if is_instance_valid(world) and is_instance_valid(world.get_node_or_null("PropertyCaseEnvironment")):
 		loc.text+="  /  "+["INITIAL","OBSERVATION","ESCALATION","INTERFERENCE","SETTLED"][state.property_phase()]
@@ -1574,6 +1576,7 @@ func refresh_hud():
 		party_button.accessibility_name=party_button.text+(" · Evolution available" if ready else "")
 		party_button.visible=not m.party.is_empty()
 	var context=field_context_action();var p:Dictionary=context.point;var exit:Dictionary=context.exit;action_button.visible=(not p.is_empty() or not exit.is_empty()) and not modal and state.g.battle==null
+	action_button.set_meta("advertised_field_context",{"map":str(m.map),"id":str(p.get("id","")),"exit":Vector2i(int(exit.x),int(exit.y)) if not exit.is_empty() else Vector2i(-1,-1)})
 	if is_instance_valid(coherence_button):coherence_button.visible=not modal and not field_transitioning and not p.is_empty() and (not state.coherence_offers(str(p.id)).is_empty() or (p.id=="interstice-resonance" and not state.coherence_gallery_pairs().is_empty()))
 	var field_info=state.field_phenomenon_details(str(p.get("id",""))) if not p.is_empty() and p.kind=="wild" else {}
 	var scan=not field_info.is_empty() and not modal and state.g.battle==null
@@ -1896,6 +1899,7 @@ func advance_idle_patrol(delta:float):
 			staff_patrol_clock=0.0;staff_patrol_tick+=1
 			if state.patrol_staff_idle(staff_patrol_tick):
 				DirectorateStaff.project(world.get_node("Objects"),state,reduced_scene_motion)
+				refresh_hud(false)
 	if idle_patrol_unsaved:
 		idle_patrol_save_age+=delta
 		if idle_patrol_save_age>=7.0 and state.save_case():
@@ -1907,6 +1911,8 @@ func advance_idle_patrol(delta:float):
 		idle_patrol_presentation=true
 		refresh_habitat(objects);refresh_authored_population(objects)
 		idle_patrol_presentation=false
+		# Updating only the HUD preserves ongoing world-space patrol tweens.
+		refresh_hud(false)
 		if not idle_patrol_unsaved:idle_patrol_unsaved=true;idle_patrol_save_age=0.0
 func show_departure_title():
 	# World remains interactive. Presentation never commits travel twice.
@@ -2321,6 +2327,25 @@ func field_context_action()->Dictionary:
 	if not exit.is_empty() and Vector2i(int(exit.x),int(exit.y))==state.position()+facing:return {"point":{},"exit":exit}
 	point=state.adjacent_point()
 	return {"point":point,"exit":exit if point.is_empty() else {}}
+# A pointer/controller activation of a specific advertised button must not
+# silently select a new creature if the field moves between press and release.
+# Keyboard E still uses the actual current facing context via use_near().
+func clear_field_action_press():
+	if is_instance_valid(action_button):action_button.remove_meta("pressed_field_context")
+func use_advertised_action():
+	if not is_instance_valid(action_button):return
+	var advertised:Dictionary=action_button.get_meta("pressed_field_context",action_button.get_meta("advertised_field_context",{}))
+	clear_field_action_press()
+	if bond_animating or not running or modal or busy or battle_animating or field_transitioning or state.g.battle!=null:return
+	if advertised.get("map","")!=str(state.g.map):return
+	var id=str(advertised.get("id",""));var exit:Vector2i=advertised.get("exit",Vector2i(-1,-1))
+	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+	if not id.is_empty() and state.nearby(id):interact_world(id);return
+	if exit!=Vector2i(-1,-1):
+		var d=state.door_at(exit);var offset=exit-state.position()
+		if not d.is_empty() and abs(offset.x)+abs(offset.y)==1 and state.door_open(d):do_step(offset);return
+	# A vanished/moved target is not replaced by another action.
+	refresh_hud(false)
 func use_near():
 	if bond_animating:return
 	if not running or modal or busy or battle_animating or field_transitioning or state.g.battle!=null:return

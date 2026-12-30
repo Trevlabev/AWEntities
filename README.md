@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.114 Alpha / FIELD ATTENTION
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+The field action bar now updates when actual roaming manifestations and Directorate staff move while the recruit is idle. Clicking or holding the advertised action captures its actual target; if that target remains reachable, it executes the intended object even if another creature becomes the facing action. If it leaves reach, the old action is cancelled rather than silently activating another object. Keyboard and controller field interaction retain the live facing context. Idle HUD updates do not rebuild or snap moving world sprites. No gameplay, save, research or encounter rule changes.
+
 # AWEntities: IRREGULAR — 0.113 Alpha / FIELD INTELLIGENCE
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
