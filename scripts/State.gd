@@ -877,10 +877,24 @@ func route(target: Vector2i) -> Dictionary:
 	while goal!=position():
 		var v:Vector2i=seen[goal];steps.push_front(v);goal-=v
 	return {"steps":steps,"point":target_point}
+# One read-only regional field level for encounter admission and preview.
+# No scaling against player levels, no changed records for suspended fights.
+func field_encounter_level(point:Dictionary)->int:
+	if point.get("kind","")!="wild" or str(point.get("id",""))=="lastcall-carrier" or not data.entities.has(point.get("entity","")):return 0
+	var site=str(g.map)+":"+str(point.id)
+	if DirectExposure.SITES.has(site):return 0
+	var id=str(point.entity)
+	if point.get("habitat",false):
+		for entry in habitats.get(g.map,{}).get("entries",[]):
+			if entry.species==id and entry.has("level"):return clampi(int(entry.level),1,Progression.MAX_LEVEL)
+	var policy=encounter_profiles.get("wild_levels",{})
+	var base=int(policy.get("region",{}).get(g.map,4))
+	return clampi(base+int(data.entities[id].stage)*int(policy.get("stage_bonus",0)),1,Progression.MAX_LEVEL)
 func unit(id: String,level=5) -> Dictionary:
 	var u=data.units[id].duplicate(true);u.level=level
-	if Progression.family(data,id).get("native_base_hp_progression",false) or id in ["AWE-031","AWE-043","AWE-049","AWE-055"]:
-		u.maxHp+=maxi(0,int(level)-5)*2;u.hp=u.maxHp
+	# Newly encountered/bound units use the same +2 HP growth as earned levels.
+	# Existing saved maxHp is never recomputed; chapter boss HP remains authored.
+	u.maxHp+=maxi(0,int(level)-5)*2;u.hp=u.maxHp
 	Progression.reconcile(data,u);Progression.reconcile_tactics(data,u)
 	return u
 # Owned-unit construction is only for an actual starter/capture commit.
@@ -1248,7 +1262,7 @@ func attendance_objective()->String:
 	if g.orientationDebrief!=null:
 		if g.map=="reception":return "June’s search is open. Go east through Briefing to the lab."
 		return "Briefing secured. June is missing. Go east to the lab."
-	if not flag("register"):return "Sign in at Personnel. Rhea needs help finding June."
+	if not flag("register"):return "Sign in with Adrian Mercer at the north desk. Rhea needs help finding June."
 	if g.map=="reception":
 		if not g.observations.has(Reception.CLOCK):return "June is missing. Inspect her punch clock (east side)."
 		if not g.observations.has(Reception.MAIL):return "Inspect June’s misdirected mail (west shelf)."
@@ -1313,7 +1327,9 @@ func choose_reception_clock(choice:String)->Dictionary:
 func reception_rhea()->Dictionary:
 	var result=Reception.result(g)
 	if result.is_empty():
-		return witness_pages("RHEA","rhea",["June was going to be my training partner. Yesterday she promised she'd save me a seat. She never came back from the test.","She always asked whether an entity knew who was standing in front of it. Vale wanted a bigger sample, which was Vale for probably. Will you help me check June’s clock and mail?"])
+		var talk=witness_pages("RHEA","rhea",["June was going to be my training partner. She never came back from the test.","She said she'd save me a seat, which was ridiculous. We always sat in the same place.","She was better at the written tests. I was better at pretending I hadn't studied. We had a system.","She always asked whether an entity knew who was standing in front of it. Vale wanted a bigger sample, which was Vale for probably.","Anyway. Could you look at those cards? I can't keep looking at them by myself. Her clock is east; her mail is on the west shelf."],"concern")
+		talk.pages.insert(2,{"speaker":"RECRUIT","role":"recruit","text":"You were in her intake?","pose":"talk"})
+		return talk
 	if not g.observations.has(Reception.TOLD):g.observations.append(Reception.TOLD)
 	return witness_pages("RHEA","rhea",["Two stamps in ten ticks. June's card is still here, so let's check whether her mail has the same date." if result=="listen" else "June signed both cards. One is dated tomorrow. That's a lead, not proof she's safe.","Take both records to Vale in Briefing. I'll meet you there. I want somebody to actually look for her."])
 func recruit_appearance()->Dictionary:
@@ -2502,7 +2518,7 @@ func interact(id: String) -> Dictionary:
 			if g.observations.has(Reception.TOLD):opening="Remember the clock? Pressing harder would never have told us what was wrong. Try bringing that same curiosity into our match."
 			var challenge="Vale says you read the drawing and stopped without breaking it. Good. Let's see what your partner can do when I'm not holding still." if flag("trainingCalibrated") else "Let's try something different. Don't just tell your partner to win. Find out what it can do."
 			var lesson=evaluation_guidance()
-			var r=witness_pages("AGENT RHEA","rhea",[opening,challenge,"Watch what my partner is about to do. Guard is right on the command deck now. You don't have to win by brute force.",lesson])
+			var r=witness_pages("AGENT RHEA","rhea",[opening,challenge,"Read the intent strip. A 2× affinity hit is stronger; ½× is resisted. Techniques spend PP; Guard is always available.",lesson])
 			r.kind="battle";r.music_cue="rival_theme";return r
 		"deploy":
 			var first=not flag("deployed")
@@ -2620,13 +2636,11 @@ func interact(id: String) -> Dictionary:
 		if g.party.is_empty():return note("You need a partner before entering containment.")
 		var a=data.entities[p.entity].affinities
 		var field="Astral Plane" if str(g.map).begins_with("astral") else "Encroaching Darkness" if str(g.map).begins_with("dark_") else "Threshold Intersection" if g.map=="thirteen" or a.has("Threshold") else "Broadcast Interference" if a.has("Memetic") else "Mycelial Network" if a.has("Mold") else "Encroaching Darkness" if a.has("Darkness") else "Standard Environment"
-		if not begin_battle(p.entity,"wild",field,false):return note("Recover your partner before approaching.")
+		if not begin_battle(p.entity,"wild",field,false,field_encounter_level(p)):return note("Recover your partner before approaching.")
 		var site=str(g.map)+":"+id
 		if not p.get("habitat",false):g.battle.field_origin=site
 		if p.get("habitat",false):
 			var spawn=g.ecology.regions[g.map].spawn
-			for entry in habitats[g.map].entries:
-				if entry.species==p.entity and entry.has("level"):g.battle.enemy=unit(str(p.entity),clampi(int(entry.level),1,Progression.MAX_LEVEL));g.battle.enemy.combat_id="opponent0";break
 			g.battle.habitat_spawn=spawn.duplicate(true)
 			var phenotype=str(g.map)+":habitat-"+str(p.entity)
 			if Phenomena.SITES.get(phenotype,"")==p.entity:
@@ -3137,13 +3151,14 @@ func evaluation_guidance()->String:
 	if g.battle==null or g.battle.kind!="rival" or not g.battle.get("modern",false):return ""
 	var p=g.party[int(g.active)];var family=Progression.family(data,str(p.id));var origin=str(p.id) if family.is_empty() else str(family.forms[0])
 	var plan=enemy_intent()
-	if plan.kind=="surge":return "A surge is coming. Disrupt to suppress it, or Guard to reduce the impact."
-	if plan.kind=="ward":return "Rhea is raising a ward. Disrupt prevents it from forming."
-	if origin=="AWE-001" and str(g.battle.get("enemy_last_move",""))==str(plan.move) and not str(plan.move).is_empty() and move_details_legal(p,"False Signal"):return "The last signal is repeating. False Signal interrupts the repeated attack."
-	if origin=="AWE-004" and Rules.timer(g.battle,"mark")>0 and move_details_legal(p,"Recursive Strike"):return "The target is marked. Recursive Strike consumes it for 50% more damage."
-	if origin=="AWE-004" and move_details_legal(p,"Index Target"):return "Index Target marks an opening. Try Recursive Strike next; Strike offers neutral coverage."
-	if origin=="AWE-007" and move_details_legal(p,"Higher Projection"):return "Higher Projection braces your partner and clears a major condition."
-	return "Read Rhea's intent before acting. Guard absorbs pressure; Disrupt weakens a surge."
+	if plan.kind=="surge":return "Surge incoming. Disrupt interrupts; Guard braces." if move_details_legal(p,"Disrupt") else "Surge incoming. Guard reduces the impact."
+	if plan.kind=="ward":return "Ward incoming. Disrupt prevents it." if move_details_legal(p,"Disrupt") else "Ward incoming. Attack before it forms."
+	if origin=="AWE-001" and str(g.battle.get("enemy_last_move",""))==str(plan.move) and not str(plan.move).is_empty() and move_details_legal(p,"False Signal"):return "Repeated signal: False Signal interrupts the attack."
+	if origin=="AWE-004" and Rules.timer(g.battle,"mark")>0 and move_details_legal(p,"Recursive Strike"):return "Marked target: Recursive Strike deals 50% more damage."
+	if origin=="AWE-004" and move_details_legal(p,"Index Target"):return "Index Target marks. Follow with Recursive Strike." if move_details_legal(p,"Recursive Strike") else "Index Target marks. Follow with a damaging technique."
+	if origin=="AWE-007" and move_details_legal(p,"Higher Projection"):return "Higher Projection braces and clears a major condition."
+	if plan.kind=="charge":return "Charging now. Attack, prepare a counter, or brace."
+	return "Read the intent. Choose a technique or Guard."
 func move_details_legal(p:Dictionary,name:String)->bool:
 	return equipped_techniques(p).has(name) and int(p.pp.get(name,data.moves[name].get("pp",0)))>0
 func evaluation_enemy_intent(b:Dictionary)->Dictionary:
@@ -3164,7 +3179,7 @@ func evaluation_enemy_intent(b:Dictionary)->Dictionary:
 		return {"kind":"test","move":move,"caption":"FACET TEST / "+move.to_upper()}
 	if turn%4==2:return {"kind":"charge","move":"","caption":"SIGNAL AMPLIFIES · prepare for surge"}
 	return {"kind":"test" if turn%4==0 else "attack","move":move,"caption":"REPEATING SIGNAL / "+move.to_upper()}
-func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
+func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_level:int=0) -> bool:
 	if g.map==Interstice.MAP:return false
 	if direct_exposure_active() or g.battle!=null:return false
 	var active=-1
@@ -3174,7 +3189,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	g.active=active;learn(id)
 	var profile=Bosses.PROFILES.get(kind,{})
 	var chapter_boss=not profile.is_empty() and profile.id==id
-	var e=unit(id,int(profile.level) if chapter_boss else 5 if kind=="rival" else 4)
+	var e=unit(id,int(profile.level) if chapter_boss else 5 if kind=="rival" else clampi(regional_level,1,Progression.MAX_LEVEL) if kind=="wild" and regional_level>0 else 4)
 	if chapter_boss:e.hp=int(profile.hp);e.maxHp=int(profile.hp)
 	elif kind=="rival":
 		# Native species HP and a genuine, telegraphed signature repertoire.
@@ -3562,6 +3577,9 @@ func victory(bound=false)->Dictionary:
 	if b.kind=="astral_guardian" and g.liminalChapter.guardian==null:g.liminalChapter.guardian="defeat"
 	var additional=mini(5,int(b.get("opponent_index",0)))
 	var experience=(5 if bound else 8)+additional*4
+	if b.kind=="wild" and (b.has("field_origin") or b.has("habitat_spawn")):
+		var curve=encounter_profiles.get("wild_levels",{})
+		experience+=mini(int(curve.get("xp_bonus_cap",0)),floori(float(maxi(0,int(b.enemy.level)-int(curve.get("xp_bonus_start",4))))/maxf(1,float(curve.get("xp_bonus_divisor",2)))))
 	var credit_reward=(5 if bound else 10)+additional*5
 	if b.get("escalation",false) and int(b.phase)==2 and int(b.enemy.level)==int(Bosses.profile(b).get("reborn_level",-1)):experience+=7;credit_reward+=8
 	var growth=Progression.award(data,p,experience);p.merge(growth.unit,true)

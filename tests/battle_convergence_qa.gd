@@ -20,7 +20,10 @@ func run():
 	ck(m.battle_controls.has_node("BindingRequirements"),"binding clearly explains specific preparation")
 	ck(m.battle_controls.has_node("BindingResearch"),"binding displays actual research and stability")
 	ck(m.battle_controls.has_node("PrepareProtocol"),"switches directly to appropriate preparation without hidden actions")
-	ck(not m.state.bind_details("Standard").can_attempt,"suppression gate remains authoritative")
+	var ordinary=m.state.bind_details("Standard")
+	ck(ordinary.can_attempt and ordinary.protocol=="Ordinary containment","ordinary encounters are not blocked by an obsolete research gate")
+	m.state.g.battle.field_site="road:wild37";m.state.g.battle.field_rules=2
+	ck(not m.state.bind_details("Standard").can_attempt and m.state.bind_details("Standard").protocol=="Suppression","actual authored Staticub exception retains suppression gate")
 	m.state.g.battle=null;m.state.recover();m.state.begin_battle("AWE-001","wild","Standard Environment",false);m.show_battle();await process_frame
 	# Binding remains exact one spend and creates genuine separate hardware/field visual.
 	var n=m.state.g.anchors.Standard;m.battle_use("bind","Standard",.0);await create_timer(.42).timeout

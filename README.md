@@ -1,3 +1,13 @@
+# AWEntities: IRREGULAR — 0.105 Alpha / FIELD INITIATION
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+Episode Zero gives the player control after three scripted reception beats, honoring the chosen conversation text speed. The full authored opening film remains; Rhea's personal conversation is now available in her actual reception encounter rather than holding the player in the mandatory introduction. The first objective names Adrian Mercer and his location, the guide is visible by default and can be toggled using G or controller left-stick click, and the first field HUD explains movement and interactions instead of advertising an unavailable party. Field objectives can wrap into a second line, long interaction names use a readable two-line caption, and the manual includes the actual keyboard and controller controls.
+
+Rhea's evaluation now displays a separate, persistent tactical cue that does not disappear when a technique gains focus. It describes available counters, recognizes depleted resources and explains affinity multipliers and PP before the match. Later ordinary manifestations use a fixed regional level curve, independently of player level: road remains approachable, optional county areas advance, Astral manifestations are around levels 8–10, and Dark Place manifestations around 9–11. Explicit habitat entries keep their authored levels. New encounters and bound specimens use the established +2 HP per level above five; earlier saved HP and active enemy records remain intact. Late field resolutions award a modest XP bonus while actual boss profiles, narrative outcomes and training remain unchanged.
+
+This remains an alpha. Existing artwork, cinematics, native state authority and player records are preserved.
+
 # AWEntities: IRREGULAR — 0.104 Alpha / HUMAN TRACES
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

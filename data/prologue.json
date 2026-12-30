@@ -18,38 +18,6 @@
     "portrait": "map-rhea",
     "section": "RECEPTION / MINOR IRREGULARITY",
     "action": "clock",
-    "text": "There are two cards with her name on them. Could you check those and her mail with me before we see Vale?"
-  },
-  {
-    "speaker": "RHEA",
-    "portrait": "map-rhea",
-    "section": "PERSONNEL & TRAINING",
-    "action": "rhea_close",
-    "pose": "concern",
-    "text": "She said she'd save me a seat, which was ridiculous. We always sat in the same place."
-  },
-  {
-    "speaker": "RECRUIT",
-    "portrait": "map-agent",
-    "section": "PERSONNEL & TRAINING",
-    "action": "rhea_close",
-    "pose": "talk",
-    "text": "You were in her intake?"
-  },
-  {
-    "speaker": "RHEA",
-    "portrait": "map-rhea",
-    "section": "PERSONNEL & TRAINING",
-    "action": "rhea_close",
-    "pose": "talk",
-    "text": "She was better at the written tests. I was better at pretending I hadn't studied. We had a system."
-  },
-  {
-    "speaker": "RHEA",
-    "portrait": "map-rhea",
-    "section": "PERSONNEL & TRAINING",
-    "action": "rhea_close",
-    "pose": "concern",
-    "text": "Anyway. Could you look at those cards? I can't keep looking at them by myself."
+    "text": "Two cards have her name on them. After you sign in, please check her clock and mail with me. I'll be here."
   }
 ]

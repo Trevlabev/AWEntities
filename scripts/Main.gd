@@ -152,6 +152,9 @@ var panel_done:Callable
 var current_panel:Control
 var correlation_selected=""
 var hint:Label
+var field_header:ColorRect
+var field_header_rule:ColorRect
+var field_controls_tip:Label
 var loc:Label
 var log_line:Label
 var action_button:Button
@@ -165,7 +168,7 @@ var interstice_roster_signature=""
 var projection_tween:Tween
 var projection_skip=false
 var guide_button:Button
-var guide_active=false
+var guide_active=true
 var attachment_carry=false # transient, original item is never removed from the case ledger
 var recording_silence_timer:Timer
 var party_button:Button
@@ -626,9 +629,13 @@ func render_field_stage():
 	if SynthesisSpeakerMotion.attach(actor_icon,field_text,"recruit" if customized else role,str(line.get("pose","talk")),profile,reduced_scene_motion)==null:animate_speaker(actor_icon,role,str(line.get("pose","talk")))
 	opening_layer.add_child(button("SKIP",Vector2(12,267),Vector2(48,17),finish_opening))
 	field_next=button("REVEAL TEXT",Vector2(347,267),Vector2(121,17),opening_next);opening_layer.add_child(field_next)
-	field_text_motion=create_tween()
-	field_text_motion.tween_property(field_text,"visible_ratio",1.0,maxf(.4,float(line.text.length())/56.0))
-	field_text_motion.tween_callback(func():if is_instance_valid(field_next):field_next.text=field_next_label())
+	var rate=float(TEXT_RATES[text_speed])
+	if rate<=0.0:
+		field_text.visible_ratio=1.0;field_next.text=field_next_label()
+	else:
+		field_text_motion=create_tween()
+		field_text_motion.tween_property(field_text,"visible_ratio",1.0,clampf(float(line.text.length())/rate,.2,3.5))
+		field_text_motion.tween_callback(func():if is_instance_valid(field_next):field_next.text=field_next_label())
 	opening_motion=create_tween().set_parallel(true)
 	var target=Vector2(196,155)
 	var duration=1.0
@@ -687,15 +694,17 @@ func start_case():
 	elif state.lab_intro_pending():show_lab_intro()
 func build_hud():
 	clear(hud);hud=Control.new();hud.name="HUD";hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);hud.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(hud)
-	rect(hud,Vector2.ZERO,Vector2(480,28),Color("#151719e8"));rect(hud,Vector2(0,27),Vector2(480,1),Color("#454b50"))
+	field_header=rect(hud,Vector2.ZERO,Vector2(480,30),Color("#151719e8"));field_header_rule=rect(hud,Vector2(0,29),Vector2(480,1),Color("#454b50"))
 	loc=label("",Vector2(7,2),Vector2(360,13),11,GOLD);hud.add_child(loc)
-	hint=label("",Vector2(7,15),Vector2(359,12),10,PAPER);hint.clip_text=true;hud.add_child(hint)
-	guide_button=button("GUIDE",Vector2(369,4),Vector2(55,19),toggle_guide);guide_button.name="GuideButton";guide_button.tooltip_text="Show a walking path to a known objective. No automatic movement.";hud.add_child(guide_button)
+	hint=label("",Vector2(7,15),Vector2(359,25),9,PAPER);hint.name="FieldObjective";hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hint.max_lines_visible=2;hint.clip_text=true;hud.add_child(hint)
+	guide_button=button("GUIDE",Vector2(369,4),Vector2(55,19),toggle_guide);guide_button.name="GuideButton";guide_button.tooltip_text="G / controller left-stick click: toggle a walking path to a known objective. No automatic movement.";hud.add_child(guide_button)
 	hud.add_child(button("MENU",Vector2(429,4),Vector2(44,19),show_menu))
 	rect(hud,Vector2(0,258),Vector2(480,30),Color("#151719f0"));rect(hud,Vector2(0,258),Vector2(480,1),Color("#454b50"))
 	var journal_button=button("CASE FILE  ·  J",Vector2(7,261),Vector2(96,23),show_journal);journal_button.name="CaseFileButton";hud.add_child(journal_button)
 	party_button=button("PARTY  ·  P",Vector2(108,261),Vector2(91,23),show_party);party_button.name="PartyButton";hud.add_child(party_button)
 	log_line=label("",Vector2(206,263),Vector2(91,19),10,GOLD);hud.add_child(log_line)
+	field_controls_tip=label("MOVE: WASD / ARROWS OR CLICK\nINTERACT: E / CLICK OBJECT · GUIDE: G",Vector2(108,261),Vector2(189,23),9,PAPER)
+	field_controls_tip.name="FieldControlsTip";field_controls_tip.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;field_controls_tip.tooltip_text="Move with WASD, arrows or left stick. E, controller A or click a visible object to interact. G or left-stick click toggles the guide.";hud.add_child(field_controls_tip)
 	action_button=button("E · INTERACT",Vector2(301,261),Vector2(172,23),func():use_near());action_button.visible=false;hud.add_child(action_button)
 	observation_button=button("Q · OBSERVE",Vector2(206,261),Vector2(91,23),partner_action);observation_button.name="FieldObservationButton";observation_button.hide();hud.add_child(observation_button)
 	projection_button=button("V · PROJECT",Vector2(206,261),Vector2(91,23),request_projection);projection_button.name="ProjectionButton";projection_button.hide();hud.add_child(projection_button)
@@ -1489,7 +1498,7 @@ func set_partner():
 	configure_creature_pose(partner,str(lead.id))
 func toggle_guide():
 	guide_active=not guide_active
-	refresh_hud()
+	save_presentation_preferences();refresh_hud()
 func refresh_hud():
 	if not is_instance_valid(loc):return
 	refresh_field_objects()
@@ -1509,7 +1518,11 @@ func refresh_hud():
 	var trace=state.receiver_trace_details()
 	if not trace.is_empty() and state.position().distance_to(Vector2i(27,7))<=7 and not state.g.rheaCase.found:objective=str(trace.hint)
 	if attachment_carry and m.map=="guest04":objective="Carry the postcard to the suitcase (or return it to the desk)."
-	hint.text=objective;hint.tooltip_text=objective
+	hint.text=objective;hint.tooltip_text=objective;hint.accessibility_name=objective
+	# Expand the actual HUD only for a wrapping objective; the map retains its
+	# normal viewport margin when the instruction fits in a single line.
+	var wraps=hint.get_theme_font("font").get_string_size(objective,HORIZONTAL_ALIGNMENT_LEFT,-1,9).x>359.0
+	field_header.size.y=42.0 if wraps else 30.0;field_header_rule.position.y=field_header.size.y-1.0
 	if is_instance_valid(guide_button):
 		var targets=state.field_objectives(attachment_carry)
 		guide_button.visible=not targets.is_empty()
@@ -1523,6 +1536,7 @@ func refresh_hud():
 		party_button.text=("EVOLVE  " if ready else "PARTY  ")+str(m.party.size())+"/6" if not m.party.is_empty() else "PARTY  ·  P"
 		party_button.tooltip_text="A partner can evolve. Open Party and choose Details." if ready else "Open Party (P)."
 		party_button.accessibility_name=party_button.text+(" · Evolution available" if ready else "")
+		party_button.visible=not m.party.is_empty()
 	var context=field_context_action();var p:Dictionary=context.point;var exit:Dictionary=context.exit;action_button.visible=(not p.is_empty() or not exit.is_empty()) and not modal and state.g.battle==null
 	if is_instance_valid(coherence_button):coherence_button.visible=not modal and not field_transitioning and not p.is_empty() and (not state.coherence_offers(str(p.id)).is_empty() or (p.id=="interstice-resonance" and not state.coherence_gallery_pairs().is_empty()))
 	var field_info=state.field_phenomenon_details(str(p.get("id",""))) if not p.is_empty() and p.kind=="wild" else {}
@@ -1554,11 +1568,23 @@ func refresh_hud():
 			for id in state.aftercare_definition:
 				var record=state.aftercare_definition[id]
 				if record.point==p.id and state.aftercare_status(id)>=2:point_label=record.action_label
-		action_button.text="E · "+verb+" / "+point_label;action_button.tooltip_text=point_label
+		var level=state.field_encounter_level(p)
+		if level>0:point_label+=" · LV "+str(level)
+		set_field_action_caption(verb,point_label)
 	elif not exit.is_empty():
 		var destination=str(state.data.maps[exit.to].name)
 		var short_name=str(exit.get("label",destination.get_slice(" / ",destination.get_slice_count(" / ")-1)))
-		action_button.text="E · ENTER / "+short_name.to_upper();action_button.tooltip_text=destination
+		set_field_action_caption("ENTER",short_name.to_upper());action_button.tooltip_text=destination
+	if is_instance_valid(field_controls_tip):
+		field_controls_tip.visible=m.party.is_empty() and not modal
+		if field_controls_tip.visible:log_line.hide()
+func set_field_action_caption(verb:String,subject:String):
+	var line="E · "+verb+" / "+subject
+	var font=action_button.get_theme_font("font")
+	var split=font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x>158.0
+	action_button.text=("E · "+verb+"\n"+subject) if split else line
+	action_button.add_theme_font_size_override("font_size",9 if split else 11)
+	action_button.tooltip_text=line;action_button.accessibility_name=line
 
 func load_audio_preferences():
 	var cfg=ConfigFile.new()
@@ -2005,6 +2031,7 @@ func _unhandled_input(event:InputEvent):
 			return
 		if event.is_action_pressed("field_cancel") or event.is_action_pressed("field_terminal"):show_menu()
 		elif event.is_action_pressed("field_cases"):show_journal()
+		elif event.is_action_pressed("field_guide"):toggle_guide()
 		elif event.is_action_pressed("field_party"):show_party()
 		elif event.is_action_pressed("field_partner"):partner_action()
 		elif event.is_action_pressed("field_kit"):show_kit()
@@ -2039,6 +2066,7 @@ func _unhandled_input(event:InputEvent):
 			JOY_BUTTON_X:partner_action()
 			JOY_BUTTON_Y:show_coherence_field()
 			JOY_BUTTON_RIGHT_SHOULDER:request_projection()
+			JOY_BUTTON_LEFT_STICK:toggle_guide()
 			JOY_BUTTON_START:show_menu()
 	elif event is InputEventJoypadButton and not event.pressed and event.button_index in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN]:held=Vector2i.ZERO
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed and running and not modal and not field_transitioning and state.g.battle==null:
@@ -3475,7 +3503,9 @@ func show_menu():
 		layer.add_child(c)
 	layer.add_child(button("RETURN TO FIELD",Vector2(23,244),Vector2(435,23),close_panel))
 func show_field_manual():
-	show_panel("FIELD MANUAL / PARTNER GROWTH","Win encounters, bind entities, solve field phenomena and complete major case milestones to earn experience. Your partner learns from successful investigation, not only combat. Every 14 XP raises a partner one level, up to level 20 in this field assignment. The Party screen shows the next form and the actual minimum level. Most forms change through ordinary experience. A few require a particular individual observation: project to the Interstice, place that specimen in the appropriate habitat, and follow the action described in its profile. Another specimen’s discovery does not count. Returning from the Interstice or canceling a proposed manifestation never loses progress.\n\nManifestation is an explicit choice, not an automatic event. It preserves your partner’s identity, level, experience, discoveries, techniques and spent PP. Injuries remain proportional; an incapacitated partner remains incapacitated. Recover at the established recovery points. Experience Share includes conscious party members, not specimens in reserve.",[["RETURN TO TERMINAL",show_menu],["TECHNIQUES",show_tactical_manual],["PARTY",show_party]])
+	show_panel("FIELD MANUAL / PARTNER GROWTH","Win encounters, bind entities, solve field phenomena and complete major case milestones to earn experience. Your partner learns from successful investigation, not only combat. Every 14 XP raises a partner one level, up to level 20 in this field assignment. The Party screen shows the next form and the actual minimum level. Most forms change through ordinary experience. A few require a particular individual observation: project to the Interstice, place that specimen in the appropriate habitat, and follow the action described in its profile. Another specimen’s discovery does not count. Returning from the Interstice or canceling a proposed manifestation never loses progress.\n\nManifestation is an explicit choice, not an automatic event. It preserves your partner’s identity, level, experience, discoveries, techniques and spent PP. Injuries remain proportional; an incapacitated partner remains incapacitated. Recover at the established recovery points. Experience Share includes conscious party members, not specimens in reserve.",[["RETURN TO TERMINAL",show_menu],["TECHNIQUES",show_tactical_manual],["CONTROLS",show_controls_manual],["PARTY",show_party]])
+func show_controls_manual():
+	show_panel("FIELD MANUAL / CONTROLS","MOVE: WASD, arrow keys, controller left stick or D-pad. Click a reachable floor tile to walk there. Hold Shift or the left shoulder for faster travel.\n\nINTERACT: E, Space, Enter or controller A. Click the visible person, object or exit to approach and interact. A nearby action appears at the bottom of the field screen.\n\nGUIDE: G, left-stick click or the Guide button. The path marks the nearest known objective; it never moves or interacts for you. J opens the Case File. L opens the Local Map. Escape, Tab or Start opens the terminal.\n\nWith a partner, P opens Party, Q or X uses its field ability, and V or the right shoulder projects when available. In battle, focus an action to inspect its cost and effect before committing. The next enemy intent is shown above the commands.",[["GROWTH",show_field_manual],["TECHNIQUES",show_tactical_manual],["RETURN TO TERMINAL",show_menu]])
 func show_tactical_manual():
 	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s announced response; suppression interrupts a gathering surge. Ordinary opponents have limited technique PP too. Trained opponents prioritize knockouts and useful conditions; wild opponents vary their approach. Marking a target improves your next damaging technique. Patterned and Light techniques learned at levels 6 and 8 offer a setup followed by a 50% mark-consuming hit. Telekinetic techniques interrupt or exploit charges; Entropy and Paradox learn ward breakers. Mold can establish colonization and heal from it; Dream can make an ordinary foe drowse once, and Altered can fracture a target. A major condition cannot stack with another. The technique inspector tells you when those conditions are present. Darkness may disorient, Threshold can temporarily anchor a partner, and Entropy can cause dissolution. Hit chance is displayed before committing a technique; the result is committed once, including misses and PP. Art can recompose adverse effects; Astral can brace and clear its current major condition; Memetic interrupts a detected repeating signal; Paranatural gains force in an anomalous field. Temporal techniques can schedule one hit on a target for the end of its next active round. Switching delays the event; Chronal Shelter cancels it while bracing. The pending HP and timing are displayed above the battlefield. Equip learned techniques in Party before entering combat.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate the attacker, including an exhausted opponent. Withdraw, switch or recover instead when possible. For ordinary containment, weaken the target and choose a compatible anchor; deliberate field research is separate. Special manifestations may require an observed relation.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
 func show_local_map():
@@ -3567,8 +3597,9 @@ func load_presentation_preferences():
 		var value=str(cfg.get_value("presentation","text_speed","Normal"))
 		text_speed=value if TEXT_RATES.has(value) else "Normal"
 		reduced_scene_motion=bool(cfg.get_value("presentation","reduce_scene_motion",false))
+		guide_active=bool(cfg.get_value("presentation","guide_active",true))
 func save_presentation_preferences():
-	var cfg=ConfigFile.new();cfg.set_value("presentation","text_speed",text_speed);cfg.set_value("presentation","reduce_scene_motion",reduced_scene_motion);return cfg.save(PRESENTATION_SETTINGS)==OK
+	var cfg=ConfigFile.new();cfg.set_value("presentation","text_speed",text_speed);cfg.set_value("presentation","reduce_scene_motion",reduced_scene_motion);cfg.set_value("presentation","guide_active",guide_active);return cfg.save(PRESENTATION_SETTINGS)==OK
 func toggle_field_motion():
 	reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences()
 	var phenomena=world.get_node_or_null("FieldPhenomena") if is_instance_valid(world) else null
@@ -4969,6 +5000,13 @@ func build_battle():
 		rect(battle_layer,Vector2(170,72),Vector2(140,34),Color("#14202aee"))
 		rect(battle_layer,Vector2(170,72),Vector2(140,1),Color("#b99762"))
 		var guidance=label(str(tele.cue),Vector2(174,74),Vector2(132,30),9,Color("#f2dfb5"));guidance.name="BossTacticalCue";guidance.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;guidance.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;battle_layer.add_child(guidance)
+	if b.kind=="rival" and tele.is_empty():
+		var lesson=state.evaluation_guidance()
+		if not lesson.is_empty():
+			rect(battle_layer,Vector2(166,72),Vector2(148,34),Color("#14202aee"))
+			rect(battle_layer,Vector2(166,72),Vector2(148,1),GOLD)
+			var cue=label(lesson,Vector2(170,76),Vector2(140,27),9,Color("#f2dfb5"))
+			cue.name="EvaluationTacticalCue";cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cue.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;cue.tooltip_text=lesson;cue.accessibility_name=lesson;battle_layer.add_child(cue)
 	if not statuses.is_empty():
 		var condition=label("STATUS  /  "+" · ".join(statuses),Vector2(255,174),Vector2(219,12),8,PAPER);condition.name="EncounterConditions";condition.accessibility_name=condition.text;condition.tooltip_text=condition.text;condition.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;battle_layer.add_child(condition)
 

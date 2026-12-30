@@ -1,4 +1,49 @@
 {
- "rival_rematch":{"name":"Rhea / Field Debrief","level":7,"hp":29,"second":"AWE-037","modern":true,"xpPerAdditional":4,"creditPerAdditional":5},
- "boss":{"name":"Benediction / Carrier Interference","phaseAt":0.5,"phase2Label":"Signal Inversion","modernPhase":2}
+  "rival_rematch": {
+    "name": "Rhea / Field Debrief",
+    "level": 7,
+    "hp": 29,
+    "second": "AWE-037",
+    "modern": true,
+    "xpPerAdditional": 4,
+    "creditPerAdditional": 5
+  },
+  "boss": {
+    "name": "Benediction / Carrier Interference",
+    "phaseAt": 0.5,
+    "phase2Label": "Signal Inversion",
+    "modernPhase": 2
+  },
+  "wild_levels": {
+    "description": "Fixed regional severity. Add native evolutionary stage, except an explicit habitat entry retains its authored level. Early road remains accessible. No player-level rubber banding.",
+    "region": {
+      "road": 4,
+      "clearing": 5,
+      "hall": 5,
+      "thirteen": 6,
+      "office": 5,
+      "service": 6,
+      "relay": 7,
+      "reservoir": 7,
+      "archive": 7,
+      "annex": 8,
+      "listening_gorge": 7,
+      "astral_approach": 8,
+      "astral": 8,
+      "astral_archive": 8,
+      "astral_gallery": 8,
+      "astral_tribunal": 9,
+      "astral_vault": 9,
+      "dark_street": 9,
+      "dark_underpass": 10,
+      "dark_lost_property": 9,
+      "dark_station": 10,
+      "dark_signal_house": 10,
+      "dark_platform": 10
+    },
+    "stage_bonus": 1,
+    "xp_bonus_divisor": 2,
+    "xp_bonus_start": 4,
+    "xp_bonus_cap": 4
+  }
 }
