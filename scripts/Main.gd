@@ -1403,10 +1403,11 @@ func place_carried_postcard():
 		attachment_carry=false;state.save_case();close_panel();show_panel("ROOM 04 / TEST IN PROGRESS",state.last_message,[["CONTINUE",close_panel]])
 func set_partner():
 	if not is_instance_valid(partner):return
-	if state.g.party.is_empty():partner.hide();return
+	var lead=state.field_companion()
+	if lead.is_empty():partner.hide();return
 	partner.show()
 	var dir=str(state.g.dir)
-	partner.texture=texture(state.g.party[0].id+("-back" if dir=="up" else "-front"))
+	partner.texture=texture(lead.id+("-back" if dir=="up" else "-front"))
 	var key=partner.texture.resource_path
 	if not field_sprite_bounds.has(key):field_sprite_bounds[key]=partner.texture.get_image().get_used_rect()
 	var used:Rect2i=field_sprite_bounds[key]
@@ -1414,7 +1415,7 @@ func set_partner():
 	partner.region_enabled=true;partner.region_rect=Rect2(used);partner.region_filter_clip_enabled=true
 	partner.scale=Vector2.ONE*minf(29.0/used.size.x,25.0/used.size.y);partner.offset=Vector2(0,-used.size.y/2.0)
 	partner.flip_h=dir=="left"
-	configure_creature_pose(partner,str(state.g.party[0].id))
+	configure_creature_pose(partner,str(lead.id))
 func toggle_guide():
 	guide_active=not guide_active
 	refresh_hud()
@@ -3096,7 +3097,9 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	var staff_style=DirectorateStaff.is_staff(role)
 	var custom_profile=dialogue_profile(role)
 	var custom_style=RecruitAppearance.valid(custom_profile)
-	var icon=image(layer,RecruitAppearance.sprite_texture(custom_profile) if custom_style else texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite"
+	var entity_scene=role=="entity" and state.data.entities.has(str(p.get("entity_id","")))
+	var icon=image(layer,face if entity_scene else RecruitAppearance.sprite_texture(custom_profile) if custom_style else texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite"
+	if entity_scene:icon.hide()
 	if custom_style:
 		portrait.material=RecruitAppearance.material(custom_profile,true);icon.material=RecruitAppearance.material(custom_profile,false)
 	layer.add_child(label(str(p.speaker).to_upper(),Vector2(153,152),Vector2(306,20),14,GOLD))
@@ -3112,7 +3115,7 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	var rate=float(TEXT_RATES[text_speed])
 	t.visible_ratio=1.0 if rate<=0.0 else 0.0
 	animate_dialogue_portrait(portrait,role,t,custom_style)
-	if SynthesisSpeakerMotion.attach(icon,t,"recruit" if custom_style else role,str(p.get("pose","talk")),custom_profile,reduced_scene_motion)==null:animate_speaker(icon,role,str(p.get("pose","talk")))
+	if not entity_scene and SynthesisSpeakerMotion.attach(icon,t,"recruit" if custom_style else role,str(p.get("pose","talk")),custom_profile,reduced_scene_motion)==null:animate_speaker(icon,role,str(p.get("pose","talk")))
 	if rate>0.0:
 		dialogue_reveal=t.create_tween();dialogue_reveal.tween_property(t,"visible_ratio",1.0,clampf(float(t.text.length())/rate,.2,3.5))
 func advance_conversation():
@@ -3138,6 +3141,9 @@ func advance_page():
 	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
 	var expression=SynthesisPersonaCues.expression(p,role,synthesis_persona_cues)
 	var face=speaker_portrait(role,expression)
+	if role=="entity" and state.data.entities.has(str(p.get("entity_id",""))):
+		var entity_id=str(p.entity_id)
+		if ResourceLoader.exists("res://assets/sprites/"+entity_id+"-front.png"):face=battle_actor_texture(entity_id+"-front")
 	if face!=null:show_speaker_page(p,role,face)
 	else:
 		var actions=[["CONTINUE",advance_page]]
@@ -4732,11 +4738,14 @@ func move_effect_text(d:Dictionary)->String:
 	var description=str(effects.get(d.effect,"Damaging technique" if int(d.power)>0 else "Support procedure"))
 	if state.g.battle!=null and state.g.battle.has("stages"):
 		var effect_name=str(state.data.moves.get(d.name,{}).get("stage_effect",""))
-		var stage_desc={"raise_def":"Raises own defense","lower_def":"Lowers target defense","invert_negative":"Inverts own negative stages","reverse":"Reverses target stat stages","clear_boosts":"Clears target boosts"}.get(effect_name,"")
+		var stage_desc={"raise_def":"Own DEF +1","lower_def":"Target DEF −1","invert_negative":"Inverts own penalties","reverse":"Reverses target stages","clear_boosts":"Clears target boosts"}.get(effect_name,"")
 		if d.effect=="property_discharge":
 			var own=state.encounter_stages().get("player",{})
 			stage_desc="Defense stage bonus +"+str(25*maxi(0,int(own.get("def",0))))+"%"
-		if not str(stage_desc).is_empty():description+=" · "+str(stage_desc)
+		if not str(stage_desc).is_empty():
+			if d.effect=="mark":description="Mark for next hit"
+			if d.effect=="suppress":description="Suppress"
+			description+=" · "+str(stage_desc)
 		if state.data.moves.get(d.name,{}).get("ignore_defense_stage",false):description+=" · Ignores defense stage"
 	return description
 func move_hint(d:Dictionary)->String:

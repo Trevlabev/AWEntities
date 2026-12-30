@@ -4419,8 +4419,53 @@ func personhood_starter()->Dictionary:
 		var base=str(unit.id) if family.is_empty() else str(family.forms[0])
 		if base in data.starters:return {"base":base,"current":str(unit.id)}
 	return {}
+# Partner recognition derives from the currently present field lead. It is
+# not a new history flag and does not imply the original specimen is present.
+func field_companion()->Dictionary:
+	for unit in g.party:
+		if int(unit.hp)>0:return unit
+	return {}
+func personal_partner_scene()->Array:
+	var lead=field_companion()
+	if lead.is_empty():return []
+	var id=str(lead.id);var e=data.entities[id];var family=Progression.family(data,id)
+	var base=id if family.is_empty() else str(family.forms[0])
+	var is_original=str(lead.specimen_id)=="ICS-00000001" and base in data.starters
+	var name=str(e.name)
+	var first="Can I meet "+name+" properly? I feel like I owe you both a thank-you."
+	if is_original and id!=base:first="Is that the partner you chose in orientation? "+name+". You've both changed since then."
+	var response="Your partner waits beside you, close enough to meet June's offered hand."
+	var june="It's strange. I kept hearing my name in the station, but I couldn't be sure anybody was looking for me."
+	match base:
+		"AWE-001":
+			response=name+" repeats the soft rhythm of June's greeting, then falls quiet."
+			june="Not the words. Just the way I said them. I like that. At the station every voice sounded like it knew me, but none of them waited for an answer."
+		"AWE-004":
+			response=name+" turns toward June. Its repeating structure settles into a slower, steady pattern."
+			june="That rhythm is almost ordinary. The announcements never changed, no matter what I said. This time something heard me."
+		"AWE-007":
+			response=name+" reorients until a clear gap opens toward June, leaving space between them."
+			june="A doorway that isn't asking me to go anywhere. Thank you. I think I'll stay on this side for a while."
+	return [
+		{"speaker":"JUNE","role":"june","expression":"relieved","pose":"talk","text":first},
+		{"speaker":name,"role":"entity","entity_id":id,"text":response},
+		{"speaker":"JUNE","role":"june","expression":"concern","pose":"talk","text":june},
+		{"speaker":"RECRUIT","role":"recruit","pose":"talk","text":"You're here now. No one needs you to explain it today."},
+		{"speaker":"JUNE","role":"june","expression":"relieved","pose":"talk","text":"Thank you. Both of you. That means more than you know."}
+	]
 func personhood_topics(point:String)->Array:
-	return Personhood.offered(self,personhood_definition,point)
+	var offers=Personhood.offered(self,personhood_definition,point)
+	for row in offers:
+		if row.id=="june_reunited":
+			var pages=personal_partner_scene()
+			if not pages.is_empty():row.pages=pages
+		elif row.id=="rhea_debriefed":
+			var extra="I keep expecting the phone to ring. It's strange how long it takes to stop waiting for bad news."
+			var reflection="Remember our evaluation? I was trying not to think about the empty seat. I don't think I fooled either of us."
+			if g.get("rheaEvaluation","")=="lost":reflection="I remember ending your evaluation. You got back up, worked with your partner and came back. That's what I needed to see."
+			elif g.get("rheaEvaluation","")=="won":reflection="You beat me in orientation. I spent the rest of the afternoon pretending I was studying your technique. Really, I was worried we'd send you out before you were ready."
+			row.pages=[{"speaker":"AGENT RHEA","role":"rhea","expression":"concern","pose":"talk","text":extra},{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","text":reflection},{"speaker":"AGENT RHEA","role":"rhea","expression":"relieved","pose":"talk","text":"June is back. I don't want the next person who walks through those doors to have to earn their right to come home."}]
+	return offers
 func personhood_complete(point:String,id:String,token:String,path=SAVE_PATH)->bool:
 	var next=Personhood.completion(self,personhood_definition,point,id,token)
 	if next.is_empty():return false

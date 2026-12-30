@@ -1,3 +1,7 @@
+# 0.84 Alpha — VESTIGIA / Partner recognition
+
+June acknowledges the actual currently conscious companion, including family-specific and evolved starter recognition, and Rhea recalls the actual evaluation outcome. Silent companion dialogue uses canonical entity artwork. The physical field follower now follows the same conscious companion projection instead of retaining a fainted starter. Stage inspector wording is more concise.
+
 # 0.83 Alpha — DYNAMICS / Stat Stages
 
 Bounded individual stat stages now deepen existing signatures, with preserved original effects and shared forecast and resolution. Property Discharge exploits accumulated defense. Stages reset on switch, active legacy saves are unchanged, and actual enemy and player stage feedback is tied to the correct actor.
