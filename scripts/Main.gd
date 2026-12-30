@@ -222,6 +222,7 @@ const PAPER=BureauTheme.WHITE
 const GOLD=BureauTheme.AMBER
 const RED=BureauTheme.RED
 func _ready():
+	if not OS.has_feature("web"):state.conduit=State.Conduit.new()
 	InputBindings.install()
 	get_viewport().canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	camera=Camera2D.new();camera.name="FieldCamera";add_child(camera);camera.enabled=true;camera.zoom=Vector2(2,2)
@@ -362,6 +363,7 @@ func image(parent:Control,im:Texture2D,p:Vector2,s:Vector2,cover=false)->Texture
 	node.texture=im;parent.add_child(node);node.position=p;node.size=s
 	return node
 func show_title():
+	if state.conduit!=null:state.conduit.pause()
 	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
 	if is_instance_valid(ambience):ambience.stop();ambience_key=""
 	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;running=false;modal=false;clear(world);clear(hud);clear(layer);clear(battle_layer);clear(title_layer)
@@ -408,7 +410,27 @@ func show_title_settings():
 	for mode in TEXT_RATES:
 		var key=str(mode);layer.add_child(button(key.to_upper()+(" / ACTIVE" if text_speed==key else ""),Vector2(28+i*105,157),Vector2(101,25),func():text_speed=key;save_presentation_preferences();show_title_settings()));i+=1
 	layer.add_child(button("SCENE MOTION: "+("REDUCED" if reduced_scene_motion else "STANDARD"),Vector2(28,195),Vector2(420,26),func():reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences();show_title_settings()))
-	layer.add_child(button("RETURN",Vector2(28,239),Vector2(420,25),close_panel))
+	if state.conduit!=null:
+		layer.add_child(button("KAPPALINK / LOCAL GAME SHARING",Vector2(28,224),Vector2(420,21),show_conduit_settings))
+		layer.add_child(button("RETURN",Vector2(28,249),Vector2(420,21),close_panel))
+	else:layer.add_child(button("RETURN",Vector2(28,239),Vector2(420,25),close_panel))
+func show_conduit_settings(message:String=""):
+	if state.conduit==null:return
+	modal=true;new_layer();layer.name="ConduitSettings"
+	bureau_surface(layer,Vector2(18,14),Vector2(444,260),BureauTheme.RED,33)
+	layer.add_child(label("KAPPALINK / LOCAL GAME SHARING",Vector2(28,22),Vector2(420,24),17,PAPER))
+	var detail=label("Share your committed partner roster, current location and new gameplay event indicators with KappaDex on this computer. No save files, recruit name, private narrative, account credentials or network service. KappaDex controls any stream output separately.",Vector2(28,56),Vector2(420,91),12,PAPER)
+	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(detail)
+	var status=label(message if not message.is_empty() else state.conduit.status,Vector2(28,150),Vector2(420,36),12,GOLD)
+	status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(status)
+	var toggle=button("DISCONNECT / STOP LOCAL SHARING" if state.conduit.enabled else "ENABLE LOCAL GAME SHARING",Vector2(28,188),Vector2(420,32),func():
+		var requested=not state.conduit.enabled
+		if not state.conduit.set_enabled(requested):
+			show_conduit_settings("Could not enable sharing. No change made." if requested else "Sharing stopped for this session, but the preference could not be saved.");return
+		if requested and running and not state.save_case():show_conduit_settings("Enabled. Waiting for the next successful save.");return
+		show_conduit_settings())
+	toggle.name="ConduitConsent";layer.add_child(toggle)
+	layer.add_child(button("RETURN",Vector2(28,235),Vector2(420,28),show_presentation_settings if running else show_title_settings))
 func show_portable_records():
 	var existing=State.new()
 	var has_record=running or existing.load_case(state.SAVE_PATH)
@@ -1799,7 +1821,10 @@ func flush_movement():
 	if state.save_case():
 		movement_dirty=false;movement_unwritten=0;movement_idle=0.0;idle_patrol_unsaved=false;idle_patrol_save_age=0.0
 	else:movement_idle=0.0
+func _exit_tree():
+	if state.conduit!=null:state.conduit.pause()
 func _process(delta):
+	if state.conduit!=null:state.conduit.tick(delta)
 	poll_media_admission(delta)
 	update_recording_silence()
 	world_time+=delta
@@ -3767,7 +3792,11 @@ func show_presentation_settings():
 			if not state.save_case():state.set_ecology_enabled(prior)
 			refresh_field_objects();show_presentation_settings())
 	ecology.name="HabitatEcologyToggle";layer.add_child(ecology)
-	var expl=label("Optional wild manifestations appear during exploration. Story encounters are unchanged.",Vector2(28,200),Vector2(420,24),10,BureauTheme.STEEL);expl.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(expl)
+	if state.conduit!=null:
+		ecology.tooltip_text="Optional wild manifestations appear during exploration. Story encounters are unchanged."
+		layer.add_child(button("KAPPALINK / LOCAL GAME SHARING",Vector2(28,201),Vector2(420,23),show_conduit_settings))
+	else:
+		var expl=label("Optional wild manifestations appear during exploration. Story encounters are unchanged.",Vector2(28,200),Vector2(420,24),10,BureauTheme.STEEL);expl.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(expl)
 	layer.add_child(button("BACK TO TERMINAL",Vector2(28,230),Vector2(205,28),show_menu))
 	layer.add_child(button("RETURN TO FIELD",Vector2(243,230),Vector2(205,28),close_panel))
 func show_audio_settings():

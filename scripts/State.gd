@@ -17,6 +17,11 @@ const DarkTopology=preload("res://scripts/DarkTopology.gd")
 const Interstice=preload("res://scripts/IntersticeRules.gd")
 const DirectExposure=preload("res://scripts/DirectExposure.gd")
 const Specimens=preload("res://scripts/SpecimenIdentity.gd")
+const Conduit=preload("res://scripts/ConduitTelemetry.gd")
+# Only the actual native Main scene attaches a publisher. Review/test State
+# instances remain silent unless explicitly configured with a disposable feed.
+var conduit:Conduit
+var conduit_save_path:String="user://native-case-v1.json"
 const RecruitAppearance=preload("res://scripts/RecruitAppearance.gd")
 const Liminal=preload("res://scripts/LiminalChapter.gd")
 # Native state authority. All presentation consumes committed state.
@@ -173,6 +178,7 @@ func _init():
 	ReceiverTrace.register_records(data)
 	new_case()
 func new_case():
+	if conduit!=null:conduit.pause()
 	cancel_starter_experiment()
 	g = data.initial.duplicate(true)
 	g.coherence=CoherenceLedger.empty()
@@ -181,6 +187,7 @@ func new_case():
 	g.personhood=Personhood.fresh()
 	g.dossierRecovered=[]
 	g.vestibule=Specimens.fresh()
+	g.conduit=Conduit.fresh_case()
 	g.directExposure=DirectExposure.fresh()
 	g.xpShare=true
 	g.ecology=Ecology.fresh(1+posmod(Time.get_ticks_usec(),Ecology.MOD-1))
@@ -3678,6 +3685,7 @@ func victory(bound=false)->Dictionary:
 	if b.kind=="dark_guardian" and not flag("darkFiled"):
 		g.flags.darkFiled=true;g.realmChoices.dark="confront";credit_reward+=35
 	g.credits+=credit_reward;g.battle=null
+	if not bound:Conduit.mark_victory(g,str(b.enemy.id))
 	note("The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "The anomaly withdraws. The field is quiet again.")
 	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","bound":bound,"xp":experience,"team_xp":team_awards,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p,g).ready}
 func mark_battle_participant(b:Dictionary,index:int):
@@ -4162,7 +4170,7 @@ func commit_portable_record(staged:Dictionary,path=SAVE_PATH)->bool:
 		if FileAccess.file_exists(backup):backup+="-"+str(Time.get_ticks_usec())
 		if DirAccess.copy_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(backup))!=OK:return false
 	g=checked.case
-	if not save_case(path):g=previous;return false
+	if not save_case(path,true):g=previous;return false
 	staff_runtime=DirectorateStaff.initial(self)
 	note("Portable record restored.");return true
 func valid_ecology_record(c:Dictionary)->bool:
@@ -4209,19 +4217,41 @@ func has_expanded_case_record(c:Dictionary)->bool:
 	for map_id in ecology.get("regions",{}):
 		if map_id in ["office","service","reservoir","archive","relay"]:return true
 	return false
-func save_case(path=SAVE_PATH)->bool:
+func save_case(path=SAVE_PATH,silent_conduit:bool=false)->bool:
+	# Prepare optional receipts inside the save transaction, but never publish
+	# until the authoritative native record's atomic rename succeeds.
+	var old_metadata=g.get("conduit")
+	var original=old_metadata.duplicate(true) if old_metadata is Dictionary else old_metadata
+	if not Conduit.migrate_case(g,data):return false
+	var pending:Dictionary={}
+	if conduit!=null and path==conduit_save_path:
+		pending=conduit.stage(g,data,silent_conduit)
+		if not pending.is_empty() and not pending.get("invalid",false):
+			if int(g.conduit.revision)<Conduit.MAX_COUNTER:g.conduit.revision=int(g.conduit.revision)+1
+			if not pending.envelope.events.is_empty():g.conduit.lastEvents=pending.envelope.events.duplicate(true)
+	if not _save_native(path):
+		if original==null:g.erase("conduit")
+		else:g.conduit=original
+		return false
+	if conduit!=null and path==conduit_save_path:conduit.accept(pending)
+	return true
+
+func _save_native(path)->bool:
 	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g):return false
 	if not Personhood.valid_history(g.get("personhood"),personhood_definition,data):return false
 	if not coherence_valid(g):return false
 	if not valid_dead_air_record(g) or not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
 	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if f==null:return false
-	f.store_string(JSON.stringify({"native_version":1,"case":g}));f.close()
+	f.store_string(JSON.stringify({"native_version":1,"case":g}));f.flush();var write_result=f.get_error();f.close()
+	if write_result!=OK:return false
 	var from=ProjectSettings.globalize_path(path+".tmp");var to=ProjectSettings.globalize_path(path)
 	if FileAccess.file_exists(path):
 		# New guest-room IDs are additive but old runtimes do not know them.
 		# Keep the pre-expansion save byte-for-byte before its first upgrade.
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("conduit") and not FileAccess.file_exists(path+".pre-conduit"):
+			if DirAccess.copy_absolute(to,to+".pre-conduit")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and has_expanded_case_record(g) and not has_expanded_case_record(existing.case) and not FileAccess.file_exists(path+".pre-case-recovery"):
 			if DirAccess.copy_absolute(to,to+".pre-case-recovery")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("coherence") and not FileAccess.file_exists(path+".pre-field-studies"):
@@ -4607,6 +4637,8 @@ func load_case(path=SAVE_PATH)->bool:
 	if not coherence_valid(c):return false
 	for finding in c.coherence.findings.values():
 		if finding.kind=="puzzle":finding.inputs=finding.inputs.map(func(i):return int(i))
+	if not Conduit.migrate_case(c,data):return false
+	if conduit!=null:conduit.pause()
 	cancel_starter_experiment();g=c;staff_runtime=DirectorateStaff.initial(self);last_message="Case restored.";return true
 
 func last_call_interaction(id:String)->Dictionary:
