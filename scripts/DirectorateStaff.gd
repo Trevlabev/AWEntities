@@ -67,10 +67,26 @@ static func dialogue(state,definition:Dictionary,role:String)->Dictionary:
     "maintenance":reminder="Watch your step by the cables. We just replaced those."
     "operations":reminder="Mercer has the field case. Bring him your kit questions before you leave."
   pages.append({"speaker":speaker_name,"role":role,"text":reminder,"pose":"talk"})
+ # FABULA uses authored context rows; physical actors and old fallback remain.
+ # New lines cannot unlock, complete or modify any gameplay event.
+ if unlocked:
+  var contextual=context_pages(state,definition,pair,role)
+  if not contextual.is_empty():pages=contextual
  # A later visit reflects only facts actually committed in the connected arc.
  if unlocked and state.flag("darkReunited") and state.g.liminalChapter.debrief and pair.id=="operations":
   pages=[{"speaker":name1,"role":pair.id+"-staff-one","text":"June's back. I'm glad. I don't think I knew what to say if she wasn't.","pose":"talk"},{"speaker":name2,"role":pair.id+"-staff-two","text":"Maybe just say welcome home. That's enough.","pose":"talk"}]
  return {"kind":"dialogue","pages":pages}
+static func context_pages(state,definition:Dictionary,pair:Dictionary,role:String)->Array:
+ for row in definition.get("staff_contexts",[]):
+  if row.pair!=pair.id or (not str(row.only).is_empty() and row.only!=role):continue
+  if not state.Personhood.gate(state,str(row.guard),"ambient"):continue
+  var pages=[]
+  for source in row.pages:
+   var index=int(source.index)
+   if index not in [0,1]:return []
+   pages.append({"speaker":str(pair.names[index]).to_upper(),"role":str(pair.id)+"-staff-"+("one" if index==0 else "two"),"text":str(source.text),"pose":"talk"})
+  return pages
+ return []
 static func look(role:String,direction:String)->AtlasTexture:
  var p=profile(role)
  return Appearance.sprite_texture(p,direction,0) if not p.is_empty() else null

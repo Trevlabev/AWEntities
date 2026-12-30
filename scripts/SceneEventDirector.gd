@@ -2,6 +2,7 @@ extends Node2D
 # Presentation-only actor blocking, light and camera. State supplies authored
 # event beats and independently commits all facts and gameplay consequences.
 const Poses=preload("res://scripts/ActorPoseLibrary.gd")
+const PlaceNarrative=preload("res://scripts/NarrativeEnvironment.gd")
 var camera:Camera2D
 var objects:Node
 var rhea:Sprite2D
@@ -11,7 +12,9 @@ var field_actor:Sprite2D
 var field_original:Dictionary={}
 var light:CanvasModulate
 var motion:Tween
+var doorway_overlay:Sprite2D
 var running=false
+var reunion:Dictionary={}
 var reduce_motion=false
 var return_zoom=Vector2(2,2)
 func configure(owner_camera:Camera2D,object_root:Node,reduced:bool=false):
@@ -28,6 +31,32 @@ func ensure_rhea()->Sprite2D:
 	return rhea
 func perform_pose(actor:Sprite2D,role:String,key:String):
 	Poses.set_world_pose(actor,role,key,38.0,reduce_motion)
+# The actors are the real visible June and Rhea nodes in Operations.
+# Move them temporarily within their existing adjacent cell marks while the
+# dialogue owns control; state position and collision remain untouched.
+func reunion_actors()->bool:
+	if not reunion.is_empty():return true
+	var j=objects.get_node_or_null("Point_return-june") as Sprite2D
+	var r=objects.get_node_or_null("Point_rhea-closing") as Sprite2D
+	if not is_instance_valid(j) or not is_instance_valid(r) or not j.visible or not r.visible:return false
+	if j.position.distance_to(r.position)>25.0:return false
+	for row in [["june",j],["rhea",r]]:
+		var actor:Sprite2D=row[1]
+		reunion[row[0]]={"actor":actor,"position":actor.position,"texture":actor.texture,"offset":actor.offset,"scale":actor.scale}
+	return true
+func settle_reunion(relief:bool):
+	if not reunion_actors():return
+	var j:Sprite2D=reunion.june.actor;var r:Sprite2D=reunion.rhea.actor
+	var start:Vector2=reunion.rhea.position;var toward:Vector2=(reunion.june.position-start).normalized()
+	r.position=start+toward*7.0
+	perform_pose(r,"rhea","relieved" if relief else "concern")
+	perform_pose(j,"june","relieved" if relief else "concern")
+func restore_reunion():
+	for row in reunion.values():
+		var actor:Sprite2D=row.actor
+		if not is_instance_valid(actor):continue
+		Poses.stop_world_motion(actor);actor.texture=row.texture;actor.offset=row.offset;actor.scale=row.scale;actor.position=row.position
+	reunion.clear()
 func focus(target:Vector2,zoom:float):
 	if reduce_motion:return
 	motion.tween_property(camera,"position",target,.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -45,6 +74,40 @@ func play(action:String):
 			var key={"vestigia_held":"held","vestigia_home":"home","vestigia_motel":"motel","vestigia_archive":"archive"}[action]
 			var target=objects.get_node_or_null("Point_vestigia-witness-"+key) as Node2D
 			if is_instance_valid(target):focus(target.position+Vector2(0,14),2.22)
+		"return_june_approach":
+			if not reunion_actors():return
+			var j:Sprite2D=reunion.june.actor;var r:Sprite2D=reunion.rhea.actor
+			var start:Vector2=reunion.rhea.position;var target:Vector2=start+(reunion.june.position-start).normalized()*7.0
+			perform_pose(j,"june","relieved")
+			if reduce_motion:settle_reunion(false)
+			else:
+				motion.tween_method(func(v:float):
+					if is_instance_valid(r):
+						r.position=start.lerp(target,v);Poses.set_world_walk(r,"rhea",target-start,start.distance_to(r.position),36.0,false)
+					,0.0,1.0,.60).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				motion.chain().tween_callback(func():settle_reunion(false))
+				focus((j.position+target)*.5+Vector2(0,12),2.25)
+		"return_june_hold":settle_reunion(false)
+		"return_june_relief":settle_reunion(true)
+		"june_depart_walk":
+			# A009 is already the voluntary exit beat. This walks the actual
+			# platform actor along the canonical open horizontal station lane.
+			var actor=objects.get_node_or_null("Point_dark-june-platform") as Sprite2D
+			var door=objects.get_node_or_null("Point_dark-exit-note") as Node2D
+			if not is_instance_valid(actor) or not is_instance_valid(door) or not actor.visible:return
+			if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
+			var start:Vector2=field_original.position
+			var travel=door.position-start
+			if absf(travel.y)>24.0 or absf(travel.x)<24.0:return
+			var target=start+Vector2(signf(travel.x)*minf(absf(travel.x)-12.0,120.0),0.0)
+			if reduce_motion:perform_pose(actor,"june","relieved")
+			else:
+				motion.tween_method(func(v:float):
+					if is_instance_valid(actor):
+						actor.position=start.lerp(target,v);Poses.set_world_walk(actor,"june",target-start,start.distance_to(actor.position),38.0,false)
+					,0.0,1.0,1.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				motion.chain().tween_callback(func():perform_pose(actor,"june","relieved"))
+				focus((start+target)*.5+Vector2(0,2),1.85)
 		"june_realm":
 			for id in ["astral-guide","astral-june","dark-june-street","dark-june","dark-june-platform","realm-june-return"]:
 				var actor=objects.get_node_or_null("Point_"+id) as Sprite2D
@@ -79,6 +142,18 @@ func play(action:String):
 			if is_instance_valid(actor):
 				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
 				perform_pose(actor,role,"concern");focus(actor.position+Vector2(0,16),2.18)
+		"officer_registration","officer_paperwork","officer_dispatch","officer_safety":
+			var actor=objects.get_node_or_null("Point_register") as Sprite2D
+			if not is_instance_valid(actor):actor=objects.get_node_or_null("Point_deploy") as Sprite2D
+			if is_instance_valid(actor):
+				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
+				var performance="paperwork" if action=="officer_paperwork" else "safety" if action=="officer_safety" else "talk"
+				perform_pose(actor,"officer",performance);focus(actor.position+Vector2(0,11),2.15)
+		"mara_resolve":
+			var actor=objects.get_node_or_null("Point_clerk") as Sprite2D
+			if is_instance_valid(actor):
+				if field_original.is_empty():field_actor=actor;field_original={"texture":actor.texture,"scale":actor.scale,"offset":actor.offset,"position":actor.position}
+				perform_pose(actor,"mara","resolve");focus(actor.position+Vector2(0,12),2.18)
 		"mara_desk","mara_key","noor_first","noor_concern":
 			var is_mara=action.begins_with("mara")
 			var actor=objects.get_node_or_null("Point_clerk" if is_mara else "Point_occupant") as Sprite2D
@@ -89,7 +164,7 @@ func play(action:String):
 					var start=actor.position;var end=field_original.position+Vector2(26,10)
 					motion.tween_method(func(t:float):
 						if is_instance_valid(actor):
-							actor.position=start.lerp(end,t);perform_pose(actor,role,"step" if int(t*7)%2==0 else "idle")
+							actor.position=start.lerp(end,t);Poses.set_world_walk(actor,role,end-start,start.distance_to(actor.position),38.0,reduce_motion)
 						,0.0,1.0,.85)
 					motion.chain().tween_callback(func():if is_instance_valid(actor):perform_pose(actor,role,"concern"))
 					motion.tween_property(light,"color",Color("#b9a18f"),.7)
@@ -104,7 +179,7 @@ func play(action:String):
 			if not reduce_motion:
 				motion.tween_method(func(p:float):
 					if is_instance_valid(actor):
-						actor.position=origin.lerp(end,p);perform_pose(actor,"rhea","step" if int(p*18)%2==0 else "idle")
+						actor.position=origin.lerp(end,p);Poses.set_world_walk(actor,"rhea",end-origin,origin.distance_to(actor.position),38.0,reduce_motion)
 					,0.0,1.0,1.7).set_trans(Tween.TRANS_SINE)
 				motion.chain().tween_callback(func():if is_instance_valid(actor):perform_pose(actor,"rhea","concern"))
 			focus(end+Vector2(0,12),2.15)
@@ -114,10 +189,12 @@ func play(action:String):
 			elif is_instance_valid(obj):
 				var from=actor.position;var to=foot(14,6)
 				if reduce_motion:actor.position=to
-				else:motion.tween_method(func(t:float):
-					if is_instance_valid(actor):
-						actor.position=from.lerp(to,t);perform_pose(actor,"rhea","step" if int(t*6)%2==0 else "concern")
-					,0.0,1.0,.55).set_trans(Tween.TRANS_SINE)
+				else:
+					motion.tween_method(func(t:float):
+						if is_instance_valid(actor):
+							actor.position=from.lerp(to,t);Poses.set_world_walk(actor,"rhea",to-from,from.distance_to(actor.position),38.0,reduce_motion)
+						,0.0,1.0,.55).set_trans(Tween.TRANS_SINE)
+					motion.chain().tween_callback(func():if is_instance_valid(actor):perform_pose(actor,"rhea","concern"))
 			perform_pose(actor,"rhea","concern");focus(actor.position+Vector2(18,8),2.3)
 			motion.tween_property(light,"color",Color("#c8b6a4") if action=="rhea_carrier" else Color("#e0ddd0"),.65)
 		"room_reveal":
@@ -126,6 +203,10 @@ func play(action:String):
 			for obj in objects.get_children():
 				if obj is Node2D and obj.has_meta("portal") and obj.get_meta("portal").to=="thirteen":
 					focus(obj.position+Vector2(-28,18),2.2)
+					if obj is Sprite2D and not reduce_motion:
+						doorway_overlay=PlaceNarrative.doorway_before(obj)
+						if is_instance_valid(doorway_overlay):
+							var reveal=doorway_overlay.create_tween();reveal.tween_property(doorway_overlay,"modulate:a",0.0,.74);reveal.tween_callback(func():if is_instance_valid(doorway_overlay):doorway_overlay.queue_free();doorway_overlay=null)
 					break
 			if not reduce_motion:motion.tween_property(light,"color",Color("#e4d5c2"),.4).from(Color("#9b8b9f"))
 		"carrier_signal":
@@ -172,11 +253,12 @@ func play(action:String):
 			motion.tween_property(light,"color",Color("#a2b1bd"),.55)
 		"rhea_enter":
 			var actor=ensure_rhea();var origin=foot(17.5,6)
-			var end=foot(12,6);actor.position=origin
-			motion.tween_method(func(p:float):
-				if is_instance_valid(actor):
-					actor.position=origin.lerp(end,p);perform_pose(actor,"rhea","step" if int(p*9)%2==0 else "idle")
-			,0.0,1.0,1.3).set_trans(Tween.TRANS_LINEAR)
+			var end=foot(12,6);actor.position=end if reduce_motion else origin
+			if not reduce_motion:
+				motion.tween_method(func(p:float):
+					if is_instance_valid(actor):
+						actor.position=origin.lerp(end,p);Poses.set_world_walk(actor,"rhea",end-origin,origin.distance_to(actor.position),38.0,reduce_motion)
+				,0.0,1.0,1.3).set_trans(Tween.TRANS_LINEAR)
 			focus(foot(13,6),2.30)
 			motion.chain().tween_callback(func():if is_instance_valid(actor):perform_pose(actor,"rhea","concern"))
 		"rhea_concern":
@@ -185,12 +267,12 @@ func play(action:String):
 			var actor=ensure_rhea()
 			var origin=foot(12,6);var destination=foot(18.75,7)
 			actor.position=destination if reduce_motion else origin
-			perform_pose(actor,"rhea","idle" if reduce_motion else "step")
+			perform_pose(actor,"rhea","idle")
 			if not reduce_motion:
 				motion.tween_method(func(t:float):
 					if is_instance_valid(actor):
 						actor.position=origin.lerp(destination,t)
-						perform_pose(actor,"rhea","step" if int(t*12)%2==0 else "idle")
+						Poses.set_world_walk(actor,"rhea",destination-origin,origin.distance_to(actor.position),38.0,reduce_motion)
 					,0.0,1.0,1.2).set_trans(Tween.TRANS_SINE)
 				motion.chain().tween_property(actor,"modulate:a",0.0,.35)
 			else:actor.hide()
@@ -200,6 +282,8 @@ func play(action:String):
 			motion.tween_property(light,"color",Color.WHITE,.6)
 func reset():
 	if motion and motion.is_valid():motion.kill()
+	if is_instance_valid(doorway_overlay):doorway_overlay.queue_free();doorway_overlay=null
+	restore_reunion()
 	if is_instance_valid(vale) and not saved_vale.is_empty():
 		Poses.stop_world_motion(vale);vale.texture=saved_vale.texture;vale.scale=saved_vale.scale;vale.offset=saved_vale.offset
 	if is_instance_valid(field_actor) and not field_original.is_empty():

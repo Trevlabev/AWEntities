@@ -2,6 +2,7 @@ extends Node2D
 # Read-only presentation of the committed briefing incident and case ledger.
 # The animation never opens a door, advances a quest, or changes collision.
 const Poses=preload("res://scripts/ActorPoseLibrary.gd")
+const ManifestationFX=preload("res://scripts/ManifestationPerformance.gd")
 const ACTIVE=["breach","choice","responding"]
 var state
 var room:Node
@@ -12,16 +13,25 @@ var reduced=false
 var aperture=0.0
 var age=0.0
 var closing=false
+var portal:Sprite2D
+var portal_shader:ShaderMaterial
+var actor_move:Tween
 func configure(owner,objects:Node,reduce_motion:bool=false):
  state=owner;room=objects;z_index=5;reduced=reduce_motion
  rhea=Sprite2D.new();rhea.name="AttendanceRhea";rhea.position=Vector2(12*24+12,6*24+24);rhea.z_index=7;add_child(rhea)
- Poses.set_world_pose(rhea,"rhea","idle")
+ Poses.set_world_pose(rhea,"rhea","idle",36.0,reduced)
+ var art=load("res://assets/manifestation/attendance-breach.png") as Texture2D
+ if art!=null:
+  portal=Sprite2D.new();portal.name="RenderedAttendanceBreach";portal.texture=art;portal.position=Vector2(16*24+12,5*24+12-37);portal.scale=Vector2.ONE*(86.0/float(art.get_height()));portal.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;portal.z_index=2
+  portal_shader=ManifestationFX.portal_material(reduced);portal.material=portal_shader;add_child(portal);portal.hide()
  refresh()
 func set_reduced(value:bool):
  reduced=value
  if reduced:
   aperture=1.0 if stage in ACTIVE else 0.0
   closing=false
+ if is_instance_valid(portal_shader):portal_shader.set_shader_parameter("reduced_motion",value)
+ _process(0.0)
  queue_redraw()
 func refresh():
  var next=str(state.g.orientationEvent.stage)
@@ -37,18 +47,43 @@ func refresh():
   else:
    aperture=0.0;closing=false
   age=0.0
-  if stage in ["choice","responding"]:
-   rhea.position=Vector2(14*24+12,6*24+24)
-   Poses.set_world_pose(rhea,"rhea","concern")
-  else:
-   rhea.position=Vector2(12*24+12,6*24+24)
-   Poses.set_world_pose(rhea,"rhea","concern" if stage in ["ready","resolved"] else "idle")
+  if actor_move and actor_move.is_valid():actor_move.kill()
+  var destination=Vector2(14*24+12,6*24+24) if stage in ["choice","responding"] else Vector2(12*24+12,6*24+24)
+  var pose="concern" if stage in ["choice","responding","ready","resolved"] else "idle"
+  var start=rhea.position
+  if not reduced and not prior.is_empty() and start.distance_to(destination)>1.0 and stage in ACTIVE:
+   actor_move=rhea.create_tween()
+   actor_move.tween_method(func(t:float):
+    rhea.position=start.lerp(destination,t);Poses.set_world_walk(rhea,"rhea",destination-start,start.distance_to(rhea.position),36.0,false)
+   ,0.0,1.0,.72)
+   actor_move.tween_callback(func():Poses.set_world_pose(rhea,"rhea",pose,36.0,false))
+  else:rhea.position=destination;Poses.set_world_pose(rhea,"rhea",pose,36.0,reduced)
  _process(0)
  queue_redraw()
+# Presentation gate only. The existing native incident stage is already
+# committed. Do not reveal the aperture before the actual incoming call.
+var pre_record=false
+func set_pre_record(value:bool):
+ if value==pre_record:return
+ pre_record=value
+ if value:
+  aperture=0.0
+  if is_instance_valid(portal):portal.hide()
+  queue_redraw()
+ elif stage in ACTIVE:
+  aperture=1.0 if reduced else 0.0
+  _process(0.0)
 func _process(delta:float):
  var cinematic=room.get_parent().get_node_or_null("SceneEventDirector/CinematicRhea")
  rhea.visible=not filed and stage in ["breach","choice","responding","ready","resolved"] and (not is_instance_valid(cinematic) or cinematic.is_queued_for_deletion())
- if reduced:return
+ if pre_record:
+  aperture=0.0
+  if is_instance_valid(portal):portal.hide()
+  return
+ if reduced:
+  if is_instance_valid(portal):
+   portal.visible=aperture>0.001;portal_shader.set_shader_parameter("aperture",aperture);portal_shader.set_shader_parameter("phase",0.0)
+  return
  age+=delta
  if stage in ACTIVE:
   aperture=move_toward(aperture,1.0,delta*2.6);queue_redraw()
@@ -56,8 +91,16 @@ func _process(delta:float):
   aperture=move_toward(aperture,0.0,delta*1.35)
   if aperture<=0.0:closing=false
   queue_redraw()
+ if is_instance_valid(portal):
+  portal.visible=aperture>0.001;portal_shader.set_shader_parameter("aperture",aperture);portal_shader.set_shader_parameter("phase",age)
 func _draw():
- if aperture>0.001:
+ if aperture>0.001 and is_instance_valid(portal):
+  draw_set_transform(Vector2(16*24+12,5*24+25),0.0,Vector2(1.0,.24))
+  for i in range(6):
+   var radius=48.0-float(i)*6.0
+   draw_circle(Vector2.ZERO,radius,Color(.93,.61,.28,.027*aperture))
+  draw_set_transform(Vector2.ZERO)
+ if aperture>0.001 and not is_instance_valid(portal):
   # A fragment of an impossible railway platform. The spill on the actual
   # floor makes the threatened space clear; the slit collapses only when
   # the authoritative player action resolves the breach.

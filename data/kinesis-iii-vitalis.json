@@ -2553,28 +2553,34 @@
     },
     "june": {
       "idle": {
-        "path": "res://assets/kinesis_iii/vitalis/june-idle.webp",
-        "fps": 8,
+        "path": "res://assets/actor_motion/june-idle.png",
+        "fps": 3,
         "loop": true,
-        "sha256": "3f4c901596ec7d88895a39b97070f2e9d67e2b10183d4f45b0b52552a96141cb"
+        "sha256": "e6032f7514993a7f7f2b044e12c1e3b5dbeaad9a7b5a5b2976f35e7b187c24c4"
       },
       "talk": {
-        "path": "res://assets/kinesis_iii/vitalis/june-talk.webp",
+        "path": "res://assets/actor_motion/june-talk.png",
         "fps": 8,
         "loop": true,
-        "sha256": "2d1ce68940f29147fa46dbbedf0c837fd03544f705e09f75b19e07a653e4920d"
+        "sha256": "4b08ae9b76b51f9eadfae2d8e4c5264eaa109c6a85fa20fde3e1574aa646ea34"
       },
       "concern": {
-        "path": "res://assets/kinesis_iii/vitalis/june-concern.webp",
-        "fps": 8,
+        "path": "res://assets/actor_motion/june-concern.png",
+        "fps": 6,
         "loop": false,
-        "sha256": "f5624ac65fd4db671f4715e0e9ff978a44eeabb31896270c8fc2fa381cc9802c"
+        "sha256": "57fdb57567c4de15dfc11d462683a2143b1b5d854b51254392395edc2a25b850"
       },
       "step": {
-        "path": "res://assets/kinesis_iii/vitalis/june-step.webp",
+        "path": "res://assets/actor_motion/june-step.png",
         "fps": 8,
         "loop": true,
-        "sha256": "bdf324cd13f6e8afe413c82c21256e178a41a2c8242ae72ade057ba40ff3887e"
+        "sha256": "5627d05fc431da2f9d85f7ccf2a48f21dba49090062339024ed2727016bd14d3"
+      },
+      "relieved": {
+        "path": "res://assets/actor_motion/june-relieved.png",
+        "sha256": "7d20b58824963197ea1a83a3a2fe247950db824bb173b2dfba5900e4f26da0d7",
+        "fps": 6,
+        "loop": false
       }
     },
     "lena": {
@@ -2593,28 +2599,40 @@
     },
     "mara": {
       "idle": {
-        "path": "res://assets/kinesis_iii/vitalis/mara-idle.webp",
-        "fps": 8,
+        "path": "res://assets/actor_motion/mara-idle.png",
+        "fps": 3,
         "loop": true,
-        "sha256": "f285e48756916e99221211be35e5c37589ce7b2b5ac13dae3678b9ef050c87db"
+        "sha256": "91b0f3dd05c5379d9cb863ef972a4db09a0f67b49e2e3841d427caeec7216a09"
       },
       "talk": {
-        "path": "res://assets/kinesis_iii/vitalis/mara-talk.webp",
+        "path": "res://assets/actor_motion/mara-talk.png",
         "fps": 8,
         "loop": true,
-        "sha256": "f472dd2bb40b38968730f25c18d6f366e0c79570828d2069231e3f93f6e29b21"
+        "sha256": "237b6fcfcf05402731829e380a003c18a1b438f17bd3cd615832be8fddd6f145"
       },
       "concern": {
-        "path": "res://assets/kinesis_iii/vitalis/mara-concern.webp",
-        "fps": 8,
+        "path": "res://assets/actor_motion/mara-concern.png",
+        "fps": 6,
         "loop": false,
-        "sha256": "13f2429ad319625f95e5d582e8fbbb8b786580a85c8430f6524661eae73745bf"
+        "sha256": "cf549fbe4effede09d28014c2ced0cfdfdd88510d7cc80d41120b54e44c7902c"
       },
       "step": {
-        "path": "res://assets/kinesis_iii/vitalis/mara-step.webp",
+        "path": "res://assets/actor_motion/mara-step.png",
         "fps": 8,
         "loop": true,
-        "sha256": "a2ce8d620aa17dea65107f39314ffb43bf2fb8e1afbbe0e24f992f2270745c4b"
+        "sha256": "7cbd8061ca71fa6d0209c027dd6aa0d95e9e59283fbdd34db71c75db2d8fc7d8"
+      },
+      "relieved": {
+        "path": "res://assets/actor_motion/mara-relieved.png",
+        "fps": 6,
+        "loop": false,
+        "sha256": "ba6e89fa95f6203f8df643790934dd624ef64ac1c153754235ea693a109945cc"
+      },
+      "resolve": {
+        "path": "res://assets/actor_motion/mara-resolve.png",
+        "fps": 6,
+        "loop": false,
+        "sha256": "23b70f36acae384bd7107e321f23e596debe1a2cc72c78b3904182c4e715b396"
       }
     },
     "merrin": {
@@ -2671,55 +2689,193 @@
     },
     "rhea": {
       "idle": {
-        "path": "res://assets/kinesis_iii/vitalis/rhea-idle.webp",
-        "fps": 8,
+        "path": "res://assets/actor_motion/rhea-idle.png",
+        "fps": 3,
         "loop": true,
-        "sha256": "5040a0722d24d12a0f6905e82226e4fb0528a072d459680dfbc6c4de03198cda"
+        "sha256": "1fe50ff17aec14c1c0387931d6110202bef6212a672b2ab65fcfd26a4cc38f24"
       },
       "talk": {
-        "path": "res://assets/kinesis_iii/vitalis/rhea-talk.webp",
+        "path": "res://assets/actor_motion/rhea-talk.png",
         "fps": 8,
         "loop": true,
-        "sha256": "97fe6c712d9bdeaf514769de92cd5f44a0372bde97b1b8776a18ec9af1bc7c19"
+        "sha256": "c5772ca20853c3cbc83013d6e1a99460060d059c5fe2952a7886a85d6a9617f6"
       },
       "concern": {
-        "path": "res://assets/kinesis_iii/vitalis/rhea-concern.webp",
-        "fps": 8,
+        "path": "res://assets/actor_motion/rhea-concern.png",
+        "fps": 6,
         "loop": false,
-        "sha256": "2bbaf4020030fa11d9a0e5fd5530d6612949e8e33f108cc763fdf251266694ec"
+        "sha256": "bc896f93186ceae85340bd6c0f4f9c6849e68180f1fdba5050be838dcafa8471"
       },
       "step": {
-        "path": "res://assets/kinesis_iii/vitalis/rhea-step.webp",
+        "path": "res://assets/actor_motion/rhea-step.png",
         "fps": 8,
         "loop": true,
-        "sha256": "ca0a6b9f67da3e12ea0ad3ff65776b1abee9c854683689a50b3f88fe49fae55e"
+        "sha256": "54a81b340693b2d7687e2ab4deb1ab8036fe08711fcd24ffdfb0ca96c864184d"
+      },
+      "relieved": {
+        "path": "res://assets/actor_motion/rhea-relieved.png",
+        "sha256": "00cf0d1f45bd07b7401afc1b41b4f90656da32922b6160ce35346f0543014957",
+        "fps": 6,
+        "loop": false
       }
     },
     "vale": {
       "idle": {
-        "path": "res://assets/kinesis_iii/vitalis/vale-idle.webp",
-        "fps": 8,
+        "path": "res://assets/actor_motion/vale-idle.png",
+        "fps": 3,
         "loop": true,
-        "sha256": "1873cf97134cc853f0479a81195026beb25df216475e4619acbce96162b3e76e"
+        "sha256": "434dd0d3bc81f77ad3b7a303633b9cceb98ecafc5ad3ab7735ce075350434a33"
       },
       "talk": {
-        "path": "res://assets/kinesis_iii/vitalis/vale-talk.webp",
+        "path": "res://assets/actor_motion/vale-talk.png",
         "fps": 8,
         "loop": true,
-        "sha256": "eb4769f962fac8dfd3a2f793ecbfb6456e4959e4301a9b032f2548c4b0a7c147"
+        "sha256": "1fad1e3d212edff8cf6f0e85877b9c5cf8ef5e74648a867eab3b34d1a22a7aac"
       },
       "concern": {
-        "path": "res://assets/kinesis_iii/vitalis/vale-concern.webp",
-        "fps": 8,
+        "path": "res://assets/actor_motion/vale-concern.png",
+        "fps": 6,
         "loop": false,
-        "sha256": "86400dad9ec543f0e415557d415d5c8fd84bf66020c9f7da92e2aa76de575ea8"
+        "sha256": "626592e2e1edc4425000c67824e5287d2de6556a8031294756f7d57a95fecf90"
       },
       "step": {
-        "path": "res://assets/kinesis_iii/vitalis/vale-step.webp",
+        "path": "res://assets/actor_motion/vale-step.png",
         "fps": 8,
         "loop": true,
-        "sha256": "64f0c5bb9c0808c5fed39a6e577fe9a16fb1ce0f31a95aff44f72bf5c358a057"
+        "sha256": "27c596daf7a4e0872ceb5c5b09186b41a1b6eda515d2563e441a9a825d2cc91b"
+      },
+      "relieved": {
+        "path": "res://assets/actor_motion/vale-relieved.png",
+        "sha256": "5e8f760750dba817c9ac2dddb1158a5007b0189261ffddc213def7bed87e5a03",
+        "fps": 6,
+        "loop": false
       }
+    },
+    "officer": {
+      "idle": {
+        "path": "res://assets/actor_motion/officer-idle.png",
+        "fps": 3,
+        "loop": true,
+        "sha256": "ef2ca6be22a31e0f2c34215c240a5f6e11d64e03ae3dd949e806b27cdc1775fb"
+      },
+      "talk": {
+        "path": "res://assets/actor_motion/officer-talk.png",
+        "fps": 8,
+        "loop": true,
+        "sha256": "db14bcac8767949195428a8263ce1e91cf2038e448ffd3342ebc888bbbb2e5ed"
+      },
+      "concern": {
+        "path": "res://assets/actor_motion/officer-concern.png",
+        "fps": 6,
+        "loop": false,
+        "sha256": "7cdc2e1fb674cbaed846e1c692377603e9928eabbcb79583f0e5d4fadb137fa0"
+      },
+      "step": {
+        "path": "res://assets/actor_motion/officer-step.png",
+        "fps": 8,
+        "loop": true,
+        "sha256": "de5f221431fed3b1c6554f3d35c6b88f6521385205c9ac13f7e48cd755090b9d"
+      },
+      "relieved": {
+        "path": "res://assets/actor_motion/officer-relieved.png",
+        "fps": 6,
+        "loop": false,
+        "sha256": "1a508cdb277915bf46011526a5891f14223d383e8816421b366f9f9fc1ab962c"
+      },
+      "paperwork": {
+        "path": "res://assets/actor_motion/officer-paperwork.png",
+        "fps": 6,
+        "loop": false,
+        "sha256": "847cf46f1cafded0676184c593696ea3a7b48751cf285aee1c5d161eee0a5ded"
+      },
+      "safety": {
+        "path": "res://assets/actor_motion/officer-safety.png",
+        "fps": 6,
+        "loop": false,
+        "sha256": "b1aaf66999329b1a6f2ce9454dd30676608dffe73291539a2fb11ef1cd8f9d5e"
+      }
+    }
+  },
+  "npc_walk": {
+    "rhea": {
+      "path": "res://assets/actor_motion/rhea-walk.png",
+      "cell": [
+        160,
+        208
+      ],
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "frames": 8,
+      "stride_world": 36.0,
+      "sha256": "1b5c7ddfd1656eb7241c370f584ada42234b935315cd3a978c3eb2f7350fe7f1"
+    },
+    "june": {
+      "path": "res://assets/actor_motion/june-walk.png",
+      "cell": [
+        160,
+        208
+      ],
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "frames": 8,
+      "stride_world": 36.0,
+      "sha256": "450c986e47ab5ad5d3811cd56977af4a5cece78b64e9145fd4ffa736064554da"
+    },
+    "vale": {
+      "path": "res://assets/actor_motion/vale-walk.png",
+      "cell": [
+        160,
+        208
+      ],
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "frames": 8,
+      "stride_world": 36.0,
+      "sha256": "3f48c02acc2fdde4b49f2c27578cdc2c5a4ad98bef125ebe76b1a60625976a11"
+    },
+    "officer": {
+      "path": "res://assets/actor_motion/officer-walk.png",
+      "cell": [
+        160,
+        208
+      ],
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "frames": 8,
+      "stride_world": 36.0,
+      "sha256": "a46e03107a6fca6e8b7c5ad8f06b95782de0ec9715e538721c2f4742660a669e"
+    },
+    "mara": {
+      "path": "res://assets/actor_motion/mara-walk.png",
+      "cell": [
+        160,
+        208
+      ],
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "frames": 8,
+      "stride_world": 36.0,
+      "sha256": "9a19de19bb68890986a0f09428636337ff20d91fbb52618be48f2b0c80196ce8"
     }
   }
 }

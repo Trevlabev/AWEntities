@@ -37,7 +37,8 @@
           "role": "vale",
           "text": "Oh, before you go. If something speaks through a radio, try to establish whether it's answering you or repeating a recording. There's a rather important difference.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "music_cue": "vestigia_vale"
         }
       ]
     },
@@ -137,7 +138,8 @@
           "role": "vale",
           "text": "You crossed the gap and came back here. I have about fourteen questions. Let's start with the switch.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "music_cue": "vestigia_vale"
         }
       ]
     },
@@ -258,7 +260,8 @@
           "role": "officer",
           "text": "Rhea's good. Stick with her. If something feels wrong, say so. You don't get extra credit for keeping quiet.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "music_cue": "vestigia_mercer"
         }
       ]
     },
@@ -278,7 +281,8 @@
           "role": "officer",
           "text": "Hey. There you are. Before you start apologizing, don't. Tell me what happened. We'll figure out how to keep it from happening again.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "music_cue": "vestigia_mercer"
         }
       ]
     },
@@ -337,6 +341,27 @@
           "speaker": "ADRIAN MERCER",
           "role": "officer",
           "text": "Good people, mostly. Complicated building. If you ever get two contradictory orders, come find me before you follow either one.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "What if two orders disagree?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Don't pick the one with the nicer signature. Check what each is asking and whether anybody is in immediate danger. Then bring them to me.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "A paperwork disagreement can wait. A person in danger can't.",
           "pose": "talk",
           "expression": "neutral"
         }
@@ -425,6 +450,27 @@
           "text": "I keep thinking about Mara. She had every reason to leave and she stayed. I hope somebody's looking after her now.",
           "pose": "talk",
           "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "This wasn't anything like training.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "No. I kept thinking the best result would be whatever ended the encounter fastest.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "But Mara still has to live there tomorrow. That's not something the evaluation measures.",
+          "pose": "talk",
+          "expression": "neutral"
         }
       ]
     },
@@ -448,6 +494,27 @@
           "text": "You heard her again? Tell me what you remember. It doesn't have to make sense yet.",
           "pose": "talk",
           "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "If you remember one thing that doesn't fit, tell me that. Don't make the story neater so it'll sound better.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "We don't know what the station voice was.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "I know. I'm trying not to decide just because I want it to be her.",
+          "pose": "talk",
+          "expression": "concern"
         }
       ]
     },
@@ -812,7 +879,8 @@
           "speaker": "NADIA BELL",
           "role": "",
           "text": "Did you submit your timesheet?",
-          "pose": "talk"
+          "pose": "talk",
+          "music_cue": "vestigia_staff"
         },
         {
           "speaker": "ELI CARVER",
@@ -848,7 +916,8 @@
           "speaker": "SASKIA CHEN",
           "role": "",
           "text": "It likes the blue ones.",
-          "pose": "talk"
+          "pose": "talk",
+          "music_cue": "vestigia_staff"
         },
         {
           "speaker": "THEO MARSH",
@@ -878,7 +947,8 @@
           "speaker": "FAYE VOSS",
           "role": "",
           "text": "They want us to use the south stairwell.",
-          "pose": "talk"
+          "pose": "talk",
+          "music_cue": "vestigia_staff"
         },
         {
           "speaker": "BEN ORTIZ",
@@ -914,7 +984,8 @@
           "speaker": "MILO REYES",
           "role": "",
           "text": "The door's working again.",
-          "pose": "talk"
+          "pose": "talk",
+          "music_cue": "vestigia_staff"
         },
         {
           "speaker": "ADA KLINE",
@@ -1006,7 +1077,8 @@
           "role": "recruit",
           "text": "Rao wanted the trace. Why did you shut that down?",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "music_cue": "vestigia_method"
         },
         {
           "speaker": "ADRIAN MERCER",
@@ -1054,7 +1126,8 @@
           "role": "recruit",
           "text": "Meridian saw the same mismatch. Does that mean your theory was wrong?",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "music_cue": "vestigia_method"
         },
         {
           "speaker": "INSTRUCTOR VALE",
@@ -1234,7 +1307,8 @@
           "role": "recruit",
           "text": "Do you think securing the room was too much?",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "music_cue": "vestigia_memorial"
         },
         {
           "speaker": "AGENT RHEA",
@@ -1301,7 +1375,8 @@
           "role": "recruit",
           "text": "When you were at the station, what did you think you'd find at the other end?",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "music_cue": "vestigia_june"
         },
         {
           "speaker": "JUNE",
@@ -1349,7 +1424,8 @@
           "role": "recruit",
           "text": "The return record has my number and a date that hasn't happened. It doesn't make any sense.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "music_cue": "vestigia_tomorrow"
         },
         {
           "speaker": "JUNE",
@@ -1397,7 +1473,8 @@
           "text": "A red waiting bench faces the briefing area. One place is conspicuously clear. Everything else in this room seems to have a designated use.",
           "pose": "talk",
           "expression": "neutral",
-          "sceneAction": "vestigia_held"
+          "sceneAction": "vestigia_held",
+          "music_cue": "vestigia_missing"
         },
         {
           "speaker": "RECRUIT",
@@ -1424,7 +1501,8 @@
           "text": "There is a red waiting bench at the edge of Field Operations. The ventilation is humming; no announcement follows.",
           "pose": "talk",
           "expression": "neutral",
-          "sceneAction": "vestigia_home"
+          "sceneAction": "vestigia_home",
+          "music_cue": "vestigia_june"
         },
         {
           "speaker": "JUNE",
@@ -1604,7 +1682,8 @@
           "text": "An archive copy of the field note sits with the two readings. J-00 is the same departure in each; one address is the Compatibility Lab, the other Platform Three at 11:17.",
           "pose": "talk",
           "expression": "neutral",
-          "sceneAction": "vestigia_archive"
+          "sceneAction": "vestigia_archive",
+          "music_cue": "vestigia_crisis"
         },
         {
           "speaker": "RECRUIT",
@@ -1619,6 +1698,626 @@
           "text": "Both addresses remain visible. Neither has to erase the other for the finding to make sense.",
           "pose": "talk",
           "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_vale_ontology",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "fabula_orientation_trained",
+      "label": "What is an entity?",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Is an entity always a living creature?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "We use the term for phenomena that sustain their own manifestation. That includes things that aren't animals in any ordinary sense. Some behave like individuals. Some don't.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "And an altered item?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Its response is tied to a physical substrate, as far as we can tell. There are awkward cases. I'm very fond of awkward cases.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Don't let a useful category stop you from observing what is actually there.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_vale_care",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "fabula_interstice_cleared",
+      "label": "Responsibility for partners",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Am I responsible for my partner even if it isn't with me?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Yes. Containment is a care arrangement as well as a safety arrangement. If you change your team, the others don't cease to exist.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "You can check on them in the Interstice. Project from a safe place outside encounters and active experiments. Don't assume you know their preferences without observing.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_vale_continuity",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "starter_evolved",
+      "label": "Same individual",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Is evolution a different entity?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "A different form. We can track continuity through the individual bond. Its capabilities change, but we shouldn't discard everything we learned about it.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Look at the actual behaviors again. Continuity doesn't mean everything stayed identical.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_vale_relation",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "fabula_correspondence",
+      "label": "Correspondence",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Is a relationship just another kind of physical force?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "I wouldn't say just. A force has a fairly well-defined model. We've seen some things respond to names, some to a route, some to the arrangement of an object.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "We need a substrate, conditions and an effect. Meaning by itself isn't a free pass around reality.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_mercer_complete",
+      "role": "officer",
+      "points": [
+        "deploy",
+        "register"
+      ],
+      "guard": "certified",
+      "label": "Closing a case",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "What makes a case complete?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Today's danger resolved, people accounted for, next responsibility assigned. Not every question answered.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "We have a lot of closed cases with open questions.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_rhea_after_emergency",
+      "role": "rhea",
+      "points": [
+        "rival",
+        "rhea-field",
+        "rhea-closing",
+        "rhea-thirteen",
+        "rhea-midpoint"
+      ],
+      "guard": "debriefed",
+      "label": "After the emergency",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "I've been keeping a list of everything we need to do when she comes back.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Does June know?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "Not yet. I think I'll let her pick the first thing.",
+          "pose": "talk",
+          "expression": "relieved"
+        }
+      ]
+    },
+    {
+      "id": "fabula_june_normal",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "debriefed",
+      "label": "A normal question",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "What would you like to do now?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Something dull. Eat something that didn't come from a vending machine and go for a walk with no instructions.",
+          "pose": "talk",
+          "expression": "relieved"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "If I change my mind halfway through, I'd like the route to stay where it is.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_june_envelope",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "fabula_recovered_envelope",
+      "label": "Your appointment",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "I found an envelope addressed to me in Lost Property.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "That place was full of things waiting for someone to claim them.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "You don't have to claim an answer because it has your name on it. Keep it, if you want. Decide later.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_june_report",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "debriefed",
+      "label": "What should they write?",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "What should the report say about you?",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "That I came back. That I don't know how long it was. And that I'd like to read the part that's about me before somebody files it as final.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_mara_callback",
+      "role": "mara",
+      "points": [
+        "clerk"
+      ],
+      "guard": "fabula_guest_report",
+      "label": "A callback name",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "I've put a pencil by the telephone. Next time somebody says they're sending help, I'm asking for a name.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_inez_keepsake",
+      "role": "inez",
+      "points": [
+        "inez"
+      ],
+      "guard": "fabula_inez_aftercare",
+      "label": "Keeping it",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "INEZ",
+          "role": "inez",
+          "text": "I think I'll keep it as it is. Not everything needs restoring all at once.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_cal_quiet_tape",
+      "role": "cal",
+      "points": [
+        "cal"
+      ],
+      "guard": "fabula_cal_aftercare",
+      "label": "Quiet tape",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "CAL",
+          "role": "cal",
+          "text": "It can stay recorded without playing every time someone walks past. I wish I'd understood that sooner.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "fabula_noor_quiet",
+      "role": "occupant",
+      "points": [
+        "occupant"
+      ],
+      "guard": "fabula_noor_aftercare",
+      "label": "Quiet",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "NOOR",
+          "role": "occupant",
+          "text": "It's quiet here now. I hope nobody decides that means I'm ready to talk about it.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    }
+  ],
+  "staff_contexts": [
+    {
+      "id": "S02",
+      "pair": "personnel",
+      "guard": "reunited",
+      "only": "",
+      "pages": [
+        {
+          "index": 1,
+          "text": "We can change June's status to returned. I was waiting for the call from Operations.",
+          "pose": "talk"
+        },
+        {
+          "index": 0,
+          "text": "Leave the discrepancy attached. It happened, even if she's standing here now.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S03-F03",
+      "pair": "personnel",
+      "guard": "fabula_mail_observed",
+      "only": "",
+      "pages": [
+        {
+          "index": 0,
+          "text": "June was meant to collect that envelope herself. I've kept it here.",
+          "pose": "talk"
+        },
+        {
+          "index": 1,
+          "text": "They asked us to forward undeliverable mail. I can leave it where she expects to find it.",
+          "pose": "talk"
+        },
+        {
+          "index": 0,
+          "text": "Thanks. She's not undeliverable. She's missing.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S01",
+      "pair": "personnel",
+      "guard": "appointment_record",
+      "only": "",
+      "pages": [
+        {
+          "index": 0,
+          "text": "You can have a valid appointment and an unfinished identity review. The first is a permission. The second is a question.",
+          "pose": "talk"
+        },
+        {
+          "index": 1,
+          "text": "We keep the question open instead of cancelling the permission.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "pair": "research",
+      "guard": "debriefed",
+      "only": "",
+      "pages": [
+        {
+          "index": 0,
+          "text": "Vale asked us to hold the examination slot. Not cancel it. June can use it if she wants to.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "pair": "research",
+      "guard": "fabula_astral_returned",
+      "only": "",
+      "pages": [
+        {
+          "index": 1,
+          "text": "The terminal's asking me for a distance.",
+          "pose": "talk"
+        },
+        {
+          "index": 0,
+          "text": "Leave it blank until we know whether we measured distance.",
+          "pose": "talk"
+        },
+        {
+          "index": 1,
+          "text": "It really doesn't like blank fields.",
+          "pose": "talk"
+        },
+        {
+          "index": 0,
+          "text": "It can have a note.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "pair": "research",
+      "guard": "fabula_orientation_trained",
+      "only": "research-staff-one",
+      "pages": [
+        {
+          "index": 0,
+          "text": "Can we include the unsuccessful trials?",
+          "pose": "talk"
+        },
+        {
+          "index": 1,
+          "text": "We didn't learn anything from those.",
+          "pose": "talk"
+        },
+        {
+          "index": 0,
+          "text": "We learned what didn't happen. That's still a result.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "pair": "maintenance",
+      "guard": "fabula_switch_ready",
+      "only": "",
+      "pages": [
+        {
+          "index": 1,
+          "text": "Both directions tested? Good. Keep the return side clear.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "pair": "maintenance",
+      "guard": "fabula_switch_examined",
+      "only": "",
+      "pages": [
+        {
+          "index": 1,
+          "text": "If the lamp stays off and the doorway responds, please don't file that as an electrical repair.",
+          "pose": "talk"
+        },
+        {
+          "index": 0,
+          "text": "You'd be amazed what ends up in Electrical.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "pair": "maintenance",
+      "guard": "fabula_orientation_trained",
+      "only": "maintenance-staff-one",
+      "pages": [
+        {
+          "index": 0,
+          "text": "I've checked the wiring on the call box. It's exactly as unconnected as yesterday.",
+          "pose": "talk"
+        },
+        {
+          "index": 1,
+          "text": "Then stop replacing the wire. Label the condition and ask Research.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "pair": "operations",
+      "guard": "fabula_reunion_pending",
+      "only": "",
+      "pages": [
+        {
+          "index": 0,
+          "text": "Let's give June a clear route through here.",
+          "pose": "talk"
+        },
+        {
+          "index": 1,
+          "text": "I'll move the empty chair. Nobody needs to stand in her way to ask a question.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "pair": "operations",
+      "guard": "fabula_certified_before_reunion",
+      "only": "",
+      "pages": [
+        {
+          "index": 1,
+          "text": "I've received the local report. Missing is a status, not somebody's name.",
+          "pose": "talk"
+        },
+        {
+          "index": 0,
+          "text": "Keep the guest records separate from the hazard record.",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "pair": "operations",
+      "guard": "fabula_field_open",
+      "only": "operations-staff-one",
+      "pages": [
+        {
+          "index": 0,
+          "text": "A report is a list of things to verify, not a list of things to blame someone for.",
+          "pose": "talk"
+        },
+        {
+          "index": 1,
+          "text": "Especially when the first witness is the person who needs help.",
+          "pose": "talk"
         }
       ]
     }

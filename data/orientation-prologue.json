@@ -6,13 +6,40 @@
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_briefing",
-      "text": "I'm Vale. June's test yesterday was a textbook run, right up until we opened the apparatus. The monitor said she was still there. The chair was empty. I've gone over the recording about twenty times, and I still can't make it fit."
+      "text": "I'm Vale. June was training with Rhea yesterday. Here's the last thing we recorded before she went into the apparatus.",
+      "pre_breach": true
     },
     {
-      "speaker": "UNKNOWN CALLER",
+      "speaker": "JUNE / YESTERDAY",
+      "role": "june",
+      "pose": "talk",
+      "expression": "relieved",
+      "training_record": "june",
+      "text": "I saved you a seat. When we're done here, we're getting lunch. No skipping it to do another test, all right?",
+      "pre_breach": true
+    },
+    {
+      "speaker": "RHEA / YESTERDAY",
+      "role": "rhea",
+      "pose": "talk",
+      "expression": "relieved",
+      "training_record": "rhea",
+      "text": "Deal. But you're not making me carry your bag again.",
+      "pre_breach": true
+    },
+    {
+      "speaker": "INSTRUCTOR VALE",
+      "role": "vale",
+      "pose": "concern",
+      "sceneAction": "vale_concern",
+      "text": "And then we started the test. The monitor said she was still there. The chair was empty. I have replayed it twenty times. I still can't make it fit.",
+      "pre_breach": true
+    },
+    {
+      "speaker": "UNKNOWN CALLER / LIVE",
       "role": "phone",
       "sceneAction": "phone_ring",
-      "text": "Vale? It’s so cold. The station says boarding. Please tell me which door goes home."
+      "text": "Vale? Rhea? I'm cold. The station says boarding. Please tell me which door goes home."
     },
     {
       "speaker": "AGENT RHEA",
@@ -56,7 +83,7 @@
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "Bring the clock, her mail and the telephone record to me. We heard a station. We might be able to give the search team somewhere to look. That's a start."
+          "text": "We have a response to the count. That's not an address. Bring the clock, her mail and the telephone record to me. We'll preserve the original call."
         }
       ],
       "rival": "You stayed calm when the false doorway appeared. Let's see how we do in a training match.",
@@ -89,7 +116,7 @@
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "Bring the clock, her mail and the telephone record to me. We heard a station. We might be able to give the search team somewhere to look. That's a start."
+          "text": "We have a response to her tag. That's not an address. Bring the clock, her mail and the telephone record to me. We'll preserve the original call."
         }
       ],
       "rival": "You heard that voice too. Good. I'm glad somebody else did. Ready for a training match?",

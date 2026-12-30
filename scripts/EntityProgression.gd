@@ -47,9 +47,9 @@ const TACTICAL_LEARNSETS={
 	"Altered":[[8,"Fracture Seal"],[9,"Property Discharge"]],
 	"Darkness":[[7,"Blind Interval"]],
 	"Threshold":[[7,"Anchoring Field"]],
-	"Art":[[7,"Recomposition"]],
+	"Art":[[6,"Living Stroke"],[7,"Recomposition"]],
 	"Memetic":[[7,"False Signal"]],
-	"Paranatural":[[8,"Resonance Pulse"]],
+	"Paranatural":[[6,"Field Stabilization"],[8,"Resonance Pulse"]],
 	"Astral":[[7,"Higher Projection"]],
 	"Temporal":[[6,"Deferred Impact"],[8,"Chronal Shelter"]]
 }

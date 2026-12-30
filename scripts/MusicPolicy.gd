@@ -1,5 +1,6 @@
 extends RefCounted
 # Pure presentation policy. The canonical game state is read, never modified.
+const FINITE_CONTEXT=["vestigia_crisis", "vestigia_meridian", "vestigia_method", "vestigia_tomorrow", "vestigia_memorial", "vestigia_missing", "vestigia_staff", "vestigia_vale", "vestigia_mercer", "vestigia_june"]
 const ONE_SHOTS=["victory","acquire","manifestation","ending","return","channel_zero_reveal","phantaxis_reveal","broadcastor_reveal"]
 const FALLBACK={
 	"starter":"hq","stability":"hq","architecture":"restricted","research":"restricted",

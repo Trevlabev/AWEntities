@@ -50,7 +50,18 @@ static func staged_stats(data:Dictionary,u:Dictionary,b:Dictionary,calibration=f
 	var out=Growth.stats(data,u,calibration);var rec=stage_record(b,u)
 	for k in STAGE_STATS:out[k]=maxi(1,roundi(float(out[k])*stage_factor(int(rec.get(k,0)))))
 	return out
+static func move_for_round(b:Dictionary,m:Dictionary)->Dictionary:
+	if not b.has("field_until") or not m.get("alternate_category",false):return m
+	var resolved=m.duplicate(true)
+	resolved.kind="physical" if int(b.get("turn",0))%2==0 else "special"
+	return resolved
+static func dampened(b:Dictionary)->bool:
+	return b.has("field_until") and int(b.field_until)>int(b.turn)
+static func combat_field(b:Dictionary,field:String)->String:
+	return "Standard Environment" if dampened(b) else field
 static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,field:String,calibration=false,battle:Dictionary={})->Dictionary:
+	m=move_for_round(battle,m)
+	field=combat_field(battle,field)
 	var a=data.entities[att.id];var d=data.entities[def.id];var ty=m.get("type",a.affinities[0]);var mult=effectiveness(data,ty,d.affinities)
 	var ap=Growth.stats(data,att,calibration);var dp=Growth.stats(data,def,calibration)
 	var attack=ap.sp if m.get("kind")=="special" else ap.atk;var defense=dp.res if m.get("kind")=="special" else dp.def

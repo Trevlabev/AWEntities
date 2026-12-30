@@ -2905,5 +2905,195 @@
         }
       ]
     }
+  },
+  {
+    "id": "VST-01",
+    "key": "vestigia_crisis",
+    "title": "The World Is Coming Apart",
+    "asset": "vestigia_crisis.ogg",
+    "sha256": "16cb1ea2ae9a9bcc2e883e52f02a5bfae3cd4d807d64363f18750ca1a2505cd2",
+    "runtimeBytes": 4507739,
+    "sourceSHA256": "5494b8e4d0fd6a1d3a0c25c1c079e056459728180a6d5f204b155f857482b901",
+    "sourceDriveId": "18oM3GUw3WCa5nX4nBkMbNAEDkt36NgKY",
+    "scope": "finite context",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "not human-auditioned; technical analysis and user source description only",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration."
+  },
+  {
+    "id": "VST-02",
+    "key": "vestigia_meridian",
+    "title": "Meridian",
+    "asset": "vestigia_meridian.ogg",
+    "sha256": "9d4469d1dd35460b089f5444a75f0e3ede4a2b12603af092cbeddf7787d1f384",
+    "runtimeBytes": 3999206,
+    "sourceSHA256": "2ab3f5403d3ccdbe27023c15bd85833ac51bc29f006bf00dac19bcfd403d31ea",
+    "sourceDriveId": "1m9FygGsoFjZKp6QCT-CtvkyhrGsi502s",
+    "scope": "finite context",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "not human-auditioned; technical analysis and user source description only",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration."
+  },
+  {
+    "id": "VST-03",
+    "key": "vestigia_method",
+    "title": "A Difference of Method",
+    "asset": "vestigia_method.ogg",
+    "sha256": "62a24cf27ec1855e3f07fd17cabc4b4e11bc95f379ce424703c6082543c8066d",
+    "runtimeBytes": 2932018,
+    "sourceSHA256": "a7d2643cfb86b18c186e411311d908baf8b7c14fb8a34f931a63bd53499757b5",
+    "sourceDriveId": "1Epx-UB9Ch0p5WvL3qOQtf2PotLTqscGj",
+    "scope": "finite context",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "not human-auditioned; technical analysis and user source description only",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration."
+  },
+  {
+    "id": "VST-04",
+    "key": "vestigia_tomorrow",
+    "title": "An Unverified Tomorrow",
+    "asset": "vestigia_tomorrow.ogg",
+    "sha256": "172e214f082f45823a54b116b80385de4f79b4f8b74553eedc4c09437db7646c",
+    "runtimeBytes": 2298646,
+    "sourceSHA256": "abc6dfd3dd5a6997161f00b5eeffbe8e815de373694907a14edf4cc35975e663",
+    "sourceDriveId": "1zAFi8z5IfD-XBFc9Qq_GKsBUj0GfpG6u",
+    "scope": "finite context",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "not human-auditioned; technical analysis and user source description only",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration."
+  },
+  {
+    "id": "VST-05",
+    "key": "vestigia_memorial",
+    "title": "Those Who Have Not Returned",
+    "asset": "vestigia_memorial.ogg",
+    "sha256": "8b737ed1c2761c838f70aaa537081c35a1a8ffb5a4a5e6d96df48b56275b3d96",
+    "runtimeBytes": 3981320,
+    "sourceSHA256": "5ab0655a2cf2732f9344f8866a286fce11cba10f6c9f0b6e34318c0550e8a8bb",
+    "sourceDriveId": "1QGM0efza6hnYrSn7YBhSxzPAUoaIm8rk",
+    "scope": "finite context",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "not human-auditioned; technical analysis and user source description only",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration."
+  },
+  {
+    "id": "VST-06",
+    "key": "vestigia_missing",
+    "title": "Someone Is Missing",
+    "asset": "vestigia_missing.ogg",
+    "sha256": "3c9dc10ca1a4fb8f3768ef30aff2d8d250800eadc8b31dcac8ae97713dd5a598",
+    "runtimeBytes": 3929581,
+    "sourceSHA256": "4137ff4de1b24775c5badc7334c9f57ead8854abb4b5911b055c9a3bcd0d8303",
+    "sourceDriveId": "13iY-CepmdQteIX7DUDEPSAmNdJhQ9VL0",
+    "scope": "finite context",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "not human-auditioned; technical analysis and user source description only",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration."
+  },
+  {
+    "id": "VST-07",
+    "key": "vestigia_staff",
+    "title": "The People Behind the Doors",
+    "asset": "vestigia_staff.ogg",
+    "sha256": "3cad03df37a80c47e729652f51c891466f4fdeeab88bf2bacad452ef3a14fd71",
+    "runtimeBytes": 4570329,
+    "sourceSHA256": "7abba580204d4eb5240c216f5cff54b143761b33ab4fbc956a8783e305a592a5",
+    "sourceDriveId": "1n74fNEAJV4IxJkv-vJt7aefwJqm_BsOm",
+    "scope": "finite context",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "not human-auditioned; technical analysis and user source description only",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration."
+  },
+  {
+    "id": "VST-08",
+    "key": "vestigia_vale",
+    "title": "Something Like Understanding",
+    "asset": "vestigia_vale.ogg",
+    "sha256": "b9c0b5726919a39418dbaa4cfb9848016f6c77afc2d93cb52814c099b3183972",
+    "runtimeBytes": 3968043,
+    "sourceSHA256": "38d293acd9400dbe2c13aad033bea748c0c77a45b8b6768f2546428d5c8567a0",
+    "sourceDriveId": "1aAOFOodFTrY4j7mfP0AXUqdNfiqUwFAe",
+    "scope": "finite context",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "not human-auditioned; technical analysis and user source description only",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration."
+  },
+  {
+    "id": "VST-09",
+    "key": "vestigia_mercer",
+    "title": "Bring Them Home",
+    "asset": "vestigia_mercer.ogg",
+    "sha256": "5d034b90c31a605055b511b5342b363b7db5ab3cb1d01903cb14faba1c48cac8",
+    "runtimeBytes": 3798791,
+    "sourceSHA256": "2b41fa2754e7aa6f962d9cc1de1594dadcac06308d33b35ff149105ae4266f4f",
+    "sourceDriveId": "1PEgZ8Lo0UV7fqhE44H5p7EA67u1S--5S",
+    "scope": "finite context",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "not human-auditioned; technical analysis and user source description only",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration."
+  },
+  {
+    "id": "VST-10",
+    "key": "vestigia_june",
+    "title": "You Are Still You",
+    "asset": "vestigia_june.ogg",
+    "sha256": "47f3d1ce75494673b098d73159203e285a4820a0a20b692a7ead297c360c8309",
+    "runtimeBytes": 4319364,
+    "sourceSHA256": "8bb3b9dd41f86c7084c83b926eb5ad7d676786311c7b974ac9465f1c5ba0e87d",
+    "sourceDriveId": "1Tjd6jfj50amdtxZcHD2Z5zaSQqPX62HA",
+    "scope": "finite context",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "not human-auditioned; technical analysis and user source description only",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration."
   }
 ]

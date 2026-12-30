@@ -125,6 +125,24 @@
       "event": "saved initial bond AWE-007",
       "size": 3885500,
       "provenance": "First-party founder-provided scores and canonical CHIAROSCURO/HYBRID art, edited into finite scene cues."
+    },
+    "astral-fold": {
+      "path": "assets/incarnation/films/astral-fold.ogv",
+      "duration": 7.44,
+      "sha256": "dd050d74a2f6e36401ad71d8e0e82c478f352a6b77ad29ee55d8aaa57ee0b58f",
+      "size": 4604785,
+      "scored": false,
+      "event": "first saved native alignment of gold faces creates walkable bridge",
+      "provenance": "Original INCARNATION animation, existing validated full pack. Silent; retains regional soundtrack."
+    },
+    "dark-fold": {
+      "path": "assets/incarnation/films/dark-fold.ogv",
+      "duration": 5.64,
+      "sha256": "c22205930047bd30360a92e39d8b739e5b7f2040b4fad86eea977702f6d64401",
+      "size": 3769889,
+      "scored": false,
+      "event": "first saved Last Street loop returns to telephone",
+      "provenance": "Original INCARNATION animation, existing validated full pack. Silent; retains regional soundtrack."
     }
   },
   "behavior": "Skippable, reduced-motion bypass; presentation after committed event only; no save authority or fixed player depiction."

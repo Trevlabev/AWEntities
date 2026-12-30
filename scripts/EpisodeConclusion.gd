@@ -9,11 +9,20 @@ static func record(state)->Dictionary:
  return {"subject":str(state.g.name),"date":"TOMORROW","location":"FIELD OPERATIONS","title":"EPISODE ZERO / THE RIGHT OF RETURN","body":"The origin of the signal remains unknown."}
 static func pages(state)->Array:
  if not ready(state):return []
+ var saw_clock=state.g.observations.has("story-punchclock")
+ var saw_mail=state.g.observations.has("story-quality-misdirected-mail")
+ var callback="June's punch card and envelope were dated tomorrow. Now this one has your name." if saw_clock and saw_mail else ("June's punch card was dated tomorrow, too." if saw_clock else "This is a return record. You haven't gone anywhere.")
  var rows=[
-  {"speaker":"RHEA","role":"rhea","expression":"concern","pose":"concern","sceneAction":"rhea_closing","text":"Wait. This return slip was printed after the debrief. That's your name. The date is tomorrow."},
-  {"speaker":"VALE / COMMS","role":"vale","expression":"focused","pose":"talk","text":"We know when it printed. Tomorrow's date is the part I can't explain. Leave it with me. I'll log it."},
-  {"speaker":"JUNE","role":"june","expression":"relieved","pose":"talk","sceneAction":"episode_june","text":"I'm here. For now, that's enough."},
-  {"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. You may continue exploring. The origin of the signal remains open."}]
+  {"speaker":"RHEA","role":"rhea","expression":"concern","pose":"concern","sceneAction":"rhea_closing","text":"Wait. The slip has your name. The date is tomorrow."},
+  {"speaker":"RECRUIT","role":"recruit","expression":"concern","text":callback},
+  {"speaker":"VALE / COMMS","role":"vale","expression":"focused","pose":"talk","text":"We know when the paper printed. Its date doesn't agree. The record is evidence, not a prediction."},
+  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"Our independent instruments disagreed on a destination. If the discrepancy extends to time, the window to test it may be very narrow."},
+  {"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"We're not sending a recruit through another doorway to see if a piece of paper was right. Preserve the record."},
+  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","text":"Closing the door won't make that record disappear, Mercer. Meridian still requests an independent review."},
+  {"speaker":"JUNE","role":"june","expression":"relieved","pose":"talk","sceneAction":"episode_june","text":"Whatever tomorrow is, today I'm here. Let's have that lunch."},
+  {"speaker":"RHEA","role":"rhea","expression":"relieved","pose":"talk","sceneAction":"rhea_closing","text":"No one goes through another door alone. Not for a piece of paper."},
+  {"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. June is home. The original signal remains unexplained. You may continue exploring."}]
+
  for p in rows:
   p.humanityScene="EPISODE_ZERO_CONCLUSION"
   if state.g.map!="operations":p.erase("sceneAction")
@@ -45,7 +54,7 @@ static func project(objects:Node,state):
 # VESTIGIA: four small physical anchors for optional witness scenes. Placement
 # is an existing field point, never a new quest, reward or cosmological fact.
 const WITNESSES=[
- {"id":"vestigia-witness-held","map":"orientation","x":11,"y":2,"label":"A PLACE SAVED","asset":"res://assets/world/waiting-bench.png","width":38.0,"height":32.0},
+ {"id":"vestigia-witness-held","map":"orientation","x":16,"y":4,"label":"JUNE’S WORKSTATION","asset":"res://assets/world/waiting-bench.png","width":38.0,"height":32.0},
  {"id":"vestigia-witness-home","map":"operations","x":13,"y":4,"label":"A PLACE TO REST","asset":"res://assets/world/waiting-bench.png","width":38.0,"height":32.0},
  {"id":"vestigia-witness-motel","map":"motel","x":6,"y":4,"label":"MARA'S TEA TABLE","asset":"res://assets/world/motel-mugs.png","width":34.0,"height":36.0},
  {"id":"vestigia-witness-archive","map":"astral_archive","x":10,"y":13,"label":"TWO ADDRESSES","asset":"res://assets/world/dressing/foundry-astral-training-transcript.png","width":34.0,"height":36.0}
@@ -95,7 +104,7 @@ static func project_witnesses(objects:Node,state):
    node.offset=Vector2(0,-tex.get_height()*.5);node.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
    node.set_meta("point",point);node.set_meta("vestigia_witness",true)
    objects.add_child(node)
-  node.visible=state.position()!=Vector2i(point.x,point.y)
+  node.visible=state.position()!=Vector2i(point.x,point.y) and id!="vestigia-witness-held"
  for node in objects.get_children():
   if node.has_meta("vestigia_witness") and not seen.has(str(node.name).trim_prefix("Point_")):
    objects.remove_child(node);node.queue_free()

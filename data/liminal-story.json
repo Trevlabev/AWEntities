@@ -27,7 +27,7 @@
       {
         "speaker": "MARA",
         "role": "mara",
-        "text": "No. Their names are still in the register. I won't cross them off until I know they're safe.",
+        "text": "No. Their names are still in the register. If you find them, tell them they don't have to come down and explain themselves. I just need to know they're safe.",
         "pose": "talk",
         "sceneAction": "mara_desk"
       }

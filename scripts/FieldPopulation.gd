@@ -42,7 +42,7 @@ static func valid(record:Variant,maps:Dictionary,visited:Array)->bool:
  return true
 # One grid step of motion, every three committed player steps. Legal cells
 # come from the native reference, never from decoration or a second map.
-static func patrol(record:Dictionary,map_id:String,m:Dictionary,step:int,player:Vector2i,habitat:Dictionary)->Dictionary:
+static func patrol(record:Dictionary,map_id:String,m:Dictionary,step:int,player:Vector2i,habitat:Dictionary,extra_blocked:Array=[],profiles:Dictionary={})->Dictionary:
  var out=record.duplicate(true)
  if step%3!=0:return out
  var blocked={}
@@ -50,18 +50,28 @@ static func patrol(record:Dictionary,map_id:String,m:Dictionary,step:int,player:
  for p in m.points:
   if mobile(map_id,p):blocked[position_for(out,map_id,p)]=true
  if not habitat.is_empty():blocked[Vector2i(habitat.x,habitat.y)]=true
+ for cell in extra_blocked:
+  if cell is Vector2i:blocked[cell]=true
  for p in m.points:
   if not mobile(map_id,p):continue
   var key=site(map_id,p)
   if out.resolved.has(key):continue
   var origin=Vector2i(p.x,p.y);var at=position_for(out,map_id,p)
   if abs(player.x-at.x)+abs(player.y-at.y)>8 or abs(player.x-at.x)+abs(player.y-at.y)<=1:continue
+  var visual=str(profiles.get(p.entity,{}).get("visual",""))
+  # Mycelial species pause between locomotion pulses; shy species prefer retreat.
+  if visual=="roots" and posmod(int(step/3)+int(p.x)+int(p.y),2)==0:continue
   var order=[Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP]
   var start=posmod(int(p.x)+int(p.y)+step/3,4)
+  if visual in ["shade","silence"]:
+   order.sort_custom(func(a,b):return (at+a).distance_squared_to(player)>(at+b).distance_squared_to(player))
+   start=0
   for i in range(4):
    var dest:Vector2i=at+order[(start+i)%4]
    if dest==player or abs(dest.x-origin.x)+abs(dest.y-origin.y)>2 or not valid_cell(m,dest):continue
    if blocked.has(dest) and dest!=origin:continue
-   blocked.erase(at);blocked[dest]=true
+   # The authored anchor remains reserved for its own individual.
+   if at!=origin:blocked.erase(at)
+   blocked[dest]=true
    out.positions[key]=[dest.x,dest.y];break
  return out

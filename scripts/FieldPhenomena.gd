@@ -2,32 +2,35 @@ extends Node2D
 # A visual projection of the canonically anchored nearby entity. These traces
 # never move an entity, change collision, reveal an unseen encounter or initiate combat.
 var state
-var rows:Array=[]
+var current:Array=[]
 var time=0.0
 var reduced=false
 func configure(s,reduce:bool):
- state=s;reduced=reduce;name="FieldPhenomena";z_index=2
- for p in s.map_data().points:
-  if p.kind=="wild" and s.field_phenomena.has(p.entity):rows.append({"point":p,"profile":s.field_phenomena[p.entity]})
+ state=s;reduced=reduce;name="FieldPhenomena";z_index=2;refresh_points()
+func refresh_points():
+ current=state.field_points().filter(func(p):return p.kind=="wild" and state.field_phenomena.has(p.entity))
+ set_process(not current.is_empty())
+ queue_redraw()
 func _process(dt):
  if not reduced:time+=dt
  queue_redraw()
 func _draw():
  if state==null or state.g.battle!=null:return
  var player=Vector2(state.position())*24+Vector2(12,12)
- var current=rows.duplicate()
- var habitat=state.habitat_point()
- if not habitat.is_empty() and state.field_phenomena.has(habitat.entity):current.append({"point":habitat,"profile":state.field_phenomena[habitat.entity]})
- for row in current:
-  var p=row.point
+ var objects=get_parent().get_node_or_null("Objects")
+ for p in current:
+  var profile=state.field_phenomena[p.entity]
   if state.g.directExposure.resolved.has(str(state.g.map)+":"+str(p.id)):continue
   var at=Vector2(float(p.x)*24+12,float(p.y)*24+18)
+  # Keep environmental traces attached to the actual interpolated actor.
+  var actor=objects.get_node_or_null("HabitatManifestation" if p.get("habitat",false) else "Point_"+str(p.id)) if objects else null
+  if actor is Sprite2D and actor.visible:at=actor.position-Vector2(0,6)
   var distance=at.distance_to(player)
   if distance>112 or not state.point_available(str(p.id)):continue
   var f=clampf(1.0-distance/130.0,.17,1.0);var t=time+float(p.x+p.y)*.27
   var wave=0.5 if reduced else (sin(t*2.1)+1.0)*.5
   var col:Color
-  match str(row.profile.visual):
+  match str(profile.visual):
    "silence":
     # Sound waves attenuate into the ear/field boundary, not an arbitrary icon.
     col=Color("#cfad86");col.a=.48*f

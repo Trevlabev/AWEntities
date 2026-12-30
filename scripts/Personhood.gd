@@ -62,6 +62,7 @@ static func gate(state,guard:String,role:String)->bool:
   # New VESTIGIA topics are grounded in actual recovered records or decisions,
   # not elapsed time, unseen lore, speculative cosmology, or inferred origin.
   "appointment_record":return g.observations.has("vestigia-vst-r01")
+  "fabula_mail_observed":return g.map=="reception" and state.flag("register") and not state.flag("deployed") and not reunited and g.observations.has("story-quality-misdirected-mail")
   "meridian_review":return returned and g.liminalChapter.astral_return
   "astral_archive_record":return returned and g.observations.has("vestigia-vst-r19")
   "after_protect":return state.flag("resolved") and g.decision=="protect"
@@ -76,6 +77,21 @@ static func gate(state,guard:String,role:String)->bool:
   "witness_motel_monitor":return state.EpisodeConclusion.witness_active(state,"vestigia-witness-motel") and g.decision=="monitor"
   "witness_motel_secure":return state.EpisodeConclusion.witness_active(state,"vestigia-witness-motel") and g.decision=="secure"
   "witness_archive":return state.EpisodeConclusion.witness_active(state,"vestigia-witness-archive")
+  # FABULA: dialogue availability is a projection of actual committed facts.
+  "fabula_orientation_trained":return state.flag("orientation") and g.orientationDebrief!=null and state.flag("training")
+  "fabula_interstice_cleared":return state.Interstice.cleared(g)
+  "fabula_correspondence":return g.observations.has("vestigia-vst-r06")
+  "fabula_recovered_envelope":return reunited and g.liminalChapter.debrief and g.observations.has("vestigia-vst-r23")
+  "fabula_guest_report":return bool(g.witnessCase.reported)
+  "fabula_inez_aftercare":return state.aftercare_status("inez")==3
+  "fabula_cal_aftercare":return state.aftercare_status("cal")==3
+  "fabula_noor_aftercare":return state.aftercare_status("noor")==3
+  "fabula_astral_returned":return returned and bool(g.liminalChapter.astral_return)
+  "fabula_switch_ready":return returned and stage=="ready"
+  "fabula_switch_examined":return returned and examined
+  "fabula_reunion_pending":return reunited and not g.liminalChapter.debrief
+  "fabula_certified_before_reunion":return certified and not reunited
+  "fabula_field_open":return state.flag("deployed") and not certified
   "ambient_reception":return state.flag("register")
   "ambient_lab":return state.flag("training")
   "ambient_operations":return state.flag("deployed")

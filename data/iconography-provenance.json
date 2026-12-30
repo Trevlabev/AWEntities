@@ -1,0 +1,25 @@
+{
+  "scope": "current Episode Zero only; Sorel art private future campaign concept",
+  "files": [
+    "assets/music/vestigia_staff.ogg",
+    "assets/music/vestigia_method.ogg",
+    "assets/music/vestigia_mercer.ogg",
+    "assets/music/vestigia_missing.ogg",
+    "assets/music/vestigia_june.ogg",
+    "assets/music/vestigia_tomorrow.ogg",
+    "assets/music/vestigia_vale.ogg",
+    "assets/music/vestigia_crisis.ogg",
+    "assets/music/vestigia_meridian.ogg",
+    "assets/music/vestigia_memorial.ogg",
+    "assets/sprites/map-rao.png",
+    "assets/ui/meridian/meridian-primary.png",
+    "assets/cinematic/portraits/rao.webp",
+    "assets/cinematic/illustrations/cross-domain-divergence.webp",
+    "assets/cinematic/portraits/expressions/rao-relieved.webp",
+    "assets/cinematic/portraits/expressions/rao-skeptical.webp",
+    "assets/cinematic/portraits/expressions/rao-focused.webp",
+    "assets/cinematic/portraits/expressions/rao-concern.webp"
+  ],
+  "visual_source_archive": "ICONOGRAPHIA first batch; SOREL-DIVERGENCE private archive",
+  "music_source": "Wave IV qualified audio private archive; future six kept private"
+}

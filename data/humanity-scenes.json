@@ -107,7 +107,7 @@
         "role": "rhea",
         "expression": "focused",
         "pose": "talk",
-        "text": "No. Show me where they were last seen.",
+        "text": "No. Show me where they were last seen. We'll ask them what they want; we won't mark them as checked out.",
         "humanityScene": "A003"
       }
     ],
@@ -320,7 +320,8 @@
         "expression": "concern",
         "pose": "concern",
         "text": "What if the door closes before you're through?",
-        "humanityScene": "A009"
+        "humanityScene": "A009",
+        "sceneAction": "june_realm"
       },
       {
         "speaker": "RECRUIT",
@@ -335,8 +336,9 @@
         "role": "june",
         "expression": "focused",
         "pose": "talk",
-        "text": "Right. The white light. I'm going first.",
-        "humanityScene": "A009"
+        "text": "Right. The white light. I'm going first. Not because it's boarding time. Because I'm ready.",
+        "humanityScene": "A009",
+        "sceneAction": "june_depart_walk"
       }
     ],
     "A010": [
@@ -436,6 +438,22 @@
         "expression": "focused",
         "pose": "talk",
         "text": "Good. Use that. June, you're off duty. Someone can take your statement when you feel up to it.",
+        "humanityScene": "A011"
+      },
+      {
+        "speaker": "JUNE",
+        "role": "june",
+        "expression": "concern",
+        "pose": "talk",
+        "text": "Can we leave the duration blank? I don't know how long it was.",
+        "humanityScene": "A011"
+      },
+      {
+        "speaker": "VALE",
+        "role": "vale",
+        "expression": "relieved",
+        "pose": "talk",
+        "text": "Of course. We'll record the return time and leave the duration unestablished.",
         "humanityScene": "A011"
       },
       {

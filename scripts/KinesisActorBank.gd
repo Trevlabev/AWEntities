@@ -46,3 +46,17 @@ static func npc_frame(role:String,action:String,elapsed:float,reduced=false)->At
  var i=0 if reduced else maxi(0,floori(elapsed*float(a.fps)))
  i=i%8 if a.loop else mini(i,7)
  return region(sheet(str(a.path)),0,i)
+
+# Directional NPC locomotion uses actual travelled distance, not a restarted
+# idle/step tween or any change to the authoritative world position.
+static func npc_cycle_seconds(role:String,action:String)->float:
+ var record=data().get("npc",{}).get(role,{}).get(action,{})
+ return 8.0/maxf(1.0,float(record.get("fps",8)))
+static func npc_walk_frame(role:String,direction:String,distance:float,reduced=false)->AtlasTexture:
+ var r=data().get("npc_walk",{}).get(role,{})
+ if reduced:return npc_frame(role,"idle",0.0,true)
+ if r.is_empty():return npc_frame(role,"step",fposmod(maxf(0.0,distance)/36.0,1.0)*npc_cycle_seconds(role,"step"),false)
+ var row=DIRS.find(direction)
+ if row<0:return null
+ var phase=fposmod(maxf(0.0,distance)/maxf(1.0,float(r.stride_world)),1.0)
+ return region(sheet(str(r.path)),row,mini(7,floori(phase*8.0)))

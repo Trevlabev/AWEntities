@@ -1,3 +1,13 @@
+# AWEntities: IRREGULAR — 0.101 Alpha / FIELD CONTINUITY
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+This release keeps the complete prior Episode Zero gameplay path, including the separate Astral and Dark Place chapters, original cinematics, authorized original soundtrack, living field encounters, family progression and the reconstructed June reunion and final return record. Guided practice now advances keyboard/controller focus to the appropriate next action; the HUD reflects the committed objective and credits immediately when a battle result appears. The title-loading pack contains only its active members, reducing its size from 17.61 MB to 11.93 MB without changing the underlying media.
+
+The editable Godot project has been reconciled from the previously retained 0.84 source through 0.101. The source tree includes the field, dialogue, environment, animation, and combat implementation and the original runtime assets; it does not include private production masters or ROM inputs. Browser and native builds retain a single gameplay-state authority and existing save compatibility.
+
+Qualification: 1,213 connected native journey assertions, 283 older-save checks and 19 actual guided practice/HUD checks passed. The release is an alpha, not an assertion of consumer readiness; physical Windows testing and independent human enjoyment approval remain separate. The browser game is the latest supported public version; confirm the version of the Windows installer before downloading.
+
 # 0.84 Alpha — VESTIGIA / Partner recognition
 
 June acknowledges the actual currently conscious companion, including family-specific and evolved starter recognition, and Rhea recalls the actual evaluation outcome. Silent companion dialogue uses canonical entity artwork. The physical field follower now follows the same conscious companion projection instead of retaining a fainted starter. Stage inspector wording is more concise.
