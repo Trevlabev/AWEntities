@@ -16,7 +16,8 @@ func _initialize():
  ck(s.g.returnSpine.future and s.g.flags.darkReunited,"June returned, future entry retained")
  var before=s.g.duplicate(true);var p=s.g.map
  ck(s.g.ordinaryHours.phase=="idle","Ordinary Hours not started")
- var e=s.interference_step("user://continuation-crisis.json")
+ ck(s.interference_step("user://continuation-crisis.json").is_empty(),"no proximity-triggered premature crisis")
+ var e=s.interference_postcredits("user://continuation-crisis.json")
  ck(not e.is_empty() and e.id=="INT-10" and s.g.interference.committed.has("INT-10"),"real localized post-finale crisis")
  if not e.is_empty():ck(s.interference_acknowledge(e.id,"user://continuation-crisis.json"),"crisis acknowledgement")
  var r=s.start_next_chapter("ordinary","user://continuation-crisis.json")

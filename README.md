@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.125 Alpha / MATERIAL WITNESS
+
+The emerging cross-domain crisis now uses ten hand-authored local material residue compositions derived from the supplied MATERIALIS III surface and debris candidates. After the credits, the Directorate incident is deliberately selected and witnessed before the Ordinary Hours assignment begins. Existing records remain compatible. Twelve MANIFESTATION principal-expression candidates are available as actual contextual performance beats; established neutral portraits stay unchanged. The protagonist’s return-record dialogue is in first person, and the finale HUD no longer discloses the subsequent objective before the choice.
+
 # AWEntities: IRREGULAR — 0.124 Alpha / THE LAST CALLER
 
 ### 0.124 / THE LAST CALLER

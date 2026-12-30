@@ -11,17 +11,17 @@ static func pages(state)->Array:
  if not ready(state):return []
  var saw_clock=state.g.observations.has("story-punchclock")
  var saw_mail=state.g.observations.has("story-quality-misdirected-mail")
- var callback="June's punch card and envelope were dated tomorrow. Now this one has your name." if saw_clock and saw_mail else ("June's punch card was dated tomorrow, too." if saw_clock else "This is a return record. You haven't gone anywhere.")
+ var callback="June's punch card and envelope were dated tomorrow. Now this one has my name." if saw_clock and saw_mail else ("June's punch card was dated tomorrow, too." if saw_clock else "It's a return record. I haven't gone anywhere.")
  var rows=[
-  {"speaker":"RHEA","role":"rhea","expression":"concern","pose":"concern","sceneAction":"rhea_closing","text":"Wait. The slip has your name. The date is tomorrow."},
+  {"speaker":"RHEA","role":"rhea","expression":"concern","manifestationBeat":"worried","pose":"concern","sceneAction":"rhea_closing","text":"Wait. The slip has your name. The date is tomorrow."},
   {"speaker":"RECRUIT","role":"recruit","expression":"concern","text":callback},
   {"speaker":"FIELD RECORD","role":"","text":"Printed today. Date field: Tomorrow. Original preserved.","crisis_sequence":"time","music_cue":"vestigia_tomorrow"},
-  {"speaker":"VALE / COMMS","role":"vale","expression":"focused","pose":"talk","text":"I watched it print. Two places claimed the same door. Now two days claim the same person. That is evidence, not a prediction. I don't know how to contain this."},
+  {"speaker":"VALE / COMMS","role":"vale","expression":"focused","manifestationBeat":"realization","pose":"talk","text":"I watched it print. Two places claimed the same door. Now two days claim the same person. That is evidence, not a prediction. I don't know how to contain this."},
   {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","illustration":"meridian-rao","text":"You know what my directors told me after I shut our trial down? That it was a fault in Directorate equipment. I can prove otherwise now. I need the time on that printout."},
-  {"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"You get the time, not the name. We're not sending a recruit anywhere just because a piece of paper says they'll be back tomorrow."},
+  {"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","manifestationBeat":"protective_concern","text":"You get the time, not the name. We're not sending a recruit anywhere just because a piece of paper says they'll be back tomorrow."},
   {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","illustration":"meridian-rao","text":"Agreed. But I am going to ask who put the trial back on the schedule. If the two systems disagree about people, I want the people who run them answering for it."},
-  {"speaker":"JUNE","role":"june","expression":"relieved","pose":"talk","sceneAction":"episode_june","text":"Whatever tomorrow is, today I'm here. Can we go outside? Just somewhere with the sky. I want to talk about something that isn't a doorway."},
-  {"speaker":"RHEA","role":"rhea","expression":"relieved","pose":"talk","sceneAction":"rhea_closing","text":"Yeah. I know a place. No one goes through another door alone. Tomorrow, we can all come back here together."},
+  {"speaker":"JUNE","role":"june","expression":"relieved","manifestationBeat":"recognition","pose":"talk","sceneAction":"episode_june","text":"Whatever tomorrow is, today I'm here. Can we go outside? Just somewhere with the sky. I want to talk about something that isn't a doorway."},
+  {"speaker":"RHEA","role":"rhea","expression":"relieved","manifestationBeat":"relieved","pose":"talk","sceneAction":"rhea_closing","text":"Yeah. I know a place. No one goes through another door alone. Tomorrow, we can all come back here together."},
   {"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. June is home. The emergency is over; the wider phenomenon is not."}]
 
  for p in rows:

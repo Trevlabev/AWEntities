@@ -2622,7 +2622,7 @@ func interact(id: String) -> Dictionary:
 			var challenge="Vale says you read the drawing and stopped without breaking it. Good. Let's see what your partner can do when I'm not holding still." if flag("trainingCalibrated") else "Let's try something different. Don't just tell your partner to win. Find out what it can do."
 			var lesson=evaluation_guidance()
 			var r=witness_pages("AGENT RHEA","rhea",[opening,challenge,"Read the intent strip. A 2× affinity hit is stronger; ½× is resisted. Techniques spend PP; Guard is always available.",lesson])
-			r.kind="battle";r.music_cue="rival_theme";return r
+			r.pages[1].manifestationBeat="competitive";r.kind="battle";r.music_cue="rival_theme";return r
 		"deploy":
 			var first=not flag("deployed")
 			g.flags.deployed=true;recover()
@@ -5169,7 +5169,7 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 	match action_id:
 		"accept":
 			c.phase="accepted"
-			pages=[ordinary_page("MERCER","officer","Venn asked me to keep the future-dated slip unchanged. I've requested a regional copy. But we aren't going to put an entire county under investigation just to explain our own records."),ordinary_page("RHEA","rhea","So we help the people who actually called us?",{"expression":"focused"}),ordinary_page("MERCER","officer","Exactly. Talk to the field naturalist, Theo Bell. And if anyone asks whether we're taking their property, the answer is no, not without their permission.")]
+			pages=[ordinary_page("MERCER","officer","Venn asked me to keep the future-dated slip unchanged. I've requested a regional copy. But we aren't going to put an entire county under investigation just to explain our own records."),ordinary_page("RHEA","rhea","So we help the people who actually called us?",{"expression":"focused"}),ordinary_page("MERCER","officer","Exactly. You can put that on the forms if anyone asks. Talk to the field naturalist, Theo Bell. We don't take property without permission.",{"manifestationBeat":"dry_amusement"})]
 		"depart":
 			if c.phase=="accepted":c.phase="investigating"
 			visit("alder_town");g.x=3;g.y=10;g.dir="right"
@@ -5212,6 +5212,17 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 func interference_step(path=SAVE_PATH)->Dictionary:
 	if g.battle!=null or direct_exposure_active() or elevator_in_transit() or lab_intro_pending():return {}
 	var e=Interference.choose(self)
+	return commit_local_interference(e,path)
+# The explicit post-credits choice selects the canonical incident, not a
+# proximity-based optional encounter. It remains inside the same save transaction.
+func interference_postcredits(path=SAVE_PATH)->Dictionary:
+	if not next_chapter_available("ordinary") or g.battle!=null or direct_exposure_active():return {}
+	var e=Interference.by_id("INT-10")
+	if not Interference.gate(g,e) or g.map!=e.map:return {}
+	var cell=Interference.center(e)
+	if not valid_cell(cell,map_data()) or not door_at(cell).is_empty():return {}
+	return commit_local_interference(e,path)
+func commit_local_interference(e:Dictionary,path:String)->Dictionary:
 	if e.is_empty():return {}
 	var next=Interference.commit(g.interference,e)
 	if next.is_empty():return {}
@@ -5390,7 +5401,7 @@ func next_chapter_available(which:String)->bool:
 		"relay":return g.map in ["broadcast_station","operations"] and g.deadAirChapter.phase=="closed" and g.deadAirChapter.relay.phase=="idle"
 	return false
 func ordinary_opening()->Array:
-	return [ordinary_page("JUNE","june","I thought coming home would make the strange part stop. I'm glad you're here. Go help the person who still needs help."),ordinary_page("MERCER","officer","Personnel just called. Someone came to work and found their office was a wall. There's a person waiting on a transfer record we can verify. No more expeditions today."),ordinary_page("VALE","vale","Oh, a transfer approved to a nonexistent room? That is actually a beautiful independent-variable problem if the access reader still accepts—sorry. They have nowhere to sit. Let's get the three original readings and make sure they have a real place to work.",{"expression":"focused","vitalityBeat":"speculation","music_cue":"vestigia_staff"}),ordinary_page("RHEA","rhea","I'll go with you. Start with the clerk in Reception. We can leave the strange printout where it is.")]
+	return [ordinary_page("JUNE","june","I thought coming home would make the strange part stop. I'm glad you're here. Go help the person who still needs help.",{"expression":"concern","manifestationBeat":"exhausted"}),ordinary_page("MERCER","officer","Personnel just called. Someone came to work and found their office was a wall. There's a person waiting on a transfer record we can verify. No more expeditions today.",{"manifestationBeat":"command"}),ordinary_page("VALE","vale","Oh, a transfer approved to a nonexistent room? That is actually a beautiful independent-variable problem if the access reader still accepts—sorry. They have nowhere to sit. Let's get the three original readings and make sure they have a real place to work.",{"expression":"focused","vitalityBeat":"speculation","music_cue":"vestigia_staff"}),ordinary_page("RHEA","rhea","I'll go with you. Start with the clerk in Reception. We can leave the strange printout where it is.",{"manifestationBeat":"relieved"})]
 func start_next_chapter(which:String,path=SAVE_PATH)->Dictionary:
 	if not next_chapter_available(which):return {"ok":false,"message":"This chapter is already underway or not yet available."}
 	var before=g.duplicate(true);var pages=[]
@@ -5401,7 +5412,7 @@ func start_next_chapter(which:String,path=SAVE_PATH)->Dictionary:
 			pages=[ordinary_page("RHEA","rhea","Let's get out of the building. I think the next test should be somewhere people actually live."),ordinary_page("THEO BELL","theo","Thanks for coming. Elsie's been very patient with the people who keep asking her to explain why a kettle won't stay where she leaves it."),ordinary_page("VALE / COMMS","vale","Same relationship, different object. If these are connected to that office, someone is going to need a very large notebook. Ask Elsie what happened before we measure anything.",{"expression":"focused","vitalityBeat":"delight"})]
 		"dead_air":
 			g.deadAirChapter.phase="collecting";visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
-			pages=[ordinary_page("RHEA","rhea","The warning Lena recorded is dated tomorrow. Just like your return slip. I don't like that those things agree."),ordinary_page("VALE / COMMS","vale","Two independently recorded future dates! Do you have any idea how difficult it is to distinguish a prediction from a retained event? Well—actually, you do. We need Lena's original, and we need permission.",{"expression":"focused","vitalityBeat":"speculation"}),ordinary_page("LENA ORTIZ","lena","You made it. Come and listen before you turn anything on.")]
+			pages=[ordinary_page("RHEA","rhea","The warning Lena recorded is dated tomorrow. Just like your return slip. I don't like that those things agree.",{"manifestationBeat":"worried"}),ordinary_page("VALE / COMMS","vale","Two independently recorded future dates! Do you have any idea how difficult it is to distinguish a prediction from a retained event? Well—actually, you do. We need Lena's original, and we need permission.",{"expression":"focused","vitalityBeat":"speculation"}),ordinary_page("LENA ORTIZ","lena","You made it. Come and listen before you turn anything on.")]
 		"relay":
 			g.deadAirChapter.relay.phase="accepted";visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
 			pages=[ordinary_page("LENA ORTIZ","lena","The relay's silent, but people down the hill are worried. That warning told them when to get away from the water."),ordinary_page("RHEA","rhea","We didn't ask what happened when it rained. We've got to get down there."),ordinary_page("MERCER / COMMS","officer","Do not take away a warning unless you can offer something better.")]

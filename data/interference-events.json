@@ -631,33 +631,45 @@
     "collision_policy": "unchanged",
     "asset_key": "astral",
     "visual": [
-      "Black mineral facets rise beneath a patch of wet station paving. Both domains appear at once."
+      "Wet station paving seeps into the aisle, its seams turning into fractured gold-black mineral lines.",
+      "The two materials remain together after the light settles. The aisle is still traversable."
     ],
     "residue": "Fractured gold-inlaid paving with a red seam. The aisle remains traversable.",
     "first": [
       {
         "speaker": "Vale",
-        "text": "Oh! That is Astral geometry. On the station floor! Two separate domains, no shared address—wait, you were just standing there. Step away. Are you and your partner all right?",
+        "text": "Oh! That paving is from the station. And the fracture is Astral. Neither should be here. Wait, step back. Are you and your partner all right?",
         "portrait": "startled",
-        "gesture": "witness"
+        "gesture": "witness",
+        "manifestationBeat": "realization"
       },
       {
         "speaker": "Rhea",
         "text": "The station is coming through here. June, stay with me.",
         "portrait": "focused",
-        "gesture": "witness"
+        "gesture": "witness",
+        "manifestationBeat": "worried"
+      },
+      {
+        "speaker": "June",
+        "text": "I know that sound. Rain on the platform. I don't want to go back there. I'm staying here with you.",
+        "portrait": "focused",
+        "gesture": "witness",
+        "manifestationBeat": "resolute"
       },
       {
         "speaker": "Mercer",
         "text": "Clear the aisle. No one goes through it. We have a building full of people who came here to work.",
         "portrait": "focused",
-        "gesture": "witness"
+        "gesture": "witness",
+        "manifestationBeat": "command"
       },
       {
         "speaker": "Vale",
         "text": "I thought they were separate problems. The motel. The station. The impossible angle. If the boundaries themselves are failing, we need to look outside this building, not just at the instruments.",
         "portrait": "focused",
-        "gesture": "witness"
+        "gesture": "witness",
+        "manifestationBeat": "curious"
       },
       {
         "speaker": "Rao",
@@ -669,7 +681,7 @@
     "later": [
       {
         "speaker": "Vale",
-        "text": "Both surfaces remain. Independent readings agree this is physical, not a reflection.",
+        "text": "Both surfaces remain. Independent readings agree this is physical, not a reflection. The seating and exit still work.",
         "portrait": "focused",
         "gesture": "witness"
       }

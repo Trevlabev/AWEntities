@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.125 Alpha / MATERIAL WITNESS
+
+Ten existing incidents receive actual MATERIALIS surface/debris compositions, principal-character performances use contextual MANIFESTATION expression art, and explicit post-credits admission chooses and frames the canonical crisis before Ordinary Hours.
+
 # AWEntities: IRREGULAR — 0.124 Alpha / THE LAST CALLER
 
 Relay 06 extends Dead Air into Switchback Village and a three-phase conditional-prediction encounter, with original phase music, revised Alder asset scale and art, active post-prologue crisis manifestations and connected chapter transitions.

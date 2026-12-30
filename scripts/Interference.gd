@@ -66,6 +66,8 @@ static func choose(state)->Dictionary:
  var best:Dictionary={};var shortest=999
  for e in events():
   if state.g.map!=e.map or r.committed.has(e.id) or not gate(state.g,e) or not accessible(state,e):continue
+  # An unstarted sequel has an explicit credits admission, not an accidental step trigger.
+  if e.id=="INT-10" and state.g.ordinaryHours.phase=="idle":continue
   var dist=distance(state.position(),center(e))
   if dist<shortest or (dist==shortest and (best.is_empty() or e.id<best.id)):best=e;shortest=dist
  return best
@@ -81,12 +83,12 @@ static func acknowledge(old:Dictionary,id:String)->Dictionary:
  var next=old.duplicate(true);next.pending.erase(id);return next
 static func pages(state,event:Dictionary)->Array:
  if not state.g.interference.committed.has(event.id):return []
- var rows=event.first if state.g.interference.committed[event.id].first else event.later
+ var rows=event.first if event.id=="INT-10" or state.g.interference.committed[event.id].first else event.later
  var output=[]
  for line in rows:
   var who=str(line.speaker);var role=who.to_lower()
   if role=="mercer":role="officer"
-  var candidates={"vale":["training","briefing"],"officer":["deploy","register"],"rhea":["rival","rhea-closing","rhea-field","alder-rhea","rhea-thirteen"],"rao":[]}.get(role,[])
+  var candidates={"vale":["training","briefing"],"officer":["deploy","register"],"rhea":["rival","rhea-closing","rhea-field","alder-rhea","rhea-thirteen"],"rao":[],"june":["return-june","dark-june-platform"]}.get(role,[])
   var present=state.field_points().any(func(p):return p.id in candidates and state.point_available(str(p.id)))
   # No personal disclosure; Rao speaks as a technical follow-up on a
   # previously established authenticated in-world contact.
@@ -94,7 +96,7 @@ static func pages(state,event:Dictionary)->Array:
   var expression="concern" if str(line.portrait) in ["startled","alert"] else "focused" if str(line.portrait) in ["analytical","focused","resolved"] else "neutral"
   var beats={"vale":{"delighted":"delight","animated":"speculation","startled":"realization","focused":"command","analytical":"speculation","concern":"concern"},"rao":{"analytical":"skepticism","focused":"conviction","resolved":"conviction"},"rhea":{"startled":"concern","alert":"preparation","focused":"resolve","concern":"concern","resolved":"resolve"},"officer":{"alert":"vigilance","focused":"protection","resolved":"reassurance","concern":"protection"}}
   var beat=str(beats.get(role,{}).get(str(line.portrait),""))
-  output.append({"speaker":speaker,"role":role,"expression":expression,"vitalityBeat":beat,"pose":"talk","text":str(line.text),"humanityScene":"INTERFERENCE_"+event.id})
+  output.append({"speaker":speaker,"role":role,"expression":expression,"vitalityBeat":beat,"manifestationBeat":str(line.get("manifestationBeat","")),"pose":"talk","text":str(line.text),"humanityScene":"INTERFERENCE_"+event.id})
  return output
 static func inspect_event(state)->Dictionary:
  var best:Dictionary={};var minimum=99

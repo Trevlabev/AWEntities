@@ -1771,6 +1771,7 @@ func toggle_guide():
 	save_presentation_preferences();refresh_hud()
 func current_field_objective()->String:
 	var m=state.g
+	if episode_conclusion_presenting and m.ordinaryHours.phase=="idle":return "Episode Zero / The Right of Return"
 	if m.map in State.AlderBasin.MAPS or State.AlderBasin.active(m) or (State.AlderBasin.gate(m) and m.ordinaryHours.phase=="closed" and m.alderBasin.phase=="idle"):return State.AlderBasin.objective(m)
 	if State.OrdinaryHours.gate(m) and m.map in ["reception","orientation","lab","operations"]:
 		return State.OrdinaryHours.objective(m)
@@ -3833,7 +3834,7 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	dialogue_text=t
 	var rate=float(TEXT_RATES[text_speed])
 	t.visible_ratio=1.0 if rate<=0.0 else 0.0
-	animate_dialogue_portrait(portrait,role,t,custom_style or not str(p.get("vitalityBeat","")).is_empty())
+	animate_dialogue_portrait(portrait,role,t,custom_style or not str(p.get("vitalityBeat","")).is_empty() or not str(p.get("manifestationBeat","")).is_empty())
 	var physical_pose=str(p.get("pose","talk"))
 	if role in ["rhea","june","vale","officer","mara"] and str(p.get("expression","")) in ["concern","relieved"] and physical_pose in ["idle","talk","concern","relieved"]:physical_pose=str(p.expression)
 	if not entity_scene and role!="rao":
@@ -3875,10 +3876,17 @@ func advance_page():
 	var expression=SynthesisPersonaCues.expression(p,role,synthesis_persona_cues)
 	var face=speaker_portrait(role,expression)
 	var vitality_beat=str(p.get("vitalityBeat",""))
+	var authored_beat=str(p.get("manifestationBeat",""))
+	if authored_beat.is_empty():
+		authored_beat=str({"vale":{"speculation":"curious","delight":"curious","realization":"realization","command":"authority"},"officer":{"vigilance":"command","protection":"protective_concern"},"rhea":{"concern":"worried","admiration":"relieved"},"june":{"tentative":"recognition"}}.get(role,{}).get(vitality_beat,""))
 	if not vitality_beat.is_empty():
 		var performance_path="res://assets/vitality/expressions/"+role+"-"+vitality_beat+".webp"
 		if ResourceLoader.exists(performance_path):face=load(performance_path)
 		else:p.erase("vitalityBeat")
+	if not authored_beat.is_empty():
+		var authored_path="res://assets/manifestation/expressions/"+role+"-"+authored_beat+".webp"
+		if ResourceLoader.exists(authored_path):
+			face=load(authored_path);p.manifestationBeat=authored_beat
 	if role=="entity" and state.data.entities.has(str(p.get("entity_id",""))):
 		var entity_id=str(p.entity_id)
 		if ResourceLoader.exists("res://assets/sprites/"+entity_id+"-front.png"):face=battle_actor_texture(entity_id+"-front")
@@ -3906,7 +3914,7 @@ func close_panel():
 		interference_active_id=""
 		if interference_tween and interference_tween.is_valid():interference_tween.kill()
 		if is_instance_valid(world):InterferenceField.restore(world,state);MaterialisDamage.restore(world,state)
-	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable();clear_music_context();refresh_hud()
+	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable();clear_music_context();episode_conclusion_presenting=false;refresh_hud()
 	if not running and (controller_profile=="Steam Deck" or not Input.get_connected_joypads().is_empty()):call_deferred("focus_title_controller")
 func show_menu():
 	if bond_animating or state.elevator_in_transit() or state.lab_intro_pending():return
@@ -6545,6 +6553,7 @@ func play_personhood_topic(point:String,id:String,token:String):
 # entry. A replay from the dossier never changes, awards or advances the case.
 func begin_episode_conclusion():
 	if not EpisodeConclusion.ready(state) or state.g.battle!=null or state.direct_exposure_active():return
+	episode_conclusion_presenting=true
 	if available_music.has("vestigia_tomorrow"):request_narrative_music("vestigia_tomorrow")
 	else:
 		music_context="ending";music_context_done=false;music_prelude=false;play_one_shot("ending")
@@ -6593,6 +6602,7 @@ func show_episode_pages():
 	if pages.is_empty():close_panel();return
 	show_pages(pages,play_episode_coda)
 var after_return_bleed=false
+var episode_conclusion_presenting=false
 func play_episode_coda():
 	if not EpisodeConclusion.ready(state):close_panel();return
 	# The prologue's authentic scored credits remain the emotional payoff.
@@ -6601,10 +6611,21 @@ func play_episode_coda():
 	show_episode_summary()
 func begin_postcredits():
 	if not state.next_chapter_available("ordinary"):close_panel();return
+	episode_conclusion_presenting=true
+	refresh_hud(false)
+	if not state.g.interference.pending.is_empty():
+		var pending=State.Interference.by_id(str(state.g.interference.pending[0]))
+		if not pending.is_empty() and pending.map==state.g.map:
+			after_return_bleed=true;begin_interference(pending,false);return
+		if not pending.is_empty():
+			show_panel("WITNESS RECORD PENDING","Return to the earlier incident and acknowledge its witness record before starting the next chapter.",[["RETURN",close_panel]])
+			return
 	if not state.g.interference.committed.has("INT-10"):
-		var event=state.interference_step()
-		if not event.is_empty():
-			after_return_bleed=true;begin_interference(event,true);return
+		var event=state.interference_postcredits()
+		if event.is_empty():
+			show_panel("CRISIS RECORD NOT SAVED","The previous record remains intact. Retry the story continuation.",[["RETRY",begin_postcredits],["RETURN",close_panel]])
+			return
+		after_return_bleed=true;begin_interference(event,true);return
 	postcredit_exposition()
 func postcredit_exposition():
 	if not state.next_chapter_available("ordinary"):close_panel();return
@@ -6634,7 +6655,7 @@ func show_episode_summary():
 	var stay=button("CONTINUE THE STORY" if state.next_chapter_available("ordinary") else "CONTINUE CAMPAIGN",Vector2(22,257),Vector2(215,24),begin_postcredits);stay.name="ContinueAfterEpisode";stay.set_meta("preferred_focus",true);layer.add_child(stay)
 	var title=button("SAVE & RETURN TO TITLE",Vector2(244,257),Vector2(214,24),finish_episode_title);title.name="EpisodeReturnToTitle";layer.add_child(title)
 func finish_episode_title():
-	if state.save_case():show_title()
+	if state.save_case():episode_conclusion_presenting=false;show_title()
 	else:show_panel("CASE NOT SAVED","Your case remains open. You can continue exploring or retry saving.",[["RETURN",show_episode_summary]])
 
 # SPECIMENS archive: all private passages are replaced in State's projection
@@ -6840,6 +6861,8 @@ func show_ordinary_hours_panel(offer:Dictionary,feedback:String=""):
 			commit_ordinary_hours(id,action_id))
 		b.name="OrdinaryAction_"+action_id;b.set_meta("preferred_focus",i==0);layer.add_child(b)
 func commit_ordinary_hours(id:String,action_id:String):
+	if id=="ordinary-start" and action_id=="start" and state.next_chapter_available("ordinary") and not state.g.interference.committed.has("INT-10"):
+		begin_postcredits();return
 	var result=state.ordinary_hours_action(id,action_id)
 	if not result.get("ok",false):show_ordinary_hours_panel(state.ordinary_hours_offer(id),str(result.get("message","Conditions changed.")));return
 	close_panel();refresh_field_objects();refresh_hud()
@@ -6951,6 +6974,7 @@ func begin_interference(e:Dictionary,animate:bool):
 		if not str(cue).is_empty() and available_music.has(cue):request_narrative_music(str(cue))
 		elif available_music.has("rv_borrowed_threshold") and e.domain in ["threshold","displaced"]:request_narrative_music("rv_borrowed_threshold")
 	if not animate or reduced_scene_motion or DisplayServer.get_name()=="headless":
+		if e.id=="INT-10" and is_instance_valid(camera):camera.position=field_camera_target(InterferenceField.anchor(e)+Vector2(0,4))
 		interference_dialogue(e);return
 	new_layer();layer.name="InterferenceManifestation"
 	rect(layer,Vector2(0,233),Vector2(480,55),Color("#101419e8"))
@@ -6959,6 +6983,8 @@ func begin_interference(e:Dictionary,animate:bool):
 	layer.add_child(button("SKIP",Vector2(390,252),Vector2(82,26),func():interference_dialogue(e)))
 	interference_tween=create_tween()
 	InterferenceField.unfold(world,e,interference_tween)
+	if e.id=="INT-10" and is_instance_valid(camera):
+		interference_tween.parallel().tween_property(camera,"position",field_camera_target(InterferenceField.anchor(e)+Vector2(0,4)),.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if e.id=="INT-04":MaterialisDamage.unfold(world,state,interference_tween)
 	if e.id=="INT-09":MaterialisDamage.unfold_terminal(world,state,interference_tween)
 	if is_instance_valid(partner) and partner.visible:FieldPerformance.cue(partner,str(partner.get_meta("CreatureArtId","")),"bleed",world_time)
@@ -6996,7 +7022,7 @@ func finish_interference(e:Dictionary):
 	if is_instance_valid(music):music.volume_db=field_music_gain()
 	interference_active_id="";close_panel()
 	if after_return_bleed:
-		after_return_bleed=false;postcredit_exposition()
+		after_return_bleed=false;begin_postcredits()
 
 # Authored physical reveal: after actual independent receipt, presentation only.
 func show_refrain_witness(result:Dictionary):
@@ -7089,6 +7115,7 @@ func next_chapter_scene(which:String):
 	var lines={"alder":"Rhea suggests a short trip outside the Directorate. A naturalist has called about an object that keeps returning to a demolished house.","dead_air":"Lena calls from the ridge. Her independent recording contains a warning dated tomorrow.","relay":"The station is quiet, but Lena has heard from the people relying on the warning. Follow her into the village."}
 	show_panel(str(titles.get(which,"ORDINARY HOURS")),str(lines.get(which,"Mercer needs help with a disputed office.")),[["CONTINUE STORY",func():start_next_chapter(which)],["NOT YET",close_panel]])
 func start_next_chapter(which:String):
+	episode_conclusion_presenting=false
 	var previous=str(state.g.map);var result=state.start_next_chapter(which)
 	if not result.get("ok",false):close_panel();return
 	close_panel()

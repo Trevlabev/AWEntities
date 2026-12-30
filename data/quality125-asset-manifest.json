@@ -1,0 +1,158 @@
+{
+  "source_packages": [
+    "PROJECT MATERIALIS III - founder provided",
+    "FOUNDRY-CINE VII MNF-08 - founder provided"
+  ],
+  "assets": [
+    {
+      "source": "materialis/surfaces/directorate_fracture_patch.png",
+      "source_sha256": "d73ca677656b7592f873bd28757865bef4f441c5f897dc1b96713b81dda491c9",
+      "runtime": "assets/materialis-iii/residues/directorate_fracture_patch.webp",
+      "sha256": "98511a8b060e1b31f2640dfee0cbc2c45f90482cd16367b0fef212677c9dc320"
+    },
+    {
+      "source": "materialis/surfaces/station_damp_patch.png",
+      "source_sha256": "38bb0fa77ac23e58c435bb51301518221950e498f56f23a08cfc4d51ed1e3aec",
+      "runtime": "assets/materialis-iii/residues/station_damp_patch.webp",
+      "sha256": "d722e91d816b15330c9080ab9b83816c97497a5812937e32c16f38be3c971c28"
+    },
+    {
+      "source": "materialis/surfaces/twelve_pines_fracture_patch.png",
+      "source_sha256": "a1364a37550ef8373eb33c9525b09b8358d0c6c848d6751df4776c4648dc7307",
+      "runtime": "assets/materialis-iii/residues/twelve_pines_fracture_patch.webp",
+      "sha256": "6d5bdcdf0f1053bbb5d586112a4c3fdf44cdc03ce23618780f2b76c4c36d8a0c"
+    },
+    {
+      "source": "materialis/surfaces/orchard_damp_patch.png",
+      "source_sha256": "356b9aef79b5e69f9e79e9f3208300b523886b7ce98824a9186dd639d422b2ba",
+      "runtime": "assets/materialis-iii/residues/orchard_damp_patch.webp",
+      "sha256": "9b82c7b431fcbed14c19b569f90ad8d6a2327a95f6888b4e17b10266de5cd2d8"
+    },
+    {
+      "source": "materialis/surfaces/orchard_fracture_patch.png",
+      "source_sha256": "5f0df29d9ff39d86e3ece1aa252710fabd17e105af5faca40a1f89e0a4814c2f",
+      "runtime": "assets/materialis-iii/residues/orchard_fracture_patch.webp",
+      "sha256": "850dfd72b3682a51c7e35b61873bdf24fddcfa0301366c28c7d516e7d39f994c"
+    },
+    {
+      "source": "materialis/surfaces/astral_fracture_patch.png",
+      "source_sha256": "5cd126049f02cc234300af62d4cdff1f27e4b046a4526ce51253e72e0ca45c84",
+      "runtime": "assets/materialis-iii/residues/astral_fracture_patch.webp",
+      "sha256": "18deea717c5b3a4505e960a5f0d827e5cabf877055d73f5c92f68ee5ff16fe84"
+    },
+    {
+      "source": "materialis/surfaces/station_fracture_patch.png",
+      "source_sha256": "2dca5060d5ba6ef1d8cfc48b7e528fa8da319f0b41a213e90709f7464873d7a6",
+      "runtime": "assets/materialis-iii/residues/station_fracture_patch.webp",
+      "sha256": "1d1e7a31b3df00626f75cf170a367c923fae79944daea642e798cad85b90e5eb"
+    },
+    {
+      "source": "materialis/debris/basalt_0.png",
+      "source_sha256": "e552598e13fe0c463612509d602ec636ba4159b01ae66e14fd652ab11498ea1a",
+      "runtime": "assets/materialis-iii/residues/basalt_0.webp",
+      "sha256": "3c7c8df56f0b0139ec945653afbfbcc73dd783c00975d9fbba8a33196a52876b"
+    },
+    {
+      "source": "materialis/debris/basalt_1.png",
+      "source_sha256": "d7677faf7a840bb2b60d8fdf16ee4fb3fcb53ad5cc8c88df1ea7295ea59dd078",
+      "runtime": "assets/materialis-iii/residues/basalt_1.webp",
+      "sha256": "7e376311e2281f3745afebcac285a14e85a45cf484bc3e12762811013426acf6"
+    },
+    {
+      "source": "materialis/debris/brass_0.png",
+      "source_sha256": "2f81bb6d1c6f3c67a0ff3436c4d92bef9a3329f25f7c479cd9897fbd980f4e23",
+      "runtime": "assets/materialis-iii/residues/brass_0.webp",
+      "sha256": "f5272aecccdce1ff2a2c3801767358017f6b2a6a0c8bd7b0f326d7563be990cb"
+    },
+    {
+      "source": "materialis/debris/glass_0.png",
+      "source_sha256": "e4c02abc551759a67f833d4c00d14e84f3439a61045504087c9ea3df480549cd",
+      "runtime": "assets/materialis-iii/residues/glass_0.webp",
+      "sha256": "b730db7d1647abdfa8a72a2460e2e4e44e3640a8f1e9265881c5ab946ac9f158"
+    },
+    {
+      "source": "materialis/debris/paper_0.png",
+      "source_sha256": "ab10dd0e320ca12091ddf4e25aa57d794a80fb084dd036e5785742b920391bab",
+      "runtime": "assets/materialis-iii/residues/paper_0.webp",
+      "sha256": "2eb19c996e28e1476bb5dcaec549d840be7384e0145938b6fb9b45bfeff6b02e"
+    },
+    {
+      "source": "materialis/debris/timber_0.png",
+      "source_sha256": "207c297a78d76730b0ab33aa4563341ff20c204aa2857935c531dac2939a2cda",
+      "runtime": "assets/materialis-iii/residues/timber_0.webp",
+      "sha256": "c390da751cd0f1429538e9a5a5fe3427c649343b90f5f35582110931e8caf5c4"
+    },
+    {
+      "source": "mnf08/candidates/june-exhausted.png",
+      "source_sha256": "3c70de085c68a13daaebc900ba20abea6895cca45b4aa097bbb022008f01b287",
+      "runtime": "assets/manifestation/expressions/june-exhausted.webp",
+      "sha256": "ddffb387b4e304e81f4bb7043e8be8f8669f608eb11750952fb064eb0100dcdc"
+    },
+    {
+      "source": "mnf08/candidates/june-recognition.png",
+      "source_sha256": "2f49f84eeb2db7aeddd81c3c242ce1a40870942323e7b5f036b065ba341d3fbf",
+      "runtime": "assets/manifestation/expressions/june-recognition.webp",
+      "sha256": "f6726742272a5256599107ee1c17ff9b43deb00522746b327ebb2d18d36a8771"
+    },
+    {
+      "source": "mnf08/candidates/june-resolute.png",
+      "source_sha256": "49a103e18ad92b9417984208e9bc9a7153ad5ae008a2d49c789dd3147f7e12a8",
+      "runtime": "assets/manifestation/expressions/june-resolute.webp",
+      "sha256": "4085e5fc62e7eef4efea43ffe3287375f994e3b1f44a365d4740eba02a765506"
+    },
+    {
+      "source": "mnf08/candidates/officer-command.png",
+      "source_sha256": "da9138142743c5a73eac6d13e57b118d0bf17191e5538df6390b1f361914bb4f",
+      "runtime": "assets/manifestation/expressions/officer-command.webp",
+      "sha256": "efd84599bd723ea53a14fd81a3d2034b3b8236abca99646542036c4506b75011"
+    },
+    {
+      "source": "mnf08/candidates/officer-dry_amusement.png",
+      "source_sha256": "711aed506112c6e7bdb42b5a75fea272b482cf87066dd46e67b1dfc2c329f525",
+      "runtime": "assets/manifestation/expressions/officer-dry_amusement.webp",
+      "sha256": "ebb9e3999558aeadc6b66e580595b0795594b127ca0bebbec5a496fbccd4dd55"
+    },
+    {
+      "source": "mnf08/candidates/officer-protective_concern.png",
+      "source_sha256": "e9a252af9cd2b2636a1392252263da6bc26ea589fa33171b3b1dd30d00340b80",
+      "runtime": "assets/manifestation/expressions/officer-protective_concern.webp",
+      "sha256": "4155b8eb3d26e637040dd7da23d43eb2a95ae8ccbb419777363e59e2b3451ec5"
+    },
+    {
+      "source": "mnf08/candidates/rhea-competitive.png",
+      "source_sha256": "d22e9fce4346233f39869a0da9f637f0692ab5fa646e2b3d9415821563e6ca7e",
+      "runtime": "assets/manifestation/expressions/rhea-competitive.webp",
+      "sha256": "81c746f46e3355ceae4f285b5aba496d1c05b1d33ae45cd76dc370a2a92ca05d"
+    },
+    {
+      "source": "mnf08/candidates/rhea-relieved.png",
+      "source_sha256": "0668e6cdd76b1e553c061fa8ca4b3e93c826526cd3402b1df1ef78ae072b4272",
+      "runtime": "assets/manifestation/expressions/rhea-relieved.webp",
+      "sha256": "6f6517ee17da7aa70d010b8402c6120d51d5dce8cd9e15b485de97698ebde8b8"
+    },
+    {
+      "source": "mnf08/candidates/rhea-worried.png",
+      "source_sha256": "bb12e17534f5a67ccb47c3d312ecf2f08aa7e068138ee6e21c4beb4a6ebbff1e",
+      "runtime": "assets/manifestation/expressions/rhea-worried.webp",
+      "sha256": "5e4d7bc45548ee77c7dbefe1d44b38b417b997cb0f48ff1ec2d36556673270d6"
+    },
+    {
+      "source": "mnf08/candidates/vale-authority.png",
+      "source_sha256": "39011db669f10fe0e210f643552bd2fe599dc8149c602a179cb42eff7581f532",
+      "runtime": "assets/manifestation/expressions/vale-authority.webp",
+      "sha256": "91717641d46cd32e772123204ac263c501231bbf09f6836b76c066eb7b02288a"
+    },
+    {
+      "source": "mnf08/candidates/vale-curious.png",
+      "source_sha256": "a36c9e084955f7bc9ce5e7c93c723106be815be75e41ca9376b63381751393e5",
+      "runtime": "assets/manifestation/expressions/vale-curious.webp",
+      "sha256": "1e073706f2ec5b0a369f80aafce319dd1387e1d9e5ae6c3eaeaa426421665387"
+    },
+    {
+      "source": "mnf08/candidates/vale-realization.png",
+      "source_sha256": "1687220c99c294fcd5d577a51d1c004bce226ec78729528deeb556f2b582c3fb",
+      "runtime": "assets/manifestation/expressions/vale-realization.webp",
+      "sha256": "0086d65b5cfce1830462a4a0f60e51ef49c14e5d21e69fd6f84b8b9a084d9bcf"
+    }
+  ]
+}
