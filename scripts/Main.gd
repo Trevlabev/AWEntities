@@ -4,6 +4,7 @@ const ORC=preload("res://scripts/AffinityPresentation.gd")
 const ArchiveVisual=preload("res://scripts/ArchivePresentation.gd")
 const PlaceNarrative=preload("res://scripts/NarrativeEnvironment.gd")
 const DimensionArt=preload("res://scripts/DimensionalArchitecture.gd")
+const AstralInstruments=preload("res://scripts/AstralInstruments.gd")
 const OpeningArt=preload("res://scripts/OpeningPerformance.gd")
 const PhasePerformance=preload("res://scripts/BossPhasePerformance.gd")
 const ArenaPresence=preload("res://scripts/BossArenaField.gd")
@@ -303,6 +304,8 @@ func texture(key:String)->Texture2D:
 	if ResourceLoader.exists(existing_evidence):return load(existing_evidence)
 	var physical=EvidenceProps.art(key)
 	if physical!=null:return physical
+	var instrument=AstralInstruments.alias(key)
+	if instrument!=null:return instrument
 	# The original semantic keys remain stable for save and narrative records.
 	var station_alias={"realm-platform-speaker":"station-speaker-silent" if state.flag("darkFiled") else "station-speaker-active","realm-departures":"station-departures-cancelled" if state.flag("darkFiled") else "station-departures","realm-dark-ticket":"station-ticket-booth","lost-property-shelves":"station-lost-shelves"}
 	if station_alias.has(key):
@@ -1350,6 +1353,7 @@ func refresh_field_objects():
 	EvidenceProps.project(objects,state)
 	PlaceNarrative.project(objects,state,reduced_scene_motion)
 	DimensionArt.apply(world,state)
+	AstralInstruments.project(world,state,reduced_scene_motion)
 	draw_astral_topology_field()
 	draw_dark_topology_field()
 func draw_dark_topology_field(animate:bool=false):
@@ -3123,7 +3127,14 @@ func finish_realm(realm:String,choice:String):
 	var snapshot=state.g.duplicate(true);var r=state.complete_astral(choice) if realm=="astral" else state.resolve_dark(choice)
 	if r.get("ok",false):
 		if not state.save_case():state.g=snapshot;show_panel("RECORD NOT SAVED","The outcome was not committed. Try again.",[["RETURN",close_panel]]);return
-		close_panel();refresh_hud();handle(r)
+		close_panel()
+		if realm=="astral" and state.g.map=="astral_vault" and not reduced_scene_motion:
+			# Let the physical Heart open on the field before the outcome sheet.
+			modal=true;queue.clear();refresh_hud()
+			await get_tree().create_timer(.86).timeout
+			modal=false
+		else:refresh_hud()
+		handle(r)
 	else:close_panel()
 func show_institutional_record(id:String,back:Callable,finish_label:String="CONTINUE"):
 	var record=state.institutional_record(id)

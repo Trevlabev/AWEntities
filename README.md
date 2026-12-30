@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.103 Alpha / ASTRAL INSTRUMENTS
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+The Astral chapter now has a cohesive physical language for its major interactive instruments. Six newly rendered original assets distinguish observation, resonance, the approach beacons, recorded positions and the Heart's intact/opened states. Existing excellent lens, relation-console, threshold and tribunal artwork is retained. Twenty-three existing native points reference their appropriate physical instrument; eight formerly flat way-marks now use existing rendered faceted stone. Their seams and glass respond to actual observations, alignment, resolution and reduced-motion preferences. The Heart visibly parts its mineral core on the field when the Return Switch is genuinely earned, before showing the outcome. Re-entering a resolved scene shows the actual settled state without replaying the event.
+
+No map topology, quest conditions, affinity calculations, entity statistics or save schema changed. Native packed checks cover nine earned Astral records, real beacon activation, correct stage and persistence, actual Heart choice, transition cleanup, and the entire three-starter episode; 179 focused and 1,214 connected checks pass. Distribution remains alpha.
+
 # AWEntities: IRREGULAR — 0.102 Alpha / FIELD INSTRUMENTS
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

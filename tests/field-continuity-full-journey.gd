@@ -189,7 +189,9 @@ func run():
 			ck(s.astral_puzzle_action("guardian","relation").ok,"hold both positions and release guardian")
 		ck(s.flag("astralCrown"),"qualified guardian opens Heart")
 
-		door(s,"astral_vault");look(s,"astral-june");look(s,"astral-heart");var astral_xp=s.g.party.map(func(u):return unit_xp(u));ck(s.complete_astral("listen").ok,"earned ticket")
+		door(s,"astral_vault");look(s,"astral-june");look(s,"astral-heart")
+		if entry[0]=="AWE-004":ck(s.save_case("user://return-heart-before.json"),"actual pre-resolution Heart fixture")
+		var astral_xp=s.g.party.map(func(u):return unit_xp(u));ck(s.complete_astral("listen").ok,"earned ticket")
 		ck(unit_xp(s.g.party[0])>=astral_xp[0] and s.g.party.map(func(u):return unit_xp(u))!=astral_xp,"actual Heart discovery rewards conscious team")
 		ck(s.g.returnSpine.artifact=="recovered","unique Return Switch recovered")
 		var old_money=s.g.credits;var after_astral=s.g.party.map(func(u):return unit_xp(u));ck(not s.complete_astral("return").ok and s.g.credits==old_money and s.g.party.map(func(u):return unit_xp(u))==after_astral,"no duplicate artifact or XP reward")

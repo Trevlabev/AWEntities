@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "release": "0.103 ASTRAL INSTRUMENTS",
+  "assets": [
+    {
+      "id": "astral-heart-painterly",
+      "asset": "assets/world/dressing/astral-heart-painterly.png",
+      "description": "Intact convergence monument; original rendered stone and brass",
+      "production": "Original image generation using existing first-party art as material/perspective references. Transparent original retained privately; non-destructive crop and downsampling for runtime.",
+      "original_sha256": "b14e14b7641e2dd3ff6d91c4c86f145dc09ec3c54d2beff23589dcf77e72bf56",
+      "runtime_sha256": "7c590dc2dd0be29cccf10ac40b6d51b75ff4de2b93b0a18279f531c6d606eee8",
+      "original_size": [
+        1402,
+        1122
+      ],
+      "runtime_size": [
+        800,
+        640
+      ],
+      "runtime_bytes": 742472
+    },
+    {
+      "id": "astral-heart-open-painterly",
+      "asset": "assets/world/dressing/astral-heart-open-painterly.png",
+      "description": "Resolved state; matched original architecture, parted suspended core",
+      "production": "Original image generation using existing first-party art as material/perspective references. Transparent original retained privately; non-destructive crop and downsampling for runtime.",
+      "original_sha256": "93b66de4e32c60630853b0695f4acad60db8daf3fb888b8e4e4f2be7cec8c962",
+      "runtime_sha256": "823b07c9510766207847c093e50417db70f7a06e384e09bfff8f8cea88847b2e",
+      "original_size": [
+        1402,
+        1122
+      ],
+      "runtime_size": [
+        800,
+        640
+      ],
+      "runtime_bytes": 706330
+    },
+    {
+      "id": "astral-beacon-painterly",
+      "asset": "assets/world/dressing/astral-beacon-painterly.png",
+      "description": "Height-oriented observation beacon",
+      "production": "Original image generation using existing first-party art as material/perspective references. Transparent original retained privately; non-destructive crop and downsampling for runtime.",
+      "original_sha256": "b4313c5c452e93af08144eb3e5cfbd65850f858e461f0d62c3cb84d0cdc28beb",
+      "runtime_sha256": "e3c1d420e568a2e9123532bb50affac7a22250f8080b53144b2cced0caf5a449",
+      "original_size": [
+        1024,
+        1536
+      ],
+      "runtime_size": [
+        428,
+        800
+      ],
+      "runtime_bytes": 348636
+    },
+    {
+      "id": "astral-observation-plinth-painterly",
+      "asset": "assets/world/dressing/astral-observation-plinth-painterly.png",
+      "description": "Distinct sloped cyan viewing instrument",
+      "production": "Original image generation using existing first-party art as material/perspective references. Transparent original retained privately; non-destructive crop and downsampling for runtime.",
+      "original_sha256": "dfc07e837ae8a4a64ef4b57dd6d13711c62bfcaf19cf92b34c1b651da1fbf6a4",
+      "runtime_sha256": "ec91cce8dba93b7f95f7bf8e149cab0729f020150f4e68aa9fe7382bd78d59a3",
+      "original_size": [
+        1477,
+        1065
+      ],
+      "runtime_size": [
+        768,
+        546
+      ],
+      "runtime_bytes": 585488
+    },
+    {
+      "id": "astral-resonance-plinth-painterly",
+      "asset": "assets/world/dressing/astral-resonance-plinth-painterly.png",
+      "description": "Three resonance vanes and amber lens",
+      "production": "Original image generation using existing first-party art as material/perspective references. Transparent original retained privately; non-destructive crop and downsampling for runtime.",
+      "original_sha256": "4bfc20062199a9ab2311f1af3eae99373c2c6537d320cc4e4f26c09bb260f19e",
+      "runtime_sha256": "fc7ccc5fef811d75cb7d36a70df98b50ecac8fff8fbbc10f2e030c6596a649ea",
+      "original_size": [
+        1335,
+        1178
+      ],
+      "runtime_size": [
+        768,
+        755
+      ],
+      "runtime_bytes": 807198
+    },
+    {
+      "id": "astral-transcript-painterly",
+      "asset": "assets/world/dressing/astral-transcript-painterly.png",
+      "description": "Layered physical relationship record",
+      "production": "Original image generation using existing first-party art as material/perspective references. Transparent original retained privately; non-destructive crop and downsampling for runtime.",
+      "original_sha256": "bbba90e0ef9b34ca446373df50b1ba2f8a6965cf9ee78e00641f957d50945284",
+      "runtime_sha256": "7bf2f3beb0c1bedaef2d2bba596f12d029296146089abdaad117aaabe2e0f854",
+      "original_size": [
+        1536,
+        1024
+      ],
+      "runtime_size": [
+        768,
+        656
+      ],
+      "runtime_bytes": 605389
+    }
+  ],
+  "preserved_original_assets": [
+    {
+      "id": "astral-threshold-painterly",
+      "asset": "assets/world/dressing/astral-threshold-painterly.png",
+      "sha256": "772d1781309cf36f2732cf3d00fc36fa331c6104c1ad91125a2855c8db00d9a0"
+    },
+    {
+      "id": "astral-relation-console-painterly",
+      "asset": "assets/world/dressing/astral-relation-console-painterly.png",
+      "sha256": "4ba9ee1880be4d61553e83638dfa568121d55cebfc39b25c95939c786412b084"
+    },
+    {
+      "id": "astral-observation-lens-painterly",
+      "asset": "assets/world/dressing/astral-observation-lens-painterly.png",
+      "sha256": "cfd5da8089657333adeecff29d8e3f1a4640c64073d9689ca3cef4d51c0fad87"
+    },
+    {
+      "id": "realm-astral-tribunal-megalith",
+      "asset": "assets/world/dressing/realm-astral-tribunal-megalith.png",
+      "sha256": "fff7e48a2a16694bc85303e6adb3fe9a385196132cf81a8476bfe365bf1910ab"
+    },
+    {
+      "id": "astral-facet-cluster",
+      "asset": "assets/world/dressing/astral-facet-cluster.png",
+      "sha256": "9cc2612e5737a2861203efb9cc84f6e12d4b7adaa9269a81f18ad4cd5bde8eb4",
+      "usage": "Eight authored decorative waymarks across Approach/Heart, preserving original anchors and collision."
+    }
+  ],
+  "runtime_projection": "scripts/AstralInstruments.gd",
+  "shader": "scripts/AstralInstrumentSurface.gdshader",
+  "state_authority": "State.gd; point IDs, placement, admission, collision and save data unchanged. Phase is a read-only projection; no new flags.",
+  "qualification": "Existing canonical geometry, native state tests and browser visual evaluation."
+}
