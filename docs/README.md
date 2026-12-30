@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.118 Alpha / CONVERGENCE: TWO DESTINATIONS
+
+A mandatory animated threshold crisis, expanded Meridian characterization and evidence-driven Hingelet binding. Desktop packages remain 0.116.1 until next native installer release.
+
 # AWEntities: IRREGULAR — 0.117 Alpha / CONVERGENCE: DREAM & TIME
 
 Drowsing Pollen, Lucid Bloom and Interval Fracture now have distinct gameplay semantics in newly initiated ordinary encounters. Desktop packages remain 0.116.1 until next native installer release.

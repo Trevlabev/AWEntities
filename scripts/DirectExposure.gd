@@ -28,6 +28,8 @@ const ACTIONS=["ground","attune","anchor","seal","shield","stabilize","withdraw"
 # The marker is a versioned replay receipt, not a command. Historical actions,
 # including unsuccessful ones, replay exactly under their original rules.
 const RELATION_MODE="relation:v2"
+const ADDRESS_MODE="relation:v3"
+const ADDRESSES=["inscribe:archive","inscribe:directorate","inscribe:platform"]
 const DIPLOMATIC_FACTS={
  "motel:wild61":{
   "ground":"Boundary between the caller and the recruit is stable.",
@@ -45,7 +47,8 @@ const DIPLOMATIC_FACTS={
   "anchor":"The socket remains at the lab.",
   "attune":"The doorway reflects the addressed relation.",
   "seal":"The object is attuned; the independent exit-light check remains."}}
-static func new_actions()->Array:return [RELATION_MODE]
+static func new_actions(site:String="")->Array:return [ADDRESS_MODE] if site=="astral_archive:wild101" else [RELATION_MODE]
+static func uses_relation(mode:String)->bool:return mode in [RELATION_MODE,ADDRESS_MODE]
 static func relation_requirements(site:String,action:String)->Array:
  match site:
   "motel:wild61":
@@ -72,17 +75,26 @@ static func relation_clue(site:String,s:Dictionary)->String:
  if done.size()==3:return "The ticket, doorway and laboratory socket agree. The lamp is still an independent test."
  return "Ticket: Platform Three, 11:17. Socket: lab. The doorway responds to the address; the lamp is independent." if s.get("evidence",false) else "The ticket rests beside the socket. The doorway changes, but the examination lamp remains dark."
 static func relation_turn(s:Dictionary,profile:Dictionary,action:String)->Dictionary:
- if s.status!="active" or not action in ACTIONS:return {}
+ if s.status!="active":return {}
+ var address_error=""
+ var address_mode=s.get("mode","")==ADDRESS_MODE
+ if address_mode and action in ADDRESSES:
+  if not s.get("evidence",false):address_error="An address must rest on an observed relation, not a guess."
+  elif action!="inscribe:archive":address_error="That view is a borrowed memory, not the observed destination."
+  action="inscribe"
+ elif not action in ACTIONS or (address_mode and action=="inscribe"):return {}
  var n=s.duplicate(true);var site:String=s.site
  if action=="withdraw":n.status="withdrawn";n.feedback="You step away. No relation is committed.";return n
  var hazard:Array=profile.hazards[int(s.turn)%profile.hazards.size()]
  var channel:String=hazard[0];var damage:int=hazard[1]
  var known:Dictionary=DIPLOMATIC_FACTS[site];var done:Array=n.relations
  var needed=relation_requirements(site,action)
- var independent=known.has(action) and not done.has(action) and needed.all(func(x):return done.has(x)) and int(n.focus)>=10
+ var independent=address_error.is_empty() and known.has(action) and not done.has(action) and needed.all(func(x):return done.has(x)) and int(n.focus)>=10
  if independent:
   n.focus-=10;done.append(action);n.step=done.size()
   n.feedback=known[action]
+ elif not address_error.is_empty():
+  n.focus=maxi(0,int(n.focus)-5);n.feedback=address_error
  elif action=="observe":
   n.evidence=true;n.feedback="Observed: a new physical reading is available." if not s.get("evidence",false) else "The repeated reading adds no new proof."
  elif action=="stabilize":
@@ -105,7 +117,7 @@ static func relation_turn(s:Dictionary,profile:Dictionary,action:String)->Dictio
 static func fresh()->Dictionary:return {"active":null,"resolved":{}}
 static func initial()->Dictionary:return {"physical":100,"psychic":100,"focus":100,"step":0,"turn":0,"status":"active","feedback":"The ringing begins."}
 static func turn(s:Dictionary,profile:Dictionary,action:String)->Dictionary:
- if s.get("mode","")==RELATION_MODE:return relation_turn(s,profile,action)
+ if uses_relation(str(s.get("mode",""))):return relation_turn(s,profile,action)
  if s.status!="active" or not action in ACTIONS or action=="observe":return {}
  var n=s.duplicate(true)
  if action=="withdraw":n.status="withdrawn";n.feedback="You step away from the resonance field.";return n
@@ -133,8 +145,9 @@ static func replay(active:Dictionary)->Dictionary:
  if profile.get("artifact",false):result.feedback="The independent lamp remains dark."
  elif profile.get("visual","")=="threshold":result.feedback="The aperture waits for an intended destination."
  var actions:Array=active.actions
- if not actions.is_empty() and actions[0]==RELATION_MODE:
-  result.mode=RELATION_MODE;result.site=active.site;result.relations=[];result.evidence=false
+ if not actions.is_empty() and uses_relation(str(actions[0])):
+  if actions[0]==ADDRESS_MODE and active.site!="astral_archive:wild101":return {}
+  result.mode=actions[0];result.site=active.site;result.relations=[];result.evidence=false
   actions=actions.slice(1)
  for action in actions:
   if not action is String:return {}

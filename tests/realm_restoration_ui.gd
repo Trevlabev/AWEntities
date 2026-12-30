@@ -36,7 +36,7 @@ func run():
  m.reduced_scene_motion=false;buttons[0].pressed.emit();await process_frame
  ck(m.layer.name=="DirectExposure" and m.layer.get_node("RitualEntity").texture.get_image().get_data()==m.battle_actor_texture("AWE-101-front").get_image().get_data(),"actual protagonist and Hingelet reveal")
  await capture("hingelet-ritual");await create_timer(.8).timeout;await capture("hingelet-ritual-motion")
- for cmd in ["inscribe","ground","attune","anchor","seal"]:
+ for cmd in ["observe","inscribe","inscribe_archive","ground","attune","anchor","seal"]:
   var control=m.layer.get_node_or_null("RitualAction_"+cmd)
   ck(is_instance_valid(control),"actual ritual command "+cmd)
   if control==null:quit(1);return

@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.118 Alpha / CONVERGENCE: TWO DESTINATIONS
+
+The mandatory Astral return now witnesses the independent threshold test in a new 7.5-second cinematic. Rao has a personal stake and a contested independent evidence strategy; the closing record and later Ordinary Hours exchange connect the crisis to human consequences. Hingelet address binding requires observed relational evidence and a genuine choice with failure feedback. Existing legacy rituals, authored routes, saves and rewards remain unchanged.
+
 # AWEntities: IRREGULAR — 0.117 Alpha / CONVERGENCE: DREAM & TIME
 
 Ordinary newly initiated wild encounters now realize three previously generic entity signatures. Drowsing Pollen inflicts damage and a non-stacking drowsing condition; Lucid Bloom heals 20% of the user's maximum HP on a successful damaging hit and clears the user's disorientation; Interval Fracture schedules its forecast damage for the target's following active round and rejects duplicate pending impacts. The native technique inspector and opponents use the same effect authority. Existing suspended records and authored phenomenon/boss procedure interactions retain their previous rules. Player-visible Field Handbook explanations accompany the changes.

@@ -3521,6 +3521,14 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 			rect(layer,Vector2(255,8),Vector2(219,1),Color("#867c62"))
 			var closeup=image(layer,bag,Vector2(264,12),Vector2(202,101));closeup.name="LostPropertyCloseup";closeup.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 			layer.add_child(label("JUNE’S BAG",Vector2(266,114),Vector2(196,14),10,Color("#d1c7b1")))
+	if illustration in ["meridian-vale-mercer","meridian-rao","meridian-return-switch"]:
+		var scenario=load("res://assets/cinematic/illustrations/"+illustration+".webp") as Texture2D
+		if scenario!=null:
+			var crop=AtlasTexture.new();crop.atlas=scenario;crop.region=Rect2(0,scenario.get_height()*.22 if illustration=="meridian-return-switch" else 0.0,scenario.get_width(),scenario.get_width()*142.0/480.0)
+			var dramatic_plate=image(layer,crop,Vector2(0,0),Vector2(480,142),true);dramatic_plate.name="MeridianScenePlate";dramatic_plate.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			dramatic_plate.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED;dramatic_plate.clip_contents=true
+			if not reduced_scene_motion:
+				dramatic_plate.modulate.a=0.0;dramatic_plate.create_tween().tween_property(dramatic_plate,"modulate:a",1.0,.25)
 	if illustration=="cross-domain-divergence":
 		var trace=load("res://assets/cinematic/illustrations/cross-domain-divergence.webp") as Texture2D
 		if trace!=null:
@@ -4940,7 +4948,7 @@ func begin_direct_exposure(site:String):
 	if not state.save_case():
 		state.g=snapshot;show_panel("RECORD NOT SAVED","The field record could not be saved. The ritual has not started.",[["RETURN",close_panel]]);return
 	play_coherence_sound("anomaly_near","field-scan",true);show_direct_exposure()
-func show_direct_exposure(warning:String="",motion_action:String="idle"):
+func show_direct_exposure(warning:String="",motion_action:String="idle",address_selecting:bool=false):
 	var d=state.direct_exposure_details()
 	if d.is_empty():return
 	modal=true;queue.clear();wanted_point={};panel_done=Callable();page_queue.clear()
@@ -4995,21 +5003,28 @@ func show_direct_exposure(warning:String="",motion_action:String="idle"):
 		if int(d.turn)>0:
 			var reaction=recruit.create_tween();reaction.tween_property(recruit,"modulate",Color("#efc9c1") if "psychic" in str(d.feedback) else Color("#e6c4a8"),.09);reaction.tween_property(recruit,"modulate",Color.WHITE,.24)
 	rect(layer,Vector2(8,171),Vector2(464,112),Color("#101419fc"))
-	var relationship_mode=d.get("mode","")==State.DirectExposure.RELATION_MODE
+	var relationship_mode=State.DirectExposure.uses_relation(str(d.get("mode","")))
+	var address_mode=d.get("mode","")==State.DirectExposure.ADDRESS_MODE
 	layer.add_child(label("RELATION   "+str(d.step)+"/"+str(d.total)+("   /   EVIDENCE READ" if relationship_mode and d.get("evidence",false) else "" if relationship_mode else "   /   NEXT: "+str(d.next).to_upper()),Vector2(15,175),Vector2(238,15),11,GOLD))
 	var threat=label("INCOMING  "+str(d.hazard).to_upper()+"  "+str(d.damage),Vector2(267,175),Vector2(195,15),10,Color("#e6a17f"));threat.name="RitualThreat";layer.add_child(threat)
 	var clue=label(str(d.clue),Vector2(15,191),Vector2(450,30),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;clue.name="RitualClue";layer.add_child(clue)
 	var feedback=label(warning if not warning.is_empty() else str(d.feedback),Vector2(15,216),Vector2(450,13),8,Color("#b8c2cc"));feedback.name="RitualFeedback";layer.add_child(feedback)
 	var cmds=["inscribe","anchor","attune","seal","shield","ground","stabilize","withdraw"] if d.inscribe else ["ground","attune","anchor","seal","shield","stabilize","withdraw"]
 	if relationship_mode:cmds.insert(0,"observe")
+	if address_mode and address_selecting:cmds=["inscribe:archive","inscribe:directorate","inscribe:platform","address_back"]
 	for i in range(cmds.size()):
 		var command=cmds[i];var columns=5 if relationship_mode else 4;var spacing=90 if relationship_mode else 113;var x=15+(i%columns)*spacing;var y=230+floori(i/float(columns))*24
-		var control=button(command.to_upper(),Vector2(x,y),Vector2(85 if relationship_mode else 106,22),func():commit_direct_exposure(command))
-		control.name="RitualAction_"+command
-		control.tooltip_text={"observe":"Read the anomaly at lower exposure; no automatic relationship.","inscribe":"Record the address on the examination socket.","ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding."}[command]
-		control.set_meta("preferred_focus",command=="observe" if relationship_mode else command==("inscribe" if d.inscribe else "ground"));layer.add_child(control)
+		var caption={"inscribe:archive":"ARCHIVE","inscribe:directorate":"DIRECTORATE","inscribe:platform":"PLATFORM 3","address_back":"BACK"}.get(command,command.to_upper())
+		var control=button(caption,Vector2(x,y),Vector2(85 if relationship_mode else 106,22),func():commit_direct_exposure(command))
+		control.name="RitualAction_"+command.replace(":","_")
+		control.tooltip_text={"observe":"Read the anomaly at lower exposure; no automatic relationship.","inscribe":"Record the address on the examination socket.","ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding.","inscribe:archive":"Inscribe the Archive as the intended destination.","inscribe:directorate":"Inscribe the familiar Directorate view.","inscribe:platform":"Inscribe the apparition of Platform Three.","address_back":"Return to exposure actions without committing."}.get(command,"")
+		control.set_meta("preferred_focus",i==0 if address_selecting else command=="observe" if relationship_mode else command==("inscribe" if d.inscribe else "ground"));layer.add_child(control)
 	refresh_music()
 func commit_direct_exposure(command:String):
+	var details=state.direct_exposure_details()
+	if details.get("mode","")==State.DirectExposure.ADDRESS_MODE:
+		if command=="inscribe":show_direct_exposure("Choose an address supported by the physical reading.","idle",true);return
+		if command=="address_back":show_direct_exposure();return
 	var snapshot=state.g.duplicate(true);var before=state.last_message
 	var r=state.direct_exposure_action(command)
 	if not r.get("ok",false):return

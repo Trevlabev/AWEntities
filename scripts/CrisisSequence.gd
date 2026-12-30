@@ -9,6 +9,8 @@ const Trace=preload("res://scripts/ManifestationPerformance.gd")
 const PLATE="res://assets/cinematic/illustrations/cross-domain-divergence.webp"
 const MONITOR="res://assets/world/dressing/cross-domain-monitor.png"
 const SLIP="res://assets/world/dressing/future-return-slip-inspect.png"
+const INDEPENDENT_PLATE="res://assets/cinematic/illustrations/meridian-crisis.webp"
+const INDEPENDENT_FILM="res://assets/cinematics/meridian/independent-divergence.ogv"
 signal settled
 var stage=""
 var phase=0.0
@@ -22,6 +24,7 @@ var status_text:Label
 var record:Control
 var date:Label
 var bridge:TextureRect
+var independent_film:VideoStreamPlayer
 var kettle_origin:TextureRect
 var kettle_echo:TextureRect
 var reduction=false
@@ -68,18 +71,23 @@ func configure(which:String,subject:String,reduced:bool):
    block(Vector2(9,190),Vector2(462,19),Color("#10171be0"))
    status_text=text_box("Tracing original route…",Vector2(14,192),Vector2(450,17),12,PAPER)
   "independent":
-   art(PLATE,Vector2(0,0),Vector2(480,270)).modulate=Color(.48,.52,.53,1)
-   block(Vector2.ZERO,Vector2(480,24),Color("#101719f4"))
-   text_box("TWO INSTRUMENTS / NO SHARED ARRAY",Vector2(12,5),Vector2(453,15),12,GOLD)
-   var mon=art(MONITOR,Vector2(111,45),Vector2(258,177));mon.name="IndependentEndpointMonitor"
-   left_note=card(Vector2(15,35),Vector2(210,38),"DIRECTORATE TRACE","LAB ≠ STATION",GOLD)
-   right_note=card(Vector2(255,35),Vector2(210,38),"MERIDIAN TRACE","ENDPOINT A ≠ ENDPOINT B",COOL)
-   # These are not the same instrument: the inset shows the verified
-   # independent trace presentation while the canonical window remains behind.
-   Trace.attach(self,"independent-trace",Vector2(330,91),Vector2(138,104),reduced)
-   result_note=card(Vector2(13,216),Vector2(454,37),"TWO INDEPENDENT CASES","Both validate passage. Neither agrees on destination.",GOLD)
-   block(Vector2(9,190),Vector2(462,19),Color("#10171be0"))
-   status_text=text_box("Independent measurement requested…",Vector2(14,193),Vector2(450,16),11,PAPER)
+   # Witness the actual threshold response before reading the two results.
+   # This is a presentation-only dramatization of the already earned
+   # independent measurements, never an extra source of state or evidence.
+   bridge=art(INDEPENDENT_PLATE,Vector2(0,0),Vector2(480,270));bridge.name="IndependentDivergencePlate"
+   if not reduced and ResourceLoader.exists(INDEPENDENT_FILM):
+    var clip=load(INDEPENDENT_FILM)
+    if clip is VideoStream:
+     independent_film=VideoStreamPlayer.new();independent_film.name="IndependentDivergenceFilm";independent_film.stream=clip
+     independent_film.expand=true;independent_film.position=Vector2.ZERO;independent_film.size=Vector2(480,270);independent_film.mouse_filter=Control.MOUSE_FILTER_IGNORE
+     add_child(independent_film);independent_film.play()
+   block(Vector2.ZERO,Vector2(480,19),Color("#101719d9"))
+   text_box("COMPATIBILITY LAB / INDEPENDENT TEST",Vector2(10,4),Vector2(453,13),10,GOLD)
+   left_note=card(Vector2(10,215),Vector2(216,37),"DIRECTORATE TRACE","LAB ≠ STATION",GOLD)
+   right_note=card(Vector2(254,215),Vector2(216,37),"MERIDIAN TRACE","TWO VALID DESTINATIONS",COOL)
+   result_note=Control.new();result_note.position=Vector2(10,196);result_note.size=Vector2(460,17);result_note.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(result_note)
+   block(Vector2.ZERO,Vector2(460,16),Color("#101719e6"),result_note)
+   text_box("BOTH SYSTEMS ACCEPT PASSAGE. THE ENDPOINTS DISAGREE.",Vector2(5,2),Vector2(450,13),10,PAPER,result_note)
   "office":
    bridge=art("res://assets/cinematic/illustrations/ordinary-office-reveal.webp",Vector2(0,12),Vector2(480,270));bridge.name="DisputedOfficeWindow"
    shader_material=ShaderMaterial.new();shader_material.shader=OfficeEffect;shader_material.set_shader_parameter("closed_wall",load("res://assets/cinematic/illustrations/ordinary-office-control.webp"));shader_material.set_shader_parameter("reduced",reduced);bridge.material=shader_material
@@ -121,15 +129,15 @@ func configure(which:String,subject:String,reduced:bool):
  else:
   set_phase(0.0)
   movement=create_tween()
-  movement.tween_method(set_phase,0.0,1.0,4.6).set_trans(Tween.TRANS_LINEAR)
+  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 4.6).set_trans(Tween.TRANS_LINEAR)
   movement.tween_callback(finish_now)
 
 func set_phase(v:float):
  phase=clampf(v,0.0,1.0)
  if shader_material!=null:shader_material.set_shader_parameter("progress",phase)
- if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.0,.19,phase)
- if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.45,.69,phase)
- if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.71,.92,phase)
+ if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage=="independent" else smoothstep(.0,.19,phase)
+ if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage=="independent" else smoothstep(.45,.69,phase)
+ if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage=="independent" else smoothstep(.71,.92,phase)
  if is_instance_valid(status_text):
   if phase>.68:status_text.text="Original record preserved. Do not correct the date." if stage=="time" else "Boundary stable. Observe before acting." if stage=="office" else "Both readings retained. Do not discard the disagreement."
   elif phase>.29:status_text.text="Compared with present date…" if stage=="time" else "Second reading persists. Rechecking…"
@@ -145,4 +153,5 @@ func set_phase(v:float):
 func finish_now():
  if finished:return
  if movement and movement.is_valid():movement.kill()
+ if is_instance_valid(independent_film):independent_film.stop();independent_film.hide()
  set_phase(1.0);finished=true;settled.emit()

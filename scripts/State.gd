@@ -1957,27 +1957,27 @@ func return_from_heart()->Dictionary:
 # No separate quest flag, disclosure of future lore, or gate on the rescue.
 func vestigia_return_pages()->Array:
 	return [
-		{"speaker":"VALE","role":"vale","expression":"concern","music_cue":"vestigia_crisis","text":"Separate systems are failing to agree. The motel spoke after we disconnected it. The Astral record gives two destinations for one departure. I thought the array was faulty. It isn't that simple."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","music_cue":"vestigia_meridian","text":"Anika Rao, Meridian. I stopped a return-condition trial this morning. Our technician had one hand on the door when the two instruments gave different destinations."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","text":"Both said it was safe. I couldn't tell her where she'd arrive. I pulled her back. Now show me what your instrument registered."},
-		{"speaker":"VALE","role":"vale","expression":"focused","text":"I'll compare the original traces. Our equipment isn't connected. Keep both readings; no personnel identifiers."},
-		{"speaker":"FIELD RECORD","role":"","text":"Two independent systems. Both validate passage; neither agrees on destination.","crisis_sequence":"independent","music_cue":"vestigia_crisis"},
-		{"speaker":"RECRUIT","role":"recruit","text":"Both trials reported a valid passage. In both, the readings disagree about where it ends."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","music_cue":"vestigia_meridian","text":"Exactly. Our instruments aren't connected to your array. Two teams, same kind of failure. We can't dismiss it as a single faulty machine."},
-		{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"And we have June still out there. You're not getting her personnel file, or permission to run another test on my recruit."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","text":"I didn't ask for either. I'll send our original reading. But I want your copy held outside a system that can change its own answer."},
-		{"speaker":"VALE","role":"vale","expression":"focused","text":"Separate custody. That's a useful control. We still can't say what caused the two results."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","text":"No. But if an ordinary doorway can stop agreeing with its destination, someone else could disappear tomorrow. I need my people to be able to stop a trial before that happens."},
-		{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"I agree with stopping the trial. Preserve the readings. No exchange of personal records without consent. Safe return first."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"I'll hold to that. And I will ask again if the review stalls. You don't get to decide what my instrument saw."},
-		{"speaker":"RHEA","role":"rhea","expression":"concern","text":"We know June was at the station. Her ticket and this switch might let us reach her. Let's find out what the switch actually does."}
+		{"speaker":"VALE","role":"vale","expression":"concern","music_cue":"vestigia_crisis","illustration":"meridian-vale-mercer","text":"Wait. Don't touch the socket. Look at the test window."},
+		{"speaker":"FIELD RECORD","role":"","text":"The same doorway gives two incompatible destinations. The independent measurements both remain valid.","crisis_sequence":"independent","music_cue":"vestigia_crisis"},
+		{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","illustration":"meridian-vale-mercer","text":"Everyone back from the bench. Vale, kill the feed."},
+		{"speaker":"VALE","role":"vale","expression":"focused","text":"It's off. Separate systems are failing to agree on where that door leads, Adrian. And neither says there's a fault. We could lose someone just walking to the next room."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","music_cue":"vestigia_meridian","illustration":"meridian-rao","text":"Anika Rao, Meridian. I pulled a technician back from a doorway this morning. She'd already put her hand through. I stopped the trial."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","text":"Our instruments aren't connected to your array. Same disagreement. I was told to reset the reading. Instead, I signed the stop order. If I'm wrong, that's on me."},
+		{"speaker":"ADRIAN MERCER","role":"officer","expression":"skeptical","text":"And you're calling because you want our record. You can have the instrument trace, not June's file. Not my recruit's."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"I don't want their names. I want a copy your system can't revise. If one of us loses a record, the other needs to still have it."},
+		{"speaker":"VALE","role":"vale","expression":"focused","text":"Two independent copies. Fine. No personal records. But we're past calibration now. I can't tell you why either doorway is behaving this way."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","text":"Your procedure treats a contradictory reading as the one to discard. What if it's a real destination? What if that's where someone actually went?"},
+		{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"A valid reading isn't a safe route. I'm not sending another person through just to find out which theory is right."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"Neither am I. But closing our doors won't make the rest of the world safe. I want independent review before either institution starts choosing which answer counts."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","text":"I'll keep our test shut down and send the trace. Send yours when June is safe. If anyone asks me to resume the trial, I need your reading to be there."},
+		{"speaker":"RHEA","role":"rhea","expression":"concern","text":"June was at the station. We know that much. Can we use the switch to reach her without losing someone else?"}
 	]
 func return_switch_action(action:String)->Dictionary:
 	if not causal_return() or not g.returnSpine.returned or not g.liminalChapter.astral_return or g.battle!=null or direct_exposure_active() or g.map!="lab" or not nearby("return-switch"):return {"ok":false}
 	match action:
 		"test":
 			if g.returnSpine.artifact!="recovered":return {"ok":false}
-			g.returnSpine.artifact="examined";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","asset":"return-switch","manifestation":"switch-examine","text":"No light from the lamp. But look at the doorway reflection! Did you see it change?"},{"speaker":"RHEA","role":"rhea","text":"The switch doesn't turn on the light. It changes where the doorway opens."}],"message":"The switch changes the doorway, not the lamp."}
+			g.returnSpine.artifact="examined";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","asset":"return-switch","manifestation":"switch-examine","text":"No light from the lamp. But look at the doorway reflection! Did you see it change?"},{"speaker":"RHEA","role":"rhea","illustration":"meridian-return-switch","text":"The switch doesn't turn on the light. It changes where the doorway opens."}],"message":"The switch changes the doorway, not the lamp."}
 		"socket":
 			if g.returnSpine.artifact!="examined":return {"ok":false}
 			g.returnSpine.artifact="socketed";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","manifestation":"switch-socket","text":"Platform Three, 11:17. Select that address. An address isn't permission to open the route. The socket will keep this end in the lab while we test the doorway."}],"message":"The switch is anchored in the examination socket."}
@@ -3152,7 +3152,7 @@ func start_direct_exposure(site:String)->Dictionary:
 	if parts[0]!=g.map or not nearby(parts[1]):return {}
 	var p=map_data().points.filter(func(q):return q.id==parts[1])
 	if p.size()!=1 or abs(int(p[0].x)-int(g.x))+abs(int(p[0].y)-int(g.y))!=1:return {}
-	var candidate={"site":site,"actions":DirectExposure.new_actions()}
+	var candidate={"site":site,"actions":DirectExposure.new_actions(site)}
 	g.directExposure.active=candidate
 	if not profile.get("artifact",false):learn(profile.species)
 	return {"ok":true,"kind":"directExposure"}
@@ -3163,7 +3163,7 @@ func direct_exposure_details()->Dictionary:
 	var n=DirectExposure.replay(a)
 	if n.is_empty() or n.status!="active":return {}
 	var hazard=p.hazards[int(n.turn)%p.hazards.size()]
-	n.site=a.site;n.name=p.name;n.species=p.get("species","");n.artifact=p.get("artifact",false);n.visual=p.get("visual","telephone");n.inscribe=p.sequence.has("inscribe");n.next="" if n.get("mode","")==DirectExposure.RELATION_MODE else p.sequence[int(n.step)];n.clue=DirectExposure.relation_clue(a.site,n) if n.get("mode","")==DirectExposure.RELATION_MODE else p.clues[int(n.step)];n.hazard=hazard[0];n.damage=hazard[1];n.total=p.sequence.size()
+	n.site=a.site;n.name=p.name;n.species=p.get("species","");n.artifact=p.get("artifact",false);n.visual=p.get("visual","telephone");n.inscribe=p.sequence.has("inscribe");n.next="" if DirectExposure.uses_relation(str(n.get("mode",""))) else p.sequence[int(n.step)];n.clue=DirectExposure.relation_clue(a.site,n) if DirectExposure.uses_relation(str(n.get("mode",""))) else p.clues[int(n.step)];n.hazard=hazard[0];n.damage=hazard[1];n.total=p.sequence.size()
 	return n
 func direct_exposure_action(action_id:String)->Dictionary:
 	if not direct_exposure_active() or not DirectExposure.valid(g,data):return {"ok":false}
@@ -4991,7 +4991,7 @@ func ordinary_hours_action(id:String,action_id:String,path=SAVE_PATH)->Dictionar
 			c.phase="closed";c.reassigned=true;c.rewarded=true;g.credits+=15
 			pages=[ordinary_page("DISPLACED EMPLOYEE","","So I have a desk that exists now? I was starting to feel like the mistake.",{"music_cue":"ordinary_returned"}),ordinary_page("PERSONNEL CLERK","","A temporary assignment. Your earlier transfer stays attached as disputed evidence. You are not a clerical error."),ordinary_page("VALE","vale","The result is useful. It does not explain the original discrepancy. Both independent copies stay."),ordinary_page("MERCER","officer","The corridor is safe. Go home, on paid time. No obligation to give another interview."),ordinary_page("FIELD RECORD","","Ordinary Hours filed. +15 CR. The next ordinary field assignment awaits regional clearance.")]
 		"rao":
-			return {"ok":true,"kind":"dialogue","pages":[ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I wanted a test ordinary enough that we could recognize failure. A room designation and a reader that accepts it. Keep the output separate from the employee's name.",{"expression":"focused","music_cue":"vestigia_meridian"}),ordinary_page("VALE","vale","Reproducible under these conditions. Not a description of every doorway."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Good. Send technical readings when approved. I'll preserve mine independently. Neither of us should have to trust the other's conclusion.")],"message":"Independent review scheduled."}
+			return {"ok":true,"kind":"dialogue","pages":[ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Let me guess. Somebody told that employee to report to an office nobody can find. I had a technician who was told her own experience was a bad reading. I won't do that to somebody else.",{"expression":"focused","music_cue":"vestigia_meridian","illustration":"meridian-rao"}),ordinary_page("VALE","vale","We can show what happened to the room. We still can't tell her where it went."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then give her that answer. And send me the anonymous readings. If my directors want this written off as a Directorate fault, I want the original test in front of them.")],"message":"Independent review scheduled."}
 	if not save_case(path):g=before;last_message=msg_before;return {"ok":false,"message":"The change was not saved. The original state remains intact."}
 	if action_id=="battle":return {"ok":true,"kind":"battle"}
 	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}

@@ -16,12 +16,12 @@ static func pages(state)->Array:
   {"speaker":"RHEA","role":"rhea","expression":"concern","pose":"concern","sceneAction":"rhea_closing","text":"Wait. The slip has your name. The date is tomorrow."},
   {"speaker":"RECRUIT","role":"recruit","expression":"concern","text":callback},
   {"speaker":"FIELD RECORD","role":"","text":"Printed today. Date field: Tomorrow. Original preserved.","crisis_sequence":"time","music_cue":"vestigia_tomorrow"},
-  {"speaker":"VALE / COMMS","role":"vale","expression":"focused","pose":"talk","text":"We watched the paper print today. The date says tomorrow. A route can disagree about where someone arrives; now a record disagrees about when. That is evidence, not a prediction."},
-  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"Our trial had two destinations. This is a new kind of disagreement. Send me the printing timestamp, not the recruit’s name. I want a comparison I can reproduce."},
-  {"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"We're not sending a recruit through another doorway to see if a piece of paper was right. Preserve the record."},
-  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","text":"No one needs to cross a doorway to test this. Preserve the slip, leave its date alone. Tomorrow, compare it against an ordinary record that has no connection to your system."},
-  {"speaker":"JUNE","role":"june","expression":"relieved","pose":"talk","sceneAction":"episode_june","text":"Whatever tomorrow is, today I'm here. Let's have that lunch."},
-  {"speaker":"RHEA","role":"rhea","expression":"relieved","pose":"talk","sceneAction":"rhea_closing","text":"No one goes through another door alone. Not for a piece of paper."},
+  {"speaker":"VALE / COMMS","role":"vale","expression":"focused","pose":"talk","text":"I watched it print. Two places claimed the same door. Now two days claim the same person. That is evidence, not a prediction. I don't know how to contain this."},
+  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","illustration":"meridian-rao","text":"You know what my directors told me after I shut our trial down? That it was a fault in Directorate equipment. I can prove otherwise now. I need the time on that printout."},
+  {"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"You get the time, not the name. We're not sending a recruit anywhere just because a piece of paper says they'll be back tomorrow."},
+  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","illustration":"meridian-rao","text":"Agreed. But I am going to ask who put the trial back on the schedule. If the two systems disagree about people, I want the people who run them answering for it."},
+  {"speaker":"JUNE","role":"june","expression":"relieved","pose":"talk","sceneAction":"episode_june","text":"Whatever tomorrow is, today I'm here. Can we go outside? Just somewhere with the sky. I want to talk about something that isn't a doorway."},
+  {"speaker":"RHEA","role":"rhea","expression":"relieved","pose":"talk","sceneAction":"rhea_closing","text":"Yeah. I know a place. No one goes through another door alone. Tomorrow, we can all come back here together."},
   {"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. June is home. The original signal remains unexplained. You may continue exploring."}]
 
  for p in rows:
