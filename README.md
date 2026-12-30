@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.102 Alpha / FIELD INSTRUMENTS
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+Ordinary creature art and all authored battle animation frames now use smooth sampling rather than nearest-neighbor enlargement. Guided practice and ordinary quick techniques have a separate, non-overlapping contextual explanation area. The expanded technique/procedure screen gives focused actions their own inspector, with canonical affinity forecasts, actual PP, category, status/initiative effects and accessible descriptions. Specialized containment actions remain available at the right of the inspector. The actual combat rules are unchanged. Legitimate active Rhea evaluation saves now restore correctly, including turn, HP and stat-stage state. The previous save validator erroneously rejected the first rival encounter.
+
+Native source export contains all 5,003 prior active runtime members, with no missing path; 1,213 connected packed journey assertions and 91 packed UI and active-save assertions passed. This remains an alpha, with physical Windows and independent player acceptance outstanding.
+
 # AWEntities: IRREGULAR — 0.101 Alpha / FIELD CONTINUITY
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

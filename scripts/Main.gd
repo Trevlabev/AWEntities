@@ -4841,8 +4841,9 @@ func build_battle():
 	var named_boss=not State.Bosses.profile(b).is_empty()
 	enemy_view=image(battle_layer,boss_phase_texture(b),Vector2(242,68) if named_boss else Vector2(260,66),Vector2(236,105) if named_boss else Vector2(214,102))
 	if b.kind=="boss" and e.id=="AWE-064":enemy_view.set_meta("CarrierVariant",true)
-	if not State.Bosses.profile(b).is_empty():enemy_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	enemy_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(7,67),Vector2(218,105))
+	ally_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	enemy_view.pivot_offset=enemy_view.size*.5;ally_view.pivot_offset=ally_view.size*.5
 	configure_creature_pose(enemy_view,str(e.id));configure_creature_pose(ally_view,str(p.id))
 	battle_art(battle_layer,"incident-header",Vector2.ZERO,Vector2(480,24))
@@ -4926,7 +4927,8 @@ func hp_bar(parent:Control,p:Vector2,s:Vector2,h:float,maxhp:float)->ColorRect:
 func battle_button(text:String,p:Vector2,s:Vector2,cb:Callable)->Button:
 	var c=button(text,p,s,cb);decorate_command(c,"");battle_controls.add_child(c);return c
 func set_battle_detail(text:String):
-	if is_instance_valid(battle_detail):battle_detail.text=text
+	if is_instance_valid(battle_detail):
+		battle_detail.text=text;battle_detail.tooltip_text=text;battle_detail.accessibility_name=text
 func orc_row(parent:Control,affinities:Array,at:Vector2,node_name:String,extent:float=13.0,with_names:bool=true)->HBoxContainer:
 	var row=ORC.row(affinities,extent,with_names);row.name=node_name;row.position=at;parent.add_child(row);return row
 func battle_affinity_forecast(d:Dictionary)->Dictionary:
@@ -5019,14 +5021,13 @@ func configure_orc_move(c:Button,d:Dictionary,quick:bool=false,show_forecast:boo
 		c.set_meta("forecast_text",short)
 func battle_move_button(name:String,index:int,protocol=false,compact=false):
 	var d=state.move_details(name);if d.is_empty():return
-	var f=battle_affinity_forecast(d)
 	var short={"Observe":"Observe · research","Reconcile":"Reconcile · sync","Scan Field":"Scan Field · trace","Guard":"Guard · brace"}
 	if state.g.battle.get("episteme",false):
 		short.Observe="Observe · read";short["Scan Field"]="Scan Field · inspect"
-	var txt="Strain · NEUTRAL · RECOIL" if name=="Strain" else short.get(name,name) if protocol else "%s · %s · %s · %s/%s PP"%[name,d.type,"PHY" if d.kind=="physical" else "SP" if d.kind=="special" else "SUP",d.pp,d.max_pp]
-	var row_height=20.0 if protocol or compact else 24.0
-	var c=battle_button(txt,Vector2(9+(index%2)*234,(226 if protocol or compact else 236)+floor(index/2.0)*row_height),Vector2(228,row_height-1),func():battle_use("move",name))
-	configure_orc_move(c,d,false,not protocol)
+	var txt="Strain · recoil" if name=="Strain" else short.get(name,name) if protocol else ("%s · %s PP"%[name,d.pp] if compact else "%s · %s · %s/%s PP"%[name,d.type,d.pp,d.max_pp])
+	var at=Vector2(8+(index%2)*120,204+floor(index/2.0)*26) if compact else Vector2(8,204+index*20)
+	var c=battle_button(txt,at,Vector2(116,25) if compact else Vector2(237,19),func():battle_use("move",name))
+	configure_orc_move(c,d,compact,not protocol)
 func render_battle_controls(mode:String="commands"):
 	if state.g.battle==null or battle_animating:return
 	battle_menu_mode=mode
@@ -5049,7 +5050,7 @@ func render_battle_controls(mode:String="commands"):
 			var lesson_labels=["Observe · read response","Reconcile · build resonance","Guard · brace partner"]
 			for i in range(3):
 				var name=lesson_actions[i];var d=state.move_details(name)
-				var c=battle_button(lesson_labels[i],Vector2(8,204+i*20),Vector2(296,18),func():battle_use("move",name))
+				var c=battle_button(lesson_labels[i],Vector2(8,203+i*18),Vector2(296,17),func():battle_use("move",name))
 				c.name="Lesson_"+name;c.set_meta("move_id",name);c.set_meta("preferred_focus",name==calibration.next and not calibration.ready);c.disabled=not d.allowed
 				decorate_command(c,"protocol",GOLD if name==calibration.next else BureauTheme.STABLE if i<int(calibration.stage) else BureauTheme.STEEL,name==calibration.next)
 				c.add_theme_font_size_override("font_size",10);c.tooltip_text=move_hint(d)
@@ -5062,13 +5063,18 @@ func render_battle_controls(mode:String="commands"):
 				var f=battle_affinity_forecast(d)
 				var category="PHY" if d.kind=="physical" else "SP" if d.kind=="special" else "SUP"
 				var text="Strain\nNEUTRAL · RECOIL" if name=="Strain" else ("%s\n%s · %s · %s/%s PP"%[name,d.type,category,d.pp,d.max_pp]) if tall else "%s · %s PP"%[name,d.pp] if int(d.power)>0 else name+" · SUPPORT"
-				var row_height=26.0 if tall else 20.0
-				var c=battle_button(text,Vector2(8+(i%2)*149,204+floor(i/2.0)*row_height),Vector2(145,row_height-1),func():battle_use("move",name))
+				var row_height=24.0 if tall else 17.0
+				var c=battle_button(text,Vector2(8+(i%2)*149,203+floor(i/2.0)*row_height),Vector2(145,row_height-1),func():battle_use("move",name))
 				configure_orc_move(c,d,true);c.name="Quick_"+name.validate_node_name();c.set_meta("quick_move",name)
 		var guidance=calibration.prompt if not calibration.is_empty() else state.evaluation_guidance() if b.kind=="rival" else State.Phenomena.hint(b)
 		var signal_case=state.last_call_combat()
 		if not signal_case.is_empty():guidance=signal_case.hint
-		battle_detail=label(guidance if not guidance.is_empty() else "Select a technique or review its effect.",Vector2(9,257 if not calibration.is_empty() or state.battle_techniques(state.g.party[int(state.g.active)]).size()<=4 else 265),Vector2(295,30 if not calibration.is_empty() or state.battle_techniques(state.g.party[int(state.g.active)]).size()<=4 else 22),9,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
+		# Dedicated inspector: no command can sit beneath its readable text.
+		rect(battle_controls,Vector2(8,255),Vector2(296,31),Color("#151e25"))
+		rect(battle_controls,Vector2(8,255),Vector2(296,1),BureauTheme.DIVIDER)
+		battle_detail=label(guidance if not guidance.is_empty() else "Select a technique or review its effect.",Vector2(11,257),Vector2(290,28),8,PAPER)
+		battle_detail.name="QuickTechniqueInspector";battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_detail.max_lines_visible=3
+		battle_controls.add_child(battle_detail)
 		var choices=[["PROTOCOL","protocol",func():render_battle_controls("protocol")],["BIND","bind",func():render_battle_controls("bind")],["FIELD KIT","bind",func():render_battle_controls("items")],["PARTY","party",show_battle_switch],["DOSSIER","dossier",func():render_battle_controls("dossier")],["WITHDRAW","withdraw",func():battle_use("retreat","")],["TECHNIQUES","technique",func():render_battle_controls("techniques")],["LOG","dossier",func():render_battle_controls("log")]]
 		if b.trainer and calibration.is_empty():
 			choices[1]=["GUARD","protocol",func():battle_use("move","Guard")]
@@ -5105,20 +5111,27 @@ func render_battle_controls(mode:String="commands"):
 		var names=state.battle_techniques(state.g.party[int(state.g.active)]) if mode=="techniques" else ["Observe","Reconcile","Scan Field","Guard"]
 		if mode=="techniques":names=names.filter(func(n):return n!="Guard")
 		battle_controls.add_child(label("TECHNIQUES" if mode=="techniques" else "CONTAINMENT PROCEDURES",Vector2(12,190),Vector2(320,15),11,GOLD))
-		battle_button("BACK",Vector2(403,191),Vector2(68,20),func():render_battle_controls())
+		var inspector_back=battle_button("BACK",Vector2(403,191),Vector2(68,20),func():render_battle_controls());inspector_back.name="InspectorBack"
 		var field_hint=State.Phenomena.hint(b)
 		var calibration=state.training_details()
 		if not calibration.is_empty():field_hint=calibration.prompt
-		battle_detail=label(field_hint if mode=="protocol" and not field_hint.is_empty() else move_hint(state.move_details(names[0])) if not names.is_empty() else "No techniques available",Vector2(12,211 if mode=="protocol" or names.size()>4 else 205),Vector2(458 if mode=="protocol" or names.size()>4 else 380,14 if mode=="protocol" or names.size()>4 else 30),9,PAPER);battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_controls.add_child(battle_detail)
-		if mode=="protocol" and not field_hint.is_empty() and calibration.is_empty():
-			var field_tip=label(field_hint,Vector2(12,269),Vector2(455,17),9,GOLD);field_tip.name="PhenomenonGuidance";battle_controls.add_child(field_tip)
+		var special_procedure=mode=="protocol" and (not calibration.is_empty() or b.kind in ["last_call","astral_guardian","boss"])
+		var has_field_tip=mode=="protocol" and not field_hint.is_empty() and not special_procedure
+		var inspector_panel=rect(battle_controls,Vector2(250,204),Vector2(222,81),Color("#151e25"));inspector_panel.name="ExpandedInspectorPanel"
+		rect(battle_controls,Vector2(250,204),Vector2(1,81),BureauTheme.DIVIDER)
+		battle_controls.add_child(label("FOCUSED PROCEDURE" if mode=="protocol" else "TECHNIQUE INSPECTOR",Vector2(255,205),Vector2(146,13),9,GOLD))
+		var detail_height=44 if special_procedure or has_field_tip else 66
+		battle_detail=label(field_hint if mode=="protocol" and not field_hint.is_empty() else move_hint(state.move_details(names[0])) if not names.is_empty() else "No techniques available",Vector2(255,219),Vector2(211,detail_height),9,PAPER)
+		battle_detail.name="ExpandedTechniqueInspector";battle_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;battle_detail.max_lines_visible=4 if special_procedure or has_field_tip else 6;battle_controls.add_child(battle_detail)
+		if has_field_tip:
+			var field_tip=label(field_hint,Vector2(255,265),Vector2(211,20),8,GOLD);field_tip.name="PhenomenonGuidance";field_tip.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;field_tip.max_lines_visible=2;field_tip.tooltip_text=field_hint;battle_controls.add_child(field_tip)
 		for i in range(mini(6,names.size())):battle_move_button(names[i],i,mode=="protocol",names.size()>4)
 		if mode=="protocol" and not calibration.is_empty():
-			var finish=battle_button("FINISH LESSON  ·  "+str(calibration.stage)+"/3",Vector2(9,266),Vector2(462,19),func():battle_use("calibrate","complete"));finish.name="CalibrationComplete";finish.disabled=not calibration.ready;finish.tooltip_text=calibration.prompt;decorate_command(finish,"protocol",BureauTheme.STABLE,calibration.ready)
+			var finish=battle_button("FINISH LESSON  ·  "+str(calibration.stage)+"/3",Vector2(255,265),Vector2(211,19),func():battle_use("calibrate","complete"));finish.name="CalibrationComplete";finish.disabled=not calibration.ready;finish.tooltip_text=calibration.prompt;decorate_command(finish,"protocol",BureauTheme.STABLE,calibration.ready)
 		if mode=="protocol" and b.kind=="last_call":
 			var contract=state.last_call_combat()
 			battle_detail.text="CYCLES "+str(contract.cycles)+"/2 · "+contract.hint
-			var c=battle_button("RELEASE SIGNAL  ·  "+str(contract.cycles)+"/2",Vector2(9,266),Vector2(462,19),func():battle_use("last_call","release"));c.name="LastCallRelease";c.disabled=not contract.ready;decorate_command(c,"protocol",BureauTheme.STABLE,contract.ready)
+			var c=battle_button("RELEASE SIGNAL  ·  "+str(contract.cycles)+"/2",Vector2(255,265),Vector2(211,19),func():battle_use("last_call","release"));c.name="LastCallRelease";c.disabled=not contract.ready;decorate_command(c,"protocol",BureauTheme.STABLE,contract.ready)
 		if mode=="protocol" and b.kind=="astral_guardian":
 			var ready=state.guardian_ready()
 			var next=[]
@@ -5126,7 +5139,7 @@ func render_battle_controls(mode:String="commands"):
 			if not b.scanned:next.append("SCAN FIELD")
 			if not b.synced:next.append("RECONCILE")
 			battle_detail.text="Establish the reflection without pinning Phantaxis in place."
-			var c=battle_button("STABILIZE ANGLE" if ready else "NEXT: "+" + ".join(next),Vector2(9,266),Vector2(462,19),func():battle_use("guardian","stabilize"));c.name="GuardianStabilize";c.disabled=not ready;decorate_command(c,"protocol",BureauTheme.STABLE,ready)
+			var c=battle_button("STABILIZE ANGLE" if ready else "NEXT: "+" + ".join(next),Vector2(255,265),Vector2(211,19),func():battle_use("guardian","stabilize"));c.name="GuardianStabilize";c.disabled=not ready;decorate_command(c,"protocol",BureauTheme.STABLE,ready)
 		if mode=="protocol" and b.kind=="boss":
 			var evidence=state.carrier_protocol()
 			var first_phase=int(b.phase)==1
@@ -5140,8 +5153,10 @@ func render_battle_controls(mode:String="commands"):
 			if not b.synced:steps.append("RECONCILE")
 			var caption=("ISOLATE CARRIER" if first_phase else "SEPARATE SIGNAL")+" · "+str(evidence.count)+"/3 FINDINGS"
 			if evidence.count==3 and not enabled and not steps.is_empty():caption="NEXT: "+" + ".join(steps)
-			var c=battle_button(caption,Vector2(9,266),Vector2(462,19),func():battle_use("carrier",procedure));c.disabled=not enabled;c.tooltip_text=guidance
+			var c=battle_button(caption,Vector2(255,265),Vector2(211,19),func():battle_use("carrier",procedure));c.disabled=not enabled;c.tooltip_text=guidance
 			c.set_meta("carrier_protocol",true);decorate_command(c,"protocol",BureauTheme.STABLE,enabled)
+		# Keep the full Back affordance above the neutral inspector backdrop.
+		battle_controls.move_child(inspector_back,battle_controls.get_child_count()-1)
 		return
 	if mode=="dossier":
 		var e=state.data.entities[b.enemy.id];var d=state.bind_details("Standard")

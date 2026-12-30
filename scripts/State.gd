@@ -4344,7 +4344,7 @@ func load_case(path=SAVE_PATH)->bool:
 				var value=cond.drowse_until[key]
 				if key not in allowed_keys or not (value is int or value is float) or value!=int(value) or value<0 or value>int(b.turn)+3:return false
 			if b.has("stages"):
-				if not b.has("initiative") or not b.kind in ["wild","rival_rematch"] or not b.stages is Dictionary:return false
+				if not b.has("initiative") or not b.kind in ["wild","rival_rematch","rival"] or not b.stages is Dictionary:return false
 				for key in b.stages:
 					if key not in allowed_keys or not Rules.stage_record_valid(b.stages[key]):return false
 			if b.has("deferred"):
