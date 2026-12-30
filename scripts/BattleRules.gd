@@ -1,4 +1,5 @@
 extends RefCounted
+const Bosses=preload("res://scripts/BossEscalation.gd")
 # Deterministic, read-only combat rules. State alone commits health, PP, timers,
 # evidence, inventory, turns, and encounter resolution.
 const Difficulty=preload("res://scripts/DifficultyRules.gd")
@@ -149,7 +150,7 @@ static func player_multiplier(data:Dictionary,p:Dictionary,b:Dictionary,name:Str
 	if timer(b,"enemy_guard")>0 and ef!="guard_break" and not (Difficulty.advanced(b) and ef in ["suppress","pierce"]):mult*=.62
 	if timer(b,"player_suppression")>0:mult*=.85
 	if timer(b,"player_fear")>0:mult*=.8
-	return mult*Phenomena.damage_scale(b,name,m)
+	return mult*Phenomena.damage_scale(b,name,m)*(Bosses.OPENING_DAMAGE if b.get("boss_tactics",false) and b.get("boss_opening",false) and int(m.get("power",0))>0 else 1.0)
 static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,name:String,kind:String)->Dictionary:
 	var en=data.entities[b.enemy.id];var hit=damage(data,b.enemy,p,data.moves[name],b.field,b.kind=="training",b)
 	var surge=kind=="surge";var factor=1.7 if surge else .75 if kind=="test" else 1.3 if kind=="pounce" else 1.0
@@ -166,7 +167,9 @@ static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,na
 		mult*=1.5 if enemy_effect=="consume_mark" else 1.18
 	if enemy_effect=="guard_break" and brace:mult/=maxf(.01,shield)
 	var condition=b.get("conditions",{}).get("major",{}).get("player:"+str(p.get("specimen_id","")),{})
-	var amount=maxi(2,roundi(hit.amount*.62*factor*mult*Difficulty.incoming_scale(b)*condition_damage_scale(condition)))
+	var boss_pressure=1.0
+	if b.get("boss_tactics",false):boss_pressure=1.1 if b.difficulty=="Operational" else 1.2 if b.difficulty=="Critical" else 1.0
+	var amount=maxi(2,roundi(hit.amount*.62*factor*mult*Difficulty.incoming_scale(b)*boss_pressure*condition_damage_scale(condition)))
 	if b.get("item_brace",false):amount=maxi(1,roundi(amount*.5))
 	return {"amount":amount,"mult":hit.mult,"first":first}
 

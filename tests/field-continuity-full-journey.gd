@@ -111,6 +111,7 @@ func run():
 			look(s,row[0]);ck(s.commit_witness_interview(row[0],row[1]).pages.size()>0,"record actual guest testimony "+str(row))
 		var offer=look(s,"benediction");ck(offer.kind=="carrierFieldOffer" and s.g.battle==null,"actual prepared field intervention offered outside battle")
 		if entry[0]=="AWE-004":ck(s.save_case("user://return-carrier-field.json"),"actual carrier intervention fixture")
+		ck(s.save_case("user://return-carrier-field-"+entry[0]+".json"),"earned carrier-field per-starter record")
 		ck(not s.carrier_field_action("remove").ok and s.g.returnSpine.carrier_steps.is_empty(),"wrong evidence does not commit")
 		var active_before=unit_xp(s.g.party[0]);var bench_before=unit_xp(s.g.party[1])
 		for choice in ["letter","recording","refuge"]:ck(s.carrier_field_action(choice).ok,"actual carrier finding "+choice)
@@ -174,6 +175,7 @@ func run():
 		ck(not s.start_tribunal_battle().has("kind"),"cannot trigger guardian without proven relation");s.g.astralTopology.tribunal=prior
 		ck(look(s,"tribunal-guardian").kind=="tribunalGuardianOffer","actual guardian route choice")
 		if entry[0]=="AWE-004":ck(s.save_case("user://return-tribunal-guardian.json"),"actual guardian offer fixture")
+		ck(s.save_case("user://return-tribunal-guardian-"+entry[0]+".json"),"earned tribunal-guardian per-starter record")
 		if entry[0]=="AWE-007":
 			ck(s.start_tribunal_battle().kind=="battle","actual guardian battle admitted")
 			ck(s.g.battle!=null and s.g.battle.kind=="astral_guardian","native guardian")
@@ -283,6 +285,7 @@ func run():
 		look(s,"dark-june-platform");ck(look(s,"dark-speaker").kind=="darkResolution","actual informed choice for confrontation")
 		ck(not s.resolve_dark("silence").ok,"cannot bypass prepared circuit procedure")
 		if entry[0]=="AWE-004":ck(s.save_case("user://return-platform-prepared.json"),"actual platform prepared fixture")
+		ck(s.save_case("user://return-platform-prepared-"+entry[0]+".json"),"earned platform-prepared per-starter record")
 		if entry[0]=="AWE-007":
 			ck(s.resolve_dark("confront").ok and s.g.battle.kind=="dark_guardian","actual Broadcastor fight")
 			if not fight(s,"darkFiled"):continue

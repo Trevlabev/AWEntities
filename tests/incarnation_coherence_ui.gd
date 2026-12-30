@@ -52,10 +52,12 @@ func run():
  ck(actor.get_meta("KinesisAction","")=="recovery","new recovery actually used")
  await create_timer(.25).timeout;m.battle_animating=false
  ck(actor.get_meta("KinesisAction","")=="idle" and state.portable_record()==saved,"gesture restores idle and never commits")
- m.battle_use("move","Tessellate");await create_timer(.05).timeout
+ var technique="Recursive Strike"
+ ck(state.move_details(technique).allowed and state.move_details(technique).type=="Patterned","actual equipped Patterned action in earned fixture")
+ m.battle_use("move",technique);await create_timer(.05).timeout
  ck(m.battle_animating and m.battle_effects.find_children("CoherenceAffinityEffect","TextureRect",true,false).size()==1,"actual committed action uses charge visualization")
  ck(m.action_audio.stream!=null and m.action_audio.stream.resource_path.ends_with("patterned_charge.wav"),"actual committed technique sound")
- var committed=state.portable_record();m.battle_use("move","Tessellate")
+ var committed=state.portable_record();m.battle_use("move",technique)
  ck(state.portable_record()==committed,"duplicate input blocked")
  for tick in range(150):
   if not m.battle_animating:break

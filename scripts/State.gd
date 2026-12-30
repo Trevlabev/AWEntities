@@ -1640,7 +1640,7 @@ func start_tribunal_battle()->Dictionary:
 	if not astral_expanded() or g.map!="astral_tribunal" or not nearby("tribunal-guardian") or not AstralTopology.guardian_open(g) or g.battle!=null or g.liminalChapter.guardian!=null:return {}
 	if not begin_battle("AWE-110","astral_guardian","Astral Interference",true):return note("Recover a conscious partner before approaching Phantaxis.")
 	g.astralTopology.guardian_steps=[]
-	return {"kind":"battle","pages":[{"speaker":"THE UNCOUNTED","role":"","text":"<THE WITNESS / THE ANGLE. MAKE YOUR CLAIM.>"},{"speaker":"RHEA / COMMS","role":"rhea","text":"Remember the lens? Its shadow can lie about where it is. Watch the body. Don't chase the reflection."}],"message":"Phantaxis manifests.","music_cue":"astral_guardian"}
+	return {"kind":"battle","pages":[{"speaker":"THE UNCOUNTED","role":"","text":"<THE WITNESS / THE ANGLE. MAKE YOUR CLAIM.>"},{"speaker":"RHEA / COMMS","role":"rhea","text":"Remember the lens? Its shadow can lie about where it is. Watch the body. When a mirror ward starts forming, Observe the real angle to expose it."}],"message":"Phantaxis manifests.","music_cue":"astral_guardian"}
 func guardian_ready()->bool:
 	var b=g.battle
 	return b!=null and b.kind=="astral_guardian" and b.observed and b.scanned and b.synced
@@ -1886,7 +1886,7 @@ func resolve_dark(choice:String)->Dictionary:
 	if choice=="confront":
 		if not begin_battle("AWE-039","dark_guardian","Broadcast Interference",true):return {"ok":false}
 		if dark_expanded():g.darkTopology.intervention=[]
-		var r=realm_page("JUNE","june",["There. It's curled around the loudspeaker. I hate that sound. Please don't let it get between us and the door."])
+		var r=realm_page("JUNE","june",["There. It's curled around the loudspeaker. I hate that sound. Please don't let it get between us and the door. When it announces a false departure, Observe where it really comes from."])
 		r.kind="battle";r.ok=true;return r
 	if not flag("darkSignal") or g.credits>99999965:return {"ok":false}
 	g.flags.darkFiled=true;g.realmChoices.dark="silence";g.credits+=35
@@ -2960,7 +2960,7 @@ func start_carrier_combat()->Dictionary:
 	if not begin_battle("AWE-064","boss","Broadcast Interference",true):return note("Recover your partners before approaching the carrier.")
 	g.returnSpine.carrier_steps=[]
 	var r=dialogue("benediction");r.kind="battle";r.pages=liminal_pages("m.confront") if liminal_strict() else climax_definition.opening.duplicate(true)+r.pages
-	if carrier_protocol().count==3:r.pages.append({"speaker":"AGENT RHEA","role":"rhea","sceneAction":"rhea_carrier","pose":"talk","text":"Your three experiments tell us which signal belongs to the room. Observe, scan and reconcile to isolate the intruder. You don’t have to attack to make it show itself."})
+	if carrier_protocol().count==3:r.pages.append({"speaker":"AGENT RHEA","role":"rhea","sceneAction":"rhea_carrier","pose":"talk","text":"Your three experiments tell us which signal belongs to the room. Observe, Scan Field and Reconcile to separate it without attacking. If you choose combat, Scan Field breaks its ward or reconstruction and exposes a weak point."})
 	if g.antechamber=="filed":r.pages.push_front({"speaker":"NOOR","role":"occupant","pose":"concern","sceneAction":"noor_concern","text":"You found the note? We meant to leave. I can hear our old promises playing back in the walls. Please make it possible for us to choose again."})
 	if g.midpointChoice!=null:r.pages.push_front({"speaker":"FIELD TRANSCRIPT","role":"rhea","pose":"concern","text":midpoint_definition.choices[g.midpointChoice].boss})
 	if g.observations.has("interview-inez-future") and g.observations.has("interview-cal-silence"):
@@ -3196,7 +3196,8 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_l
 		var signature=Progression.signature(data,id)
 		if data.moves.has(signature) and not e.moves.has(signature):e.moves.append(signature)
 	g.battle={"enemy":e,"trainer":trainer,"kind":kind,"field":field,"turn":0,"observed":false,"synced":false,"suppressed":false,"guard":false,"scanned":false,"repeat":false,"last":"","marked":false,"feared":false,"charging":false,"status":Rules.STATUSES.duplicate(true),"difficulty":g.difficulty,"recent_repeat":false, "first_hits":[],"enemy_queue":[],"opponent_count":1,"opponent_index":0,"defeated":[],"phase":1,"phase_cap":2 if chapter_boss else 1,"modern":chapter_boss and kind!="boss"}
-	if chapter_boss:g.battle.escalation=true
+	if chapter_boss:
+		g.battle.escalation=true;g.battle.boss_tactics=true;g.battle.boss_opening=false
 	g.battle.xp_members=g.party.map(func(u):return str(u.specimen_id))
 	g.battle.xp_participants=[str(g.party[active].specimen_id)]
 	g.battle.xp_share=g.xpShare
@@ -3234,9 +3235,13 @@ func advance_opponent(b:Dictionary)->Dictionary:
 	b.last="";b.recent_repeat=false;learn(str(b.enemy.id))
 	note("Rhea withdraws "+data.entities[prior].name+" and sends "+data.entities[b.enemy.id].name+".")
 	return {"ok":true,"opponent_changed":true,"enemy_action":"switch","previous":prior,"next":b.enemy.id}
+# Old suspended fights keep their original half-health phase trigger.
+func carrier_phase_threshold(b:Dictionary)->bool:
+	return b.kind=="boss" and int(b.phase)==1 and not b.get("boss_tactics",false) and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt)
 func shift_boss_phase(b:Dictionary,reconstitute=false)->Dictionary:
 	var profile=Bosses.profile(b)
 	b.phase=2;b.charging=true;b.modern=true;b.turn+=1
+	if b.has("boss_opening"):b.boss_opening=false
 	if b.has("enemy_last_move"):b.enemy_last_move=""
 	if reconstitute and b.get("escalation",false) and not profile.is_empty():
 		var previous_combat_id=str(b.enemy.get("combat_id","opponent0"));clear_enemy_condition(b,b.enemy)
@@ -3356,6 +3361,7 @@ func prepare_turn(b:Dictionary,power:int=0):
 	for k in ["player_suppression","player_fear"]:b.status[k]=maxi(0,int(b.status[k])-1)
 	if power>0:
 		b.status.mark=0;b.status.enemy_guard=0
+		if b.has("boss_opening"):b.boss_opening=false
 func age_enemy_status(b:Dictionary,damage_dealt=false):
 	if not Rules.modern(b):
 		if b.get("adversary",false) and damage_dealt:b.status.player_mark=0
@@ -3654,13 +3660,29 @@ func finish_round(b:Dictionary,round_id:int,initial_phase:int,p:Dictionary,e:Dic
 	if int(g.party[int(g.active)].hp)==0:
 		result=resolve_active_faint(b,result)
 		if result.get("lost",false):return result
-	if int(b.enemy.hp)==0 or (int(b.get("phase",1))==1 and b.get("escalation",false) and b.kind=="boss" and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt)):
+	if int(b.enemy.hp)==0 or (b.get("escalation",false) and carrier_phase_threshold(b)):
 		var end:Dictionary
 		if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty():end=shift_boss_phase(b,true)
 		else:
 			learn(str(b.enemy.id),0 if b.get("episteme",false) else 1);end=advance_opponent(b)
 		result.merge(end,true)
 	return result
+func boss_counter_read(b:Dictionary,plan:Dictionary)->bool:
+	return b.get("boss_tactics",false) and plan.get("opening",false) and not str(plan.get("counter","")).is_empty() and b.last==str(plan.counter)
+func boss_guidance()->String:
+	var b=g.battle
+	if b==null or not b.get("boss_tactics",false):return ""
+	var plan=enemy_intent()
+	var counter=str(plan.get("counter",""))
+	if b.get("boss_opening",false):return "Opening exposed: next damaging hit +65%."
+	if not counter.is_empty():
+		if plan.kind=="recover":return "Scan Field prevents healing and exposes the carrier."
+		if plan.kind=="ward":return counter+" prevents the ward and exposes an opening."
+		if plan.kind=="reframe":return "Observe the real signal; don't follow the false departure."
+	if plan.kind=="surge":return "Surge incoming. Disrupt interrupts; Guard braces." if move_details_legal(g.party[int(g.active)],"Disrupt") else "Surge incoming. Guard braces."
+	if plan.kind=="charge":return "Charging now. Attack or prepare to Guard."
+	if plan.kind=="settle":return "Resonance established. You can resolve peacefully."
+	return "Read the intent; pick a technique or Guard."
 func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=data.entities[enemy.id]
 	if b.kind=="rival":
@@ -3691,25 +3713,35 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 		return {"ok":true,"enemy_action":"settle","enemy_response":str(plan.caption)}
 	if intent=="ward":
 		var blocked=Rules.timer(b,"suppression")>0 or (not str(plan.get("counter","")).is_empty() and b.last==plan.counter)
+		var opening=boss_counter_read(b,plan)
+		if opening:b.boss_opening=true;b.status.enemy_guard=0
 		if not blocked:b.status.enemy_guard=1
 		b.charging=false;b.turn+=1;age_enemy_status(b)
-		note(msg+(" · The ward cannot form." if blocked else " · Opposition establishes a ward."))
-		return {"ok":true,"enemy_action":"ward_blocked" if blocked else "ward"}
+		note(msg+(" · Ward prevented; opening exposed." if opening else " · The ward cannot form." if blocked else " · Opposition establishes a ward."))
+		return {"ok":true,"enemy_action":"ward_blocked" if blocked else "ward","boss_opening":opening}
 	if intent in ["reframe","reconnect"]:
 		var counter="Observe" if intent=="reframe" else "Scan Field"
 		var blocked=Rules.timer(b,"suppression")>0 or b.last==counter
+		var opening=boss_counter_read(b,plan)
+		if opening:b.boss_opening=true
 		if not blocked:
+			if plan.get("fear",false):b.status.player_fear=2
 			if intent=="reframe":b.observed=false;b.synced=false
 			else:b.scanned=false
 		b.charging=false;b.turn+=1;age_enemy_status(b)
-		note(msg+(" · "+counter+" protects the established reading." if blocked else " · The outline shifts; observe again." if intent=="reframe" else " · Roots reconnect; scan again."))
-		return {"ok":true,"enemy_action":intent+("_blocked" if blocked else "")}
+		note(msg+(" · False signal identified; opening exposed." if opening else " · "+counter+" protects the established reading." if blocked else " · False departure causes fear; damage reduced." if plan.get("fear",false) else " · The outline shifts; observe again." if intent=="reframe" else " · Roots reconnect; scan again."))
+		return {"ok":true,"enemy_action":intent+("_blocked" if blocked else ""),"boss_opening":opening,"false_departure":plan.get("fear",false) and not blocked}
 	if intent=="recover":
 		var mapped=Phenomena.id(b)=="AWE-013" and b.scanned
-		var restored=0 if Rules.timer(b,"suppression")>0 or mapped else mini((12 if b.difficulty=="Critical" else 10 if b.difficulty=="Operational" else 8) if Phenomena.id(b)=="AWE-013" and Phenomena.revised(b) else 8 if Phenomena.id(b)=="AWE-013" else 5,int(b.enemy.maxHp-b.enemy.hp))
+		var opening=boss_counter_read(b,plan)
+		if opening:b.boss_opening=true
+		var capacity=5
+		if Phenomena.id(b)=="AWE-013":capacity=(12 if b.difficulty=="Critical" else 10 if b.difficulty=="Operational" else 8) if Phenomena.revised(b) else 8
+		if plan.has("restore"):capacity=int(plan.restore)
+		var restored=0 if Rules.timer(b,"suppression")>0 or mapped or opening else mini(capacity,int(b.enemy.maxHp-b.enemy.hp))
 		b.enemy.hp+=restored;b.charging=false;b.turn+=1;age_enemy_status(b)
-		note(msg+(" · Network restoration +"+str(restored)+" HP." if restored>0 else " · Mapped roots cannot regenerate." if mapped else " · Suppression prevents reconstruction."))
-		return {"ok":true,"enemy_action":"recover","recovery_attempt":true,"enemy_healed":restored}
+		note(msg+(" · Reconstruction prevented; opening exposed." if opening else " · Network restoration +"+str(restored)+" HP." if restored>0 else " · Mapped roots cannot regenerate." if mapped else " · Suppression prevents reconstruction."))
+		return {"ok":true,"enemy_action":"recover","recovery_attempt":true,"enemy_healed":restored,"boss_opening":opening}
 	if intent=="charge":
 		if Phenomena.revised(b) and Phenomena.id(b)=="AWE-037" and Rules.timer(b,"suppression")>0:
 			b.charging=false;b.turn+=1;age_enemy_status(b);note(msg+" · The carrier cannot tune under suppression.");return {"ok":true,"enemy_action":"interrupted"}
@@ -3921,6 +3953,7 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		learn(e.id,0 if b.get("episteme",false) else 1);prepare_turn(b);break_technique_chain(b);var rejection=enemy_turn("Anchor rejected. Change your approach." if b.get("episteme",false) else "Anchor rejected. Research advanced",false,announced);rejection.binding_chance=chance;rejection.binding_aligned=aligned;return rejection
 	if kind!="move" or not data.moves.has(arg) or not move_details(arg).get("allowed",false):return {"ok":false}
 	if condition_skip(b,p,false):
+		if b.get("boss_tactics",false):break_technique_chain(b)
 		var before_enemy=int(b.enemy.hp)
 		var skipped=finish_attack_turn(b,"Your partner drowses.",false,announced,pre)
 		skipped.player_action_skipped=true;skipped.player_damage=0;skipped.enemy_hp_after_player=before_enemy;return skipped
@@ -4003,10 +4036,10 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		# healing for the exhausted partner, even on a simultaneous KO.
 		g.active=backup;mark_battle_participant(b,backup);b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
 		if b.has("calibration_step"):b.calibration_step=0
-	if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty() and (b.enemy.hp==0 or (b.kind=="boss" and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt))):
+	if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty() and (b.enemy.hp==0 or carrier_phase_threshold(b)):
 		response=shift_boss_phase(b,true)
 	elif b.enemy.hp==0:learn(e.id,0 if b.get("episteme",false) else 1);response=advance_opponent(b)
-	elif b.kind=="boss" and int(b.get("phase",1))==1 and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt):response=shift_boss_phase(b)
+	elif carrier_phase_threshold(b):response=shift_boss_phase(b)
 	elif strain and p.hp==0:
 		b.turn+=1;age_enemy_status(b);note("Strain exhausted the active partner. A conscious partner steps forward.")
 		response={"ok":true,"enemy_action":"none","enemy_damage":0}
@@ -4419,6 +4452,8 @@ func load_case(path=SAVE_PATH)->bool:
 		if not b.has("phase"):b.phase=1;b.phase_cap=2 if b.kind=="boss" else 1
 		if not (b.phase is int or b.phase is float) or not (b.phase_cap is int or b.phase_cap is float) or b.phase!=int(b.phase) or b.phase_cap!=int(b.phase_cap):return false
 		if b.has("escalation") and (not b.escalation is bool or not b.escalation or Bosses.profile(b).is_empty()):return false
+		if b.has("boss_tactics") and (not b.boss_tactics is bool or not b.boss_tactics or not b.get("escalation",false) or not b.get("boss_opening") is bool):return false
+		if b.has("boss_opening") and not b.get("boss_tactics",false):return false
 		var expected_cap=2 if b.kind=="boss" or b.get("escalation",false) else 1
 		if int(b.phase)<1 or int(b.phase)>int(b.phase_cap) or int(b.phase_cap)!=expected_cap:return false
 		b.phase=int(b.phase);b.phase_cap=int(b.phase_cap)

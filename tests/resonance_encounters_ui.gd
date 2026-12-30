@@ -17,6 +17,9 @@ func run():
 	check(m.state.g.battle==null and m.state.flag("rivalRematch"),"actual final battle resolution")
 	m.close_panel();m.state.begin_battle("AWE-064","boss","Broadcast Interference",true);m.state.g.battle.enemy.hp=25;m.show_battle();await process_frame
 	await m.battle_use("move","Strike");await process_frame
+	check(m.state.g.battle.phase==1,"former half health no longer skips the first form")
+	m.state.g.battle.enemy.hp=1
+	await m.battle_use("move","Strike");await process_frame
 	check(m.state.g.battle.phase==2 and m.battle_layer.find_children("*","Label",true,false).any(func(n):return n.text.contains("PHASE 2/2")),"boss transformation presents actual new phase")
 	check(m.battle_layer.find_children("*","Label",true,false).any(func(n):return n.text.contains("DEAD AIR")),"specific surge preview is visible")
 	await m.battle_use("move","Disrupt");await process_frame

@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.106 Alpha / COUNTERPLAY
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+Each of the three chapter bosses has a visible, actionable weakness in both forms. Scan Field interrupts Channel Zero's borrowed-signal ward or reconstruction; Observe exposes Phantaxis's false reflection and Broadcastor's misleading departure announcement. Reading a real weakness grants a one-hit +65% damage opening, calculated by the same native damage rule as the technique inspector. The active counter appears directly on the command deck; the persistent cue and effects communicate what actually occurred. Ignoring Broadcastor's false announcement can impose Fear. Guard and Disrupt remain valuable against telegraphed surges.
+
+Channel Zero now requires the complete first form to be resolved in combat (60 HP), then returns with a full 50 HP second form. Existing suspended boss records retain the prior mechanics and original second-form reserve. Other chapter boss health reserves remain unchanged; beyond Standard, new Operational and Critical bosses apply 10% and 20% extra incoming pressure respectively. All existing alternate evidence-based peaceful resolutions, narrative consequences, visual assets, soundtrack and durable state authority remain intact. The actual full-episode journey and separate story-authorized boss paths are regression-tested; this is not a claim of independent player acceptance.
+
 # AWEntities: IRREGULAR — 0.105 Alpha / FIELD INITIATION
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

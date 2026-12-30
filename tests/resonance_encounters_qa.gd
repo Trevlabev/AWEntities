@@ -21,9 +21,12 @@ func run():
 	check(result.won and result.xp==12 and result.credits==15 and restored.flag("rivalRematch"),"full opposing party awards combined reward exactly once")
 	check(not restored.begin_rival_rematch(),"completed rematch cannot be farmed")
 	s.g.battle=null;s.begin_battle("AWE-064","boss","Broadcast Interference",true);b=s.g.battle
-	b.enemy.hp=25;var prior=int(s.g.party[0].hp)
+	b.enemy.hp=25
 	result=s.action("move","Strike")
-	check(result.phase_shift and b.phase==2 and b.charging and s.g.party[0].hp==prior,"boss health threshold announces new phase without automatic damage")
+	check(result.ok and not result.get("phase_shift",false) and b.phase==1,"complete first form remains in combat at former half-health threshold")
+	b.enemy.hp=1;var prior=int(s.g.party[0].hp)
+	result=s.action("move","Strike")
+	check(result.get("phase_shift",false) and b.phase==2 and b.charging and s.g.party[0].hp==prior,"first form depleted; announces second phase without automatic damage")
 	check(s.enemy_intent().kind=="surge" and s.enemy_intent().move=="Dead Air","phase two forecast names true surge")
 	result=s.action("move","Disrupt")
 	check(result.enemy_action=="interrupted" and not b.charging and b.phase==2,"player can interrupt phase two attack")

@@ -3507,7 +3507,7 @@ func show_field_manual():
 func show_controls_manual():
 	show_panel("FIELD MANUAL / CONTROLS","MOVE: WASD, arrow keys, controller left stick or D-pad. Click a reachable floor tile to walk there. Hold Shift or the left shoulder for faster travel.\n\nINTERACT: E, Space, Enter or controller A. Click the visible person, object or exit to approach and interact. A nearby action appears at the bottom of the field screen.\n\nGUIDE: G, left-stick click or the Guide button. The path marks the nearest known objective; it never moves or interacts for you. J opens the Case File. L opens the Local Map. Escape, Tab or Start opens the terminal.\n\nWith a partner, P opens Party, Q or X uses its field ability, and V or the right shoulder projects when available. In battle, focus an action to inspect its cost and effect before committing. The next enemy intent is shown above the commands.",[["GROWTH",show_field_manual],["TECHNIQUES",show_tactical_manual],["RETURN TO TERMINAL",show_menu]])
 func show_tactical_manual():
-	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s announced response; suppression interrupts a gathering surge. Ordinary opponents have limited technique PP too. Trained opponents prioritize knockouts and useful conditions; wild opponents vary their approach. Marking a target improves your next damaging technique. Patterned and Light techniques learned at levels 6 and 8 offer a setup followed by a 50% mark-consuming hit. Telekinetic techniques interrupt or exploit charges; Entropy and Paradox learn ward breakers. Mold can establish colonization and heal from it; Dream can make an ordinary foe drowse once, and Altered can fracture a target. A major condition cannot stack with another. The technique inspector tells you when those conditions are present. Darkness may disorient, Threshold can temporarily anchor a partner, and Entropy can cause dissolution. Hit chance is displayed before committing a technique; the result is committed once, including misses and PP. Art can recompose adverse effects; Astral can brace and clear its current major condition; Memetic interrupts a detected repeating signal; Paranatural gains force in an anomalous field. Temporal techniques can schedule one hit on a target for the end of its next active round. Switching delays the event; Chronal Shelter cancels it while bracing. The pending HP and timing are displayed above the battlefield. Equip learned techniques in Party before entering combat.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate the attacker, including an exhausted opponent. Withdraw, switch or recover instead when possible. For ordinary containment, weaken the target and choose a compatible anchor; deliberate field research is separate. Special manifestations may require an observed relation.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
+	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s announced response; suppression interrupts a gathering surge. Ordinary opponents have limited technique PP too. Trained opponents prioritize knockouts and useful conditions; wild opponents vary their approach. Marking a target improves your next damaging technique. Patterned and Light techniques learned at levels 6 and 8 offer a setup followed by a 50% mark-consuming hit. Telekinetic techniques interrupt or exploit charges; Entropy and Paradox learn ward breakers. Mold can establish colonization and heal from it; Dream can make an ordinary foe drowse once, and Altered can fracture a target. A major condition cannot stack with another. The technique inspector tells you when those conditions are present. Darkness may disorient, Threshold can temporarily anchor a partner, and Entropy can cause dissolution. Hit chance is displayed before committing a technique; the result is committed once, including misses and PP. Art can recompose adverse effects; Astral can brace and clear its current major condition; Memetic interrupts a detected repeating signal; Paranatural gains force in an anomalous field. Temporal techniques can schedule one hit on a target for the end of its next active round. Switching delays the event; Chronal Shelter cancels it while bracing. The pending HP and timing are displayed above the battlefield. Equip learned techniques in Party before entering combat.\n\nAgainst a major manifestation, watch the persistent tactical cue. A labelled counter is available directly on the command deck when the opponent exposes a readable weakness. Correct procedures avert the announced ward, reconstruction or false signal and open the next damaging hit for +65% damage. An opening is consumed by that successful hit, not by inspecting a technique. Surges can still be interrupted with Disrupt or reduced by Guard. You can still choose evidence-based resolutions when available.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate the attacker, including an exhausted opponent. Withdraw, switch or recover instead when possible. For ordinary containment, weaken the target and choose a compatible anchor; deliberate field research is separate. Special manifestations may require an observed relation.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
 func show_local_map():
 	if not running or state.g.battle!=null or state.elevator_in_transit() or state.lab_intro_pending():return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldMapTerminal"
@@ -4986,6 +4986,7 @@ func build_battle():
 		badge.name="Stages"+side.capitalize();badge.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;badge.tooltip_text=badge.text;badge.accessibility_name=badge.text;battle_layer.add_child(badge)
 	var field_state=state.encounter_field()
 	if field_state.get("dampened",false):statuses.append("FIELD DAMPED "+str(field_state.remaining))
+	if b.get("boss_opening",false):statuses.append("OPENING +65%")
 	var major=state.encounter_conditions()
 	for side in ["player","enemy"]:
 		var rec=major.get(side,{})
@@ -4995,11 +4996,14 @@ func build_battle():
 	rect(battle_layer,Vector2(0,173),Vector2(480,14),Color("#152127ed"))
 	var forecast=label("INTENT  /  "+state.forecast(),Vector2(8,174),Vector2(247 if not statuses.is_empty() else 464,12),9,GOLD);forecast.name="EnemyIntent";forecast.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;forecast.tooltip_text=forecast.text;forecast.accessibility_name=forecast.text;battle_layer.add_child(forecast)
 	var tele=coherence_presentation.telegraph(b,state.enemy_intent())
+	var boss_cue=state.boss_guidance()
+	if not boss_cue.is_empty():
+		tele={"cue":boss_cue}
 	if not tele.is_empty():
 		forecast.tooltip_text=str(tele.cue);forecast.accessibility_name=forecast.text+" / "+str(tele.cue)
 		rect(battle_layer,Vector2(170,72),Vector2(140,34),Color("#14202aee"))
 		rect(battle_layer,Vector2(170,72),Vector2(140,1),Color("#b99762"))
-		var guidance=label(str(tele.cue),Vector2(174,74),Vector2(132,30),9,Color("#f2dfb5"));guidance.name="BossTacticalCue";guidance.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;guidance.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;battle_layer.add_child(guidance)
+		var guidance=label(str(tele.cue),Vector2(174,74),Vector2(132,30),9,Color("#f2dfb5"));guidance.name="BossTacticalCue";guidance.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;guidance.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;guidance.tooltip_text=guidance.text;guidance.accessibility_name=guidance.text;battle_layer.add_child(guidance)
 	if b.kind=="rival" and tele.is_empty():
 		var lesson=state.evaluation_guidance()
 		if not lesson.is_empty():
@@ -5092,6 +5096,7 @@ func move_hint(d:Dictionary)->String:
 		initiative_tip=" · Priority +"+str(d.get("priority",0)) if int(d.get("priority",0))>0 else ""
 		if not str(d.get("order_hint","")).is_empty():initiative_tip+=" · "+str(d.order_hint)
 	if int(d.power)>0:
+		if state.g.battle!=null and state.g.battle.get("boss_opening",false):initiative_tip+=" · OPENING +65%"
 		return "%s / %s · %s PWR · %s%s\n%s · %s%s"%[d.type,category,d.power,f.caption," · "+str(d.get("accuracy",100))+"% HIT" if int(d.get("accuracy",100))<100 else "",pp,move_effect_text(d)+initiative_tip,(" · "+status) if not status.is_empty() else ""]
 	return "%s · %s · %s%s"%[category,pp,move_effect_text(d),(" · "+status) if not status.is_empty() else ""]
 func configure_orc_move(c:Button,d:Dictionary,quick:bool=false,show_forecast:bool=true):
@@ -5165,6 +5170,7 @@ func render_battle_controls(mode:String="commands"):
 				var c=battle_button(text,Vector2(8+(i%2)*149,203+floor(i/2.0)*row_height),Vector2(145,row_height-1),func():battle_use("move",name))
 				configure_orc_move(c,d,true);c.name="Quick_"+name.validate_node_name();c.set_meta("quick_move",name)
 		var guidance=calibration.prompt if not calibration.is_empty() else state.evaluation_guidance() if b.kind=="rival" else State.Phenomena.hint(b)
+		if not state.boss_guidance().is_empty():guidance=state.boss_guidance()
 		var signal_case=state.last_call_combat()
 		if not signal_case.is_empty():guidance=signal_case.hint
 		# Dedicated inspector: no command can sit beneath its readable text.
@@ -5176,6 +5182,8 @@ func render_battle_controls(mode:String="commands"):
 		var choices=[["PROTOCOL","protocol",func():render_battle_controls("protocol")],["BIND","bind",func():render_battle_controls("bind")],["FIELD KIT","bind",func():render_battle_controls("items")],["PARTY","party",show_battle_switch],["DOSSIER","dossier",func():render_battle_controls("dossier")],["WITHDRAW","withdraw",func():battle_use("retreat","")],["TECHNIQUES","technique",func():render_battle_controls("techniques")],["LOG","dossier",func():render_battle_controls("log")]]
 		if b.trainer and calibration.is_empty():
 			choices[1]=["GUARD","protocol",func():battle_use("move","Guard")]
+		var counter=str(state.enemy_intent().get("counter","")) if b.get("boss_tactics",false) else ""
+		if not counter.is_empty() and state.move_details(counter).get("allowed",false):choices[5]=[counter.to_upper(),"protocol",func():battle_use("move",counter)]
 		if not calibration.is_empty():choices[5]=["FINISH LESSON","protocol",func():battle_use("calibrate","complete")]
 		if not signal_case.is_empty():choices[5]=["RELEASE SIGNAL","protocol",func():battle_use("last_call","release")]
 		for i in range(choices.size()):
@@ -5184,6 +5192,8 @@ func render_battle_controls(mode:String="commands"):
 			if choices[i][0]=="PARTY":c.disabled=state.g.party.size()<2;c.tooltip_text="No other partner in the party." if c.disabled else c.text
 			if choices[i][0]=="FINISH LESSON":c.name="CalibrationComplete";c.disabled=not calibration.ready;c.set_meta("preferred_focus",calibration.ready);c.tooltip_text=calibration.prompt
 			if choices[i][0]=="RELEASE SIGNAL":c.name="LastCallRelease";c.disabled=not signal_case.ready;c.tooltip_text=signal_case.hint
+			if not counter.is_empty() and i==5 and choices[i][0]==counter.to_upper():
+				c.name="BossCounterAction";c.tooltip_text=state.boss_guidance();c.accessibility_name=counter+" · announced counter";c.accessibility_description=c.tooltip_text;decorate_command(c,"protocol",GOLD,true)
 		return
 	if mode=="log":
 		battle_controls.add_child(label("FIELD OPERATIONS  /  RECENT EVENTS",Vector2(10,191),Vector2(350,16),11,GOLD))
@@ -5649,10 +5659,12 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 
 	if r.get("enemy_action","")=="settle":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e8cf"),"PROTOCOL RESPONSE","Resonance")
 	if r.get("enemy_action","")=="ward":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#c6d7a9"),"WARD ESTABLISHED","Patterned")
-	if r.get("enemy_action","")=="ward_blocked":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e0b0a0"),"WARD PREVENTED","Entropy")
-	if r.get("enemy_action","") in ["reframe","reconnect"]:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#efb37f"),"OUTLINE SHIFTED" if r.enemy_action=="reframe" else "ROOTS RECONNECTED","Patterned" if r.enemy_action=="reframe" else "Mold")
-	if r.get("enemy_action","") in ["reframe_blocked","reconnect_blocked"]:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e8cf"),"READING PRESERVED","Resonance")
-	if r.get("recovery_attempt",false) and int(r.get("enemy_healed",0))==0:await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e0b0a0"),"RECONSTRUCTION BLOCKED","Entropy")
+	if r.get("enemy_action","")=="ward_blocked" and not r.get("boss_opening",false):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e0b0a0"),"WARD PREVENTED","Entropy")
+	if r.get("enemy_action","") in ["reframe","reconnect"] and not r.get("false_departure",false):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#efb37f"),"OUTLINE SHIFTED" if r.enemy_action=="reframe" else "ROOTS RECONNECTED","Patterned" if r.enemy_action=="reframe" else "Mold")
+	if r.get("false_departure",false):await battle_pulse(ally_view.position+ally_view.size*.5,Color("#efb37f"),"FALSE DEPARTURE · FEAR","Dream")
+	if r.get("enemy_action","") in ["reframe_blocked","reconnect_blocked"] and not r.get("boss_opening",false):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e8cf"),"READING PRESERVED","Resonance")
+	if r.get("recovery_attempt",false) and int(r.get("enemy_healed",0))==0 and not r.get("boss_opening",false):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e0b0a0"),"RECONSTRUCTION BLOCKED","Entropy")
+	if r.get("boss_opening",false):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e6d2a1"),"OPENING EXPOSED · +65%","Resonance")
 	if r.get("enemy_healed",0)>0 and state.g.battle!=null:
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b7e3ba"),"+"+str(r.enemy_healed)+" HP","Mold")
 		await animate_health(battle_enemy_hp,battle_enemy_health,state.g.battle.enemy.hp,state.g.battle.enemy.maxHp,198)
