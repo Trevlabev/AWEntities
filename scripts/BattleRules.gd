@@ -51,6 +51,16 @@ static func staged_stats(data:Dictionary,u:Dictionary,b:Dictionary,calibration=f
 	var out=Growth.stats(data,u,calibration);var rec=stage_record(b,u)
 	for k in STAGE_STATS:out[k]=maxi(1,roundi(float(out[k])*stage_factor(int(rec.get(k,0)))))
 	return out
+# CONVERGENCE: signature mechanics use the same condition and deferred-event
+# rules as ordinary techniques. Authored phenomenon/boss procedures and battles
+# suspended in older builds retain their established effects.
+static func technique_effect(b:Dictionary,name:String,m:Dictionary)->String:
+	if b.get("convergence_signatures",false) and b.kind=="wild" and Phenomena.id(b).is_empty():
+		match name:
+			"Drowsing Pollen":return "drowse"
+			"Lucid Bloom":return "lucid_restore"
+			"Interval Fracture":return "deferred_hit"
+	return str(m.get("effect",""))
 static func move_for_round(b:Dictionary,m:Dictionary)->Dictionary:
 	if not b.has("field_until") or not m.get("alternate_category",false):return m
 	var resolved=m.duplicate(true)

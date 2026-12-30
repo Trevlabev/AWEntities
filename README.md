@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.117 Alpha / CONVERGENCE: DREAM & TIME
+
+Ordinary newly initiated wild encounters now realize three previously generic entity signatures. Drowsing Pollen inflicts damage and a non-stacking drowsing condition; Lucid Bloom heals 20% of the user's maximum HP on a successful damaging hit and clears the user's disorientation; Interval Fracture schedules its forecast damage for the target's following active round and rejects duplicate pending impacts. The native technique inspector and opponents use the same effect authority. Existing suspended records and authored phenomenon/boss procedure interactions retain their previous rules. Player-visible Field Handbook explanations accompany the changes.
+
+Qualification: 25 signature/legacy/persistence checks, 13 earned habitat-to-binding-to-battle checks, 5 native UI checks, 40 condition regressions and 661 connected ReturnSpine campaign checks across all three starters, all passed. No blanket registry replacement.
+
 # AWEntities: IRREGULAR — 0.116.1 Alpha / NATIVE LINK & STEAM DECK
 
 Native packages include the opt-in local KappaDex integration and the automatic Steam Deck controller profile. The Deck has A interact, B back/menu, X partner, Y field study, L1 sprint, R1 projection, View case file, Menu terminal, L3 guidance, R3 map, L2 item kit and R2 party; sticks/D-pad navigate. Settings allow explicit Standard or Steam Deck override and preserve custom input events. Linux packaging uses a proper Discover-compatible Flatpak with a narrow, read-only, one-time migration of the native save directory. The Windows installer and universal macOS app bundle use the same native pack. Windows and macOS physical acceptance and physical Steam Deck testing remain outstanding.

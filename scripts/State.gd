@@ -3281,6 +3281,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_l
 	g.battle.arsenal=true
 	g.battle.episteme=true
 	g.battle.adversary=true
+	if kind=="wild":g.battle.convergence_signatures=true
 	g.battle.conditions={"major":{},"drowse_until":{}};g.battle.enemy.combat_id="opponent0"
 	g.battle.accuracy_seed=randi_range(0,2147483647);g.battle.enemy_last_move="";g.battle.deferred={};g.battle.initiative=true;g.battle.field_until=0
 	if kind in ["wild","rival_rematch","rival"]:g.battle.stages={}
@@ -3399,6 +3400,15 @@ func try_recomposition(b:Dictionary,u:Dictionary,enemy_side:bool)->String:
 			b.status[status]=0;count+=1
 			if enemy_side:b[{"suppression":"suppressed","fear":"feared","mark":"marked"}[status]]=false
 	return "RECOMPOSED · adverse effects cleared" if count>0 else "No adverse effects to recompose"
+# Lucid Bloom restores only after a real damaging hit and clears only the
+# disorientation it is designed to remedy. Same rule for either combatant.
+func restore_lucid(b:Dictionary,u:Dictionary,enemy_side:bool,damage_dealt:int)->Dictionary:
+	if damage_dealt<=0 or int(u.hp)<=0:return {"healed":0,"cleared":false}
+	var restored=mini(int(u.maxHp-u.hp),maxi(1,ceili(float(u.maxHp)/5.0)))
+	u.hp+=restored
+	var cleared=condition_get(b,u,enemy_side).get("kind","")=="disoriented"
+	if cleared:condition_set(b,combatant_key(u,enemy_side),{})
+	return {"healed":restored,"cleared":cleared}
 func anchored(b:Dictionary,u:Dictionary,enemy_side:bool)->bool:
 	return condition_get(b,u,enemy_side).get("kind","")=="anchored"
 func deferred_get(b:Dictionary,u:Dictionary,enemy_side:bool)->Dictionary:
@@ -3446,7 +3456,7 @@ func age_enemy_status(b:Dictionary,damage_dealt=false):
 	if damage_dealt:b.status.guard=0;b.status.player_mark=0
 func commit_enemy_effect(b:Dictionary,name:String,amount:int)->int:
 	if not Rules.modern(b):return 0
-	var ef=data.moves[name].get("effect","")
+	var ef=Rules.technique_effect(b,name,data.moves[name])
 	match ef:
 		"mark":b.status.player_mark=1
 		"fear":b.status.player_fear=2
@@ -3455,6 +3465,7 @@ func commit_enemy_effect(b:Dictionary,name:String,amount:int)->int:
 		"drain":
 			var restored=mini(int(b.enemy.maxHp-b.enemy.hp),maxi(1,roundi(amount*.4)))
 			b.enemy.hp+=restored;return restored
+		"lucid_restore":return restore_lucid(b,b.enemy,true,amount).healed
 	return 0
 func protocol_ready()->bool:
 	var b=g.battle
@@ -3527,8 +3538,10 @@ func move_details(name:String)->Dictionary:
 	if int(m.get("power",0))>0:
 		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)*(LastCall.damage_factor(b,g.lastCall.route) if b.kind=="last_call" else 1.0)*Rules.condition_damage_scale(condition_get(b,b.enemy,true))))
 	var accuracy=Rules.attack_accuracy(m,condition_get(b,p,false)) if b.has("accuracy_seed") else 100
-	var timing="deferred" if m.get("effect","")=="deferred_hit" else "immediate"
-	return {"reason":reason,"timing":timing,"priority":int(m.get("priority",0)),"order":attack_order(b,name,enemy_intent()),"order_hint":attack_order_hint(b,name,enemy_intent()),"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
+	var technique_effect=Rules.technique_effect(b,name,m)
+	if name=="Interval Fracture" and technique_effect=="deferred_hit" and not deferred_get(b,b.enemy,true).is_empty():allowed=false;reason="Target already carries a deferred impact"
+	var timing="deferred" if technique_effect=="deferred_hit" else "immediate"
+	return {"reason":reason,"timing":timing,"priority":int(m.get("priority",0)),"order":attack_order(b,name,enemy_intent()),"order_hint":attack_order_hint(b,name,enemy_intent()),"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":technique_effect,"damage":amount,"effectiveness":float(hit.mult)}
 func bind_details(anchor:String)->Dictionary:
 	if g.battle==null or not ANCHOR_AFFINITY.has(anchor):return {}
 	var b=g.battle;var e=data.entities[b.enemy.id];var match_aff=false
@@ -3603,13 +3616,15 @@ func enemy_intent()->Dictionary:
 					return {"kind":"support","move":action,"caption":"SETUP / "+str(action).to_upper()}
 	var options=[]
 	for m in legal:
-		var effect_name=str(data.moves[m].get("effect",""))
+		var effect_name=Rules.technique_effect(b,m,data.moves[m])
 		var incoming=Rules.enemy_damage(data,b,target,int(g.active),m,str(plan.kind))
 		var acc=float(Rules.attack_accuracy(data.moves[m],condition_get(b,b.enemy,true)))/100.0 if b.has("accuracy_seed") else 1.0
-		var delayed=data.moves[m].get("effect","")=="deferred_hit"
+		var delayed=Rules.technique_effect(b,m,data.moves[m])=="deferred_hit"
 		var score=float(incoming.amount)*acc*(.72 if delayed and b.has("deferred") and deferred_get(b,target,false).is_empty() else 0.0 if delayed else 1.0)
 		if not delayed and int(incoming.amount)>=int(target.hp):score+=12.0*acc
 		if effect_name=="drain":score+=minf(float(b.enemy.maxHp-b.enemy.hp),float(incoming.amount)*.4)*.6
+		if effect_name=="lucid_restore":score+=minf(float(b.enemy.maxHp-b.enemy.hp),ceilf(float(b.enemy.maxHp)/5.0))*.6+(4.0 if condition_get(b,b.enemy,true).get("kind","")=="disoriented" else 0.0)
+		if effect_name=="drowse" and condition_get(b,target,false).is_empty() and int(b.turn)>=int(b.conditions.drowse_until.get(combatant_key(target,false),0)):score+=4.0
 		if effect_name in ["mark","fear","suppress"] and Rules.timer(b,"player_"+("suppression" if effect_name=="suppress" else effect_name))==0:score+=3.0
 		var stage_effect=str(data.moves[m].get("stage_effect",""))
 		if b.has("stages"):
@@ -3648,7 +3663,7 @@ func forecast()->String:
 	if b.has("accuracy_seed") and data.moves.has(name) and int(data.moves[name].get("power",0))>0:
 		var accuracy=Rules.attack_accuracy(data.moves[name],condition_get(b,b.enemy,true))
 		if accuracy<100:text+=" · "+str(accuracy)+"% HIT"
-		if data.moves[name].get("effect","")=="deferred_hit":text+=" · DELAYED"
+		if Rules.technique_effect(b,name,data.moves[name])=="deferred_hit":text+=" · DELAYED"
 	return text
 func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
@@ -3869,7 +3884,8 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 	var h=Rules.enemy_damage(data,b,p,int(g.active),name,intent)
 	var amount=int(h.amount)
 	if b.kind=="last_call":amount=maxi(1,roundi(amount*float(LastCall.definition().routes[g.lastCall.route].incoming_scale)))
-	if data.moves[name].get("effect","")=="deferred_hit":
+	var committed_effect=Rules.technique_effect(b,name,data.moves[name])
+	if committed_effect=="deferred_hit":
 		var scheduled=defer_impact(b,p,false,amount,int(b.turn))
 		if not scheduled.is_empty() and not b.first_hits.has(int(g.active)):b.first_hits.append(int(g.active))
 		b.charging=false;b.turn+=1
@@ -3887,7 +3903,7 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 	if b.get("item_brace",false):b.item_brace=false
 	var actual=before-int(p.hp);var healed=commit_enemy_effect(b,name,actual)
 	var enemy_feedback=""
-	if int(p.hp)>0 and data.moves[name].get("effect","") in ["colonize","drowse","fracture","dissolve","disorient","anchor"]:enemy_feedback=apply_major(b,p,false,str(data.moves[name].effect),int(b.turn)-1)
+	if int(p.hp)>0 and committed_effect in ["colonize","drowse","fracture","dissolve","disorient","anchor"]:enemy_feedback=apply_major(b,p,false,committed_effect,int(b.turn)-1)
 	var stage_feedback=apply_stage_effect(b,name,enemy,p)
 	if p.hp>0 and effect(p)=="regen":p.hp=mini(int(p.maxHp),int(p.hp)+1)
 	note(msg+" · "+en.name+" uses "+name+" for "+str(actual)+" damage."+((" Restored "+str(healed)+" HP.") if healed>0 else ""))
@@ -4064,7 +4080,7 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		prepare_turn(b);break_technique_chain(b)
 		var before_enemy=int(b.enemy.hp);var missed=finish_attack_turn(b,arg+" missed.",false,announced,pre)
 		missed.player_missed=true;missed.player_damage=0;missed.enemy_hp_after_player=before_enemy;return missed
-	var repeated=b.last==arg;b.recent_repeat=repeated;var ef=m.get("effect","")
+	var repeated=b.last==arg;b.recent_repeat=repeated;var ef=Rules.technique_effect(b,arg,m)
 	var tactical_feedback=""
 	if ef=="consume_mark" and Rules.timer(b,"mark")>0:tactical_feedback="MARK CONSUMED · +50%"
 	elif ef=="guard_break" and Rules.timer(b,"enemy_guard")>0:tactical_feedback="WARD BROKEN"
@@ -4109,6 +4125,9 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		var prior_hp=int(p.hp)
 		p.hp=mini(int(p.maxHp),prior_hp+maxi(1,roundi((before-b.enemy.hp)*.4)))
 		healed=int(p.hp)-prior_hp
+	if ef=="lucid_restore":
+		var lucid=restore_lucid(b,p,false,before-int(b.enemy.hp));healed=int(lucid.healed)
+		tactical_feedback="LUCID RESTORATION · +"+str(healed)+" HP"+(" · DISORIENTATION CLEARED" if lucid.cleared else "")
 	if ef=="symbiosis":
 		if condition_get(b,b.enemy,true).get("kind","")=="colonized":
 			healed=mini(int(p.maxHp-p.hp),maxi(1,ceili(float(p.maxHp)/4.0)));p.hp+=healed;tactical_feedback="SYMBIOSIS · RESTORATION"
@@ -4488,6 +4507,7 @@ func load_case(path=SAVE_PATH)->bool:
 			b.last_switch_turn=int(turn_value)
 
 		if b.has("adversary") and not b.adversary is bool:return false
+		if b.has("convergence_signatures") and (not b.convergence_signatures is bool or not b.convergence_signatures or b.kind!="wild" or not b.has("conditions")):return false
 		if b.has("field_until"):
 			var until=b.field_until
 			if not b.has("initiative") or not (until is int or until is float) or until!=int(until) or until<0 or until>int(b.turn)+3:return false
