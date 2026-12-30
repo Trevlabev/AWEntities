@@ -2556,6 +2556,7 @@ func interact(id: String) -> Dictionary:
 			var r=dialogue(id)
 			if first:
 				r.pages=assignment_definition.pages.duplicate(true)
+				r.pages[2].text="Talk to Mara first. Check the register and radio. If you spot something unfamiliar, let your partner study it before you approach. Find the people before you try to contain anything."
 				if liminal_strict():
 					r.pages[0].text="Three guests went missing at Twelve Pines last night. Vale's working on June's call. Until we have a safe way to reach her, we've got three other people to find."
 					r.pages[-1].text="East road. Meet Rhea on the way. When the guests are safe, tell Mara. Then call me on Rhea's radio at reception. I'll let you know what Vale's found." if causal_return() else "First, take the east road to Twelve Pines. When you come back, we'll review what Vale found and prepare the expedition north."

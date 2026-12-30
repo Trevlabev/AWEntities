@@ -10,6 +10,14 @@ func configure(b:Dictionary,reduce:bool):
  phenotype=rules.id(b);stable=rules.ready(b);observed=b.observed or b.scanned;reduced=reduce
  name="EncounterPhenomenonVisual"
  set_process(not reduced)
+func configure_reading(entity:String,visual:String,recorded:bool,reduce:bool):
+ # A field reading illustrates behavior, not guaranteed binding readiness.
+ var styles={"ink":"AWE-010","roots":"AWE-013","signal":"AWE-037","shade":"AWE-028","ring":"AWE-061","aperture":"AWE-022","void":"AWE-125","orbit":"AWE-109","future":"AWE-016","lantern":"AWE-085","shadowbite":"AWE-093","inverse_flame":"AWE-083","silence":"AWE-019","dream_bloom":"AWE-034"}
+ phenotype=entity if entity in ["AWE-014","AWE-084"] else str(styles.get(visual,entity))
+ stable=false;observed=recorded;reduced=reduce
+ name="ReadingPhenomenonVisual"
+ scale=Vector2(1.15,1.15);position=Vector2(97,148)-Vector2(367,159)*scale
+ set_process(not reduced)
 func _process(dt:float):
  t+=dt
  queue_redraw()

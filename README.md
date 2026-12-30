@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.110 Alpha / FIRST CONTACT
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+Unfamiliar field manifestations now offer an explicit study, approach or leave choice. Recruits can observe their visible behavior with a conscious partner before starting combat, file an actual research reading, earn field growth once, and carry the genuine encounter-dependent preparation into a subsequent battle. The field view presents the same species-specific phenomenon motifs used in combat. Direct collision and artifact exposure retain their existing distinct gameplay; approaching without study is a valid unprepared choice. The briefing and handbook explain the decision. No changes to canonical combat mechanics or save schema.
+
 # AWEntities: IRREGULAR — 0.109 Alpha / THRESHOLD ARTICULATION
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

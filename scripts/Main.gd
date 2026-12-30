@@ -1590,6 +1590,7 @@ func refresh_hud():
 		if projection_button.visible:log_line.hide()
 	if not p.is_empty():
 		var verb={"npc":"SPEAK","story":"INSPECT","sign":"INSPECT","terminal":"EXAMINE","pod":"MEET","wild":"APPROACH"}.get(str(p.kind),"INTERACT")
+		if p.kind=="wild" and field_study_offer(str(p.id)):verb="STUDY"
 		if state.g.map=="motel" and p.id=="wild61":verb="INSPECT" if state.g.directExposure.resolved.has("motel:wild61") else "RITUAL"
 		if str(p.id).begins_with("traversal-"):verb="PARTNER / Q"
 		if str(p.id).begins_with("starter") and not m.party.is_empty():verb="INSPECT"
@@ -2251,6 +2252,9 @@ func update_recording_silence():
 func commit_recording_stimulus(stimulus:String):
 	if state.start_recording_trial(stimulus):
 		state.save_case();close_panel();refresh_hud()
+func field_study_offer(id:String)->bool:
+	var d=state.field_phenomenon_details(id)
+	return not d.is_empty() and not d.recorded and not State.DirectExposure.SITES.has(d.key) and not state.g.research.get(d.entity,{}).get("seen",false)
 func show_field_reading(id:String,feedback:String=""):
 	var d=state.field_phenomenon_details(id)
 	if d.is_empty():close_panel();return
@@ -2258,11 +2262,12 @@ func show_field_reading(id:String,feedback:String=""):
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,34)
 	layer.add_child(label("FIELD OBSERVATION  /  "+("RECORD ESTABLISHED" if d.recorded else "UNCLASSIFIED PHENOMENON"),Vector2(20,17),Vector2(440,21),13,GOLD))
 	var art=image(layer,battle_actor_texture(d.entity+"-front"),Vector2(24,45),Vector2(145,135));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var phenomenon=load("res://scripts/EncounterFieldVisual.gd").new();phenomenon.configure_reading(str(d.entity),str(d.visual),bool(d.recorded),reduced_scene_motion);layer.add_child(phenomenon)
 	var partner_art=image(layer,battle_actor_texture(str(state.g.party[int(d.partner_index)].id)+"-front"),Vector2(38,163),Vector2(80,60));partner_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(label("FIELD PARTNER",Vector2(28,226),Vector2(138,17),9,BureauTheme.STABLE))
 	layer.add_child(label(str(d.name).to_upper() if d.recorded else "VISIBLE BEHAVIOR",Vector2(184,52),Vector2(269,20),12,PAPER))
 	var message=label(feedback if feedback!="" else d.reading if d.recorded else d.behavior,Vector2(184,78),Vector2(269,93),12,PAPER);message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(message)
-	var h=label(("PREPARATION USED / " if d.used else "FIELD PREPARATION / ")+d.hint if d.recorded else "Observe from a safe distance with your partner. This records a reading without beginning combat.",Vector2(184,174),Vector2(269,60),10,GOLD);h.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(h)
+	var h=label(("PREPARATION USED / " if d.used else "FIELD PREPARATION / ")+d.hint if d.recorded else "Study its behavior without combat. Your partner can record evidence and may prepare an approach. Or approach directly.",Vector2(184,174),Vector2(269,60),10,GOLD);h.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(h)
 	var record=button("OBSERVE WITH PARTNER",Vector2(20,248),Vector2(180,23),func():
 		var r=state.read_field_phenomenon(id)
 		if r.get("ok",false):state.save_case();play_action_effect("field-scan");show_field_reading(id,r.message))
@@ -2282,7 +2287,7 @@ func partner_action():
 				var home=partner.position;var tm=partner.create_tween();tm.tween_property(partner,"position",foot(trace.target)+Vector2(0,-5),.18);tm.tween_property(partner,"position",home,.18)
 			refresh_hud()
 		return
-	var p=state.adjacent_point()
+	var p:Dictionary=field_context_action().point
 	for id in state.traversal_definitions:
 		var candidate=state.traversal_details(id)
 		if candidate.can_activate:
@@ -5951,6 +5956,8 @@ func show_coherence_survey_result(site:Dictionary,point:String,species:String):
 
 # HUMANITY III: characters are the entry point, not the optional study terminal.
 func interact_world(point:String):
+	if field_study_offer(point):
+		show_field_reading(point);return
 	if point.begins_with("vestigia-witness-"):
 		handle(state.interact(point));return
 	if point=="story-caseboard" and state.causal_return() and state.g.liminalChapter.debrief and not state.g.returnSpine.future:
