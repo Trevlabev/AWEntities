@@ -22,6 +22,15 @@ static func valid_history(value,d:Dictionary)->bool:
 static func registered(state,id:String)->bool:
  # Existing saved research marks committed by actual starter/binding/evolution.
  return bool(state.g.research.get(id,{}).get("bound",false))
+# These are physical collection surfaces, not specimen identities or unlock rules.
+# Region names are canonical map IDs. The packet coordinate, contents and receipts remain authoritative.
+static func packet_presentation(map_id:String)->Dictionary:
+ var region="directorate"
+ if map_id.begins_with("astral") or map_id=="interstice":region="astral"
+ elif map_id.begins_with("dark_"):region="dark"
+ elif map_id in ["motel","hall","office","service","archive","annex","thirteen"] or map_id.begins_with("guest"):region="motel"
+ elif map_id in ["road","clearing","relay","reservoir","listening_gorge","listening_vault"]:region="road"
+ return {"asset":"archive-folio-"+region,"label":{"directorate":"RESEARCH DOSSIER","road":"FIELD FOLIO","motel":"CASE FOLIO","astral":"ARCHIVE SLATE","dark":"STATION FOLIO"}[region]}
 static func points(state,d:Dictionary)->Array:
  var result=[]
  var map=state.map_data()
@@ -31,7 +40,8 @@ static func points(state,d:Dictionary)->Array:
   if not state.valid_cell(pos,map) or not state.door_at(pos).is_empty():continue
   if map.points.any(func(p):return Vector2i(p.x,p.y)==pos):continue
   if state.DirectorateStaff.points(state).any(func(p):return Vector2i(p.x,p.y)==pos):continue
-  result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":"RESEARCH FILE","asset":"keepsake-operations-field-report","research_packet":true})
+  var presentation=packet_presentation(str(packet.map))
+  result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":presentation.label,"asset":presentation.asset,"research_packet":true})
  return result
 static func packet_at(state,d:Dictionary,id:String)->Dictionary:
  if not points(state,d).any(func(p):return p.id==id):return {}

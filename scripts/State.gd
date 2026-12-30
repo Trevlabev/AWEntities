@@ -291,8 +291,8 @@ func vestigia_points()->Array:
 		if DirectorateStaff.points(self).any(func(p):return Vector2i(p.x,p.y)==pos):continue
 		if SpecimenArchive.points(self,dossier_definition).any(func(p):return Vector2i(p.x,p.y)==pos):continue
 		var names={"vestigia-packet-appointments":"APPOINTMENT REVIEW","vestigia-packet-memorial":"MEMORIAL REGISTER","vestigia-packet-region":"REGIONAL SURVEY","vestigia-packet-primer":"FIELD PRIMER","vestigia-packet-correspondence":"WORKING MODELS","vestigia-packet-return-instruments":"RETURN INSTRUMENT RECORDS","vestigia-packet-qualification":"FIELD QUALIFICATION FILE","vestigia-packet-regional-circular":"REGIONAL CIRCULAR","vestigia-packet-return-record":"RETURN ENTRY COPY","vestigia-packet-site-survey":"MOTEL SITE FILE","vestigia-packet-carrier":"SIGNAL OBSERVATION","vestigia-packet-key-record":"KEY XIII RECORD","vestigia-packet-astral-survey":"ASTRAL SURVEY","vestigia-packet-geometry":"RELATION NOTES","vestigia-packet-survey-fragment":"SURVEY FRAGMENT","vestigia-packet-station-survey":"STATION SURVEY","vestigia-packet-appointment-envelope":"MISFILED ENVELOPE"}
-		var ink={"vestigia-packet-return-record":"future-return-slip-world","vestigia-packet-qualification":"operations-field-report","vestigia-packet-regional-circular":"operations-field-report","vestigia-packet-site-survey":"operations-field-report","vestigia-packet-station-survey":"foundry-station-dispatch-record"}
-		result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":names.get(packet.id,packet.label),"asset":ink.get(packet.id,"decor-folded-form"),"research_packet":true,"vestigia":true})
+		var ink={"vestigia-packet-return-record":"future-return-slip-world","vestigia-packet-station-survey":"foundry-station-dispatch-record"}
+		result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":names.get(packet.id,packet.label),"asset":ink.get(packet.id,SpecimenArchive.packet_presentation(str(packet.map)).asset),"research_packet":true,"vestigia":true})
 	return result
 func recover_vestigia_packet(id:String,path=SAVE_PATH)->Dictionary:
 	if g.battle!=null or direct_exposure_active():return {}
@@ -549,12 +549,13 @@ func step(dx: int,dy: int) -> bool:
 		var obstacle=point_at(p)
 		var contact=not obstacle.is_empty() and (obstacle.get("habitat",false) or obstacle.get("roaming",false)) and g.ecology.enabled and flag("deployed") and g.party.any(func(u):return u.hp>0)
 		if not obstacle.is_empty() and not contact and not obstacle.get("research_packet",false):return false
-		g.x=p.x;g.y=p.y
-		step_annex_plate(p)
 		if contact:
+			# Contact is admitted from the edge of a living manifestation's cell.
+			# The recruit never occupies the creature's physical space.
 			var outcome=interact(str(obstacle.id))
-			if outcome.get("kind","")!="battle":g.x=previous.x;g.y=previous.y;return false
+			if outcome.get("kind","")!="battle":return false
 		else:
+			g.x=p.x;g.y=p.y;step_annex_plate(p)
 			if g.ecology.enabled and flag("deployed"):g.fieldPopulation=Population.patrol(g.fieldPopulation,str(g.map),map_data(),int(g.steps)+1,position(),habitat_point(),population_blocked_points(),field_phenomena)
 			advance_ecology()
 	g.steps+=1
@@ -3654,6 +3655,17 @@ func restore_habitat_after_escape(b:Dictionary):
 		var case_id=str(entry.get("recovery_case",""))
 		if entry.species==b.habitat_spawn.species and not case_id.is_empty() and quest_status(case_id) in ["ready","complete"]:return
 	record.spawn=b.habitat_spawn.duplicate(true);record.cooldown=0;record.steps=0
+# A pre-boundary save can contain an active collision encounter at the same
+# cell as a live creature. Retreat from that legacy encounter to a legal
+# neighboring cell; manual approaches and ordinary saves are unchanged.
+func recover_contact_boundary():
+	var origin=position();var p=point_at(origin)
+	if p.is_empty() or p.kind!="wild" or not (p.get("roaming",false) or p.get("habitat",false)):return
+	var facing=Vector2i.RIGHT if g.dir=="right" else Vector2i.LEFT if g.dir=="left" else Vector2i.UP if g.dir=="up" else Vector2i.DOWN
+	for delta in [-facing,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+		var dest=origin+delta
+		if valid_cell(dest,map_data()) and point_at(dest).is_empty() and door_at(dest).is_empty():
+			g.x=dest.x;g.y=dest.y;return
 func break_technique_chain(b:Dictionary):
 	if b.kind=="last_call":b.last_call.chain=0
 	# This is consecutive active-partner history, not accumulated research.
@@ -3952,7 +3964,7 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		return result
 	if kind=="retreat":
 		if b.trainer:return {"ok":false}
-		restore_habitat_after_escape(b);g.battle=null;note("Withdrew safely.");return {"ok":true}
+		restore_habitat_after_escape(b);g.battle=null;recover_contact_boundary();note("Withdrew safely.");return {"ok":true}
 	if kind=="switch":
 		var i=int(arg)
 		if i<0 or i>=g.party.size() or i==g.active or g.party[i].hp<=0:return {"ok":false}
@@ -4773,7 +4785,7 @@ func recover_dossier_packet(point:String,path=SAVE_PATH)->Dictionary:
 	if not SpecimenArchive.valid_history(g.dossierRecovered,dossier_definition) or not save_case(path):
 		g.dossierRecovered=old
 		return note("Research file not saved. It remains available for recovery.")
-	return {"kind":"researchPacket","ids":found,"message":str(found.size())+" Directorate research document"+("s" if found.size()!=1 else "")+" recovered."}
+	return {"kind":"researchPacket","point":point,"ids":found,"message":str(found.size())+" Directorate research document"+("s" if found.size()!=1 else "")+" recovered."}
 func dossier_rows(filter:String="recovered",query:String="",affinity:String="")->Array:
 	return SpecimenArchive.rows(self,dossier_definition,filter,query,affinity)
 func dossier_record(id:String)->Dictionary:

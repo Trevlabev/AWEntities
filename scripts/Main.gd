@@ -1977,6 +1977,11 @@ func do_step(d:Vector2i):
 			busy=false;modal=false
 		show_pages([{"speaker":"JUNE","role":"june","pose":"concern","sceneAction":"june_realm","text":"Wait. We passed that window before."},{"speaker":"FIELD RECORD","role":"","text":"The landmark has not changed. The street returned you to the telephone. Mark the shopfront on the west side; try the alley instead."}],close_panel)
 		return
+	if state.g.battle!=null and state.position()==prev:
+		# The actual collision already opened battle at the field boundary.
+		# Do not slide the companion into the recruit or animate a nonexistent step.
+		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;walk_active=false;set_player_frame(0)
+		movement_dirty=true;flush_movement();refresh_hud();show_committed_battle();return
 	movement_dirty=true;movement_unwritten+=1;movement_idle=0.0
 	if world_time-last_step_audio>.22:last_step_audio=world_time;play_action_effect("field-step",true)
 	busy=true;next_step=0.0;walk_idle_time=0.0;walk_active=true;walk_frame=1 if walk_frame==3 else 3;set_player_frame(walk_frame)
@@ -2345,8 +2350,7 @@ func handle(r:Dictionary):
 				else:close_panel())
 		"researchPacket":
 			if r.ids.has("vestigia-vst-r02"):request_narrative_music("vestigia_memorial")
-			refresh_field_objects()
-			show_research_archive("recovered","",str(r.ids[0]))
+			present_recovered_folio(r)
 		"episodeConclusion":show_episode_record()
 		"intersticeExchange":show_reserve()
 		"intersticeReturn":request_projection()
@@ -6238,8 +6242,23 @@ func show_institutional_archive(query:String="",category:String=""):
 	layer.add_child(button("FIELD DOSSIER",Vector2(170,244),Vector2(142,24),func():show_journal("observations")))
 	layer.add_child(button("RETURN TO FIELD",Vector2(318,244),Vector2(140,24),close_panel))
 
+# Recovery is already durably committed by State. This brief, interruptible
+# world-space presentation never awards a file, changes registration, or owns progress.
+func present_recovered_folio(r:Dictionary):
+	var specimen=str(r.ids[0]);var point=str(r.get("point",""))
+	var source=world.get_node_or_null("Objects/Point_"+point) as Sprite2D if is_instance_valid(world) else null
+	if reduced_scene_motion or not is_instance_valid(source) or source.texture==null:
+		refresh_field_objects();show_research_archive("recovered","",specimen);return
+	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;held=Vector2i.ZERO;stick=Vector2i.ZERO
+	var owner=world;var folio=Sprite2D.new();folio.name="RecoveredFolioVisual";folio.texture=source.texture;folio.texture_filter=source.texture_filter;folio.scale=source.scale;folio.offset=source.offset;folio.position=owner.to_local(source.global_position);folio.z_index=25;owner.add_child(folio)
+	refresh_field_objects();play_action_effect("field-scan",true)
+	var move=folio.create_tween().set_parallel(true);move.tween_property(folio,"position",folio.position+Vector2(0,-11),.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT);move.tween_property(folio,"scale",folio.scale*1.20,.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT);move.tween_property(folio,"modulate:a",0.0,.22).set_delay(.10)
+	await move.finished
+	if is_instance_valid(folio):folio.queue_free()
+	if is_instance_valid(owner) and world==owner and modal and running:show_research_archive("recovered","",specimen)
+
 # The field packet is a real visible optional object, not a hidden coordinate.
-# It uses original existing paper art and the standard dossier icon.
+# Region-specific physical folios use original illustrated art; bespoke narrative records retain their own props. The dossier indicator remains discoverable.
 func refresh_research_packets(objects:Node):
 	var live={}
 	for p in state.field_points():
@@ -6248,8 +6267,8 @@ func refresh_research_packets(objects:Node):
 		var n=objects.get_node_or_null("Point_"+str(p.id))
 		var anchor=foot(Vector2i(p.x,p.y))
 		if not is_instance_valid(n):
-			var art=texture(str(p.asset));var sheet=Sprite2D.new();sheet.name="Point_"+str(p.id);sheet.texture=art;sheet.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;sheet.position=anchor;sheet.scale=Vector2.ONE*minf(20.0/art.get_width(),16.0/art.get_height());sheet.offset=Vector2(0,-art.get_height()*.5);sheet.set_meta("point",p);objects.add_child(sheet)
-			var marker=Sprite2D.new();marker.name="Marker_"+str(p.id);marker.texture=load("res://assets/ui/icon-dossier.svg");marker.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;marker.position=anchor-Vector2(0,19);marker.scale=Vector2.ONE*10.0/marker.texture.get_width();marker.modulate=Color("#F1C980");marker.z_index=3;objects.add_child(marker)
+			var art=texture(str(p.asset));var sheet=Sprite2D.new();sheet.name="Point_"+str(p.id);sheet.texture=art;sheet.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;sheet.position=anchor;var folio=str(p.asset).begins_with("archive-folio-");sheet.scale=Vector2.ONE*minf((25.0 if folio else 20.0)/art.get_width(),(19.0 if folio else 16.0)/art.get_height());sheet.offset=Vector2(0,-art.get_height()*.5);sheet.set_meta("point",p);objects.add_child(sheet)
+			var marker=Sprite2D.new();marker.name="Marker_"+str(p.id);marker.texture=load("res://assets/ui/icon-dossier.svg");marker.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;marker.position=anchor-Vector2(0,22 if folio else 19);marker.scale=Vector2.ONE*(8.0 if folio else 10.0)/marker.texture.get_width();marker.modulate=Color("#F1C980");marker.z_index=3;objects.add_child(marker)
 	for node in objects.get_children():
 		var n=str(node.name)
 		if not (n.begins_with("Point_research-packet-") or n.begins_with("Marker_research-packet-") or n.begins_with("Point_vestigia-packet-") or n.begins_with("Marker_vestigia-packet-")):continue

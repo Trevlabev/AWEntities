@@ -1,0 +1,101 @@
+{
+  "master_sha256": "13b42b2f3d63f272477476ad0b15ae680f33f56d59c39757b7413970287460db",
+  "source": "original game prop atlas; five separately extracted transparent cells; high-opacity connected-object contour, one-pixel antialias and edge color decontamination, proportional resampling, 4px margin; no external art",
+  "rows": [
+    {
+      "region": "directorate",
+      "file": "assets/world/dressing/archive-folio-directorate.png",
+      "sha256": "135ccc518a1083b7ff21b715418414562dc95d22996bfd1b1d5ddb3c687b72bc",
+      "size": [
+        453,
+        440
+      ],
+      "alpha_bbox": [
+        4,
+        4,
+        449,
+        436
+      ],
+      "master_cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "region": "road",
+      "file": "assets/world/dressing/archive-folio-road.png",
+      "sha256": "c3a4d980b4ad398a2f733817fb84516fdfbee2636039db32635444efa355a4e0",
+      "size": [
+        423,
+        430
+      ],
+      "alpha_bbox": [
+        4,
+        4,
+        419,
+        426
+      ],
+      "master_cell": [
+        1,
+        0
+      ]
+    },
+    {
+      "region": "motel",
+      "file": "assets/world/dressing/archive-folio-motel.png",
+      "sha256": "8a0cc45e7d39e21ff646032a7e7bed142a146e404f4cbe2ee0caea3377ad2670",
+      "size": [
+        456,
+        404
+      ],
+      "alpha_bbox": [
+        4,
+        4,
+        452,
+        400
+      ],
+      "master_cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "region": "astral",
+      "file": "assets/world/dressing/archive-folio-astral.png",
+      "sha256": "2009bbdd97b97f29010fc50e46315e6467d8b4a3a4fae5b98b7faf69e2520a4b",
+      "size": [
+        453,
+        346
+      ],
+      "alpha_bbox": [
+        4,
+        4,
+        449,
+        342
+      ],
+      "master_cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "region": "dark",
+      "file": "assets/world/dressing/archive-folio-dark.png",
+      "sha256": "06f3c7678f293f77cc79b4a34c4454029ba05a02284c3cc9935cbf12c25f426b",
+      "size": [
+        443,
+        374
+      ],
+      "alpha_bbox": [
+        4,
+        4,
+        439,
+        370
+      ],
+      "master_cell": [
+        1,
+        1
+      ]
+    }
+  ]
+}

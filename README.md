@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.112 Alpha / FIELD MATERIAL CULTURE
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+Collectible investigation files now have five original painterly, region-specific physical containers: Directorate folio, weathered rural notebook, motel case folder, Astral archive slate and Dark Place station wallet. All existing optional packet coordinates, records, access rules and bespoke narrative evidence are preserved. The field interaction identifies the physical object, then a short actual world-space retrieval effect leads directly into the existing archive. Reduced motion bypasses the animation and preserves every legitimate receipt. The overlapping-recruit defect discovered during an ordinary roaming encounter was fixed: collision initiates combat from the occupied cell's boundary, and withdrawing keeps the recruit outside the creature. Legacy active encounters with overlap recover to a legal adjacent cell on withdrawal. No artificial entity removal, combat-rule or save-schema changes.
+
 # AWEntities: IRREGULAR — 0.111 Alpha / RESONANCE READINESS
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
