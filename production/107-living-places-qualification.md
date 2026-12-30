@@ -1,0 +1,19 @@
+# 0.107 LIVING PLACES — qualification record
+
+**Scope.** Existing Episode Zero overworld; no new map framework, affinity changes, music replacement, imported franchise assets, or changed mission requirements.
+
+- Eight named optional employees use State-owned transient, walkable, one-cell routines. All positions use the canonical map and point lookup. Full routes reserve doors, authored points, current contacts, and present/future dossier and evidence packet anchors. No save-schema dependency, no durable fact or reward from a walking animation. Staff freeze when approached and field input is idle-only; the main scene projects the committed position using actual directional frames with fixed optical scale. Reduced motion uses the same legal destination without animation.
+- The return laboratory moves Saskia and Theo to the actual return-monitor work area. Staff duties and supplementary lines are derived from the actual recorded case state; existing conversation pages, authorial characters, and mandatory Mercer/Vale/Rhea point identities are retained.
+- After Noor's actual requested bird has been returned, Mara acknowledged the guests' safety and Rhea's closing account was heard, Noor's optional point can be in the lobby by the tea, rather than duplicated in Room XIII. Protect and monitor allow that visit; secure keeps the guest in the refuge. The bird appears beside the cups after the actual delivery. The new conversation is read-only and imposes no gate. The other guests and original evidence remain reachable.
+
+**Qualification on source and exact exported native pack.**
+- 85 staff checks: valid/disjoint cells, all eight actual employees moving, predeployment/disabled wild ecology, proximity freeze, actual route-admitted dialogue, no staff state in serialized case, correct stage restoration and context.
+- 14 actual scene/UI checks: directional art frames, constant optical scale, exact foot anchor and click metadata, reduced motion, modal pause, no projected duplicates, and canonical Noor plus returned bird visibly present.
+- 74 actual three-disposition tea aftermath checks from a genuinely earned carrier checkpoint: real peaceful procedure, real aftercare and bird delivery, actual certification and closing choice, disposition-dependent location, original contact identity, optional conversation, save/load and no duplicate guest or mandatory blockade.
+- Full 1,223-check connected campaign across all three starter families passed on source and exact pack.
+- Personhood reprise: the old assertion that the empty-chair sentence was the *first* page was already failing on the exact 0.106 baseline, because the approved opening was expanded. Reconciled the assertion to verify the actual opening plus Vale's unchanged physical-record discrepancy elsewhere in the sequence. Exact pack: 23 checks, 0 failures.
+- Browser progressive title package replaced only the three changed compiled scripts (Main, State, DirectorateStaff) and project version; all media unchanged. Native pack SHA-256: 1293ecca7b5533393e46c31cad96e35270d2ff87c03d19dd02413f05cf6ae9ec. Browser title SHA-256: 36cf27e1ba34d3d126806bfd2416b3cc8602276889602079dd877481f9224a4c. Media SHA-256: 8a2ed370646ab2c45a55d78e62f500fc2c21318e7d840f6efc111e8e423166f6.
+
+This is an alpha, not independent human acceptance. Public Windows installer remains the separately documented older package.
+
+**Actual candidate browser:** progressive startup reached Field Content Ready (121.24 seconds); an exported genuine orientation record from 0.105 loaded successfully, retaining no partner and completed June search. The player entered the lab through its actual doorway and completed Vale's introductory dialogue. Three captures over 4.8 seconds demonstrate the moving maintenance staff changing cells and directional poses in the real lab; nearby staff remain approachable. Browser candidate was not the public deployment at capture time.

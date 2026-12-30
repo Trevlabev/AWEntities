@@ -61,6 +61,8 @@ var liminal_story:Dictionary
 var humanity_definition:Dictionary={}
 var g: Dictionary
 var starter_trial:Dictionary={}
+# Optional staff positions are runtime field authority, never saved case facts.
+var staff_runtime:Dictionary={}
 var last_message = ""
 const SAVE_PATH = "user://native-case-v1.json"
 const WITNESS_RECORDS=["story-guest-four-card","story-guest-eight-tape","story-guest-twelve-bird"]
@@ -209,6 +211,7 @@ func new_case():
 	g.closingChoice=null
 	g.fieldCorrelation={"links":{},"filed":false}
 	g.witnessCase={"offered":false,"choice":null,"reported":false}
+	staff_runtime=DirectorateStaff.initial(self)
 	last_message = "Report to Personnel & Training."
 func set_difficulty(mode:String)->bool:
 	if direct_exposure_active() or g.battle!=null or not Difficulty.MODES.has(mode):return false
@@ -307,7 +310,18 @@ func recover_vestigia_packet(id:String,path=SAVE_PATH)->Dictionary:
 		var content=VESTIGIA_RECORDS[record]
 		pages.append({"speaker":"ARCHIVE / "+content.title.to_upper(),"role":"","text":content.text,"record_id":record,"music_cue":"vestigia_memorial" if record=="vestigia-vst-r02" else ""})
 	return {"kind":"dialogue","pages":pages,"message":"Filed "+str(ids.size())+" institutional record"+("s" if ids.size()>1 else "")+" in Observations."}
+# Noor is an existing canonical witness, not a new character. Rhea's closing
+# account places Noor downstairs for tea. Only a completed voluntary bird
+# return and an unrestricted disposition allow that optional physical visit.
+func motel_noor_at_tea()->bool:
+	return flag("resolved") and flag("certification") and g.closingChoice!=null and g.decision in ["protect","monitor"] and bool(g.liminalChapter.mara) and bool(g.witnessCase.reported) and aftercare_status("noor")==3
+func motel_noor_point()->Dictionary:
+	if g.map!="motel" or not motel_noor_at_tea():return {}
+	var pos=Vector2i(6,5)
+	if not valid_cell(pos,map_data()) or not door_at(pos).is_empty() or map_data().points.any(func(p):return Vector2i(p.x,p.y)==pos):return {}
+	return {"id":"occupant","label":"NOOR","kind":"npc","asset":"map-occupant","x":pos.x,"y":pos.y,"tea_visitor":true}
 func point_available(id:String)->bool:
+	if id=="occupant" and motel_noor_at_tea():return g.map=="motel" and not motel_noor_point().is_empty()
 	if id.begins_with("vestigia-witness-"):return EpisodeConclusion.witness_active(self,id)
 	if id.begins_with("vestigia-packet-"):return vestigia_points().any(func(p):return p.id==id)
 	if id.begins_with("research-packet-"):return not SpecimenArchive.packet_at(self,dossier_definition,id).is_empty()
@@ -359,6 +373,7 @@ func habitat_point()->Dictionary:
 func field_points()->Array:
 	var points=[]
 	for p in map_data().points:
+		if p.id=="occupant" and g.map=="thirteen" and motel_noor_at_tea():continue
 		if g.fieldPopulation.resolved.has(Population.site(str(g.map),p)) or (p.id=="wild101" and g.directExposure.resolved.has(Population.site(str(g.map),p))):continue
 		var projected=Population.projected(g.fieldPopulation,str(g.map),p)
 		if causal_return() and g.map=="dark_platform" and p.id=="dark-exit-note" and flag("darkFiled") and not g.returnSpine.dark_exit:
@@ -367,6 +382,8 @@ func field_points()->Array:
 		points.append(projected)
 	var spawn=habitat_point()
 	if not spawn.is_empty():points.append(spawn)
+	var tea=motel_noor_point()
+	if not tea.is_empty():points.append(tea)
 	points.append_array(DirectorateStaff.points(self))
 	points.append_array(SpecimenArchive.points(self,dossier_definition))
 	points.append_array(vestigia_points())
@@ -424,6 +441,13 @@ func population_blocked_points()->Array:
 	for p in field_points():
 		if p.kind!="wild":blocked.append(Vector2i(p.x,p.y))
 	return blocked
+# Staff do not depend on wild ecology, partner health, or deployment. The
+# caller invokes only when the field is idle and no navigation/input is queued.
+func patrol_staff_idle(_tick:int)->bool:
+	if coherence_busy() or g.map not in ["reception","lab","operations"]:return false
+	var result=DirectorateStaff.patrol(self)
+	staff_runtime=result.runtime
+	return bool(result.moved)
 func patrol_idle(tick:int)->bool:
 	if not g.ecology.enabled or not flag("deployed") or g.battle!=null or direct_exposure_active() or elevator_in_transit() or lab_intro_pending() or conscious_field_partner()<0:return false
 	if not data.maps.has(g.map):return false
@@ -484,7 +508,7 @@ func door_at(pos: Vector2i) -> Dictionary:
 	return {}
 func visit(map_id: String):
 	g.attachmentTrial=AttachmentTrial.moved(g.attachmentTrial,str(g.map),map_id,attachment_definition)
-	cancel_starter_experiment();g.map=map_id
+	cancel_starter_experiment();g.map=map_id;staff_runtime=DirectorateStaff.initial(self)
 	if not g.visited.has(map_id):g.visited.append(map_id)
 func step(dx: int,dy: int) -> bool:
 	if direct_exposure_active() or g.battle!=null or elevator_in_transit() or lab_intro_pending() or abs(dx)+abs(dy)!=1:return false
@@ -2302,6 +2326,11 @@ func interact(id: String) -> Dictionary:
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
 	if DirectorateStaff.is_staff(id):return DirectorateStaff.dialogue(self,personhood_definition,id)
+	if id=="occupant" and g.map=="motel" and motel_noor_at_tea():
+		var line="Mara made tea. I kept waiting for the cup to turn up back in Room Thirteen. It hasn't. I think I can sit here a while."
+		var reply="You can go upstairs whenever you like. I'll leave the kettle on." if g.decision=="protect" else "The next check-in can wait until you've finished your tea. We'll ask before anyone comes up."
+		return {"kind":"dialogue","pages":[{"speaker":"NOOR","role":"occupant","pose":"talk","text":line},{"speaker":"MARA","role":"mara","pose":"talk","expression":"relieved","text":reply}],"message":"Noor is downstairs with Mara. The refuge is still available."}
+
 	if id.begins_with("research-packet-"):return recover_dossier_packet(id)
 	if id.begins_with("vestigia-packet-"):return recover_vestigia_packet(id)
 	if id.begins_with("vestigia-witness-"):return EpisodeConclusion.witness_interaction(self,id)
@@ -4074,6 +4103,7 @@ func commit_portable_record(staged:Dictionary,path=SAVE_PATH)->bool:
 		if DirAccess.copy_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(backup))!=OK:return false
 	g=checked.case
 	if not save_case(path):g=previous;return false
+	staff_runtime=DirectorateStaff.initial(self)
 	note("Portable record restored.");return true
 func valid_ecology_record(c:Dictionary)->bool:
 	if not Ecology.valid(c.ecology,habitats,data.maps) or not Population.valid(c.get("fieldPopulation"),data.maps,c.visited):return false
@@ -4508,7 +4538,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if not coherence_valid(c):return false
 	for finding in c.coherence.findings.values():
 		if finding.kind=="puzzle":finding.inputs=finding.inputs.map(func(i):return int(i))
-	cancel_starter_experiment();g=c;last_message="Case restored.";return true
+	cancel_starter_experiment();g=c;staff_runtime=DirectorateStaff.initial(self);last_message="Case restored.";return true
 
 func last_call_interaction(id:String)->Dictionary:
 	var r=g.lastCall;var spec=LastCall.definition()

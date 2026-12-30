@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.107 Alpha / LIVING PLACES
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+The Directorate's eight named employees now move through real walkable staff circuits, pause at their workstations, use planted directional sprite frames, and respond to the case's current situation. The two researchers relocate to the physical return-instrument area when the Astral expedition is complete. Their locations are the actual interaction points, never cosmetic sprite offsets. Staff make room for the recruit, pause during dialogue and navigation, and never displace a mandatory contact or file. Their transient routine does not enter the portable case record; reduced motion uses the same authoritative steps without movement interpolation.
+
+At Twelve Pines, Noor can visit Mara's tea table after the voluntary paper-bird return, acknowledged guest report, and Rhea's closing account, if the chosen disposition permits it. The original Room XIII contact moves rather than duplicates, and the bird appears beside the cups. The lobby conversation reflects the real decision without adding a quest gate or a reward. The secure disposition retains Noor in the refuge. Existing guest dialogue, research files, save records, and all three chapter paths remain supported.
+
 # AWEntities: IRREGULAR — 0.106 Alpha / COUNTERPLAY
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

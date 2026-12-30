@@ -176,6 +176,8 @@ var movement_dirty=false
 var movement_idle=0.0
 var idle_patrol_clock=0.0
 var idle_patrol_tick=0
+var staff_patrol_clock=0.0
+var staff_patrol_tick=0
 var idle_patrol_save_age=0.0
 var idle_patrol_unsaved=false
 var idle_patrol_presentation=false
@@ -687,7 +689,7 @@ func finish_opening():
 	cancel_opening();start_case()
 func start_case():
 	if not media_ready:return
-	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;movement_dirty=false;movement_unwritten=0;movement_idle=0.0;idle_patrol_clock=0.0;idle_patrol_tick=0;idle_patrol_save_age=0.0;idle_patrol_unsaved=false;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
+	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;movement_dirty=false;movement_unwritten=0;movement_idle=0.0;idle_patrol_clock=0.0;idle_patrol_tick=0;staff_patrol_clock=0.0;staff_patrol_tick=0;idle_patrol_save_age=0.0;idle_patrol_unsaved=false;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
 	if state.direct_exposure_active():show_direct_exposure()
 	elif state.g.battle!=null:show_battle()
 	elif state.elevator_in_transit():show_elevator()
@@ -715,7 +717,7 @@ func load_map():
 	if is_instance_valid(world):remove_child(world);world.queue_free()
 	world=load("res://scenes/Map_"+state.g.map+".tscn").instantiate();add_child(world);move_child(world,0)
 	shown_map=state.g.map
-	walk_active=false;walk_idle_time=0.0;walk_frame=0
+	walk_active=false;walk_idle_time=0.0;walk_frame=0;staff_patrol_clock=0.0
 	field_specimens.clear();interstice_occupants.clear();interstice_roster_signature=""
 	if field_stage<0:camera.zoom=Vector2(1.68,1.68) if (state.g.map in ["road","clearing","expedition","listening_gorge","interstice"] or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_")) else Vector2(2,2)
 	idle_field.clear()
@@ -1103,6 +1105,32 @@ func project_directorate_materials(objects:Node2D):
 				if monitor!=null:table.hide()
 
 const PhysicalProps=preload("res://scripts/PhysicalProps.gd")
+# Project the existing witness at the current authorized contact point.
+# Their Room XIII sprite is hidden after Noor chooses to visit the lobby.
+func project_motel_noor(objects:Node2D):
+	if state.g.map=="thirteen":
+		for prefix in ["Point_","Marker_"]:
+			var original=objects.get_node_or_null(prefix+"occupant")
+			if is_instance_valid(original):original.visible=state.point_available("occupant")
+		return
+	if state.g.map!="motel":return
+	var point=state.motel_noor_point()
+	var actor=objects.get_node_or_null("Point_occupant") as Sprite2D
+	if not point.is_empty():
+		if actor==null:
+			actor=Sprite2D.new();actor.name="Point_occupant";actor.texture=texture("map-occupant")
+			actor.position=foot(Vector2i(point.x,point.y));actor.set_meta("point",point);objects.add_child(actor)
+			PoseLibrary.fit_static_world(actor,36.0);actor.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		actor.visible=state.position()!=Vector2i(point.x,point.y)
+		if actor.visible:PoseLibrary.set_world_pose(actor,"occupant","idle",36.0,reduced_scene_motion)
+	elif is_instance_valid(actor):actor.hide()
+	var bird=objects.get_node_or_null("ReturnedPaperBird") as Sprite2D
+	if bird==null and state.aftercare_status("noor")==3:
+		var art=texture("guest-bird")
+		if art!=null:
+			bird=Sprite2D.new();bird.name="ReturnedPaperBird";bird.texture=art;bird.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			bird.position=Vector2(6.0*24+15,4.0*24-14);bird.scale=Vector2.ONE*15.0/art.get_height();bird.offset=Vector2(0,-art.get_height()*.5);bird.z_index=3;objects.add_child(bird)
+	if is_instance_valid(bird):bird.visible=state.aftercare_status("noor")==3
 func refresh_field_objects():
 	if not is_instance_valid(world):return
 	var incident=world.get_node_or_null("LastCallField")
@@ -1115,7 +1143,8 @@ func refresh_field_objects():
 	PhysicalProps.project(objects,state,reduced_scene_motion)
 	EvidenceProps.project(objects,state)
 	LabInstruments.project(objects,state)
-	DirectorateStaff.project(objects,state)
+	DirectorateStaff.project(objects,state,reduced_scene_motion)
+	project_motel_noor(objects)
 	EpisodeConclusion.project(objects,state)
 	project_directorate_materials(objects)
 	if state.g.map=="expedition":
@@ -1562,6 +1591,7 @@ func refresh_hud():
 		var requested_action=state.aftercare_action_label(str(p.id))
 		if not requested_action.is_empty():verb=requested_action
 		var point_label=str(p.label)
+		if p.get("staff",false) and p.get("at_station",false):point_label+=" · "+str(p.duty_title)
 		if state.causal_return() and state.g.map=="dark_platform" and p.id=="dark-exit-note" and state.flag("darkFiled") and not state.g.returnSpine.dark_exit:
 			verb="RETURN";point_label="REAL EXIT LIGHT"
 		if state.flag("resolved"):
@@ -1852,6 +1882,12 @@ func _process(delta):
 func advance_idle_patrol(delta:float):
 	if not is_instance_valid(world) or field_transitioning or audio_suspended:return
 	idle_patrol_clock+=delta
+	if state.g.map in ["reception","lab","operations"]:
+		staff_patrol_clock+=delta
+		if staff_patrol_clock>=.62:
+			staff_patrol_clock=0.0;staff_patrol_tick+=1
+			if state.patrol_staff_idle(staff_patrol_tick):
+				DirectorateStaff.project(world.get_node("Objects"),state,reduced_scene_motion)
 	if idle_patrol_unsaved:
 		idle_patrol_save_age+=delta
 		if idle_patrol_save_age>=7.0 and state.save_case():

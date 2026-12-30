@@ -43,7 +43,7 @@ func run():
  ck(s.personhood_topics("register").any(func(t):return t.id=="officer_intake_revisit"),"intake revisitable after registration")
  look(s,"story-punchclock");look(s,"story-quality-misdirected-mail");door(s,"orientation");ck(s.complete_elevator(),"elevator")
  result=look(s,"briefing")
- ck(result.pages[0].speaker.contains("VALE") and "chair was empty" in result.pages[0].text,"ordinary path uses revised evidence-sensitive Vale dialogue")
+ ck(result.pages[0].speaker.contains("VALE") and "June was training with Rhea" in result.pages[0].text and result.pages.any(func(p):return p.speaker.contains("VALE") and "chair was empty" in str(p.text)),"ordinary path uses Vale briefing and the actual recorded discrepancy")
  look(s,"call");ck(s.choose_orientation_response("ground").ok,"ground");look(s,"story-notice");look(s,"briefing")
  result=s.resolve_orientation_debrief("witness")
  ck(result.ok and "Two independent records" in result.pages[0].text,"revised mandatory debrief")
