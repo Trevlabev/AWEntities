@@ -10,6 +10,7 @@ const PhasePerformance=preload("res://scripts/BossPhasePerformance.gd")
 const ArenaPresence=preload("res://scripts/BossArenaField.gd")
 const BondField=preload("res://scripts/PartnerBondField.gd")
 const PoseLibrary=preload("res://scripts/ActorPoseLibrary.gd")
+const THRESHOLD_POSE_FAMILY=["AWE-022","AWE-023","AWE-024"]
 const REDESIGNED_SPECIES=["AWE-019","AWE-020","AWE-021","AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057"]
 const CinematicRain=preload("res://scripts/CinematicRain.gd")
 const SceneDirector=preload("res://scripts/SceneEventDirector.gd")
@@ -53,6 +54,7 @@ const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
 	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
 	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32],
+	"AWE-022":[9,.58],"AWE-023":[9,.62],"AWE-024":[9,.64],
 	"AWE-031":[5,.4],"AWE-032":[5,.42],"AWE-033":[5,.42],"AWE-043":[6,.65],"AWE-044":[6,.64],"AWE-045":[6,.64],"AWE-049":[7,.50],"AWE-050":[7,.50],"AWE-051":[7,.50],"AWE-055":[8,.52],"AWE-056":[8,.52],"AWE-057":[8,.52],"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
 }
 var boss_reveal:Control
@@ -4605,7 +4607,7 @@ func inverse_flame_pose(id:String,side:String,pose:String)->Texture2D:
 	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
 	battle_sprite_views[cache]=view;return view
 func battle_actor_texture(key:String)->Texture2D:
-	if key.left(7) in REDESIGNED_SPECIES or key.left(7) in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"]:
+	if key.left(7) in THRESHOLD_POSE_FAMILY or key.left(7) in REDESIGNED_SPECIES or key.left(7) in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"]:
 		return inverse_flame_pose(key.left(7),key.get_slice("-",2),"idle")
 	if battle_sprite_views.has(key):return battle_sprite_views[key]
 	var atlas=texture(key)
@@ -4698,7 +4700,7 @@ func select_battle_pose(view:TextureRect,pose:String)->bool:
 	var path="res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png"
 	if not ResourceLoader.exists(path):return false
 	if not battle_sprite_views.has(path):battle_sprite_views[path]=load(path)
-	view.texture=inverse_flame_pose(id,side,pose) if id in REDESIGNED_SPECIES or id in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
+	view.texture=inverse_flame_pose(id,side,pose) if id in THRESHOLD_POSE_FAMILY or id in REDESIGNED_SPECIES or id in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
 	view.set_meta("AuthoredBattlePose",pose)
 	return true
 func kinesis_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:
@@ -4737,8 +4739,8 @@ func actor_gesture(view:TextureRect,kind:String,direction:float):
 	var has_action=ResourceLoader.exists("res://assets/sprites/action/"+original_id+("-front-action.png" if view==enemy_view else "-back-action.png"))
 	var home=view.position
 	var family=int(view.material.get_shader_parameter("family")) if view.material is ShaderMaterial else 0
-	var reach=18.0 if family==3 else 11.0 if family==2 else 15.0
-	var lift=minf(7.0 if family==3 else 3.0 if family==2 else 5.0,maxf(0.0,home.y-66.0))
+	var reach=18.0 if family==3 else 11.0 if family==2 else 14.0 if family==9 else 15.0
+	var lift=minf(7.0 if family==3 else 3.0 if family==2 else 2.0 if family==9 else 5.0,maxf(0.0,home.y-66.0))
 	var t=create_tween()
 	if kind=="strike":
 		t.tween_property(view,"position",home+Vector2(-direction*5,2),.10).set_trans(Tween.TRANS_SINE)

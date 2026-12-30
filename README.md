@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.109 Alpha / THRESHOLD ARTICULATION
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+Knocket, Latchling and Portallax now share a refined illustrated Threshold-family art direction. The existing wooden arch forms, brass hinges, key-tail and amber/teal apertures are retained, with higher fidelity materials instead of a new morphology. Each family member has distinct front and rear idle, anticipation and attack poses (18 illustrations, three updated party/field icons). Actual gameplay selects the authored poses during attack and recovery with a stable optical crop and feet, preserving the recognizable family members instead of shrinking or jumping when a sprite changes. The family’s key-tail and joints have a distinct subtle presentation profile. The original illustrations and complete production sheets are preserved separately.
+
+The changes are presentation-only. Canonical creature IDs, evolution requirements, encounter locations, stats, technique effects, original narrative, soundtrack and saves are preserved.
+
 # AWEntities: IRREGULAR — 0.108 Alpha / FIELD HANDBOOK
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

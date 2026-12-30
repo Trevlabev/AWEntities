@@ -67,6 +67,15 @@ void fragment(){
 		float plates=smoothstep(.14,.45,abs(p.x-.5));
 		q.x-=plates*(sin(phase*2.2+sign(p.x-.5)*2.2)*.032+drive*facing*.045)*edge;
 		q.y-=plates*cos(phase*2.2+p.x*8.0)*.026*edge;
+	}else if(family==9){
+		// Threshold family: keep the timber arch and brass core rigid.
+		// The key-tail winds independently; the planted jointed feet and
+		// hands shift just enough to show tension rather than a floating bob.
+		float tail=smoothstep(.70,.94,p.x)*(1.0-smoothstep(.42,.76,p.y));
+		q.x-=tail*(sin(phase*2.0+p.y*7.0)*.025+drive*facing*.036)*edge;
+		q.y-=tail*cos(phase*2.0+p.y*7.0)*.021*edge;
+		float joints=smoothstep(appendage_start,.91,p.y)*smoothstep(.13,.38,abs(p.x-.5));
+		q.x-=joints*(sin(phase*1.8+p.x*11.0)*.012+drive*facing*.016)*edge;
 	}
 	if(q.x<0.0||q.y<0.0||q.x>1.0||q.y>1.0){COLOR=vec4(0.0);}
 	else{COLOR=texture(TEXTURE,uv_rect.xy+q*uv_rect.zw)*tint;}
