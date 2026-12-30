@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.111 Alpha / RESONANCE READINESS
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+A single, authoritative set of twenty authored field-phenomenon readiness conditions now drives both actual containment eligibility and the visible preparation counter. Guidance suggests only an unmet action, never repeating a field observation already earned. When a condition expires, the corresponding action returns naturally. The anchor recommendation retains the original rule and guarantee. No combat balance, data or save schema changes.
+
 # AWEntities: IRREGULAR — 0.110 Alpha / FIRST CONTACT
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

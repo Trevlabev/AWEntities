@@ -46,52 +46,74 @@ static func valid(b:Dictionary,map_id:String)->bool:
  if not b.has("field_site"):return not b.has("field_rules") # legacy encounter
  if b.has("field_rules") and (not (b.field_rules is int or b.field_rules is float) or b.field_rules!=2):return false
  return b.field_site is String and not id(b).is_empty() and b.field_site.begins_with(map_id+":")
+# All containment presentation and actual readiness share these same conditions.
+# A suggestion is not a forced sequence; players can establish facts in any legal order.
+const REQUIREMENTS={
+ "AWE-019":[["scan","Scan Field to trace the quiet boundary."],["suppress","Disrupt the carrier."]],
+ "AWE-034":[["observe","Observe the dream rhythm."],["sync","Reconcile with its rhythm."],["guard","Guard without attacking."]],
+ "AWE-031":[["scan","Scan Field to measure the gravity shift."],["guard","Guard against the gravity shift."]],
+ "AWE-043":[["observe","Observe the advance footprints."],["guard","Guard through the predicted approach."]],
+ "AWE-049":[["observe","Observe the echo."],["repeat","Reconcile twice to repeat the instant."]],
+ "AWE-055":[["scan","Scan Field to establish its properties."],["sync","Reconcile the changing plates."],["suppress","Disrupt the changing plates."]],
+ "AWE-083":[["scan","Scan Field to map the inverse flame."],["sync","Reconcile the inverse flame."],["suppress","Disrupt the inverse flame."]],
+ "AWE-084":[["scan","Scan Field to map its mantle."],["guard","Guard through the hollow flame."],["sync","Reconcile its mantle."],["suppress","Disrupt its mantle."]],
+ "AWE-016":[["scan","Scan Field to trace the advance image."],["sync","Reconcile the future signal."]],
+ "AWE-085":[["observe","Observe the tail aperture."],["guard","Guard without forcing a passage."]],
+ "AWE-093":[["scan","Scan Field to trace the bitten shadow."],["guard","Guard without attacking."]],
+ "AWE-109":[["observe","Observe the displaced image."],["scan","Scan Field to compare both positions."]],
+ "AWE-014":[["scan","Scan Field to map the colony."],["suppress","Disrupt the network before it regrows."]],
+ "AWE-010":[["observe","Observe its outline."],["outline","Reconcile or reduce its HP to half."]],
+ "AWE-013":[["scan","Scan Field to map the roots."]],
+ "AWE-037":[["observe","Observe the carrier."],["suppress","Disrupt the carrier before binding."]],
+ "AWE-028":[["guard","Guard and leave space; attacking breaks trust."]],
+ "AWE-061":[["observe","Observe the call."],["repeat","Repeat a procedure to answer its cadence."]],
+ "AWE-022":[["observe","Observe the doorway."]],
+ "AWE-125":[["guard","Guard without attacking."],["sync","Reconcile without forcing contact."]],
+}
+const READY_GUIDANCE={
+ "AWE-019":"Quiet boundary established. Standard anchor.",
+ "AWE-034":"Dream rhythm settled. Standard anchor.",
+ "AWE-031":"Gravity stable. Standard anchor.",
+ "AWE-043":"Predicted approach accepted. Standard anchor.",
+ "AWE-049":"Repeated instant aligned. Standard anchor.",
+ "AWE-055":"Properties stabilized. Standard anchor.",
+ "AWE-083":"Inverse flame isolated. Isolation anchor.",
+ "AWE-084":"Hollow flame stable. Isolation anchor.",
+ "AWE-016":"Future trace aligned. Standard anchor.",
+ "AWE-085":"Safe opening. Standard anchor.",
+ "AWE-093":"Stable shadow edge. Standard anchor.",
+ "AWE-109":"Positions reconciled. Dimensional anchor.",
+ "AWE-014":"Network isolated. Material anchor.",
+ "AWE-010":"Outline stable. Material anchor can bind safely.",
+ "AWE-013":"Roots mapped. Material anchor can bind safely.",
+ "AWE-037":"Carrier damped NOW. Use an Isolation anchor.",
+ "AWE-028":"It trusts your stillness. Standard anchor can bind safely.",
+ "AWE-061":"Call answered. Material anchor can bind safely.",
+ "AWE-022":"Boundary confirmed. Dimensional anchor can bind safely.",
+ "AWE-125":"It accepts your presence. Dimensional anchor can bind safely.",
+}
+static func requirements(b:Dictionary)->Array:
+ var rules=REQUIREMENTS.get(id(b),[])
+ if rules.is_empty():return []
+ var facts={"scan":b.scanned,"observe":b.observed,"sync":b.synced,"guard":b.guard,"repeat":b.repeat,"suppress":int(b.status.suppression)>0,"outline":b.synced or b.enemy.hp*2<=b.enemy.maxHp}
+ var result=[]
+ for rule in rules:result.append({"id":rule[0],"complete":bool(facts[rule[0]]),"instruction":rule[1]})
+ return result
+static func progress(b:Dictionary)->Dictionary:
+ var steps=requirements(b)
+ var count=0;var next=""
+ for step in steps:
+  if step.complete:count+=1
+  elif next.is_empty():next=step.instruction
+ return {"complete":count,"total":steps.size(),"next":next}
 static func ready(b:Dictionary)->bool:
- match id(b):
-  "AWE-019":return b.scanned and int(b.status.suppression)>0
-  "AWE-034":return b.observed and b.synced and b.guard
-  "AWE-031":return b.scanned and b.guard
-  "AWE-043":return b.observed and b.guard
-  "AWE-049":return b.observed and b.repeat
-  "AWE-055":return b.scanned and b.synced and int(b.status.suppression)>0
-  "AWE-083":return b.scanned and b.synced and int(b.status.suppression)>0
-  "AWE-084":return b.scanned and b.synced and b.guard and int(b.status.suppression)>0
-  "AWE-016":return b.scanned and b.synced
-  "AWE-085":return b.observed and b.guard
-  "AWE-093":return b.scanned and b.guard
-  "AWE-109":return b.observed and b.scanned
-  "AWE-014":return b.scanned and int(b.status.suppression)>0
-  "AWE-010":return b.observed and (b.synced or b.enemy.hp*2<=b.enemy.maxHp)
-  "AWE-013":return b.scanned
-  "AWE-037":return b.observed and int(b.status.suppression)>0
-  "AWE-028":return b.guard
-  "AWE-061":return b.observed and b.repeat
-  "AWE-022":return b.observed
-  "AWE-125":return b.guard and b.synced
- return false
+ var p=progress(b)
+ return p.total>0 and p.complete==p.total
 static func hint(b:Dictionary)->String:
- match id(b):
-  "AWE-019":return "Scan Field, then Disrupt the carrier." if not ready(b) else "Quiet boundary established. Standard anchor."
-  "AWE-034":return "Observe, Reconcile, then Guard without attacking." if not ready(b) else "Dream rhythm settled. Standard anchor."
-  "AWE-031":return "Scan Field, then Guard against the gravity shift." if not ready(b) else "Gravity stable. Standard anchor."
-  "AWE-043":return "Observe the advance footprints, then Guard." if not ready(b) else "Predicted approach accepted. Standard anchor."
-  "AWE-049":return "Observe the echo, then Reconcile twice." if not ready(b) else "Repeated instant aligned. Standard anchor."
-  "AWE-055":return "Scan Field, Reconcile, then Disrupt the changing plates." if not ready(b) else "Properties stabilized. Standard anchor."
-  "AWE-083":return "Scan Field, Reconcile, then Disrupt the inverse flame." if not ready(b) else "Inverse flame isolated. Isolation anchor."
-  "AWE-084":return "Scan Field, Guard, Reconcile, then Disrupt its mantle." if not ready(b) else "Hollow flame stable. Isolation anchor."
-  "AWE-016":return "Scan the advance image, then Reconcile its signal." if not ready(b) else "Future trace aligned. Standard anchor."
-  "AWE-085":return "Observe the tail aperture, then Guard without forcing a passage." if not ready(b) else "Safe opening. Standard anchor."
-  "AWE-093":return "Scan the bitten shadow, then Guard without attacking." if not ready(b) else "Stable shadow edge. Standard anchor."
-  "AWE-109":return "Observe the displaced image and Scan Field to compare both positions." if not ready(b) else "Positions reconciled. Dimensional anchor."
-  "AWE-014":return "Scan the network, then Disrupt before it grows back." if not ready(b) else "Network isolated. Material anchor."
-  "AWE-010":return "Observe its outline, then Reconcile or weaken it." if not ready(b) else "Outline stable. Material anchor can bind safely."
-  "AWE-013":return "Scan Field to disconnect the colony's regenerating roots." if not ready(b) else "Roots mapped. Material anchor can bind safely."
-  "AWE-037":return "Observe the carrier, then Disrupt and bind before it returns." if not ready(b) else "Carrier damped NOW. Use an Isolation anchor."
-  "AWE-028":return "Guard and leave space; attacking breaks its trust." if not ready(b) else "It trusts your stillness. Standard anchor can bind safely."
-  "AWE-061":return "Observe, then repeat the same procedure to answer its cadence." if not ready(b) else "Call answered. Material anchor can bind safely."
-  "AWE-022":return "Observe the doorway before trying to force it." if not ready(b) else "Boundary confirmed. Dimensional anchor can bind safely."
-  "AWE-125":return "Guard, then Reconcile without attacking." if not ready(b) else "It accepts your presence. Dimensional anchor can bind safely."
- return ""
+ var p=progress(b)
+ if p.total==0:return ""
+ if p.complete==p.total:return str(READY_GUIDANCE[id(b)])
+ return "%d/%d prepared · %s"%[p.complete,p.total,p.next]
 static func protocol_label(b:Dictionary,fallback:String)->String:
  return {"AWE-019":"Acoustic Boundary","AWE-034":"Voluntary Reverie","AWE-031":"Gravitational Field","AWE-043":"Advance Trace","AWE-049":"Recursion","AWE-055":"Property Revision","AWE-083":"Inverse Flame","AWE-084":"Hollow Mantle","AWE-016":"Future Trace","AWE-085":"Passage","AWE-093":"Shadow Boundary","AWE-109":"Indirect Observation","AWE-014":"Isolation","AWE-010":"Outline","AWE-013":"Network","AWE-037":"Suppression","AWE-028":"Appeasement","AWE-061":"Recursion","AWE-022":"Boundary","AWE-125":"Trust"}.get(id(b),fallback)
 static func guaranteed_anchor(b:Dictionary)->String:

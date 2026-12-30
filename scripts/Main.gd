@@ -5099,7 +5099,8 @@ func build_battle():
 		var cue=label(calibration.prompt,Vector2(112,87),Vector2(256,14),9,PAPER);cue.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;cue.name="CalibrationPrompt";battle_layer.add_child(cue)
 	var phenomenon=State.Phenomena.hint(b)
 	if not phenomenon.is_empty():
-		var indicator=label("BINDING OPEN" if state.protocol_ready() else "FIELD UNSTABLE",Vector2(181,72),Vector2(118,14),9,Color("#b8e9c8") if state.protocol_ready() else GOLD);indicator.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;indicator.name="PhenomenonState";indicator.tooltip_text=phenomenon;battle_layer.add_child(indicator)
+		var preparation=State.Phenomena.progress(b)
+		var indicator=label("BINDING OPEN" if state.protocol_ready() else "PREP %d/%d"%[preparation.complete,preparation.total],Vector2(181,72),Vector2(118,14),9,Color("#b8e9c8") if state.protocol_ready() else GOLD);indicator.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;indicator.name="PhenomenonState";indicator.tooltip_text=phenomenon;battle_layer.add_child(indicator)
 	battle_effects=Node2D.new();battle_effects.name="BattleEffects";battle_effects.z_index=4;battle_layer.add_child(battle_effects)
 	render_battle_controls(battle_menu_mode)
 func hp_bar(parent:Control,p:Vector2,s:Vector2,h:float,maxhp:float)->ColorRect:
