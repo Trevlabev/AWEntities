@@ -40,11 +40,17 @@ const TACTICAL_LEARNSETS={
 	"Patterned":[[6,"Index Target"],[8,"Recursive Strike"]],
 	"Light":[[6,"Exposure"],[8,"Radiant Fracture"]],
 	"Telekinetic":[[6,"Force Arrest"],[8,"Vector Impact"]],
-	"Entropy":[[8,"Terminal Dissolution"]],
+	"Entropy":[[6,"Corrosion"],[8,"Terminal Dissolution"]],
 	"Paradox":[[8,"Fault in Logic"]],
 	"Mold":[[6,"Spore Bloom"],[8,"Symbiotic Growth"]],
 	"Dream":[[7,"Drowsing Whisper"]],
-	"Altered":[[8,"Fracture Seal"]]
+	"Altered":[[8,"Fracture Seal"]],
+	"Darkness":[[7,"Blind Interval"]],
+	"Threshold":[[7,"Anchoring Field"]],
+	"Art":[[7,"Recomposition"]],
+	"Memetic":[[7,"False Signal"]],
+	"Paranatural":[[8,"Resonance Pulse"]],
+	"Astral":[[7,"Higher Projection"]]
 }
 static func reconcile_tactics(data:Dictionary,unit:Dictionary)->Array:
 	var added=[]

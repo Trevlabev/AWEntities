@@ -1,3 +1,7 @@
+# 0.79 Alpha — DYNAMICS / Tactical identities
+
+Seven learned techniques introduce seeded hit/miss resolution, dissolution, disorientation and anchoring; new field synergy, recovery and repeated-signal interruption. Damage, chance, PP and conditions remain authoritative in the existing combat rules. Existing active saves retain their established rules. Actual Wispup earned Blind Interval through field growth.
+
 # 0.78 Alpha — DYNAMICS / Individual Conditions
 
 Four earned techniques introduce persistent individual conditions: Spore Bloom and Symbiotic Growth, Drowsing Whisper, Fracture Seal. Colonization ticks three later rounds, fracture increases incoming damage by 25% for two rounds, drowsing cancels a partner action with cooldown and boss resistance. Conditions cannot stack or refresh. Interface shows scope and duration, application feedback and actual health. Existing active encounters remain compatible.

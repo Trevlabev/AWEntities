@@ -24,6 +24,7 @@ static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,fi
 	if effect(data,att)=="low" and att.hp<att.maxHp/2 and ty=="Art":scale*=1.2
 	if effect(data,att)=="threshold" and field=="Threshold Intersection" and ty=="Threshold":scale*=1.15
 	if effect(data,att)=="broadcast" and field=="Broadcast Interference" and ty=="Memetic":scale*=1.13
+	if m.get("effect","")=="resonance_field" and field!="Standard Environment":scale*=1.3
 	return {"amount":maxi(2,roundi((m.get("power",0)*.72+attack*.2-defense*(.03 if m.get("effect")=="pierce" else .09))*mult*field_effect(field,ty)*scale)),"mult":mult}
 static func modern(b:Dictionary)->bool:return not b.trainer or b.get("kind","")=="boss" or bool(b.get("modern",false)) or Difficulty.advanced(b)
 static func timer(b:Dictionary,id:String)->int:return int(b.get("status",{}).get(id,0))
@@ -120,16 +121,16 @@ static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,na
 # Per-combatant conditions remain inside State.gd's existing battle record.
 # Pure rules: no HP mutations, RNG, scene or quest changes here. A round is
 # identified by its pre-action committed turn number.
-const MAJOR_DURATIONS={"colonized":3,"fractured":2,"drowsing":1}
+const MAJOR_DURATIONS={"colonized":3,"fractured":2,"drowsing":1,"dissolving":3,"disoriented":2,"anchored":2}
 static func condition_apply(current:Dictionary,cooldown:int,kind:String,round_id:int,resists_drowse:bool=false)->Dictionary:
 	if not MAJOR_DURATIONS.has(kind):return {"ok":false,"reason":"Unknown condition."}
-	if kind=="drowsing" and resists_drowse:return {"ok":false,"reason":"Manifestation resists drowsing."}
+	if kind in ["drowsing","disoriented","anchored"] and resists_drowse:return {"ok":false,"reason":"Manifestation resists "+kind+"."}
 	if kind=="drowsing" and round_id<cooldown:return {"ok":false,"reason":"Already resisted sleep; recovery interval active."}
 	if not current.is_empty():return {"ok":false,"reason":"Already affected; existing condition kept."}
 	return {"ok":true,"record":{"kind":kind,"remaining":MAJOR_DURATIONS[kind],"applied_turn":round_id}}
 static func condition_tick(record:Dictionary,round_id:int,hp:int,maximum:int)->Dictionary:
 	if record.is_empty() or record.kind=="drowsing" or round_id<=int(record.applied_turn):return {"record":record.duplicate(true),"damage":0}
-	var damage=mini(hp,maxi(1,ceili(float(maximum)/8.0))) if record.kind=="colonized" else 0
+	var damage=mini(hp,maxi(1,ceili(float(maximum)/(8.0 if record.kind=="colonized" else 10.0)))) if record.kind in ["colonized","dissolving"] else 0
 	var result=record.duplicate(true);result.remaining=int(result.remaining)-1
 	if int(result.remaining)<=0:result={}
 	return {"record":result,"damage":damage}
@@ -138,6 +139,20 @@ static func condition_before_action(record:Dictionary,round_id:int)->Dictionary:
 	return {"skip":true,"record":{},"cooldown":round_id+3}
 static func condition_damage_scale(record:Dictionary)->float:
 	return 1.25 if record.get("kind","")=="fractured" else 1.0
+# Accuracy is scoped to newly admitted battles; old active battles retain the
+# previous resolution contract. Rolls depend only on saved round, seed and side.
+static func attack_accuracy(move:Dictionary,record:Dictionary)->int:
+	if int(move.get("power",0))<=0 or move.get("effect","")=="strain":return 100
+	var base=clampi(int(move.get("accuracy",100)),0,100)
+	return floori(float(base)*.8) if record.get("kind","")=="disoriented" else base
+static func accuracy_roll(seed:int,round_id:int,enemy_side:bool)->int:
+	var value=(seed ^ ((round_id+1)*0x45d9f3b) ^ (0x68bc21eb if enemy_side else 0x02e5be93)) & 0xffffffff
+	value=(((value >> 16) ^ value)*0x45d9f3b) & 0xffffffff
+	value=(((value >> 16) ^ value)*0x45d9f3b) & 0xffffffff
+	return posmod((value >> 16) ^ value,100)
+static func attack_hits(b:Dictionary,move:Dictionary,record:Dictionary,enemy_side:bool)->bool:
+	if not b.has("accuracy_seed"):return true
+	return accuracy_roll(int(b.accuracy_seed),int(b.turn),enemy_side)<attack_accuracy(move,record)
 static func condition_valid(record,turn:int)->bool:
 	if not record is Dictionary or record.size()!=3:return false
 	var kind=str(record.get("kind",""));if not MAJOR_DURATIONS.has(kind):return false
