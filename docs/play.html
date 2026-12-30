@@ -92,7 +92,17 @@ body {
 	text-align: center;
 	z-index: 1;
 }
-		</style>
+		
+#graphics-recovery {position:fixed; inset:0; z-index:100; display:grid; place-items:center; background:#101419f5; padding:24px; box-sizing:border-box; font:16px/1.5 system-ui,sans-serif; color:#edf0f2; touch-action:auto; overflow:auto;}
+#graphics-recovery[hidden] {display:none;}
+#graphics-recovery section {width:min(100%,520px); border:1px solid #59636c; border-top:4px solid #d1aa63; background:#191f26; padding:28px; box-sizing:border-box;}
+#graphics-recovery h1 {font-size:25px; line-height:1.2; margin:12px 0;}
+#graphics-recovery .eyebrow {color:#d1aa63; font-size:12px; letter-spacing:0.14em;}
+#graphics-recovery p {color:#cbd3da;}
+#graphics-recovery a {display:block; padding:13px; margin:10px 0; color:#edf0f2; border:1px solid #64717c; background:#222a33; text-decoration:none;}
+#graphics-recovery a.primary {color:#101419; background:#d1aa63; border-color:#d1aa63; font-weight:bold;}
+#graphics-recovery a:focus-visible {outline:3px solid #b8e2ff; outline-offset:3px;}
+</style>
 		
 	</head>
 	<body>
@@ -113,8 +123,58 @@ body {
 
 		
 		
-		<script src="pack-loader.c82b1be48f3f.js"></script>
-		<script src="engine-loader.571f44d0a79d.js"></script>
+		
+<div id="graphics-recovery" hidden role="dialog" aria-modal="true" aria-labelledby="graphics-recovery-title">
+  <section>
+    <div class="eyebrow">DIRECTORATE / FIELD TERMINAL</div>
+    <h1 id="graphics-recovery-title">Graphics connection interrupted</h1>
+    <p>The browser lost access to its graphics renderer. This can happen when graphics resources are under pressure or a driver resets.</p>
+    <p>Reloading does not erase your saved cases. Unsaved progress may be lost. Reduced graphics mode uses a smaller rendering buffer while retaining the full-screen layout.</p>
+    <a class="primary" id="graphics-recovery-safe" href="?graphics=safe">Reload with reduced graphics</a>
+    <a id="graphics-recovery-reload" href="">Reload with current settings</a>
+    <a href="./">Return to AWEntities</a>
+  </section>
+</div>
+<script>
+(function(){
+  const safe=new URLSearchParams(location.search).get("graphics")==="safe";
+  const canvas=document.getElementById("canvas");
+  const overlay=document.getElementById("graphics-recovery");
+  const safeLink=document.getElementById("graphics-recovery-safe");
+  const reloadLink=document.getElementById("graphics-recovery-reload");
+  const safeURL=new URL(location.href);
+  safeURL.searchParams.set("graphics","safe");
+  safeLink.href=safeURL.href;
+  reloadLink.href=location.href;
+  if(safe){
+    safeLink.textContent="Retry reduced graphics";
+    reloadLink.textContent="Try standard graphics";
+    const normalURL=new URL(location.href);
+    normalURL.searchParams.delete("graphics");
+    reloadLink.href=normalURL.href;
+  }
+  window.awGraphicsScale=function(natural){
+    const w=Math.max(1,window.innerWidth||1);
+    const h=Math.max(1,window.innerHeight||1);
+    const width=safe?1280:1920, height=safe?800:1200, pixels=safe?921600:2073600;
+    return Math.min(natural,width/w,height/h,Math.sqrt(pixels/(w*h)));
+  };
+  window.awGraphicsLost=false;
+  window.awHandleGraphicsLoss=function(ev){
+    if(ev)ev.preventDefault();
+    if(window.awGraphicsLost)return;
+    window.awGraphicsLost=true;
+    canvas.inert=true;
+    canvas.blur();
+    overlay.hidden=false;
+    safeLink.focus();
+  };
+  canvas.addEventListener("webglcontextlost",window.awHandleGraphicsLoss);
+})();
+</script>
+
+<script src="pack-loader.c82b1be48f3f.js"></script>
+		<script src="engine-loader.df90af828b97.js"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12058364,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
@@ -217,7 +277,7 @@ const engine = new Engine(GODOT_CONFIG);
           await engine.preloadFile(pack, "index.pck");
           pack=null;
           await engine.start({args:["--main-pack","index.pck",...GODOT_CONFIG.args]});
-          window.awStageMedia(engine);
+          if(!window.awGraphicsLost)window.awStageMedia(engine);
         })().then(() => {
           setStatusMode('hidden');
         }, err => {
