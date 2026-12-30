@@ -200,6 +200,10 @@ var dialogue_text:Label
 var dialogue_reveal:Tween
 var text_speed="Normal"
 var reduced_scene_motion=false
+var controller_mode:String="Automatic"
+var controller_profile:String="Standard"
+var deck_fullscreen:bool=true
+var deck_trigger_held:Dictionary={}
 const PRESENTATION_SETTINGS="user://presentation-settings.cfg"
 const TEXT_RATES={"Instant":0.0,"Fast":160.0,"Normal":105.0,"Slow":55.0}
 # Browser package admission is presentation-only. Native monolithic builds are immediately ready.
@@ -223,7 +227,7 @@ const GOLD=BureauTheme.AMBER
 const RED=BureauTheme.RED
 func _ready():
 	if not OS.has_feature("web"):state.conduit=State.Conduit.new()
-	InputBindings.install()
+	InputBindings.install("Standard")
 	get_viewport().canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	camera=Camera2D.new();camera.name="FieldCamera";add_child(camera);camera.enabled=true;camera.zoom=Vector2(2,2)
 	ui=CanvasLayer.new();ui.name="Interface";add_child(ui)
@@ -238,6 +242,9 @@ func _ready():
 	alternate.finished.connect(func():music_finished(alternate))
 	load_audio_preferences()
 	load_presentation_preferences()
+	controller_profile=InputBindings.install(controller_mode)
+	Input.joy_connection_changed.connect(controller_connection_changed)
+	if controller_profile=="Steam Deck" and deck_fullscreen:apply_deck_display()
 	# Cues are optional: install the reviewed JSON only after art/cue acceptance.
 	synthesis_persona_cues=SynthesisPersonaCues.read("res://data/synthesis/persona-cues.json")
 	synthesis_evidence_data=SynthesisPersonaCues.read("res://data/synthesis/archivist-records.json")
@@ -390,6 +397,11 @@ func show_title():
 	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
 	if not OS.has_feature("web"):title_layer.add_child(button("EXIT",Vector2(306,165),Vector2(161,23),func():get_tree().quit()))
 	play_music("title")
+	if controller_profile=="Steam Deck" or not Input.get_connected_joypads().is_empty():call_deferred("focus_title_controller")
+func focus_title_controller():
+	if running or modal or not is_instance_valid(title_layer):return
+	if is_instance_valid(media_resume_button) and not media_resume_button.disabled:media_resume_button.grab_focus()
+	elif is_instance_valid(media_new_button) and not media_new_button.disabled:media_new_button.grab_focus()
 func resume_title_case():
 	if not media_ready:return
 	if state.load_case():start_case()
@@ -402,17 +414,18 @@ func show_title_settings():
 	modal=true;new_layer();layer.name="TitleSettings"
 	bureau_surface(layer,Vector2(18,14),Vector2(444,260),BureauTheme.RED,33)
 	layer.add_child(label("PERSONNEL / PRESENTATION",Vector2(28,22),Vector2(420,24),17,PAPER))
-	layer.add_child(label("MASTER VOLUME",Vector2(28,60),Vector2(420,17),12,GOLD))
-	var slider=HSlider.new();slider.min_value=-36;slider.max_value=0;slider.step=1;slider.value=master_volume_db;slider.position=Vector2(28,78);slider.size=Vector2(420,18);slider.value_changed.connect(set_master_volume);layer.add_child(slider)
-	layer.add_child(button("MUSIC MUTED" if muted else "MUSIC ENABLED",Vector2(28,105),Vector2(420,25),func():toggle_music();show_title_settings()))
-	layer.add_child(label("DIALOGUE SPEED",Vector2(28,137),Vector2(420,17),12,GOLD))
+	layer.add_child(label("MASTER VOLUME",Vector2(28,48),Vector2(420,17),12,GOLD))
+	var slider=HSlider.new();slider.min_value=-36;slider.max_value=0;slider.step=1;slider.value=master_volume_db;slider.position=Vector2(28,65);slider.size=Vector2(420,18);slider.value_changed.connect(set_master_volume);layer.add_child(slider)
+	layer.add_child(button("MUSIC MUTED" if muted else "MUSIC ENABLED",Vector2(28,87),Vector2(420,23),func():toggle_music();show_title_settings()))
+	layer.add_child(label("DIALOGUE SPEED",Vector2(28,116),Vector2(420,17),12,GOLD))
 	var i=0
 	for mode in TEXT_RATES:
-		var key=str(mode);layer.add_child(button(key.to_upper()+(" / ACTIVE" if text_speed==key else ""),Vector2(28+i*105,157),Vector2(101,25),func():text_speed=key;save_presentation_preferences();show_title_settings()));i+=1
-	layer.add_child(button("SCENE MOTION: "+("REDUCED" if reduced_scene_motion else "STANDARD"),Vector2(28,195),Vector2(420,26),func():reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences();show_title_settings()))
+		var key=str(mode);layer.add_child(button(key.to_upper()+(" / ACTIVE" if text_speed==key else ""),Vector2(28+i*105,132),Vector2(101,23),func():text_speed=key;save_presentation_preferences();show_title_settings()));i+=1
+	layer.add_child(button("SCENE MOTION: "+("REDUCED" if reduced_scene_motion else "STANDARD"),Vector2(28,160),Vector2(420,23),func():reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences();show_title_settings()))
+	layer.add_child(button("CONTROLS / "+controller_profile.to_upper(),Vector2(28,187),Vector2(420,23),func():show_controller_settings(true)))
 	if state.conduit!=null:
-		layer.add_child(button("KAPPALINK / LOCAL GAME SHARING",Vector2(28,224),Vector2(420,21),show_conduit_settings))
-		layer.add_child(button("RETURN",Vector2(28,249),Vector2(420,21),close_panel))
+		layer.add_child(button("KAPPALINK / LOCAL GAME SHARING",Vector2(28,214),Vector2(420,23),show_conduit_settings))
+		layer.add_child(button("RETURN",Vector2(28,241),Vector2(420,25),close_panel))
 	else:layer.add_child(button("RETURN",Vector2(28,239),Vector2(420,25),close_panel))
 func show_conduit_settings(message:String=""):
 	if state.conduit==null:return
@@ -726,17 +739,17 @@ func build_hud():
 	guide_button=button("GUIDE",Vector2(369,4),Vector2(55,19),toggle_guide);guide_button.name="GuideButton";guide_button.tooltip_text="G / controller left-stick click: toggle a walking path to a known objective. No automatic movement.";hud.add_child(guide_button)
 	hud.add_child(button("MENU",Vector2(429,4),Vector2(44,19),show_menu))
 	rect(hud,Vector2(0,258),Vector2(480,30),Color("#151719f0"));rect(hud,Vector2(0,258),Vector2(480,1),Color("#454b50"))
-	var journal_button=button("CASE FILE  ·  J",Vector2(7,261),Vector2(96,23),show_journal);journal_button.name="CaseFileButton";hud.add_child(journal_button)
-	party_button=button("PARTY  ·  P",Vector2(108,261),Vector2(91,23),show_party);party_button.name="PartyButton";hud.add_child(party_button)
+	var journal_button=button("CASE FILE · VIEW" if controller_profile=="Steam Deck" else "CASE FILE  ·  J",Vector2(7,261),Vector2(96,23),show_journal);journal_button.name="CaseFileButton";hud.add_child(journal_button)
+	party_button=button("PARTY · R2" if controller_profile=="Steam Deck" else "PARTY  ·  P",Vector2(108,261),Vector2(91,23),show_party);party_button.name="PartyButton";hud.add_child(party_button)
 	log_line=label("",Vector2(206,263),Vector2(91,19),10,GOLD);hud.add_child(log_line)
-	field_controls_tip=label("MOVE: WASD / ARROWS OR CLICK\nINTERACT: E / CLICK OBJECT · GUIDE: G",Vector2(108,261),Vector2(189,23),9,PAPER)
+	field_controls_tip=label("MOVE: LEFT STICK / D-PAD\nA: INTERACT · VIEW: CASE FILE" if controller_profile=="Steam Deck" else "MOVE: WASD / ARROWS OR CLICK\nINTERACT: E / CLICK OBJECT · GUIDE: G",Vector2(108,261),Vector2(189,23),9,PAPER)
 	field_controls_tip.name="FieldControlsTip";field_controls_tip.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;field_controls_tip.tooltip_text="Move with WASD, arrows or left stick. E, controller A or click a visible object to interact. G or left-stick click toggles the guide.";hud.add_child(field_controls_tip)
-	action_button=button("E · INTERACT",Vector2(301,261),Vector2(172,23),use_advertised_action);action_button.visible=false;hud.add_child(action_button)
+	action_button=button("A · INTERACT" if controller_profile=="Steam Deck" else "E · INTERACT",Vector2(301,261),Vector2(172,23),use_advertised_action);action_button.visible=false;hud.add_child(action_button)
 	action_button.button_down.connect(func():action_button.set_meta("pressed_field_context",action_button.get_meta("advertised_field_context",{}).duplicate(true)))
 	action_button.button_up.connect(func():call_deferred("clear_field_action_press"))
-	observation_button=button("Q · OBSERVE",Vector2(206,261),Vector2(91,23),partner_action);observation_button.name="FieldObservationButton";observation_button.hide();hud.add_child(observation_button)
-	projection_button=button("V · PROJECT",Vector2(206,261),Vector2(91,23),request_projection);projection_button.name="ProjectionButton";projection_button.hide();hud.add_child(projection_button)
-	coherence_button=button("F · FIELD STUDY",Vector2(331,233),Vector2(142,22),show_coherence_field);coherence_button.name="SupplementalFieldStudy";coherence_button.tooltip_text="Optional observation or conversation; never required for the main case.";coherence_button.hide();hud.add_child(coherence_button)
+	observation_button=button("X · OBSERVE" if controller_profile=="Steam Deck" else "Q · OBSERVE",Vector2(206,261),Vector2(91,23),partner_action);observation_button.name="FieldObservationButton";observation_button.hide();hud.add_child(observation_button)
+	projection_button=button("R1 · PROJECT" if controller_profile=="Steam Deck" else "V · PROJECT",Vector2(206,261),Vector2(91,23),request_projection);projection_button.name="ProjectionButton";projection_button.hide();hud.add_child(projection_button)
+	coherence_button=button("Y · FIELD STUDY" if controller_profile=="Steam Deck" else "F · FIELD STUDY",Vector2(331,233),Vector2(142,22),show_coherence_field);coherence_button.name="SupplementalFieldStudy";coherence_button.tooltip_text="Optional observation or conversation; never required for the main case.";coherence_button.hide();hud.add_child(coherence_button)
 func load_map():
 	attachment_carry=false # Any uncommitted handling is reset when leaving / restoring.
 	scene_director=null
@@ -1591,15 +1604,15 @@ func refresh_hud(refresh_objects:bool=true):
 	if is_instance_valid(guide_button):
 		var targets=state.field_objectives(attachment_carry)
 		guide_button.visible=not targets.is_empty()
-		guide_button.text="GUIDE ON" if guide_active else "GUIDE"
+		guide_button.text=("L3 ON" if guide_active else "L3 GUIDE") if controller_profile=="Steam Deck" else ("GUIDE ON" if guide_active else "GUIDE")
 		if is_instance_valid(wayfinding):
 			wayfinding.update_field(state.position(),queue,wanted_point,Vector2i(-1,-1))
 			wayfinding.set_guidance(targets if guide_active else [],state.objective_guide(attachment_carry).get("steps",[]) if guide_active else [])
 	log_line.text=str(int(m.credits))+" CR"+(" · NOT SAVED" if movement_dirty and movement_unwritten>=8 else "")
 	if is_instance_valid(party_button):
 		var ready=state.g.party.any(func(u):return State.Progression.manifestation(state.data,u,state.g).ready)
-		party_button.text=("EVOLVE  " if ready else "PARTY  ")+str(m.party.size())+"/6" if not m.party.is_empty() else "PARTY  ·  P"
-		party_button.tooltip_text="A partner can evolve. Open Party and choose Details." if ready else "Open Party (P)."
+		party_button.text=(("R2 "+("EVOLVE " if ready else "PARTY ")+str(m.party.size())+"/6") if controller_profile=="Steam Deck" else (("EVOLVE  " if ready else "PARTY  ")+str(m.party.size())+"/6")) if not m.party.is_empty() else ("PARTY · R2" if controller_profile=="Steam Deck" else "PARTY  ·  P")
+		party_button.tooltip_text="A partner can evolve. Open Party and choose Details." if ready else ("Open Party (R2)." if controller_profile=="Steam Deck" else "Open Party (P).")
 		party_button.accessibility_name=party_button.text+(" · Evolution available" if ready else "")
 		party_button.visible=not m.party.is_empty()
 	var context=field_context_action();var p:Dictionary=context.point;var exit:Dictionary=context.exit;action_button.visible=(not p.is_empty() or not exit.is_empty()) and not modal and state.g.battle==null
@@ -1613,16 +1626,17 @@ func refresh_hud(refresh_objects:bool=true):
 			if state.traversal_details(id).can_activate:passage=true;break
 	if is_instance_valid(observation_button):
 		var tracing=not modal and trace.get("can_act",false)
-		observation_button.visible=scan or passage or tracing;observation_button.text="Q · TRACE" if tracing else "Q · PARTNER" if passage else "Q · READING" if scan and field_info.recorded else "Q · OBSERVE";log_line.visible=not (scan or passage or tracing)
+		observation_button.visible=scan or passage or tracing;var key="X" if controller_profile=="Steam Deck" else "Q"
+		observation_button.text=key+" · "+("TRACE" if tracing else "PARTNER" if passage else "READING" if scan and field_info.recorded else "OBSERVE");log_line.visible=not (scan or passage or tracing)
 	if is_instance_valid(projection_button):
 		projection_button.visible=not modal and not field_transitioning and not (scan or passage or trace.get("can_act",false)) and (state.g.map==State.Interstice.MAP or state.projection_available())
-		projection_button.text="V · RETURN" if state.g.map==State.Interstice.MAP else "V · PROJECT"
+		projection_button.text=("R1" if controller_profile=="Steam Deck" else "V")+" · "+("RETURN" if state.g.map==State.Interstice.MAP else "PROJECT")
 		if projection_button.visible:log_line.hide()
 	if not p.is_empty():
 		var verb={"npc":"SPEAK","story":"INSPECT","sign":"INSPECT","terminal":"EXAMINE","pod":"MEET","wild":"APPROACH"}.get(str(p.kind),"INTERACT")
 		if p.kind=="wild" and field_study_offer(str(p.id)):verb="STUDY"
 		if state.g.map=="motel" and p.id=="wild61":verb="INSPECT" if state.g.directExposure.resolved.has("motel:wild61") else "RITUAL"
-		if str(p.id).begins_with("traversal-"):verb="PARTNER / Q"
+		if str(p.id).begins_with("traversal-"):verb="PARTNER / "+("X" if controller_profile=="Steam Deck" else "Q")
 		if str(p.id).begins_with("starter") and not m.party.is_empty():verb="INSPECT"
 		if attachment_carry and p.id=="story-guest-four-case":verb="PLACE"
 		if attachment_carry and p.id=="story-guest-four-card":verb="RETURN"
@@ -1647,10 +1661,11 @@ func refresh_hud(refresh_objects:bool=true):
 		field_controls_tip.visible=m.party.is_empty() and not modal
 		if field_controls_tip.visible:log_line.hide()
 func set_field_action_caption(verb:String,subject:String):
-	var line="E · "+verb+" / "+subject
+	var key="A" if controller_profile=="Steam Deck" else "E"
+	var line=key+" · "+verb+" / "+subject
 	var font=action_button.get_theme_font("font")
 	var split=font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x>158.0
-	action_button.text=("E · "+verb+"\n"+subject) if split else line
+	action_button.text=(key+" · "+verb+"\n"+subject) if split else line
 	action_button.add_theme_font_size_override("font_size",9 if split else 11)
 	action_button.tooltip_text=line;action_button.accessibility_name=line
 
@@ -2092,7 +2107,10 @@ func _unhandled_input(event:InputEvent):
 	if battle_animating or bond_animating or field_transitioning:return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.is_action_pressed("field_fullscreen"):
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN);return
+			var fullscreen=DisplayServer.window_get_mode()!=DisplayServer.WINDOW_MODE_FULLSCREEN
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+			if controller_profile=="Steam Deck" and OS.has_feature("linux"):deck_fullscreen=fullscreen;save_presentation_preferences()
+			return
 		if opening_index>=0:
 			if event.physical_keycode==KEY_ESCAPE:finish_opening()
 			elif event.physical_keycode in [KEY_ENTER,KEY_SPACE,KEY_E]:opening_next()
@@ -2123,10 +2141,21 @@ func _unhandled_input(event:InputEvent):
 		elif event.is_action_pressed("field_audio"):show_audio_settings()
 		elif event.is_action_pressed("field_projection"):request_projection()
 		elif event.is_action_pressed("field_map"):show_local_map()
-		elif event.physical_keycode==KEY_F:show_coherence_field()
+		elif event.is_action_pressed("field_coherence"):show_coherence_field()
 		elif event.is_action_pressed("field_confirm"):use_near()
-	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y]:
-		stick=analog_direction(Input.get_joy_axis(event.device,JOY_AXIS_LEFT_X),Input.get_joy_axis(event.device,JOY_AXIS_LEFT_Y))
+	if event is InputEventJoypadMotion:
+		if event.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y]:
+			stick=analog_direction(Input.get_joy_axis(event.device,JOY_AXIS_LEFT_X),Input.get_joy_axis(event.device,JOY_AXIS_LEFT_Y)) if running and not modal else Vector2i.ZERO
+		elif controller_profile=="Steam Deck" and InputBindings.DECK_TRIGGER_ACTIONS.has(event.axis):
+			var key=str(event.device)+":"+str(event.axis)
+			var down=event.axis_value>=.60
+			var prior=bool(deck_trigger_held.get(key,false))
+			if event.axis_value<=.30:deck_trigger_held[key]=false
+			elif down and not prior:
+				deck_trigger_held[key]=true
+				if running and not modal and state.g.battle==null and not state.elevator_in_transit():
+					if event.axis==JOY_AXIS_TRIGGER_LEFT:show_kit()
+					else:show_party()
 	if event is InputEventJoypadButton and event.pressed:
 		if opening_index>=0:
 			if event.button_index==JOY_BUTTON_A:opening_next()
@@ -2142,17 +2171,17 @@ func _unhandled_input(event:InputEvent):
 						render_battle_controls()
 				else:close_panel()
 			return
-		match event.button_index:
-			JOY_BUTTON_DPAD_LEFT:held=Vector2i.LEFT
-			JOY_BUTTON_DPAD_RIGHT:held=Vector2i.RIGHT
-			JOY_BUTTON_DPAD_UP:held=Vector2i.UP
-			JOY_BUTTON_DPAD_DOWN:held=Vector2i.DOWN
-			JOY_BUTTON_A:use_near()
-			JOY_BUTTON_X:partner_action()
-			JOY_BUTTON_Y:show_coherence_field()
-			JOY_BUTTON_RIGHT_SHOULDER:request_projection()
-			JOY_BUTTON_LEFT_STICK:toggle_guide()
-			JOY_BUTTON_START:show_menu()
+		if not running:return
+		var direction=InputBindings.move_from_event(event)
+		if direction!=Vector2i.ZERO:held=direction
+		elif event.is_action_pressed("field_confirm"):use_near()
+		elif event.is_action_pressed("field_partner"):partner_action()
+		elif event.is_action_pressed("field_coherence"):show_coherence_field()
+		elif event.is_action_pressed("field_projection"):request_projection()
+		elif event.is_action_pressed("field_guide"):toggle_guide()
+		elif event.is_action_pressed("field_terminal") or event.is_action_pressed("field_cancel"):show_menu()
+		elif event.is_action_pressed("field_cases"):show_journal()
+		elif event.is_action_pressed("field_map"):show_local_map()
 	elif event is InputEventJoypadButton and not event.pressed and event.button_index in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN]:held=Vector2i.ZERO
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed and running and not modal and not field_transitioning and state.g.battle==null:
 		buffered_step=Vector2i.ZERO
@@ -3598,6 +3627,7 @@ func close_panel():
 	if state.lab_intro_pending():state.complete_lab_intro();state.save_case()
 	if is_instance_valid(scene_director):scene_director.reset();scene_director=null
 	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable();clear_music_context();refresh_hud()
+	if not running and (controller_profile=="Steam Deck" or not Input.get_connected_joypads().is_empty()):call_deferred("focus_title_controller")
 func show_menu():
 	if bond_animating or state.elevator_in_transit() or state.lab_intro_pending():return
 	if not running or battle_animating or state.g.battle!=null:return
@@ -3656,7 +3686,7 @@ func show_field_handbook(topic:String):
 	var down=button("DOWN",Vector2(406,49),Vector2(46,19),func():content.scroll_vertical+=125);down.name="HandbookPageDown";down.accessibility_name="Page down in handbook article";down.tooltip_text=down.accessibility_name;layer.add_child(down)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=274;list.size_flags_horizontal=Control.SIZE_EXPAND_FILL;list.add_theme_constant_override("separation",4);content.add_child(list)
 	var partner_name="" if state.g.party.is_empty() else data_name(str(state.g.party[0].id))
-	for section in handbook.sections(topic,current_field_objective(),partner_name):
+	for section in handbook.sections(topic,current_field_objective(),partner_name,controller_profile):
 		var heading=Label.new();heading.text=str(section[0]);heading.add_theme_font_size_override("font_size",10);heading.add_theme_color_override("font_color",GOLD);list.add_child(heading)
 		var body=Label.new();body.text=str(section[1]);body.custom_minimum_size.x=270;body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);list.add_child(body)
 		var divider=HSeparator.new();list.add_child(divider)
@@ -3753,8 +3783,47 @@ func load_presentation_preferences():
 		text_speed=value if TEXT_RATES.has(value) else "Normal"
 		reduced_scene_motion=bool(cfg.get_value("presentation","reduce_scene_motion",false))
 		guide_active=bool(cfg.get_value("presentation","guide_active",true))
+		var mode=str(cfg.get_value("presentation","controller_mode","Automatic"));controller_mode=mode if InputBindings.MODES.has(mode) else "Automatic"
+		deck_fullscreen=bool(cfg.get_value("presentation","deck_fullscreen",true))
 func save_presentation_preferences():
-	var cfg=ConfigFile.new();cfg.set_value("presentation","text_speed",text_speed);cfg.set_value("presentation","reduce_scene_motion",reduced_scene_motion);cfg.set_value("presentation","guide_active",guide_active);return cfg.save(PRESENTATION_SETTINGS)==OK
+	var cfg=ConfigFile.new();cfg.set_value("presentation","text_speed",text_speed);cfg.set_value("presentation","reduce_scene_motion",reduced_scene_motion);cfg.set_value("presentation","guide_active",guide_active);cfg.set_value("presentation","controller_mode",controller_mode);cfg.set_value("presentation","deck_fullscreen",deck_fullscreen);return cfg.save(PRESENTATION_SETTINGS)==OK
+func apply_deck_display():
+	if OS.has_feature("web") or DisplayServer.get_name()=="headless" or not OS.has_feature("linux"):return
+	if controller_profile=="Steam Deck":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if deck_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+func controller_connection_changed(_device:int,_connected:bool):
+	if controller_mode!="Automatic":return
+	var next=InputBindings.choose_profile("Automatic")
+	if next==controller_profile:return
+	controller_profile=InputBindings.install("Automatic");deck_trigger_held.clear()
+	if controller_profile=="Steam Deck" and deck_fullscreen:apply_deck_display()
+	if running:build_hud();refresh_hud()
+	elif not modal:call_deferred("focus_title_controller")
+func set_controller_mode(mode:String,refresh_panel:bool=true):
+	if not InputBindings.MODES.has(mode):return
+	controller_mode=mode;controller_profile=InputBindings.install(mode);deck_trigger_held.clear()
+	save_presentation_preferences()
+	if controller_profile=="Steam Deck" and InputBindings.steam_deck_detected():apply_deck_display()
+	if running:build_hud();refresh_hud()
+	if refresh_panel:show_controller_settings(not running)
+func show_controller_settings(from_title:bool):
+	modal=true;new_layer();layer.name="ControllerSettings"
+	bureau_surface(layer,Vector2(18,14),Vector2(444,260),BureauTheme.RED,33)
+	layer.add_child(label("CONTROLS / DEVICE PROFILE",Vector2(28,22),Vector2(420,23),17,PAPER))
+	layer.add_child(label("ACTIVE: "+controller_profile.to_upper(),Vector2(28,50),Vector2(420,17),13,GOLD))
+	var i=0
+	for mode in InputBindings.MODES:
+		var choice=str(mode)
+		var b=button(choice.to_upper()+(" · ON" if controller_mode==choice else ""),Vector2(28+i*141,69),Vector2(137,25),func():set_controller_mode(choice))
+		b.name="Controller"+choice.replace(" ","");b.set_meta("preferred_focus",controller_mode==choice);layer.add_child(b);i+=1
+	var layout_text="LEFT STICK / D-PAD — move and navigate\nA — interact / confirm     B — cancel / terminal\nX — partner ability       Y — field study\nL1 — sprint              R1 — astral projection\nVIEW — case file         MENU — terminal\nL2 — field kit           R2 — active party\nL3 — guide               R3 — local map"
+	if controller_profile!="Steam Deck":layout_text="WASD / ARROWS or LEFT STICK / D-PAD — move\nE / A — interact       Esc / B — cancel\nQ / X — partner        F / Y — field study\nShift / L1 — sprint    V / R1 — projection\nG / L3 — guide         Tab / Menu — terminal\nJ — case file           P — active party\nI — field kit           L — local map"
+	var help=label(layout_text,Vector2(28,103),Vector2(420,106),12,PAPER);help.name="ControllerLayoutGuide";help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(help)
+	if OS.has_feature("linux") and not OS.has_feature("web") and controller_profile=="Steam Deck":layer.add_child(button("DECK DISPLAY / "+("FULLSCREEN" if deck_fullscreen else "WINDOWED"),Vector2(28,211),Vector2(420,23),func():deck_fullscreen=not deck_fullscreen;save_presentation_preferences();apply_deck_display();show_controller_settings(from_title)))
+	else:layer.add_child(label("Keyboard / mouse and independent control mappings are retained.",Vector2(28,212),Vector2(420,15),10,GOLD))
+	layer.add_child(button("RETURN",Vector2(28,239),Vector2(420,25),func():
+		if from_title:show_title_settings()
+		else:show_presentation_settings()))
 func toggle_field_motion():
 	reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences()
 	var phenomena=world.get_node_or_null("FieldPhenomena") if is_instance_valid(world) else null
@@ -3794,9 +3863,10 @@ func show_presentation_settings():
 	ecology.name="HabitatEcologyToggle";layer.add_child(ecology)
 	if state.conduit!=null:
 		ecology.tooltip_text="Optional wild manifestations appear during exploration. Story encounters are unchanged."
-		layer.add_child(button("KAPPALINK / LOCAL GAME SHARING",Vector2(28,201),Vector2(420,23),show_conduit_settings))
+		layer.add_child(button("KAPPALINK",Vector2(28,201),Vector2(205,23),show_conduit_settings))
+		layer.add_child(button("CONTROLS / "+controller_profile.to_upper(),Vector2(243,201),Vector2(205,23),func():show_controller_settings(false)))
 	else:
-		var expl=label("Optional wild manifestations appear during exploration. Story encounters are unchanged.",Vector2(28,200),Vector2(420,24),10,BureauTheme.STEEL);expl.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(expl)
+		layer.add_child(button("CONTROLS / "+controller_profile.to_upper(),Vector2(28,201),Vector2(420,23),func():show_controller_settings(false)))
 	layer.add_child(button("BACK TO TERMINAL",Vector2(28,230),Vector2(205,28),show_menu))
 	layer.add_child(button("RETURN TO FIELD",Vector2(243,230),Vector2(205,28),close_panel))
 func show_audio_settings():

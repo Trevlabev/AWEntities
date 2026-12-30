@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.116.1 Alpha / NATIVE LINK & STEAM DECK
+
+Native packages include the opt-in local KappaDex integration and the automatic Steam Deck controller profile. The Deck has A interact, B back/menu, X partner, Y field study, L1 sprint, R1 projection, View case file, Menu terminal, L3 guidance, R3 map, L2 item kit and R2 party; sticks/D-pad navigate. Settings allow explicit Standard or Steam Deck override and preserve custom input events. Linux packaging uses a proper Discover-compatible Flatpak with a narrow, read-only, one-time migration of the native save directory. The Windows installer and universal macOS app bundle use the same native pack. Windows and macOS physical acceptance and physical Steam Deck testing remain outstanding.
+
 # AWEntities: IRREGULAR — 0.116 Alpha / ORDINARY THINGS
 
 Chapter One opens Alder Basin: an inhabited orchard lane, old orchard habitat, Theo Bell and Elsie Hudson, evidence-based comparison, an authored manifestation sequence and alternate ecological dispositions. Existing Episode Zero and Ordinary Hours saves remain valid. Original RESONANCE track Beyond Stillwater is the regional exploration music.

@@ -60,7 +60,7 @@ func run():
 	ck(s.save_case(SAVE) and not FileAccess.file_exists(FEED),"disabled native save does not export")
 	ck(s.conduit.set_enabled(true),"explicit consent persisted")
 	commit(s,"initial_silent")
-	var q=snap();ck(q.get("protocol")=="conduit/1" and q.game=="awentities" and q.gameVersion=="0.116.0-alpha" and q.catalogVersion=="0.116.0-alpha" and q.roster.is_empty() and q.events.is_empty() and q.sequence==0,"fresh baseline is silent and versioned")
+	var q=snap();ck(q.get("protocol")=="conduit/1" and q.game=="awentities" and q.gameVersion==str(ProjectSettings.get_setting("application/config/version")) and q.catalogVersion=="0.116.0-alpha" and q.roster.is_empty() and q.events.is_empty() and q.sequence==0,"fresh baseline is silent and versioned")
 	ck(q.keys().size()==11 and q.location==s.data.maps[s.g.map].name and not q.has("name") and not q.has("case"),"strict minimal projection with canonical location")
 	var save_id=q.saveId;var session=q.sessionId
 	var before_heartbeat=q.observedAt;await create_timer(.03).timeout;s.conduit.tick(1.1)
