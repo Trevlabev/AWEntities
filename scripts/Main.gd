@@ -1528,12 +1528,7 @@ func set_partner():
 func toggle_guide():
 	guide_active=not guide_active
 	save_presentation_preferences();refresh_hud()
-func refresh_hud():
-	if not is_instance_valid(loc):return
-	refresh_field_objects()
-	loc.text=state.map_data().name
-	if is_instance_valid(world) and is_instance_valid(world.get_node_or_null("PropertyCaseEnvironment")):
-		loc.text+="  /  "+["INITIAL","OBSERVATION","ESCALATION","INTERFERENCE","SETTLED"][state.property_phase()]
+func current_field_objective()->String:
 	var m=state.g
 	var objective=state.room_objective()
 	if m.map in ["reception","orientation"]:
@@ -1547,6 +1542,16 @@ func refresh_hud():
 	var trace=state.receiver_trace_details()
 	if not trace.is_empty() and state.position().distance_to(Vector2i(27,7))<=7 and not state.g.rheaCase.found:objective=str(trace.hint)
 	if attachment_carry and m.map=="guest04":objective="Carry the postcard to the suitcase (or return it to the desk)."
+	return objective
+func refresh_hud():
+	if not is_instance_valid(loc):return
+	refresh_field_objects()
+	loc.text=state.map_data().name
+	if is_instance_valid(world) and is_instance_valid(world.get_node_or_null("PropertyCaseEnvironment")):
+		loc.text+="  /  "+["INITIAL","OBSERVATION","ESCALATION","INTERFERENCE","SETTLED"][state.property_phase()]
+	var m=state.g
+	var objective=current_field_objective()
+	var trace=state.receiver_trace_details()
 	hint.text=objective;hint.tooltip_text=objective;hint.accessibility_name=objective
 	# Expand the actual HUD only for a wrapping objective; the map retains its
 	# normal viewport margin when the instruction fits in a single line.
@@ -2954,9 +2959,10 @@ func show_compatibility_dossier(id:String):
 	var profile=label(str(int(u.maxHp))+" HP   ·   "+str(u.moves[0]),Vector2(208,105),Vector2(251,18),13,GOLD);profile.name="StarterCombatProfile";layer.add_child(profile)
 	var desc=label(str(relation.get(id,e.concept)),Vector2(208,132),Vector2(252,65),12,PAPER);desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(desc)
 	var contact=state.starter_contact_details(id)
-	var meet=button("MEET "+data_name(id).to_upper() if contact.choice.is_empty() else "FIRST CONTACT / REVISIT",Vector2(208,207),Vector2(250,27),func():show_starter_contact(id));meet.name="MeetStarter";layer.add_child(meet)
-	var bind=button("BIND PARTNER",Vector2(19,251),Vector2(260,24),func():
-		commit_initial_partner(id));bind.set_meta("preferred_focus",true);layer.add_child(bind)
+	var first_contact=contact.choice.is_empty()
+	var meet=button("MEET "+data_name(id).to_upper() if first_contact else "FIRST CONTACT / REVISIT",Vector2(208,207),Vector2(250,27),func():show_starter_contact(id));meet.name="MeetStarter";meet.set_meta("preferred_focus",first_contact);layer.add_child(meet)
+	var bind=button("BIND WITHOUT MEETING" if first_contact else "BIND PARTNER",Vector2(19,251),Vector2(260,24),func():
+		commit_initial_partner(id));bind.name="DirectBindStarter";bind.set_meta("preferred_focus",not first_contact);layer.add_child(bind)
 	layer.add_child(button("NOT YET",Vector2(289,251),Vector2(172,24),close_panel))
 func show_starter_contact(id:String):
 	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
@@ -3539,11 +3545,41 @@ func show_menu():
 		layer.add_child(c)
 	layer.add_child(button("RETURN TO FIELD",Vector2(23,244),Vector2(435,23),close_panel))
 func show_field_manual():
-	show_panel("FIELD MANUAL / PARTNER GROWTH","Win encounters, bind entities, solve field phenomena and complete major case milestones to earn experience. Your partner learns from successful investigation, not only combat. Every 14 XP raises a partner one level, up to level 20 in this field assignment. The Party screen shows the next form and the actual minimum level. Most forms change through ordinary experience. A few require a particular individual observation: project to the Interstice, place that specimen in the appropriate habitat, and follow the action described in its profile. Another specimen’s discovery does not count. Returning from the Interstice or canceling a proposed manifestation never loses progress.\n\nManifestation is an explicit choice, not an automatic event. It preserves your partner’s identity, level, experience, discoveries, techniques and spent PP. Injuries remain proportional; an incapacitated partner remains incapacitated. Recover at the established recovery points. Experience Share includes conscious party members, not specimens in reserve.",[["RETURN TO TERMINAL",show_menu],["TECHNIQUES",show_tactical_manual],["CONTROLS",show_controls_manual],["PARTY",show_party]])
+	show_field_handbook("field")
 func show_controls_manual():
-	show_panel("FIELD MANUAL / CONTROLS","MOVE: WASD, arrow keys, controller left stick or D-pad. Click a reachable floor tile to walk there. Hold Shift or the left shoulder for faster travel.\n\nINTERACT: E, Space, Enter or controller A. Click the visible person, object or exit to approach and interact. A nearby action appears at the bottom of the field screen.\n\nGUIDE: G, left-stick click or the Guide button. The path marks the nearest known objective; it never moves or interacts for you. J opens the Case File. L opens the Local Map. Escape, Tab or Start opens the terminal.\n\nWith a partner, P opens Party, Q or X uses its field ability, and V or the right shoulder projects when available. In battle, focus an action to inspect its cost and effect before committing. The next enemy intent is shown above the commands.",[["GROWTH",show_field_manual],["TECHNIQUES",show_tactical_manual],["RETURN TO TERMINAL",show_menu]])
+	show_field_handbook("controls")
 func show_tactical_manual():
-	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s announced response; suppression interrupts a gathering surge. Ordinary opponents have limited technique PP too. Trained opponents prioritize knockouts and useful conditions; wild opponents vary their approach. Marking a target improves your next damaging technique. Patterned and Light techniques learned at levels 6 and 8 offer a setup followed by a 50% mark-consuming hit. Telekinetic techniques interrupt or exploit charges; Entropy and Paradox learn ward breakers. Mold can establish colonization and heal from it; Dream can make an ordinary foe drowse once, and Altered can fracture a target. A major condition cannot stack with another. The technique inspector tells you when those conditions are present. Darkness may disorient, Threshold can temporarily anchor a partner, and Entropy can cause dissolution. Hit chance is displayed before committing a technique; the result is committed once, including misses and PP. Art can recompose adverse effects; Astral can brace and clear its current major condition; Memetic interrupts a detected repeating signal; Paranatural gains force in an anomalous field. Temporal techniques can schedule one hit on a target for the end of its next active round. Switching delays the event; Chronal Shelter cancels it while bracing. The pending HP and timing are displayed above the battlefield. Equip learned techniques in Party before entering combat.\n\nAgainst a major manifestation, watch the persistent tactical cue. A labelled counter is available directly on the command deck when the opponent exposes a readable weakness. Correct procedures avert the announced ward, reconstruction or false signal and open the next damaging hit for +65% damage. An opening is consumed by that successful hit, not by inspecting a technique. Surges can still be interrupted with Disrupt or reduced by Guard. You can still choose evidence-based resolutions when available.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate the attacker, including an exhausted opponent. Withdraw, switch or recover instead when possible. For ordinary containment, weaken the target and choose a compatible anchor; deliberate field research is separate. Special manifestations may require an observed relation.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
+	show_field_handbook("combat")
+func show_field_handbook(topic:String):
+	var handbook=preload("res://scripts/FieldHandbook.gd")
+	if not handbook.TITLES.has(topic):topic="field"
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldHandbook"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),35)
+	layer.add_child(label("DIRECTORATE / RECRUIT FIELD HANDBOOK",Vector2(18,14),Vector2(441,20),15,PAPER))
+	rect(layer,Vector2(18,47),Vector2(132,196),Color("#182128"))
+	rect(layer,Vector2(157,47),Vector2(298,196),Color("#111b23"))
+	var title=label(str(handbook.TITLES[topic]),Vector2(165,49),Vector2(187,20),13,GOLD);title.name="HandbookTitle";layer.add_child(title)
+	var tabs=handbook.TOPICS
+	for i in range(tabs.size()):
+		var id=str(tabs[i][0]);var selected=id==topic
+		var tab=button(str(tabs[i][1]),Vector2(22,52+i*30),Vector2(124,26),func():show_field_handbook(id))
+		tab.name="Handbook_"+id;tab.set_meta("selected_topic",selected);tab.set_meta("preferred_focus",selected)
+		tab.add_theme_font_size_override("font_size",10);tab.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		decorate_command(tab,"",GOLD if selected else BureauTheme.STEEL,selected)
+		tab.accessibility_name=str(tabs[i][1])+(" · selected" if selected else "")
+		layer.add_child(tab)
+	var content=ScrollContainer.new();content.name="HandbookContent";content.position=Vector2(164,70);content.size=Vector2(288,175);content.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;content.focus_mode=Control.FOCUS_ALL;content.accessibility_name="Handbook article / "+str(handbook.TITLES[topic]);layer.add_child(content)
+	var up=button("UP",Vector2(359,49),Vector2(43,19),func():content.scroll_vertical=maxi(0,content.scroll_vertical-125));up.name="HandbookPageUp";up.accessibility_name="Page up in handbook article";up.tooltip_text=up.accessibility_name;layer.add_child(up)
+	var down=button("DOWN",Vector2(406,49),Vector2(46,19),func():content.scroll_vertical+=125);down.name="HandbookPageDown";down.accessibility_name="Page down in handbook article";down.tooltip_text=down.accessibility_name;layer.add_child(down)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=274;list.size_flags_horizontal=Control.SIZE_EXPAND_FILL;list.add_theme_constant_override("separation",4);content.add_child(list)
+	var partner_name="" if state.g.party.is_empty() else data_name(str(state.g.party[0].id))
+	for section in handbook.sections(topic,current_field_objective(),partner_name):
+		var heading=Label.new();heading.text=str(section[0]);heading.add_theme_font_size_override("font_size",10);heading.add_theme_color_override("font_color",GOLD);list.add_child(heading)
+		var body=Label.new();body.text=str(section[1]);body.custom_minimum_size.x=270;body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);list.add_child(body)
+		var divider=HSeparator.new();list.add_child(divider)
+	var back=button("RETURN TO TERMINAL",Vector2(18,250),Vector2(188,23),show_menu);back.name="HandbookReturn";layer.add_child(back)
+	layer.add_child(button("CASE FILE",Vector2(213,250),Vector2(115,23),show_journal))
+	var party_button=button("PARTY",Vector2(334,250),Vector2(124,23),show_party);party_button.disabled=state.g.party.is_empty();layer.add_child(party_button)
 func show_local_map():
 	if not running or state.g.battle!=null or state.elevator_in_transit() or state.lab_intro_pending():return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldMapTerminal"
@@ -5739,8 +5775,11 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 			if not shared.is_empty():report+="\nTeam XP: "+", ".join(shared.map(func(a):return str(a.name)+" +"+str(a.xp)))
 		var options=[["CONTINUE",close_panel]]
 		if result.get("training_calibrated",false):
-			report+="\nYour partner is ready for Rhea at the east evaluation station. Review its techniques if you like."
+			var lead=state.g.party[0]
+			if lead.hp<lead.maxHp:report+="\n"+data_name(str(lead.id))+" has "+str(int(lead.hp))+"/"+str(int(lead.maxHp))+" HP. The left recovery station restores HP and PP."
+			report+="\nRhea is at the right evaluation station. Review your techniques or the handbook before the match."
 			options.append(["PARTNER PROFILE",func():show_partner_details(int(state.g.active),false)])
+			options.append(["FIELD HANDBOOK",show_tactical_manual])
 		if state.g.map=="thirteen" and state.flag("boss") and enemy_id=="AWE-064" and result.get("won",false):
 			options=[["CONTINUE",func():
 				show_pages([{"speaker":"FIELD RECORD","role":"","text":"The radio falls silent. The room remains intact; every doorway stays open."},{"speaker":"NOOR","role":"occupant","pose":"talk","sceneAction":"noor_first","text":"It stopped. I can hear Cal breathing, not the recording."},{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","expression":"relieved","sceneAction":"rhea_anchor","text":"We stopped the carrier, not the room. Speak to the guests at the Room Anchor before we leave."}],close_panel)]]

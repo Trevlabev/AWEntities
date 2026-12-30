@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.108 Alpha / FIELD HANDBOOK
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+Recruits now have a six-section field handbook with practical, navigable guidance for investigation, combat, conditions, containment, progression, and controls. Its next step uses the exact live field HUD projection, rather than a separate quest instruction. The handbook supports explicit article paging, readable sections, and direct access to the Case File and Party. It opens from the terminal and directly after supervised practice.
+
+The first-contact route is emphasized before binding a starter, while immediate binding remains an explicit voluntary alternative. Vale's guided exercise distinguishes practice from field research, explains incoming damage and offers precise recovery-station guidance before Rhea's match if the partner is hurt. The Motif evaluation now has a genuine opening for the marked technique follow-through it teaches: the recruit reads a charge, interrupts the surge, marks and executes the follow-up. Facet retains its ward outside that taught setup. Resuming an active evaluation now restores the tactical controller and the same announced intent, including records previously normalized incorrectly. No canonical affinity matrix, XP or PP accounting, or durable case schema is altered.
+
 # AWEntities: IRREGULAR — 0.107 Alpha / LIVING PLACES
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

@@ -2118,7 +2118,7 @@ func room_objective()->String:
 	if g.map=="lab":
 		if g.party.is_empty():return "Meet a partner at one of the three chambers."
 		if not flag("training"):return "Speak to Vale at the middle station for training."
-		if not flag("rival"):return "Meet Rhea at the right station for evaluation."
+		if not flag("rival"):return "Recover at the left station if needed; Rhea’s evaluation is on the right." if g.party[0].hp<g.party[0].maxHp else "Meet Rhea at the right station for evaluation."
 		if g.rheaMotivation==null and not flag("deployed"):return "Talk to Rhea, or go east to Field Operations."
 		return "Field Operations is east."
 	if g.map=="operations":
@@ -3184,9 +3184,9 @@ func evaluation_guidance()->String:
 	if plan.kind=="ward":return "Ward incoming. Disrupt prevents it." if move_details_legal(p,"Disrupt") else "Ward incoming. Attack before it forms."
 	if origin=="AWE-001" and str(g.battle.get("enemy_last_move",""))==str(plan.move) and not str(plan.move).is_empty() and move_details_legal(p,"False Signal"):return "Repeated signal: False Signal interrupts the attack."
 	if origin=="AWE-004" and Rules.timer(g.battle,"mark")>0 and move_details_legal(p,"Recursive Strike"):return "Marked target: Recursive Strike deals 50% more damage."
+	if plan.kind=="charge":return "Charge: attack now; Guard or Disrupt the next surge." if move_details_legal(p,"Disrupt") else "Charge: attack now; Guard against the next surge."
 	if origin=="AWE-004" and move_details_legal(p,"Index Target"):return "Index Target marks. Follow with Recursive Strike." if move_details_legal(p,"Recursive Strike") else "Index Target marks. Follow with a damaging technique."
 	if origin=="AWE-007" and move_details_legal(p,"Higher Projection"):return "Higher Projection braces and clears a major condition."
-	if plan.kind=="charge":return "Charging now. Attack, prepare a counter, or brace."
 	return "Read the intent. Choose a technique or Guard."
 func move_details_legal(p:Dictionary,name:String)->bool:
 	return equipped_techniques(p).has(name) and int(p.pp.get(name,data.moves[name].get("pp",0)))>0
@@ -3202,9 +3202,13 @@ func evaluation_enemy_intent(b:Dictionary)->Dictionary:
 		if turn%4==3:return {"kind":"charge","move":"","caption":"LATTICE BUILD · prepare for surge"}
 		return {"kind":"test" if turn%4==1 else "attack","move":move,"caption":"REPEATING PATTERN / "+move.to_upper()}
 	if id=="AWE-007":
-		if turn%4==2 and b.recent_repeat:return {"kind":"ward","move":"","counter":"Disrupt","caption":"FACET REFRACTS REPEATED ATTACK · Disrupt"}
+		# This is a supervised evaluation, not a competitive ambush. Let the
+		# recruit execute the marked follow-through we just taught. Facet
+		# still wards against unprepared or repeated actions.
+		var has_mark=Rules.timer(b,"mark")>0
+		if turn%4==2 and b.recent_repeat and not has_mark:return {"kind":"ward","move":"","counter":"Disrupt","caption":"FACET REFRACTS REPEATED ATTACK · Disrupt"}
 		if turn%4==0:return {"kind":"charge","move":"","caption":"ASTRAL ALIGNMENT · prepare for surge"}
-		if turn%4==3:return {"kind":"ward","move":"","counter":"Disrupt","caption":"FACET WARD · Disrupt before it forms"}
+		if turn%4==3 and not has_mark:return {"kind":"ward","move":"","counter":"Disrupt","caption":"FACET WARD · Disrupt before it forms"}
 		return {"kind":"test","move":move,"caption":"FACET TEST / "+move.to_upper()}
 	if turn%4==2:return {"kind":"charge","move":"","caption":"SIGNAL AMPLIFIES · prepare for surge"}
 	return {"kind":"test" if turn%4==0 else "attack","move":move,"caption":"REPEATING SIGNAL / "+move.to_upper()}
@@ -3875,7 +3879,7 @@ func training_details()->Dictionary:
 	var b=g.battle
 	if b==null or b.kind!="training" or not b.has("calibration_step"):return {}
 	var stage=int(b.calibration_step)
-	var prompts=["Observe: read the response.","Reconcile: establish resonance.","Guard: brace against the next action.","Finish the lesson. No damage needed."]
+	var prompts=["Observe a response (practice, not research).","Reconcile: establish resonance before acting.","Guard: reduce the incoming hit.","Finish the lesson. No damage needed."]
 	return {"stage":stage,"ready":stage==3 and b.observed and b.synced and b.guard,"prompt":prompts[stage],"next":["Observe","Reconcile","Guard",""][stage]}
 func advance_training(b:Dictionary,arg:String):
 	if b.kind!="training" or not b.has("calibration_step"):return
@@ -4487,7 +4491,12 @@ func load_case(path=SAVE_PATH)->bool:
 		var expected_cap=2 if b.kind=="boss" or b.get("escalation",false) else 1
 		if int(b.phase)<1 or int(b.phase)>int(b.phase_cap) or int(b.phase_cap)!=expected_cap:return false
 		b.phase=int(b.phase);b.phase_cap=int(b.phase_cap)
-		b.modern=b.kind=="rival_rematch" or (b.kind=="boss" and b.phase==2) or (b.get("escalation",false) and b.kind!="boss")
+		# Modern supervised evaluations were admitted with native initiative
+		# and the tactical controller. Restore that mode, including cases
+		# already re-saved by the earlier normalizer that dropped the flag.
+		# Historical pre-initiative rival records retain their original mode.
+		var modern_evaluation=b.kind=="rival" and (b.get("modern",false)==true or b.get("initiative",false)==true)
+		b.modern=modern_evaluation or b.kind=="rival_rematch" or (b.kind=="boss" and b.phase==2) or (b.get("escalation",false) and b.kind!="boss")
 	c.battleSchema=1;c.encounterSchema=1
 	if not c.has("rituals"):c.rituals={}
 	if not c.rituals is Dictionary:return false

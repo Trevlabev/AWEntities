@@ -16,7 +16,9 @@ func run():
  var vale=m.state.map_data().points.filter(func(p):return p.id=="training")[0]
  ck(vale.asset=="map-vale" and vale.label=="INSTRUCTOR VALE","field station metadata identifies the actual instructor")
  var sprite=m.world.get_node("Objects/Point_training") as Sprite2D
- ck(sprite.texture.resource_path.ends_with("map-vale.png"),"rendered station uses Vale art, not the Personnel officer")
+ var actor_texture=sprite.texture
+ var correct_actor=actor_texture.resource_path.ends_with("map-vale.png") or (actor_texture is AtlasTexture and actor_texture.atlas.resource_path=="res://assets/actor_motion/vale-idle.png" and str(sprite.get_meta("ActorMotionKey","")).begins_with("vale/"))
+ ck(correct_actor,"rendered station uses actual Vale static art or authored Vale animation atlas, not the Personnel officer")
  m.handle(m.state.interact("training"));await process_frame
  for i in range(3):
   var next=["Observe","Reconcile","Guard"][i]
