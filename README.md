@@ -1,3 +1,7 @@
+# 0.83 Alpha — DYNAMICS / Stat Stages
+
+Bounded individual stat stages now deepen existing signatures, with preserved original effects and shared forecast and resolution. Property Discharge exploits accumulated defense. Stages reset on switch, active legacy saves are unchanged, and actual enemy and player stage feedback is tied to the correct actor.
+
 # 0.82 Alpha — DYNAMICS / Initiative
 
 New ordinary unscripted damaging pairs resolve by move priority, actual speed, and persisted independent tie seed. Faster opponents genuinely act first; a faint cancels the slower action without spending PP. Existing authored charge windows, procedures, and legacy active saves retain their previous order. The exact native and actual earned browser journey passed.

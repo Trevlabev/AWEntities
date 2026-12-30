@@ -121,13 +121,19 @@ func _init():
 		"Resonance Pulse":{"type":"Paranatural","kind":"special","power":12,"pp":8,"accuracy":95,"effect":"resonance_field"},
 		"Higher Projection":{"type":"Astral","kind":"support","power":0,"pp":6,"effect":"projection"},
 		"Deferred Impact":{"type":"Temporal","kind":"special","power":15,"pp":7,"effect":"deferred_hit"},
-		"Chronal Shelter":{"type":"Temporal","kind":"support","power":0,"pp":6,"effect":"chronal_shelter"}
+		"Chronal Shelter":{"type":"Temporal","kind":"support","power":0,"pp":6,"effect":"chronal_shelter"},
+		"Property Discharge":{"type":"Altered","kind":"physical","power":12,"pp":7,"effect":"property_discharge"}
 	}
 	for name in tactical_moves:
 		assert(not data.moves.has(name))
 		data.moves[name]=tactical_moves[name]
 	# The existing temporal strike resolves a fraction of a second earlier.
 	data.moves["Second Before"]["priority"]=1
+	# Retain signature effects and add the requested stage identities on
+	# new encounters. Existing saves did not have stat stages.
+	for key in {"Object Shift":"raise_def","Quiet Ruin":"lower_def","Recomposition":"invert_negative","Ontic Exception":"reverse","Terminal Dissolution":"clear_boosts"}:
+		data.moves[key]["stage_effect"]={"Object Shift":"raise_def","Quiet Ruin":"lower_def","Recomposition":"invert_negative","Ontic Exception":"reverse","Terminal Dissolution":"clear_boosts"}[key]
+	data.moves["Impossible Angle"]["ignore_defense_stage"]=true
 
 	data.family_progression=JSON.parse_string(FileAccess.get_file_as_string("res://data/family-progression.json")).families
 	for key in VESTIGIA_RECORDS:
@@ -3017,6 +3023,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	g.battle.adversary=true
 	g.battle.conditions={"major":{},"drowse_until":{}};g.battle.enemy.combat_id="opponent0"
 	g.battle.accuracy_seed=randi_range(0,2147483647);g.battle.enemy_last_move="";g.battle.deferred={};g.battle.initiative=true
+	if kind in ["wild","rival_rematch"]:g.battle.stages={}
 	note("Encounter: "+data.entities[id].name)
 	return true
 func begin_rival_rematch()->bool:
@@ -3062,16 +3069,34 @@ func effectiveness(ty:String,ids:Array)->float:return Rules.effectiveness(data,t
 func effect(p:Dictionary)->String:return Rules.effect(data,p)
 func field_effect(field:String,ty:String)->float:return Rules.field_effect(field,ty)
 func damage(att:Dictionary,def:Dictionary,m:Dictionary,field:String)->Dictionary:
-	return Rules.damage(data,att,def,m,field,g.battle!=null and g.battle.kind=="training")
+	return Rules.damage(data,att,def,m,field,g.battle!=null and g.battle.kind=="training",g.battle if g.battle!=null else {})
 func combatant_key(u:Dictionary,enemy_side:bool)->String:
 	return ("enemy:"+str(u.get("combat_id",""))) if enemy_side else ("player:"+str(u.get("specimen_id","")))
+func stage_clear(b:Dictionary,u:Dictionary):
+	if b.has("stages"):b.stages.erase(Rules.stage_key(u))
+func apply_stage_effect(b:Dictionary,name:String,acting:Dictionary,target:Dictionary)->String:
+	if not b.has("stages"):return ""
+	var op=str(data.moves.get(name,{}).get("stage_effect",""))
+	if op.is_empty():return ""
+	var u=acting if op in ["raise_def","invert_negative"] else target
+	if int(u.hp)<=0:return ""
+	var prev=Rules.stage_record(b,u)
+	var next=Rules.stage_transform(prev,op)
+	if prev==next:return "STAGES UNCHANGED"
+	var key=Rules.stage_key(u)
+	if next.is_empty():b.stages.erase(key)
+	else:b.stages[key]=next
+	return {"raise_def":"DEFENSE +1","lower_def":"DEFENSE −1","invert_negative":"NEGATIVE STAGES INVERTED","reverse":"STAT STAGES REVERSED","clear_boosts":"FORTIFICATION CLEARED"}.get(op,"STAGES CHANGED")
+func encounter_stages()->Dictionary:
+	if g.battle==null:return {}
+	return {"player":Rules.stage_record(g.battle,g.party[int(g.active)]),"enemy":Rules.stage_record(g.battle,g.battle.enemy)}
 func condition_get(b:Dictionary,u:Dictionary,enemy_side:bool)->Dictionary:
 	return b.get("conditions",{}).get("major",{}).get(combatant_key(u,enemy_side),{})
 func condition_clear(b:Dictionary,key:String):
 	if b.has("conditions"):b.conditions.major.erase(key);b.conditions.drowse_until.erase(key)
 	if b.has("deferred"):b.deferred.erase(key)
 func clear_enemy_condition(b:Dictionary,u:Dictionary):
-	condition_clear(b,combatant_key(u,true))
+	stage_clear(b,u);condition_clear(b,combatant_key(u,true))
 func condition_set(b:Dictionary,key:String,record:Dictionary):
 	if record.is_empty():b.conditions.major.erase(key)
 	else:b.conditions.major[key]=record
@@ -3200,10 +3225,16 @@ func initiative_pair(b:Dictionary,name:String,plan:Dictionary)->bool:
 	if not b.get("initiative",false) or b.kind!="wild" or b.trainer or b.charging or not Phenomena.id(b).is_empty():return false
 	if plan.get("kind","") not in ["attack","surge","test","pounce"] or name=="Strain" or str(plan.get("move",""))=="Strain":return false
 	return int(data.moves.get(name,{}).get("power",0))>0 and int(data.moves.get(str(plan.get("move","")),{}).get("power",0))>0
+func attack_order_hint(b:Dictionary,name:String,plan:Dictionary)->String:
+	if not initiative_pair(b,name,plan):return ""
+	var a=int(data.moves[name].get("priority",0));var z=int(data.moves[plan.move].get("priority",0))
+	var p=int(Rules.staged_stats(data,g.party[int(g.active)],b).spd);var e=int(Rules.staged_stats(data,b.enemy,b).spd)
+	if a==z and p==e:return "Speed tie"
+	return "Acts first" if a>z or (a==z and p>e) else "Enemy acts first"
 func attack_order(b:Dictionary,name:String,plan:Dictionary)->String:
 	if not initiative_pair(b,name,plan):return "procedure"
 	var p=g.party[int(g.active)]
-	return Rules.initiative_order(int(data.moves[name].get("priority",0)),int(data.moves[plan.move].get("priority",0)),int(Progression.stats(data,p).spd),int(Progression.stats(data,b.enemy).spd),int(b.accuracy_seed),int(b.turn))
+	return Rules.initiative_order(int(data.moves[name].get("priority",0)),int(data.moves[plan.move].get("priority",0)),int(Rules.staged_stats(data,p,b).spd),int(Rules.staged_stats(data,b.enemy,b).spd),int(b.accuracy_seed),int(b.turn))
 func move_details(name:String)->Dictionary:
 	if g.battle==null or not data.moves.has(name):return {}
 	var b=g.battle;var p=g.party[int(g.active)];var m=data.moves[name]
@@ -3218,7 +3249,7 @@ func move_details(name:String)->Dictionary:
 		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)*(LastCall.damage_factor(b,g.lastCall.route) if b.kind=="last_call" else 1.0)*Rules.condition_damage_scale(condition_get(b,b.enemy,true))))
 	var accuracy=Rules.attack_accuracy(m,condition_get(b,p,false)) if b.has("accuracy_seed") else 100
 	var timing="deferred" if m.get("effect","")=="deferred_hit" else "immediate"
-	return {"timing":timing,"priority":int(m.get("priority",0)),"order":attack_order(b,name,enemy_intent()),"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
+	return {"timing":timing,"priority":int(m.get("priority",0)),"order":attack_order(b,name,enemy_intent()),"order_hint":attack_order_hint(b,name,enemy_intent()),"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
 func bind_details(anchor:String)->Dictionary:
 	if g.battle==null or not ANCHOR_AFFINITY.has(anchor):return {}
 	var b=g.battle;var e=data.entities[b.enemy.id];var match_aff=false
@@ -3301,6 +3332,15 @@ func enemy_intent()->Dictionary:
 		if not delayed and int(incoming.amount)>=int(target.hp):score+=12.0*acc
 		if effect_name=="drain":score+=minf(float(b.enemy.maxHp-b.enemy.hp),float(incoming.amount)*.4)*.6
 		if effect_name in ["mark","fear","suppress"] and Rules.timer(b,"player_"+("suppression" if effect_name=="suppress" else effect_name))==0:score+=3.0
+		var stage_effect=str(data.moves[m].get("stage_effect",""))
+		if b.has("stages"):
+			var own_stages=Rules.stage_record(b,b.enemy);var target_stages=Rules.stage_record(b,target)
+			if stage_effect=="raise_def" and int(own_stages.get("def",0))<2 and float(b.enemy.hp)/b.enemy.maxHp>.5:score+=3.0
+			elif stage_effect=="lower_def" and int(target_stages.get("def",0))>-2:score+=2.0
+			elif stage_effect in ["reverse","clear_boosts"]:
+				for k in target_stages:
+					if int(target_stages[k])>0:score+=2.5*int(target_stages[k])
+					elif stage_effect=="reverse":score+=2.5*int(target_stages[k])
 		var pp=int(b.enemy.pp.get(m,data.moves[m].get("pp",0)))
 		if pp==1:score-=1.5
 		# Wild opponents vary within a reasonable margin, trained ones prefer
@@ -3430,6 +3470,7 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 		var slot=int(plan.get("target_index",-1))
 		if not b.get("tactical_switch",false) or slot<0 or slot>=b.enemy_queue.size() or int(b.enemy_queue[slot].hp)<=0:return {"ok":false}
 		var prior=b.enemy
+		stage_clear(b,prior)
 		b.enemy=b.enemy_queue[slot];b.enemy_queue[slot]=prior
 		b.turn+=1;b.last_switch_turn=b.turn;b.charging=false
 		if b.has("enemy_last_move"):b.enemy_last_move=""
@@ -3490,8 +3531,9 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 			if condition_get(b,p,false).get("kind","")=="colonized":
 				restored=mini(int(enemy.maxHp-enemy.hp),maxi(1,ceili(float(enemy.maxHp)/4.0)));enemy.hp+=restored;feedback="SYMBIOSIS"
 			else:feedback="No colonized target"
+		var stage_feedback=apply_stage_effect(b,name,enemy,p)
 		note(msg+" · "+en.name+" uses "+name+". "+feedback)
-		return {"ok":true,"enemy_action":"support","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":0,"enemy_healed":restored,"enemy_tactical_feedback":feedback}
+		return {"ok":true,"enemy_action":"support","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":0,"enemy_healed":restored,"enemy_tactical_feedback":feedback,"enemy_stage_feedback":stage_feedback,"enemy_stage_target":"enemy" if str(data.moves[name].get("stage_effect","")) in ["raise_def","invert_negative"] else "ally"}
 	if b.has("enemy_last_move"):b.enemy_last_move=name
 	if not Rules.attack_hits(b,data.moves[name],condition_get(b,enemy,true),true):
 		b.turn+=1;b.charging=false;age_enemy_status(b)
@@ -3520,10 +3562,14 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 	var actual=before-int(p.hp);var healed=commit_enemy_effect(b,name,actual)
 	var enemy_feedback=""
 	if int(p.hp)>0 and data.moves[name].get("effect","") in ["colonize","drowse","fracture","dissolve","disorient","anchor"]:enemy_feedback=apply_major(b,p,false,str(data.moves[name].effect),int(b.turn)-1)
+	var stage_feedback=apply_stage_effect(b,name,enemy,p)
 	if p.hp>0 and effect(p)=="regen":p.hp=mini(int(p.maxHp),int(p.hp)+1)
 	note(msg+" · "+en.name+" uses "+name+" for "+str(actual)+" damage."+((" Restored "+str(healed)+" HP.") if healed>0 else ""))
 	var present={"ok":true,"enemy_action":"attack","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":actual,"enemy_healed":healed}
 	if not enemy_feedback.is_empty():present.enemy_tactical_feedback=enemy_feedback
+	if not stage_feedback.is_empty():
+		present.enemy_stage_feedback=stage_feedback
+		present.enemy_stage_target="enemy" if str(data.moves[name].get("stage_effect","")) in ["raise_def","invert_negative"] else "ally"
 	if name=="Strain" and b.get("adversary",false):
 		var recoil=mini(int(enemy.hp),maxi(1,ceili(float(enemy.maxHp)/8.0)))
 		enemy.hp-=recoil;present.enemy_recoil=recoil
@@ -3539,6 +3585,7 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 func resolve_active_faint(b:Dictionary,present:Dictionary)->Dictionary:
 	if int(g.party[int(g.active)].hp)==0:
 		cancel_deferred(b,g.party[int(g.active)],false)
+		stage_clear(b,g.party[int(g.active)])
 		for i in range(g.party.size()):
 			if g.party[i].hp>0:
 				g.active=i;mark_battle_participant(b,i);b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
@@ -3642,7 +3689,7 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		var i=int(arg)
 		if i<0 or i>=g.party.size() or i==g.active or g.party[i].hp<=0:return {"ok":false}
 		if anchored(b,p,false):note("The active partner is anchored; voluntary switching is blocked.");return {"ok":false}
-		prepare_turn(b);g.active=i;mark_battle_participant(b,i);b.guard=false;b.status.guard=0;b.observed=false;break_technique_chain(b)
+		prepare_turn(b);stage_clear(b,p);g.active=i;mark_battle_participant(b,i);b.guard=false;b.status.guard=0;b.observed=false;break_technique_chain(b)
 		if b.has("calibration_step"):b.calibration_step=0
 		return enemy_turn("Partner switched",false,announced)
 	if kind=="item":
@@ -3738,9 +3785,10 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		recoil=mini(int(p.hp),maxi(1,ceili(float(p.maxHp)/8.0)))
 		p.hp-=recoil
 	var hp_after_player=int(p.hp)
+	var stage_feedback=apply_stage_effect(b,arg,p,b.enemy)
 	var after=int(b.enemy.hp);var response:Dictionary
 	if strain and p.hp==0:
-		cancel_deferred(b,p,false)
+		stage_clear(b,p);cancel_deferred(b,p,false)
 		# No opponent attack after its target faints. If nobody remains, use
 		# the same retreat/recovery path as other failures, including Rhea.
 		var backup=g.party.find_custom(func(u):return int(u.hp)>0)
@@ -3762,6 +3810,9 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 	else:response=finish_attack_turn(b,arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef in ["suppress","interrupt_charge"] or (b.kind=="boss" and ef=="observe" and carrier_protocol().count==3),announced,pre)
 	response.player_damage=before-after;response.enemy_hp_after_player=after;response.player_healed=healed;response.player_hp_after_player=hp_after_player;response.player_recoil=recoil
 	if not tactical_feedback.is_empty():response.tactical_feedback=tactical_feedback
+	if not stage_feedback.is_empty():
+		response.stage_feedback=stage_feedback
+		response.stage_target="ally" if str(m.get("stage_effect","")) in ["raise_def","invert_negative"] else "enemy"
 	return response
 func portable_record()->PackedByteArray:
 	return JSON.stringify({"native_version":1,"case":g}).to_utf8_buffer()
@@ -4103,11 +4154,15 @@ func load_case(path=SAVE_PATH)->bool:
 			for key in cond.drowse_until:
 				var value=cond.drowse_until[key]
 				if key not in allowed_keys or not (value is int or value is float) or value!=int(value) or value<0 or value>int(b.turn)+3:return false
+			if b.has("stages"):
+				if not b.has("initiative") or not b.kind in ["wild","rival_rematch"] or not b.stages is Dictionary:return false
+				for key in b.stages:
+					if key not in allowed_keys or not Rules.stage_record_valid(b.stages[key]):return false
 			if b.has("deferred"):
 				if not b.has("accuracy_seed") or not b.deferred is Dictionary:return false
 				for key in b.deferred:
 					if key not in allowed_keys or not Rules.deferred_valid(b.deferred[key],int(b.turn)):return false
-		elif b.has("deferred"):return false
+		elif b.has("deferred") or b.has("stages"):return false
 		if not Phenomena.valid(b,str(c.map)):return false
 		var member_ids=c.party.map(func(u):return str(u.specimen_id))
 		if legacy_share and not b.has("xp_members") and not b.has("xp_participants") and not b.has("xp_share"):

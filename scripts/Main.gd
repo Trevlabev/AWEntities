@@ -4638,6 +4638,7 @@ func build_battle():
 		for k in descriptions:
 			if int(status.get(k,0))>0:statuses.append(descriptions[k]+" "+str(status[k]))
 	var pending=state.encounter_deferred()
+	var stages=state.encounter_stages()
 	for side in ["player","enemy"]:
 		var delayed=pending.get(side,{})
 		if delayed.is_empty():continue
@@ -4646,6 +4647,17 @@ func build_battle():
 		var due="END OF ROUND" if int(delayed.due)<=int(pending.round) else "NEXT ROUND"
 		var badge=label("DEFERRED  "+str(int(delayed.hp))+" HP  /  "+due,Vector2(x,70),Vector2(198,12),8,Color("#aabeec"))
 		badge.name="Deferred"+side.capitalize();badge.tooltip_text=badge.text;badge.accessibility_name=badge.text;battle_layer.add_child(badge)
+	for side in ["player","enemy"]:
+		var stages_for=stages.get(side,{})
+		if stages_for.is_empty():continue
+		var marks=[]
+		for key in State.Rules.STAGE_STATS:
+			if stages_for.has(key):marks.append(key.to_upper()+" "+("%+d"%int(stages_for[key])))
+		var x=17 if side=="player" else 264
+		var y=83 if not pending.get(side,{}).is_empty() else 70
+		rect(battle_layer,Vector2(x-3,y),Vector2(201,12),Color("#182029ee"))
+		var badge=label("STAT STAGES  /  "+" · ".join(marks),Vector2(x,y),Vector2(198,12),8,Color("#d5c2a1"))
+		badge.name="Stages"+side.capitalize();badge.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;badge.tooltip_text=badge.text;badge.accessibility_name=badge.text;battle_layer.add_child(badge)
 	var major=state.encounter_conditions()
 	for side in ["player","enemy"]:
 		var rec=major.get(side,{})
@@ -4717,13 +4729,25 @@ func move_effect_text(d:Dictionary)->String:
 	if state.g.battle!=null and state.g.battle.get("episteme",false):
 		effects.observe="Read the response; deliberate case evidence only"
 		effects.field="Inspect field conditions; deliberate case evidence only"
-	return str(effects.get(d.effect,"Damaging technique" if int(d.power)>0 else "Support procedure"))
+	var description=str(effects.get(d.effect,"Damaging technique" if int(d.power)>0 else "Support procedure"))
+	if state.g.battle!=null and state.g.battle.has("stages"):
+		var effect_name=str(state.data.moves.get(d.name,{}).get("stage_effect",""))
+		var stage_desc={"raise_def":"Raises own defense","lower_def":"Lowers target defense","invert_negative":"Inverts own negative stages","reverse":"Reverses target stat stages","clear_boosts":"Clears target boosts"}.get(effect_name,"")
+		if d.effect=="property_discharge":
+			var own=state.encounter_stages().get("player",{})
+			stage_desc="Defense stage bonus +"+str(25*maxi(0,int(own.get("def",0))))+"%"
+		if not str(stage_desc).is_empty():description+=" · "+str(stage_desc)
+		if state.data.moves.get(d.name,{}).get("ignore_defense_stage",false):description+=" · Ignores defense stage"
+	return description
 func move_hint(d:Dictionary)->String:
 	var f=battle_affinity_forecast(d)
 	var category=str(d.kind).capitalize()
 	var pp="No PP · recoil" if d.name=="Strain" else "Unlimited" if d.utility else str(d.pp)+"/"+str(d.max_pp)+" PP · cost 1"
 	var status="UNAVAILABLE · No remaining PP" if not d.allowed and int(d.pp)<=0 else "UNAVAILABLE · Not equipped" if not d.allowed else ""
-	var initiative_tip=" · Priority +"+str(d.get("priority",0)) if int(d.get("priority",0))>0 and d.get("order","procedure")!="procedure" else ""
+	var initiative_tip=""
+	if d.get("order","procedure")!="procedure":
+		initiative_tip=" · Priority +"+str(d.get("priority",0)) if int(d.get("priority",0))>0 else ""
+		if not str(d.get("order_hint","")).is_empty():initiative_tip+=" · "+str(d.order_hint)
 	if int(d.power)>0:
 		return "%s / %s · %s PWR · %s%s\n%s · %s%s"%[d.type,category,d.power,f.caption," · "+str(d.get("accuracy",100))+"% HIT" if int(d.get("accuracy",100))<100 else "",pp,move_effect_text(d)+initiative_tip,(" · "+status) if not status.is_empty() else ""]
 	return "%s · %s · %s%s"%[category,pp,move_effect_text(d),(" · "+status) if not status.is_empty() else ""]
@@ -5062,6 +5086,9 @@ func present_initiative_first(r:Dictionary,p:Dictionary,ally_before:int):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b6a7e3"),"DROWSING · ACTION SKIPPED","Dream")
 	if r.get("enemy_action","") in ["attack","defer"] and not str(r.get("enemy_tactical_feedback","")).is_empty():
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
+	if not str(r.get("enemy_stage_feedback","")).is_empty():
+		var stage_actor=enemy_view if r.get("enemy_stage_target","")=="enemy" else ally_view
+		await battle_pulse(stage_actor.position+stage_actor.size*.5,Color("#d5c2a1"),str(r.enemy_stage_feedback),str(r.get("enemy_type","Neutral")))
 func battle_use(kind:String,arg:String,roll:float=-1.0):
 	if state.g.battle==null or battle_animating:return
 	var b=state.g.battle;var e=b.enemy;var p=state.g.party[int(state.g.active)]
@@ -5192,6 +5219,12 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	if not str(r.get("tactical_feedback","")).is_empty():
 		var tactical_actor=ally_view if state.data.moves.get(arg,{}).get("effect","") in ["cleanse","projection","symbiosis","chronal_shelter"] else enemy_view
 		await battle_pulse(tactical_actor.position+tactical_actor.size*.5,Color("#e6c98d"),str(r.tactical_feedback),str(state.data.moves.get(arg,{}).get("type","Neutral")))
+	if not str(r.get("stage_feedback","")).is_empty():
+		var stage_actor=ally_view if r.get("stage_target","")=="ally" else enemy_view
+		await battle_pulse(stage_actor.position+stage_actor.size*.5,Color("#d5c2a1"),str(r.stage_feedback),str(state.data.moves.get(arg,{}).get("type","Neutral")))
+	if not r.get("enemy_first",false) and not str(r.get("enemy_stage_feedback","")).is_empty():
+		var stage_actor=enemy_view if r.get("enemy_stage_target","")=="enemy" else ally_view
+		await battle_pulse(stage_actor.position+stage_actor.size*.5,Color("#d5c2a1"),str(r.enemy_stage_feedback),str(r.get("enemy_type","Neutral")))
 	if r.get("enemy_action","")=="interrupted":
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e6c98d"),str(r.get("enemy_tactical_feedback","CHARGE INTERRUPTED")),"Memetic" if r.has("enemy_tactical_feedback") else "Telekinetic")
 	if r.get("enemy_action","")=="support":

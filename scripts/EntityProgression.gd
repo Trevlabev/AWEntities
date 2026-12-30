@@ -44,7 +44,7 @@ const TACTICAL_LEARNSETS={
 	"Paradox":[[8,"Fault in Logic"]],
 	"Mold":[[6,"Spore Bloom"],[8,"Symbiotic Growth"]],
 	"Dream":[[7,"Drowsing Whisper"]],
-	"Altered":[[8,"Fracture Seal"]],
+	"Altered":[[8,"Fracture Seal"],[9,"Property Discharge"]],
 	"Darkness":[[7,"Blind Interval"]],
 	"Threshold":[[7,"Anchoring Field"]],
 	"Art":[[7,"Recomposition"]],

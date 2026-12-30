@@ -16,15 +16,56 @@ static func effectiveness(data:Dictionary,ty:String,ids:Array)->float:
 static func field_effect(field:String,ty:String)->float:
 	var boosts={"Broadcast Interference":"Memetic","Harmonic Chamber":"Patterned","Threshold Intersection":"Threshold","Encroaching Darkness":"Darkness","Mycelial Network":"Mold","Containment Breach":"Entropy","Astral Plane":"Astral"}
 	return 1.15 if boosts.get(field,"")==ty else 1.0
-static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,field:String,calibration=false)->Dictionary:
+const STAGE_STATS=["atk","def","sp","res","spd"]
+static func stage_key(u:Dictionary)->String:
+	return "enemy:"+str(u.combat_id) if u.has("combat_id") else "player:"+str(u.get("specimen_id",""))
+static func stage_record(b:Dictionary,u:Dictionary)->Dictionary:
+	return b.get("stages",{}).get(stage_key(u),{})
+static func stage_factor(n:int)->float:
+	n=clampi(n,-3,3)
+	return 1.0+.5*n if n>=0 else 1.0/(1.0+.5*-n)
+static func stage_transform(record:Dictionary,operation:String)->Dictionary:
+	var result=record.duplicate(true)
+	match operation:
+		"raise_def":result.def=clampi(int(result.get("def",0))+1,-3,3)
+		"lower_def":result.def=clampi(int(result.get("def",0))-1,-3,3)
+		"invert_negative":
+			for key in STAGE_STATS:
+				if int(result.get(key,0))<0:result[key]=-int(result[key])
+		"reverse":
+			for key in result.keys():result[key]=-int(result[key])
+		"clear_boosts":
+			for key in result.keys():
+				if int(result[key])>0:result.erase(key)
+	for key in result.keys():
+		if int(result[key])==0:result.erase(key)
+	return result
+static func stage_record_valid(record)->bool:
+	if not record is Dictionary or record.is_empty() or record.size()>STAGE_STATS.size():return false
+	for key in record:
+		var n=record[key]
+		if not key in STAGE_STATS or not(n is int or n is float) or n!=int(n) or n==0 or abs(int(n))>3:return false
+	return true
+static func staged_stats(data:Dictionary,u:Dictionary,b:Dictionary,calibration=false)->Dictionary:
+	var out=Growth.stats(data,u,calibration);var rec=stage_record(b,u)
+	for k in STAGE_STATS:out[k]=maxi(1,roundi(float(out[k])*stage_factor(int(rec.get(k,0)))))
+	return out
+static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,field:String,calibration=false,battle:Dictionary={})->Dictionary:
 	var a=data.entities[att.id];var d=data.entities[def.id];var ty=m.get("type",a.affinities[0]);var mult=effectiveness(data,ty,d.affinities)
 	var ap=Growth.stats(data,att,calibration);var dp=Growth.stats(data,def,calibration)
 	var attack=ap.sp if m.get("kind")=="special" else ap.atk;var defense=dp.res if m.get("kind")=="special" else dp.def
-	var scale=1.0
+	# The existing subtractive raw damage curve makes a +1 defense stage
+	# disappear through rounding. Apply the documented stage ratio once to
+	# baseline damage, rather than compounding two scaling models.
+	var special=m.get("kind")=="special"
+	var offense=stage_factor(int(stage_record(battle,att).get("sp" if special else "atk",0)))
+	var defense_factor=1.0 if m.get("ignore_defense_stage",false) else stage_factor(int(stage_record(battle,def).get("res" if special else "def",0)))
+	var scale=offense/defense_factor
 	if effect(data,att)=="low" and att.hp<att.maxHp/2 and ty=="Art":scale*=1.2
 	if effect(data,att)=="threshold" and field=="Threshold Intersection" and ty=="Threshold":scale*=1.15
 	if effect(data,att)=="broadcast" and field=="Broadcast Interference" and ty=="Memetic":scale*=1.13
 	if m.get("effect","")=="resonance_field" and field!="Standard Environment":scale*=1.3
+	if m.get("effect","")=="property_discharge":scale*=1.0+.25*maxi(0,int(stage_record(battle,att).get("def",0)))
 	return {"amount":maxi(2,roundi((m.get("power",0)*.72+attack*.2-defense*(.03 if m.get("effect")=="pierce" else .09))*mult*field_effect(field,ty)*scale)),"mult":mult}
 static func modern(b:Dictionary)->bool:return not b.trainer or b.get("kind","")=="boss" or bool(b.get("modern",false)) or Difficulty.advanced(b)
 static func timer(b:Dictionary,id:String)->int:return int(b.get("status",{}).get(id,0))
@@ -99,15 +140,15 @@ static func player_multiplier(data:Dictionary,p:Dictionary,b:Dictionary,name:Str
 	if timer(b,"player_fear")>0:mult*=.8
 	return mult*Phenomena.damage_scale(b,name,m)
 static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,name:String,kind:String)->Dictionary:
-	var en=data.entities[b.enemy.id];var hit=damage(data,b.enemy,p,data.moves[name],b.field,b.kind=="training")
+	var en=data.entities[b.enemy.id];var hit=damage(data,b.enemy,p,data.moves[name],b.field,b.kind=="training",b)
 	var surge=kind=="surge";var factor=1.7 if surge else .75 if kind=="test" else 1.3 if kind=="pounce" else 1.0
 	var brace=timer(b,"guard")>0 if modern(b) else b.guard
 	var suppress=timer(b,"suppression")>0 if modern(b) else b.suppressed
 	var fear=timer(b,"fear")>0 if modern(b) else b.feared
 	var first=effect(data,p)=="first" and (not b.get("first_hits",[]).has(active) if modern(b) else b.turn==0)
 	var shield=(.45 if effect(data,p)=="guard" else .55) if brace else 1.0
-	var speed=Growth.stats(data,p,b.kind=="training").spd
-	var enemy_speed=Growth.stats(data,b.enemy,b.kind=="training").spd
+	var speed=staged_stats(data,p,b,b.kind=="training").spd
+	var enemy_speed=staged_stats(data,b.enemy,b,b.kind=="training").spd
 	var mult=shield*(.72 if suppress else 1.0)*(.8 if fear else 1.0)*(.8 if first else 1.0)*(.8 if effect(data,p)=="resist" and hit.mult>1 else 1.0)*(.85 if surge and speed>=enemy_speed+3 else 1.0)
 	var enemy_effect=str(data.moves[name].get("effect",""))
 	if (modern(b) or b.get("adversary",false)) and timer(b,"player_mark")>0:
