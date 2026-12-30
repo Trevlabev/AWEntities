@@ -1,0 +1,202 @@
+{
+  "chapter": "02",
+  "title": "Dead Air",
+  "entry": "Alder Basin disposition filed (existing AlderBasin.phase == closed). No optional earlier case is required.",
+  "authority": "PALIMPSEST chapter 02; VESTIGIA chronology and Meridian knowledge boundaries; current optional Dead Air and Last Call remain independent and unmodified.",
+  "setting": "The Listening Gorge municipal broadcast relay. The older Listening House and Merrin's Last Call remain optional. The new publicly decommissioned station lies farther down the ridge.",
+  "principal": {
+    "speaker": "Lena Ortiz",
+    "continuity": "The existing forestry technician is the same character; she has started documenting missing local histories as a community witness. When the original Dead Air optional case was completed, remember the sealed or grounded outcome without making it required.",
+    "motivation": "She wants people outside the Directorate to know what happened; she knows exposure can endanger a witness. She is competent and specific, not an omniscient exposition device."
+  },
+  "opening": [
+    {
+      "speaker": "MERCER",
+      "role": "officer",
+      "text": "Lena rang the office this morning. The county relay broadcast a maintenance call for tomorrow. Before anyone tells me it’s harmless, I want to know why she recognized the voice."
+    },
+    {
+      "speaker": "RHEA",
+      "role": "rhea",
+      "text": "Tomorrow? Like the slip with your name?"
+    },
+    {
+      "speaker": "RHEA",
+      "role": "rhea",
+      "text": "I spent hours staring at the date on June’s return papers. I kept thinking if I could understand it, I could stop it happening to somebody else."
+    },
+    {
+      "speaker": "MERCER",
+      "role": "officer",
+      "text": "You don't have to solve tomorrow, Rhea. Find the person who might be hurt today. Bring them home if you can."
+    }
+  ],
+  "lena_intro_new": [
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "I used to check overnight survey logs in this valley. Now I keep copies for the people who keep getting told they misremembered things."
+    },
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "Listen to this. The voice belongs to a maintenance worker who hasn't been here for two years. The date on the broadcast is tomorrow. Nobody is scheduled to be on the ridge."
+    },
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "He was the one who stayed behind to repair the transmitter after the big storm. The county swore there'd been no callout. He asked me to keep the log. I did. I'm not throwing this one away either."
+    }
+  ],
+  "lena_intro_grounded": [
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "I remember what you did with the radio in the clearing. Thank you for not bringing it back. This is different. Somebody is speaking about a repair that hasn't happened yet."
+    },
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "You listened when the Directorate wanted an answer. That's why I called you rather than somebody who would take the whole receiver off my hands."
+    }
+  ],
+  "lena_intro_sealed": [
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "I still have that one copy from the clearing. I’ve left it untouched. This new recording isn’t him. It’s someone from the relay station, speaking about tomorrow."
+    },
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "I kept the copy you helped me preserve. The new signal isn't the same recording. I need you to hear the difference before they decide both files say the same thing."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "programme",
+      "title": "Original broadcast receiver",
+      "claim": "Audio arrives despite a disconnected antenna. Voice: 'Tomorrow, eighteen-oh-seven. The relay cutout won't hold. I'm going to bypass it.'",
+      "kind": "observed_signal",
+      "test": "The broadcast is a recording, not an event currently occurring."
+    },
+    {
+      "id": "maintenance",
+      "title": "Paper maintenance schedule",
+      "claim": "No technician is assigned to this site tomorrow. The worker associated with the recorded voice left two years ago.",
+      "kind": "independent_schedule",
+      "test": "The schedule is independent of the receiver. The recorded event is not corroborated."
+    },
+    {
+      "id": "future",
+      "title": "Lena's independently recorded copy",
+      "claim": "Same words, same timing, recorded on a disconnected portable receiver lower in the valley. The relay supplies no normal carrier.",
+      "kind": "independent_recording",
+      "test": "Second source confirms the signal exists, not that the future event is inevitable."
+    }
+  ],
+  "comparison": {
+    "question": "What does the evidence actually establish?",
+    "options": [
+      {
+        "id": "prediction",
+        "label": "THE FAILURE IS INEVITABLE",
+        "feedback": "The original voice and date exist in the recordings, but neither establishes a future event. Compare the independent schedule."
+      },
+      {
+        "id": "fault",
+        "label": "A BROKEN RECEIVER",
+        "feedback": "Lena’s isolated recorder received the same words. A single broken receiver cannot explain that independent observation."
+      },
+      {
+        "id": "conditional",
+        "label": "REAL SIGNAL / UNPROVEN FUTURE",
+        "feedback": "Correct. Preserve the recordings and test a safe alternative condition. We do not need anyone to reproduce the dangerous event."
+      }
+    ]
+  },
+  "test": [
+    {
+      "speaker": "VALE / COMMS",
+      "role": "vale",
+      "text": "Disconnect the experimental relay completely. Keep the independent receiver on its own supply. If the voice continues, we’ve learned something without putting a worker in its path."
+    },
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "Good. The county used to tell me not to put too much in writing. I'd rather have an original copy than somebody's official version of what we heard."
+    },
+    {
+      "speaker": "RHEA",
+      "role": "rhea",
+      "text": "Let's make sure the equipment stays cold. We can investigate the creature after that."
+    }
+  ],
+  "manifestation": [
+    {
+      "speaker": "FIELD RECORD",
+      "role": "",
+      "text": "The dead relay stays cold. Inside the independent receiver, the voice ends, then begins again a fraction too early. A Refrain separates from the echo."
+    },
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "That’s the bit I couldn't explain. The second sentence starts before the first one finishes."
+    },
+    {
+      "speaker": "RHEA",
+      "role": "rhea",
+      "text": "Maybe it's trying to finish a conversation, not send us a warning. There’s a steady calibration tone over here. See whether it reacts to that before we start a fight."
+    }
+  ],
+  "resolution": [
+    {
+      "id": "reconcile",
+      "label": "ESTABLISH A STABLE NEW REFERENCE",
+      "effect": "After both observations, the entity's repeating intervals synchronize around an independent tone. The ordinary relay remains isolated. The original recording stays preserved."
+    },
+    {
+      "id": "stabilize",
+      "label": "STABILIZE THE MANIFESTATION",
+      "effect": "A supervised partner encounter with Refrain; failed encounter returns to safe baseline and retains the evidence, not a fabricated success."
+    }
+  ],
+  "custody": [
+    {
+      "id": "sealed",
+      "label": "KEEP PROTECTED ORIGINALS",
+      "response": "Lena keeps a protected copy; the Directorate can verify it against its separate instrument record. No witness names are circulated."
+    },
+    {
+      "id": "anonymized",
+      "label": "SHARE ANONYMOUS COPY",
+      "response": "Lena can share the date and signal without identifying the voice. Her future contact acknowledges the player's decision."
+    }
+  ],
+  "payoff": [
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "Eighteen-oh-seven is going to pass here tomorrow. Maybe nothing will happen. I hope nothing does. We didn't have to let the voice decide what we did."
+    },
+    {
+      "speaker": "LENA ORTIZ",
+      "role": "lena",
+      "text": "What scares me is how easily they could make me believe it had to happen. You didn't do that. Thank you."
+    },
+    {
+      "speaker": "RHEA",
+      "role": "rhea",
+      "text": "And if we're wrong, we'll still have the original recording. Not just what we wanted it to say."
+    },
+    {
+      "speaker": "MERCER / COMMS",
+      "role": "officer",
+      "text": "Good. Keep the site closed and ask the county to check the actual schedule. Vale wants to compare the date with your return record. I told her she'd have to ask you first."
+    }
+  ],
+  "prohibited": [
+    "Do not expose an omniscient future, declare all anomalous events one cause, require Last Call or prior optional Dead Air, force a public leak, overwrite a prior decision, or force progressed players to restart."
+  ],
+  "integration_contract": "Native State.gd owns mutations; new helper only validates phase, point admission and objective, no second save. Use actual canonical entity Refrain ID AWE-082, newly illustrated and intentionally realized, not a substituted roster name. All records, condition changes, encounter/retreat and custody consequences must be demonstrated in native and browser. New field routes must be reachable independently of previous optional Last Call."
+}

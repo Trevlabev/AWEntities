@@ -945,6 +945,39 @@
           "discovery": "reverie-thread-study"
         }
       }
+    },
+    "FAM-031": {
+      "forms": [
+        "AWE-081",
+        "AWE-082"
+      ],
+      "levels": [
+        12
+      ],
+      "evidence": [
+        ""
+      ],
+      "role": "Memetic interruption / delayed conversation",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 2,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "False Signal"
+        ],
+        [
+          "Late Arrival",
+          "Unfinished Sentence"
+        ]
+      ],
+      "specimen_requirements": {},
+      "requirement_text": {}
     }
   }
 }

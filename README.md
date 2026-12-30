@@ -1,4 +1,11 @@
-# AWEntities: IRREGULAR — 0.121 Alpha / ANIMA MUNDI
+# AWEntities: IRREGULAR — 0.122 Alpha / DEAD AIR
+
+### 0.122 / DEAD AIR
+
+Following the Alder Basin investigation, Mercer sends the recruit and Rhea to Broadcast Ridge. Meet Lena Ortiz, compare an original receiver, a dated maintenance schedule and an independent recording, then follow the ridge to a decommissioned municipal relay. Observe Refrain without reproducing an unsafe predicted event; peacefully offer a stable reference or engage in supervised combat. Decide how to preserve the original while protecting the witness.
+
+Two new authored maps, a realized two-stage Echolet/Refrain family, original articulated art and environmental props, a new relay-battle arena, field habitat encounters, individual growth and manifestation, and five contextual RESONANCE V recordings. The new case uses native State.gd authority and does not alter Episode Zero or Alder Basin results.
+
 
 Persistent physical desk and terminal transformations, local visual manifestations and expressive canonical portraits. All 112 ETHOLOGY II performance derivatives and eight accents, additional localized atmosphere and 24 original RESONANCE V cues selected for actual current events, with 8 further recordings preserved for future narrative use. Existing desktop installer version remains separately listed.
 

@@ -45,6 +45,18 @@
       "seed": 3082027,
       "source": "original terrain tile art + deterministic organic blend",
       "referenceMaskSha256": "3d1a838fd3df5c66468657c85c4500f2d48d24cd0d444f1f3dd3d157921b87b6"
+    },
+    {
+      "map": "broadcast_ridge",
+      "asset": "assets/world/dressing/outdoor-broadcast_ridge.webp",
+      "sha256": "52f98b81e26dfe34af38b6f670ad5059187d2de3b2fcd9742192cdc1e9aa593e",
+      "dimensions": [
+        1728,
+        1200
+      ],
+      "seed": 3082026,
+      "source": "original terrain tile art + deterministic organic blend",
+      "referenceMaskSha256": "ca646799e8f38690172c99903d1335e34ced8f312ff9901ab5fc7e69f927c6b9"
     }
   ],
   "authority": "presentation-only; original tile and walk data unchanged"

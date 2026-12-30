@@ -4006,6 +4006,776 @@
           ]
         }
       }
+    },
+    "AWE-081": {
+      "name": "Echolet",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "d6aa0f1556d0a766cb146d5d60e6238e4a01e530347267d7d280d7d6d85107ff",
+              "bytes": 192980
+            },
+            "anticipation": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-anticipation.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "74b001584bde576e877ed876298249b79370078323e24de8eaf89b11b72c7bbd",
+              "bytes": 196280
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "e59a06bf71fbc3164feb4a68d91b0c223f85400fbb907ab8d85e5934b5ca5f7e",
+              "bytes": 208700
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "fe7eb59d306826852a4451fc65b8cfc0e38c4a8416468988bbb99efb52aac2fa",
+              "bytes": 199230
+            },
+            "recovery": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-recovery.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "9af5aa2815c73dbb82f92fa66d4b5b05501fedcaa9185296ecb6d111a8aacd5c",
+              "bytes": 193018
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "294c4da328fbd66cac2a7575b10941327e87e73a6fcccca115fe684adf11f8f4",
+              "bytes": 199752
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "5727126ffa662f0ae146468043483c61ee2b7b1c42ea05f16cdf7e8c0444fbde",
+              "bytes": 179392
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "9639ceea384d59f5b382e1e4e312f21962354d265af188ed458ee6d75030002a",
+              "bytes": 192232
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "1f947b2f98e7da76ac9b75fa5675630c7f7990962eaf571c42798f41fbdd5923",
+              "bytes": 200962
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "1c6a87b830ce3e921df1c8227f12c9a5a38fbcb70b0da84f5a4addf87a7b34d1",
+              "bytes": 188044
+            },
+            "manifestation": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-manifestation.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "202a7815d2072a3a693b631c337da6e3808a8a1e54701332d3d257645dc5ab67",
+              "bytes": 148984
+            },
+            "focus": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-front-focus.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+              "runtime_sha256": "bbbb6222d3aba4c7b485347710bc491ecfb3c7729845f164b859ce48acdb3099",
+              "bytes": 191436
+            }
+          },
+          "crop": [
+            0,
+            0,
+            320,
+            320
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "aa670cfb1c5e4fa17c6c2230c45e78dade45f84625339debbbce1cafa85f4a96",
+              "bytes": 188594
+            },
+            "anticipation": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-anticipation.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "7effedd1ff340111e4b32203144a6c9aa9b87a67d5d2f6657d10a0652e6b5439",
+              "bytes": 192800
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "0790b8e03c4fbf7a222b316b633923b64173eb5008c18bea95fc0e903e23c6f6",
+              "bytes": 206136
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "56c0c8a0bff2db4b7a383daec8c6f46f6ae011ba5c3b6590642b60e978c86225",
+              "bytes": 193918
+            },
+            "recovery": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-recovery.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "9371cb1178156b7125c686ec1b19dd314a46b340af01bb37f0f1b65fc17ad700",
+              "bytes": 187782
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "febb251b4afaa69cee6f60004eeb0db59109f69fd04f6db9c100d75a91636f77",
+              "bytes": 199324
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "55e70d9ded0be72a6e42e12ec527577fd3f5d7c8987169836273fd8d7ee27a87",
+              "bytes": 174554
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "49f69bad09105f0bc356a8df494016277d97f6a01a6c34ea9416230ef6ec88e9",
+              "bytes": 185926
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "39d80d6415498f1a10908786be4a75ece3abd9a0ed55e0d4accbd1da1f4bc27a",
+              "bytes": 195380
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "3b4c1975d4058473a8b1dca00fbf9c81ca73ab9a3fe4b8b83dc2e50acb03479f",
+              "bytes": 180800
+            },
+            "manifestation": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-manifestation.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "81a71fb3c7dcd76fc8eab2c3bc86093658a25d2f86d66b4b842dde407aeba03c",
+              "bytes": 146736
+            },
+            "focus": {
+              "path": "res://assets/kinesis_iii/anima/AWE-081-back-focus.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+              "runtime_sha256": "8f8a693ac44a64c13a2dfd0b29ed130e3af7d1ad6161ebb40a5727e0d433203d",
+              "bytes": 188558
+            }
+          },
+          "crop": [
+            0,
+            0,
+            320,
+            320
+          ]
+        }
+      }
+    },
+    "AWE-082": {
+      "name": "Refrain",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "2690f5ece6f792f7f844e7a66d81e00b8f6ea4d5180b50bc264c2ccf1768a663",
+              "bytes": 359202
+            },
+            "anticipation": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-anticipation.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "7b3440a9f062d7647bdeeb41f470a40afeb1e4433f3e3e5461c6b018d5470913",
+              "bytes": 367668
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "f25de21044c2194a6a409d3479fa7ec2d897e8a8f5e50add54ba9799af0e9693",
+              "bytes": 382818
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "06c2b7a4316669124b2f22933fbc1f61507657d15328aaa7a7a2847ac58778b4",
+              "bytes": 362414
+            },
+            "recovery": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-recovery.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "68e312054d8e54330e0373a55822ef116a537f91938d282df7582dcf41590dd7",
+              "bytes": 367226
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "2ff865b27bd389da1e5b235b88d02b9b11c3912396c3bb7a371ccf23b7aa9acd",
+              "bytes": 364766
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "154e58fc11fe6f78ac0a451c49be73a668401ab252e74bc76929a8105aa8de17",
+              "bytes": 332662
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "94e7b9c82710dc91d5784be06b1dd297bfa73485c34900b0e39b2aaca6b3b01a",
+              "bytes": 344550
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "37051b8e79c24f8e3133c9d2866b86d6a10cae515e5da3e5740ba039575fe437",
+              "bytes": 361780
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "51b5ce0c1d1817329be1418bde4f398d3f3b6394098d0fd4e13c6782b835dab6",
+              "bytes": 327764
+            },
+            "manifestation": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-manifestation.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "e6e805f769b97aa3bdf432874dd910c0207922bbaf84bae90c01f237d3d78084",
+              "bytes": 265088
+            },
+            "focus": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-front-focus.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+              "runtime_sha256": "707b86f40eddd49e38450e3b2bc393edb9f18475674a1e48b38eee9f4d242bcb",
+              "bytes": 364706
+            }
+          },
+          "crop": [
+            0,
+            0,
+            320,
+            320
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-idle.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "563d7491fb53c06c923e468b63f902d4bf4575865faf15d30787c300b9c7f5d6",
+              "bytes": 324172
+            },
+            "anticipation": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-anticipation.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "96a3b8c9ae3614aba5e1ab6d2e6f30099cd4f4e428531ef94d7f0c679a2bcc74",
+              "bytes": 334286
+            },
+            "attack": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-attack.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "9e9b227cbdb7a08625337b6a8caf72db80f77bc655cda328861add2ffce09ae2",
+              "bytes": 351644
+            },
+            "hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "e51dda19b34ef13105c227d9894c941127d6bb8d629810c008ed46a813b0d6c0",
+              "bytes": 329164
+            },
+            "recovery": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-recovery.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "2647a641a0c844439e08b633ef038676635623d69d2b2111b774e1d9eee0b909",
+              "bytes": 329732
+            },
+            "charge": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-charge.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "64d77f31c8acef7a110d8cdf082465c2364fbe6fdc961ed2ddde0efa949c0d95",
+              "bytes": 335234
+            },
+            "guard": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-guard.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "bf483b6488790e23e06bc2ca33a28466014b9b3abd4e215c35f9757d8f99d478",
+              "bytes": 300294
+            },
+            "bind_reaction": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-bind_reaction.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "93aabcc7bcf1b4dea038117386f464a5b42c8e9747e52216db8a4ba25de4b97b",
+              "bytes": 313262
+            },
+            "victory": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-victory.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "3f622b5f581ff3160bc364e1f138c22e5367965d09a6c64becf16401e82e9057",
+              "bytes": 328006
+            },
+            "collapse": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-collapse.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "38b11ccc3cb6a93286b99579458376cbdc1da722796549284dc3491c1d89b719",
+              "bytes": 300004
+            },
+            "manifestation": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-manifestation.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "fb9159af319a99b968d1b52b4bf94721b1677a565e4eadd5293e076251d2e713",
+              "bytes": 242966
+            },
+            "focus": {
+              "path": "res://assets/kinesis_iii/anima/AWE-082-back-focus.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "DEAD AIR / Echolet & Refrain",
+              "source_sha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+              "runtime_sha256": "ffd719c7e64d05e9228dfa05e0c311a4341af149a0066889dc32ea74ae8bf360",
+              "bytes": 328454
+            }
+          },
+          "crop": [
+            0,
+            0,
+            320,
+            320
+          ]
+        }
+      }
     }
   }
 }

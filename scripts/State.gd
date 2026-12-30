@@ -27,6 +27,8 @@ const Liminal=preload("res://scripts/LiminalChapter.gd")
 # Native state authority. All presentation consumes committed state.
 const LastCall=preload("res://scripts/LastCall.gd")
 const Interference=preload("res://scripts/Interference.gd")
+
+const DeadAirChapter=preload("res://scripts/DeadAirChapter.gd")
 const ReceiverTrace=preload("res://scripts/ReceiverTrace.gd")
 const StarterExperiment=preload("res://scripts/StarterExperiment.gd")
 const StarterContact=preload("res://scripts/StarterContact.gd")
@@ -186,6 +188,8 @@ func new_case():
 	g.ordinaryHours=OrdinaryHours.fresh()
 	g.alderBasin=AlderBasin.fresh()
 	g.interference=Interference.fresh()
+
+	g.deadAirChapter=DeadAirChapter.fresh()
 	g.personhood=Personhood.fresh()
 	g.dossierRecovered=[]
 	g.vestibule=Specimens.fresh()
@@ -238,6 +242,7 @@ func note(text: String) -> Dictionary:
 	while g.log.size()>12: g.log.pop_front()
 	return {"kind":"dialogue","message":text,"pages":[]}
 func flag(k: String) -> bool:
+	if k=="deadAirChapterVerified":return DeadAirChapter.gate(g) and g.deadAirChapter.marker
 	if k=="alderHabitatOpen":return AlderBasin.admitted(g) and g.alderBasin.phase in ["surveying","resolved","closed"]
 	if k=="lastCallAccepted":return g.lastCall.accepted
 	if k=="lastCallAccess":return g.lastCall.route!=null
@@ -335,6 +340,7 @@ func motel_noor_point()->Dictionary:
 	if not valid_cell(pos,map_data()) or not door_at(pos).is_empty() or map_data().points.any(func(p):return Vector2i(p.x,p.y)==pos):return {}
 	return {"id":"occupant","label":"NOOR","kind":"npc","asset":"map-occupant","x":pos.x,"y":pos.y,"tea_visitor":true}
 func point_available(id:String)->bool:
+	if id.begins_with("chapter2-"):return DeadAirChapter.available(self,id)
 	if id.begins_with("alder-"):return AlderBasin.available(self,id)
 	if id.begins_with("ordinary-"):return OrdinaryHours.available(self,id)
 	if id=="occupant" and motel_noor_at_tea():return g.map=="motel" and not motel_noor_point().is_empty()
@@ -389,6 +395,7 @@ func habitat_point()->Dictionary:
 func field_points()->Array:
 	var points=[]
 	for p in map_data().points:
+		if str(p.id).begins_with("chapter2-") and not DeadAirChapter.available(self,str(p.id)):continue
 		if str(p.id).begins_with("alder-") and not AlderBasin.available(self,str(p.id)):continue
 		if p.id=="occupant" and g.map=="thirteen" and motel_noor_at_tea():continue
 		if g.fieldPopulation.resolved.has(Population.site(str(g.map),p)) or (p.id=="wild101" and g.directExposure.resolved.has(Population.site(str(g.map),p))):continue
@@ -407,6 +414,7 @@ func field_points()->Array:
 	points.append_array(EpisodeConclusion.witness_points(self,points))
 	points.append_array(OrdinaryHours.points(self,points))
 	points.append_array(AlderBasin.points(self,points))
+	points.append_array(DeadAirChapter.points(self,points))
 	return points
 func set_ecology_enabled(enabled:bool)->bool:
 	if g.battle!=null or direct_exposure_active():return false
@@ -611,6 +619,7 @@ func field_objectives(holding_postcard:bool=false)->Array:
 			for p in field_points():
 				if p.id==AlderBasin.START.id:ordinary.append({"id":p.id,"target":Vector2i(p.x,p.y),"label":p.label,"kind":"point","optional":true})
 		return ordinary
+	if DeadAirChapter.active(g) or (DeadAirChapter.gate(g) and g.deadAirChapter.phase=="idle" and g.map=="operations"):return DeadAirChapter.guide(self)
 	if AlderBasin.gate(g) and g.alderBasin.phase=="idle" and g.map in ["reception","orientation","lab","operations"]:return AlderBasin.guide(self)
 	var ids=[];var exits=[];var optional=[];var optional_exits=[]
 	match str(g.map):
@@ -1177,6 +1186,8 @@ func requisition(id:String)->bool:
 	g.credits-=d.cost;g.supplies[id]+=1;note(d.name+" requisitioned.")
 	return true
 func main_assignment()->Dictionary:
+	if DeadAirChapter.active(g) or (DeadAirChapter.gate(g) and g.deadAirChapter.phase=="idle"):
+		return {"title":"DEAD AIR","location":"Broadcast Ridge","description":DeadAirChapter.objective(g),"done":DeadAirChapter.PHASES.find(g.deadAirChapter.phase),"total":6}
 	if AlderBasin.active(g) or (AlderBasin.gate(g) and g.ordinaryHours.phase=="closed" and g.alderBasin.phase=="idle"):
 		return {"title":"ORDINARY THINGS","location":"Alder Basin","description":AlderBasin.objective(g),"done":AlderBasin.PHASES.find(g.alderBasin.phase),"total":5}
 	if OrdinaryHours.gate(g) and g.ordinaryHours.phase!="closed":
@@ -2088,6 +2099,7 @@ func realm_interaction(id:String)->Dictionary:
 			return {"kind":"darkResolution","message":"June has chosen to leave. The two feeds are separate; you can stop the voice without cutting the exit light, or confront Broadcastor." if dark_expanded() else realm_story.dark.resolution,"can_silence":flag("darkSignal"),"prepared":dark_expanded()}
 	return {}
 func room_objective()->String:
+	if g.map in DeadAirChapter.MAPS or DeadAirChapter.active(g) or (DeadAirChapter.gate(g) and g.deadAirChapter.phase=="idle" and g.map=="operations"):return DeadAirChapter.objective(g)
 	if g.map in AlderBasin.MAPS or AlderBasin.active(g) or (AlderBasin.gate(g) and g.ordinaryHours.phase=="closed" and g.alderBasin.phase=="idle"):return AlderBasin.objective(g)
 	if g.map in ["operations","reception","orientation","lab"] and OrdinaryHours.gate(g):
 		var next=OrdinaryHours.objective(g)
@@ -2367,6 +2379,7 @@ func interact(id: String) -> Dictionary:
 	for candidate in field_points():
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
+	if id.begins_with("chapter2-"):return chapter2_offer(id)
 	if id.begins_with("ordinary-"):return ordinary_hours_offer(id)
 	if id.begins_with("alder-"):return alder_offer(id)
 	if DirectorateStaff.is_staff(id):return DirectorateStaff.dialogue(self,personhood_definition,id)
@@ -3541,7 +3554,7 @@ func move_details(name:String)->Dictionary:
 		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)*(LastCall.damage_factor(b,g.lastCall.route) if b.kind=="last_call" else 1.0)*Rules.condition_damage_scale(condition_get(b,b.enemy,true))))
 	var accuracy=Rules.attack_accuracy(m,condition_get(b,p,false)) if b.has("accuracy_seed") else 100
 	var technique_effect=Rules.technique_effect(b,name,m)
-	if name=="Interval Fracture" and technique_effect=="deferred_hit" and not deferred_get(b,b.enemy,true).is_empty():allowed=false;reason="Target already carries a deferred impact"
+	if name in ["Interval Fracture","Unfinished Sentence"] and technique_effect=="deferred_hit" and not deferred_get(b,b.enemy,true).is_empty():allowed=false;reason="Target already carries a deferred impact"
 	var timing="deferred" if technique_effect=="deferred_hit" else "immediate"
 	return {"reason":reason,"timing":timing,"priority":int(m.get("priority",0)),"order":attack_order(b,name,enemy_intent()),"order_hint":attack_order_hint(b,name,enemy_intent()),"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":technique_effect,"damage":amount,"effectiveness":float(hit.mult)}
 func bind_details(anchor:String)->Dictionary:
@@ -3671,6 +3684,8 @@ func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
 	if b.get("ordinary_hours",false):
 		g.ordinaryHours.phase="resolved";g.ordinaryHours.resolution="encounter"
+	if b.get("dead_air_chapter",false):
+		g.deadAirChapter.phase="resolved";g.deadAirChapter.disposition="contained" if bound else "stabilized"
 	if b.get("alder_guardian",false):
 		g.alderBasin.phase="resolved";g.alderBasin.disposition="contained" if bound else "stabilized"
 	if b.has("field_origin"):
@@ -3941,6 +3956,8 @@ func resolve_active_faint(b:Dictionary,present:Dictionary)->Dictionary:
 			g.flags.rival=true;g.rheaEvaluation="lost";recover()
 			note("Rhea ends the exercise and calls for recovery. The supervised evaluation is complete; Field Operations is cleared.")
 			present.evaluation_completed=true
+		elif b.get("dead_air_chapter",false):
+			visit("broadcast_ridge");g.x=3;g.y=17;recover();note("Lena helps you back to the field vehicle. The evidence is safe. Recover your partners, then return to the isolated relay.")
 		elif b.get("alder_guardian",false):
 			visit("alder_town");g.x=4;g.y=10;recover();note("Theo leads you back to the lane. All evidence remains; rest and retry at the orchard.")
 		elif b.kind=="last_call":
@@ -4258,7 +4275,7 @@ func save_case(path=SAVE_PATH,silent_conduit:bool=false)->bool:
 	return true
 
 func _save_native(path)->bool:
-	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not Interference.valid(g):return false
+	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not Interference.valid(g) or not DeadAirChapter.valid(g):return false
 	if not Personhood.valid_history(g.get("personhood"),personhood_definition,data):return false
 	if not coherence_valid(g):return false
 	if not valid_dead_air_record(g) or not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
@@ -4634,7 +4651,8 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("ordinaryHours"):c.ordinaryHours=OrdinaryHours.fresh()
 	if not c.has("alderBasin"):c.alderBasin=AlderBasin.fresh()
 	if not c.has("interference"):c.interference=Interference.fresh()
-	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c) or not Interference.valid(c):return false
+	if not c.has("deadAirChapter"):c.deadAirChapter=DeadAirChapter.fresh()
+	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c) or not Interference.valid(c) or not DeadAirChapter.valid(c):return false
 	if not c.has("fieldReadings"):c.fieldReadings={}
 	if not valid_field_readings(c) or not valid_ecology_record(c):return false
 	if c.flags.has("trainingCalibrated") and (not c.flags.trainingCalibrated is bool or (c.flags.trainingCalibrated and not c.flags.get("training",false))):return false
@@ -5119,3 +5137,118 @@ func interference_acknowledge(id:String,path=SAVE_PATH)->bool:
 	var prior=g.interference;g.interference=next
 	if not save_case(path):g.interference=prior;return false
 	return true
+
+# CHAPTER II: Dead Air. Explicit native transitions; the existing optional
+# investigation and Merrin's Last Call do not gate this separate follow-up.
+func chapter2_offer(id:String)->Dictionary:
+	if g.battle!=null or direct_exposure_active() or not DeadAirChapter.available(self,id) or not nearby(id):return {}
+	var c=g.deadAirChapter;var speaker="FIELD RECORD";var role="";var body="";var options:Array=[]
+	var content=DeadAirChapter.content()
+	match id:
+		"chapter2-assignment":
+			speaker="MERCER";role="officer";body="Lena has recorded a warning for tomorrow. The source is an abandoned municipal relay beyond Listening Gorge."
+			options=[["ACCEPT NEW ASSIGNMENT","accept"]] if c.phase=="idle" else [["DEPART FOR BROADCAST RIDGE","depart"]]
+			if c.phase=="closed":body="Your report is preserved. You can return to Lena and the ridge without repeating the investigation."
+		"chapter2-lena":
+			speaker="LENA ORTIZ";role="lena"
+			body="You came. I've kept the original copy alone. The voice says tomorrow's date. There is no work scheduled."
+			if not c.consent:options=[["ASK ABOUT THE RECORDING","consent"]]
+			elif c.phase=="closed":body="I haven’t changed the original. "+("The anonymized copy is separate from it." if c.custody=="anonymized" else "The protected witness copy is safe.")+" Thanks for coming back."
+		"chapter2-programme","chapter2-maintenance","chapter2-copy":
+			if not c.consent:return {"kind":"chapter2Case","id":id,"speaker":speaker,"role":role,"message":"Ask Lena for the context before touching the receiver or original recordings.","options":[]}
+			var key=id.trim_prefix("chapter2-")
+			var row=content.evidence[0 if key=="programme" else 1 if key=="maintenance" else 2]
+			body=str(row.claim)
+			if c.records.has(key):body+="
+
+Original evidence preserved."
+			else:options=[["RECORD OBSERVATION","record"]]
+		"chapter2-compare":
+			speaker="LENA ORTIZ";role="lena";body="What have we actually learned from the three records?"
+			if c.phase=="collecting" and c.consent and c.records.size()==3:
+				for o in content.comparison.options:options.append([o.label,o.id])
+			elif not c.consent or c.records.size()!=3:body="We still need the paper schedule, receiver and the independent copy."
+			else:body="A real signal. Not an inevitable future. Test the station safely."
+		"chapter2-marker":
+			body="Independent battery and receiver. The station's main switch supplies neither. Confirm this reference before energizing any instrument."
+			if not c.marker and c.phase=="verified":options=[["VERIFY INDEPENDENT POWER","marker"]]
+		"chapter2-isolate":
+			body="The old relay cutout is disconnected. No one needs to recreate its predicted failure."
+			if c.phase=="verified" and c.marker and not c.isolated:options=[["ISOLATE RELAY POWER","isolate"]]
+		"chapter2-check":
+			body="The isolated monitor can receive a new observation without energizing the old relay."
+			if c.phase=="verified" and c.isolated and not c.independent:options=[["COMPARE LIVE RECEIVER","check"]]
+		"chapter2-receiver":
+			body="Both recordings remain preserved. The receiver is physically independent of the old relay."
+		"chapter2-tone":
+			body="The reference tone is stable. The repeated voice arrives at changing intervals, but Refrain's ribbon follows the tone."
+			if c.phase=="manifested" and not c.tone:options=[["VERIFY RESPONSE WITHOUT TOUCHING","tone"]]
+		"chapter2-refrain":
+			body="Refrain waits at the dead relay, repeating the last syllable before the first echo ends. It isn’t attacking the worker or the recruit."
+			if c.phase=="manifested" and c.tone:options=[["OFFER STABLE REFERENCE","reconcile"],["SUPERVISED PARTNER ENCOUNTER","battle"]]
+		"chapter2-custody":
+			speaker="LENA ORTIZ";role="lena";body="I want people to have a copy the Directorate can't rewrite. But the person on that recording deserves a say in what happens to their voice. We can preserve the signal without identifying them."
+			if c.phase=="resolved":
+				for o in content.custody:options.append([o.label,o.id])
+			elif c.phase=="closed":body="The original is protected. The independent copy remains intact."
+		"chapter2-rest":
+			body="A supervised field recovery kit. Restore your partners before the next encounter."
+			options=[["RECOVER PARTY","rest"]]
+		"chapter2-return":
+			body="Return to Operations without abandoning the chapter or its observations."
+			options=[["RETURN TO DIRECTORATE","return"]]
+	return {"kind":"chapter2Case","id":id,"speaker":speaker,"role":role,"message":body,"options":options}
+
+func chapter2_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
+	var offer=chapter2_offer(id)
+	if offer.is_empty() or not offer.get("options",[]).any(func(o):return o[1]==action):return {"ok":false,"message":"That action is not supported by the observed evidence."}
+	var before=g.duplicate(true);var previous_message=last_message;var c=g.deadAirChapter;var text="";var pages:Array=[]
+	var content=DeadAirChapter.content()
+	match action:
+		"accept":
+			c.phase="accepted";pages=content.opening.duplicate(true)
+		"depart":
+			if c.phase=="accepted":c.phase="collecting"
+			visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
+			if before.deadAirChapter.phase=="accepted":pages=[ordinary_page("RHEA","rhea","The same kind of date as your return slip. Out here. We’re not going back to the station, are we?"),ordinary_page("RHEA","rhea","Let’s start with Lena. She knows these roads better than we do.")]
+			else:text="Returned to Broadcast Ridge. Original evidence preserved."
+		"consent":
+			c.consent=true
+			pages=(content.lena_intro_sealed if g.observations.has("deadair-sealed") else content.lena_intro_grounded if g.observations.has("deadair-grounded") else content.lena_intro_new).duplicate(true)
+		"record":
+			c.records.append(id.trim_prefix("chapter2-"));text="Independent original recorded."
+		"prediction","fault":
+			var row=content.comparison.options.filter(func(o):return o.id==action)[0]
+			return {"ok":false,"message":str(row.feedback)}
+		"conditional":
+			c.phase="verified";pages=content.test.duplicate(true)
+		"marker":
+			c.marker=true;text="Independent receiver reference verified. The door to the old broadcast station is now admitted."
+		"isolate":
+			c.isolated=true;text="Relay power is isolated. The independent receiver remains active on a separate battery."
+		"check":
+			c.independent=true;c.phase="manifested";pages=content.manifestation.duplicate(true)
+			pages[0].music_cue="rv_frequency"
+		"tone":
+			c.tone=true;text="Refrain turns toward the stable reference. No hostile response."
+		"reconcile":
+			c.phase="resolved";c.disposition="reconciled";learn(DeadAirChapter.SPECIES,1)
+			text="The intervals synchronize. The old relay stays isolated. The original recording remains legible."
+			pages=[ordinary_page("LENA ORTIZ","lena","It finally left a gap between those words. Like it was waiting for someone to finish speaking.",{"music_cue":"rv_reconciliation"}),ordinary_page("RHEA","rhea","The receiver's quiet. The record is intact. Let's leave the station alone.") ]
+		"battle":
+			if not begin_battle(DeadAirChapter.SPECIES,"wild","Broadcast Station / Retained Conversation",false,14):return {"ok":false,"message":"Recover your partners before stabilizing the manifestation."}
+			g.battle.dead_air_chapter=true
+		"sealed","anonymized":
+			if g.credits>99999975:return {"ok":false,"message":"The report cannot be filed right now."}
+			c.phase="closed";c.custody=action;c.contact=true;c.rewarded=true;g.credits+=25
+			pages=content.payoff.duplicate(true)
+			var decision=content.custody.filter(func(o):return o.id==action)[0]
+			pages.insert(0,ordinary_page("LENA ORTIZ","lena",str(decision.response),{"expression":"relieved"}))
+			pages.append(ordinary_page("FIELD RECORD","","DEAD AIR / FILED. Witness identity protected; original evidence retained. +25 CR."))
+		"return":
+			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned to the Directorate. The broadcast record remains unchanged."
+		"rest":recover();text="Partners recovered. Existing evidence is unchanged."
+	if not save_case(path):g=before;last_message=previous_message;return {"ok":false,"message":"The change was not saved. Your previous case is intact."}
+	if action=="battle":return {"ok":true,"kind":"battle"}
+	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+	note(text);return {"ok":true,"kind":"chapter2Result","id":id,"message":text}

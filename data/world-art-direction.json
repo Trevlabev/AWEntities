@@ -2288,5 +2288,170 @@
     "atmosphere": "",
     "battle": "clearing",
     "floor": ""
+  },
+  "broadcast_ridge": {
+    "label": "BROADCAST RIDGE / MUNICIPAL RELAY",
+    "ink": "#b3c2a9",
+    "tint": "#92a8a5",
+    "walls": [],
+    "dressing": [
+      [
+        "forest-cable-reel",
+        9,
+        14,
+        32
+      ],
+      [
+        "decor-transformer",
+        26,
+        6,
+        36
+      ],
+      [
+        "decor-survey-cache",
+        4,
+        12,
+        27
+      ],
+      [
+        "decor-lamp",
+        18,
+        8,
+        28
+      ],
+      [
+        "routework-survey",
+        8,
+        11,
+        29
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        7,
+        17
+      ],
+      [
+        16,
+        11
+      ],
+      [
+        26,
+        10
+      ],
+      [
+        32,
+        9
+      ]
+    ],
+    "atmosphere": "mist",
+    "battle": "listening-gorge",
+    "floor": ""
+  },
+  "broadcast_station": {
+    "label": "DECOMMISSIONED MUNICIPAL RELAY",
+    "ink": "#a8a290",
+    "tint": "#9aa3a0",
+    "walls": [
+      "wall-conduit",
+      "wall-column",
+      "wall-conduit",
+      "wall-conduit",
+      "wall-column",
+      "wall-conduit"
+    ],
+    "dressing": [
+      [
+        "decor-transformer",
+        5,
+        3,
+        32
+      ],
+      [
+        "decor-transformer",
+        24,
+        3,
+        32
+      ],
+      [
+        "decor-lamp",
+        15,
+        2,
+        32
+      ],
+      [
+        "decor-transformer",
+        4,
+        13,
+        28
+      ],
+      [
+        "decor-survey-cache",
+        25,
+        14,
+        24
+      ],
+      [
+        "decor-lamp",
+        12,
+        13,
+        26
+      ],
+      [
+        "forest-cable-reel",
+        18,
+        13,
+        32
+      ]
+    ],
+    "zones": [
+      [
+        "ORIGINAL RECEIVER",
+        21,
+        7,
+        5,
+        4
+      ],
+      [
+        "ISOLATION",
+        4,
+        6,
+        5,
+        4
+      ],
+      [
+        "INDEPENDENT REFERENCE",
+        12,
+        12,
+        5,
+        3
+      ]
+    ],
+    "lights": [
+      [
+        7,
+        8
+      ],
+      [
+        15,
+        5
+      ],
+      [
+        18,
+        8
+      ],
+      [
+        24,
+        10
+      ],
+      [
+        24,
+        14
+      ]
+    ],
+    "atmosphere": "dust",
+    "battle": "broadcast-station",
+    "floor": "archival"
   }
 }

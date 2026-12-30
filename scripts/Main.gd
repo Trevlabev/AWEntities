@@ -766,7 +766,7 @@ func load_map():
 	shown_map=state.g.map
 	walk_active=false;walk_idle_time=0.0;walk_frame=0;staff_patrol_clock=0.0
 	field_specimens.clear();interstice_occupants.clear();interstice_roster_signature=""
-	if field_stage<0:camera.zoom=Vector2(1.68,1.68) if (state.g.map in ["road","clearing","expedition","listening_gorge","interstice","alder_town","alder_habitat"] or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_")) else Vector2(2,2)
+	if field_stage<0:camera.zoom=Vector2(1.68,1.68) if (state.g.map in ["road","clearing","expedition","listening_gorge","interstice","alder_town","alder_habitat","broadcast_ridge"] or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_")) else Vector2(2,2)
 	idle_field.clear()
 	var m_data=state.map_data()
 	var atmosphere=LivingAtmosphere.new();atmosphere.configure(art_profiles.get(state.g.map,{}),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion);world.add_child(atmosphere)
@@ -775,7 +775,7 @@ func load_map():
 	preload("res://scripts/Materialis.gd").install(world,str(state.g.map))
 	SynthesisLightfield.install(world,str(state.g.map),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion)
 	wayfinding=FieldWayfinding.new();wayfinding.name="FieldWayfinding";world.add_child(wayfinding)
-	if state.g.map in ["road","clearing","listening_gorge"]:
+	if state.g.map in ["road","clearing","listening_gorge","broadcast_ridge"]:
 		var weather=OutdoorWeather.new();weather.configure(world,m_data,reduced_scene_motion);world.add_child(weather);world.move_child(weather,objects.get_index())
 	if str(state.g.map).begins_with("astral"):
 		var architecture=AstralArchitecture.new();architecture.configure(m_data,reduced_scene_motion,str(state.g.map),art_profiles.get(state.g.map,{}).get("astral_void",[]));world.add_child(architecture);world.move_child(architecture,objects.get_index());architecture.set_stage(state.flag("astralWest"),state.flag("astralEast"),state.flag("astralFiled"))
@@ -1195,6 +1195,7 @@ func refresh_field_objects():
 	EpisodeConclusion.project(objects,state)
 	project_ordinary_hours(objects)
 	project_alder_basin(objects)
+	project_chapter2(objects)
 	project_directorate_materials(objects)
 	InterferenceField.restore(world,state,interference_active_id)
 	MaterialisDamage.restore(world,state,interference_active_id)
@@ -1717,7 +1718,7 @@ func play_coherence_sound(key:String,fallback:String="",quiet:bool=false):
 	action_audio.stream=clip;action_audio.volume_db=effects_volume_db-(14.0 if quiet else 6.0);action_audio.play();action_audio.stream_paused=audio_suspended
 func refresh_ambience():
 	if not is_instance_valid(ambience):return
-	var key="ambient-pines" if state.g.map in ["road","clearing","alder_town","alder_habitat"] else "ambient-motel" if state.g.map in ["motel","hall","guest04","guest08","guest12","thirteen"] else "ambient-astral" if str(state.g.map).begins_with("astral") else "ambient-motel" if str(state.g.map).begins_with("dark_") else ""
+	var key="ambient-pines" if state.g.map in ["road","clearing","alder_town","alder_habitat","broadcast_ridge"] else "ambient-motel" if state.g.map in ["motel","hall","guest04","guest08","guest12","thirteen"] else "ambient-astral" if str(state.g.map).begins_with("astral") else "ambient-motel" if str(state.g.map).begins_with("dark_") else ""
 	if state.g.battle!=null:key=""
 	var bed_key=CoherencePresentation.bed_for_map(str(state.g.map),state.g.battle!=null)
 	var resolved_key="coherence:"+bed_key if not bed_key.is_empty() else key
@@ -2118,6 +2119,7 @@ func do_step(d:Vector2i):
 	if int(state.g.annexProgress)!=prev_progress or int(state.g.ecology.serial)!=prev_spawn or movement_unwritten>=8:flush_movement()
 var starter_trace_drag=false
 var starter_trace_last=""
+var chapter2_reveal_finish:Callable
 func trace_node_at(pos:Vector2)->String:
 	if not is_instance_valid(layer) or layer.name!="StarterExperiment":return ""
 	for item in layer.find_children("*","Button",true,false):
@@ -2126,6 +2128,11 @@ func trace_node_at(pos:Vector2)->String:
 		if Rect2(Vector2.ZERO,item.size).has_point(local):return str(item.get_meta("trace_node"))
 	return ""
 func _input(event:InputEvent):
+	if chapter2_reveal_finish.is_valid() and is_instance_valid(layer) and layer.name=="RefrainWitness":
+		if (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_SPACE,KEY_ENTER]) or (event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]):
+			get_viewport().set_input_as_handled();chapter2_reveal_finish.call();return
+		if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			get_viewport().set_input_as_handled();return
 	if is_instance_valid(boss_reveal):
 		if scored_story_film and ((event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ENTER) or (event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_A)):
 			get_viewport().set_input_as_handled();finish_boss_reveal();return
@@ -2553,6 +2560,8 @@ func handle(r:Dictionary):
 		"closingChoice":show_pages(r.pages,show_closing_choice)
 		"liminalMaraReport":show_pages(r.pages,func():finish_liminal_event("mara"))
 		"liminalHook":show_pages(r.pages,func():finish_liminal_event("hook"))
+		"chapter2Case":show_alder_case(r)
+		"chapter2Result":show_alder_case(state.chapter2_offer(str(r.id)),str(r.message))
 		"alderCase":show_alder_case(r)
 		"alderResult":show_alder_case(state.alder_offer(str(r.id)),str(r.message))
 		"ordinaryHours":show_ordinary_hours_panel(r)
@@ -6646,9 +6655,10 @@ func project_alder_basin(objects:Node2D):
 
 func show_alder_case(offer:Dictionary,feedback:String=""):
 	if offer.is_empty():close_panel();return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlderCase"
+	var chapter2=str(offer.id).begins_with("chapter2-")
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="DeadAirChapterCase" if chapter2 else "AlderCase"
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
-	layer.add_child(label("ORDINARY THINGS / "+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))
+	layer.add_child(label(("DEAD AIR / " if chapter2 else "ORDINARY THINGS / ")+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))
 	var id=str(offer.id)
 	if id in ["alder-receipt","alder-old-address","alder-current-address"] and state.g.alderBasin.phase=="investigating" and available_music.has("rv_object_affection"):
 		if music_context!="rv_object_affection":music_context="rv_object_affection";music_context_done=false;refresh_music()
@@ -6664,20 +6674,23 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 		var b=button(str(opts[i][0]),Vector2(x,y),Vector2(215,24),func():
 			if action_id.is_empty():close_panel();return
 			commit_alder_case(id,action_id))
-		b.name="AlderAction_"+action_id;b.set_meta("preferred_focus",i==0);layer.add_child(b)
+		b.name=("Chapter2Action_" if chapter2 else "AlderAction_")+action_id;b.set_meta("preferred_focus",i==0);layer.add_child(b)
 
 func commit_alder_case(id:String,action_id:String):
 	var previous=str(state.g.map)
-	var result=state.alder_action(id,action_id)
-	if not result.get("ok",false):show_alder_case(state.alder_offer(id),str(result.get("message","Conditions changed.")));return
+	var chapter2=id.begins_with("chapter2-")
+	var result=state.chapter2_action(id,action_id) if chapter2 else state.alder_action(id,action_id)
+	if not result.get("ok",false):show_alder_case(state.chapter2_offer(id) if chapter2 else state.alder_offer(id),str(result.get("message","Conditions changed.")));return
 	close_panel()
 	if previous!=state.g.map:
 		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
 	else:refresh_field_objects()
 	refresh_hud()
-	if result.kind=="alderResult":
-		var next=state.alder_offer(id)
-		if next.is_empty():show_panel("ORDINARY THINGS",str(result.message),[["CONTINUE",close_panel]])
+	if chapter2 and action_id=="check" and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		show_refrain_witness(result);return
+	if result.kind in ["alderResult","chapter2Result"]:
+		var next=state.chapter2_offer(id) if chapter2 else state.alder_offer(id)
+		if next.is_empty():show_panel("DEAD AIR" if chapter2 else "ORDINARY THINGS",str(result.message),[["CONTINUE",close_panel]])
 		else:show_alder_case(next,str(result.message))
 	else:handle(result)
 
@@ -6737,3 +6750,75 @@ func finish_interference(e:Dictionary):
 	interference_duck=false
 	if is_instance_valid(music):music.volume_db=field_music_gain()
 	interference_active_id="";close_panel()
+
+# Authored physical reveal: after actual independent receipt, presentation only.
+func show_refrain_witness(result:Dictionary):
+	var arena=load("res://assets/encounter/arenas/battle-broadcast-station.webp") as Texture2D
+	var first=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front","manifestation",0.0,true)
+	if arena==null or first==null:handle(result);return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="RefrainWitness"
+	var panel=layer
+	image(panel,arena,Vector2.ZERO,Vector2(480,288),true)
+	rect(panel,Vector2.ZERO,Vector2(480,288),Color("#0a12252e"))
+	var echo=image(panel,first,Vector2(225,49),Vector2(158,158));echo.modulate=Color("#94d7db00")
+	var subject=image(panel,first,Vector2(172,66),Vector2(158,158));subject.modulate.a=0.0
+	rect(panel,Vector2(0,233),Vector2(480,55),Color("#101419e8"))
+	panel.add_child(label("INDEPENDENT RECEIVER",Vector2(12,238),Vector2(360,14),10,GOLD))
+	panel.add_child(label("A CONVERSATION THAT HASN'T ENDED",Vector2(12,251),Vector2(365,26),15,PAPER))
+	var timeline=create_tween()
+	chapter2_reveal_finish=func():
+		if not is_instance_valid(panel) or layer!=panel:return
+		if timeline.is_valid():timeline.kill()
+		chapter2_reveal_finish=Callable();handle(result)
+	panel.add_child(button("SKIP",Vector2(392,252),Vector2(80,26),chapter2_reveal_finish))
+	request_narrative_music("rv_frequency")
+	timeline.tween_method(func(t:float):
+		if not is_instance_valid(panel) or layer!=panel:return
+		var action="manifestation" if t<1.0 else "idle"
+		var elapsed=t if t<1.0 else fmod(t-1.0,1.0)
+		subject.texture=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front",action,elapsed,false)
+		echo.texture=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front",action,maxf(0.0,elapsed-.18),false)
+		subject.modulate.a=minf(1.0,t*1.1);echo.modulate.a=.42*sin(clampf(t/2.5,0.0,1.0)*PI)
+		echo.position=Vector2(172+53*maxf(0.0,1.0-t/2.5),66-17*maxf(0.0,1.0-t/2.5))
+		,0.0,2.5,2.5)
+	timeline.tween_callback(func():
+		if chapter2_reveal_finish.is_valid():chapter2_reveal_finish.call())
+
+func project_chapter2(objects:Node2D):
+	var dynamic=objects.get_node_or_null("Point_chapter2-assignment") as Sprite2D
+	var points=state.field_points().filter(func(p):return str(p.id).begins_with("chapter2-"))
+	var ids=points.map(func(p):return str(p.id))
+	if ids.has("chapter2-assignment"):
+		var p=points.filter(func(q):return q.id=="chapter2-assignment")[0]
+		if dynamic==null:
+			dynamic=Sprite2D.new();dynamic.name="Point_chapter2-assignment";dynamic.texture=texture(p.asset);dynamic.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;dynamic.position=foot(Vector2i(p.x,p.y));dynamic.scale=Vector2.ONE*minf(27.0/dynamic.texture.get_width(),23.0/dynamic.texture.get_height());dynamic.offset=Vector2(0,-dynamic.texture.get_height()*.5);objects.add_child(dynamic)
+		dynamic.set_meta("point",p);dynamic.visible=true
+	elif dynamic!=null:dynamic.visible=false
+	if state.g.map not in State.DeadAirChapter.MAPS:return
+	if state.g.map=="broadcast_station":
+		var receiver=objects.get_node_or_null("Point_chapter2-receiver")
+		var check=objects.get_node_or_null("Point_chapter2-check")
+		if receiver and not objects.has_node("BroadcastRadio"):
+			var radio=preload("res://scripts/BroadcastRadio.gd").new();objects.add_child(radio);radio.configure(self,receiver.position)
+		if check and not objects.has_node("BroadcastField"):
+			var monitor=preload("res://scripts/BroadcastField.gd").new();objects.add_child(monitor);monitor.configure(self,check.position)
+	for p in state.map_data().points:
+		if not str(p.id).begins_with("chapter2-"):continue
+		var n=objects.get_node_or_null("Point_"+p.id) as Sprite2D
+		var mark=objects.get_node_or_null("Marker_"+p.id)
+		if n!=null:
+			n.visible=p.id in ids
+			if p.id in ["chapter2-isolate","chapter2-check","chapter2-tone","chapter2-receiver","chapter2-custody","chapter2-rest"]:
+				n.modulate.a=.49 if Vector2i(p.x,p.y)==Vector2i(state.g.x,state.g.y) else 1.0
+			if p.id=="chapter2-refrain" and n.visible and not n.has_meta("chapter2_pose"):
+				configure_creature_pose(n,State.DeadAirChapter.SPECIES);n.set_meta("chapter2_pose",true)
+				var tex=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front","idle",0.0,true)
+				if tex:
+					n.texture=tex;n.material=null;n.region_enabled=false;n.scale=Vector2.ONE*42.0/320.0;n.offset=Vector2(0,-104)
+					n.set_meta("chapter2_motion",true)
+					if not reduced_scene_motion:
+						var tw=n.create_tween().set_loops();tw.tween_method(func(t:float):
+							if is_instance_valid(n) and n.visible and not audio_suspended and not reduced_scene_motion:
+								n.texture=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front","idle",t,false)
+						,0.0,.999,1.0)
+		if mark!=null:mark.visible=p.id in ids

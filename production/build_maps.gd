@@ -201,7 +201,7 @@ func _initialize():
 		if not material.is_empty():
 			var plate=Sprite2D.new();plate.name="ContinuousFloor";plate.texture=load("res://assets/world/dressing/floor-"+material+".webp");plate.centered=false
 			plate.scale=Vector2(float(m.width)*CELL/plate.texture.get_width(),float(m.height)*CELL/plate.texture.get_height());plate.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;attach(root,root,plate)
-		if id in ["road","clearing","listening_gorge","alder_town","alder_habitat"]:
+		if id in ["road","clearing","listening_gorge","alder_town","alder_habitat","broadcast_ridge"]:
 			var terrain=Sprite2D.new();terrain.name="OutdoorTerrain";terrain.texture=load("res://assets/world/dressing/lastcall-gorge.webp" if id=="listening_gorge" else "res://assets/world/dressing/outdoor-"+id+".webp");terrain.centered=false;terrain.scale=Vector2(.5,.5);terrain.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;attach(root,root,terrain)
 		var deco=Node2D.new();deco.name="FloorDetails";attach(root,root,deco)
 		if id=="lab":compatibility_architecture(root,deco,m)
@@ -239,8 +239,8 @@ func _initialize():
 						extent=Vector2(43,32) if key in ["forest-moss-boulder","forest-basalt-outcrop"] else Vector2(47,62+(i+j)%4*5)
 					prop(root,objects,key,Vector2((o.x+j+.5)*CELL,foot.y),extent,"Tree_%d_%d"%[i,j])
 			else:
-				prop(root,objects,o.asset,foot,Vector2(o.w*CELL+5,maxf(34,o.h*CELL+24)),"Obstacle_%d"%i)
-		if id in ["road","clearing","listening_gorge","alder_town","alder_habitat"]:forest_understory(root,objects,m,id)
+				prop(root,objects,o.asset,foot,Vector2(o.w*CELL+5,140.0 if o.asset=="broadcast-relay-mast" else maxf(34,o.h*CELL+24)),"Obstacle_%d"%i)
+		if id in ["road","clearing","listening_gorge","alder_town","alder_habitat","broadcast_ridge"]:forest_understory(root,objects,m,id)
 		for d in m.doors:
 			var key="map-open"
 			if d.has("gate"):key="map-locked"
@@ -282,7 +282,7 @@ func _initialize():
 			if tabletop:sprite.offset.y-=19.0/maxf(.01,sprite.scale.y)
 			sprite.set_meta("point",p)
 			if (id=="astral" and p.id=="wild110") or p.id=="tribunal-guardian":sprite.set_script(load("res://scripts/PhantaxisRig.gd"))
-			if id in ["astral_archive","astral_gallery","astral_tribunal","alder_town","alder_habitat"] or p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-") or str(p.id).begins_with("astral-") or str(p.id).begins_with("dark-") or str(p.id).begins_with("realm-") or str(p.id).begins_with("return-"):
+			if id in ["astral_archive","astral_gallery","astral_tribunal","alder_town","alder_habitat","broadcast_ridge"] or p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-") or str(p.id).begins_with("astral-") or str(p.id).begins_with("dark-") or str(p.id).begins_with("realm-") or str(p.id).begins_with("return-"):
 				var mark=Polygon2D.new();mark.name="Marker_"+p.id;mark.position=feet-Vector2(0,75 if p.id=="dark-ticket" else 46 if tabletop else 31 if str(p.id).begins_with("story-guest-") else 39);mark.polygon=PackedVector2Array([Vector2(0,-3),Vector2(3,0),Vector2(0,3),Vector2(-3,0)]);mark.color=Color("#c6b4e3") if p.kind=="wild" else Color("#a8d0c7") if str(p.id).begins_with("story-guest-") else Color("#d9c999");attach(root,objects,mark)
 			if p.kind=="pod":
 				insert_specimen(root,sprite,p)

@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.122 Alpha / DEAD AIR
+
+A new post-Alder investigation across Broadcast Ridge and the abandoned relay, with Echolet and Refrain, independent evidence, alternate encounter resolutions and protected record custody.
+
 # AWEntities: IRREGULAR — 0.121 Alpha / ANIMA MUNDI
 
 Expanded living environments and persistent physical furniture transformations, expressive character performances, creature reactions and 24 context-driven original RESONANCE V cues. Desktop packages remain 0.116.1 until next native installer release.

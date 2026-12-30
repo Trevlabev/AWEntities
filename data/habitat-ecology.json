@@ -419,6 +419,45 @@
           "level": 10
         }
       ]
+    },
+    "broadcast_ridge": {
+      "min_steps": 8,
+      "cooldown_steps": 14,
+      "base_percent": 8,
+      "increment_percent": 3,
+      "max_percent": 34,
+      "entries": [
+        {
+          "species": "AWE-081",
+          "weight": 65,
+          "requires_ready_asset": true,
+          "name": "Echolet",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 10
+        },
+        {
+          "species": "AWE-037",
+          "weight": 25,
+          "requires_ready_asset": true,
+          "name": "Staticub",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 10
+        },
+        {
+          "species": "AWE-019",
+          "weight": 10,
+          "requires_ready_asset": true,
+          "name": "Hushkit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 11
+        }
+      ]
     }
   }
 }

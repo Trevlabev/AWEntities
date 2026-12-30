@@ -236,5 +236,19 @@
     "reading": "The pollen follows the dream’s rhythm; it changes when you try to impose a pattern. Let the creature retain its own tempo.",
     "prep": "observe",
     "hint": "Observe the closed bud, Reconcile the dream rhythm, then Guard instead of forcing it to open. Standard anchor."
+  },
+  "AWE-081": {
+    "visual": "signal",
+    "behavior": "Echolet repeats a fading conversational rhythm and then stops, as if waiting for a reply.",
+    "reading": "The same note persists from a disconnected source; the creature responds to an independent reference.",
+    "prep": "observe",
+    "hint": "Use a stable partner response and avoid reinforcing the repeated signal."
+  },
+  "AWE-082": {
+    "visual": "signal",
+    "behavior": "Two different phases of its voice overlap. Refrain waits for a stable reply.",
+    "reading": "The second echo arrives before the first is complete; a steady reference changes its response.",
+    "prep": "observe",
+    "hint": "Disrupt repeated signal and attend to delayed attacks."
   }
 }
