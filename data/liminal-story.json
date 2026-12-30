@@ -540,13 +540,15 @@
         "speaker": "JUNE",
         "role": "june",
         "text": "My bag. That little strip of tape is mine. I put it there so Rhea wouldn’t take the wrong one after training.",
-        "pose": "talk"
+        "pose": "talk",
+        "illustration": "lost-property-satchel"
       },
       {
         "speaker": "JUNE",
         "role": "june",
         "text": "But that jacket shouldn’t be inside it. I left it in the locker. It’s showing me what it thinks belongs to me.",
-        "pose": "talk"
+        "pose": "talk",
+        "illustration": "lost-property-satchel"
       },
       {
         "speaker": "RECRUIT",
@@ -558,7 +560,8 @@
         "speaker": "JUNE",
         "role": "june",
         "text": "I’m taking the tape. Just the tape. I don’t want to carry a whole life that never happened.",
-        "pose": "talk"
+        "pose": "talk",
+        "illustration": "lost-property-satchel"
       }
     ],
     "d.board": [
@@ -632,7 +635,8 @@
         "speaker": "RECRUIT",
         "role": "",
         "text": "The chalk stayed on the wall. That alley to the west is still there. Let’s try a route the signs didn’t give us.",
-        "pose": "talk"
+        "pose": "talk",
+        "illustration": "dark-shopfront-chalk"
       }
     ],
     "d.loop_exit": [

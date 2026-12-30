@@ -1103,7 +1103,7 @@ func refresh_field_objects():
 	refresh_habitat(objects)
 	refresh_authored_population(objects)
 	refresh_station_realization(objects)
-	PhysicalProps.project(objects,state)
+	PhysicalProps.project(objects,state,reduced_scene_motion)
 	EvidenceProps.project(objects,state)
 	LabInstruments.project(objects,state)
 	DirectorateStaff.project(objects,state)
@@ -1374,6 +1374,13 @@ func draw_dark_topology_field(animate:bool=false):
 					slab.modulate.a=0.0;var tween=create_tween();tween.tween_interval(i%5*.10);tween.tween_property(slab,"modulate:a",1.0,.27)
 			var edge=Line2D.new();edge.width=1.6;edge.default_color=Color("#d7e3bd");edge.points=PackedVector2Array([Vector2(15.4,14.14)*24,Vector2(21.6,14.14)*24]);edge.antialiased=true;field.add_child(edge)
 			var lower=Line2D.new();lower.width=1.6;lower.default_color=Color("#d7e3bd");lower.points=PackedVector2Array([Vector2(15.4,15.86)*24,Vector2(21.6,15.86)*24]);lower.antialiased=true;field.add_child(lower)
+			if d.light=="lamp":
+				# Soft visible illumination is a projection of the committed battery
+				# choice, not a collision surface or a substitute for the rendered lamp.
+				var falloff=Gradient.new();falloff.offsets=PackedFloat32Array([0.0,0.48,1.0]);falloff.colors=PackedColorArray([Color(1.0,.98,.83,.28),Color(.94,.97,.86,.16),Color(.94,.97,.86,0.0)])
+				var light_tex=GradientTexture2D.new();light_tex.gradient=falloff;light_tex.width=128;light_tex.height=64;light_tex.fill=GradientTexture2D.FILL_RADIAL;light_tex.fill_from=Vector2(.5,.5);light_tex.fill_to=Vector2(.5,0.0)
+				var light_pool=Sprite2D.new();light_pool.name="IndependentLampGlow";light_pool.texture=light_tex;light_pool.position=Vector2(18.5,15.0)*24;light_pool.scale=Vector2(1.12,.9);light_pool.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;field.add_child(light_pool)
+				if animate and not reduced_scene_motion:light_pool.modulate.a=0.0;light_pool.create_tween().tween_property(light_pool,"modulate:a",1.0,.5)
 			var name_label=Label.new();name_label.text="INDEPENDENT LAMP" if d.light=="lamp" else "ALIGNED WALKWAY";name_label.position=Vector2(16*24,13*24+8);name_label.add_theme_color_override("font_color",Color("#f0e4b8"));name_label.add_theme_font_size_override("font_size",9);name_label.mouse_filter=Control.MOUSE_FILTER_IGNORE;field.add_child(name_label)
 	elif state.g.map=="dark_signal_house":
 		# Trace actual separate conduits, switching only the announcement when isolated.
@@ -1387,7 +1394,7 @@ func draw_dark_topology_field(animate:bool=false):
 			var l=Label.new();l.text=row[0];l.position=row[1]*24-Vector2(32,-8);l.add_theme_font_size_override("font_size",9);l.add_theme_color_override("font_color",row[2]);l.mouse_filter=Control.MOUSE_FILTER_IGNORE;field.add_child(l)
 	else:
 		if state.flag("darkSignal"):
-			var exit_lamp=Sprite2D.new();exit_lamp.name="ActualExitLight";exit_lamp.texture=texture("underpass-service-lamp");exit_lamp.position=Vector2(8.5,9.1)*24;exit_lamp.scale=Vector2.ONE*23.0/exit_lamp.texture.get_height();exit_lamp.set_meta("powered",true);field.add_child(exit_lamp)
+			var exit_lamp=Sprite2D.new();exit_lamp.name="ActualExitLight";exit_lamp.texture=texture("dark-platform-exit-lamp");exit_lamp.position=Vector2(8.5,9.1)*24;exit_lamp.scale=Vector2.ONE*34.0/exit_lamp.texture.get_height();exit_lamp.set_meta("powered",true);field.add_child(exit_lamp)
 			var l=Label.new();l.text="EXIT / INDEPENDENT";l.position=Vector2(7.0,11.2)*24;l.add_theme_font_size_override("font_size",9);l.add_theme_color_override("font_color",Color("#c6e7d5"));l.mouse_filter=Control.MOUSE_FILTER_IGNORE;field.add_child(l)
 		if not d.intervention.is_empty() or state.flag("darkFiled"):
 			var l=Label.new();l.name="HornState";l.text="ANNOUNCEMENT / SILENT";l.position=Vector2(14.0,10.8)*24;l.add_theme_font_size_override("font_size",9);l.add_theme_color_override("font_color",Color("#ac9a92"));l.mouse_filter=Control.MOUSE_FILTER_IGNORE;field.add_child(l)
@@ -2289,7 +2296,7 @@ func handle(r:Dictionary):
 			show_panel("PHANTAXIS / THE UNSEEN ANGLE",str(r.message),[["STABILIZE REFLECTION",func():show_astral_puzzle("guardian")],["FACE PHANTAXIS",func():handle(state.start_tribunal_battle())],["LEAVE",close_panel]],"AWE-110-front")
 		"returnSwitch":show_return_switch(r)
 		"returnHeartExit":show_panel("THE HEART / THE DOOR HOME",r.message,[["CROSS HOME",func():commit_return_transition("heart")],["STAY HERE",close_panel]],"return-switch")
-		"returnDarkExit":show_panel("PLATFORM THREE / THE REAL EXIT",r.message,[["LET JUNE GO FIRST",func():show_pages(state.humanity_pages("A009"),func():commit_return_transition("dark"))],["WAIT",close_panel]],"underpass-service-lamp")
+		"returnDarkExit":show_panel("PLATFORM THREE / THE REAL EXIT",r.message,[["LET JUNE GO FIRST",func():show_pages(state.humanity_pages("A009"),func():commit_return_transition("dark"))],["WAIT",close_panel]],"dark-platform-exit-lamp")
 		"realmLaunch":show_realm_launch(str(r.realm),str(r.message))
 		"astralHeart":
 			if state.first_astral_rupture():show_panel("THE HEART / THE RETURN SWITCH",r.message,[["RECOVER SWITCH & TICKET",func():finish_realm("astral","return")],["LEAVE",close_panel]],"return-switch")
@@ -2414,6 +2421,27 @@ func commit_liminal_fold(i:int):
 	close_panel();draw_traversal_field("astral-fold");busy=true;modal=true
 	await play_story_film_wait("astral-fold")
 	busy=false;modal=false;refresh_hud();handle(r)
+func show_lost_property_choice_reveal():
+	if state.g.map!="dark_lost_property" or not state.g.liminalChapter.get("lost",false):return
+	var after=PhysicalProps.inspection_texture("lost-property-bag",state)
+	var original_path="res://assets/world/dressing/dark-june-satchel-tape.png"
+	if after==null or not ResourceLoader.exists(original_path):return
+	var before=load(original_path) as Texture2D
+	if before==null:return
+	# The final beat is visual and read-only. The canonical acknowledgment
+	# was already saved; cancelling or reduced motion cannot reverse it.
+	modal=true;queue.clear();new_layer();layer.name="LostPropertyChoiceReveal"
+	var token=layer
+	rect(token,Vector2(102,24),Vector2(276,170),Color("#171b1af2"))
+	rect(token,Vector2(102,24),Vector2(276,1),Color("#b6a179"))
+	var reclaimed=image(token,after,Vector2(117,30),Vector2(246,137));reclaimed.name="ReclaimedSatchel";reclaimed.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var prior=image(token,before,Vector2(117,30),Vector2(246,137));prior.name="BeforeTapeRemoval";prior.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	token.add_child(label("June takes the tape.",Vector2(114,171),Vector2(252,18),11,PAPER))
+	if reduced_scene_motion:prior.hide()
+	else:
+		var reveal=prior.create_tween();reveal.tween_interval(.18);reveal.tween_property(prior,"modulate:a",0.0,.56).set_trans(Tween.TRANS_SINE)
+	await get_tree().create_timer(.45 if reduced_scene_motion else 1.15).timeout
+	if is_instance_valid(token) and token==layer:close_panel()
 func finish_liminal_event(event:String):
 	var snapshot=state.g.duplicate(true);var from_map=state.g.map
 	if not state.acknowledge_liminal(event):close_panel();return
@@ -2425,6 +2453,7 @@ func finish_liminal_event(event:String):
 	refresh_hud()
 	if event in ["mara","lens","lost"]:
 		if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),{"mara":"ALL THREE ARE SAFE","lens":"TRACE VERIFIED","lost":"INVENTORY CORRECTED"}[event])
+		if event=="lost":await show_lost_property_choice_reveal()
 		return
 	var titles={"hook":"CHAPTER II / GEOMETRY WITHOUT MATTER","astral_return":"INTERLUDE / THE RETURN SWITCH" if state.causal_return() else "CHAPTER III / THE LAST DEPARTURE","debrief":"EPISODE ZERO / THE RETURN"}
 	var body={"hook":"Case 00-13 is filed. The surviving pulse leads to Bureau Expeditions, north of Operations.","astral_return":"Examine the switch at the bench and test the lamp." if state.causal_return() else "The 11:17 ticket supplies an address. The Dark Place array is ready.","debrief":"June is home. The guests are safe. Inspect the case board for the unexpected return entry." if state.causal_return() else "June is home. The guests are safe. The source of the signal remains unknown."}
@@ -2516,11 +2545,17 @@ func show_dark_puzzle(kind:String,feedback:String=""):
 	layer.add_child(label(str(d.title),Vector2(19,15),Vector2(440,18),13,GOLD))
 	if kind in ["circuit","intervention"]:
 		var is_off=not state.g.darkTopology.circuit.is_empty() if kind=="circuit" else not state.g.darkTopology.intervention.is_empty()
-		var art=image(layer,texture("signal-house-patchboard"),Vector2(20,45),Vector2(140,90));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		var amber=label("ANNOUNCE: ISOLATED" if is_off else "ANNOUNCE: ACTIVE",Vector2(20,139),Vector2(155,13),9,Color("#e5a568") if not is_off else Color("#aca59e"));amber.name="AnnounceIndicator";layer.add_child(amber)
-		var exit=label("EXIT: LIT / INDEPENDENT",Vector2(20,155),Vector2(155,13),9,Color("#baf0cf"));exit.name="ExitIndicator";layer.add_child(exit)
+		var platform=kind=="intervention"
+		var relay_art=PhysicalProps.inspection_texture("realm-signal" if platform else "signal-house-patchboard",state)
+		if relay_art==null:relay_art=texture("signal-house-patchboard")
+		var art=image(layer,relay_art,Vector2(20,39) if platform else Vector2(20,45),Vector2(140,111) if platform else Vector2(140,90));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		art.name="IndependentPlatformRelay" if platform else "IndependentCircuitPatchboard"
+		var amber=label("ANNOUNCE: ISOLATED" if is_off else "ANNOUNCE: ACTIVE",Vector2(20,151 if platform else 139),Vector2(155,13),9,Color("#e5a568") if not is_off else Color("#aca59e"));amber.name="AnnounceIndicator";layer.add_child(amber)
+		var exit=label("EXIT: LIT / INDEPENDENT",Vector2(20,166 if platform else 155),Vector2(155,13),9,Color("#baf0cf"));exit.name="ExitIndicator";layer.add_child(exit)
 	else:
-		var art=image(layer,texture(str(d.asset)),Vector2(20,46),Vector2(140,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		var work_art=PhysicalProps.inspection_texture("underpass-service-lamp",state) if kind=="lamp" else null
+		var art=image(layer,work_art if work_art!=null else texture(str(d.asset)),Vector2(20,46),Vector2(140,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		if kind=="lamp":art.name="IndependentWorkLamp"
 	var sc=ScrollContainer.new();sc.position=Vector2(178,43);sc.size=Vector2(276,132);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var cue=Label.new();cue.name="DarkFindingText";cue.text=str(d.prompt)+"\n\n"+feedback;cue.custom_minimum_size.x=264;cue.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cue.add_theme_font_size_override("font_size",12);cue.add_theme_color_override("font_color",PAPER);sc.add_child(cue)
 	var choices=[]
@@ -3292,6 +3327,20 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	layer.name="BureauSpeakerDialogue"
 	if p.get("training_record","") in ["june","rhea"]:OpeningArt.stage(layer,str(p.training_record),reduced_scene_motion)
 	var illustration=str(p.get("illustration",""))
+	if illustration=="dark-shopfront-chalk" and state.g.map=="dark_street" and int(state.g.liminalChapter.loop)>=2:
+		var marked=PhysicalProps.inspection_texture("realm-signal",state)
+		if marked!=null:
+			rect(layer,Vector2(255,8),Vector2(219,124),Color("#14191aee"))
+			rect(layer,Vector2(255,8),Vector2(219,1),Color("#867c62"))
+			var witness=image(layer,marked,Vector2(264,10),Vector2(202,105));witness.name="StreetChalkCloseup";witness.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			layer.add_child(label("THE CHALK STAYED",Vector2(266,114),Vector2(196,14),10,Color("#d1c7b1")))
+	if illustration=="lost-property-satchel" and state.g.map=="dark_lost_property":
+		var bag=PhysicalProps.inspection_texture("lost-property-bag",state)
+		if bag!=null:
+			rect(layer,Vector2(255,8),Vector2(219,124),Color("#14191aee"))
+			rect(layer,Vector2(255,8),Vector2(219,1),Color("#867c62"))
+			var closeup=image(layer,bag,Vector2(264,12),Vector2(202,101));closeup.name="LostPropertyCloseup";closeup.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			layer.add_child(label("JUNE’S BAG",Vector2(266,114),Vector2(196,14),10,Color("#d1c7b1")))
 	if illustration=="cross-domain-divergence":
 		var trace=load("res://assets/cinematic/illustrations/cross-domain-divergence.webp") as Texture2D
 		if trace!=null:

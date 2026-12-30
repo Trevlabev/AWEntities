@@ -1931,7 +1931,7 @@ func realm_interaction(id:String)->Dictionary:
 				if dark_expanded() and not DarkTopology.crossed(g):return note("Cross the Underpass and inspect the far chalk mark first.")
 				if g.liminalChapter.loop!=3:return note("Find the side alley before approaching the station.")
 				return liminal_scene("d.lost","liminalLost")
-			return note("The bag is unchanged. June corrected the inventory; you can leave it here.")
+			var corrected=note("The jacket is still inside. The strip of tape is gone. June took only what was hers.");corrected.artifact_visual="lost-property-bag";return corrected
 		"dark-lost-june":
 			return realm_page("JUNE","june",["I remember leaving my jacket in the locker. That isn't the bag I packed."] if not g.liminalChapter.lost else ["The things in here don’t tell us who I am now. Let's get back to the station."],"concern")
 		"realm-guide":

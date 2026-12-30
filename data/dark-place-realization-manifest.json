@@ -1,0 +1,116 @@
+{
+  "version": "0.104.0-alpha",
+  "assets": [
+    {
+      "id": "dark-platform-exit-lamp",
+      "source_sha256": "6f52a8aa8ed57908ef60cb5cb6e34163618e36c02621fce0aa161f11dbce1b41",
+      "runtime_sha256": "5c9a5e24b5d5b0fd1b12ce098d3d546f75c2701cf02b71bf0b75a36aea596de5",
+      "dimensions": [
+        401,
+        800
+      ],
+      "bytes": 287659
+    },
+    {
+      "id": "dark-signal-test-active",
+      "source_sha256": "0829e2050b6c8ba434da14f6bda7e41686160f6d8cfa616cdd3f37091a43d51a",
+      "runtime_sha256": "0b37723ad061f89a21fb238e32bd2ec27a08934e974c3565aeb7cdcf2d7b0c50",
+      "dimensions": [
+        800,
+        531
+      ],
+      "bytes": 683094
+    },
+    {
+      "id": "dark-signal-test-isolated",
+      "source_sha256": "79dcf3218475dc062d4e78de0a814d42366db87fc6644592cd55007ab68b8082",
+      "runtime_sha256": "ef0f4fb318746d46fb77fba2b32f3dc4716442b00457ab28f5c2d6b9380a12f3",
+      "dimensions": [
+        800,
+        531
+      ],
+      "bytes": 736995
+    },
+    {
+      "id": "dark-underpass-lamp-painterly",
+      "source_sha256": "7a3b5f71a71a9f04113283aef124dbdb09b4c1d0386f8de6fa8ee50bf095ef70",
+      "runtime_sha256": "7c40bccc6d852f7852d28586872ad3927b3f4225fd69ebd14834075a16e76dde",
+      "dimensions": [
+        800,
+        646
+      ],
+      "bytes": 659886
+    },
+    {
+      "id": "dark-underpass-lamp-lit",
+      "source_sha256": "d790598fe4274a366b47c5743b4316af786a5232fb7144e42cd287422701aa91",
+      "runtime_sha256": "3a39fb9e72e65fcb077acb3b6132ed9ffd0c3d4faa9649df09d32a505ff5bf8d",
+      "dimensions": [
+        800,
+        646
+      ],
+      "bytes": 617255
+    },
+    {
+      "id": "dark-platform-relay-active",
+      "source_sha256": "623384a51e319c0cb06ca3c3090097bcaad5f03a5e25fd7d19b2548c07a8dc28",
+      "runtime_sha256": "d620c0d3eda9c31428c99527c22f0e8c5ce3d18e5aec989cc7ba76906f173f0a",
+      "dimensions": [
+        652,
+        800
+      ],
+      "bytes": 979520
+    },
+    {
+      "id": "dark-platform-relay-silent",
+      "source_sha256": "fdb31c6651c8d0c2fb5904561fba0fe63531dc86712f95130cad9d1ff14c34ae",
+      "runtime_sha256": "0725a13f779cca063924d2cd36f181a6049f714d56d7c477430b0c8e6852e565",
+      "dimensions": [
+        652,
+        800
+      ],
+      "bytes": 862744
+    },
+    {
+      "id": "dark-shopfront-unmarked",
+      "source_sha256": "7e82bbf432b0339e5f6c152200964e25afc0edd516fb8def19aebab8c56cd992",
+      "runtime_sha256": "edbb05d191969c6cdf2498e5e13000dd45e1872f9c77e584f70adb5360376c10",
+      "dimensions": [
+        577,
+        800
+      ],
+      "bytes": 885903
+    },
+    {
+      "id": "dark-shopfront-marked",
+      "source_sha256": "ce8bbafa3b4595415561039e1f241fb4860a162896a2737d6778ceef936e7c56",
+      "runtime_sha256": "3584250d4fff528502c6fab3219245b33c5c35c4201b7413cde1b6468633acb4",
+      "dimensions": [
+        577,
+        800
+      ],
+      "bytes": 793031
+    },
+    {
+      "id": "dark-june-satchel-tape",
+      "source_sha256": "966d0df7ac405f4f277c2a851092eb1ee3ce1543dc74844195b86ce675c5c6ea",
+      "runtime_sha256": "7124b604e61d17aedfd56cb30d1c4ebfd848a67b91f7c39e33fe8501b0a85b77",
+      "dimensions": [
+        800,
+        657
+      ],
+      "bytes": 902461
+    },
+    {
+      "id": "dark-june-satchel-reclaimed",
+      "source_sha256": "03d37084c6b72a7537618b27ca47fd160468e8c3f7b45a45f2af96b12a3de164",
+      "runtime_sha256": "7c0ab09d6cff63bd83095d224512a66049083919173ec3846263d30fdfa0a1c9",
+      "dimensions": [
+        800,
+        657
+      ],
+      "bytes": 784366
+    }
+  ],
+  "authority": "Original game artwork; existing native state. Portable lamp, separate fixed exit, independent announcement relay, signal test board, physical chalk mark and June\u2019s satchel use existing canonical progression only."
+}

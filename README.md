@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.104 Alpha / HUMAN TRACES
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+The Dark Place now communicates its actual events through eleven original painterly props: June's satchel before and after she reclaims her personal tape, a storefront with an observable chalk mark through the spatial loop, a portable battery lantern, independent signal-house test gear, the platform relay and a separate fixed exit lamp. The Lost Property moment is staged with its physical evidence and an authored visual reveal. The amber announcement feed can visibly go dark while the white exit stays lit; a separate traversal choice cannot pretend to energize the underpass battery. These are direct presentations of the existing gameplay state rather than additional flags or puzzles.
+
+The episode uses the established map collision, quest requirements, canonical choices and save schema. This remains an alpha, not independent human acceptance.
+
 # AWEntities: IRREGULAR — 0.103 Alpha / ASTRAL INSTRUMENTS
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
