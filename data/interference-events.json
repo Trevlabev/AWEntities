@@ -544,5 +544,68 @@
     "ecology": "The known guardian remains at its established boundary. Do not disturb it; retain the original marker.",
     "audio": "leaf scrape and muted root creak",
     "qualification": "source-screened candidate; in-build placement unverified"
+  },
+  {
+    "id": "INT-09",
+    "map": "reception",
+    "cell": [
+      15,
+      5
+    ],
+    "radius_cells": 2,
+    "domain": "astral",
+    "phenomenon": "relational geometry / second local witness",
+    "title": "An Instrument Out of Alignment",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit"
+    ],
+    "requires_committed": [
+      "INT-01"
+    ],
+    "anchor": "Reception terminal bank / unchanged service counter",
+    "seconds": 1.5,
+    "collision_policy": "unchanged",
+    "asset_key": "astral",
+    "visual": [
+      "The terminal housing divides along a joint that is not physically present.",
+      "The monitor assembly resolves into two incompatible planes; the warm contact light remains."
+    ],
+    "residue": "The existing terminal bank retains distorted geometry without disabling reception services.",
+    "first": [
+      {
+        "speaker": "Vale",
+        "text": "That's the same angle we saw in the lab. And this is on a completely different instrument. Please don't touch it.",
+        "portrait": "startled",
+        "gesture": "looks toward the terminal"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Vale",
+        "text": "The same angle. On a terminal that isn't connected to the lab test. Can you see the brass seam? The screen still works, but its casing has taken two positions.",
+        "portrait": "animated",
+        "gesture": "notes the independent location"
+      },
+      {
+        "speaker": "Mercer",
+        "text": "I need that desk to keep working, Vale. Keep people away from the cabinet; use the other station. Mark the floor so the next shift knows what changed.",
+        "portrait": "focused",
+        "gesture": "protects the service area"
+      },
+      {
+        "speaker": "Vale",
+        "text": "Yes. No measurements while someone's trying to sign in. I'll come down when the queue clears.",
+        "portrait": "focused",
+        "gesture": "regains composure"
+      }
+    ],
+    "record": "The Reception terminal housing retained fractured material and displaced geometry after a second local witness. The original service counter and access routes remained functional. The laboratory observation preceded, but does not explain, this change.",
+    "ecology": "Record both instruments independently. Keep the operating counter accessible.",
+    "audio": "local metallic resonance; no emergency alarm",
+    "qualification": "authored local materialis callback; requires prior INT-01"
   }
 ]

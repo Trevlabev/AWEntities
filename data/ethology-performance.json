@@ -69,6 +69,17 @@
         73.5,
         82.0
       ]
+    },
+    "_accent": "echo",
+    "display": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        22.5,
+        14.0,
+        73.5,
+        82.0
+      ]
     }
   },
   "AWE-002": {
@@ -134,6 +145,17 @@
     },
     "bleed": {
       "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        21.5,
+        82.0,
+        82.0
+      ]
+    },
+    "_accent": "echo",
+    "display": {
+      "fps": 14,
       "loop": false,
       "bounds": [
         14.0,
@@ -213,6 +235,17 @@
         82.0,
         82.0
       ]
+    },
+    "_accent": "echo",
+    "display": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        14.5,
+        82.0,
+        82.0
+      ]
     }
   },
   "AWE-004": {
@@ -278,6 +311,17 @@
     },
     "bleed": {
       "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        16.0,
+        82.0,
+        82.0
+      ]
+    },
+    "_accent": "spiral",
+    "display": {
+      "fps": 14,
       "loop": false,
       "bounds": [
         14.0,
@@ -357,6 +401,17 @@
         75.0,
         82.0
       ]
+    },
+    "_accent": "spiral",
+    "display": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        20.5,
+        14.0,
+        75.0,
+        82.0
+      ]
     }
   },
   "AWE-006": {
@@ -422,6 +477,17 @@
     },
     "bleed": {
       "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        82.0
+      ]
+    },
+    "_accent": "spiral",
+    "display": {
+      "fps": 14,
       "loop": false,
       "bounds": [
         14.0,
@@ -501,6 +567,17 @@
         77.5,
         82.0
       ]
+    },
+    "_accent": "planes",
+    "display": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        18.5,
+        14.0,
+        77.5,
+        82.0
+      ]
     }
   },
   "AWE-008": {
@@ -566,6 +643,17 @@
     },
     "bleed": {
       "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        82.0
+      ]
+    },
+    "_accent": "planes",
+    "display": {
+      "fps": 14,
       "loop": false,
       "bounds": [
         14.0,
@@ -645,6 +733,17 @@
         82.0,
         82.0
       ]
+    },
+    "_accent": "planes",
+    "display": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        29.5,
+        82.0,
+        82.0
+      ]
     }
   },
   "AWE-010": {
@@ -710,6 +809,17 @@
     },
     "bleed": {
       "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        19.0,
+        82.0,
+        82.0
+      ]
+    },
+    "_accent": "ink",
+    "display": {
+      "fps": 14,
       "loop": false,
       "bounds": [
         14.0,
@@ -789,6 +899,17 @@
         82.0,
         82.0
       ]
+    },
+    "_accent": "spores",
+    "display": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        35.5,
+        82.0,
+        82.0
+      ]
     }
   },
   "AWE-023": {
@@ -854,6 +975,17 @@
     },
     "bleed": {
       "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        20.0,
+        82.0,
+        82.0
+      ]
+    },
+    "_accent": "latch",
+    "display": {
+      "fps": 14,
       "loop": false,
       "bounds": [
         14.0,
@@ -933,6 +1065,17 @@
         79.0,
         82.0
       ]
+    },
+    "_accent": "smoke",
+    "display": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        16.5,
+        14.0,
+        79.0,
+        82.0
+      ]
     }
   },
   "AWE-037": {
@@ -998,6 +1141,17 @@
     },
     "bleed": {
       "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        18.5,
+        82.0,
+        82.0
+      ]
+    },
+    "_accent": "static",
+    "display": {
+      "fps": 14,
       "loop": false,
       "bounds": [
         14.0,

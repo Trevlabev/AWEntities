@@ -22,14 +22,27 @@ static func restore(world:Node,state,active_id:String="")->void:
   var floor=sprite(world.get_node("FloorDetails"),e.id,"floor",e)
   var relief=sprite(world.get_node("Objects"),e.id,"relief",e)
   if e.id!=active_id:
+   var effect=world.get_node_or_null("FloorDetails/Interference_fx_"+e.id)
+   if effect:effect.hide();effect.queue_free()
    for n in [floor,relief]:
     if n:n.modulate.a=1.0;n.scale=n.get_meta("rest_scale");n.position=n.get_meta("rest_position");n.rotation=0.0
 static func unfold(world:Node,event:Dictionary,tween:Tween)->void:
  var floor=sprite(world.get_node("FloorDetails"),event.id,"floor",event)
  var relief=sprite(world.get_node("Objects"),event.id,"relief",event)
+ # A. Geometry hangs above the floor; darkness pools, and other relations
+ # displace only local shadows/material. No screen-wide distortion.
+ var fx_name={"astral":"astral","dark":"dark_absorption","pattern":"gravity","threshold":"displacement","displaced":"detached_shadow"}.get(event.domain,"")
+ var fx_path="res://assets/vitality/"+str(fx_name)+".webp"
+ if not str(fx_name).is_empty() and ResourceLoader.exists(fx_path):
+  var effect=Sprite2D.new();effect.name="Interference_fx_"+event.id;effect.texture=load(fx_path);effect.hframes=6;effect.vframes=4;effect.scale=Vector2(.52,.46);effect.position=anchor(event)-Vector2(0,17);effect.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;effect.modulate.a=.65
+  world.get_node("FloorDetails").add_child(effect)
+  tween.tween_method(func(progress:float):
+   if is_instance_valid(effect):
+    effect.frame=mini(23,int(progress*24.0));effect.modulate.a=.70*sin(progress*PI)
+  ,0.0,1.0,1.5)
  if floor:
   floor.modulate.a=.0;floor.scale*=Vector2(.48,.90)
-  tween.tween_property(floor,"modulate:a",1.0,1.2)
+  tween.parallel().tween_property(floor,"modulate:a",1.0,1.2)
   tween.parallel().tween_property(floor,"scale",floor.get_meta("rest_scale"),1.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
  if relief:
   var from:Vector2=relief.position

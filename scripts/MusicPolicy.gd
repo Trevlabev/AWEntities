@@ -1,8 +1,12 @@
 extends RefCounted
 # Pure presentation policy. The canonical game state is read, never modified.
-const FINITE_CONTEXT=["vestigia_crisis", "vestigia_meridian", "vestigia_method", "vestigia_tomorrow", "vestigia_memorial", "vestigia_missing", "vestigia_staff", "vestigia_vale", "vestigia_mercer", "vestigia_june","ordinary_returned"]
+const FINITE_CONTEXT=["vestigia_crisis", "vestigia_meridian", "vestigia_method", "vestigia_tomorrow", "vestigia_memorial", "vestigia_missing", "vestigia_staff", "vestigia_vale", "vestigia_mercer", "vestigia_june","ordinary_returned","rv_cup_of_tea","rv_hypothesis","rv_borrowed_threshold","rv_wasnt_here","rv_measurement","rv_disobedience","rv_home","rv_foreign_geometry","rv_uninvited","rv_pattern","rv_two_places","rv_master_clock","rv_reconciliation"]
 const ONE_SHOTS=["victory","acquire","manifestation","ending","return","channel_zero_reveal","phantaxis_reveal","broadcastor_reveal"]
 const FALLBACK={
+	"rv_ordinary_hours":"hq","rv_occupational_hazards":"hq","rv_administrative":"research",
+	"rv_alder":"alder_basin","rv_leave_behind":"alder_basin","rv_underbrush":"alder_basin","rv_object_affection":"alder_basin",
+	"rv_local_phenomena":"wild","rv_right_remain":"wild","rv_practice":"agent","rv_listening":"restricted","rv_carrier":"wild",
+	"rv_residual":"stability","rv_truths":"vestigia_crisis","rv_emergency":"boss",
 	"alder_basin":"stability",
 	"starter":"hq","stability":"hq","architecture":"restricted","research":"restricted",
 	"revelation":"restricted","rival_theme":"hq","astral":"restricted","astral_wild":"wild",
@@ -12,12 +16,20 @@ const FALLBACK={
 	"astral_coordinates":"unobservable","astral_angles":"unobservable","dark_last_street":"revelation","dark_repeat":"dark_last_street","dark_lost_property":"stability","dark_platform_three":"revelation"
 }
 static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
+	# A persisted residue changes the local score, never the world state.
+	if flags.get("interferenceResidue",false) and flags.get("interferenceAudioAvailable",false):return "rv_residual"
+	var ordinary=str(flags.get("ordinaryPhase","idle"))
+	if ordinary in ["collecting","ready","controlled","manifested","resolved"]:
+		if map_id=="operations":return "rv_ordinary_hours"
+		if map_id=="orientation":return "rv_occupational_hazards"
+		if map_id=="reception":return "rv_administrative"
 	match map_id:
 		"interstice":return "interstice"
+		"listening_gorge":return "rv_listening"
 		"reception","orientation","operations","expedition":return "hq"
 		"lab":return "hq" if has_partner else "starter"
-		"alder_town":return "alder_basin"
-		"alder_habitat":return "alder_basin"
+		"alder_town":return "rv_alder" if flags.get("alderPhase","")=="closed" else "rv_leave_behind" if flags.get("alderConsent",false) else "alder_basin"
+		"alder_habitat":return "rv_underbrush"
 		"archive":return "research"
 		"annex":return "architecture"
 		"astral","astral_approach":return "astral"
@@ -36,6 +48,10 @@ static func resolve(running:bool,map_id:String,flags:Dictionary,has_partner:bool
 	if not running:return "title"
 	if prelude and context=="rival_theme":return context
 	if battle!=null:
+		if battle.get("alder_guardian",false):return "rv_right_remain"
+		if map_id in ["alder_town","alder_habitat"]:return "rv_local_phenomena"
+		if battle.kind=="rival" and map_id=="lab" and not prelude:return "rv_practice"
+		if map_id=="listening_gorge" and battle.kind=="wild" and not battle.trainer:return "rv_carrier"
 		if battle.enemy.id=="AWE-064" and battle.kind=="boss":return "channel_zero_battle"
 		if battle.enemy.id=="AWE-110" and battle.kind=="astral_guardian":return "astral_guardian" if battle.get("escalation",false) and int(battle.get("phase",1))==2 else "phantaxis_battle"
 		if battle.enemy.id=="AWE-039" and battle.kind=="dark_guardian":return "broadcastor_battle"

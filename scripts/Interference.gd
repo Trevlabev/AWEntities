@@ -14,6 +14,8 @@ static func by_id(id:String)->Dictionary:
  return {}
 static func fresh()->Dictionary:return {"version":1,"committed":{},"witnessed":{},"pending":[]}
 static func gate(g:Dictionary,event:Dictionary)->bool:
+ for required in event.get("requires_committed",[]):
+  if not g.get("interference",{}).get("committed",{}).has(required):return false
  for path in event.gate:
   var value:Variant=g
   for key in path.split("."):
@@ -90,7 +92,9 @@ static func pages(state,event:Dictionary)->Array:
   # previously established authenticated in-world contact.
   var speaker=who.to_upper()+("" if present else " / COMMS")
   var expression="concern" if str(line.portrait) in ["startled","alert"] else "focused" if str(line.portrait) in ["analytical","focused","resolved"] else "neutral"
-  output.append({"speaker":speaker,"role":role,"expression":expression,"pose":"talk","text":str(line.text),"humanityScene":"INTERFERENCE_"+event.id})
+  var beats={"vale":{"delighted":"delight","animated":"speculation","startled":"realization","focused":"command","analytical":"speculation","concern":"concern"},"rao":{"analytical":"skepticism","focused":"conviction","resolved":"conviction"},"rhea":{"startled":"concern","alert":"preparation","focused":"resolve","concern":"concern","resolved":"resolve"},"officer":{"alert":"vigilance","focused":"protection","resolved":"reassurance","concern":"protection"}}
+  var beat=str(beats.get(role,{}).get(str(line.portrait),""))
+  output.append({"speaker":speaker,"role":role,"expression":expression,"vitalityBeat":beat,"pose":"talk","text":str(line.text),"humanityScene":"INTERFERENCE_"+event.id})
  return output
 static func inspect_event(state)->Dictionary:
  var best:Dictionary={};var minimum=99

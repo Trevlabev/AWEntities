@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.121 Alpha / ANIMA MUNDI
+
+Persistent physical desk and terminal transformations, local visual manifestations and expressive canonical portraits. All 112 ETHOLOGY II performance derivatives and eight accents, additional localized atmosphere and 24 original RESONANCE V cues selected for actual current events, with 8 further recordings preserved for future narrative use. Existing desktop installer version remains separately listed.
+
 # AWEntities: IRREGULAR — 0.120 Alpha / INTERFERENCE: LIVING REALITY
 
 Eight optional persistent localized anomalies witnessed after Episode Zero, physical reliefs, selected VITALITY incident films and ambient instrumentation, and original entity performances for native field companions, pods and residents. Existing save migration preserves the previous record. Desktop installers remain separately versioned.

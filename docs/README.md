@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.121 Alpha / ANIMA MUNDI
+
+Expanded living environments and persistent physical furniture transformations, expressive character performances, creature reactions and 24 context-driven original RESONANCE V cues. Desktop packages remain 0.116.1 until next native installer release.
+
 # AWEntities: IRREGULAR — 0.120 Alpha / INTERFERENCE: LIVING REALITY
 
 Eight persistent localized reality disruptions, three contextual incident films, instrument ambience and canonical creature field performances. Desktop packages remain 0.116.1 until next native installer release.

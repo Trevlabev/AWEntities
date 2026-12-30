@@ -22,10 +22,15 @@ func configure(main:Node,world:Node2D,map_id:String,low_motion:bool):
     for n in atmo.get_children():
      if str(n.name).begins_with("Mote_"):n.hide()
   var terminal=obj.get_node_or_null("Obstacle_1") as Sprite2D
-  if terminal and terminal.texture:
+  if terminal and terminal.texture and not terminal.has_meta("materialis_damage"):
    var size=terminal.texture.get_size()
    var monitor=add_track(terminal,"monitor",terminal.offset+Vector2(0,-size.y*.17),size*Vector2(.25,.25),12,.88)
    if monitor:monitor.z_index=1
+ elif map_id=="alder_habitat":
+  var tree=obj.get_node_or_null("Tree_0_1")
+  if tree:
+   var shrub=add_track(self,"wind",tree.position+Vector2(5,-8),Vector2(34,38),8,.84)
+   if shrub:shrub.z_index=0
  elif map_id=="lab":
   var desk=obj.get_node_or_null("Obstacle_0") as Sprite2D
   if desk and desk.texture:

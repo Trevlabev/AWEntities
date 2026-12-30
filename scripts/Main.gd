@@ -727,11 +727,13 @@ func finish_opening():
 const Interference=preload("res://scripts/Interference.gd")
 const InterferenceField=preload("res://scripts/InterferenceField.gd")
 const FieldPerformance=preload("res://scripts/FieldPerformance.gd")
+const MaterialisDamage=preload("res://scripts/MaterialisDamage.gd")
 var interference_active_id=""
+var interference_duck=false
 var interference_tween:Tween
 func start_case():
 	if not media_ready:return
-	interference_active_id="";interference_tween=null
+	interference_active_id="";interference_duck=false;interference_tween=null
 	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;movement_dirty=false;movement_unwritten=0;movement_idle=0.0;idle_patrol_clock=0.0;idle_patrol_tick=0;staff_patrol_clock=0.0;staff_patrol_tick=0;idle_patrol_save_age=0.0;idle_patrol_unsaved=false;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
 	if state.direct_exposure_active():show_direct_exposure()
 	elif state.g.battle!=null:show_battle()
@@ -1195,7 +1197,8 @@ func refresh_field_objects():
 	project_alder_basin(objects)
 	project_directorate_materials(objects)
 	InterferenceField.restore(world,state,interference_active_id)
-	if not world.has_node("VitalityField") and state.g.map in ["reception","lab"]:
+	MaterialisDamage.restore(world,state,interference_active_id)
+	if not world.has_node("VitalityField") and state.g.map in ["reception","lab","alder_habitat"]:
 		var vitality=preload("res://scripts/VitalityField.gd").new()
 		world.add_child(vitality);world.move_child(vitality,objects.get_index());vitality.configure(self,world,str(state.g.map),reduced_scene_motion)
 	if state.g.map=="expedition":
@@ -1725,10 +1728,11 @@ func refresh_ambience():
 	ambience.stop();ambience_key=resolved_key
 	if clip==null:return
 	ambience.stream=clip;ambience.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-16.0;ambience.play();ambience.stream_paused=audio_suspended
+func field_music_gain()->float:return -80.0 if muted else music_volume_db-(4.0 if interference_duck else 0.0)
 func set_music_volume(db:float):
 	music_volume_db=clampf(db,-36.0,0.0)
 	if music_fade and music_fade.is_valid():music_fade.kill()
-	spare_music.stop();music.volume_db=music_volume_db if not muted else -80.0
+	spare_music.stop();music.volume_db=field_music_gain()
 	if scored_story_film and is_instance_valid(boss_video):boss_video.volume_db=-80.0 if muted else music_volume_db
 	save_audio_preferences()
 func set_master_volume(db:float):
@@ -1755,7 +1759,7 @@ func _notification(what):
 func toggle_music():
 	muted=not muted
 	if music_fade and music_fade.is_valid():music_fade.kill()
-	spare_music.stop();music.volume_db=-80.0 if muted else music_volume_db
+	spare_music.stop();music.volume_db=field_music_gain()
 	if scored_story_film and is_instance_valid(boss_video):boss_video.volume_db=-80.0 if muted else music_volume_db
 	save_audio_preferences()
 # Godot reports playing=false for a stream paused by application focus.
@@ -1774,6 +1778,11 @@ func music_finished(player_in:AudioStreamPlayer):
 	if music_one_shot.is_empty() or music_key!=music_one_shot:return
 	settle_music_one_shot();refresh_music()
 func request_narrative_music(cue:String):
+	var scoped={"ordinary_manifest":"rv_borrowed_threshold","ordinary_independent":"rv_measurement","alder_conscience":"rv_disobedience","alder_home":"rv_home","june_partner_tea":"rv_cup_of_tea"}
+	if scoped.has(cue):
+		var candidate=str(scoped[cue])
+		if available_music.has(candidate):cue=candidate
+		else:cue={"ordinary_manifest":"vestigia_crisis","ordinary_independent":"vestigia_meridian","alder_conscience":"vestigia_method","alder_home":"ordinary_returned","june_partner_tea":"vestigia_june"}[cue]
 	if not MusicPolicy.FINITE_CONTEXT.has(cue) or not available_music.has(cue):return
 	if cue==music_context:return
 	# A narrative cue never steals battle or scored-film authority.
@@ -1789,6 +1798,9 @@ func refresh_music():
 		settle_music_one_shot()
 	var ctx="" if music_context_done else music_context
 	var music_flags=state.g.flags.duplicate();music_flags.darkStreetLoop=int(state.g.liminalChapter.get("loop",0))
+	music_flags.ordinaryPhase=state.g.ordinaryHours.phase;music_flags.alderConsent=state.g.alderBasin.consent;music_flags.alderPhase=state.g.alderBasin.phase
+	music_flags.interferenceAudioAvailable=available_music.has("rv_residual")
+	music_flags.interferenceResidue=Interference.events().any(func(e):return e.map==state.g.map and state.g.interference.committed.has(e.id))
 	var chosen="direct_exposure" if state.direct_exposure_active() else MusicPolicy.resolve(running,str(state.g.map),music_flags,not state.g.party.is_empty(),state.g.battle,ctx,music_prelude)
 	play_music(chosen)
 func play_music(key:String,restart_event:bool=false):
@@ -1802,7 +1814,7 @@ func play_music(key:String,restart_event:bool=false):
 			# the suspended regional cue's saved position.
 			if music_fade and music_fade.is_valid():music_fade.kill()
 			spare_music.stop();music.stop();music.stream_paused=false
-			music.volume_db=-80.0 if muted else music_volume_db
+			music.volume_db=field_music_gain()
 			music.play(0.0);music.stream_paused=audio_suspended
 			return
 		if current_music_active():return
@@ -1825,14 +1837,14 @@ func play_music(key:String,restart_event:bool=false):
 	var position=0.0 if MusicPolicy.ONE_SHOTS.has(chosen) or MusicPolicy.FINITE_CONTEXT.has(chosen) else float(music_positions.get(chosen,0.0))
 	if music_loop_end>0.0 and position>=music_loop_end:position=music_loop_start
 	var fades=old.playing and not muted
-	music.volume_db=-48.0 if fades else (-80.0 if muted else music_volume_db)
+	music.volume_db=-48.0 if fades else field_music_gain()
 	music.play(position)
 	music.stream_paused=audio_suspended
 	if fades:
-		var duration=.18 if state.g.battle!=null or MusicPolicy.ONE_SHOTS.has(chosen) else .45
+		var duration=.18 if state.g.battle!=null or MusicPolicy.ONE_SHOTS.has(chosen) else 1.1 if chosen.begins_with("rv_") or music_context.begins_with("rv_") else .45
 		music_fade=create_tween().set_parallel(true)
 		music_fade.tween_property(old,"volume_db",-48.0,duration)
-		music_fade.tween_property(music,"volume_db",music_volume_db,duration)
+		music_fade.tween_property(music,"volume_db",field_music_gain(),duration)
 		music_fade.chain().tween_callback(func():if old!=music:old.stop())
 	else:old.stop()
 func play_one_shot(key:String):
@@ -1889,10 +1901,14 @@ func _process(delta):
 				if FieldPerformance.data().has(species) and species!="AWE-023":
 					var distance=n.position.distance_to(player.position) if is_instance_valid(player) else 999.0
 					var prior=float(n.get_meta("performance_rearm",0.0))
-					if distance>96:n.set_meta("performance_rearm",maxf(prior,world_time+5.0) if n.get_meta("performance_seen",false) else 0.0);n.set_meta("performance_seen",false)
-					elif distance<=48 and not modal and not n.get_meta("performance_seen",false) and world_time>=prior:
+					if distance>96:
+						if not n.has_meta("performance_far_since"):n.set_meta("performance_far_since",world_time)
+						if world_time-float(n.get_meta("performance_far_since"))>=5.0:n.set_meta("performance_seen",false)
+					else:
+						if n.has_meta("performance_far_since"):n.remove_meta("performance_far_since")
+					if distance<=48 and not modal and not n.get_meta("performance_seen",false) and world_time>=prior:
 						FieldPerformance.cue(n,species,"startle" if Input.is_action_pressed("field_sprint") and distance<=24 else "inspect",world_time);n.set_meta("performance_seen",true)
-					if FieldPerformance.tick(n,species,"travel" if n.get_meta("RoamingMotion",false) else "idle",world_time,38.0,34.0,reduced_scene_motion or modal or audio_suspended):
+					if FieldPerformance.tick(n,species,"travel" if n.get_meta("RoamingMotion",false) else "idle",world_time,38.0,34.0,reduced_scene_motion or (modal and interference_active_id.is_empty()) or audio_suspended):
 						amplitude=0.0
 				if n.get_meta("RoamingMotion",false):
 					amplitude*=.15
@@ -1923,9 +1939,14 @@ func _process(delta):
 		if not is_instance_valid(row.node):continue
 		var n:Sprite2D=row.node;var phase=world_time+float(row.phase)
 		set_creature_phase(n,0.0 if reduced_scene_motion or modal else phase)
-		FieldPerformance.tick(n,str(n.get_meta("species","")),"rest" if n.position.distance_to(player.position)>84 and world_time>12.0 else "idle",world_time,33.0,30.0,reduced_scene_motion or modal or audio_suspended)
+		var near_now=is_instance_valid(player) and n.position.distance_to(player.position)<=84
+		if near_now:
+			if bool(row.get("resting",false)) and int(row.get("bond",0))>0 and not modal:FieldPerformance.cue(n,str(n.get_meta("species","")),"recognize",world_time)
+			row.last_near=world_time;row.resting=false
+		elif world_time-float(row.get("last_near",world_time))>=12.0:row.resting=true
+		FieldPerformance.tick(n,str(n.get_meta("species","")),"rest" if row.get("resting",false) else "idle",world_time,33.0,30.0,reduced_scene_motion or modal or audio_suspended)
 	if is_instance_valid(partner) and partner.visible:
-		if state.g.dir=="up":FieldPerformance.clear_actor(partner)
+		if state.g.dir=="up" and interference_active_id.is_empty():FieldPerformance.clear_actor(partner)
 		else:FieldPerformance.tick(partner,str(partner.get_meta("CreatureArtId","")),"travel" if walk_active else "idle",world_time,29.0,25.0,reduced_scene_motion or (modal and interference_active_id.is_empty()) or audio_suspended)
 		set_creature_phase(partner,world_time*1.25 if walk_active else world_time)
 		set_creature_drive(partner,.35 if walk_active else 0.0,-1.0 if state.g.dir=="left" else 1.0)
@@ -2363,6 +2384,7 @@ func show_field_reading(id:String,feedback:String=""):
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,34)
 	layer.add_child(label("FIELD OBSERVATION  /  "+("RECORD ESTABLISHED" if d.recorded else "UNCLASSIFIED PHENOMENON"),Vector2(20,17),Vector2(440,21),13,GOLD))
 	var art=image(layer,battle_actor_texture(d.entity+"-front"),Vector2(24,45),Vector2(145,135));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	if not feedback.is_empty():FieldPerformance.panel_display(art,str(d.entity),reduced_scene_motion or audio_suspended)
 	var phenomenon=load("res://scripts/EncounterFieldVisual.gd").new();phenomenon.configure_reading(str(d.entity),str(d.visual),bool(d.recorded),reduced_scene_motion);layer.add_child(phenomenon)
 	var partner_art=image(layer,battle_actor_texture(str(state.g.party[int(d.partner_index)].id)+"-front"),Vector2(38,163),Vector2(80,60));partner_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(label("FIELD PARTNER",Vector2(28,226),Vector2(138,17),9,BureauTheme.STABLE))
@@ -2421,6 +2443,7 @@ func field_context_action()->Dictionary:
 	if point.is_empty() and exit.is_empty():
 		var incident=Interference.inspect_event(state)
 		if not incident.is_empty():point={"id":"interference:"+incident.id,"label":incident.title,"kind":"story"}
+		elif MaterialisDamage.near_desk(state):point={"id":"materialis-desk","label":"Damp writing desk","kind":"story"}
 	return {"point":point,"exit":exit if point.is_empty() else {}}
 # A pointer/controller activation of a specific advertised button must not
 # silently select a new creature if the field moves between press and release.
@@ -2435,6 +2458,9 @@ func use_advertised_action():
 	if advertised.get("map","")!=str(state.g.map):return
 	var id=str(advertised.get("id",""));var exit:Vector2i=advertised.get("exit",Vector2i(-1,-1))
 	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+	if id=="materialis-desk":
+		if MaterialisDamage.near_desk(state):interact_world(id)
+		return
 	if id.begins_with("interference:"):
 		var incident=Interference.inspect_event(state)
 		if not incident.is_empty() and id=="interference:"+incident.id:interact_world(id)
@@ -3612,7 +3638,7 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	dialogue_text=t
 	var rate=float(TEXT_RATES[text_speed])
 	t.visible_ratio=1.0 if rate<=0.0 else 0.0
-	animate_dialogue_portrait(portrait,role,t,custom_style)
+	animate_dialogue_portrait(portrait,role,t,custom_style or not str(p.get("vitalityBeat","")).is_empty())
 	var physical_pose=str(p.get("pose","talk"))
 	if role in ["rhea","june","vale","officer","mara"] and str(p.get("expression","")) in ["concern","relieved"] and physical_pose in ["idle","talk","concern","relieved"]:physical_pose=str(p.expression)
 	if not entity_scene and role!="rao":
@@ -3653,6 +3679,11 @@ func advance_page():
 	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
 	var expression=SynthesisPersonaCues.expression(p,role,synthesis_persona_cues)
 	var face=speaker_portrait(role,expression)
+	var vitality_beat=str(p.get("vitalityBeat",""))
+	if not vitality_beat.is_empty():
+		var performance_path="res://assets/vitality/expressions/"+role+"-"+vitality_beat+".webp"
+		if ResourceLoader.exists(performance_path):face=load(performance_path)
+		else:p.erase("vitalityBeat")
 	if role=="entity" and state.data.entities.has(str(p.get("entity_id",""))):
 		var entity_id=str(p.entity_id)
 		if ResourceLoader.exists("res://assets/sprites/"+entity_id+"-front.png"):face=battle_actor_texture(entity_id+"-front")
@@ -3675,9 +3706,11 @@ func close_panel():
 	if state.lab_intro_pending():state.complete_lab_intro();state.save_case()
 	if is_instance_valid(scene_director):scene_director.reset();scene_director=null
 	if not interference_active_id.is_empty():
+		interference_duck=false
+		if is_instance_valid(music):music.volume_db=field_music_gain()
 		interference_active_id=""
 		if interference_tween and interference_tween.is_valid():interference_tween.kill()
-		if is_instance_valid(world):InterferenceField.restore(world,state)
+		if is_instance_valid(world):InterferenceField.restore(world,state);MaterialisDamage.restore(world,state)
 	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable();clear_music_context();refresh_hud()
 	if not running and (controller_profile=="Steam Deck" or not Input.get_connected_joypads().is_empty()):call_deferred("focus_title_controller")
 func show_menu():
@@ -4181,7 +4214,7 @@ func refresh_interstice_occupants(objects:Node2D):
 			specimen.region_enabled=true;specimen.region_rect=Rect2(used);specimen.region_filter_clip_enabled=true
 			specimen.scale=Vector2.ONE*minf(33.0/used.size.x,30.0/used.size.y);specimen.offset=Vector2(0,-used.size.y/2.0);specimen.position=loc;specimen.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 			specimen.set_meta("specimen_id",u.specimen_id);specimen.set_meta("species",u.species);group.add_child(specimen);configure_creature_pose(specimen,u.species)
-			interstice_occupants.append({"node":specimen,"home":loc,"zone":zone,"phase":i*.61})
+			interstice_occupants.append({"node":specimen,"home":loc,"zone":zone,"phase":i*.61,"last_near":world_time,"resting":false,"bond":int(u.bond)})
 			var tag=label("#"+str(int(str(u.specimen_id).trim_prefix("ICS-"))),loc+Vector2(-18,1),Vector2(36,11),8,Color("#c8ded8"));tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;tag.add_theme_color_override("font_shadow_color",Color("#132129"));tag.add_theme_constant_override("shadow_offset_x",1);tag.add_theme_constant_override("shadow_offset_y",1);group.add_child(tag)
 	# Enlarge instrument scenery to a consistent logical cell-scale.
 	for point in state.map_data().points:
@@ -6186,6 +6219,9 @@ func show_coherence_survey_result(site:Dictionary,point:String,species:String):
 
 # HUMANITY III: characters are the entry point, not the optional study terminal.
 func interact_world(point:String):
+	if point=="materialis-desk":
+		if MaterialisDamage.near_desk(state):show_panel("TWELVE PINES / WRITING DESK","The varnish has lifted on the underside. The lamp is still lit. The ledger is dry.",[["RETURN",close_panel]])
+		return
 	if state.g.map=="lab" and point in ["briefing","training"] and is_instance_valid(world):
 		var vitality=world.get_node_or_null("VitalityField")
 		if vitality:vitality.cue_paper()
@@ -6552,6 +6588,7 @@ func show_ordinary_hours_panel(offer:Dictionary,feedback:String=""):
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
 	layer.add_child(label("ORDINARY HOURS / "+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))
 	var id=str(offer.id);var pt=state.field_points().filter(func(p):return str(p.id)==id)
+	if id=="ordinary-lab" and state.g.ordinaryHours.phase=="ready" and available_music.has("rv_hypothesis"):request_narrative_music("rv_hypothesis")
 	if id=="ordinary-plan":
 		for i in range(2):
 			var draw=image(layer,texture("ordinary-doc-00"+str(3+i)),Vector2(20+i*73,50),Vector2(71,116));draw.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -6612,7 +6649,10 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlderCase"
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
 	layer.add_child(label("ORDINARY THINGS / "+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))
-	var id=str(offer.id);var role=str(offer.role);var pts=state.field_points().filter(func(p):return str(p.id)==id);var art=speaker_portrait(role)
+	var id=str(offer.id)
+	if id in ["alder-receipt","alder-old-address","alder-current-address"] and state.g.alderBasin.phase=="investigating" and available_music.has("rv_object_affection"):
+		if music_context!="rv_object_affection":music_context="rv_object_affection";music_context_done=false;refresh_music()
+	var role=str(offer.role);var pts=state.field_points().filter(func(p):return str(p.id)==id);var art=speaker_portrait(role)
 	if art==null and not pts.is_empty():art=texture(str(pts[0].asset))
 	if art!=null:
 		var view=image(layer,art,Vector2(20,46),Vector2(148,136));view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -6648,6 +6688,10 @@ func begin_interference(e:Dictionary,animate:bool):
 	if not interference_active_id.is_empty():return
 	interference_active_id=e.id;modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;held=Vector2i.ZERO;stick=Vector2i.ZERO
 	InterferenceField.restore(world,state,e.id)
+	if animate:
+		var cue={"astral":"rv_foreign_geometry","dark":"rv_uninvited","pattern":"rv_pattern","threshold":"rv_two_places","displaced":"rv_wasnt_here"}.get(e.domain,"")
+		if not str(cue).is_empty() and available_music.has(cue):request_narrative_music(str(cue))
+		elif available_music.has("rv_borrowed_threshold") and e.domain in ["threshold","displaced"]:request_narrative_music("rv_borrowed_threshold")
 	if not animate or reduced_scene_motion or DisplayServer.get_name()=="headless":
 		interference_dialogue(e);return
 	new_layer();layer.name="InterferenceManifestation"
@@ -6657,7 +6701,18 @@ func begin_interference(e:Dictionary,animate:bool):
 	layer.add_child(button("SKIP",Vector2(390,252),Vector2(82,26),func():interference_dialogue(e)))
 	interference_tween=create_tween()
 	InterferenceField.unfold(world,e,interference_tween)
+	if e.id=="INT-04":MaterialisDamage.unfold(world,state,interference_tween)
+	if e.id=="INT-09":MaterialisDamage.unfold_terminal(world,state,interference_tween)
 	if is_instance_valid(partner) and partner.visible:FieldPerformance.cue(partner,str(partner.get_meta("CreatureArtId","")),"bleed",world_time)
+	var witness:Sprite2D=null;var nearest=72.0
+	for row in idle_field:
+		var n=row.node as Sprite2D
+		if not is_instance_valid(n) or not n.visible:continue
+		var pt=n.get_meta("point",{});var species=str(pt.get("entity",""))
+		if not FieldPerformance.data().has(species) or species=="AWE-023":continue
+		var distance=n.position.distance_to(InterferenceField.anchor(e))
+		if distance<nearest:witness=n;nearest=distance
+	if witness:FieldPerformance.cue(witness,str(witness.get_meta("point").entity),"bleed",world_time)
 	interference_tween.finished.connect(func():
 		if interference_active_id!=e.id:return
 		var film={"INT-01":"interference-angle","INT-04":"interference-weather","INT-07":"interference-address"}.get(e.id,"")
@@ -6669,9 +6724,16 @@ func interference_dialogue(e:Dictionary):
 	if interference_active_id!=e.id:return
 	if interference_tween and interference_tween.is_valid():interference_tween.kill()
 	InterferenceField.restore(world,state)
+	MaterialisDamage.restore(world,state)
+	interference_duck=true
 	show_pages(Interference.pages(state,e),func():finish_interference(e))
+	if is_instance_valid(music):
+		if music_fade and music_fade.is_valid():music_fade.kill();spare_music.stop()
+		music.volume_db=field_music_gain()
 func finish_interference(e:Dictionary):
 	if not state.interference_acknowledge(e.id):
 		show_panel("WITNESS RECORD NOT SAVED","Your observation is safe. Retry to acknowledge the conversation.",[["RETRY",func():finish_interference(e)]])
 		return
+	interference_duck=false
+	if is_instance_valid(music):music.volume_db=field_music_gain()
 	interference_active_id="";close_panel()
