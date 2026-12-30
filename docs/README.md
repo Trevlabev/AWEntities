@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.124 Alpha / THE LAST CALLER
+
+Relay 06 extends Dead Air into Switchback Village and a three-phase conditional-prediction encounter, with original phase music, revised Alder asset scale and art, active post-prologue crisis manifestations and connected chapter transitions.
+
 # AWEntities: IRREGULAR — 0.123 Alpha / LOCAL RECORDS
 
 Sixteen named local checkpoints, batch import, manual snapshots, native active autosave and validated recovery. Existing records remain compatible.

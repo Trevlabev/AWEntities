@@ -22,7 +22,7 @@ static func pages(state)->Array:
   {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","illustration":"meridian-rao","text":"Agreed. But I am going to ask who put the trial back on the schedule. If the two systems disagree about people, I want the people who run them answering for it."},
   {"speaker":"JUNE","role":"june","expression":"relieved","pose":"talk","sceneAction":"episode_june","text":"Whatever tomorrow is, today I'm here. Can we go outside? Just somewhere with the sky. I want to talk about something that isn't a doorway."},
   {"speaker":"RHEA","role":"rhea","expression":"relieved","pose":"talk","sceneAction":"rhea_closing","text":"Yeah. I know a place. No one goes through another door alone. Tomorrow, we can all come back here together."},
-  {"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. June is home. The original signal remains unexplained. You may continue exploring."}]
+  {"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. June is home. The emergency is over; the wider phenomenon is not."}]
 
  for p in rows:
   p.humanityScene="EPISODE_ZERO_CONCLUSION"

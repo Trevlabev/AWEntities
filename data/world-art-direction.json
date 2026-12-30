@@ -2453,5 +2453,111 @@
     "atmosphere": "dust",
     "battle": "broadcast-station",
     "floor": "archival"
+  },
+  "switchback_village": {
+    "label": "SWITCHBACK VILLAGE",
+    "ink": "#b9b5a4",
+    "tint": "#a0b0aa",
+    "walls": [],
+    "dressing": [
+      [
+        "vox-receiver-rack",
+        13,
+        2,
+        36
+      ],
+      [
+        "vox-bridge-module",
+        24,
+        7,
+        48
+      ],
+      [
+        "alder-house",
+        28,
+        3,
+        54
+      ],
+      [
+        "vox-microphone",
+        9,
+        19,
+        30
+      ],
+      [
+        "switchback-warning-bell",
+        24,
+        7,
+        32
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        6,
+        10
+      ],
+      [
+        15,
+        7
+      ],
+      [
+        31,
+        13
+      ]
+    ],
+    "atmosphere": "mist",
+    "battle": "listening-gorge",
+    "floor": ""
+  },
+  "relay_gorge": {
+    "label": "RELAY 06 / LISTENING GORGE",
+    "ink": "#b9b5a4",
+    "tint": "#777f88",
+    "walls": [],
+    "dressing": [
+      [
+        "vox-fold-dormant",
+        16,
+        8,
+        60
+      ],
+      [
+        "vox-fold-open",
+        17,
+        18,
+        66
+      ],
+      [
+        "vox-bridge-module",
+        18,
+        10,
+        48
+      ],
+      [
+        "vox-receiver-rack",
+        31,
+        6,
+        40
+      ]
+    ],
+    "zones": [],
+    "lights": [
+      [
+        9,
+        8
+      ],
+      [
+        27,
+        8
+      ],
+      [
+        28,
+        18
+      ]
+    ],
+    "atmosphere": "mist",
+    "battle": "resonant-interior",
+    "floor": ""
   }
 }

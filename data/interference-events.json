@@ -607,5 +607,184 @@
     "ecology": "Record both instruments independently. Keep the operating counter accessible.",
     "audio": "local metallic resonance; no emergency alarm",
     "qualification": "authored local materialis callback; requires prior INT-01"
+  },
+  {
+    "id": "INT-10",
+    "map": "operations",
+    "cell": [
+      5,
+      7
+    ],
+    "radius_cells": 4,
+    "domain": "convergence",
+    "phenomenon": "cross-domain incursion",
+    "title": "The Wrong Floor",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit"
+    ],
+    "anchor": "open aisle next to the return record; nonblocking",
+    "seconds": 3.5,
+    "collision_policy": "unchanged",
+    "asset_key": "astral",
+    "visual": [
+      "Black mineral facets rise beneath a patch of wet station paving. Both domains appear at once."
+    ],
+    "residue": "Fractured gold-inlaid paving with a red seam. The aisle remains traversable.",
+    "first": [
+      {
+        "speaker": "Vale",
+        "text": "Oh! That is Astral geometry. On the station floor! Two separate domains, no shared address—wait, you were just standing there. Step away. Are you and your partner all right?",
+        "portrait": "startled",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Rhea",
+        "text": "The station is coming through here. June, stay with me.",
+        "portrait": "focused",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Mercer",
+        "text": "Clear the aisle. No one goes through it. We have a building full of people who came here to work.",
+        "portrait": "focused",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Vale",
+        "text": "I thought they were separate problems. The motel. The station. The impossible angle. If the boundaries themselves are failing, we need to look outside this building, not just at the instruments.",
+        "portrait": "focused",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Rao",
+        "text": "The same kind of overlap has appeared in our independent readings. This is no longer a local incident. We need originals from different places, before either institution tries to explain it away.",
+        "portrait": "focused",
+        "gesture": "witness"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Vale",
+        "text": "Both surfaces remain. Independent readings agree this is physical, not a reflection.",
+        "portrait": "focused",
+        "gesture": "witness"
+      }
+    ],
+    "record": "Independent observations establish coexisting dimensional material. Cause unresolved.",
+    "ecology": "Partners respond to the moving boundary without new encounters.",
+    "audio": "quiet metallic fracture and rain resonance",
+    "qualification": "native local persistent candidate"
+  },
+  {
+    "id": "INT-11",
+    "map": "switchback_village",
+    "cell": [
+      12,
+      12
+    ],
+    "radius_cells": 2,
+    "domain": "convergence",
+    "phenomenon": "retained warning materialization",
+    "title": "Rain Where It Has Not Rained",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit",
+      "deadAirChapter.relay.consent"
+    ],
+    "anchor": "open path between village structures",
+    "seconds": 2.5,
+    "collision_policy": "unchanged",
+    "asset_key": "dark",
+    "visual": [
+      "Wet station paving replaces a small patch of gravel; a red mineral seam appears."
+    ],
+    "residue": "A damp patch remains on the dry village path.",
+    "first": [
+      {
+        "speaker": "Vale",
+        "text": "The ground is wet, but the gauge is dry. The reading and the rain disagree. That is fascinating. Wait—Lena, are any houses downstream?",
+        "portrait": "animated",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Rhea",
+        "text": "We need to keep the warning independent of the thing making those predictions.",
+        "portrait": "focused",
+        "gesture": "witness"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Vale",
+        "text": "There is water from somewhere else, not just an echo of water. Make a separate record.",
+        "portrait": "focused",
+        "gesture": "witness"
+      }
+    ],
+    "record": "Wet fragment remains despite local dry gauge.",
+    "ecology": "No collision or access change.",
+    "audio": "wet rail resonance",
+    "qualification": "native local persistent candidate"
+  },
+  {
+    "id": "INT-12",
+    "map": "relay_gorge",
+    "cell": [
+      20,
+      12
+    ],
+    "radius_cells": 2,
+    "domain": "convergence",
+    "phenomenon": "geological anticipation",
+    "title": "The Voice Has a Shape",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit",
+      "deadAirChapter.relay.consent"
+    ],
+    "anchor": "open approach to the resonant interior",
+    "seconds": 2.5,
+    "collision_policy": "unchanged",
+    "asset_key": "astral",
+    "visual": [
+      "Stone opens along a seam a beat before the call."
+    ],
+    "residue": "A locally fractured slate plate on the approach.",
+    "first": [
+      {
+        "speaker": "Vale",
+        "text": "The rock changed before it made a noise. That would mean the voice is a consequence, not the cause. Or that the voice has already happened—no. Don’t move closer yet.",
+        "portrait": "animated",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Rhea",
+        "text": "It can wait until we know where to stand.",
+        "portrait": "focused",
+        "gesture": "witness"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Vale",
+        "text": "Keep the two readings. A difference in timing is exactly what we need.",
+        "portrait": "focused",
+        "gesture": "witness"
+      }
+    ],
+    "record": "A persistent mineral fault precedes the recorded syllable.",
+    "ecology": "No collision or passage unlocked.",
+    "audio": "subtle bass pulse",
+    "qualification": "native local persistent candidate"
   }
 ]

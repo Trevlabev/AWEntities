@@ -57,6 +57,30 @@
       "seed": 3082026,
       "source": "original terrain tile art + deterministic organic blend",
       "referenceMaskSha256": "ca646799e8f38690172c99903d1335e34ced8f312ff9901ab5fc7e69f927c6b9"
+    },
+    {
+      "map": "switchback_village",
+      "asset": "assets/world/dressing/outdoor-switchback_village.webp",
+      "sha256": "da4b5d9d1afd799d9d7754d9d76182ccd5f5de66df6edacceda5a7c81c11a804",
+      "dimensions": [
+        1728,
+        1200
+      ],
+      "seed": 3082026,
+      "source": "original terrain tile art + deterministic organic blend",
+      "referenceMaskSha256": "63d27415820f108a1d4ddb33284df79db1ab01c64818e18b4f251b561472137a"
+    },
+    {
+      "map": "relay_gorge",
+      "asset": "assets/world/dressing/outdoor-relay_gorge.webp",
+      "sha256": "660173b0bbdc9df0df01420d9d43f075dd25082c7c8ea374c2d83aae7cdc291b",
+      "dimensions": [
+        1632,
+        1152
+      ],
+      "seed": 3082027,
+      "source": "original terrain tile art + deterministic organic blend",
+      "referenceMaskSha256": "c600f939a5490b0a531cda352b62d09b8a5229b133bb65920dec2e86e342b806"
     }
   ],
   "authority": "presentation-only; original tile and walk data unchanged"

@@ -29,6 +29,8 @@ const LastCall=preload("res://scripts/LastCall.gd")
 const Interference=preload("res://scripts/Interference.gd")
 
 const DeadAirChapter=preload("res://scripts/DeadAirChapter.gd")
+const Relay06=preload("res://scripts/Relay06.gd")
+const Morrow=preload("res://scripts/Morrowcall.gd")
 const ReceiverTrace=preload("res://scripts/ReceiverTrace.gd")
 const StarterExperiment=preload("res://scripts/StarterExperiment.gd")
 const StarterContact=preload("res://scripts/StarterContact.gd")
@@ -108,6 +110,8 @@ func _init():
 	var personhood_data=JSON.parse_string(FileAccess.get_file_as_string("res://data/personhood-dialogue.json"))
 	if personhood_data is Dictionary:personhood_definition=personhood_data
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
+	for name in Morrow.MOVES:
+		assert(not data.moves.has(name));data.moves[name]=Morrow.MOVES[name].duplicate(true)
 	# ARSENAL last-resort action: never learned, equipped or stored in PP.
 	data.moves["Strain"]={"type":"Neutral","kind":"physical","power":7,"pp":0,"effect":"strain"}
 	# Translate proposed techniques to the existing small-number balance model.
@@ -242,6 +246,9 @@ func note(text: String) -> Dictionary:
 	while g.log.size()>12: g.log.pop_front()
 	return {"kind":"dialogue","message":text,"pages":[]}
 func flag(k: String) -> bool:
+	if k=="deadAirRelayAccepted":return Relay06.admitted(g)
+	if k=="deadAirRelayVerified":return Relay06.verified(g)
+	if k=="deadAirRelayQuiet":return g.deadAirChapter.get("relay",{}).get("route","")=="quiet"
 	if k=="deadAirChapterVerified":return DeadAirChapter.gate(g) and g.deadAirChapter.marker
 	if k=="alderHabitatOpen":return AlderBasin.admitted(g) and g.alderBasin.phase in ["surveying","resolved","closed"]
 	if k=="lastCallAccepted":return g.lastCall.accepted
@@ -262,6 +269,7 @@ func flag(k: String) -> bool:
 func map_data() -> Dictionary: return data.maps[g.map]
 func position() -> Vector2i: return Vector2i(int(g.x),int(g.y))
 func valid_cell(pos: Vector2i, m: Dictionary) -> bool:
+	if str(m.get("name",""))=="Relay 06 — Resonant Interior" and g.get("deadAirChapter",{}).get("relay",{}).get("route","")=="quiet" and pos.x>=25 and pos.x<=30 and pos.y<=5:return false
 	return pos.x>=0 and pos.y>=0 and pos.x<int(m.width) and pos.y<int(m.height) and (m.walk[pos.y*int(m.width)+pos.x] or (g.map=="guest12" and str(m.get("name"))==str(map_data().name) and g.antechamber in ["open","filed"] and pos in [Vector2i(14,3),Vector2i(15,3)]) or (str(m.get("name"))==str(map_data().name) and (Traversal.extra_cell(traversal_definitions,g.traversal,str(g.map),pos) or LastCall.extra_cell(g,str(g.map),pos) or AstralTopology.extra_cell(g,str(g.map),pos) or DarkTopology.extra_cell(g,str(g.map),pos)))) and not (g.map=="annex" and pos==Vector2i(9,6) and not flag("annexSolved"))
 func causal_return()->bool:return ReturnSpine.causal(g)
 func astral_expanded()->bool:return AstralTopology.active(g)
@@ -954,6 +962,7 @@ func field_encounter_level(point:Dictionary)->int:
 	var base=int(policy.get("region",{}).get(g.map,4))
 	return clampi(base+int(data.entities[id].stage)*int(policy.get("stage_bonus",0)),1,Progression.MAX_LEVEL)
 func unit(id: String,level=5) -> Dictionary:
+	if id==Morrow.ID:return Morrow.unit()
 	var u=data.units[id].duplicate(true);u.level=level
 	# Newly encountered/bound units use the same +2 HP growth as earned levels.
 	# Existing saved maxHp is never recomputed; chapter boss HP remains authored.
@@ -963,6 +972,7 @@ func unit(id: String,level=5) -> Dictionary:
 # Owned-unit construction is only for an actual starter/capture commit.
 # Enemy and preview construction uses unit() and never consumes an identity.
 func owned_unit(id:String,level=5)->Dictionary:
+	if id==Morrow.ID:return {}
 	var u=unit(id,level)
 	if not Specimens.assign(g,u):return {}
 	Progression.reconcile_equipped(data,u)
@@ -1025,6 +1035,8 @@ func equip_technique(index:int,in_reserve:bool,name:String,replace_name:String="
 	if not save_case(path):u.equipped_moves=before;return {"ok":false,"reason":"The loadout was not saved."}
 	return {"ok":true,"equipped":next.duplicate()}
 func registry_details(id:String)->Dictionary:
+	if id==Morrow.ID and g.get("battle") is Dictionary and g.battle.kind=="morrowcall":
+		var e=Morrow.definition(data,id);return {"id":id,"known":true,"bound":false,"level":0,"name":e.name,"concept":e.concept,"affinities":e.affinities,"protocol":e.protocol,"hint":e.hint,"proof":{}}
 	if not data.entities.has(id):return {}
 	var rec=g.research.get(id,{})
 	var known=bool(rec.get("seen",false))
@@ -1044,9 +1056,11 @@ func registry_entries(filter:String="observed",query:String="")->Array:
 		results.append(d)
 	return results
 func learn(id: String,amount=0,bound=false):
+	if id==Morrow.ID:return
 	var r=g.research.get(id,{"seen":true,"bound":false,"level":0,"proof":{}})
 	r.seen=true;r.bound=r.bound or bound;r.level=clampi(int(r.level)+amount,0,5);g.research[id]=r
 func record_battle_proof(id:String,proof:String)->void:
+	if id==Morrow.ID:return
 	learn(id)
 	var record=g.research[id]
 	record.proof[proof]=true
@@ -1186,6 +1200,9 @@ func requisition(id:String)->bool:
 	g.credits-=d.cost;g.supplies[id]+=1;note(d.name+" requisitioned.")
 	return true
 func main_assignment()->Dictionary:
+	if DeadAirChapter.gate(g) and g.deadAirChapter.phase=="closed":
+		var relay=g.deadAirChapter.relay;var location="Switchback Village" if relay.phase in ["idle","accepted","collecting"] else "Relay 06 / Listening Gorge"
+		return {"title":"DEAD AIR / THE LAST CALLER","location":location,"description":Relay06.objective(g),"done":Relay06.PHASES.find(relay.phase),"total":5}
 	if DeadAirChapter.active(g) or (DeadAirChapter.gate(g) and g.deadAirChapter.phase=="idle"):
 		return {"title":"DEAD AIR","location":"Broadcast Ridge","description":DeadAirChapter.objective(g),"done":DeadAirChapter.PHASES.find(g.deadAirChapter.phase),"total":6}
 	if AlderBasin.active(g) or (AlderBasin.gate(g) and g.ordinaryHours.phase=="closed" and g.alderBasin.phase=="idle"):
@@ -3272,6 +3289,8 @@ func evaluation_enemy_intent(b:Dictionary)->Dictionary:
 	return {"kind":"test" if turn%4==0 else "attack","move":move,"caption":"REPEATING SIGNAL / "+move.to_upper()}
 func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_level:int=0) -> bool:
 	if g.map==Interstice.MAP:return false
+	if id==Morrow.ID and (kind!="morrowcall" or trainer or g.map!="relay_gorge" or g.deadAirChapter.relay.phase!="verified"):return false
+	if kind=="morrowcall" and id!=Morrow.ID:return false
 	if direct_exposure_active() or g.battle!=null:return false
 	var active=-1
 	for i in range(g.party.size()):
@@ -3301,7 +3320,9 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_l
 	g.battle.accuracy_seed=randi_range(0,2147483647);g.battle.enemy_last_move="";g.battle.deferred={};g.battle.initiative=true;g.battle.field_until=0
 	if kind in ["wild","rival_rematch","rival"]:g.battle.stages={}
 	if kind=="rival":g.battle.modern=true
-	note("Encounter: "+data.entities[id].name)
+	if kind=="morrowcall":
+		g.battle.phase_cap=3;g.battle.modern=true;g.battle.morrowcall=Morrow.fresh()
+	note("Encounter: "+Morrow.definition(data,id).name)
 	return true
 func begin_rival_rematch()->bool:
 	if g.battle!=null or not flag("certification") or not flag("rival") or flag("rivalRematch") or g.map!="lab" or not nearby("rival"):return false
@@ -3484,10 +3505,11 @@ func commit_enemy_effect(b:Dictionary,name:String,amount:int)->int:
 	return 0
 func protocol_ready()->bool:
 	var b=g.battle
+	if b.kind=="morrowcall":return false
 	if not Phenomena.id(b).is_empty():return Phenomena.ready(b)
-	if b.get("episteme",false) and data.entities[b.enemy.id].protocol!="Narrative":
+	if b.get("episteme",false) and Morrow.definition(data,str(b.enemy.id)).protocol!="Narrative":
 		return int(b.enemy.hp)*2<=int(b.enemy.maxHp) or Rules.timer(b,"suppression")>0 or Rules.timer(b,"fear")>0
-	match data.entities[b.enemy.id].protocol:
+	match Morrow.definition(data,str(b.enemy.id)).protocol:
 		"Synchronization":return b.synced or b.repeat
 		"Suppression":return b.suppressed
 		"Observation":return b.observed
@@ -3498,8 +3520,8 @@ func protocol_ready()->bool:
 		_:return b.enemy.hp*2<=b.enemy.maxHp
 func bind_chance(anchor:String)->float:
 	var b=g.battle
-	if b==null or b.trainer or not ANCHOR_AFFINITY.has(anchor):return 0.0
-	var e=data.entities[b.enemy.id];var ready=protocol_ready()
+	if b==null or b.trainer or b.kind=="morrowcall" or not ANCHOR_AFFINITY.has(anchor):return 0.0
+	var e=Morrow.definition(data,str(b.enemy.id));var ready=protocol_ready()
 	if ["Suppression","Narrative"].has(e.protocol) and not ready and (not b.get("episteme",false) or not Phenomena.id(b).is_empty() or e.protocol=="Narrative"):return 0.0
 	if Phenomena.guaranteed_anchor(b)==anchor:return 1.0
 	if not Phenomena.id(b).is_empty() and not ready:return minf(.25,.26*(1.0+.1*int(g.research.get(e.id,{}).get("level",0))))
@@ -3552,6 +3574,9 @@ func move_details(name:String)->Dictionary:
 	var amount=0
 	if int(m.get("power",0))>0:
 		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)*(LastCall.damage_factor(b,g.lastCall.route) if b.kind=="last_call" else 1.0)*Rules.condition_damage_scale(condition_get(b,b.enemy,true))))
+	if b.kind=="morrowcall" and amount>0:
+		var preview=Morrow.commit(b.morrowcall.duplicate(true),"move:"+name,str(m.get("type","")),int(b.phase),str(enemy_intent().get("prediction","")),true)
+		amount=maxi(1,roundi(amount*float(preview.repeat_multiplier)*float(preview.exposure)))
 	var accuracy=Rules.attack_accuracy(m,condition_get(b,p,false)) if b.has("accuracy_seed") else 100
 	var technique_effect=Rules.technique_effect(b,name,m)
 	if name in ["Interval Fracture","Unfinished Sentence"] and technique_effect=="deferred_hit" and not deferred_get(b,b.enemy,true).is_empty():allowed=false;reason="Target already carries a deferred impact"
@@ -3559,7 +3584,7 @@ func move_details(name:String)->Dictionary:
 	return {"reason":reason,"timing":timing,"priority":int(m.get("priority",0)),"order":attack_order(b,name,enemy_intent()),"order_hint":attack_order_hint(b,name,enemy_intent()),"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":technique_effect,"damage":amount,"effectiveness":float(hit.mult)}
 func bind_details(anchor:String)->Dictionary:
 	if g.battle==null or not ANCHOR_AFFINITY.has(anchor):return {}
-	var b=g.battle;var e=data.entities[b.enemy.id];var match_aff=false
+	var b=g.battle;var e=Morrow.definition(data,str(b.enemy.id));var match_aff=false
 	for a in e.affinities:match_aff=match_aff or ANCHOR_AFFINITY[anchor].has(a)
 	var chance=bind_chance(anchor);var quantity=int(g.anchors.get(anchor,0))
 	return {"anchor":anchor,"quantity":quantity,"chance":chance,"can_attempt":not b.trainer and chance>0.0 and quantity>0,"compatible":match_aff,"ready":protocol_ready(),"protocol":"Ordinary containment" if b.get("episteme",false) and Phenomena.id(b).is_empty() and e.protocol!="Narrative" else Phenomena.protocol_label(b,str(e.protocol)),"hint":Phenomena.hint(b) if not Phenomena.id(b).is_empty() else "Weaken the manifestation; match an anchor to its affinities. Suppression, fear or an active condition can help. Field research is optional." if b.get("episteme",false) and e.protocol!="Narrative" else e.hint,"research":int(g.research.get(e.id,{}).get("level",0)),"hard_block":chance<=0.0 and not b.trainer,"trainer":b.trainer}
@@ -3596,7 +3621,42 @@ func opponent_switch_intent(b:Dictionary)->Dictionary:
 		if value>score:score=value;best=i
 	if best<0:return {}
 	return {"kind":"switch","move":"","target_index":best,"caption":"WITHDRAWAL / "+str(data.entities[b.enemy_queue[best].id].name).to_upper()+" INCOMING"}
+func morrowcall_legal(b:Dictionary)->Array:
+	var p=g.party[int(g.active)];var legal=[]
+	for name in equipped_techniques(p)+["Guard"]:
+		if data.moves.has(name) and int(p.pp.get(name,data.moves[name].get("pp",99)))>0 and not legal.has("move:"+name):
+			if name in ["Interval Fracture","Unfinished Sentence"] and not deferred_get(b,b.enemy,true).is_empty():continue
+			if name=="Field Stabilization" and (b.field=="Standard Environment" or Rules.dampened(b)):continue
+			legal.append("move:"+name)
+	if strain_available(p):legal.append("move:Strain")
+	if not anchored(b,p,false) and g.party.any(func(u):return u.specimen_id!=p.specimen_id and int(u.hp)>0):legal.append("switch")
+	if SUPPLIES.keys().any(func(k):return supply_details(k,int(g.active)).get("usable",false)):legal.append("item")
+	return legal
+func morrowcall_plan(b:Dictionary)->Dictionary:
+	var name="First Utterance" if int(b.phase)==1 else "Counterpoint" if int(b.phase)==2 else "As Foretold"
+	if int(b.enemy.pp.get(name,0))<=0:name="Strain"
+	var legal=morrowcall_legal(b)
+	var prediction=Morrow.predict(b.morrowcall,legal) if int(b.phase)==3 and legal.size()>1 else ""
+	var caption="FAMILIAR AFFINITY / ROTATE TECHNIQUES" if int(b.phase)==1 else "ECHO / DELAYED RESPONSE" if int(b.phase)==2 else "PREDICTED: "+prediction.trim_prefix("move:").to_upper() if not prediction.is_empty() else "FORECAST UNAVAILABLE"
+	return {"kind":"attack","move":name,"caption":caption,"prediction":prediction}
+func morrowcall_commit(b:Dictionary,token:String,affinity:String,plan:Dictionary):
+	if b.kind!="morrowcall":return
+	var prediction=str(plan.get("prediction",""))
+	var report=Morrow.commit(b.morrowcall,token,affinity,int(b.phase),prediction,true)
+	plan.morrowcall_fulfilled=report.fulfilled
+	plan.morrowcall_contradicted=not prediction.is_empty() and not report.fulfilled
+func morrowcall_shift(b:Dictionary)->Dictionary:
+	b.phase=int(b.phase)+1;b.turn+=1;b.charging=false
+	Morrow.shift(b.morrowcall)
+	clear_enemy_condition(b,b.enemy)
+	for k in b.deferred.keys():
+		if str(k).begins_with("player:"):b.deferred.erase(k)
+	for k in ["enemy_guard","suppression","fear","mark"]:b.status[k]=0
+	b.last="";b.recent_repeat=false;b.enemy_last_move=""
+	note("The voice breaks apart and reassembles. "+Morrow.PHASE_NAMES[int(b.phase)-1])
+	return {"ok":true,"phase_shift":true,"reborn":true,"enemy_action":"phase_shift","phase":b.phase,"phase_label":Morrow.PHASE_NAMES[int(b.phase)-1],"phase_affinity":"Memetic","phase_hp":b.enemy.hp,"phase_max_hp":b.enemy.maxHp}
 func enemy_intent()->Dictionary:
+	if g.battle is Dictionary and g.battle.kind=="morrowcall":return morrowcall_plan(g.battle)
 	var plan=_authored_enemy_intent()
 	if g.battle==null or not g.battle.get("adversary",false):return plan
 	var b=g.battle;var reposition=opponent_switch_intent(b)
@@ -3686,6 +3746,7 @@ func victory(bound=false)->Dictionary:
 		g.ordinaryHours.phase="resolved";g.ordinaryHours.resolution="encounter"
 	if b.get("dead_air_chapter",false):
 		g.deadAirChapter.phase="resolved";g.deadAirChapter.disposition="contained" if bound else "stabilized"
+	if b.kind=="morrowcall":g.deadAirChapter.relay.phase="resolved"
 	if b.get("alder_guardian",false):
 		g.alderBasin.phase="resolved";g.alderBasin.disposition="contained" if bound else "stabilized"
 	if b.has("field_origin"):
@@ -3717,7 +3778,7 @@ func victory(bound=false)->Dictionary:
 	if b.kind=="dark_guardian" and not flag("darkFiled"):
 		g.flags.darkFiled=true;g.realmChoices.dark="confront";credit_reward+=35
 	g.credits+=credit_reward;g.battle=null
-	if not bound:Conduit.mark_victory(g,str(b.enemy.id))
+	if not bound and b.kind!="morrowcall":Conduit.mark_victory(g,str(b.enemy.id))
 	note("The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "The anomaly withdraws. The field is quiet again.")
 	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","bound":bound,"xp":experience,"team_xp":team_awards,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p,g).ready}
 func mark_battle_participant(b:Dictionary,index:int):
@@ -3784,6 +3845,10 @@ func finish_round(b:Dictionary,round_id:int,initial_phase:int,p:Dictionary,e:Dic
 	if int(g.party[int(g.active)].hp)==0:
 		result=resolve_active_faint(b,result)
 		if result.get("lost",false):return result
+	if b.kind=="morrowcall" and int(b.phase)<3 and int(b.enemy.hp)<=ceili(float(b.enemy.maxHp)*float(Morrow.FLOOR_PERCENT[int(b.phase)-1])/100.0):
+		var floor_hp=ceili(float(b.enemy.maxHp)*float(Morrow.FLOOR_PERCENT[int(b.phase)-1])/100.0)
+		b.morrowcall.credit=int(b.morrowcall.credit)+maxi(0,floor_hp-int(b.enemy.hp));b.enemy.hp=floor_hp
+		result.merge(morrowcall_shift(b),true);return result
 	if int(b.enemy.hp)==0 or (b.get("escalation",false) and carrier_phase_threshold(b)):
 		var end:Dictionary
 		if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty():end=shift_boss_phase(b,true)
@@ -3795,6 +3860,8 @@ func boss_counter_read(b:Dictionary,plan:Dictionary)->bool:
 	return b.get("boss_tactics",false) and plan.get("opening",false) and not str(plan.get("counter","")).is_empty() and b.last==str(plan.counter)
 func boss_guidance()->String:
 	var b=g.battle
+	if b!=null and b.kind=="morrowcall":
+		return ["Change attacking affinity; familiar calls resist.","Read the pending echo before your next choice.","Contradict the printed prediction to expose the voice."][int(b.phase)-1]
 	if b==null or not b.get("boss_tactics",false):return ""
 	var plan=enemy_intent()
 	var counter=str(plan.get("counter",""))
@@ -3808,11 +3875,17 @@ func boss_guidance()->String:
 	if plan.kind=="settle":return "Resonance established. You can resolve peacefully."
 	return "Read the intent; pick a technique or Guard."
 func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first=false)->Dictionary:
-	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=data.entities[enemy.id]
+	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=Morrow.definition(data,str(enemy.id))
 	if b.kind=="rival":
 		if int(b.turn)==0 and b.observed:msg+=" · RHEA: Good. That's a reading, not a guess."
 		elif int(b.turn)==2:msg+=" · RHEA: Let's see whether that works twice." if b.recent_repeat else " · RHEA: Interesting. I didn't expect that reaction."
 	var plan=committed_plan if not committed_plan.is_empty() else enemy_intent();var intent=plan.kind;var name=plan.move
+	if b.kind=="morrowcall" and int(b.phase)==3:
+		if plan.get("morrowcall_contradicted",false):
+			b.turn+=1;age_enemy_status(b);note(msg+" · The prediction fails. The filament slackens.")
+			return {"ok":true,"enemy_action":"settle","enemy_damage":0,"enemy_tactical_feedback":"PREDICTION BROKEN"}
+		if not plan.get("morrowcall_fulfilled",false):
+			name="Counterpoint" if int(b.enemy.pp.get("Counterpoint",0))>0 else "Strain"
 	if intent=="switch":
 		var slot=int(plan.get("target_index",-1))
 		if not b.get("tactical_switch",false) or slot<0 or slot>=b.enemy_queue.size() or int(b.enemy_queue[slot].hp)<=0:return {"ok":false}
@@ -4017,7 +4090,7 @@ func finish_attack_turn(b:Dictionary,msg:String,interrupted:bool,announced:Dicti
 func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Dictionary={})->Dictionary:
 	var b=g.battle
 	if b==null:return {"ok":false}
-	var p=g.party[int(g.active)];var e=data.entities[b.enemy.id]
+	var p=g.party[int(g.active)];var e=Morrow.definition(data,str(b.enemy.id))
 	if kind=="last_call":
 		if b.kind!="last_call" or arg!="release" or int(b.last_call.cycles)!=2:return {"ok":false}
 		g.lastCall.outcome="release";learn(e.id,1)
@@ -4055,12 +4128,14 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		var i=int(arg)
 		if i<0 or i>=g.party.size() or i==g.active or g.party[i].hp<=0:return {"ok":false}
 		if anchored(b,p,false):note("The active partner is anchored; voluntary switching is blocked.");return {"ok":false}
+		morrowcall_commit(b,"switch","",announced)
 		prepare_turn(b);stage_clear(b,p);g.active=i;mark_battle_participant(b,i);b.guard=false;b.status.guard=0;b.observed=false;break_technique_chain(b)
 		if b.has("calibration_step"):b.calibration_step=0
 		return enemy_turn("Partner switched",false,announced)
 	if kind=="item":
 		var r=consume_supply(arg,int(g.active))
 		if not r.ok:return r
+		morrowcall_commit(b,"item","",announced)
 		var healed=int(r.healed);prepare_turn(b);break_technique_chain(b)
 		var response=enemy_turn(r.name+" used"+(" · +%s HP"%healed if healed>0 else ""),false,announced)
 		response.item_name=r.name;response.item_healed=healed
@@ -4095,6 +4170,8 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		p.pp[arg]=int(p.pp.get(arg,m.pp))
 		if p.pp[arg]<=0:note("Technique exhausted.");return {"ok":false}
 		p.pp[arg]-=1
+	var planned_amount=int(move_details(arg).damage) if b.kind=="morrowcall" else -1
+	morrowcall_commit(b,"move:"+arg,str(m.get("type","")) if int(m.get("power",0))>0 else "",announced)
 	if not Rules.attack_hits(b,m,condition_get(b,p,false),false):
 		prepare_turn(b);break_technique_chain(b)
 		var before_enemy=int(b.enemy.hp);var missed=finish_attack_turn(b,arg+" missed.",false,announced,pre)
@@ -4104,7 +4181,7 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 	if ef=="consume_mark" and Rules.timer(b,"mark")>0:tactical_feedback="MARK CONSUMED · +50%"
 	elif ef=="guard_break" and Rules.timer(b,"enemy_guard")>0:tactical_feedback="WARD BROKEN"
 	elif ef=="bonus_charge" and b.charging:tactical_feedback="CHARGE EXPLOITED · +50%"
-	var amount=int(move_details(arg).damage)
+	var amount=planned_amount if b.kind=="morrowcall" else int(move_details(arg).damage)
 	if Phenomena.id(b) in ["AWE-034","AWE-028","AWE-125","AWE-085","AWE-093","AWE-043","AWE-031"] and int(m.get("power",0))>0:
 		b.guard=false;b.status.guard=0
 		if Phenomena.id(b) in ["AWE-125","AWE-034"]:b.synced=false
@@ -4138,7 +4215,14 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		if b.has("conditions"):condition_set(b,combatant_key(p,false),{})
 		tactical_feedback="HIGHER PROJECTION · BRACED AND CLEARED"
 	if ef=="false_signal":tactical_feedback="REPEAT READ / disruption primed" if str(b.get("enemy_last_move",""))==str(announced.get("move","")) and not str(announced.get("move","")).is_empty() else "No repeated signal to interrupt"
-	var before=int(b.enemy.hp);b.enemy.hp=maxi(0,before-amount)
+	var before=int(b.enemy.hp);var shifted=false
+	if b.kind=="morrowcall":
+		var hit=Morrow.limit_hit(b.morrowcall,before,int(b.enemy.maxHp),amount,int(b.phase),true);b.enemy.hp=hit.hp;shifted=hit.shift
+		if int(b.phase)==2 and amount>0 and not shifted:
+			var echo=defer_impact(b,p,false,clampi(roundi(float(before-b.enemy.hp)*.35),1,8),int(b.turn))
+			if not echo.is_empty():tactical_feedback="VOX ECHO · "+str(echo.hp)+" HP NEXT ROUND"
+		if announced.get("morrowcall_contradicted",false):tactical_feedback="PREDICTION BROKEN · +50% DAMAGE"
+	else:b.enemy.hp=maxi(0,before-amount)
 	var healed=0
 	if ef=="drain":
 		var prior_hp=int(p.hp)
@@ -4171,7 +4255,8 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		# healing for the exhausted partner, even on a simultaneous KO.
 		g.active=backup;mark_battle_participant(b,backup);b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
 		if b.has("calibration_step"):b.calibration_step=0
-	if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty() and (b.enemy.hp==0 or carrier_phase_threshold(b)):
+	if shifted:response=morrowcall_shift(b)
+	elif int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty() and (b.enemy.hp==0 or carrier_phase_threshold(b)):
 		response=shift_boss_phase(b,true)
 	elif b.enemy.hp==0:learn(e.id,0 if b.get("episteme",false) else 1);response=advance_opponent(b)
 	elif carrier_phase_threshold(b):response=shift_boss_phase(b)
@@ -4518,7 +4603,8 @@ func load_case(path=SAVE_PATH)->bool:
 	c.progressionSchema=2
 	if c.battle!=null:
 		var b=c.battle
-		if not b is Dictionary or not b.get("enemy") is Dictionary or not data.entities.has(b.enemy.get("id")):return false
+		if not b is Dictionary or not b.get("enemy") is Dictionary or not (data.entities.has(b.enemy.get("id")) or b.enemy.get("id")==Morrow.ID):return false
+		if not Morrow.encounter_valid(b):return false
 		if b.has("arsenal") and not b.arsenal is bool:return false
 		if b.has("episteme") and not b.episteme is bool:return false
 		if b.has("tactical_switch") and (not b.tactical_switch is bool or not b.tactical_switch or b.kind!="rival_rematch"):return false
@@ -4616,7 +4702,7 @@ func load_case(path=SAVE_PATH)->bool:
 		if b.has("escalation") and (not b.escalation is bool or not b.escalation or Bosses.profile(b).is_empty()):return false
 		if b.has("boss_tactics") and (not b.boss_tactics is bool or not b.boss_tactics or not b.get("escalation",false) or not b.get("boss_opening") is bool):return false
 		if b.has("boss_opening") and not b.get("boss_tactics",false):return false
-		var expected_cap=2 if b.kind=="boss" or b.get("escalation",false) else 1
+		var expected_cap=3 if b.kind=="morrowcall" else 2 if b.kind=="boss" or b.get("escalation",false) else 1
 		if int(b.phase)<1 or int(b.phase)>int(b.phase_cap) or int(b.phase_cap)!=expected_cap:return false
 		b.phase=int(b.phase);b.phase_cap=int(b.phase_cap)
 		# Modern supervised evaluations were admitted with native initiative
@@ -4624,7 +4710,7 @@ func load_case(path=SAVE_PATH)->bool:
 		# already re-saved by the earlier normalizer that dropped the flag.
 		# Historical pre-initiative rival records retain their original mode.
 		var modern_evaluation=b.kind=="rival" and (b.get("modern",false)==true or b.get("initiative",false)==true)
-		b.modern=modern_evaluation or b.kind=="rival_rematch" or (b.kind=="boss" and b.phase==2) or (b.get("escalation",false) and b.kind!="boss")
+		b.modern=modern_evaluation or b.kind in ["rival_rematch","morrowcall"] or (b.kind=="boss" and b.phase==2) or (b.get("escalation",false) and b.kind!="boss")
 	c.battleSchema=1;c.encounterSchema=1
 	if not c.has("rituals"):c.rituals={}
 	if not c.rituals is Dictionary:return false
@@ -4652,6 +4738,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("alderBasin"):c.alderBasin=AlderBasin.fresh()
 	if not c.has("interference"):c.interference=Interference.fresh()
 	if not c.has("deadAirChapter"):c.deadAirChapter=DeadAirChapter.fresh()
+	if c.deadAirChapter is Dictionary and not c.deadAirChapter.has("relay"):c.deadAirChapter.relay=Relay06.fresh()
 	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c) or not Interference.valid(c) or not DeadAirChapter.valid(c):return false
 	if not c.has("fieldReadings"):c.fieldReadings={}
 	if not valid_field_readings(c) or not valid_ecology_record(c):return false
@@ -4983,7 +5070,7 @@ func ordinary_hours_action(id:String,action_id:String,path=SAVE_PATH)->Dictionar
 	var before=g.duplicate(true);var msg_before=last_message;var c=g.ordinaryHours;var text="";var pages:Array=[]
 	match action_id:
 		"start":
-			c.phase="collecting";pages=[ordinary_page("MERCER","officer","For once, let's start with the ordinary records. Someone has misplaced an office.",{"music_cue":"vestigia_staff"}),ordinary_page("VALE","vale","The reader still accepts the credential? That's important. Compare independent sources before we call it a room."),ordinary_page("MERCER","officer","No unsupervised passage. Speak to the clerk in Reception first.")]
+			c.phase="collecting";pages=ordinary_opening()
 		"inspect":
 			c.records.append(id.trim_prefix("ordinary-"));text="Original preserved. Classify what this reading can actually prove."
 		"authorization","geometry","acceptance":
@@ -5012,7 +5099,7 @@ func ordinary_hours_action(id:String,action_id:String,path=SAVE_PATH)->Dictionar
 		"close":
 			if g.credits>99999985:return {"ok":false,"message":"The case cannot be filed right now."}
 			c.phase="closed";c.reassigned=true;c.rewarded=true;g.credits+=15
-			pages=[ordinary_page("DISPLACED EMPLOYEE","","So I have a desk that exists now? I was starting to feel like the mistake.",{"music_cue":"ordinary_returned"}),ordinary_page("PERSONNEL CLERK","","A temporary assignment. Your earlier transfer stays attached as disputed evidence. You are not a clerical error."),ordinary_page("VALE","vale","The result is useful. It does not explain the original discrepancy. Both independent copies stay."),ordinary_page("MERCER","officer","The corridor is safe. Go home, on paid time. No obligation to give another interview."),ordinary_page("FIELD RECORD","","Ordinary Hours filed. +15 CR. The next ordinary field assignment awaits regional clearance.")]
+			pages=[ordinary_page("DISPLACED EMPLOYEE","","So I have a desk that exists now? I was starting to feel like the mistake.",{"music_cue":"ordinary_returned"}),ordinary_page("PERSONNEL CLERK","","A temporary assignment. Your earlier transfer stays attached as disputed evidence. You are not a clerical error."),ordinary_page("VALE","vale","The result is useful. It does not explain the original discrepancy. Both independent copies stay."),ordinary_page("MERCER","officer","The corridor is safe. Go home, on paid time. No obligation to give another interview."),ordinary_page("FIELD RECORD","","Ordinary Hours filed. +15 CR. A naturalist at Alder Basin has requested a visit; Rhea is waiting to go.")]
 		"rao":
 			return {"ok":true,"kind":"dialogue","pages":[ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Let me guess. Somebody told that employee to report to an office nobody can find. I had a technician who was told her own experience was a bad reading. I won't do that to somebody else.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"ordinary_independent","illustration":"meridian-rao"}),ordinary_page("VALE","vale","We can show what happened to the room. We still can't tell her where it went."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then give her that answer. And send me the anonymous readings. If my directors want this written off as a Directorate fault, I want the original test in front of them.")],"message":"Independent review scheduled."}
 	if not save_case(path):g=before;last_message=msg_before;return {"ok":false,"message":"The change was not saved. The original state remains intact."}
@@ -5096,7 +5183,7 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 			c.records.append(key);text="Independent record preserved. It does not substitute for the other sources."
 		"compare":
 			c.theo=true;c.phase="surveying"
-			pages=[ordinary_page("THEO BELL","theo","The old step is still there even though the house is gone. The receipt tells us she gave the kettle away. Neither explains why it is returning to that particular piece of stone."),ordinary_page("ELSIE HUDSON","elsie","My husband built that step. I've moved twice since. I don't want more visits to a house that doesn't exist."),ordinary_page("RHEA","rhea","We'll take care of the thing that's making it happen. You can stay here."),ordinary_page("THEO BELL","theo","The orchard is east of the lane. Follow the old survey path. We'll meet by the marker.")]
+			pages=[ordinary_page("THEO BELL","theo","The old step is still there even though the house is gone. The receipt tells us she gave the kettle away. Neither explains why it is returning to that particular piece of stone."),ordinary_page("ELSIE HUDSON","elsie","My husband built that step. I've moved twice since. I don't want more visits to a house that doesn't exist."),ordinary_page("VALE / COMMS","vale","A place with no house but a surviving relationship! If it can recognize the doorway after the building is gone, the physical boundary may not be what it is following. Oh. Elsie, I'm sorry. We're trying to stop it, not bring your old house back. Theo, do you have a completely independent marker?",{"expression":"focused","vitalityBeat":"speculation"}),ordinary_page("RHEA","rhea","We'll take care of the thing that's making it happen. You can stay here."),ordinary_page("THEO BELL","theo","The orchard is east of the lane. Follow the old survey path. We'll meet by the marker.")]
 		"marker":c.marker=true;text="The marker remains at the same measured position after the kettle is moved away. Independent reference recorded."
 		"observe":
 			c.response=true;text="The guardian turns from the old stone to the stable survey marker. No hostile response. Observe Rhea's assessment before committing to a disposition."
@@ -5113,7 +5200,7 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 			if g.credits>99999980:return {"ok":false,"message":"The case cannot be filed right now."}
 			c.phase="closed";c.returned=true;c.rewarded=true;g.credits+=20
 			var outcome="The guardian remains at the verified orchard boundary." if c.disposition=="relocated" else "The guardian was stabilized during the supervised encounter; Theo will monitor the original habitat."
-			pages=[ordinary_page("ELSIE HUDSON","elsie","My sister said I ought to throw it away. But it was the first thing I bought when I got my own place. It can just be a kettle again, can't it?",{"music_cue":"alder_home"}),ordinary_page("RHEA","rhea","Yeah. I think it can.",{"expression":"relieved","vitalityBeat":"admiration"}),ordinary_page("THEO BELL","theo",outcome),ordinary_page("MERCER / FIELD RADIO","officer","Good work. Don't make a rule for every case from one kettle. Preserve the sample provenance for Venn. And let Elsie get on with her day."),ordinary_page("FIELD RECORD","","ORDINARY THINGS / FILED. Household property remains with the resident. Case reward: 20 CR. The regional records are preserved for the next assignment.")]
+			pages=[ordinary_page("ELSIE HUDSON","elsie","My sister said I ought to throw it away. But it was the first thing I bought when I got my own place. It can just be a kettle again, can't it?",{"music_cue":"alder_home"}),ordinary_page("RHEA","rhea","Yeah. I think it can.",{"expression":"relieved","vitalityBeat":"admiration"}),ordinary_page("THEO BELL","theo",outcome),ordinary_page("MERCER / FIELD RADIO","officer","Good work. Don't make a rule for every case from one kettle. Preserve the sample provenance for Venn. And let Elsie get on with her day."),ordinary_page("FIELD RECORD","","ORDINARY THINGS / FILED. Household property remains with the resident. Case reward: 20 CR. Lena has sent an independent recording with tomorrow’s date.")]
 		"contact":c.contact=true;text="Theo's independent technical contact is retained. No resident identifiers are included."
 	if not save_case(path):g=before;last_message=msg_before;return {"ok":false,"message":"The change was not saved. The previous case remains intact."}
 	if action_id=="battle":return {"ok":true,"kind":"battle"}
@@ -5142,13 +5229,16 @@ func interference_acknowledge(id:String,path=SAVE_PATH)->bool:
 # investigation and Merrin's Last Call do not gate this separate follow-up.
 func chapter2_offer(id:String)->Dictionary:
 	if g.battle!=null or direct_exposure_active() or not DeadAirChapter.available(self,id) or not nearby(id):return {}
+	if id.begins_with(Relay06.PREFIX):return Relay06.offer(g,id)
 	var c=g.deadAirChapter;var speaker="FIELD RECORD";var role="";var body="";var options:Array=[]
 	var content=DeadAirChapter.content()
 	match id:
 		"chapter2-assignment":
 			speaker="MERCER";role="officer";body="Lena has recorded a warning for tomorrow. The source is an abandoned municipal relay beyond Listening Gorge."
 			options=[["ACCEPT NEW ASSIGNMENT","accept"]] if c.phase=="idle" else [["DEPART FOR BROADCAST RIDGE","depart"]]
-			if c.phase=="closed":body="Your report is preserved. You can return to Lena and the ridge without repeating the investigation."
+			if c.phase=="closed":
+				body="Lena called again. The switchback community is worried we have silenced their only warning before the gorge floods." if c.relay.phase=="idle" else "The original testimony remains preserved. You can return to the ridge."
+				if c.relay.phase=="idle":options.insert(0,["INVESTIGATE THE VILLAGE WARNING","relay_accept"])
 		"chapter2-lena":
 			speaker="LENA ORTIZ";role="lena"
 			body="You came. I've kept the original copy alone. The voice says tomorrow's date. There is no work scheduled."
@@ -5204,6 +5294,9 @@ func chapter2_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
 	if offer.is_empty() or not offer.get("options",[]).any(func(o):return o[1]==action):return {"ok":false,"message":"That action is not supported by the observed evidence."}
 	var before=g.duplicate(true);var previous_message=last_message;var c=g.deadAirChapter;var text="";var pages:Array=[]
 	var content=DeadAirChapter.content()
+	if action.begins_with("relay_"):
+		var relay=relay06_action(id,action,path)
+		return relay
 	match action:
 		"accept":
 			c.phase="accepted";pages=content.opening.duplicate(true)
@@ -5252,3 +5345,65 @@ func chapter2_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
 	if action=="battle":return {"ok":true,"kind":"battle"}
 	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
 	note(text);return {"ok":true,"kind":"chapter2Result","id":id,"message":text}
+
+
+func relay06_action(id:String,action:String,path:String)->Dictionary:
+	var before=g.duplicate(true);var old_message=last_message;var r=g.deadAirChapter.relay
+	var text="";var pages=[]
+	match action:
+		"relay_accept":
+			r.phase="accepted";pages=[ordinary_page("MERCER","officer","Do not take away a warning unless you can offer something better."),ordinary_page("RHEA","rhea","We thought we were making the ridge safe. We didn't ask what they do when it rains. Let's go back.")]
+		"relay_consent":
+			r.consent=true;r.phase="collecting";pages=[ordinary_page("LENA ORTIZ","lena","They asked me not to photograph their houses. We can record how the warning works without recording who lives there."),ordinary_page("RHEA","rhea","Then the houses stay out of the file. Show us where the water reached.")]
+		"relay_record":
+			r.records.append(id.trim_prefix(Relay06.PREFIX));text="Independent observation recorded."
+		"relay_inevitable":return {"ok":false,"message":"The historical marks show that people changed their behavior after the warning. It is not a command."}
+		"relay_fault":return {"ok":false,"message":"The gauge only records the present. The separate historical warnings still agree."}
+		"relay_conditional":
+			r.phase="verified";pages=[ordinary_page("LENA ORTIZ","lena","The call told my neighbor to move his goats. The water never reached them. A warning isn't a verdict."),ordinary_page("VALE / COMMS","vale","Conditional. That would explain the disagreement in the records. Follow the stone, not the old receiver.")]
+		"relay_battle":
+			if not begin_battle(Morrow.ID,"morrowcall","Relay 06 / Resonant Interior",false,17):return {"ok":false,"message":"Recover your partners before entering."}
+		"relay_rest":recover();text="Partners recovered."
+		"relay_preserve":
+			r.route="preserve";text="Monitored upper warning preserved. No personal testimony recorded."
+		"relay_quiet":
+			r.route="quiet";text="Relay disconnected; a separate crossing advisory stands ready."
+		"relay_finish":
+			if r.delivered:return {"ok":false,"message":"Already filed."}
+			r.delivered=true;r.phase="closed"
+			pages=[ordinary_page("MERCER / COMMS","officer","The advisory has reached the village. Lena's original remains protected."),ordinary_page("VALE / COMMS","vale","Oh! The address on the recorder is inside the Interstice. It is assigning a destination to a place where you cannot physically arrive. That is a completely new problem. Wait. The date is tomorrow again. Let's not let anyone follow it alone."),ordinary_page("RHEA","rhea","We have already proved it can get tomorrow wrong. Let's go home first.")]
+		"relay_return":
+			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned safely. Warning and original testimony preserved."
+		_:return {"ok":false,"message":"Unsupported response."}
+	if not save_case(path):g=before;last_message=old_message;return {"ok":false,"message":"The previous record is intact."}
+	if action=="relay_battle":return {"ok":true,"kind":"battle"}
+	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+	note(text);return {"ok":true,"kind":"chapter2Result","id":id,"message":text}
+
+
+func next_chapter_available(which:String)->bool:
+	if g.battle!=null or direct_exposure_active() or not EpisodeConclusion.ready(self):return false
+	match which:
+		"ordinary":return g.map=="operations" and g.ordinaryHours.phase=="idle"
+		"alder":return g.map in ["reception","operations"] and g.ordinaryHours.phase=="closed" and g.alderBasin.phase=="idle"
+		"dead_air":return g.map in ["alder_town","operations"] and g.alderBasin.phase=="closed" and g.deadAirChapter.phase=="idle"
+		"relay":return g.map in ["broadcast_station","operations"] and g.deadAirChapter.phase=="closed" and g.deadAirChapter.relay.phase=="idle"
+	return false
+func ordinary_opening()->Array:
+	return [ordinary_page("JUNE","june","I thought coming home would make the strange part stop. I'm glad you're here. Go help the person who still needs help."),ordinary_page("MERCER","officer","Personnel just called. Someone came to work and found their office was a wall. There's a person waiting on a transfer record we can verify. No more expeditions today."),ordinary_page("VALE","vale","Oh, a transfer approved to a nonexistent room? That is actually a beautiful independent-variable problem if the access reader still accepts—sorry. They have nowhere to sit. Let's get the three original readings and make sure they have a real place to work.",{"expression":"focused","vitalityBeat":"speculation","music_cue":"vestigia_staff"}),ordinary_page("RHEA","rhea","I'll go with you. Start with the clerk in Reception. We can leave the strange printout where it is.")]
+func start_next_chapter(which:String,path=SAVE_PATH)->Dictionary:
+	if not next_chapter_available(which):return {"ok":false,"message":"This chapter is already underway or not yet available."}
+	var before=g.duplicate(true);var pages=[]
+	match which:
+		"ordinary":g.ordinaryHours.phase="collecting";pages=ordinary_opening()
+		"alder":
+			g.alderBasin.phase="investigating";visit("alder_town");g.x=3;g.y=10;g.dir="right"
+			pages=[ordinary_page("RHEA","rhea","Let's get out of the building. I think the next test should be somewhere people actually live."),ordinary_page("THEO BELL","theo","Thanks for coming. Elsie's been very patient with the people who keep asking her to explain why a kettle won't stay where she leaves it."),ordinary_page("VALE / COMMS","vale","Same relationship, different object. If these are connected to that office, someone is going to need a very large notebook. Ask Elsie what happened before we measure anything.",{"expression":"focused","vitalityBeat":"delight"})]
+		"dead_air":
+			g.deadAirChapter.phase="collecting";visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
+			pages=[ordinary_page("RHEA","rhea","The warning Lena recorded is dated tomorrow. Just like your return slip. I don't like that those things agree."),ordinary_page("VALE / COMMS","vale","Two independently recorded future dates! Do you have any idea how difficult it is to distinguish a prediction from a retained event? Well—actually, you do. We need Lena's original, and we need permission.",{"expression":"focused","vitalityBeat":"speculation"}),ordinary_page("LENA ORTIZ","lena","You made it. Come and listen before you turn anything on.")]
+		"relay":
+			g.deadAirChapter.relay.phase="accepted";visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
+			pages=[ordinary_page("LENA ORTIZ","lena","The relay's silent, but people down the hill are worried. That warning told them when to get away from the water."),ordinary_page("RHEA","rhea","We didn't ask what happened when it rained. We've got to get down there."),ordinary_page("MERCER / COMMS","officer","Do not take away a warning unless you can offer something better.")]
+	if not save_case(path):g=before;return {"ok":false,"message":"Record not saved; previous progress preserved."}
+	return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}

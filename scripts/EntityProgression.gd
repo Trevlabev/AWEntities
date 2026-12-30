@@ -1,5 +1,6 @@
 extends RefCounted
 # Pure progression calculations. State owns all durable unit mutations.
+const Morrow=preload("res://scripts/Morrowcall.gd")
 const MAX_LEVEL=20
 const XP_STEP=14
 # Existing phenomenon-specific encounter techniques are also the learnable
@@ -9,9 +10,9 @@ static func signature(data:Dictionary,id:String)->String:
 	var name=str(SIGNATURES.get(id,""))
 	return name if data.moves.has(name) else ""
 static func family(data:Dictionary,id:String)->Dictionary:
-	return data.get("family_progression",{}).get(data.entities[id].family,{})
+	return {} if id==Morrow.ID else data.get("family_progression",{}).get(data.entities[id].family,{})
 static func stats(data:Dictionary,unit:Dictionary,calibration=false)->Dictionary:
-	var e=data.entities[unit.id];var profile=family(data,unit.id)
+	var e=Morrow.definition(data,str(unit.id));var profile=family(data,unit.id)
 	var delta=0 if calibration else maxi(0,int(unit.level)-5)
 	var out={}
 	for k in ["atk","def","sp","res","spd"]:

@@ -119,7 +119,7 @@
     {
       "speaker": "VALE / COMMS",
       "role": "vale",
-      "text": "Disconnect the experimental relay completely. Keep the independent receiver on its own supply. If the voice continues, we’ve learned something without putting a worker in its path."
+      "text": "A recording without a sender! If we can isolate the relay while preserving a completely independent receiver, we eliminate the most obvious explanation. One of them. There are at least five more—sorry, Lena. Keep everyone away from the live equipment. Then we can be curious safely."
     },
     {
       "speaker": "LENA ORTIZ",
@@ -142,6 +142,13 @@
       "speaker": "LENA ORTIZ",
       "role": "lena",
       "text": "That’s the bit I couldn't explain. The second sentence starts before the first one finishes."
+    },
+    {
+      "speaker": "VALE / COMMS",
+      "role": "vale",
+      "text": "Oh! The second sentence starts before the first one ends. It is not just a delay; it has two orders at once. A stable tone might give it something unambiguous to follow. Please don't make it repeat itself just for the recording.",
+      "expression": "focused",
+      "vitalityBeat": "speculation"
     },
     {
       "speaker": "RHEA",
@@ -188,6 +195,11 @@
       "speaker": "RHEA",
       "role": "rhea",
       "text": "And if we're wrong, we'll still have the original recording. Not just what we wanted it to say."
+    },
+    {
+      "speaker": "VALE / COMMS",
+      "role": "vale",
+      "text": "If it had been a fixed future, closing the relay would have made no difference. You just changed one variable without harming anybody. That is a much better result than I thought we'd get. Lena, would you like a copy of the readings?"
     },
     {
       "speaker": "MERCER / COMMS",

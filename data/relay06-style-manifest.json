@@ -1,0 +1,126 @@
+{
+  "assets": [
+    {
+      "path": "assets/cinematic/portraits/elsie.webp",
+      "source": "exec-84d2f444-dfe3-4161-bda1-3dc969c73a2e.png",
+      "sourceSha256": "1d0f0fbca11e3d3965888644200e044b364103fd8296d74f23529f8022069b12",
+      "sha256": "da2a8403962dea075c81024b0f30525eb991d8989f9548ad352975fc3f444503",
+      "size": [
+        432,
+        432
+      ],
+      "alpha": true
+    },
+    {
+      "path": "assets/sprites/map-elsie.png",
+      "source": "exec-84d2f444-dfe3-4161-bda1-3dc969c73a2e.png",
+      "sourceSha256": "1d0f0fbca11e3d3965888644200e044b364103fd8296d74f23529f8022069b12",
+      "sha256": "f8ba9d2a2697635e71ccbaff7290f9e5adeefb7ccacd4cf9998b104b8e64b61e",
+      "size": [
+        190,
+        360
+      ],
+      "alpha": true
+    },
+    {
+      "path": "assets/cinematic/portraits/theo.webp",
+      "source": "exec-84d2f444-dfe3-4161-bda1-3dc969c73a2e.png",
+      "sourceSha256": "1d0f0fbca11e3d3965888644200e044b364103fd8296d74f23529f8022069b12",
+      "sha256": "ce07de08d1da351fcf9dd1521c1702f0ae00987ab20732a18ff47e8886b955eb",
+      "size": [
+        432,
+        432
+      ],
+      "alpha": true
+    },
+    {
+      "path": "assets/sprites/map-theo.png",
+      "source": "exec-84d2f444-dfe3-4161-bda1-3dc969c73a2e.png",
+      "sourceSha256": "1d0f0fbca11e3d3965888644200e044b364103fd8296d74f23529f8022069b12",
+      "sha256": "b41fb8c130ee2666a15aa60cb62eac6a01cfdfaff47aab9d90624a4e8b409152",
+      "size": [
+        190,
+        360
+      ],
+      "alpha": true
+    },
+    {
+      "path": "assets/world/dressing/alder-receipt-crate.png",
+      "source": "exec-2af53d59-2c90-44fa-9c55-7b3a8c63987a.png",
+      "sourceSha256": "c5e3598cd60aabaf810a964bbb5e6dec50265181d875761b5823f15941809b65",
+      "sha256": "ca88c36967455010562222509664ced0893e6f218dd3687a09f259df68c724ef",
+      "size": [
+        408,
+        411
+      ],
+      "alpha": true
+    },
+    {
+      "path": "assets/world/dressing/alder-kettle-step.png",
+      "source": "exec-2af53d59-2c90-44fa-9c55-7b3a8c63987a.png",
+      "sourceSha256": "c5e3598cd60aabaf810a964bbb5e6dec50265181d875761b5823f15941809b65",
+      "sha256": "e2918a47bb79920a756f1c14875b4686852f3cadc7658dc10f97d6ef65431a7e",
+      "size": [
+        420,
+        327
+      ],
+      "alpha": true
+    },
+    {
+      "path": "assets/world/dressing/alder-address-mailbox.png",
+      "source": "exec-2af53d59-2c90-44fa-9c55-7b3a8c63987a.png",
+      "sourceSha256": "c5e3598cd60aabaf810a964bbb5e6dec50265181d875761b5823f15941809b65",
+      "sha256": "ee9e0382a08a97435e5973949840c50ebb9d27e17516ed73ae22645a07b49bbe",
+      "size": [
+        267,
+        420
+      ],
+      "alpha": true
+    },
+    {
+      "path": "assets/world/dressing/alder-recovery-bag.png",
+      "source": "exec-2af53d59-2c90-44fa-9c55-7b3a8c63987a.png",
+      "sourceSha256": "c5e3598cd60aabaf810a964bbb5e6dec50265181d875761b5823f15941809b65",
+      "sha256": "5ec52e4ab3271bdb6f58122b6ccd8b0b43c5f75705d296ed8ada98dbf1dbbf61",
+      "size": [
+        412,
+        379
+      ],
+      "alpha": true
+    },
+    {
+      "path": "assets/world/dressing/switchback-water-gauge.png",
+      "source": "exec-2af53d59-2c90-44fa-9c55-7b3a8c63987a.png",
+      "sourceSha256": "c5e3598cd60aabaf810a964bbb5e6dec50265181d875761b5823f15941809b65",
+      "sha256": "44c0ee1aa2f0fd99bc02da96f027e9e1b0971a8404a875379ef3678d7045ec53",
+      "size": [
+        161,
+        420
+      ],
+      "alpha": true
+    },
+    {
+      "path": "assets/world/dressing/switchback-warning-bell.png",
+      "source": "exec-2af53d59-2c90-44fa-9c55-7b3a8c63987a.png",
+      "sourceSha256": "c5e3598cd60aabaf810a964bbb5e6dec50265181d875761b5823f15941809b65",
+      "sha256": "c4b9a3ffe7b8f251a90db064009c24629029c8c2de48109cc20a4929b11ea1e5",
+      "size": [
+        401,
+        420
+      ],
+      "alpha": true
+    },
+    {
+      "path": "assets/world/dressing/alder-empty-step.png",
+      "source": "exec-b5b2f964-0aef-41ca-bbc8-84d39767b113.png",
+      "sourceSha256": "5cf239e89f99c035ecd38f72b9e8253d8be6b9d30fc64092116b4c2c10994c12",
+      "sha256": "717fa28be510d491f9f5341a0e12b5c2c66c41251bc480727114d6053429c5fa",
+      "size": [
+        420,
+        278
+      ],
+      "alpha": true
+    }
+  ],
+  "authority": "Original illustrated assets derived from user-approved style reference; fixed identity and field object scale."
+}

@@ -1,0 +1,156 @@
+{
+  "source": "PROJECT VOX DOMINION verified 130/130 SHA256 manifest",
+  "assets": [
+    {
+      "path": "assets/sprites/morrowcall-soloist.png",
+      "source": "04_SOLOIST/soloist_battle.png",
+      "sha256": "041da6ce3abc11c4e51e77a0db0ee01cfe83adea38b7152026604566955a3268"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/soloist_idle.png",
+      "source": "08_VOCAL_ANIMATION/soloist_idle.png",
+      "sha256": "519843e5700196cc0277011842a2aa3f7b02ebaa971ccb54f57fa2521df98d23"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/soloist_inhalation.png",
+      "source": "08_VOCAL_ANIMATION/soloist_inhalation.png",
+      "sha256": "3c3a4407092108b026400aae45c34fadf0af692e020d8326724a60efe9758204"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/soloist_plosive.png",
+      "source": "08_VOCAL_ANIMATION/soloist_plosive.png",
+      "sha256": "59e78115793bc50acb16dc6d1a1b0f5883613505bc336727ea7ecdf358fece31"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/soloist_sustain.png",
+      "source": "08_VOCAL_ANIMATION/soloist_sustain.png",
+      "sha256": "83de5ce4096a908ec55fbb3b5c6dc8edb484bfdd046ab5672d48a1990e021d32"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/soloist_damage.png",
+      "source": "08_VOCAL_ANIMATION/soloist_damage.png",
+      "sha256": "c836491fba8b620fc63b67366e6f9ff962fc1e11e5be28d157aa8208c79f63db"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/soloist_defeat.png",
+      "source": "08_VOCAL_ANIMATION/soloist_defeat.png",
+      "sha256": "2e9938907244a2dc7598fb31803e3db445d7c63d9627440f61284e6b85421ed3"
+    },
+    {
+      "path": "assets/sprites/morrowcall-ensemble.png",
+      "source": "05_ENSEMBLE/ensemble_battle.png",
+      "sha256": "7b8c7411d4828bf5ed259738e2ae068825ed526236bc227927086bc6472ad3c2"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/ensemble_idle.png",
+      "source": "08_VOCAL_ANIMATION/ensemble_idle.png",
+      "sha256": "dd4c27eb066aa8ca9d3991fca335cd71b40bcdf87e3a7867ea42d884d2795a59"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/ensemble_inhalation.png",
+      "source": "08_VOCAL_ANIMATION/ensemble_inhalation.png",
+      "sha256": "34de04f0fa2784d540301c85786c989cd72fd92d5b1098963b4d84a106de5f91"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/ensemble_plosive.png",
+      "source": "08_VOCAL_ANIMATION/ensemble_plosive.png",
+      "sha256": "2dd707120208642231217c70d10991a334cbd0b0707c11ac66e75936f51ceebb"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/ensemble_sustain.png",
+      "source": "08_VOCAL_ANIMATION/ensemble_sustain.png",
+      "sha256": "f3e24f34c21b5a97e02380d8b3db03a9112bf2a42c70114f523a7a3424f5e236"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/ensemble_damage.png",
+      "source": "08_VOCAL_ANIMATION/ensemble_damage.png",
+      "sha256": "c6d77e0eeafbd84cb7f9abbf9b95189861278240c62131be842cc22ed635bde5"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/ensemble_defeat.png",
+      "source": "08_VOCAL_ANIMATION/ensemble_defeat.png",
+      "sha256": "9b54da8feef07aabf7d45d98d8f7e9b3e94e362978fd1a0e7303ad329e4e494d"
+    },
+    {
+      "path": "assets/sprites/morrowcall-consensus.png",
+      "source": "06_CONSENSUS/consensus_battle.png",
+      "sha256": "7a3b518be797bd621cc2946c0697a2771ca5301ed09b1a74d5f5fa42c9b4712f"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/consensus_idle.png",
+      "source": "08_VOCAL_ANIMATION/consensus_idle.png",
+      "sha256": "1227b217a8f44be4ec434d122577aea96fc2d52378b735df4b1dd618399017a3"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/consensus_inhalation.png",
+      "source": "08_VOCAL_ANIMATION/consensus_inhalation.png",
+      "sha256": "5f62e9d008022c6553d0f559e03178b190628562d90ff482719dcea0578d3e8b"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/consensus_plosive.png",
+      "source": "08_VOCAL_ANIMATION/consensus_plosive.png",
+      "sha256": "b604a1b97a393f272686d77e3f9edfa46600d25f76de516ccef4a3ce6696c8b2"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/consensus_sustain.png",
+      "source": "08_VOCAL_ANIMATION/consensus_sustain.png",
+      "sha256": "7904320157452bdd6346762053f845a864deaa052aad20918574e27f732faf40"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/consensus_damage.png",
+      "source": "08_VOCAL_ANIMATION/consensus_damage.png",
+      "sha256": "0a29e875f49a4f55cc80f2885df328de5188df687220403c784b6477001561ee"
+    },
+    {
+      "path": "assets/sprites/morrowcall-motion/consensus_defeat.png",
+      "source": "08_VOCAL_ANIMATION/consensus_defeat.png",
+      "sha256": "d813360249c1812ef18e96c5fe22fa10a192552d27f98d01e1c8885535d992df"
+    },
+    {
+      "path": "assets/world/dressing/vox-reel-recorder.png",
+      "source": "12_ENVIRONMENT_ASSETS/reel_recorder.png",
+      "sha256": "83cf32330a4dda0167e12cd33b766e3989bdd1ed0ad6851a3259bf1e0ff0acdf"
+    },
+    {
+      "path": "assets/world/dressing/vox-receiver-rack.png",
+      "source": "12_ENVIRONMENT_ASSETS/receiver_rack.png",
+      "sha256": "f9a1d6f83d7cdd55021191443935fe29a9559db152694427cd1dfdbba9784463"
+    },
+    {
+      "path": "assets/world/dressing/vox-fold-dormant.png",
+      "source": "12_ENVIRONMENT_ASSETS/fold_dormant.png",
+      "sha256": "8df12a2fc3a9e8f51db7f1aa4ee90cb3bc35d0b4ac8eb20548effba14140b535"
+    },
+    {
+      "path": "assets/world/dressing/vox-fold-open.png",
+      "source": "12_ENVIRONMENT_ASSETS/fold_open.png",
+      "sha256": "184463f5026cba1c01a5ef010507414ca3aeedaef00d59ff1bccd4265987fc4f"
+    },
+    {
+      "path": "assets/world/dressing/vox-copper-terminal.png",
+      "source": "12_ENVIRONMENT_ASSETS/copper_terminal.png",
+      "sha256": "94aa507b12e9d5db203b5afb8bba84c53200e946e5bafd8abb6173bee12b2a1f"
+    },
+    {
+      "path": "assets/world/dressing/vox-microphone.png",
+      "source": "12_ENVIRONMENT_ASSETS/microphone.png",
+      "sha256": "432cb957fa2bced0fb33cc60015afbae80b8aec97aa449ac397cc9c6b93d2cd2"
+    },
+    {
+      "path": "assets/world/dressing/vox-bridge-module.png",
+      "source": "12_ENVIRONMENT_ASSETS/bridge_module.png",
+      "sha256": "991723f5c9974a5aba491a39c5c71830edfde17e32500f760b9bcda54f44f865"
+    },
+    {
+      "path": "assets/world/dressing/vox-fold-surface.png",
+      "source": "12_ENVIRONMENT_ASSETS/fold_surface.png",
+      "sha256": "245e874bb0d3ef706c8e3bde78eb34b645174128ae2863c27bcc9fd36e0ef5f3"
+    },
+    {
+      "path": "assets/encounter/arenas/battle-resonant-interior.webp",
+      "source": "11_RESONANT_INTERIOR/arena_master.png",
+      "sha256": "d0ee04a734ae2960637b3f75ca261518c680c38e490aa3f3f6770db611b9c180"
+    }
+  ],
+  "status": "native integration candidate; review in actual gameplay"
+}

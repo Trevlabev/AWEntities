@@ -392,7 +392,7 @@ func show_title():
 	var title_art=image(title_layer,load("res://assets/title.png"),Vector2.ZERO,Vector2(480,288))
 	title_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	rect(title_layer,Vector2(13,142),Vector2(181,132),Color("#101b24e8"))
-	title_layer.add_child(label("EPISODE ZERO / ORIENTATION",Vector2(23,148),Vector2(165,14),10,GOLD))
+	title_layer.add_child(label("EPISODE ZERO + CHAPTERS I–II",Vector2(23,148),Vector2(165,14),10,GOLD))
 	media_new_button=button("NEW INVESTIGATION",Vector2(23,165),Vector2(161,23),confirm_new_investigation);title_layer.add_child(media_new_button)
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
@@ -1904,7 +1904,7 @@ func play_coherence_sound(key:String,fallback:String="",quiet:bool=false):
 	action_audio.stream=clip;action_audio.volume_db=effects_volume_db-(14.0 if quiet else 6.0);action_audio.play();action_audio.stream_paused=audio_suspended
 func refresh_ambience():
 	if not is_instance_valid(ambience):return
-	var key="ambient-pines" if state.g.map in ["road","clearing","alder_town","alder_habitat","broadcast_ridge"] else "ambient-motel" if state.g.map in ["motel","hall","guest04","guest08","guest12","thirteen"] else "ambient-astral" if str(state.g.map).begins_with("astral") else "ambient-motel" if str(state.g.map).begins_with("dark_") else ""
+	var key="ambient-pines" if state.g.map in ["road","clearing","alder_town","alder_habitat","broadcast_ridge","switchback_village","relay_gorge"] else "ambient-motel" if state.g.map in ["motel","hall","guest04","guest08","guest12","thirteen"] else "ambient-astral" if str(state.g.map).begins_with("astral") else "ambient-motel" if str(state.g.map).begins_with("dark_") else ""
 	if state.g.battle!=null:key=""
 	var bed_key=CoherencePresentation.bed_for_map(str(state.g.map),state.g.battle!=null)
 	var resolved_key="coherence:"+bed_key if not bed_key.is_empty() else key
@@ -3540,7 +3540,7 @@ func show_correlation(feedback:String=""):
 				var item=layer.find_child("Evidence_"+id,true,false)
 				if item is Button and not item.disabled and not status.links.values().has(id):focus=item;break
 	focus.call_deferred("grab_focus")
-func data_name(id:String)->String:return state.data.entities[id].name
+func data_name(id:String)->String:return State.Morrow.definition(state.data,id).name
 func new_layer()->Control:
 	if is_instance_valid(coherence_button):coherence_button.hide()
 	if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
@@ -3920,7 +3920,7 @@ func show_menu():
 	var q=state.main_assignment()
 	rect(layer,Vector2(23,56),Vector2(226,183),BureauTheme.ARCHIVE)
 	rect(layer,Vector2(23,56),Vector2(226,3),BureauTheme.RED)
-	layer.add_child(label("OPEN FILE  /  EPISODE ZERO",Vector2(32,65),Vector2(208,14),10,Color("#51575a")))
+	layer.add_child(label("OPEN FILE  /  ACTIVE CASE",Vector2(32,65),Vector2(208,14),10,Color("#51575a")))
 	var title=label(str(q.title).to_upper(),Vector2(32,81),Vector2(208,34),19,BureauTheme.INK);title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(title)
 	var body=label(q.description,Vector2(32,116),Vector2(207,45),11,BureauTheme.INK);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(body)
 	rect(layer,Vector2(32,165),Vector2(208,1),Color("#a5adb3"))
@@ -5076,7 +5076,9 @@ func carrier_texture(pose:String)->Texture2D:
 	var key="res://assets/sprites/carrier/"+pose+".png"
 	if not battle_sprite_views.has(key):battle_sprite_views[key]=load(key)
 	return battle_sprite_views[key]
+var morrow_visual=preload("res://scripts/MorrowcallVisual.gd").new()
 func boss_phase_texture(b:Dictionary)->Texture2D:
+	if b.kind=="morrowcall":return morrow_visual.pose(int(b.phase))
 	var id=str(b.enemy.id)
 	if b.kind=="boss" and id=="AWE-064":return carrier_texture("inversion" if int(b.phase)==2 else "alert" if b.charging else "manifest")
 	if int(b.get("phase",1))==2 and b.get("escalation",false):
@@ -5123,6 +5125,8 @@ func set_creature_drive(node,drive:float,direction:float):
 func set_kinesis_frame(view:TextureRect,action:String,elapsed:float)->bool:
 	if not is_instance_valid(view):return false
 	var id=str(view.get_meta("CreatureArtId",""))
+	if id==State.Morrow.ID and view==enemy_view:
+		view.texture=morrow_visual.frame(int(view.get_meta("MorrowPhase",1)),action,elapsed,reduced_scene_motion);view.material=null;return true
 	var side="front" if view==enemy_view else "back"
 	if not kinesis_motion.has_motion(id,side,action):return false
 	var frame_index=kinesis_motion.frame_index(id,side,action,elapsed,reduced_scene_motion)
@@ -5370,6 +5374,11 @@ func show_committed_battle():
 	var b=state.g.battle
 	if b==null or is_instance_valid(boss_reveal):return
 	incarnation_spawn_pending=int(b.turn)==0
+	if b.kind=="morrowcall" and int(b.turn)==0:
+		clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true
+		for key in ["morrowcall_soloist","morrowcall_ensemble","morrowcall_consensus"]:music_positions.erase(key)
+		if start_story_film("morrowcall_reveal",show_battle):return
+		show_battle();return
 	if b.kind=="rival" and int(b.turn)==0:
 		clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true
 		if start_story_film("rhea",show_battle):return
@@ -5449,6 +5458,8 @@ func build_battle():
 	var arena_path="res://assets/encounter/arenas/battle-"+location_art+".webp"
 	var arena=load(arena_path) if not location_art.is_empty() and ResourceLoader.exists(arena_path) else texture("battle-"+state.map_data().theme)
 	var field_art=image(battle_layer,arena,Vector2.ZERO,Vector2(480,288),true);field_art.name="LocationBattlefield";field_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	if b.kind=="morrowcall" and int(b.phase)==3:
+		var aperture=preload("res://scripts/MorrowcallField.gd").new();aperture.configure(reduced_scene_motion);battle_layer.add_child(aperture)
 	if b.kind=="last_call":
 		var cadence=load("res://scripts/LastCallBattleField.gd").new();cadence.configure(b,reduced_scene_motion);battle_layer.add_child(cadence)
 	if b.kind in ["astral_guardian","dark_guardian"]:
@@ -5465,7 +5476,7 @@ func build_battle():
 		var field_visual=load("res://scripts/EncounterFieldVisual.gd").new();field_visual.configure(b,reduced_scene_motion);battle_layer.add_child(field_visual)
 	if b.kind=="astral_guardian" and state.g.map=="astral_tribunal" and state.enemy_intent().get("kind")=="charge":
 		var echo=image(battle_layer,battle_actor_texture(e.id+"-front"),Vector2(236,57),Vector2(198,94));echo.name="FarReflection";echo.modulate=Color(.55,.8,.87,.27)
-	var named_boss=not State.Bosses.profile(b).is_empty()
+	var named_boss=not State.Bosses.profile(b).is_empty() or b.kind=="morrowcall"
 	enemy_view=image(battle_layer,boss_phase_texture(b),Vector2(242,68) if named_boss else Vector2(260,66),Vector2(236,105) if named_boss else Vector2(214,102))
 	if b.kind=="boss" and e.id=="AWE-064":enemy_view.set_meta("CarrierVariant",true)
 	enemy_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -5473,12 +5484,14 @@ func build_battle():
 	ally_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	enemy_view.pivot_offset=enemy_view.size*.5;ally_view.pivot_offset=ally_view.size*.5
 	configure_creature_pose(enemy_view,str(e.id));configure_creature_pose(ally_view,str(p.id))
+	if b.kind=="morrowcall":enemy_view.set_meta("MorrowPhase",int(b.phase))
 	battle_art(battle_layer,"incident-header",Vector2.ZERO,Vector2(480,24))
 	var header="FIELD ENCOUNTER  /  "+str(b.field).to_upper()
 	if b.kind=="training":header="SUPERVISED PRACTICE / CALIBRATION"
 	elif b.kind=="rival":header="RHEA / PARTNER EVALUATION"
 	elif b.kind=="last_call":header="THE LAST CALL  /  CARRIER FEEDBACK"
-	if int(b.get("phase_cap",1))>1:header=State.Bosses.header(b)
+	if b.kind=="morrowcall":header="MORROWCALL / "+str(b.phase)+"/3 · "+State.Morrow.PHASE_NAMES[int(b.phase)-1]
+	elif int(b.get("phase_cap",1))>1:header=State.Bosses.header(b)
 	elif int(b.get("opponent_count",1))>1:header="RIVAL EVALUATION  /  PARTNER "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
 	var encounter_header=label(header,Vector2(12,4),Vector2(362,15),10,GOLD);encounter_header.name="EncounterHeader";battle_layer.add_child(encounter_header)
 	battle_layer.add_child(label("ROUND "+str(int(b.turn)+1),Vector2(400,3),Vector2(76,15),10,PAPER))
@@ -5725,7 +5738,8 @@ func render_battle_controls(mode:String="commands"):
 		if not signal_case.is_empty():choices[5]=["RELEASE SIGNAL","protocol",func():battle_use("last_call","release")]
 		for i in range(choices.size()):
 			var c=battle_button(choices[i][0],Vector2(310+(i%2)*83,204+floor(i/2.0)*20),Vector2(80,19),choices[i][2]);decorate_command(c,choices[i][1],Color("#dfc080") if choices[i][0]=="BIND" else Color("#9fcab5"));c.add_theme_font_size_override("font_size",9)
-			if choices[i][0] in ["BIND","WITHDRAW"]:c.disabled=b.trainer;c.tooltip_text="Unavailable during a supervised or formal encounter." if c.disabled else c.text
+			if choices[i][0] in ["BIND","WITHDRAW"]:
+				c.disabled=b.trainer or (b.kind=="morrowcall" and choices[i][0]=="BIND");c.tooltip_text="Unique manifestation; normal anchors cannot bind it." if b.kind=="morrowcall" and choices[i][0]=="BIND" else "Unavailable during a supervised or formal encounter." if c.disabled else c.text
 			if choices[i][0]=="PARTY":c.disabled=state.g.party.size()<2;c.tooltip_text="No other partner in the party." if c.disabled else c.text
 			if choices[i][0]=="FINISH LESSON":c.name="CalibrationComplete";c.disabled=not calibration.ready;c.set_meta("preferred_focus",calibration.ready);c.tooltip_text=calibration.prompt
 			if choices[i][0]=="RELEASE SIGNAL":c.name="LastCallRelease";c.disabled=not signal_case.ready;c.tooltip_text=signal_case.hint
@@ -5804,7 +5818,7 @@ func render_battle_controls(mode:String="commands"):
 		battle_controls.move_child(inspector_back,battle_controls.get_child_count()-1)
 		return
 	if mode=="dossier":
-		var e=state.data.entities[b.enemy.id];var d=state.bind_details("Standard")
+		var e=State.Morrow.definition(state.data,str(b.enemy.id));var d=state.bind_details("Standard")
 		battle_controls.add_child(label("FIELD DOSSIER / "+e.name.to_upper(),Vector2(9,203),Vector2(385,16),11,GOLD))
 		battle_button("BACK",Vector2(403,202),Vector2(68,20),func():render_battle_controls())
 		orc_row(battle_controls,state.registry_details(e.id).get("affinities",[]),Vector2(10,220),"ORCAnalysisAffinities",16)
@@ -6013,6 +6027,11 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	var r=state.action(kind,arg,roll)
 	if not r.get("ok",false):
 		battle_animating=false;build_battle();return
+	if b.kind=="morrowcall":
+		if r.get("phase_shift",false):play_action_effect("morrowcall-polyphonic-swell")
+		elif r.get("enemy_tactical_feedback","")=="PREDICTION BROKEN":play_action_effect("morrowcall-broken-consensus")
+		elif r.get("won",false):play_action_effect("morrowcall-exhaustion")
+		else:play_action_effect(["morrowcall-plosive","morrowcall-ensemble-answer","morrowcall-consensus-strike"][int(b.phase)-1])
 	var committed_enemy=int(r.get("enemy_hp_after_player",e.hp));var committed_ally=int(r.get("player_hp_after_round",p.hp))
 	state.save_case()
 	if r.get("enemy_first",false):
@@ -6173,12 +6192,14 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			play_coherence_sound(affinity+":charge","field-impact",false)
 			await PhasePerformance.perform(battle_layer,enemy_view,boss_phase_texture(committed),str(committed.kind),reduced_scene_motion)
 			configure_creature_pose(enemy_view,str(committed.enemy.id))
+			if committed.kind=="morrowcall":
+				enemy_view.set_meta("MorrowPhase",int(committed.phase));refresh_music()
 			var environment=battle_layer.get_node_or_null("BossArenaPresence")
 			if is_instance_valid(environment):environment.set_phase(int(committed.phase))
 			var carrier=battle_layer.get_node_or_null("CarrierPreservationField")
 			if is_instance_valid(carrier):carrier.phase=int(committed.phase);carrier.queue_redraw()
 			var heading=battle_layer.get_node_or_null("EncounterHeader") as Label
-			if is_instance_valid(heading):heading.text=State.Bosses.header(committed)
+			if is_instance_valid(heading):heading.text="MORROWCALL / "+str(committed.phase)+"/3 · "+State.Morrow.PHASE_NAMES[int(committed.phase)-1] if committed.kind=="morrowcall" else State.Bosses.header(committed)
 			var enemy_heading=battle_layer.get_node_or_null("EnemyHeading") as Label
 			if is_instance_valid(enemy_heading):enemy_heading.text=data_name(committed.enemy.id).to_upper()+" · LV "+str(int(committed.enemy.level))
 			if is_instance_valid(music) and music_key==key_before:
@@ -6194,7 +6215,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			if is_instance_valid(carrier):carrier.phase=2;carrier.queue_redraw()
 			await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e5a46b"),title,affinity)
 
-	if r.get("enemy_action","")=="settle":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e8cf"),"PROTOCOL RESPONSE","Resonance")
+	if r.get("enemy_action","")=="settle":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e8cf"),"PREDICTION BROKEN" if r.get("enemy_tactical_feedback","")=="PREDICTION BROKEN" else "PROTOCOL RESPONSE","Resonance")
 	if r.get("enemy_action","")=="ward":await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#c6d7a9"),"WARD ESTABLISHED","Patterned")
 	if r.get("enemy_action","")=="ward_blocked" and not r.get("boss_opening",false):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e0b0a0"),"WARD PREVENTED","Entropy")
 	if r.get("enemy_action","") in ["reframe","reconnect"] and not r.get("false_departure",false):await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#efb37f"),"OUTLINE SHIFTED" if r.enemy_action=="reframe" else "ROOTS RECONNECTED","Patterned" if r.enemy_action=="reframe" else "Mold")
@@ -6250,6 +6271,8 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 				show_pages([{"speaker":"FIELD RECORD","role":"","text":"The radio falls silent. The room remains intact; every doorway stays open."},{"speaker":"NOOR","role":"occupant","pose":"talk","sceneAction":"noor_first","text":"It stopped. I can hear Cal breathing, not the recording."},{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","expression":"relieved","sceneAction":"rhea_anchor","text":"We stopped the carrier, not the room. Speak to the guests at the Room Anchor before we leave."}],close_panel)]]
 		if state.g.map in ["astral","astral_tribunal"] and enemy_id=="AWE-110" and result.get("won",false) and state.g.liminalChapter.guardian!=null:
 			options=[[ "CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","text":"The gate’s holding. The manifestation has withdrawn to a stable angle."},{"speaker":"RHEA / COMMS","role":"rhea","text":"The Heart gate is open. Go north, and find the instrument."}],close_panel)]]
+		if enemy_id==State.Morrow.ID and result.get("won",false):
+			options=[["CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","text":"You heard what it said you would do, and you chose something else. We can make a prediction fail."},{"speaker":"RHEA / COMMS","role":"rhea","text":"It's quiet. But if we leave now, the village loses its warning. We need to decide what replaces it."}],close_panel)]]
 		if state.g.map=="dark_platform" and state.flag("darkFiled") and result.get("won",false):options=[["CONTINUE",func():handle(state.realm_page("JUNE","june",state.realm_story.dark.confront))]]
 		if state.flag("rival") and state.g.rheaMotivation==null and state.g.map=="lab" and state.nearby("rival"):
 			options.append(["TALK TO RHEA",func():handle(state.interact("rival"))])
@@ -6569,20 +6592,35 @@ func show_episode_pages():
 	var pages=EpisodeConclusion.pages(state)
 	if pages.is_empty():close_panel();return
 	show_pages(pages,play_episode_coda)
+var after_return_bleed=false
 func play_episode_coda():
 	if not EpisodeConclusion.ready(state):close_panel();return
+	# The prologue's authentic scored credits remain the emotional payoff.
+	# Continuing from the dedicated credits menu commits the next incident.
 	if start_story_film("hybrid_return",show_episode_summary):return
 	show_episode_summary()
+func begin_postcredits():
+	if not state.next_chapter_available("ordinary"):close_panel();return
+	if not state.g.interference.committed.has("INT-10"):
+		var event=state.interference_step()
+		if not event.is_empty():
+			after_return_bleed=true;begin_interference(event,true);return
+	postcredit_exposition()
+func postcredit_exposition():
+	if not state.next_chapter_available("ordinary"):close_panel();return
+	request_narrative_music("vestigia_crisis")
+	if start_story_film("crisis_interlude",func():start_next_chapter("ordinary")):return
+	start_next_chapter("ordinary")
 func show_episode_summary():
 	if not EpisodeConclusion.ready(state):close_panel();return
 	if music_context=="vestigia_tomorrow" and not music_context_done:
-		music_context="ending";music_context_done=false;play_one_shot("ending")
+		music_context_done=true;music_one_shot="";refresh_music()
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="EpisodeZeroConclusion"
 	# The actual field remains behind the closing typography, not a false map.
 	rect(layer,Vector2.ZERO,Vector2(480,288),Color("#0a1018ed"))
 	rect(layer,Vector2(20,20),Vector2(2,210),Color("#a23b38"))
 	var header=label("GREENKAPPA LABS  /  AWENTITIES: IRREGULAR",Vector2(35,19),Vector2(417,17),10,Color("#c5bfa9"));layer.add_child(header)
-	layer.add_child(label("EPISODE ZERO COMPLETE",Vector2(35,42),Vector2(410,24),18,GOLD))
+	layer.add_child(label("EPISODE ZERO / THE RETURN",Vector2(35,42),Vector2(410,24),15,GOLD))
 	layer.add_child(label("THE RIGHT OF RETURN",Vector2(35,69),Vector2(414,37),26,PAPER))
 	rect(layer,Vector2(35,108),Vector2(406,1),Color("#697a78"))
 	layer.add_child(label("TWELVE PINES  /  THE MISSING ROOM",Vector2(35,117),Vector2(400,18),13,PAPER))
@@ -6592,8 +6630,8 @@ func show_episode_summary():
 	layer.add_child(label("THE DARK PLACE  /  THE LAST DEPARTURE",Vector2(35,194),Vector2(400,18),13,PAPER))
 	layer.add_child(label("June is home. Your next return is dated tomorrow.",Vector2(35,212),Vector2(400,16),10,Color("#a8bab8")))
 	rect(layer,Vector2(35,233),Vector2(406,1),Color("#697a78"))
-	layer.add_child(label("The original signal remains unexplained.",Vector2(35,237),Vector2(406,15),10,GOLD))
-	var stay=button("CONTINUE EXPLORING",Vector2(22,257),Vector2(215,24),close_panel);stay.name="ContinueAfterEpisode";stay.set_meta("preferred_focus",true);layer.add_child(stay)
+	layer.add_child(label("NEXT / ORDINARY HOURS · THE CRISIS SPREADS",Vector2(35,237),Vector2(406,15),10,GOLD))
+	var stay=button("CONTINUE THE STORY" if state.next_chapter_available("ordinary") else "CONTINUE CAMPAIGN",Vector2(22,257),Vector2(215,24),begin_postcredits);stay.name="ContinueAfterEpisode";stay.set_meta("preferred_focus",true);layer.add_child(stay)
 	var title=button("SAVE & RETURN TO TITLE",Vector2(244,257),Vector2(214,24),finish_episode_title);title.name="EpisodeReturnToTitle";layer.add_child(title)
 func finish_episode_title():
 	if state.save_case():show_title()
@@ -6792,8 +6830,9 @@ func show_ordinary_hours_panel(offer:Dictionary,feedback:String=""):
 	elif not pt.is_empty():
 		var art=image(layer,texture(str(pt[0].asset)),Vector2(20,49),Vector2(148,126));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var sc=ScrollContainer.new();sc.position=Vector2(177,46);sc.size=Vector2(272,135);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
-	var body=Label.new();body.text=str(offer.message)+("\n\n"+feedback if not feedback.is_empty() else "");body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
-	var opts=offer.get("options",[]).duplicate(true);opts.append(["LEAVE",""])
+	var next_goal=State.OrdinaryHours.objective(state.g)
+	var body=Label.new();body.text=feedback+"\n\nNEXT: "+next_goal if not feedback.is_empty() else str(offer.message);body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
+	var opts=offer.get("options",[]).duplicate(true);opts.append(["CONTINUE" if not feedback.is_empty() and opts.is_empty() else "LEAVE",""])
 	for i in range(opts.size()):
 		var action_id=str(opts[i][1]);var x=20+float(i%2)*222;var y=189+int(i/2)*27
 		var b=button(str(opts[i][0]),Vector2(x,y),Vector2(215,24),func():
@@ -6804,6 +6843,8 @@ func commit_ordinary_hours(id:String,action_id:String):
 	var result=state.ordinary_hours_action(id,action_id)
 	if not result.get("ok",false):show_ordinary_hours_panel(state.ordinary_hours_offer(id),str(result.get("message","Conditions changed.")));return
 	close_panel();refresh_field_objects();refresh_hud()
+	if action_id=="close" and result.kind=="dialogue" and state.next_chapter_available("alder"):
+		show_pages(result.pages,func():next_chapter_scene("alder"));return
 	if result.kind=="ordinaryHoursResult":
 		var next=state.ordinary_hours_offer(id)
 		if next.is_empty():show_panel("ORDINARY HOURS",str(result.message),[["CONTINUE",close_panel]])
@@ -6831,6 +6872,19 @@ func project_alder_basin(objects:Node2D):
 				configure_creature_pose(n,State.AlderBasin.GUARDIAN);n.set_meta("alder_pose",true)
 			if p.id in ["alder-theo","alder-resident"]:
 				n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+				n.scale=Vector2.ONE*minf(float(p.get("width",24))/n.texture.get_width(),float(p.get("height",34))/n.texture.get_height());n.offset=Vector2(0,-n.texture.get_height()*.5)
+			if p.id=="alder-old-address":
+				var step_texture=texture("alder-empty-step" if state.g.alderBasin.phase in ["resolved","closed"] else "alder-kettle-step")
+				n.texture=step_texture;n.scale=Vector2.ONE*minf(30.0/step_texture.get_width(),20.0/step_texture.get_height());n.offset=Vector2(0,-step_texture.get_height()*.5);n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			if p.id=="alder-current-address":
+				var returned=objects.get_node_or_null("AlderReturnedKettle") as Sprite2D
+				if state.g.alderBasin.phase in ["resolved","closed"]:
+					if returned==null:
+						returned=Sprite2D.new();returned.name="AlderReturnedKettle";returned.texture=texture("alder-kettle-step")
+						returned.scale=Vector2.ONE*minf(30.0/returned.texture.get_width(),20.0/returned.texture.get_height());returned.offset=Vector2(0,-returned.texture.get_height()*.5);returned.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+						returned.position=n.position+Vector2(-22,-17);objects.add_child(returned)
+					returned.visible=true
+				elif returned!=null:returned.visible=false
 		if mark!=null:mark.visible=p.id in ids
 	var settled=objects.get_node_or_null("AlderSettledGuardian") as Sprite2D
 	if state.g.map=="alder_habitat" and state.g.alderBasin.disposition=="relocated":
@@ -6853,8 +6907,9 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 	if art!=null:
 		var view=image(layer,art,Vector2(20,46),Vector2(148,136));view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var sc=ScrollContainer.new();sc.position=Vector2(177,46);sc.size=Vector2(272,135);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
-	var body=Label.new();body.text=str(offer.message)+("\n\n"+feedback if not feedback.is_empty() else "");body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
-	var opts=offer.get("options",[]).duplicate(true);opts.append(["LEAVE",""])
+	var next_goal=State.DeadAirChapter.objective(state.g) if chapter2 else State.AlderBasin.objective(state.g)
+	var body=Label.new();body.text=feedback+"\n\nNEXT: "+next_goal if not feedback.is_empty() else str(offer.message);body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
+	var opts=offer.get("options",[]).duplicate(true);opts.append(["CONTINUE" if not feedback.is_empty() and opts.is_empty() else "LEAVE",""])
 	for i in range(opts.size()):
 		var action_id=str(opts[i][1]);var x=20+float(i%2)*222;var y=189+int(i/2)*27
 		var b=button(str(opts[i][0]),Vector2(x,y),Vector2(215,24),func():
@@ -6872,6 +6927,10 @@ func commit_alder_case(id:String,action_id:String):
 		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
 	else:refresh_field_objects()
 	refresh_hud()
+	if result.kind=="dialogue" and not chapter2 and action_id=="return" and state.next_chapter_available("dead_air"):
+		show_pages(result.pages,func():next_chapter_scene("dead_air"));return
+	if result.kind=="dialogue" and chapter2 and action_id in ["sealed","anonymized"] and state.next_chapter_available("relay"):
+		show_pages(result.pages,func():next_chapter_scene("relay"));return
 	if chapter2 and action_id=="check" and not reduced_scene_motion and DisplayServer.get_name()!="headless":
 		show_refrain_witness(result);return
 	if result.kind in ["alderResult","chapter2Result"]:
@@ -6888,7 +6947,7 @@ func begin_interference(e:Dictionary,animate:bool):
 	interference_active_id=e.id;modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;held=Vector2i.ZERO;stick=Vector2i.ZERO
 	InterferenceField.restore(world,state,e.id)
 	if animate:
-		var cue={"astral":"rv_foreign_geometry","dark":"rv_uninvited","pattern":"rv_pattern","threshold":"rv_two_places","displaced":"rv_wasnt_here"}.get(e.domain,"")
+		var cue={"astral":"rv_foreign_geometry","dark":"rv_uninvited","pattern":"rv_pattern","threshold":"rv_two_places","displaced":"rv_wasnt_here","convergence":"rv_uninvited"}.get(e.domain,"")
 		if not str(cue).is_empty() and available_music.has(cue):request_narrative_music(str(cue))
 		elif available_music.has("rv_borrowed_threshold") and e.domain in ["threshold","displaced"]:request_narrative_music("rv_borrowed_threshold")
 	if not animate or reduced_scene_motion or DisplayServer.get_name()=="headless":
@@ -6936,6 +6995,8 @@ func finish_interference(e:Dictionary):
 	interference_duck=false
 	if is_instance_valid(music):music.volume_db=field_music_gain()
 	interference_active_id="";close_panel()
+	if after_return_bleed:
+		after_return_bleed=false;postcredit_exposition()
 
 # Authored physical reveal: after actual independent receipt, presentation only.
 func show_refrain_witness(result:Dictionary):
@@ -6981,6 +7042,16 @@ func project_chapter2(objects:Node2D):
 		dynamic.set_meta("point",p);dynamic.visible=true
 	elif dynamic!=null:dynamic.visible=false
 	if state.g.map not in State.DeadAirChapter.MAPS:return
+	if state.g.map=="relay_gorge":
+		var cutoff=objects.get_node_or_null("RelayUpperPassageCutoff")
+		if state.flag("deadAirRelayQuiet"):
+			if cutoff==null:
+				cutoff=Node2D.new();cutoff.name="RelayUpperPassageCutoff";objects.add_child(cutoff)
+				for x in [25,27,29]:
+					var stone=Sprite2D.new();stone.texture=texture("vox-fold-dormant");stone.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+					stone.position=foot(Vector2i(x,5));stone.scale=Vector2.ONE*36.0/stone.texture.get_width();stone.offset=Vector2(0,-stone.texture.get_height()*.5);cutoff.add_child(stone)
+			cutoff.visible=true
+		elif cutoff!=null:cutoff.visible=false
 	if state.g.map=="broadcast_station":
 		var receiver=objects.get_node_or_null("Point_chapter2-receiver")
 		var check=objects.get_node_or_null("Point_chapter2-check")
@@ -6996,6 +7067,9 @@ func project_chapter2(objects:Node2D):
 			n.visible=p.id in ids
 			if p.id in ["chapter2-isolate","chapter2-check","chapter2-tone","chapter2-receiver","chapter2-custody","chapter2-rest"]:
 				n.modulate.a=.49 if Vector2i(p.x,p.y)==Vector2i(state.g.x,state.g.y) else 1.0
+			if p.id=="chapter2-relay-route":
+				var route_art=texture("vox-receiver-rack" if state.g.deadAirChapter.relay.route=="preserve" else "vox-copper-terminal")
+				n.texture=route_art;n.scale=Vector2.ONE*minf(30.0/route_art.get_width(),29.0/route_art.get_height());n.offset=Vector2(0,-route_art.get_height()*.5)
 			if p.id=="chapter2-refrain" and n.visible and not n.has_meta("chapter2_pose"):
 				configure_creature_pose(n,State.DeadAirChapter.SPECIES);n.set_meta("chapter2_pose",true)
 				var tex=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front","idle",0.0,true)
@@ -7008,3 +7082,17 @@ func project_chapter2(objects:Node2D):
 								n.texture=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front","idle",t,false)
 						,0.0,.999,1.0)
 		if mark!=null:mark.visible=p.id in ids
+
+func next_chapter_scene(which:String):
+	if not state.next_chapter_available(which):close_panel();return
+	var titles={"alder":"CHAPTER I / ORDINARY THINGS","dead_air":"CHAPTER II / DEAD AIR","relay":"DEAD AIR / THE LAST CALLER"}
+	var lines={"alder":"Rhea suggests a short trip outside the Directorate. A naturalist has called about an object that keeps returning to a demolished house.","dead_air":"Lena calls from the ridge. Her independent recording contains a warning dated tomorrow.","relay":"The station is quiet, but Lena has heard from the people relying on the warning. Follow her into the village."}
+	show_panel(str(titles.get(which,"ORDINARY HOURS")),str(lines.get(which,"Mercer needs help with a disputed office.")),[["CONTINUE STORY",func():start_next_chapter(which)],["NOT YET",close_panel]])
+func start_next_chapter(which:String):
+	var previous=str(state.g.map);var result=state.start_next_chapter(which)
+	if not result.get("ok",false):close_panel();return
+	close_panel()
+	if previous!=state.g.map:
+		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
+	refresh_field_objects();refresh_hud()
+	show_pages(result.pages,close_panel)

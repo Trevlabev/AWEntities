@@ -167,6 +167,21 @@
       "size": 3665680,
       "event": "committed optional localized interference manifestation",
       "scored": false
+    },
+    "morrowcall_reveal": {
+      "path": "assets/cinematics/kinesis-chapters/morrowcall-reveal.ogv",
+      "duration": 14.0,
+      "scored": true,
+      "source": "PROJECT VOX DOMINION / founder-provided original DEAD AIR stems",
+      "source_sha256": "7c809e9bcdc85833ff93a1b9472c09ba8176a5d6134899df61762ec4c52aa2a0",
+      "sha256": "81674bd8b8c44dfee5e82700d21b21968d5d5ae98b64eb7744c3393762c20624"
+    },
+    "crisis_interlude": {
+      "path": "assets/cinematics/kinesis-chapters/crisis-interlude.ogv",
+      "duration": 9.9,
+      "scored": false,
+      "source": "Original animated independent-divergence and interference-angle production clips; evidence montage, not new gameplay outcome",
+      "sha256": "23f393f945496cb6273722d152fd8e8956c03b3aca79b9f173aa8b644ee73d9d"
     }
   },
   "behavior": "Skippable, reduced-motion bypass; presentation after committed event only; no save authority or fixed player depiction."

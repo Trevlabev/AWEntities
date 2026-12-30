@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.124 Alpha / THE LAST CALLER
+
+### 0.124 / THE LAST CALLER
+
+Dead Air continues beyond the municipal relay into Switchback Village and Relay 06. Investigate the village warning, establish independent evidence and confront Morrowcall in three committed forms: Soloist, Ensemble and Consensus. Familiar affinities are resisted, delayed echoes follow legal actions, and an explicit forecast can be contradicted. Original Refrain custody outcomes and the 151-specimen registry remain unchanged. Each phase has its own founder-supplied score and animation. Preserve a monitored upper warning or silence the signal and deliver a separate advisory.
+
+The post-June sequence now makes the future record and a real, persistent cross-domain wound the start of the emerging crisis, not the end of the game. Direct story transitions guide Ordinary Hours, Alder Basin, Dead Air and Relay 06. Theo and Elsie use matching illustrated portraits and overworld sprites. Alder evidence and environmental props have authored physical dimensions, with one kettle at the actual doorstep rather than two giant duplicate kettles.
+
 # AWEntities: IRREGULAR — 0.123 Alpha / LOCAL RECORDS
 
 ### 0.123 / LOCAL RECORDS

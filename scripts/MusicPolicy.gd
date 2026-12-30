@@ -3,6 +3,7 @@ extends RefCounted
 const FINITE_CONTEXT=["vestigia_crisis", "vestigia_meridian", "vestigia_method", "vestigia_tomorrow", "vestigia_memorial", "vestigia_missing", "vestigia_staff", "vestigia_vale", "vestigia_mercer", "vestigia_june","ordinary_returned","rv_cup_of_tea","rv_hypothesis","rv_borrowed_threshold","rv_wasnt_here","rv_measurement","rv_disobedience","rv_home","rv_foreign_geometry","rv_uninvited","rv_pattern","rv_two_places","rv_master_clock","rv_reconciliation","rv_frequency"]
 const ONE_SHOTS=["victory","acquire","manifestation","ending","return","channel_zero_reveal","phantaxis_reveal","broadcastor_reveal"]
 const FALLBACK={
+	"morrowcall_soloist":"rv_dead_air","morrowcall_ensemble":"morrowcall_soloist","morrowcall_consensus":"morrowcall_ensemble",
 	"rv_ordinary_hours":"hq","rv_occupational_hazards":"hq","rv_administrative":"research",
 	"rv_alder":"alder_basin","rv_leave_behind":"alder_basin","rv_underbrush":"alder_basin","rv_object_affection":"alder_basin",
 	"rv_local_phenomena":"wild","rv_right_remain":"wild","rv_practice":"agent","rv_listening":"restricted","rv_carrier":"wild","rv_stations":"research","rv_dead_air":"boss",
@@ -30,7 +31,8 @@ static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
 		"lab":return "hq" if has_partner else "starter"
 		"alder_town":return "rv_alder" if flags.get("alderPhase","")=="closed" else "rv_leave_behind" if flags.get("alderConsent",false) else "alder_basin"
 		"alder_habitat":return "rv_underbrush"
-		"broadcast_ridge":return "rv_listening"
+		"broadcast_ridge","switchback_village":return "rv_listening"
+		"relay_gorge":return "rv_stations"
 		"broadcast_station":return "rv_stations"
 		"archive":return "research"
 		"annex":return "architecture"
@@ -50,6 +52,7 @@ static func resolve(running:bool,map_id:String,flags:Dictionary,has_partner:bool
 	if not running:return "title"
 	if prelude and context=="rival_theme":return context
 	if battle!=null:
+		if battle.kind=="morrowcall":return ["morrowcall_soloist","morrowcall_ensemble","morrowcall_consensus"][clampi(int(battle.phase)-1,0,2)]
 		if battle.get("dead_air_chapter",false):return "rv_dead_air"
 		if map_id in ["broadcast_ridge","broadcast_station"] and battle.kind=="wild":return "rv_carrier"
 		if battle.get("alder_guardian",false):return "rv_right_remain"

@@ -1,4 +1,5 @@
 extends RefCounted
+const Morrow=preload("res://scripts/Morrowcall.gd")
 const Bosses=preload("res://scripts/BossEscalation.gd")
 # Deterministic, read-only combat rules. State alone commits health, PP, timers,
 # evidence, inventory, turns, and encounter resolution.
@@ -6,7 +7,7 @@ const Difficulty=preload("res://scripts/DifficultyRules.gd")
 const Phenomena=preload("res://scripts/EncounterPhenomena.gd")
 const Growth=preload("res://scripts/EntityProgression.gd")
 const STATUSES={"guard":0,"suppression":0,"fear":0,"mark":0,"player_suppression":0,"player_fear":0,"player_mark":0,"enemy_guard":0}
-static func effect(data:Dictionary,p:Dictionary)->String:return data.abilities[p.id].effect
+static func effect(data:Dictionary,p:Dictionary)->String:return "" if p.id==Morrow.ID else data.abilities[p.id].effect
 static func effectiveness(data:Dictionary,ty:String,ids:Array)->float:
 	var i=data.affinity.types.find(ty);var r=1.0
 	if i<0:return r
@@ -73,7 +74,7 @@ static func combat_field(b:Dictionary,field:String)->String:
 static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,field:String,calibration=false,battle:Dictionary={})->Dictionary:
 	m=move_for_round(battle,m)
 	field=combat_field(battle,field)
-	var a=data.entities[att.id];var d=data.entities[def.id];var ty=m.get("type",a.affinities[0]);var mult=effectiveness(data,ty,d.affinities)
+	var a=Morrow.definition(data,str(att.id));var d=Morrow.definition(data,str(def.id));var ty=m.get("type",a.affinities[0]);var mult=effectiveness(data,ty,d.affinities)
 	var ap=Growth.stats(data,att,calibration);var dp=Growth.stats(data,def,calibration)
 	var attack=ap.sp if m.get("kind")=="special" else ap.atk;var defense=dp.res if m.get("kind")=="special" else dp.def
 	# The existing subtractive raw damage curve makes a +1 defense stage
@@ -98,7 +99,7 @@ static func alignment_opening(data:Dictionary,b:Dictionary)->Dictionary:
 	var turn=int(b.turn)
 	var cadence=5 if Difficulty.advanced(b) else 3 if b.get("difficulty","Standard")=="Narrative" else 4
 	if turn<=0 or turn%cadence!=cadence-1:return {}
-	var e=data.entities[b.enemy.id];var caption=""
+	var e=Morrow.definition(data,str(b.enemy.id));var caption=""
 	match str(e.protocol):
 		"Environmental":
 			if b.scanned:caption="COLONY ALIGNS / environmental opening" if e.affinities.has("Mold") else "FIELD ALIGNS / environmental opening"
@@ -115,7 +116,7 @@ static func alignment_opening(data:Dictionary,b:Dictionary)->Dictionary:
 	if caption.is_empty():return {}
 	return {"kind":"settle","move":"","caption":caption,"factor":0.0}
 static func intent(data:Dictionary,b:Dictionary)->Dictionary:
-	var e=data.entities[b.enemy.id];var turn=int(b.turn);var cycle=turn%4
+	var e=Morrow.definition(data,str(b.enemy.id));var turn=int(b.turn);var cycle=turn%4
 	var authored=Phenomena.plan(b)
 	if not authored.is_empty():
 		if not str(authored.move).is_empty() and int(b.enemy.pp.get(authored.move,data.moves[authored.move].get("pp",99)))<=0:
@@ -162,7 +163,7 @@ static func player_multiplier(data:Dictionary,p:Dictionary,b:Dictionary,name:Str
 	if timer(b,"player_fear")>0:mult*=.8
 	return mult*Phenomena.damage_scale(b,name,m)*(Bosses.OPENING_DAMAGE if b.get("boss_tactics",false) and b.get("boss_opening",false) and int(m.get("power",0))>0 else 1.0)
 static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,name:String,kind:String)->Dictionary:
-	var en=data.entities[b.enemy.id];var hit=damage(data,b.enemy,p,data.moves[name],b.field,b.kind=="training",b)
+	var en=Morrow.definition(data,str(b.enemy.id));var hit=damage(data,b.enemy,p,data.moves[name],b.field,b.kind=="training",b)
 	var surge=kind=="surge";var factor=1.7 if surge else .75 if kind=="test" else 1.3 if kind=="pounce" else 1.0
 	var brace=timer(b,"guard")>0 if modern(b) else b.guard
 	var suppress=timer(b,"suppression")>0 if modern(b) else b.suppressed
