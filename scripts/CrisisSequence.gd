@@ -1,0 +1,129 @@
+extends Control
+## A finite, presentation-only witnessed reconstruction of already earned facts.
+## Uses canonical painterly artwork, physical terminal and return slip.
+## Never creates observations, alters geography or changes a case receipt.
+const ThemeRef=preload("res://scripts/BureauTheme.gd")
+const WindowEffect=preload("res://scripts/CrisisWindow.gdshader")
+const OfficeEffect=preload("res://scripts/OfficeReveal.gdshader")
+const Trace=preload("res://scripts/ManifestationPerformance.gd")
+const PLATE="res://assets/cinematic/illustrations/cross-domain-divergence.webp"
+const MONITOR="res://assets/world/dressing/cross-domain-monitor.png"
+const SLIP="res://assets/world/dressing/future-return-slip-inspect.png"
+signal settled
+var stage=""
+var phase=0.0
+var finished=false
+var movement:Tween
+var shader_material:ShaderMaterial
+var left_note:Control
+var right_note:Control
+var result_note:Control
+var status_text:Label
+var record:Control
+var date:Label
+var bridge:TextureRect
+var reduction=false
+const GOLD=Color("#d7b87b")
+const PAPER=Color("#eef0e9")
+const COOL=Color("#a0d1cc")
+
+func block(p:Vector2,s:Vector2,c:Color,host:Control=null)->ColorRect:
+ if host==null:host=self
+ var r=ColorRect.new();r.mouse_filter=Control.MOUSE_FILTER_IGNORE;r.color=c;host.add_child(r);r.position=p;r.size=s;return r
+
+func text_box(value:String,p:Vector2,s:Vector2,px:int,color:Color=PAPER,host:Control=null)->Label:
+ if host==null:host=self
+ var l=Label.new();l.text=value;l.position=p;l.size=s;l.clip_text=true
+ l.add_theme_font_override("font",ThemeRef.font_for(px,value));l.add_theme_font_size_override("font_size",px)
+ l.add_theme_color_override("font_color",color);l.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ host.add_child(l);return l
+
+func art(path:String,p:Vector2,s:Vector2,host:Control=null)->TextureRect:
+ if host==null:host=self
+ var t=TextureRect.new();t.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;t.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ t.texture=load(path) as Texture2D;t.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;t.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ host.add_child(t);t.position=p;t.size=s;return t
+
+func card(p:Vector2,s:Vector2,title:String,value:String,border:Color)->Control:
+ var c=Control.new();c.position=p;c.size=s;c.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(c)
+ block(Vector2.ZERO,s,Color("#101b20ee"),c);block(Vector2.ZERO,Vector2(2,s.y),border,c)
+ text_box(title,Vector2(8,4),Vector2(s.x-12,12),9,border,c)
+ text_box(value,Vector2(8,17),Vector2(s.x-12,16),12,PAPER,c)
+ return c
+
+func configure(which:String,subject:String,reduced:bool):
+ stage=which;reduction=reduced;name="CosmologicalCrisisSequence";mouse_filter=Control.MOUSE_FILTER_IGNORE;size=Vector2(480,288)
+ block(Vector2.ZERO,size,Color("#0b1016"))
+ match stage:
+  "route":
+   bridge=art(PLATE,Vector2(0,12),Vector2(480,270));bridge.name="RelationalWindow"
+   shader_material=ShaderMaterial.new();shader_material.shader=WindowEffect;shader_material.set_shader_parameter("reduced",reduced);bridge.material=shader_material
+   block(Vector2.ZERO,Vector2(480,24),Color("#101719f4"))
+   text_box("J–00  /  ASTRAL ARCHIVE",Vector2(12,5),Vector2(453,15),12,GOLD)
+   left_note=card(Vector2(13,38),Vector2(214,38),"DEPARTURE  J–00","EXPECTED: COMPATIBILITY LAB",GOLD)
+   right_note=card(Vector2(253,38),Vector2(214,38),"DEPARTURE  J–00","OBSERVED: STATION",COOL)
+   result_note=card(Vector2(13,216),Vector2(454,37),"RELATIONAL DISAGREEMENT","One departure. Two incompatible destinations.",GOLD)
+   block(Vector2(9,190),Vector2(462,19),Color("#10171be0"))
+   status_text=text_box("Tracing original route…",Vector2(14,192),Vector2(450,17),12,PAPER)
+  "independent":
+   art(PLATE,Vector2(0,0),Vector2(480,270)).modulate=Color(.48,.52,.53,1)
+   block(Vector2.ZERO,Vector2(480,24),Color("#101719f4"))
+   text_box("TWO INSTRUMENTS / NO SHARED ARRAY",Vector2(12,5),Vector2(453,15),12,GOLD)
+   var mon=art(MONITOR,Vector2(111,45),Vector2(258,177));mon.name="IndependentEndpointMonitor"
+   left_note=card(Vector2(15,35),Vector2(210,38),"DIRECTORATE TRACE","LAB ≠ STATION",GOLD)
+   right_note=card(Vector2(255,35),Vector2(210,38),"MERIDIAN TRACE","ENDPOINT A ≠ ENDPOINT B",COOL)
+   # These are not the same instrument: the inset shows the verified
+   # independent trace presentation while the canonical window remains behind.
+   Trace.attach(self,"independent-trace",Vector2(330,91),Vector2(138,104),reduced)
+   result_note=card(Vector2(13,216),Vector2(454,37),"TWO INDEPENDENT CASES","Both validate passage. Neither agrees on destination.",GOLD)
+   block(Vector2(9,190),Vector2(462,19),Color("#10171be0"))
+   status_text=text_box("Independent measurement requested…",Vector2(14,193),Vector2(450,16),11,PAPER)
+  "office":
+   bridge=art("res://assets/cinematic/illustrations/ordinary-office-reveal.webp",Vector2(0,12),Vector2(480,270));bridge.name="DisputedOfficeWindow"
+   shader_material=ShaderMaterial.new();shader_material.shader=OfficeEffect;shader_material.set_shader_parameter("closed_wall",load("res://assets/cinematic/illustrations/ordinary-office-control.webp"));shader_material.set_shader_parameter("reduced",reduced);bridge.material=shader_material
+   block(Vector2.ZERO,Vector2(480,24),Color("#101719f4"))
+   text_box("PORTABLE DESIGNATION PANEL / SUPERVISED TEST",Vector2(12,5),Vector2(453,15),12,GOLD)
+   left_note=card(Vector2(13,34),Vector2(214,38),"CONTROL","KNOWN ROOM / VERIFIED",GOLD)
+   right_note=card(Vector2(253,34),Vector2(214,38),"DISPUTED DESIGNATION","DESTINATION REGISTERED",COOL)
+   result_note=card(Vector2(13,216),Vector2(454,37),"MANIFESTATION AT BOUNDARY","The office appears. Corridor measurements remain unchanged.",GOLD)
+   block(Vector2(9,190),Vector2(462,19),Color("#10171be0"))
+   status_text=text_box("Comparing with the independent marker…",Vector2(14,194),Vector2(450,16),11,PAPER)
+  "time":
+   var backdrop=art(PLATE,Vector2(0,12),Vector2(480,270));backdrop.modulate=Color(.36,.42,.46,1)
+   block(Vector2.ZERO,Vector2(480,24),Color("#101719f4"))
+   text_box("FIELD OPERATIONS / RETURN ENTRY",Vector2(12,5),Vector2(453,15),12,GOLD)
+   record=Control.new();record.position=Vector2(72,31);record.size=Vector2(336,202);record.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(record)
+   art(SLIP,Vector2.ZERO,Vector2(336,202),record)
+   var nm=text_box(subject.to_upper(),Vector2(136,63),Vector2(177,20),12,Color("#152831"),record)
+   nm.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;nm.tooltip_text=subject
+   date=text_box("TOMORROW",Vector2(136,106),Vector2(177,21),14,Color("#98372f"),record);date.name="CrisisReturnDate"
+   left_note=card(Vector2(13,34),Vector2(116,39),"PRINTED","TODAY",GOLD)
+   right_note=card(Vector2(351,34),Vector2(116,39),"DATE FIELD","TOMORROW",COOL)
+   result_note=card(Vector2(13,216),Vector2(454,37),"TEMPORAL DISAGREEMENT","A real record. A date that has not happened.",GOLD)
+   block(Vector2(9,190),Vector2(462,19),Color("#10171be0"))
+   status_text=text_box("Preserving original paper…",Vector2(14,193),Vector2(450,16),11,PAPER)
+  _:
+   finish_now();return
+ if reduced:finish_now()
+ else:
+  set_phase(0.0)
+  movement=create_tween()
+  movement.tween_method(set_phase,0.0,1.0,4.6).set_trans(Tween.TRANS_LINEAR)
+  movement.tween_callback(finish_now)
+
+func set_phase(v:float):
+ phase=clampf(v,0.0,1.0)
+ if shader_material!=null:shader_material.set_shader_parameter("progress",phase)
+ if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.0,.19,phase)
+ if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.45,.69,phase)
+ if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.71,.92,phase)
+ if is_instance_valid(status_text):
+  if phase>.68:status_text.text="Original record preserved. Do not correct the date." if stage=="time" else "Boundary stable. Observe before acting." if stage=="office" else "Both readings retained. Do not discard the disagreement."
+  elif phase>.29:status_text.text="Compared with present date…" if stage=="time" else "Second reading persists. Rechecking…"
+ if is_instance_valid(record):record.position.y=31.0+lerpf(24.0,0.0,smoothstep(.0,.45,phase))
+ if is_instance_valid(date):date.modulate.a=smoothstep(.43,.65,phase)
+
+func finish_now():
+ if finished:return
+ if movement and movement.is_valid():movement.kill()
+ set_phase(1.0);finished=true;settled.emit()

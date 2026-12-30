@@ -202,7 +202,7 @@ func run():
 		ck(s.return_from_heart().ok and s.g.map=="lab","real doorway return to lab")
 		var debrief=look(s,"return-switch")
 		ck(debrief.kind=="liminalAstralReturn" and not s.g.liminalChapter.astral_return,"Meridian encounter uses the existing uncommitted acknowledgement")
-		ck(debrief.pages.filter(func(p):return str(p.speaker).begins_with("ANIKA RAO")).size()==4 and debrief.pages.filter(func(p):return str(p.text).contains("Anika Rao, Meridian")).size()==1 and debrief.pages.any(func(p):return str(p.text).contains("aren't connected to your array")),"Meridian scientist is present on the real mandatory route; one introduction and independent reading")
+		ck(debrief.pages.filter(func(p):return str(p.speaker).begins_with("ANIKA RAO")).size()==6 and debrief.pages.any(func(p):return p.get("crisis_sequence","")=="independent") and debrief.pages.filter(func(p):return str(p.text).contains("Anika Rao, Meridian")).size()==1 and debrief.pages.any(func(p):return str(p.text).contains("aren't connected to your array")),"Meridian scientist is present on the real mandatory route; one introduction and independent reading")
 		ck(debrief.pages.any(func(p):return "Separate systems are failing to agree" in str(p.text)),"cross-domain crisis explicitly stated")
 		var again=s.interact("return-switch")
 		ck(again.pages==debrief.pages and not s.g.liminalChapter.astral_return,"interrupted conversation is replayable without mutating progress")

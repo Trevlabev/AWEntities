@@ -3095,5 +3095,29 @@
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
     "distribution": "Founder-supplied original music for AWEntities integration."
+  },
+  {
+    "id": "INT-RESONANCE-01",
+    "key": "ordinary_returned",
+    "title": "Those Who Returned",
+    "asset": "ordinary_returned.ogg",
+    "sha256": "ab775de2db326245bc96cc653b669d6c53f738fbe29f5070b02f3b68a2f4a97c",
+    "runtimeBytes": 3090360,
+    "sourceSHA256": "80e4ebbb4a66a5e53ecf156a65481f81c839b0bd6d0b5d5bcf8cbedaedc09294",
+    "sourceDriveId": "1tnL85XAPp-GeWnBqHLBqHM56H9txkKIb",
+    "scope": "finite context / Ordinary Hours resolution",
+    "loop": {
+      "enabled": false,
+      "loopVerified": false
+    },
+    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "auditionStatus": "technical analysis; musical audition pending",
+    "processing": "Stereo 48 kHz original PCM to Ogg Vorbis q4 with uniform -3 dB gain; no cuts or looping; original above 0 dBTP reduced for headroom.",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "sourceDurationSec": 214.346667,
+    "runtimeLUFS": -17.0,
+    "runtimeTruePeakDbTP": -1.7,
+    "runtimeLoudnessRangeLU": 8.8
   }
 ]

@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.115 Alpha / ORDINARY HOURS
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+The existing Astral Archive correlation now stages an animated cross-domain window with the two incompatible destinations. Anika Rao's mandatory independent measurement exchange establishes her concrete reason to intervene, the disagreement with Mercer over custody and safety, and separate original measurements. The future-dated return slip has a finite witnessed animation. These visual sequences have an immediate readable reduced-motion state and skip without changing the narrative outcome.
+
+Ordinary Hours is the first post–Episode Zero Directorate interlude, not Chapter One. After the earned future return entry, a new assignment at Field Operations opens a missing-office investigation. Physically visit three independent record locations, classify what each establishes, run a controlled comparison, obtain the employee's consent, verify a separate return marker and test the disputed designation. A borrowed Threshold manifestation can be peacefully separated through observation or resolved through an ordinary supervised encounter. Retreat returns to the control stage; conclusion preserves the employee's temporary assignment and original records and grants a single ordinary credit reward. The existing Episode Zero ending remains intact. The larger campaign's future revelations are not exposed. A new matched-pair hallway cinematic shows the disputed office appearing without changing measured geometry, and a new rendered portable tester appears in the actual map. Four supplied evidence documents are displayed at the relevant inspection points. RESONANCE's original ‘Those Who Returned’ is a distinct finite case-closing cue; original WAV preserved, normalized runtime derivative. 
+
 # AWEntities: IRREGULAR — 0.114 Alpha / FIELD ATTENTION
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

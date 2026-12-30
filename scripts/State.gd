@@ -4,6 +4,7 @@ const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
 const SpecimenArchive=preload("res://scripts/SpecimenArchive.gd")
 var dossier_definition:Dictionary={}
 const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
+const OrdinaryHours=preload("res://scripts/OrdinaryHours.gd")
 var personhood_definition:Dictionary={}
 const CoherenceLedger=preload("res://coherence/COHERENCE_HANDOFF/runtime/CoherenceLedger.gd")
 var coherence=CoherenceLedger.new()
@@ -174,6 +175,7 @@ func new_case():
 	cancel_starter_experiment()
 	g = data.initial.duplicate(true)
 	g.coherence=CoherenceLedger.empty()
+	g.ordinaryHours=OrdinaryHours.fresh()
 	g.personhood=Personhood.fresh()
 	g.dossierRecovered=[]
 	g.vestibule=Specimens.fresh()
@@ -321,6 +323,7 @@ func motel_noor_point()->Dictionary:
 	if not valid_cell(pos,map_data()) or not door_at(pos).is_empty() or map_data().points.any(func(p):return Vector2i(p.x,p.y)==pos):return {}
 	return {"id":"occupant","label":"NOOR","kind":"npc","asset":"map-occupant","x":pos.x,"y":pos.y,"tea_visitor":true}
 func point_available(id:String)->bool:
+	if id.begins_with("ordinary-"):return OrdinaryHours.available(self,id)
 	if id=="occupant" and motel_noor_at_tea():return g.map=="motel" and not motel_noor_point().is_empty()
 	if id.begins_with("vestigia-witness-"):return EpisodeConclusion.witness_active(self,id)
 	if id.begins_with("vestigia-packet-"):return vestigia_points().any(func(p):return p.id==id)
@@ -388,6 +391,7 @@ func field_points()->Array:
 	points.append_array(SpecimenArchive.points(self,dossier_definition))
 	points.append_array(vestigia_points())
 	points.append_array(EpisodeConclusion.witness_points(self,points))
+	points.append_array(OrdinaryHours.points(self,points))
 	return points
 func set_ecology_enabled(enabled:bool)->bool:
 	if g.battle!=null or direct_exposure_active():return false
@@ -507,6 +511,8 @@ func door_at(pos: Vector2i) -> Dictionary:
 		if Vector2i(d.x,d.y)==pos: return d
 	return {}
 func visit(map_id: String):
+	if g.map=="orientation" and map_id!="orientation" and g.get("ordinaryHours",{}).get("phase","") in ["controlled","manifested"]:
+		OrdinaryHours.retreat(g.ordinaryHours)
 	g.attachmentTrial=AttachmentTrial.moved(g.attachmentTrial,str(g.map),map_id,attachment_definition)
 	cancel_starter_experiment();g.map=map_id;staff_runtime=DirectorateStaff.initial(self)
 	if not g.visited.has(map_id):g.visited.append(map_id)
@@ -583,6 +589,8 @@ func local_case_focus()->Dictionary:
 	return {}
 func field_objectives(holding_postcard:bool=false)->Array:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return []
+	if OrdinaryHours.gate(g) and g.ordinaryHours.phase!="closed" and g.map in ["reception","orientation","lab","operations"]:
+		return OrdinaryHours.guide(self)
 	var ids=[];var exits=[];var optional=[];var optional_exits=[]
 	match str(g.map):
 		"interstice":
@@ -1148,6 +1156,8 @@ func requisition(id:String)->bool:
 	g.credits-=d.cost;g.supplies[id]+=1;note(d.name+" requisitioned.")
 	return true
 func main_assignment()->Dictionary:
+	if OrdinaryHours.gate(g) and g.ordinaryHours.phase!="closed":
+		return {"title":"ORDINARY HOURS","location":"Central Directorate","description":OrdinaryHours.objective(g),"done":OrdinaryHours.PHASES.find(g.ordinaryHours.phase),"total":6}
 	var result=Cases.main_assignment(case_definitions,g.flags)
 	# The field terminal follows the active chapter after the first certification.
 	# This projection never creates a separate progression authority.
@@ -1645,7 +1655,7 @@ func astral_puzzle_action(kind:String,choice:String)->Dictionary:
 	match kind:
 		"archive":
 			g.astralTopology.archive=choice
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"VALE / COMMS","role":"vale","illustration":"cross-domain-divergence","music_cue":"vestigia_crisis","expression":"focused","text":"Wait! That's our lab. And that's a station. Same departure number, different destination. Something changed during June's test."},{"speaker":"RECRUIT","role":"recruit","text":"So the route was valid. The destination was wrong."},{"speaker":"THE UNCOUNTED","role":"","text":"<ONE ROUTE / ONE RETURN. DISCARD THE OTHER.>"}],"message":"The Archive gateway now leads to the Observation Gallery."}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"FIELD RECORD","role":"","text":"Departure J–00: expected lab, observed station. Both readings retained.","crisis_sequence":"route","music_cue":"vestigia_crisis"},{"speaker":"VALE / COMMS","role":"vale","expression":"focused","text":"The first reading leads back to our lab. The second ends at a railway station. Neither reports a fault. Look at the departure number. It's the same."},{"speaker":"RECRUIT","role":"recruit","text":"So the route was valid. The destination was wrong."},{"speaker":"THE UNCOUNTED","role":"","text":"<ONE ROUTE / ONE RETURN. DISCARD THE OTHER.>"}],"message":"The Archive gateway now leads to the Observation Gallery."}
 		"gallery":
 			g.astralTopology.gallery=choice
 			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The stones are moving. I can see the far side now. The two images finally line up."},{"speaker":"RHEA / COMMS","role":"rhea","text":"I can see it too. One step at a time. I'm not losing both of you."}],"message":"The near and far observations reveal the physical bridge.","bridge":true}
@@ -1926,16 +1936,20 @@ func return_from_heart()->Dictionary:
 # No separate quest flag, disclosure of future lore, or gate on the rescue.
 func vestigia_return_pages()->Array:
 	return [
-		{"speaker":"VALE","role":"vale","illustration":"cross-domain-divergence","expression":"concern","music_cue":"vestigia_crisis","text":"Separate systems are failing to agree. The motel transmitted after its equipment stopped. Now our lab and the station share a departure number, not a destination."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","music_cue":"vestigia_meridian","text":"Our instruments recorded a route mismatch too. Anika Rao, Meridian. We need the technical trace."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","manifestation":"independent-trace","text":"We suspended a return-condition trial. Both instruments reported valid results, but disagreed about the destination. They aren't connected to your array."},
-		{"speaker":"VALE","role":"vale","expression":"focused","text":"Independent readings. That makes the comparison much more useful. Not conclusive, though."},
-		{"speaker":"ADRIAN MERCER","role":"officer","text":"You're not getting a missing employee's personnel file."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","text":"I asked for the trace, not the employee. If both institutions see this, neither should be the sole judge of it."},
-		{"speaker":"VALE","role":"vale","text":"We can compare anonymized observations after we establish a safe return. We don't know whether the incidents have the same cause yet."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","text":"Then record that I requested independent review."},
-		{"speaker":"ADRIAN MERCER","role":"officer","text":"Recorded. We still have someone to bring home."},
-		{"speaker":"RHEA","role":"rhea","text":"Her ticket and this switch might let us follow her. Let's see what the switch actually does first."}
+		{"speaker":"VALE","role":"vale","expression":"concern","music_cue":"vestigia_crisis","text":"Separate systems are failing to agree. The motel spoke after we disconnected it. The Astral record gives two destinations for one departure. I thought the array was faulty. It isn't that simple."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","music_cue":"vestigia_meridian","text":"Anika Rao, Meridian. I stopped a return-condition trial this morning. Our technician had one hand on the door when the two instruments gave different destinations."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","text":"Both said it was safe. I couldn't tell her where she'd arrive. I pulled her back. Now show me what your instrument registered."},
+		{"speaker":"VALE","role":"vale","expression":"focused","text":"I'll compare the original traces. Our equipment isn't connected. Keep both readings; no personnel identifiers."},
+		{"speaker":"FIELD RECORD","role":"","text":"Two independent systems. Both validate passage; neither agrees on destination.","crisis_sequence":"independent","music_cue":"vestigia_crisis"},
+		{"speaker":"RECRUIT","role":"recruit","text":"Both trials reported a valid passage. In both, the readings disagree about where it ends."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","music_cue":"vestigia_meridian","text":"Exactly. Our instruments aren't connected to your array. Two teams, same kind of failure. We can't dismiss it as a single faulty machine."},
+		{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"And we have June still out there. You're not getting her personnel file, or permission to run another test on my recruit."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","text":"I didn't ask for either. I'll send our original reading. But I want your copy held outside a system that can change its own answer."},
+		{"speaker":"VALE","role":"vale","expression":"focused","text":"Separate custody. That's a useful control. We still can't say what caused the two results."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","text":"No. But if an ordinary doorway can stop agreeing with its destination, someone else could disappear tomorrow. I need my people to be able to stop a trial before that happens."},
+		{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"I agree with stopping the trial. Preserve the readings. No exchange of personal records without consent. Safe return first."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"I'll hold to that. And I will ask again if the review stalls. You don't get to decide what my instrument saw."},
+		{"speaker":"RHEA","role":"rhea","expression":"concern","text":"We know June was at the station. Her ticket and this switch might let us reach her. Let's find out what the switch actually does."}
 	]
 func return_switch_action(action:String)->Dictionary:
 	if not causal_return() or not g.returnSpine.returned or not g.liminalChapter.astral_return or g.battle!=null or direct_exposure_active() or g.map!="lab" or not nearby("return-switch"):return {"ok":false}
@@ -2051,6 +2065,9 @@ func realm_interaction(id:String)->Dictionary:
 			return {"kind":"darkResolution","message":"June has chosen to leave. The two feeds are separate; you can stop the voice without cutting the exit light, or confront Broadcastor." if dark_expanded() else realm_story.dark.resolution,"can_silence":flag("darkSignal"),"prepared":dark_expanded()}
 	return {}
 func room_objective()->String:
+	if g.map in ["operations","reception","orientation","lab"] and OrdinaryHours.gate(g):
+		var next=OrdinaryHours.objective(g)
+		if not next.is_empty():return next
 	var astral_goals=AstralTopology.objectives(g)
 	if not astral_goals.is_empty():return astral_goals.text
 	var dark_goals=DarkTopology.objectives(g)
@@ -2326,6 +2343,7 @@ func interact(id: String) -> Dictionary:
 	for candidate in field_points():
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
+	if id.begins_with("ordinary-"):return ordinary_hours_offer(id)
 	if DirectorateStaff.is_staff(id):return DirectorateStaff.dialogue(self,personhood_definition,id)
 	if id=="occupant" and g.map=="motel" and motel_noor_at_tea():
 		var line="Mara made tea. I kept waiting for the cup to turn up back in Room Thirteen. It hasn't. I think I can sit here a while."
@@ -3611,6 +3629,8 @@ func forecast()->String:
 	return text
 func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
+	if b.get("ordinary_hours",false):
+		g.ordinaryHours.phase="resolved";g.ordinaryHours.resolution="encounter"
 	if b.has("field_origin"):
 		g.fieldPopulation.resolved[b.field_origin]="contained" if bound else "defeated"
 		g.fieldPopulation.positions.erase(b.field_origin)
@@ -3872,6 +3892,7 @@ func resolve_active_faint(b:Dictionary,present:Dictionary)->Dictionary:
 				if b.has("calibration_step"):b.calibration_step=0
 				return present
 		restore_habitat_after_escape(b);g.battle=null
+		if b.get("ordinary_hours",false):OrdinaryHours.retreat(g.ordinaryHours)
 		if b.kind=="rival" and g.map=="lab" and flag("training"):
 			g.flags.rival=true;g.rheaEvaluation="lost";recover()
 			note("Rhea ends the exercise and calls for recovery. The supervised evaluation is complete; Field Operations is cleared.")
@@ -3964,7 +3985,9 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		return result
 	if kind=="retreat":
 		if b.trainer:return {"ok":false}
-		restore_habitat_after_escape(b);g.battle=null;recover_contact_boundary();note("Withdrew safely.");return {"ok":true}
+		restore_habitat_after_escape(b);g.battle=null
+		if b.get("ordinary_hours",false):OrdinaryHours.retreat(g.ordinaryHours)
+		recover_contact_boundary();note("Withdrew safely.");return {"ok":true}
 	if kind=="switch":
 		var i=int(arg)
 		if i<0 or i>=g.party.size() or i==g.active or g.party[i].hp<=0:return {"ok":false}
@@ -4167,6 +4190,7 @@ func has_expanded_case_record(c:Dictionary)->bool:
 		if map_id in ["office","service","reservoir","archive","relay"]:return true
 	return false
 func save_case(path=SAVE_PATH)->bool:
+	if not OrdinaryHours.valid(g):return false
 	if not Personhood.valid_history(g.get("personhood"),personhood_definition,data):return false
 	if not coherence_valid(g):return false
 	if not valid_dead_air_record(g) or not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
@@ -4533,6 +4557,8 @@ func load_case(path=SAVE_PATH)->bool:
 	for id in c.caseTheories:
 		if not case_definitions.cases.has(id) or not Cases.valid_record(case_definitions.cases[id],c.caseTheories[id],c.evidence):return false
 		c.caseTheories[id].revision=int(c.caseTheories[id].revision)
+	if not c.has("ordinaryHours"):c.ordinaryHours=OrdinaryHours.fresh()
+	if not OrdinaryHours.valid(c):return false
 	if not c.has("fieldReadings"):c.fieldReadings={}
 	if not valid_field_readings(c) or not valid_ecology_record(c):return false
 	if c.flags.has("trainingCalibrated") and (not c.flags.trainingCalibrated is bool or (c.flags.trainingCalibrated and not c.flags.get("training",false))):return false
@@ -4792,3 +4818,108 @@ func dossier_record(id:String)->Dictionary:
 	return SpecimenArchive.projected(self,dossier_definition,id)
 func dossier_counts()->Dictionary:
 	return SpecimenArchive.counts(self,dossier_definition)
+
+# INTERSTITIUM: Ordinary Hours.	All actions recheck the actual nearby native
+# point, chapter gate, phase and admissible option; no arbitrary evidence setters.
+func ordinary_page(speaker:String,role:String,text:String,extra:Dictionary={}) -> Dictionary:
+	var p={"speaker":speaker,"role":role,"text":text};p.merge(extra,true);return p
+func ordinary_hours_offer(id:String)->Dictionary:
+	if g.battle!=null or direct_exposure_active() or not OrdinaryHours.available(self,id) or not nearby(id):return {}
+	var c=g.ordinaryHours
+	var body="";var options:Array=[];var speaker="FIELD RECORD";var role=""
+	match id:
+		"ordinary-start":
+			speaker="ADRIAN MERCER";role="officer"
+			if c.phase=="closed":return {"kind":"dialogue","pages":[ordinary_page(speaker,role,"Report accepted. Next field briefing will be made available when the regional survey is ready. You earned a little ordinary time.")],"message":"Ordinary Hours filed."}
+			if c.phase=="idle":
+				body="You're cleared for ordinary duties. Ordinary is a technical term, not a promise. Personnel has approved a transfer to an office that Facilities says doesn't exist."
+				options=[["ACCEPT ASSIGNMENT","start"]]
+			else:body=OrdinaryHours.objective(g)
+		"ordinary-personnel":
+			speaker="PERSONNEL CLERK";role=""
+			if c.phase=="resolved":
+				body="The employee has a temporary desk available. Their previous assignment can remain a disputed record. Shall we arrange the transfer and file both original readings?"
+				options=[["REASSIGN AND PRESERVE","close"]]
+			elif c.phase=="closed":body="Temporary desk allocated. The prior transfer and access record remain preserved."
+			else:body="I remember processing the transfer. The employee remembers working there. Facilities remembers a wall. Inspect the signed transfer beside this counter. The approved access card is not proof of a door."
+		"ordinary-transfer","ordinary-plan","ordinary-access":
+			var record=id.trim_prefix("ordinary-")
+			body={"transfer":"The transfer form is signed, and the signature matches the paper register. No floor plan is attached.","plan":"Both independent Facilities plans show the same physical wall. Measurements agree. No missing floor area.","access":"The reader records an accepted credential at the disputed designation. It does not record a physical door opening."}[record]
+			if not c.records.has(record):options=[["PRESERVE ORIGINAL READING","inspect"]]
+			elif not c.classified.has(record):options=[["AUTHORIZATION","authorization"],["DOCUMENTED GEOMETRY","geometry"],["READER ACCEPTANCE","acceptance"]]
+			else:body+="\n\nCorrectly classified. The original remains unchanged."
+		"ordinary-lab":
+			speaker="VALE";role="vale"
+			if c.phase=="ready":
+				body="A credential, a designation and a destination. Three different things. Test the known room with its own credential first. If that works, we can substitute one variable without opening a door."
+				options=[["RUN KNOWN-ROOM CONTROL","control"],["TEST DISPUTED ROOM NOW","invalid_control"]]
+			elif c.phase=="collecting":body="Collect and classify the three independent records first. A valid access log isn't proof of architecture."
+			elif c.phase in ["resolved","closed"]:
+				body="We have retained both measurements. If Meridian can reproduce the result with separate instruments, that's useful. No personal records are needed."
+				options=[["CONTACT RAO","rao"]]
+			else:body="The known-room control passed. Check the independent return marker and employee's consent. No one crosses the test boundary."
+		"ordinary-employee":
+			speaker="DISPLACED EMPLOYEE";role=""
+			if c.phase=="manifested":
+				body="It turns whenever I move my badge. You think it's following the card? I can set it down, but I don't want it destroyed."
+				options=[["ASK TO SET BADGE DOWN","separate_badge"]] if not c.badge_removed else []
+			elif c.phase in ["ready","controlled"]:
+				body="I remember the ventilation and my bag under the desk. I don't want to go through a strange doorway. You can test my card if you don't cancel it."
+				options=[["REQUEST VOLUNTARY CONSENT","consent"],["NOT TODAY","refuse"]] if c.phase=="controlled" and not c.consent else []
+			else:body="Please don't erase the record because the room is wrong. I still need somewhere to work."
+		"ordinary-marker":
+			body="Independent work lamp and return marker. The battery is separate from the portable reader. Verify it before energizing the disputed designation."
+			if c.phase=="controlled":options=[["VERIFY INDEPENDENT RETURN","marker"]]
+		"ordinary-panel":
+			body="Known-room control: "+("PASSED" if c.control else "NOT VERIFIED")+". Employee consent: "+("GIVEN" if c.consent else "NOT YET")+". Independent return marker: "+("VERIFIED" if c.return_verified else "NOT VERIFIED")+"."
+			if c.phase=="controlled":options=[["TEST DISPUTED DESIGNATION","test"]]
+			elif c.phase=="manifested":options=[["DISCONNECT / RETREAT","retreat"]]
+		"ordinary-manifestation":
+			body="A Threshold manifestation turns toward the employee's badge, not the corridor. We can test the association without entering the office."
+			if c.badge_removed and not c.response_observed:options.append(["OBSERVE AFTER REMOVAL","observe"])
+			if c.response_observed:options.append(["ISOLATE THE PANEL","separate"])
+			options.append(["SUPERVISED ENCOUNTER","battle"]);options.append(["DISCONNECT / RETREAT","retreat"])
+	return {"kind":"ordinaryHours","id":id,"speaker":speaker,"role":role,"message":body,"options":options}
+
+func ordinary_hours_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
+	var offer=ordinary_hours_offer(id)
+	if offer.is_empty() or not offer.get("options",[]).any(func(o):return o[1]==action_id):return {"ok":false,"message":"That response is not available at this site."}
+	var before=g.duplicate(true);var msg_before=last_message;var c=g.ordinaryHours;var text="";var pages:Array=[]
+	match action_id:
+		"start":
+			c.phase="collecting";pages=[ordinary_page("MERCER","officer","For once, let's start with the ordinary records. Someone has misplaced an office.",{"music_cue":"vestigia_staff"}),ordinary_page("VALE","vale","The reader still accepts the credential? That's important. Compare independent sources before we call it a room."),ordinary_page("MERCER","officer","No unsupervised passage. Speak to the clerk in Reception first.")]
+		"inspect":
+			c.records.append(id.trim_prefix("ordinary-"));text="Original preserved. Classify what this reading can actually prove."
+		"authorization","geometry","acceptance":
+			var record=id.trim_prefix("ordinary-")
+			if OrdinaryHours.CLASSIFICATION[record]!=action_id:return {"ok":false,"message":"The reading proves "+str(OrdinaryHours.CLASSIFICATION[record])+", not the other relationship. Nothing changed."}
+			c.classified.append(record)
+			if c.classified.size()==3:c.phase="ready";text="The three records are independent. Report to Vale at the control monitor in the Compatibility Lab."
+			else:text="Classification recorded. Preserve the other independent records."
+		"invalid_control":return {"ok":false,"message":"Vale: Not before we test the known room. A valid output is not proof of a valid procedure."}
+		"control":
+			c.control=true;c.phase="controlled";text="Control result matches the physical lab door. Verify the independent marker and ask the employee in Personnel & Training."
+		"consent":c.consent=true;text="The employee consents to a supervised test without entering or surrendering the card."
+		"refuse":return {"ok":false,"message":"Mercer: That's fine. No test until consent is clear."}
+		"marker":c.return_verified=true;text="The independent lamp stays lit with the portable designation panel disconnected."
+		"test":
+			if not c.consent or not c.return_verified:return {"ok":false,"message":"Stop. Verify the independent return marker and obtain the employee's consent first."}
+			c.phase="manifested";pages=[ordinary_page("VALE","vale","The ordinary control worked. Now the same instrument accepts the disputed designation."),{"speaker":"FIELD RECORD","role":"","text":"The disputed office appears. The independently measured corridor has not changed.","crisis_sequence":"office","music_cue":"vestigia_crisis"},ordinary_page("DISPLACED EMPLOYEE","","That's my desk. I can see my bag. Listen: the ventilation. That’s what it sounded like inside."),ordinary_page("MERCER","officer","Nobody crosses the line. The sight of your bag doesn't tell us whether that route is safe. Observe the manifestation beside the panel.")]
+		"separate_badge":c.badge_removed=true;text="The employee voluntarily sets the badge down. No personal property is surrendered."
+		"observe":c.response_observed=true;text="The manifestation follows the badge even though the employee is still standing in the same place."
+		"separate":
+			c.phase="resolved";c.resolution="separation";learn(OrdinaryHours.SPECIES,1);text="The response separates when the panel is isolated. The original office remains unknown; the corridor is safe."
+		"battle":
+			if not begin_battle(OrdinaryHours.SPECIES,"wild","Threshold Intersection",false,11):return {"ok":false,"message":"Recover your partners first."}
+			g.battle.ordinary_hours=true
+		"retreat":OrdinaryHours.retreat(c);text="The panel is disconnected. Verify the marker and consent again before restarting."
+		"close":
+			if g.credits>99999985:return {"ok":false,"message":"The case cannot be filed right now."}
+			c.phase="closed";c.reassigned=true;c.rewarded=true;g.credits+=15
+			pages=[ordinary_page("DISPLACED EMPLOYEE","","So I have a desk that exists now? I was starting to feel like the mistake.",{"music_cue":"ordinary_returned"}),ordinary_page("PERSONNEL CLERK","","A temporary assignment. Your earlier transfer stays attached as disputed evidence. You are not a clerical error."),ordinary_page("VALE","vale","The result is useful. It does not explain the original discrepancy. Both independent copies stay."),ordinary_page("MERCER","officer","The corridor is safe. Go home, on paid time. No obligation to give another interview."),ordinary_page("FIELD RECORD","","Ordinary Hours filed. +15 CR. The next ordinary field assignment awaits regional clearance.")]
+		"rao":
+			return {"ok":true,"kind":"dialogue","pages":[ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I wanted a test ordinary enough that we could recognize failure. A room designation and a reader that accepts it. Keep the output separate from the employee's name.",{"expression":"focused","music_cue":"vestigia_meridian"}),ordinary_page("VALE","vale","Reproducible under these conditions. Not a description of every doorway."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Good. Send technical readings when approved. I'll preserve mine independently. Neither of us should have to trust the other's conclusion.")],"message":"Independent review scheduled."}
+	if not save_case(path):g=before;last_message=msg_before;return {"ok":false,"message":"The change was not saved. The original state remains intact."}
+	if action_id=="battle":return {"ok":true,"kind":"battle"}
+	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+	note(text);return {"ok":true,"kind":"ordinaryHoursResult","id":id,"message":text}

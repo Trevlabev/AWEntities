@@ -1,0 +1,11 @@
+# Ordinary Hours / INTERSTITIUM first playable production increment
+
+Current live baseline was 2a7087d17fbc1f98a908ed3125b373005126dd91. Ordinary Hours is an interlude after the completed Episode Zero future entry, not Chapter One. A separate future regional chapter is reserved. No future author-only revelations are exposed.
+
+* VESTIGIA/FABULA: stronger existing mandatory Rao exchange (no physical Rao actor, no duplicate introduction), three native cinematic witness scenes for already earned contradictions. Independent trials do not imply a common cause.
+* INTERSTITIUM: canonical state owns the case, three independent record classifications, physical point admission, control, consent, return marker, supervised manifestation, retreat/real encounter or peaceful separation, case closure and once-only credit receipt. Existing maps/doors, battle engine, records, portable save schema and Episode Zero closure are retained. Returning from the test area disarms the controlled setup.
+* Actual new animated matched-pair corridor art and original portable tester, four supplied public evidence document illustrations. No restricted personal documents. The larger optional activity, dialogue and 30-document backlog remains for later qualification.
+* RESONANCE: existing narrative motifs used on actual crisis/communication events and original “Those Who Returned” as a finite cue on case closure. Source stereo WAV retained; Ogg Vorbis q4 with uniform −3 dB gain, −17.0 LUFS, −1.7 dBTP, 8.8 LU LRA; no invented loop. Technical playback qualification does not certify human musical audition.
+* Browser release generation uses the existing content-addressed progressive engine and preserves the graphics-recovery shell and reduced-graphics route. The exact compact title + deferred pack are checked against the native export and previous path inventory.
+
+Qualification: native full Episode Zero 1,223 checks; Ordinary Hours core 62 checks, real mutually exclusive resolutions, save/restore and retreat; actual scene integration 21 checks, finite cue playback, and UI 11 checks. See preserved release evidence for actual browser renders and additional regression checks. Physical Windows acceptance and independent human playtesting are not asserted.

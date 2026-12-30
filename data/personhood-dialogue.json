@@ -1075,7 +1075,7 @@
         {
           "speaker": "RECRUIT",
           "role": "recruit",
-          "text": "Rao wanted the trace. Why did you shut that down?",
+          "text": "Rao stopped her own trial. Why are you worried about sharing our reading?",
           "pose": "talk",
           "expression": "neutral",
           "music_cue": "vestigia_method"
@@ -1090,7 +1090,7 @@
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "She may be right about independent review. But a copy of a reading and access to a recruit aren't the same thing.",
+          "text": "She's right about separating custody. I still have to protect June. A copy of a reading and access to a person aren't the same thing.",
           "pose": "talk",
           "expression": "neutral"
         },
@@ -1104,7 +1104,7 @@
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "I'll argue for that. I'll also have to answer for the people in the room. I don't expect those decisions to be clean.",
+          "text": "I'll make sure the technical reading can be checked. And I'll ask June what she wants done with her information. Those are separate decisions.",
           "pose": "talk",
           "expression": "neutral"
         }
@@ -1139,7 +1139,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "The motel carried information without a transmitter. Our departure and the station's arrival disagreed. Those facts may be related. They are not yet an explanation.",
+          "text": "The motel produced a signal without its transmitter. The Astral and Meridian measurements disagree about destinations. These are separate observations, not a general explanation. But a contradiction can now affect where people go.",
           "pose": "talk",
           "expression": "neutral"
         },

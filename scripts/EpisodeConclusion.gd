@@ -15,10 +15,11 @@ static func pages(state)->Array:
  var rows=[
   {"speaker":"RHEA","role":"rhea","expression":"concern","pose":"concern","sceneAction":"rhea_closing","text":"Wait. The slip has your name. The date is tomorrow."},
   {"speaker":"RECRUIT","role":"recruit","expression":"concern","text":callback},
-  {"speaker":"VALE / COMMS","role":"vale","expression":"focused","pose":"talk","text":"We know when the paper printed. Its date doesn't agree. The record is evidence, not a prediction."},
-  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"Our independent instruments disagreed on a destination. If the discrepancy extends to time, the window to test it may be very narrow."},
+  {"speaker":"FIELD RECORD","role":"","text":"Printed today. Date field: Tomorrow. Original preserved.","crisis_sequence":"time","music_cue":"vestigia_tomorrow"},
+  {"speaker":"VALE / COMMS","role":"vale","expression":"focused","pose":"talk","text":"We watched the paper print today. The date says tomorrow. A route can disagree about where someone arrives; now a record disagrees about when. That is evidence, not a prediction."},
+  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"Our trial had two destinations. This is a new kind of disagreement. Send me the printing timestamp, not the recruit’s name. I want a comparison I can reproduce."},
   {"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"We're not sending a recruit through another doorway to see if a piece of paper was right. Preserve the record."},
-  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","text":"Closing the door won't make that record disappear, Mercer. Meridian still requests an independent review."},
+  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","text":"No one needs to cross a doorway to test this. Preserve the slip, leave its date alone. Tomorrow, compare it against an ordinary record that has no connection to your system."},
   {"speaker":"JUNE","role":"june","expression":"relieved","pose":"talk","sceneAction":"episode_june","text":"Whatever tomorrow is, today I'm here. Let's have that lunch."},
   {"speaker":"RHEA","role":"rhea","expression":"relieved","pose":"talk","sceneAction":"rhea_closing","text":"No one goes through another door alone. Not for a piece of paper."},
   {"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. June is home. The original signal remains unexplained. You may continue exploring."}]

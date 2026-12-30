@@ -1,0 +1,47 @@
+[
+  {
+    "asset": "assets/cinematic/illustrations/ordinary-office-control.webp",
+    "sha256": "d2505058c54fd0671906089edf93c5438ae6a64d3f162be51d06b4271564dd64",
+    "sourceDriveId": "17YraJBEqlUlDs1bsQk-aHIQqNtZ15QAI",
+    "sourceSHA256": "cc0862ed63914c6342d300a04fa6446a7feecb64d926496a5d915c096b70a45b",
+    "provenance": "Original generated for AWEntities; canonical production master retained in Drive."
+  },
+  {
+    "asset": "assets/cinematic/illustrations/ordinary-office-reveal.webp",
+    "sha256": "47de590298ea4aa005b32980417edd005b11f12596f71075d6e03377a23b7a2e",
+    "sourceDriveId": "1FmQEuuct2LxalZ0vi76ZpwX7Ij7oEglv",
+    "sourceSHA256": "082d8ac4ef04767f48e8e6fd1dde0b953e1cd1abdfc3a4135dac522e2dba2a7b",
+    "provenance": "Original generated for AWEntities; canonical production master retained in Drive."
+  },
+  {
+    "asset": "assets/world/dressing/ordinary-designation-panel.png",
+    "sha256": "be6d562304dc855b667cf89b19d1a3b6e4ac6421257f3d8ad3bacdd0173a7025",
+    "sourceDriveId": "1Bx8nv7Mumyv5-l-LrIkIYGxi13mK3tP6",
+    "sourceSHA256": "49923e82770a8dd4f679ce1ef381269ce31c46fb1dd0befbfd4beb6fc22ed9c4",
+    "provenance": "Original generated for AWEntities; canonical production master retained in Drive."
+  },
+  {
+    "asset": "assets/ui/evidence/ordinary-doc-001.png",
+    "sha256": "b963314634f1e46b1a903bfee5ca38e77df63588327a73690fcb9a63272a6bc9",
+    "sourceDriveId": "1bGxIECJ3-GBLsF8ozdUzFXyuXavA4f9V",
+    "provenance": "Founder-supplied INTERSTITIUM public evidence UI artwork; restricted records excluded."
+  },
+  {
+    "asset": "assets/ui/evidence/ordinary-doc-002.png",
+    "sha256": "1b5a2b348af73c10e3965b2198aea777ae080bde0f30464f29fae4f156dc97b4",
+    "sourceDriveId": "1bGxIECJ3-GBLsF8ozdUzFXyuXavA4f9V",
+    "provenance": "Founder-supplied INTERSTITIUM public evidence UI artwork; restricted records excluded."
+  },
+  {
+    "asset": "assets/ui/evidence/ordinary-doc-003.png",
+    "sha256": "54c49ddf5435fd23fe19e8c66815c1c582ad47403746f5c0248e85a08eb3762b",
+    "sourceDriveId": "1bGxIECJ3-GBLsF8ozdUzFXyuXavA4f9V",
+    "provenance": "Founder-supplied INTERSTITIUM public evidence UI artwork; restricted records excluded."
+  },
+  {
+    "asset": "assets/ui/evidence/ordinary-doc-004.png",
+    "sha256": "3cc1f667a22d7296ce09388ca46e16e16851223a55d30312e62058204eb0ad75",
+    "sourceDriveId": "1bGxIECJ3-GBLsF8ozdUzFXyuXavA4f9V",
+    "provenance": "Founder-supplied INTERSTITIUM public evidence UI artwork; restricted records excluded."
+  }
+]

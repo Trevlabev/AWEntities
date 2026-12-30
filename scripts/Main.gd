@@ -1150,6 +1150,7 @@ func refresh_field_objects():
 	DirectorateStaff.project(objects,state,reduced_scene_motion)
 	project_motel_noor(objects)
 	EpisodeConclusion.project(objects,state)
+	project_ordinary_hours(objects)
 	project_directorate_materials(objects)
 	if state.g.map=="expedition":
 		var dressing=world.get_node_or_null("FloorDetails/ArtDirection")
@@ -1534,6 +1535,8 @@ func toggle_guide():
 	save_presentation_preferences();refresh_hud()
 func current_field_objective()->String:
 	var m=state.g
+	if State.OrdinaryHours.gate(m) and m.map in ["reception","orientation","lab","operations"]:
+		return State.OrdinaryHours.objective(m)
 	var objective=state.room_objective()
 	if m.map in ["reception","orientation"]:
 		objective=state.attendance_objective() if not m.visited.has("lab") or m.orientationDebrief!=null else "Compatibility lab is east."
@@ -2428,6 +2431,8 @@ func handle(r:Dictionary):
 		"closingChoice":show_pages(r.pages,show_closing_choice)
 		"liminalMaraReport":show_pages(r.pages,func():finish_liminal_event("mara"))
 		"liminalHook":show_pages(r.pages,func():finish_liminal_event("hook"))
+		"ordinaryHours":show_ordinary_hours_panel(r)
+		"ordinaryHoursResult":show_ordinary_hours_panel(state.ordinary_hours_offer(str(r.id)),str(r.message))
 		"liminalAstralReturn":show_pages(r.pages,func():finish_liminal_event("astral_return"))
 		"liminalDebrief":show_pages(r.pages,func():finish_liminal_event("debrief"))
 		"liminalRadio":
@@ -3428,6 +3433,17 @@ func show_manifestation_reading(key:String):
 	if key=="switch-examine":
 		sub.size.x=186.0
 		Manifestation.portal_card(layer,Vector2(362,26),Vector2(104,101),reduced_scene_motion,1.25)
+# Authored crisis beats are full-frame actual artwork, not a new state owner.
+func show_crisis_page(p:Dictionary):
+	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;new_layer();layer.name="CrisisWitness"
+	var sequence=load("res://scripts/CrisisSequence.gd").new();layer.add_child(sequence)
+	sequence.configure(str(p.crisis_sequence),str(state.g.name),reduced_scene_motion)
+	var next=button("CONTINUE" if sequence.finished else "SKIP ANIMATION",Vector2(12,260),Vector2(456,23),func():
+		if not is_instance_valid(sequence):return
+		if not sequence.finished:sequence.finish_now();return
+		advance_page())
+	next.name="CrisisContinue";next.set_meta("preferred_focus",true);layer.add_child(next)
+	sequence.settled.connect(func():if is_instance_valid(next):next.text="CONTINUE";next.tooltip_text="Continue with the observed evidence")
 func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	modal=true;queue.clear();wanted_point={};new_layer()
 	layer.name="BureauSpeakerDialogue"
@@ -3520,6 +3536,8 @@ func advance_page():
 	var p=page_queue.pop_front()
 	set_recorded_training_hold(bool(p.get("pre_breach",false)))
 	request_narrative_music(str(p.get("music_cue","")))
+	if p.has("crisis_sequence"):
+		show_crisis_page(p);return
 	if p.has("record_id") and not state.institutional_record(str(p.record_id)).is_empty():
 		show_institutional_record(str(p.record_id),advance_page);return
 	apply_scene_beat(p)
@@ -4500,6 +4518,12 @@ func show_journal(mode:String="assignments"):
 	var sc=ScrollContainer.new();sc.name="DossierScroll";sc.position=Vector2(22,75);sc.size=Vector2(436,159);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=418;list.add_theme_constant_override("separation",5);sc.add_child(list)
 	if mode=="observations":
+		if State.OrdinaryHours.gate(state.g) and state.g.ordinaryHours.phase!="idle":
+			for id in state.g.ordinaryHours.records:
+				var txt={"transfer":"Original signature matches the approved transfer.","plan":"The two independent Facilities plans show the same wall.","access":"Access card accepted. Physical opening not established."}[id]
+				dossier_line(list,"ORDINARY HOURS / "+id.to_upper(),txt+("\nClassified: "+State.OrdinaryHours.CLASSIFICATION[id] if state.g.ordinaryHours.classified.has(id) else "\nClassification pending."),"archive-folio-directorate","OrdinaryRecord_"+id)
+			if state.g.ordinaryHours.phase=="closed":
+				dossier_line(list,"ORDINARY HOURS / RESOLUTION","Employee reassigned. Original evidence preserved. Containment outcome: "+str(state.g.ordinaryHours.resolution)+".","archive-folio-directorate","OrdinaryResolution")
 		for p in state.coherence.puzzles:
 			if state.g.coherence.findings.has(p.id):dossier_line(list,"FIELD STUDY / "+p.title,p.result,"",p.id)
 		for site in state.coherence.sites:
@@ -4538,6 +4562,8 @@ func show_journal(mode:String="assignments"):
 		var chapter=state.liminal_chapter_details()
 		if not chapter.is_empty():dossier_line(list,chapter.title,chapter.body,chapter.asset,"LiminalChapter")
 		if EpisodeConclusion.ready(state):
+			dossier_line(list,"ORDINARY HOURS / "+("FILED" if state.g.ordinaryHours.phase=="closed" else "DIRECTORATE ASSIGNMENT"),State.OrdinaryHours.objective(state.g),"archive-folio-directorate","OrdinaryHoursAssignment")
+			list.move_child(list.get_node("OrdinaryHoursAssignment"),0)
 			var review=button("REVIEW EPISODE ZERO CONCLUSION",Vector2.ZERO,Vector2(418,24),begin_episode_conclusion);review.custom_minimum_size.y=24;review.name="ReviewEpisodeConclusion";list.add_child(review)
 		var local_missing=state.flag("deployed") and state.g.map in ["road","motel","hall","guest04","guest08","guest12","thirteen"]
 		if not local_missing and chapter.is_empty():dossier_line(list,"EPISODE 0 / "+str(main.done)+"/"+str(main.total)+" · "+main.title.to_upper(),main.location+"\n"+main.description)
@@ -6299,3 +6325,57 @@ func refresh_research_packets(objects:Node):
 		if not (n.begins_with("Point_research-packet-") or n.begins_with("Marker_research-packet-") or n.begins_with("Point_vestigia-packet-") or n.begins_with("Marker_vestigia-packet-")):continue
 		var id=n.trim_prefix("Point_").trim_prefix("Marker_")
 		if not live.has(id):objects.remove_child(node);node.queue_free()
+
+
+# INTERSTITIUM: physical, state-projected interaction anchors; no map replacement.
+func project_ordinary_hours(objects:Node2D):
+	var seen={}
+	for p in state.field_points():
+		if not p.get("ordinary_hours",false):continue
+		var id=str(p.id);seen[id]=true
+		var sprite=objects.get_node_or_null("Point_"+id) as Sprite2D
+		if sprite==null:
+			sprite=Sprite2D.new();sprite.name="Point_"+id;sprite.texture=texture(str(p.asset));sprite.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			if sprite.texture==null:continue
+			sprite.position=foot(Vector2i(p.x,p.y));sprite.scale=Vector2.ONE*minf(float(p.width)/sprite.texture.get_width(),float(p.height)/sprite.texture.get_height())
+			sprite.offset=Vector2(0,-sprite.texture.get_height()*.5);sprite.set_meta("point",p);sprite.set_meta("ordinary_hours",true);objects.add_child(sprite)
+			if id=="ordinary-manifestation":
+				configure_creature_pose(sprite,State.OrdinaryHours.SPECIES)
+				if not reduced_scene_motion:
+					sprite.modulate.a=0.0;sprite.create_tween().tween_property(sprite,"modulate:a",1.0,.8)
+		sprite.visible=true
+	for child in objects.get_children():
+		if child.has_meta("ordinary_hours") and not seen.has(str(child.name).trim_prefix("Point_")):
+			objects.remove_child(child);child.queue_free()
+func show_ordinary_hours_panel(offer:Dictionary,feedback:String=""):
+	if offer.is_empty():close_panel();return
+	if offer.get("kind")=="dialogue":handle(offer);return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrdinaryHoursCase"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("ORDINARY HOURS / "+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))
+	var id=str(offer.id);var pt=state.field_points().filter(func(p):return str(p.id)==id)
+	if id=="ordinary-plan":
+		for i in range(2):
+			var draw=image(layer,texture("ordinary-doc-00"+str(3+i)),Vector2(20+i*73,50),Vector2(71,116));draw.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	elif id in ["ordinary-transfer","ordinary-access"]:
+		var draw=image(layer,texture("ordinary-doc-001" if id=="ordinary-transfer" else "ordinary-doc-002"),Vector2(20,49),Vector2(148,126));draw.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	elif not pt.is_empty():
+		var art=image(layer,texture(str(pt[0].asset)),Vector2(20,49),Vector2(148,126));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var sc=ScrollContainer.new();sc.position=Vector2(177,46);sc.size=Vector2(272,135);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var body=Label.new();body.text=str(offer.message)+("\n\n"+feedback if not feedback.is_empty() else "");body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
+	var opts=offer.get("options",[]).duplicate(true);opts.append(["LEAVE",""])
+	for i in range(opts.size()):
+		var action_id=str(opts[i][1]);var x=20+float(i%2)*222;var y=189+int(i/2)*27
+		var b=button(str(opts[i][0]),Vector2(x,y),Vector2(215,24),func():
+			if action_id.is_empty():close_panel();return
+			commit_ordinary_hours(id,action_id))
+		b.name="OrdinaryAction_"+action_id;b.set_meta("preferred_focus",i==0);layer.add_child(b)
+func commit_ordinary_hours(id:String,action_id:String):
+	var result=state.ordinary_hours_action(id,action_id)
+	if not result.get("ok",false):show_ordinary_hours_panel(state.ordinary_hours_offer(id),str(result.get("message","Conditions changed.")));return
+	close_panel();refresh_field_objects();refresh_hud()
+	if result.kind=="ordinaryHoursResult":
+		var next=state.ordinary_hours_offer(id)
+		if next.is_empty():show_panel("ORDINARY HOURS",str(result.message),[["CONTINUE",close_panel]])
+		else:show_ordinary_hours_panel(next,str(result.message))
+	else:handle(result)
