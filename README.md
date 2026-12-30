@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.113 Alpha / FIELD INTELLIGENCE
+
+[Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
+
+All sixty currently recoverable specimen documents now have individually authored observations and research proposals rather than repeated registry templates. Registered sections draw from actual field profiles, containment readiness, direct-exposure procedures and individually performed Interstice studies. Current realized lineage thresholds and specific individual-evidence requirements are displayed only through their original registration gate. Named boss encounters are explicitly distinct from evolution-based registration. Preserve all 151 identities, existing addenda, record access rules, artwork and packet placement; the 91 future records retain their original content. No combat or progression rule changes.
+
 # AWEntities: IRREGULAR — 0.112 Alpha / FIELD MATERIAL CULTURE
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)
