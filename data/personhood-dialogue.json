@@ -1160,6 +1160,40 @@
       ]
     },
     {
+      "id": "vesper_independent_test_review",
+      "role": "vale",
+      "points": [
+        "training",
+        "briefing"
+      ],
+      "guard": "meridian_review",
+      "label": "Review independent threshold footage",
+      "policy": "topic",
+      "pages": [
+        {
+          "speaker": "VALE",
+          "role": "vale",
+          "expression": "focused",
+          "illustration": "meridian-vale-mercer",
+          "text": "I kept the footage. See the two destinations? We still don't know why both were valid. But at least the recording can't tell us what we're supposed to believe."
+        },
+        {
+          "speaker": "FIELD RECORD",
+          "role": "",
+          "crisis_sequence": "independent",
+          "music_cue": "vestigia_crisis",
+          "text": "Archived independent threshold footage. The original readings are preserved."
+        },
+        {
+          "speaker": "ANIKA RAO / ARCHIVED COMMS",
+          "role": "rao",
+          "expression": "concern",
+          "illustration": "meridian-rao",
+          "text": "If our records ever disagree again, please don't replace one with the other. Keep both, even if you're certain mine is wrong."
+        }
+      ]
+    },
+    {
       "id": "vestigia_vale_survey",
       "role": "vale",
       "points": [

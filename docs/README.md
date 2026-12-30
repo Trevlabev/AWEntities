@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.119 Alpha / CONVERGENCE: RETAINED MOMENTS
+
+A witnessed retained image, animated future return record, and repeatable independent footage review for existing saves. Desktop packages remain 0.116.1 until next native installer release.
+
 # AWEntities: IRREGULAR — 0.118 Alpha / CONVERGENCE: TWO DESTINATIONS
 
 A mandatory animated threshold crisis, expanded Meridian characterization and evidence-driven Hingelet binding. Desktop packages remain 0.116.1 until next native installer release.

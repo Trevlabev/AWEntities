@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.119 Alpha / CONVERGENCE: RETAINED MOMENTS
+
+The Astral Gallery reveals a witnessed retained image of June across incompatible positions; the prologue finale physically prints the future-dated return record before revealing the player’s exact chosen name. Independently earned threshold footage can now be replayed from the Case File or Vale’s optional topic on existing completed saves. Reduced motion, skip and replay preserve the existing native case.
+
 # AWEntities: IRREGULAR — 0.118 Alpha / CONVERGENCE: TWO DESTINATIONS
 
 The mandatory Astral return now witnesses the independent threshold test in a new 7.5-second cinematic. Rao has a personal stake and a contested independent evidence strategy; the closing record and later Ordinary Hours exchange connect the crisis to human consequences. Hingelet address binding requires observed relational evidence and a genuine choice with failure feedback. Existing legacy rituals, authored routes, saves and rewards remain unchanged.

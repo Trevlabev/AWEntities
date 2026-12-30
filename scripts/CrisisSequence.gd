@@ -25,6 +25,7 @@ var record:Control
 var date:Label
 var bridge:TextureRect
 var independent_film:VideoStreamPlayer
+var retained_film:VideoStreamPlayer
 var kettle_origin:TextureRect
 var kettle_echo:TextureRect
 var reduction=false
@@ -88,6 +89,24 @@ func configure(which:String,subject:String,reduced:bool):
    result_note=Control.new();result_note.position=Vector2(10,196);result_note.size=Vector2(460,17);result_note.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(result_note)
    block(Vector2.ZERO,Vector2(460,16),Color("#101719e6"),result_note)
    text_box("BOTH SYSTEMS ACCEPT PASSAGE. THE ENDPOINTS DISAGREE.",Vector2(5,2),Vector2(450,13),10,PAPER,result_note)
+  "retained":
+   # The already-observed echo in the gallery: one moment, incompatible
+   # positions. This presentation cannot establish a new observation or route.
+   bridge=art("res://assets/cinematic/illustrations/crisis-retained-image.webp",Vector2(0,0),Vector2(480,270));bridge.name="RetainedImagePlate"
+   var path="res://assets/cinematics/meridian/retained-image.ogv"
+   if not reduced and ResourceLoader.exists(path):
+    var clip=load(path)
+    if clip is VideoStream:
+     retained_film=VideoStreamPlayer.new();retained_film.name="RetainedImageFilm";retained_film.stream=clip
+     retained_film.expand=true;retained_film.position=Vector2.ZERO;retained_film.size=Vector2(480,270);retained_film.mouse_filter=Control.MOUSE_FILTER_IGNORE
+     add_child(retained_film);retained_film.play()
+   block(Vector2.ZERO,Vector2(480,19),Color("#101719d9"))
+   text_box("ASTRAL GALLERY / RETAINED IMAGE",Vector2(10,4),Vector2(453,13),10,GOLD)
+   left_note=card(Vector2(10,215),Vector2(216,37),"OBSERVED","SAME MOMENT",GOLD)
+   right_note=card(Vector2(254,215),Vector2(216,37),"OBSERVED","TWO POSITIONS",COOL)
+   result_note=Control.new();result_note.position=Vector2(10,196);result_note.size=Vector2(460,17);result_note.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(result_note)
+   block(Vector2.ZERO,Vector2(460,16),Color("#101719e6"),result_note)
+   text_box("THE IMAGE REPEATS. IT DOES NOT RESPOND TO YOU.",Vector2(5,2),Vector2(450,13),10,PAPER,result_note)
   "office":
    bridge=art("res://assets/cinematic/illustrations/ordinary-office-reveal.webp",Vector2(0,12),Vector2(480,270));bridge.name="DisputedOfficeWindow"
    shader_material=ShaderMaterial.new();shader_material.shader=OfficeEffect;shader_material.set_shader_parameter("closed_wall",load("res://assets/cinematic/illustrations/ordinary-office-control.webp"));shader_material.set_shader_parameter("reduced",reduced);bridge.material=shader_material
@@ -110,7 +129,7 @@ func configure(which:String,subject:String,reduced:bool):
    status_text=text_box("Trace the returning object's relation…",Vector2(14,199),Vector2(450,17),12,PAPER)
    result_note=card(Vector2(13,219),Vector2(454,34),"FIELD OBSERVATION","The guardian responds to a stable boundary.",GOLD)
   "time":
-   var backdrop=art(PLATE,Vector2(0,12),Vector2(480,270));backdrop.modulate=Color(.36,.42,.46,1)
+   var backdrop=art("res://assets/cinematic/illustrations/crisis-record-printer.webp",Vector2(0,0),Vector2(480,270));backdrop.modulate=Color(.58,.58,.60,1)
    block(Vector2.ZERO,Vector2(480,24),Color("#101719f4"))
    text_box("FIELD OPERATIONS / RETURN ENTRY",Vector2(12,5),Vector2(453,15),12,GOLD)
    record=Control.new();record.position=Vector2(72,31);record.size=Vector2(336,202);record.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(record)
@@ -129,15 +148,15 @@ func configure(which:String,subject:String,reduced:bool):
  else:
   set_phase(0.0)
   movement=create_tween()
-  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 4.6).set_trans(Tween.TRANS_LINEAR)
+  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 4.6).set_trans(Tween.TRANS_LINEAR)
   movement.tween_callback(finish_now)
 
 func set_phase(v:float):
  phase=clampf(v,0.0,1.0)
  if shader_material!=null:shader_material.set_shader_parameter("progress",phase)
- if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage=="independent" else smoothstep(.0,.19,phase)
- if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage=="independent" else smoothstep(.45,.69,phase)
- if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage=="independent" else smoothstep(.71,.92,phase)
+ if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage in ["independent","retained"] else smoothstep(.0,.19,phase)
+ if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage in ["independent","retained"] else smoothstep(.45,.69,phase)
+ if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage in ["independent","retained"] else smoothstep(.71,.92,phase)
  if is_instance_valid(status_text):
   if phase>.68:status_text.text="Original record preserved. Do not correct the date." if stage=="time" else "Boundary stable. Observe before acting." if stage=="office" else "Both readings retained. Do not discard the disagreement."
   elif phase>.29:status_text.text="Compared with present date…" if stage=="time" else "Second reading persists. Rechecking…"
@@ -154,4 +173,5 @@ func finish_now():
  if finished:return
  if movement and movement.is_valid():movement.kill()
  if is_instance_valid(independent_film):independent_film.stop();independent_film.hide()
+ if is_instance_valid(retained_film):retained_film.stop();retained_film.hide()
  set_phase(1.0);finished=true;settled.emit()

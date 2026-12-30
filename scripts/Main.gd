@@ -4679,6 +4679,9 @@ func show_journal(mode:String="assignments"):
 		if not chapter.is_empty():dossier_line(list,chapter.title,chapter.body,chapter.asset,"LiminalChapter")
 		if State.AlderBasin.gate(state.g):
 			dossier_line(list,"ORDINARY THINGS / "+("FILED" if state.g.alderBasin.phase=="closed" else "ALDER BASIN"),State.AlderBasin.objective(state.g),"archive-folio-road","AlderAssignment")
+		if state.g.returnSpine.returned and state.g.liminalChapter.astral_return:
+			var witness=button("REVIEW INDEPENDENT THRESHOLD FOOTAGE",Vector2.ZERO,Vector2(418,24),func():
+				show_pages([{"speaker":"FIELD RECORD","role":"","crisis_sequence":"independent","music_cue":"vestigia_crisis","text":"Archived independent threshold footage. Original readings preserved."}],close_panel));witness.custom_minimum_size.y=24;witness.name="ReviewIndependentThreshold";list.add_child(witness)
 		if EpisodeConclusion.ready(state):
 			dossier_line(list,"ORDINARY HOURS / "+("FILED" if state.g.ordinaryHours.phase=="closed" else "DIRECTORATE ASSIGNMENT"),State.OrdinaryHours.objective(state.g),"archive-folio-directorate","OrdinaryHoursAssignment")
 			list.move_child(list.get_node("OrdinaryHoursAssignment"),0)
@@ -6245,6 +6248,13 @@ func show_episode_record():
 	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;new_layer();layer.name="EpisodeReturnRecord"
 	if state.g.map=="operations":apply_scene_beat({"sceneAction":"episode_record"})
 	rect(layer,Vector2.ZERO,Vector2(480,288),Color("#0b1018bd"))
+	var printer=image(layer,load("res://assets/cinematic/illustrations/crisis-record-printer.webp"),Vector2.ZERO,Vector2(480,270),true);printer.name="TemporalRecordBackdrop";printer.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;printer.modulate=Color(.42,.42,.45,1)
+	var film:VideoStreamPlayer
+	var path="res://assets/cinematics/meridian/temporal-record.ogv"
+	if not reduced_scene_motion and ResourceLoader.exists(path):
+		var source=load(path)
+		if source is VideoStream:
+			film=VideoStreamPlayer.new();film.name="TemporalRecordFilm";film.stream=source;film.expand=true;film.position=Vector2.ZERO;film.size=Vector2(480,270);film.mouse_filter=Control.MOUSE_FILTER_IGNORE;layer.add_child(film);film.play()
 	rect(layer,Vector2.ZERO,Vector2(480,35),Color("#10171fee"))
 	rect(layer,Vector2(0,34),Vector2(480,1),GOLD)
 	layer.add_child(label("EPISODE ZERO  /  FIELD OPERATIONS",Vector2(22,9),Vector2(436,20),13,GOLD))
@@ -6256,10 +6266,20 @@ func show_episode_record():
 	while subject_font>8 and face.get_string_size(subject_text,HORIZONTAL_ALIGNMENT_LEFT,-1,subject_font).x>173.0:subject_font-=1
 	var subject=label(subject_text,Vector2(136,63),Vector2(177,20),subject_font,Color("#152831"));subject.name="ReturnSubject";subject.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;subject.tooltip_text=result.subject;holder.add_child(subject)
 	var date=label(str(result.date),Vector2(136,106),Vector2(177,21),14,Color("#98372f"));date.name="ReturnDate";holder.add_child(date)
-	if not reduced_scene_motion:
+	if is_instance_valid(film):holder.modulate.a=0.0
+	elif not reduced_scene_motion:
 		holder.modulate.a=0.0;holder.position.y+=11
 		var motion=holder.create_tween().set_parallel(true);motion.tween_property(holder,"modulate:a",1.0,.55);motion.tween_property(holder,"position:y",40.0,.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	var proceed=button("READ RETURN ENTRY",Vector2(23,252),Vector2(286,25),show_episode_pages);proceed.name="ReadEpisodeEntry";proceed.set_meta("preferred_focus",true);layer.add_child(proceed)
+	var settle=func():
+		if not is_instance_valid(holder):return
+		if is_instance_valid(film):film.stop();film.hide()
+		holder.modulate.a=1.0
+		var b=layer.get_node_or_null("ReadEpisodeEntry") if is_instance_valid(layer) else null
+		if b is Button:b.text="READ RETURN ENTRY";b.tooltip_text="Read the original printed record"
+	var proceed=button("SKIP PRINTING" if is_instance_valid(film) else "READ RETURN ENTRY",Vector2(23,252),Vector2(286,25),func():
+		if is_instance_valid(film) and film.visible:settle.call();return
+		show_episode_pages());proceed.name="ReadEpisodeEntry";proceed.set_meta("preferred_focus",true);layer.add_child(proceed)
+	if is_instance_valid(film):film.finished.connect(settle)
 	var skip=button("SKIP TO CONCLUSION",Vector2(316,252),Vector2(141,25),show_episode_summary);skip.name="SkipToEpisodeConclusion";layer.add_child(skip)
 func show_episode_pages():
 	var pages=EpisodeConclusion.pages(state)
