@@ -39,7 +39,9 @@
       "dark_lost_property": 9,
       "dark_station": 10,
       "dark_signal_house": 10,
-      "dark_platform": 10
+      "dark_platform": 10,
+      "alder_town": 11,
+      "alder_habitat": 12
     },
     "stage_bonus": 1,
     "xp_bonus_divisor": 2,

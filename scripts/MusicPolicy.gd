@@ -3,6 +3,7 @@ extends RefCounted
 const FINITE_CONTEXT=["vestigia_crisis", "vestigia_meridian", "vestigia_method", "vestigia_tomorrow", "vestigia_memorial", "vestigia_missing", "vestigia_staff", "vestigia_vale", "vestigia_mercer", "vestigia_june","ordinary_returned"]
 const ONE_SHOTS=["victory","acquire","manifestation","ending","return","channel_zero_reveal","phantaxis_reveal","broadcastor_reveal"]
 const FALLBACK={
+	"alder_basin":"stability",
 	"starter":"hq","stability":"hq","architecture":"restricted","research":"restricted",
 	"revelation":"restricted","rival_theme":"hq","astral":"restricted","astral_wild":"wild",
 	"intelligence":"astral","unobservable":"astral","astral_guardian":"boss","return":"restricted",
@@ -15,6 +16,8 @@ static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
 		"interstice":return "interstice"
 		"reception","orientation","operations","expedition":return "hq"
 		"lab":return "hq" if has_partner else "starter"
+		"alder_town":return "alder_basin"
+		"alder_habitat":return "alder_basin"
 		"archive":return "research"
 		"annex":return "architecture"
 		"astral","astral_approach":return "astral"

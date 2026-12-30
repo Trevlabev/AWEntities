@@ -3110,8 +3110,8 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
-    "auditionStatus": "technical analysis; musical audition pending",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
+    "auditionStatus": "Native finite cue playback tested in 0.115; human musical audition pending.",
     "processing": "Stereo 48 kHz original PCM to Ogg Vorbis q4 with uniform -3 dB gain; no cuts or looping; original above 0 dBTP reduced for headroom.",
     "credit": "RESONANCE — GreenKappa Labs",
     "distribution": "Founder-supplied original music for AWEntities integration.",
@@ -3119,5 +3119,70 @@
     "runtimeLUFS": -17.0,
     "runtimeTruePeakDbTP": -1.7,
     "runtimeLoudnessRangeLU": 8.8
+  },
+  {
+    "source": {
+      "filename": "Beyond-Stillwater.wav",
+      "sha256": "644df98ff683a4e41920370d5635a2c7da82283a7997deeccd3a0a1bb0c2b4e7",
+      "size": 51165042,
+      "driveFileId": "1F2yB-odiKvioLa2T4WsYn3T3sDsbuWN8"
+    },
+    "sourceLUFS": -13.95,
+    "sourceTruePeak": 0.81,
+    "sourceLRA": 6.3,
+    "sampleClippedCount": 97,
+    "rate": 48000,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "bits": 16,
+    "sourceDuration": 264.07466666666664,
+    "originalPreserved": true,
+    "sha256": "00e9800d8124ac3e51197ec033a65918a6788407ab0180ca65c9761d31d8dd69",
+    "runtimeBytes": 4071513,
+    "runtimeSamples": 11760000,
+    "runtimeDuration": 245.0,
+    "runtimeLUFS": -17.92,
+    "runtimeTruePeak": -3.34,
+    "runtimeLRA": 5.8,
+    "gainDb": -4.050000000000001,
+    "loop": {
+      "enabled": true,
+      "startSample": 868800,
+      "endSample": 11760000,
+      "startSec": 18.1,
+      "endSec": 245.0,
+      "crossfadeSamples": 11520,
+      "featureMismatchScore": 0.1795024974986697,
+      "decodedSeamDelta": 0.00045117735862731934,
+      "local99thAdjacentDelta": 0.02007594145834446,
+      "signalContinuityVerified": true,
+      "loopVerified": true,
+      "scope": "Three actual browser OfflineAudioContext complete cycles and native playback policy; technical continuity verified, human musical audition pending",
+      "browserEvidence": {
+        "key": "alder_basin",
+        "period": 10891200,
+        "cycles": 3,
+        "duration": 226.9,
+        "maxRepeatError": 0,
+        "seamMax": 0.0003182440996170044,
+        "rms": [
+          0.10472161826487264,
+          0.10472161826487264,
+          0.10472161826487264
+        ],
+        "sourceRate": 48000,
+        "sourceChannels": 2,
+        "passed": true
+      }
+    },
+    "auditionStatus": "Actual regional MusicPolicy and AudioStreamOggVorbis loop bounds tested by native UI QA; human musical audition pending.",
+    "id": "AWE-OST-ALDER-01",
+    "key": "alder_basin",
+    "title": "Beyond Stillwater",
+    "status": "PLAYBACK_VERIFIED",
+    "asset": "alder_basin.ogg",
+    "credit": "RESONANCE — GreenKappa Labs",
+    "distribution": "Founder-supplied original music, authorized integration",
+    "scope": "Alder Basin regional exploration"
   }
 ]

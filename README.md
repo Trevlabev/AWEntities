@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.116 Alpha / ORDINARY THINGS
+
+Chapter One opens Alder Basin: an inhabited orchard lane, old orchard habitat, Theo Bell and Elsie Hudson, evidence-based comparison, an authored manifestation sequence and alternate ecological dispositions. Existing Episode Zero and Ordinary Hours saves remain valid. Original RESONANCE track Beyond Stillwater is the regional exploration music.
+
 # AWEntities: IRREGULAR — 0.115 Alpha / ORDINARY HOURS
 
 [Play Episode Zero in your browser](https://awentities.online/play.html) · [Project site](https://awentities.online/)

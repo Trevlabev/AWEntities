@@ -723,7 +723,7 @@ func load_map():
 	shown_map=state.g.map
 	walk_active=false;walk_idle_time=0.0;walk_frame=0;staff_patrol_clock=0.0
 	field_specimens.clear();interstice_occupants.clear();interstice_roster_signature=""
-	if field_stage<0:camera.zoom=Vector2(1.68,1.68) if (state.g.map in ["road","clearing","expedition","listening_gorge","interstice"] or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_")) else Vector2(2,2)
+	if field_stage<0:camera.zoom=Vector2(1.68,1.68) if (state.g.map in ["road","clearing","expedition","listening_gorge","interstice","alder_town","alder_habitat"] or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_")) else Vector2(2,2)
 	idle_field.clear()
 	var m_data=state.map_data()
 	var atmosphere=LivingAtmosphere.new();atmosphere.configure(art_profiles.get(state.g.map,{}),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion);world.add_child(atmosphere)
@@ -1151,6 +1151,7 @@ func refresh_field_objects():
 	project_motel_noor(objects)
 	EpisodeConclusion.project(objects,state)
 	project_ordinary_hours(objects)
+	project_alder_basin(objects)
 	project_directorate_materials(objects)
 	if state.g.map=="expedition":
 		var dressing=world.get_node_or_null("FloorDetails/ArtDirection")
@@ -1535,6 +1536,7 @@ func toggle_guide():
 	save_presentation_preferences();refresh_hud()
 func current_field_objective()->String:
 	var m=state.g
+	if m.map in State.AlderBasin.MAPS or State.AlderBasin.active(m) or (State.AlderBasin.gate(m) and m.ordinaryHours.phase=="closed" and m.alderBasin.phase=="idle"):return State.AlderBasin.objective(m)
 	if State.OrdinaryHours.gate(m) and m.map in ["reception","orientation","lab","operations"]:
 		return State.OrdinaryHours.objective(m)
 	var objective=state.room_objective()
@@ -1665,7 +1667,7 @@ func play_coherence_sound(key:String,fallback:String="",quiet:bool=false):
 	action_audio.stream=clip;action_audio.volume_db=effects_volume_db-(14.0 if quiet else 6.0);action_audio.play();action_audio.stream_paused=audio_suspended
 func refresh_ambience():
 	if not is_instance_valid(ambience):return
-	var key="ambient-pines" if state.g.map in ["road","clearing"] else "ambient-motel" if state.g.map in ["motel","hall","guest04","guest08","guest12","thirteen"] else "ambient-astral" if str(state.g.map).begins_with("astral") else "ambient-motel" if str(state.g.map).begins_with("dark_") else ""
+	var key="ambient-pines" if state.g.map in ["road","clearing","alder_town","alder_habitat"] else "ambient-motel" if state.g.map in ["motel","hall","guest04","guest08","guest12","thirteen"] else "ambient-astral" if str(state.g.map).begins_with("astral") else "ambient-motel" if str(state.g.map).begins_with("dark_") else ""
 	if state.g.battle!=null:key=""
 	var bed_key=CoherencePresentation.bed_for_map(str(state.g.map),state.g.battle!=null)
 	var resolved_key="coherence:"+bed_key if not bed_key.is_empty() else key
@@ -2431,6 +2433,8 @@ func handle(r:Dictionary):
 		"closingChoice":show_pages(r.pages,show_closing_choice)
 		"liminalMaraReport":show_pages(r.pages,func():finish_liminal_event("mara"))
 		"liminalHook":show_pages(r.pages,func():finish_liminal_event("hook"))
+		"alderCase":show_alder_case(r)
+		"alderResult":show_alder_case(state.alder_offer(str(r.id)),str(r.message))
 		"ordinaryHours":show_ordinary_hours_panel(r)
 		"ordinaryHoursResult":show_ordinary_hours_panel(state.ordinary_hours_offer(str(r.id)),str(r.message))
 		"liminalAstralReturn":show_pages(r.pages,func():finish_liminal_event("astral_return"))
@@ -4518,6 +4522,11 @@ func show_journal(mode:String="assignments"):
 	var sc=ScrollContainer.new();sc.name="DossierScroll";sc.position=Vector2(22,75);sc.size=Vector2(436,159);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=418;list.add_theme_constant_override("separation",5);sc.add_child(list)
 	if mode=="observations":
+		if State.AlderBasin.admitted(state.g):
+			for id in state.g.alderBasin.records:
+				var texts={"receipt":"Voluntary household transfer recorded.","old_address":"Former threshold survives without the house.","current_address":"Resident has since moved. Ownership and location differ."}
+				dossier_line(list,"ALDER BASIN / "+str(id).replace("_"," ").to_upper(),str(texts[id]),"archive-folio-road","AlderRecord_"+str(id))
+			if state.g.alderBasin.phase=="closed":dossier_line(list,"ORDINARY THINGS / FILED","Disposition: "+str(state.g.alderBasin.disposition)+". The resident retains her property. Independent contact: "+("recorded" if state.g.alderBasin.contact else "not requested"),"archive-folio-road","AlderFiled")
 		if State.OrdinaryHours.gate(state.g) and state.g.ordinaryHours.phase!="idle":
 			for id in state.g.ordinaryHours.records:
 				var txt={"transfer":"Original signature matches the approved transfer.","plan":"The two independent Facilities plans show the same wall.","access":"Access card accepted. Physical opening not established."}[id]
@@ -4561,6 +4570,8 @@ func show_journal(mode:String="assignments"):
 		var main=state.main_assignment()
 		var chapter=state.liminal_chapter_details()
 		if not chapter.is_empty():dossier_line(list,chapter.title,chapter.body,chapter.asset,"LiminalChapter")
+		if State.AlderBasin.gate(state.g):
+			dossier_line(list,"ORDINARY THINGS / "+("FILED" if state.g.alderBasin.phase=="closed" else "ALDER BASIN"),State.AlderBasin.objective(state.g),"archive-folio-road","AlderAssignment")
 		if EpisodeConclusion.ready(state):
 			dossier_line(list,"ORDINARY HOURS / "+("FILED" if state.g.ordinaryHours.phase=="closed" else "DIRECTORATE ASSIGNMENT"),State.OrdinaryHours.objective(state.g),"archive-folio-directorate","OrdinaryHoursAssignment")
 			list.move_child(list.get_node("OrdinaryHoursAssignment"),0)
@@ -6378,4 +6389,67 @@ func commit_ordinary_hours(id:String,action_id:String):
 		var next=state.ordinary_hours_offer(id)
 		if next.is_empty():show_panel("ORDINARY HOURS",str(result.message),[["CONTINUE",close_panel]])
 		else:show_ordinary_hours_panel(next,str(result.message))
+	else:handle(result)
+
+func project_alder_basin(objects:Node2D):
+	var dynamic=objects.get_node_or_null("Point_alder-assignment") as Sprite2D
+	var pts=state.field_points().filter(func(p):return str(p.id).begins_with("alder-"))
+	var ids=pts.map(func(p):return p.id)
+	if pts.any(func(p):return p.id=="alder-assignment"):
+		var p=pts.filter(func(q):return q.id=="alder-assignment")[0]
+		if dynamic==null:
+			dynamic=Sprite2D.new();dynamic.name="Point_alder-assignment";dynamic.texture=texture(p.asset);dynamic.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;dynamic.position=foot(Vector2i(p.x,p.y));dynamic.scale=Vector2.ONE*minf(27.0/dynamic.texture.get_width(),23.0/dynamic.texture.get_height());dynamic.offset=Vector2(0,-dynamic.texture.get_height()*.5);objects.add_child(dynamic)
+		dynamic.set_meta("point",p);dynamic.visible=true
+	elif dynamic!=null:dynamic.visible=false
+	if state.g.map not in State.AlderBasin.MAPS:return
+	for p in state.map_data().points:
+		if not str(p.id).begins_with("alder-"):continue
+		var n=objects.get_node_or_null("Point_"+p.id) as Sprite2D
+		var mark=objects.get_node_or_null("Marker_"+p.id)
+		if n!=null:
+			n.visible=p.id in ids
+			if p.id=="alder-guardian" and n.visible and not n.has_meta("alder_pose"):
+				configure_creature_pose(n,State.AlderBasin.GUARDIAN);n.set_meta("alder_pose",true)
+			if p.id in ["alder-theo","alder-resident"]:
+				n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		if mark!=null:mark.visible=p.id in ids
+	var settled=objects.get_node_or_null("AlderSettledGuardian") as Sprite2D
+	if state.g.map=="alder_habitat" and state.g.alderBasin.disposition=="relocated":
+		if settled==null:
+			settled=Sprite2D.new();settled.name="AlderSettledGuardian";settled.texture=texture(State.AlderBasin.GUARDIAN+"-front");settled.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;settled.position=foot(Vector2i(18,10));settled.scale=Vector2.ONE*32.0/settled.texture.get_height();settled.offset=Vector2(0,-settled.texture.get_height()*.5);objects.add_child(settled);configure_creature_pose(settled,State.AlderBasin.GUARDIAN)
+		settled.visible=true
+	elif settled!=null:settled.visible=false
+
+func show_alder_case(offer:Dictionary,feedback:String=""):
+	if offer.is_empty():close_panel();return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlderCase"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("ORDINARY THINGS / "+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))
+	var id=str(offer.id);var role=str(offer.role);var pts=state.field_points().filter(func(p):return str(p.id)==id);var art=speaker_portrait(role)
+	if art==null and not pts.is_empty():art=texture(str(pts[0].asset))
+	if art!=null:
+		var view=image(layer,art,Vector2(20,46),Vector2(148,136));view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var sc=ScrollContainer.new();sc.position=Vector2(177,46);sc.size=Vector2(272,135);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var body=Label.new();body.text=str(offer.message)+("\n\n"+feedback if not feedback.is_empty() else "");body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
+	var opts=offer.get("options",[]).duplicate(true);opts.append(["LEAVE",""])
+	for i in range(opts.size()):
+		var action_id=str(opts[i][1]);var x=20+float(i%2)*222;var y=189+int(i/2)*27
+		var b=button(str(opts[i][0]),Vector2(x,y),Vector2(215,24),func():
+			if action_id.is_empty():close_panel();return
+			commit_alder_case(id,action_id))
+		b.name="AlderAction_"+action_id;b.set_meta("preferred_focus",i==0);layer.add_child(b)
+
+func commit_alder_case(id:String,action_id:String):
+	var previous=str(state.g.map)
+	var result=state.alder_action(id,action_id)
+	if not result.get("ok",false):show_alder_case(state.alder_offer(id),str(result.get("message","Conditions changed.")));return
+	close_panel()
+	if previous!=state.g.map:
+		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
+	else:refresh_field_objects()
+	refresh_hud()
+	if result.kind=="alderResult":
+		var next=state.alder_offer(id)
+		if next.is_empty():show_panel("ORDINARY THINGS",str(result.message),[["CONTINUE",close_panel]])
+		else:show_alder_case(next,str(result.message))
 	else:handle(result)

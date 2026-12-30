@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.116 Alpha / ORDINARY THINGS
+
+Chapter One, the Alder Basin investigation, original regional music, and revised landing page.
+
+# AWEntities: IRREGULAR — 0.115 Alpha / ORDINARY HOURS
+
+Animated destination/time contradictions, expanded Meridian exchange, and an optional playable post-Episode Zero interlude.
+
 # AWEntities: IRREGULAR — 0.115 Alpha / ORDINARY HOURS
 
 Animated destination/time contradictions, expanded Meridian exchange, and an optional playable post-Episode Zero interlude.

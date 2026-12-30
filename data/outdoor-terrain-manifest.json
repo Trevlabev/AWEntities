@@ -21,6 +21,30 @@
       ],
       "seed": 3082027,
       "referenceMaskSha256": "1499b8e4cc19697091fa8004adb0403e7db5ca3adb5358177dfc1e9c9906d586"
+    },
+    {
+      "map": "alder_town",
+      "asset": "assets/world/dressing/outdoor-alder_town.webp",
+      "sha256": "7b1f4fae71afa6cf7f23ff3d6778600680f4779dce47c51b8ee677b394109441",
+      "dimensions": [
+        1536,
+        960
+      ],
+      "seed": 3082026,
+      "source": "original terrain tile art + deterministic organic blend",
+      "referenceMaskSha256": "80cc29d85bcd1e4f0d527fca74a215e66f66c27856204bf5eb81a1846ae26d96"
+    },
+    {
+      "map": "alder_habitat",
+      "asset": "assets/world/dressing/outdoor-alder_habitat.webp",
+      "sha256": "308ed2db7069bcbdb49cf0df00033c5804a8bcb29342bcb64eb9d290e5486d21",
+      "dimensions": [
+        1632,
+        1152
+      ],
+      "seed": 3082027,
+      "source": "original terrain tile art + deterministic organic blend",
+      "referenceMaskSha256": "3d1a838fd3df5c66468657c85c4500f2d48d24cd0d444f1f3dd3d157921b87b6"
     }
   ],
   "authority": "presentation-only; original tile and walk data unchanged"

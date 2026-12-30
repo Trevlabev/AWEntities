@@ -1,0 +1,16 @@
+{
+  "key": "alder_basin",
+  "period": 10891200,
+  "cycles": 3,
+  "duration": 226.9,
+  "maxRepeatError": 0,
+  "seamMax": 0.0003182440996170044,
+  "rms": [
+    0.10472161826487264,
+    0.10472161826487264,
+    0.10472161826487264
+  ],
+  "sourceRate": 48000,
+  "sourceChannels": 2,
+  "passed": true
+}

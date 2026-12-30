@@ -2264,5 +2264,29 @@
     "atmosphere": "dust",
     "battle": "dark",
     "floor": "dark-signal-house"
+  },
+  "alder_town": {
+    "label": "ALDER BASIN / ORCHARD LANE",
+    "ink": "#cbb58a",
+    "tint": "#a6b3a0",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [],
+    "atmosphere": "",
+    "battle": "clearing",
+    "floor": ""
+  },
+  "alder_habitat": {
+    "label": "ALDER BASIN / OLD ORCHARD",
+    "ink": "#cbb58a",
+    "tint": "#a6b3a0",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [],
+    "atmosphere": "",
+    "battle": "clearing",
+    "floor": ""
   }
 }

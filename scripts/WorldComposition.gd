@@ -295,7 +295,7 @@ func gap(y:int,x:int)->bool:
 		if orientation_for(region,d,area)=="east" and x==int(area.width)-1 and absi(y-int(d.y))==0:return true
 	return false
 func _draw():
-	if area.is_empty() or region.begins_with("astral") or region.begins_with("dark_") or region=="expedition" or region in ["road","clearing","listening_gorge"]:return
+	if area.is_empty() or region.begins_with("astral") or region.begins_with("dark_") or region=="expedition" or region in ["road","clearing","listening_gorge","alder_town","alder_habitat"]:return
 	var w=float(area.width)*CELL;var h=float(area.height)*CELL
 	var warm=theme_family=="motel"
 	var dark=Color("#1a1e1e") if warm else Color("#151e22")

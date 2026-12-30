@@ -2,7 +2,7 @@
 Collision, doors, points and tile topology remain the existing reference authority.
 """
 from pathlib import Path
-import json, hashlib
+import json, hashlib, sys
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates, distance_transform_edt
@@ -30,7 +30,8 @@ def texture(kind,rng,h,w):
         for x in range(0,w+tile,tile):
             alt[y:y+tile,x:x+tile]=src[rng.integers(0,4)]
     return result*.84+alt[tile//2:tile//2+h,tile//2:tile//2+w]*.16
-for idx,id in enumerate(['road','clearing']):
+requested=sys.argv[1:] or ['road','clearing']
+for idx,id in enumerate(requested):
     m=maps[id];w,h=m['width']*tile,m['height']*tile
     kinds=np.array([t.split('-')[1] for t in m['tiles']]).reshape(m['height'],m['width'])
     rng=np.random.default_rng(3082026+idx); yy,xx=np.indices((h,w),dtype=np.float32)
@@ -61,7 +62,7 @@ for idx,id in enumerate(['road','clearing']):
     rgb=np.sum(np.stack(layers)*ws[:,:,:,None],axis=0)
     rgb*=np.clip(1+broad[:,:,None]*.28+medium[:,:,None]*.16+fine[:,:,None]*.08,.68,1.27)
     if 'water' in masks:
-        water=masks['water'].astype(bool);wood=masks['wood'].astype(bool)
+        water=masks['water'].astype(bool);wood=masks.get('wood',np.zeros((h,w),dtype=np.float32)).astype(bool)
         # Shore highlights and deepening below banks add depth without inventing paths.
         distance=distance_transform_edt(water)
         edge=(np.exp(-distance/7)*water)[:,:,None]
@@ -81,4 +82,7 @@ for idx,id in enumerate(['road','clearing']):
     name=f'outdoor-{id}.webp'; p=OUT/name
     Image.fromarray(np.clip(rgb,0,255).astype(np.uint8),'RGB').save(p,'WEBP',quality=95,method=6)
     records.append({'map':id,'asset':f'assets/world/dressing/{name}','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'dimensions':[w,h],'seed':3082026+idx,'source':'original terrain tile art + deterministic organic blend','referenceMaskSha256':hashlib.sha256(json.dumps(m['walk'],separators=(',',':')).encode()).hexdigest()})
-(ROOT/'data/outdoor-terrain-manifest.json').write_text(json.dumps({'assets':records,'authority':'presentation-only; original tile and walk data unchanged'},indent=2)+'\n')
+manifest=ROOT/'data/outdoor-terrain-manifest.json'
+prior=json.loads(manifest.read_text())['assets'] if manifest.exists() and len(sys.argv)>1 else []
+prior=[r for r in prior if r['map'] not in requested]
+manifest.write_text(json.dumps({'assets':prior+records,'authority':'presentation-only; original tile and walk data unchanged'},indent=2)+'\n')

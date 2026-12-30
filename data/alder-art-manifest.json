@@ -1,0 +1,94 @@
+{
+  "assets": [
+    {
+      "runtime": "assets/world/dressing/alder-house.png",
+      "master": "exec-1150af9d-fffb-48ee-96fd-b9bd94f17e9f.png",
+      "sha256": "95c47c6af6ba6f29976d4cd852925963a21965970af8df959485c31f0465d846",
+      "masterSHA256": "34244a79c2548214f7334dc6c5595e2d49767ae7070a7c75fbb42c1a6ce2571b",
+      "dimensions": [
+        768,
+        643
+      ],
+      "source": "original commissioned for Alder Basin, no external franchise art"
+    },
+    {
+      "runtime": "assets/world/dressing/alder-foundation.png",
+      "master": "exec-73204a74-9bd2-44d9-891b-47895bd4c734.png",
+      "sha256": "9ea4d81d80d6720ef063c171b7ea472572c7e08249a8642485eba862bd7009a8",
+      "masterSHA256": "73d6edef01e56c20a25a8b143b1ead3f73bf8d529fd1f9a3509df8d4939f9c30",
+      "dimensions": [
+        640,
+        254
+      ],
+      "source": "original commissioned for Alder Basin, no external franchise art"
+    },
+    {
+      "runtime": "assets/world/dressing/alder-kettle.png",
+      "master": "exec-f1b6e985-3482-4b4e-bfb8-42a1fe1576d4.png",
+      "sha256": "0b556987962413dbc2b083f05c8c809dc29b4211b0e870e1c5ebd787ef81fa26",
+      "masterSHA256": "12c8450101c5104b5f0201ef1e78b233a1b227d2a8e68ea35f9ab07435a57bc1",
+      "dimensions": [
+        395,
+        416
+      ],
+      "source": "original commissioned for Alder Basin, no external franchise art"
+    },
+    {
+      "runtime": "assets/cinematic/portraits/theo.webp",
+      "master": "exec-4c79dbde-7a61-47b7-8f97-ba0282dbce70.png",
+      "sha256": "b4d5f915516c446bdaa511d69ae9b35f94b4a1c50938bf4b579cae2d634e2879",
+      "masterSHA256": "b9b761a7c40f0d73efd8c11ec911305b2cb4e34d03c857c7638ab0a8ba63caf9",
+      "dimensions": [
+        584,
+        640
+      ],
+      "source": "original commissioned for Alder Basin, no external franchise art"
+    },
+    {
+      "runtime": "assets/sprites/map-theo.png",
+      "master": "exec-e07a90ce-6c30-4d69-9015-9afa3f1b5b8e.png",
+      "sha256": "d550813f65172061de780a77195dd3d738b32ef72797cc0149a70398fdb7e64f",
+      "masterSHA256": "30fde3e8cdead3dd3bd238d3530c8c8990a7673142984880a0edf1475afb355a",
+      "dimensions": [
+        76,
+        192
+      ],
+      "source": "original commissioned for Alder Basin, no external franchise art"
+    },
+    {
+      "runtime": "assets/cinematic/portraits/elsie.webp",
+      "master": "exec-85f168d1-4b80-46e2-9f14-a70be6e578e0.png",
+      "sha256": "68ed10fba3d0f0b2fa520aec8ff6e737035c4c77da81b7a354ef86b5fa967b9d",
+      "masterSHA256": "0b9b6103f4f9e50911b2e147d7f66f2ba3885a50f43417cbc9e374968649c10e",
+      "dimensions": [
+        562,
+        640
+      ],
+      "source": "original commissioned for Alder Basin, no external franchise art"
+    },
+    {
+      "runtime": "assets/sprites/map-elsie.png",
+      "master": "exec-85f168d1-4b80-46e2-9f14-a70be6e578e0.png",
+      "sha256": "238a98a68051e27987500fc5c564bb5ed34a63bea4231ebb82d5c83889562445",
+      "masterSHA256": "0b9b6103f4f9e50911b2e147d7f66f2ba3885a50f43417cbc9e374968649c10e",
+      "dimensions": [
+        79,
+        192
+      ],
+      "source": "original commissioned for Alder Basin, no external franchise art"
+    },
+    {
+      "runtime": "assets/cinematic/illustrations/alder-orchard.webp",
+      "master": "exec-712a74dc-d45c-4b4d-b148-719b873a38d0.png",
+      "sha256": "7a32334eecd6042963f86c416f2be9e642dee4afb5da3f64d4b7459bb241d3d4",
+      "masterSHA256": "22b9629161f24aee3605ec95dd58c111c432240fca43b29d7388c0a48348ef1e",
+      "dimensions": [
+        1472,
+        828
+      ],
+      "source": "original commissioned for Alder Basin, no external franchise art"
+    }
+  ],
+  "authority": "Chapter 01 Ordinary Things / original generated master sources archived, derivative exports only",
+  "masterArchiveSha256": "ec6de687d5f146457d7306a21d481a4b8720e8c776d6e2895350283bbc5f312e"
+}

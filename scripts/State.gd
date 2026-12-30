@@ -5,6 +5,7 @@ const SpecimenArchive=preload("res://scripts/SpecimenArchive.gd")
 var dossier_definition:Dictionary={}
 const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
 const OrdinaryHours=preload("res://scripts/OrdinaryHours.gd")
+const AlderBasin=preload("res://scripts/AlderBasin.gd")
 var personhood_definition:Dictionary={}
 const CoherenceLedger=preload("res://coherence/COHERENCE_HANDOFF/runtime/CoherenceLedger.gd")
 var coherence=CoherenceLedger.new()
@@ -176,6 +177,7 @@ func new_case():
 	g = data.initial.duplicate(true)
 	g.coherence=CoherenceLedger.empty()
 	g.ordinaryHours=OrdinaryHours.fresh()
+	g.alderBasin=AlderBasin.fresh()
 	g.personhood=Personhood.fresh()
 	g.dossierRecovered=[]
 	g.vestibule=Specimens.fresh()
@@ -227,6 +229,7 @@ func note(text: String) -> Dictionary:
 	while g.log.size()>12: g.log.pop_front()
 	return {"kind":"dialogue","message":text,"pages":[]}
 func flag(k: String) -> bool:
+	if k=="alderHabitatOpen":return AlderBasin.admitted(g) and g.alderBasin.phase in ["surveying","resolved","closed"]
 	if k=="lastCallAccepted":return g.lastCall.accepted
 	if k=="lastCallAccess":return g.lastCall.route!=null
 	if k=="keyPassage":return g.rituals.get("key",{}).get("traced",false) and g.traversal.has("staff-passage")
@@ -323,6 +326,7 @@ func motel_noor_point()->Dictionary:
 	if not valid_cell(pos,map_data()) or not door_at(pos).is_empty() or map_data().points.any(func(p):return Vector2i(p.x,p.y)==pos):return {}
 	return {"id":"occupant","label":"NOOR","kind":"npc","asset":"map-occupant","x":pos.x,"y":pos.y,"tea_visitor":true}
 func point_available(id:String)->bool:
+	if id.begins_with("alder-"):return AlderBasin.available(self,id)
 	if id.begins_with("ordinary-"):return OrdinaryHours.available(self,id)
 	if id=="occupant" and motel_noor_at_tea():return g.map=="motel" and not motel_noor_point().is_empty()
 	if id.begins_with("vestigia-witness-"):return EpisodeConclusion.witness_active(self,id)
@@ -376,6 +380,7 @@ func habitat_point()->Dictionary:
 func field_points()->Array:
 	var points=[]
 	for p in map_data().points:
+		if str(p.id).begins_with("alder-") and not AlderBasin.available(self,str(p.id)):continue
 		if p.id=="occupant" and g.map=="thirteen" and motel_noor_at_tea():continue
 		if g.fieldPopulation.resolved.has(Population.site(str(g.map),p)) or (p.id=="wild101" and g.directExposure.resolved.has(Population.site(str(g.map),p))):continue
 		var projected=Population.projected(g.fieldPopulation,str(g.map),p)
@@ -392,6 +397,7 @@ func field_points()->Array:
 	points.append_array(vestigia_points())
 	points.append_array(EpisodeConclusion.witness_points(self,points))
 	points.append_array(OrdinaryHours.points(self,points))
+	points.append_array(AlderBasin.points(self,points))
 	return points
 func set_ecology_enabled(enabled:bool)->bool:
 	if g.battle!=null or direct_exposure_active():return false
@@ -589,8 +595,14 @@ func local_case_focus()->Dictionary:
 	return {}
 func field_objectives(holding_postcard:bool=false)->Array:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return []
+	if AlderBasin.active(g) or g.map in AlderBasin.MAPS:return AlderBasin.guide(self)
 	if OrdinaryHours.gate(g) and g.ordinaryHours.phase!="closed" and g.map in ["reception","orientation","lab","operations"]:
-		return OrdinaryHours.guide(self)
+		var ordinary=OrdinaryHours.guide(self)
+		if g.map=="operations" and AlderBasin.gate(g):
+			for p in field_points():
+				if p.id==AlderBasin.START.id:ordinary.append({"id":p.id,"target":Vector2i(p.x,p.y),"label":p.label,"kind":"point","optional":true})
+		return ordinary
+	if AlderBasin.gate(g) and g.alderBasin.phase=="idle" and g.map in ["reception","orientation","lab","operations"]:return AlderBasin.guide(self)
 	var ids=[];var exits=[];var optional=[];var optional_exits=[]
 	match str(g.map):
 		"interstice":
@@ -1156,6 +1168,8 @@ func requisition(id:String)->bool:
 	g.credits-=d.cost;g.supplies[id]+=1;note(d.name+" requisitioned.")
 	return true
 func main_assignment()->Dictionary:
+	if AlderBasin.active(g) or (AlderBasin.gate(g) and g.ordinaryHours.phase=="closed" and g.alderBasin.phase=="idle"):
+		return {"title":"ORDINARY THINGS","location":"Alder Basin","description":AlderBasin.objective(g),"done":AlderBasin.PHASES.find(g.alderBasin.phase),"total":5}
 	if OrdinaryHours.gate(g) and g.ordinaryHours.phase!="closed":
 		return {"title":"ORDINARY HOURS","location":"Central Directorate","description":OrdinaryHours.objective(g),"done":OrdinaryHours.PHASES.find(g.ordinaryHours.phase),"total":6}
 	var result=Cases.main_assignment(case_definitions,g.flags)
@@ -2065,6 +2079,7 @@ func realm_interaction(id:String)->Dictionary:
 			return {"kind":"darkResolution","message":"June has chosen to leave. The two feeds are separate; you can stop the voice without cutting the exit light, or confront Broadcastor." if dark_expanded() else realm_story.dark.resolution,"can_silence":flag("darkSignal"),"prepared":dark_expanded()}
 	return {}
 func room_objective()->String:
+	if g.map in AlderBasin.MAPS or AlderBasin.active(g) or (AlderBasin.gate(g) and g.ordinaryHours.phase=="closed" and g.alderBasin.phase=="idle"):return AlderBasin.objective(g)
 	if g.map in ["operations","reception","orientation","lab"] and OrdinaryHours.gate(g):
 		var next=OrdinaryHours.objective(g)
 		if not next.is_empty():return next
@@ -2344,6 +2359,7 @@ func interact(id: String) -> Dictionary:
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
 	if id.begins_with("ordinary-"):return ordinary_hours_offer(id)
+	if id.begins_with("alder-"):return alder_offer(id)
 	if DirectorateStaff.is_staff(id):return DirectorateStaff.dialogue(self,personhood_definition,id)
 	if id=="occupant" and g.map=="motel" and motel_noor_at_tea():
 		var line="Mara made tea. I kept waiting for the cup to turn up back in Room Thirteen. It hasn't. I think I can sit here a while."
@@ -3631,6 +3647,8 @@ func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
 	if b.get("ordinary_hours",false):
 		g.ordinaryHours.phase="resolved";g.ordinaryHours.resolution="encounter"
+	if b.get("alder_guardian",false):
+		g.alderBasin.phase="resolved";g.alderBasin.disposition="contained" if bound else "stabilized"
 	if b.has("field_origin"):
 		g.fieldPopulation.resolved[b.field_origin]="contained" if bound else "defeated"
 		g.fieldPopulation.positions.erase(b.field_origin)
@@ -3897,6 +3915,8 @@ func resolve_active_faint(b:Dictionary,present:Dictionary)->Dictionary:
 			g.flags.rival=true;g.rheaEvaluation="lost";recover()
 			note("Rhea ends the exercise and calls for recovery. The supervised evaluation is complete; Field Operations is cleared.")
 			present.evaluation_completed=true
+		elif b.get("alder_guardian",false):
+			visit("alder_town");g.x=4;g.y=10;recover();note("Theo leads you back to the lane. All evidence remains; rest and retry at the orchard.")
 		elif b.kind=="last_call":
 			visit("relay");g.x=17;g.y=4;recover();note("Merrin helps you back to Relay 06. Rest, then return to the listening house.")
 		elif str(g.map).begins_with("dark_") or str(g.map).begins_with("astral"):
@@ -4190,7 +4210,7 @@ func has_expanded_case_record(c:Dictionary)->bool:
 		if map_id in ["office","service","reservoir","archive","relay"]:return true
 	return false
 func save_case(path=SAVE_PATH)->bool:
-	if not OrdinaryHours.valid(g):return false
+	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g):return false
 	if not Personhood.valid_history(g.get("personhood"),personhood_definition,data):return false
 	if not coherence_valid(g):return false
 	if not valid_dead_air_record(g) or not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
@@ -4558,7 +4578,8 @@ func load_case(path=SAVE_PATH)->bool:
 		if not case_definitions.cases.has(id) or not Cases.valid_record(case_definitions.cases[id],c.caseTheories[id],c.evidence):return false
 		c.caseTheories[id].revision=int(c.caseTheories[id].revision)
 	if not c.has("ordinaryHours"):c.ordinaryHours=OrdinaryHours.fresh()
-	if not OrdinaryHours.valid(c):return false
+	if not c.has("alderBasin"):c.alderBasin=AlderBasin.fresh()
+	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c):return false
 	if not c.has("fieldReadings"):c.fieldReadings={}
 	if not valid_field_readings(c) or not valid_ecology_record(c):return false
 	if c.flags.has("trainingCalibrated") and (not c.flags.trainingCalibrated is bool or (c.flags.trainingCalibrated and not c.flags.get("training",false))):return false
@@ -4923,3 +4944,103 @@ func ordinary_hours_action(id:String,action_id:String,path=SAVE_PATH)->Dictionar
 	if action_id=="battle":return {"ok":true,"kind":"battle"}
 	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
 	note(text);return {"ok":true,"kind":"ordinaryHoursResult","id":id,"message":text}
+
+# ORDINARY THINGS / Chapter One.	All actions are committed through this state owner.
+func alder_offer(id:String)->Dictionary:
+	if g.battle!=null or direct_exposure_active() or not AlderBasin.available(self,id) or not nearby(id):return {}
+	var c=g.alderBasin;var speaker="FIELD RECORD";var role="";var body="";var options:Array=[]
+	match id:
+		"alder-assignment":
+			speaker="MERCER";role="officer"
+			body="Alder Basin. People are finding things they gave away on doorsteps where they used to live. The local naturalist is asking for help, not an extraction team."
+			if c.phase=="idle":options=[["ACCEPT ALDER BASIN ASSIGNMENT","accept"]]
+			else:options=[["DEPART FOR ALDER BASIN","depart"]]
+		"alder-resident":
+			speaker="ELSIE HUDSON";role="elsie"
+			if c.phase=="resolved":
+				body="The kettle actually stayed where I put it this morning. I don't want the old house back. Just let me keep the kettle, please."
+				options=[["HONOR HER REQUEST / FILE CASE","return"]]
+			elif c.phase=="closed":body="I made tea with it. Then I put it away, and there was no noise outside. First decent morning in weeks."
+			else:
+				body="I gave that kettle to my sister when I moved. Three times now it has appeared at the old front step. There's nothing left of that house except the slab. If you need to look at it, please don't take it away."
+				if not c.consent:options=[["ASK PERMISSION TO COMPARE THE ADDRESSES","consent"]]
+		"alder-receipt":
+			body="A handwritten household transfer receipt. Elsie gave the kettle to her sister when she moved from Orchard Lane. That is ownership evidence, not proof of where it appeared."
+			if not c.records.has("receipt"):options=[["PRESERVE THE TRANSFER RECORD","record"]]
+		"alder-old-address":
+			body="The old house has been dismantled. Its weathered front step and stone threshold remain. The same scratches appear on the kettle recovered here."
+			if not c.records.has("old_address"):options=[["RECORD THE OLD LOCATION","record"]]
+		"alder-current-address":
+			body="This address is currently occupied by Elsie. Neither the kettle's gift receipt nor the old step gives its new owner a reason to return it there."
+			if not c.records.has("current_address"):options=[["RECORD THE CURRENT ADDRESS","record"]]
+		"alder-theo":
+			speaker="THEO BELL";role="theo"
+			if c.phase=="closed":
+				body="I can send you the monitoring results. Not the residents' names. Call me if the kettle starts wandering again."
+				if not c.contact:options=[["KEEP AN INDEPENDENT FIELD CONTACT","contact"]]
+			elif c.phase=="investigating":
+				body="The kettle is following a relationship to a place, not its owner. Let's compare the gift receipt, old threshold and current address before we test anything."
+				if c.consent and c.records.size()==3:options=[["COMPARE THE THREE SOURCES","compare"]]
+			else:body="The trail behind the last house reaches an abandoned orchard. There is an independent stake in the ground there. Don't move the guardian until we've measured its response."
+		"alder-marker":
+			body="A measured brass survey marker. Unlike the displaced kettle, this stake has held its location through three independent readings. It is a candidate reference, not a prison."
+			if c.phase=="surveying" and not c.marker:options=[["VERIFY STABLE RELOCATION MARKER","marker"]]
+		"alder-habitat-log":
+			body="Theo has counted three small regular manifestations returning to a single old boundary. No evidence of aggression before it was disturbed. A local habitat can matter even when nobody lives there."
+		"alder-guardian":
+			body="A Latchling circles the old boundary. Its tendrils repeatedly turn toward the survey marker, then retract. It is alert, not attacking."
+			if c.marker and not c.response:options=[["OBSERVE WITHOUT TOUCHING","observe"]]
+			if c.rhea:options=[["RELOCATE THE BOUNDARY / NONCOMBAT","relocate"],["SUPERVISED STABILIZATION ENCOUNTER","battle"]]
+		"alder-rhea":
+			speaker="AGENT RHEA";role="rhea"
+			body="The first thing I thought was that if we take it away, the kettle will stop moving. But the marker gave it something else to respond to. What if the guidance is wrong?"
+			if c.response and not c.rhea:options=[["COMPARE PROCEDURE WITH THE EVIDENCE","challenge"]]
+		"alder-rest":
+			body="Theo's supervised field recovery kit. No new records are required. Recover your partners before approaching the orchard again."
+			options=[["RECOVER THE PARTY","rest"]]
+	return {"kind":"alderCase","id":id,"speaker":speaker,"role":role,"message":body,"options":options}
+
+func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
+	var offer=alder_offer(id)
+	if offer.is_empty() or not offer.get("options",[]).any(func(o):return o[1]==action_id):return {"ok":false,"message":"That action is not supported by the current evidence."}
+	var before=g.duplicate(true);var msg_before=last_message;var c=g.alderBasin;var text="";var pages:Array=[]
+	match action_id:
+		"accept":
+			c.phase="accepted"
+			pages=[ordinary_page("MERCER","officer","Venn asked me to keep the future-dated slip unchanged. I've requested a regional copy. But we aren't going to put an entire county under investigation just to explain our own records."),ordinary_page("RHEA","rhea","So we help the people who actually called us?",{"expression":"focused"}),ordinary_page("MERCER","officer","Exactly. Talk to the field naturalist, Theo Bell. And if anyone asks whether we're taking their property, the answer is no, not without their permission.")]
+		"depart":
+			if c.phase=="accepted":c.phase="investigating"
+			visit("alder_town");g.x=3;g.y=10;g.dir="right"
+			if before.alderBasin.phase=="accepted":
+				pages=[ordinary_page("RHEA","rhea","Houses with people actually living in them. I almost forgot what that looked like."),ordinary_page("THEO BELL","theo","Morning. Glad you came before someone called a demolition crew. Let's have a word with Elsie. She's been very patient with us.")]
+			else:text="Returned to Alder Basin. The case evidence is unchanged."
+		"consent":
+			c.resident=true;c.consent=true;text="Elsie agrees to the non-destructive comparison. Her request to retain the kettle is noted."
+		"record":
+			var key=id.trim_prefix("alder-").replace("-","_")
+			c.records.append(key);text="Independent record preserved. It does not substitute for the other sources."
+		"compare":
+			c.theo=true;c.phase="surveying"
+			pages=[ordinary_page("THEO BELL","theo","The old step is still there even though the house is gone. The receipt tells us she gave the kettle away. Neither explains why it is returning to that particular piece of stone."),ordinary_page("ELSIE HUDSON","elsie","My husband built that step. I've moved twice since. I don't want more visits to a house that doesn't exist."),ordinary_page("RHEA","rhea","We'll take care of the thing that's making it happen. You can stay here."),ordinary_page("THEO BELL","theo","The orchard is east of the lane. Follow the old survey path. We'll meet by the marker.")]
+		"marker":c.marker=true;text="The marker remains at the same measured position after the kettle is moved away. Independent reference recorded."
+		"observe":
+			c.response=true;text="The guardian turns from the old stone to the stable survey marker. No hostile response. Observe Rhea's assessment before committing to a disposition."
+			pages=[ordinary_page("FIELD RECORD","","The kettle's duplicate outline appears above the old step. The Latchling's response changes when the independent marker is brought into view.",{"crisis_sequence":"alder","music_cue":"vestigia_method"}),ordinary_page("THEO BELL","theo","It isn't following the kettle. It's following the boundary. Did you see it turn?"),ordinary_page("RHEA","rhea","I saw it. That is not what I expected.",{"expression":"concern"})]
+		"challenge":
+			c.rhea=true
+			pages=[ordinary_page("RHEA","rhea","The guidance says remove the source from the area. What if the source is the relationship to the area?"),ordinary_page("THEO BELL","theo","Moving the creature might break the effect, or displace the habitat. We can start with the reference it already recognizes."),ordinary_page("RHEA","rhea","Then we need a better instruction. Not a better excuse to ignore the people here."),ordinary_page("THEO BELL","theo","Either we establish that stable boundary and leave the Latchling here, or stabilize it under supervision if you think there's a remaining danger. Neither erases the evidence.")]
+		"relocate":c.phase="resolved";c.disposition="relocated";learn(AlderBasin.GUARDIAN,1);text="The Latchling settles at the stable boundary. The old return signal falls quiet. Its habitat remains intact."
+		"battle":
+			if not begin_battle(AlderBasin.GUARDIAN,"wild","Alder Basin / Orchard Boundary",false,12):return {"ok":false,"message":"Recover your partners before approaching the guardian."}
+			g.battle.alder_guardian=true
+		"rest":recover();text="Your party has recovered. The investigation and independent evidence remain intact."
+		"return":
+			if g.credits>99999980:return {"ok":false,"message":"The case cannot be filed right now."}
+			c.phase="closed";c.returned=true;c.rewarded=true;g.credits+=20
+			var outcome="The guardian remains at the verified orchard boundary." if c.disposition=="relocated" else "The guardian was stabilized during the supervised encounter; Theo will monitor the original habitat."
+			pages=[ordinary_page("ELSIE HUDSON","elsie","My sister said I ought to throw it away. But it was the first thing I bought when I got my own place. It can just be a kettle again, can't it?",{"music_cue":"ordinary_returned"}),ordinary_page("RHEA","rhea","Yeah. I think it can.",{"expression":"relieved"}),ordinary_page("THEO BELL","theo",outcome),ordinary_page("MERCER / FIELD RADIO","officer","Good work. Don't make a rule for every case from one kettle. Preserve the sample provenance for Venn. And let Elsie get on with her day."),ordinary_page("FIELD RECORD","","ORDINARY THINGS / FILED. Household property remains with the resident. Case reward: 20 CR. The regional records are preserved for the next assignment.")]
+		"contact":c.contact=true;text="Theo's independent technical contact is retained. No resident identifiers are included."
+	if not save_case(path):g=before;last_message=msg_before;return {"ok":false,"message":"The change was not saved. The previous case remains intact."}
+	if action_id=="battle":return {"ok":true,"kind":"battle"}
+	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+	note(text);return {"ok":true,"kind":"alderResult","id":id,"message":text}
