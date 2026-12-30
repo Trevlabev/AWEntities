@@ -1,3 +1,7 @@
+# 0.82 Alpha — DYNAMICS / Initiative
+
+New ordinary unscripted damaging pairs resolve by move priority, actual speed, and persisted independent tie seed. Faster opponents genuinely act first; a faint cancels the slower action without spending PP. Existing authored charge windows, procedures, and legacy active saves retain their previous order. The exact native and actual earned browser journey passed.
+
 # 0.81 Alpha — DYNAMICS / Deferred Events
 
 Temporal techniques introduce earned delayed damage and a countermove that cancels pending events and braces. Exact committed hit, no immediate damage, resolves at the end of the target’s next active round. Pending events follow the actual target, survive saves, cannot stack and never hit a benched entity. Native and browser proof preserved.

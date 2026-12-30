@@ -4723,8 +4723,9 @@ func move_hint(d:Dictionary)->String:
 	var category=str(d.kind).capitalize()
 	var pp="No PP · recoil" if d.name=="Strain" else "Unlimited" if d.utility else str(d.pp)+"/"+str(d.max_pp)+" PP · cost 1"
 	var status="UNAVAILABLE · No remaining PP" if not d.allowed and int(d.pp)<=0 else "UNAVAILABLE · Not equipped" if not d.allowed else ""
+	var initiative_tip=" · Priority +"+str(d.get("priority",0)) if int(d.get("priority",0))>0 and d.get("order","procedure")!="procedure" else ""
 	if int(d.power)>0:
-		return "%s / %s · %s PWR · %s%s\n%s · %s%s"%[d.type,category,d.power,f.caption," · "+str(d.get("accuracy",100))+"% HIT" if int(d.get("accuracy",100))<100 else "",pp,move_effect_text(d),(" · "+status) if not status.is_empty() else ""]
+		return "%s / %s · %s PWR · %s%s\n%s · %s%s"%[d.type,category,d.power,f.caption," · "+str(d.get("accuracy",100))+"% HIT" if int(d.get("accuracy",100))<100 else "",pp,move_effect_text(d)+initiative_tip,(" · "+status) if not status.is_empty() else ""]
 	return "%s · %s · %s%s"%[category,pp,move_effect_text(d),(" · "+status) if not status.is_empty() else ""]
 func configure_orc_move(c:Button,d:Dictionary,quick:bool=false,show_forecast:bool=true):
 	var f=battle_affinity_forecast(d)
@@ -5039,6 +5040,28 @@ func animate_health(meter:ColorRect,health:Label,hp:float,maxhp:float,width:floa
 	var t=create_tween();t.tween_property(meter,"size:x",width*hp/maxf(1,maxhp),.24).set_trans(Tween.TRANS_SINE);await t.finished
 	meter.color=Color("#a1c397") if hp/maxf(1,maxhp)>.3 else RED
 	if is_instance_valid(health):health.text=str(int(hp))+"/"+str(int(maxhp))+suffix
+func present_incoming_action(r:Dictionary,p:Dictionary,ally_before:int,committed_ally:int):
+	var incoming_damage=int(r.get("enemy_damage",maxi(0,ally_before-committed_ally-int(r.get("player_condition_damage",0))-int(r.get("player_deferred_damage",0)))))
+	if not r.get("bound",false) and (incoming_damage>0 or (r.get("lost",false) and r.get("enemy_action","")=="attack")):
+		var enemy_type=str(r.get("enemy_type","Neutral"));play_coherence_sound(enemy_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(enemy_type,"neutral")))
+		await affinity_charge_cue(enemy_view.position+enemy_view.size*.5,enemy_type)
+		var signature=begin_signature(str(r.get("enemy_move","")),enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type))
+		await actor_gesture(enemy_view,"strike",-1.0)
+		if signature!=null:await finish_signature(signature)
+		else:
+			var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
+		play_coherence_sound(enemy_type+":impact","field-impact");ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
+		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) and int(r.get("player_condition_damage",0))==0 and int(r.get("player_deferred_damage",0))==0 else committed_ally if r.get("enemy_first",false) else mini(int(p.maxHp),committed_ally+int(r.get("player_condition_damage",0))+int(r.get("player_deferred_damage",0))),p.maxHp,197)
+func present_initiative_first(r:Dictionary,p:Dictionary,ally_before:int):
+	await battle_pulse(enemy_view.position+enemy_view.size*.5,GOLD,"FASTER RESPONSE","Neutral")
+	await present_incoming_action(r,p,ally_before,int(r.ally_hp_after_enemy))
+	if r.get("enemy_missed",false):
+		await actor_gesture(enemy_view,"strike",-1.0)
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#c7c8c4"),"MISSED","Neutral")
+	if r.get("enemy_action","")=="drowsing":
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b6a7e3"),"DROWSING · ACTION SKIPPED","Dream")
+	if r.get("enemy_action","") in ["attack","defer"] and not str(r.get("enemy_tactical_feedback","")).is_empty():
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
 func battle_use(kind:String,arg:String,roll:float=-1.0):
 	if state.g.battle==null or battle_animating:return
 	var b=state.g.battle;var e=b.enemy;var p=state.g.party[int(state.g.active)]
@@ -5056,7 +5079,12 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		battle_animating=false;build_battle();return
 	var committed_enemy=int(r.get("enemy_hp_after_player",e.hp));var committed_ally=int(r.get("player_hp_after_round",p.hp))
 	state.save_case()
-	if kind=="bind":
+	if r.get("enemy_first",false):
+		await present_initiative_first(r,p,ally_before)
+		ally_before=int(r.ally_hp_after_enemy);enemy_before=int(r.enemy_hp_after_enemy)
+	if r.get("player_action_cancelled",false):
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"ACTION CANCELLED · NO PP SPENT","Neutral")
+	elif kind=="bind":
 		# This is an instrument deployment, not a capture projectile. The anchor
 		# rises into the between-space, opens a directed alignment field, and
 		# remains visible as the relationship settles. Result was committed once.
@@ -5156,17 +5184,8 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		ally_before=int(r.player_hp_after_player)
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.player_recoil)+" HP","Neutral")
 		await animate_health(battle_ally_hp,battle_ally_health,ally_before,p.maxHp,197)
-	var incoming_damage=int(r.get("enemy_damage",maxi(0,ally_before-committed_ally-int(r.get("player_condition_damage",0))-int(r.get("player_deferred_damage",0)))))
-	if not r.get("bound",false) and (incoming_damage>0 or (r.get("lost",false) and r.get("enemy_action","")=="attack")):
-		var enemy_type=str(r.get("enemy_type","Neutral"));play_coherence_sound(enemy_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(enemy_type,"neutral")))
-		await affinity_charge_cue(enemy_view.position+enemy_view.size*.5,enemy_type)
-		var signature=begin_signature(str(r.get("enemy_move","")),enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type))
-		await actor_gesture(enemy_view,"strike",-1.0)
-		if signature!=null:await finish_signature(signature)
-		else:
-			var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
-		play_coherence_sound(enemy_type+":impact","field-impact");ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
-		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) and int(r.get("player_condition_damage",0))==0 and int(r.get("player_deferred_damage",0))==0 else mini(int(p.maxHp),committed_ally+int(r.get("player_condition_damage",0))+int(r.get("player_deferred_damage",0))),p.maxHp,197)
+	if not r.get("enemy_first",false):
+		await present_incoming_action(r,p,ally_before,committed_ally)
 	if int(r.get("enemy_recoil",0))>0:
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.enemy_recoil)+" HP","Neutral")
 		await animate_health(battle_enemy_hp,battle_enemy_health,maxi(0,committed_enemy-int(r.enemy_recoil)),e.maxHp,198)
@@ -5177,12 +5196,12 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e6c98d"),str(r.get("enemy_tactical_feedback","CHARGE INTERRUPTED")),"Memetic" if r.has("enemy_tactical_feedback") else "Telekinetic")
 	if r.get("enemy_action","")=="support":
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.get("enemy_tactical_feedback","MARKED"))+" · "+str(r.get("enemy_move","")).to_upper(),str(r.get("enemy_type","Neutral")))
-	if r.get("enemy_action","") in ["attack","defer"] and not str(r.get("enemy_tactical_feedback","")).is_empty():
+	if not r.get("enemy_first",false) and r.get("enemy_action","") in ["attack","defer"] and not str(r.get("enemy_tactical_feedback","")).is_empty():
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
-	if r.get("enemy_missed",false):
+	if not r.get("enemy_first",false) and r.get("enemy_missed",false):
 		await actor_gesture(enemy_view,"strike",-1.0)
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#c7c8c4"),"MISSED","Neutral")
-	if r.get("enemy_action","")=="drowsing":
+	if not r.get("enemy_first",false) and r.get("enemy_action","")=="drowsing":
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b6a7e3"),"DROWSING · ACTION SKIPPED","Dream")
 	if int(r.get("player_condition_damage",0))>0:
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#a2bd80"),str(r.get("player_condition_kind","colonized")).to_upper()+" · -"+str(r.player_condition_damage)+" HP","Entropy" if r.get("player_condition_kind","")=="dissolving" else "Mold")

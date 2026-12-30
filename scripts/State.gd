@@ -126,6 +126,8 @@ func _init():
 	for name in tactical_moves:
 		assert(not data.moves.has(name))
 		data.moves[name]=tactical_moves[name]
+	# The existing temporal strike resolves a fraction of a second earlier.
+	data.moves["Second Before"]["priority"]=1
 
 	data.family_progression=JSON.parse_string(FileAccess.get_file_as_string("res://data/family-progression.json")).families
 	for key in VESTIGIA_RECORDS:
@@ -3014,7 +3016,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	g.battle.episteme=true
 	g.battle.adversary=true
 	g.battle.conditions={"major":{},"drowse_until":{}};g.battle.enemy.combat_id="opponent0"
-	g.battle.accuracy_seed=randi_range(0,2147483647);g.battle.enemy_last_move="";g.battle.deferred={}
+	g.battle.accuracy_seed=randi_range(0,2147483647);g.battle.enemy_last_move="";g.battle.deferred={};g.battle.initiative=true
 	note("Encounter: "+data.entities[id].name)
 	return true
 func begin_rival_rematch()->bool:
@@ -3194,6 +3196,14 @@ func bind_chance(anchor:String)->float:
 		return clampf((.20+.56*injury)*(1.28 if match_aff else 1.0)*pressure,.05,.98)
 	return clampf((.18 if int(e.index)==125 else .26)*h*(1.3 if (Rules.timer(b,"suppression")>0 if Rules.modern(b) else b.suppressed) else 1.0)*(2.0 if ready else 1.25)*(1.5 if match_aff else 1.0)*(1+.1*int(g.research.get(e.id,{}).get("level",0))),0,.98)
 # Read-only presentation contracts; action() remains the only turn authority.
+func initiative_pair(b:Dictionary,name:String,plan:Dictionary)->bool:
+	if not b.get("initiative",false) or b.kind!="wild" or b.trainer or b.charging or not Phenomena.id(b).is_empty():return false
+	if plan.get("kind","") not in ["attack","surge","test","pounce"] or name=="Strain" or str(plan.get("move",""))=="Strain":return false
+	return int(data.moves.get(name,{}).get("power",0))>0 and int(data.moves.get(str(plan.get("move","")),{}).get("power",0))>0
+func attack_order(b:Dictionary,name:String,plan:Dictionary)->String:
+	if not initiative_pair(b,name,plan):return "procedure"
+	var p=g.party[int(g.active)]
+	return Rules.initiative_order(int(data.moves[name].get("priority",0)),int(data.moves[plan.move].get("priority",0)),int(Progression.stats(data,p).spd),int(Progression.stats(data,b.enemy).spd),int(b.accuracy_seed),int(b.turn))
 func move_details(name:String)->Dictionary:
 	if g.battle==null or not data.moves.has(name):return {}
 	var b=g.battle;var p=g.party[int(g.active)];var m=data.moves[name]
@@ -3208,7 +3218,7 @@ func move_details(name:String)->Dictionary:
 		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)*(LastCall.damage_factor(b,g.lastCall.route) if b.kind=="last_call" else 1.0)*Rules.condition_damage_scale(condition_get(b,b.enemy,true))))
 	var accuracy=Rules.attack_accuracy(m,condition_get(b,p,false)) if b.has("accuracy_seed") else 100
 	var timing="deferred" if m.get("effect","")=="deferred_hit" else "immediate"
-	return {"timing":timing,"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
+	return {"timing":timing,"priority":int(m.get("priority",0)),"order":attack_order(b,name,enemy_intent()),"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
 func bind_details(anchor:String)->Dictionary:
 	if g.battle==null or not ANCHOR_AFFINITY.has(anchor):return {}
 	var b=g.battle;var e=data.entities[b.enemy.id];var match_aff=false
@@ -3373,11 +3383,16 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	if b==null or not b.has("conditions"):return _enemy_turn(msg,interrupted,committed_plan)
 	var round_id=int(b.turn);var initial_phase=int(b.phase);var p=g.party[int(g.active)];var e=b.enemy
 	var plan=committed_plan if not committed_plan.is_empty() else enemy_intent()
+	var result=execute_enemy_action(b,p,e,msg,interrupted,plan)
+	return finish_round(b,round_id,initial_phase,p,e,result)
+func execute_enemy_action(b:Dictionary,p:Dictionary,e:Dictionary,msg:String,interrupted:bool,plan:Dictionary,first=false)->Dictionary:
 	var result:Dictionary
 	if plan.kind in ["attack","surge","test","pounce","support","charge"] and condition_skip(b,e,true):
 		b.turn+=1;b.charging=false;age_enemy_status(b);note(msg+" · Opponent drowses.")
 		result={"ok":true,"enemy_action":"drowsing","enemy_damage":0}
-	else:result=_enemy_turn(msg,interrupted,plan)
+	else:result=_enemy_turn(msg,interrupted,plan,first)
+	return result
+func finish_round(b:Dictionary,round_id:int,initial_phase:int,p:Dictionary,e:Dictionary,result:Dictionary)->Dictionary:
 	if not result.get("ok",false) or g.battle==null or g.battle!=b or int(b.turn)<=round_id:return result
 	# Only the actors who actually remained active take end-round effects.
 	var player_kind=str(condition_get(b,p,false).get("kind",""));var enemy_kind=str(condition_get(b,e,true).get("kind",""))
@@ -3405,7 +3420,7 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 			learn(str(b.enemy.id),0 if b.get("episteme",false) else 1);end=advance_opponent(b)
 		result.merge(end,true)
 	return result
-func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dictionary:
+func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)];var enemy=b.enemy;var en=data.entities[enemy.id]
 	if b.kind=="rival":
 		if int(b.turn)==0 and b.observed:msg+=" · RHEA: Good. That's a reading, not a guess."
@@ -3423,7 +3438,7 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dic
 		learn(str(b.enemy.id));note(msg+" · Rhea recalls "+data.entities[prior.id].name+" and sends "+data.entities[b.enemy.id].name+".")
 		return {"ok":true,"opponent_changed":true,"enemy_action":"switch","voluntary_switch":true,"previous":prior.id,"next":b.enemy.id}
 
-	if b.has("accuracy_seed") and b.last=="False Signal" and intent in ["attack","surge","test","pounce"] and not name.is_empty() and name==b.enemy_last_move:
+	if not first and b.has("accuracy_seed") and b.last=="False Signal" and intent in ["attack","surge","test","pounce"] and not name.is_empty() and name==b.enemy_last_move:
 		b.turn+=1;b.charging=false;age_enemy_status(b);note(msg+" · Repeated signal interrupted.")
 		return {"ok":true,"enemy_action":"interrupted","enemy_tactical_feedback":"REPEATED SIGNAL INTERRUPTED"}
 	if interrupted and (b.charging or (intent=="charge" and b.last=="Force Arrest")):
@@ -3556,10 +3571,42 @@ func advance_training(b:Dictionary,arg:String):
 	if b.kind!="training" or not b.has("calibration_step"):return
 	var step=int(b.calibration_step)
 	if step<3 and arg==["Observe","Reconcile","Guard"][step]:b.calibration_step=step+1
+# A single normal turn commits against the previously announced opponent
+# intent. Only ordinary damaging pairs use initiative; authored procedures
+# retain their existing order. A faint before execution spends no player PP.
 func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	var b=g.battle
 	if b==null:return {"ok":false}
-	var p=g.party[int(g.active)];var e=data.entities[b.enemy.id];var announced=enemy_intent()
+	var plan=enemy_intent()
+	if kind!="move" or not data.moves.has(arg) or not move_details(arg).get("allowed",false) or attack_order(b,arg,plan)!="enemy":
+		return player_action(kind,arg,roll,plan)
+	var p=g.party[int(g.active)];var e=b.enemy;var round_id=int(b.turn);var phase=int(b.phase)
+	var result=execute_enemy_action(b,p,e,"Opponent acts first",false,plan,true)
+	var enemy_note=last_message
+	result.enemy_first=true;result.ally_hp_after_enemy=0 if result.get("lost",false) else int(p.hp);result.enemy_hp_after_enemy=int(e.hp)
+	if not result.get("ok",false):return result
+	if g.battle==null or g.battle!=b or int(p.hp)<=0 or g.party[int(g.active)].specimen_id!=p.specimen_id or b.enemy!=e:
+		result.player_action_cancelled=true;result.player_damage=0;result.enemy_hp_after_player=int(e.hp)
+		return finish_round(b,round_id,phase,p,e,result)
+	# The opponent's action already advanced the clock. Evaluate the queued
+	# move with the original round's seed and timestamp, then close once.
+	b.turn=round_id
+	var pre={"result":result,"round":round_id,"phase":phase,"p":p,"e":e,"note":enemy_note}
+	var response=player_action(kind,arg,roll,plan,pre)
+	if not response.get("enemy_first",false):
+		# A player KO may have ended the encounter before a normal round close.
+		response.merge(result,false)
+		response.enemy_first=true;response.ally_hp_after_enemy=int(result.ally_hp_after_enemy);response.enemy_hp_after_enemy=int(result.enemy_hp_after_enemy)
+	return response
+func finish_attack_turn(b:Dictionary,msg:String,interrupted:bool,announced:Dictionary,pre:Dictionary)->Dictionary:
+	if pre.is_empty():return enemy_turn(msg,interrupted,announced)
+	b.turn=int(pre.round)+1
+	note(str(pre.note)+" · "+msg)
+	return finish_round(b,int(pre.round),int(pre.phase),pre.p,pre.e,pre.result)
+func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Dictionary={})->Dictionary:
+	var b=g.battle
+	if b==null:return {"ok":false}
+	var p=g.party[int(g.active)];var e=data.entities[b.enemy.id]
 	if kind=="last_call":
 		if b.kind!="last_call" or arg!="release" or int(b.last_call.cycles)!=2:return {"ok":false}
 		g.lastCall.outcome="release";learn(e.id,1)
@@ -3626,7 +3673,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	if kind!="move" or not data.moves.has(arg) or not move_details(arg).get("allowed",false):return {"ok":false}
 	if condition_skip(b,p,false):
 		var before_enemy=int(b.enemy.hp)
-		var skipped=enemy_turn("Your partner drowses.",false,announced)
+		var skipped=finish_attack_turn(b,"Your partner drowses.",false,announced,pre)
 		skipped.player_action_skipped=true;skipped.player_damage=0;skipped.enemy_hp_after_player=before_enemy;return skipped
 	var strain=arg=="Strain"
 	var m=data.moves[arg];var utility=strain or ["Observe","Reconcile","Scan Field"].has(arg)
@@ -3636,7 +3683,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 		p.pp[arg]-=1
 	if not Rules.attack_hits(b,m,condition_get(b,p,false),false):
 		prepare_turn(b);break_technique_chain(b)
-		var before_enemy=int(b.enemy.hp);var missed=enemy_turn(arg+" missed.",false,announced)
+		var before_enemy=int(b.enemy.hp);var missed=finish_attack_turn(b,arg+" missed.",false,announced,pre)
 		missed.player_missed=true;missed.player_damage=0;missed.enemy_hp_after_player=before_enemy;return missed
 	var repeated=b.last==arg;b.recent_repeat=repeated;var ef=m.get("effect","")
 	var tactical_feedback=""
@@ -3712,7 +3759,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	elif strain and p.hp==0:
 		b.turn+=1;age_enemy_status(b);note("Strain exhausted the active partner. A conscious partner steps forward.")
 		response={"ok":true,"enemy_action":"none","enemy_damage":0}
-	else:response=enemy_turn(arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef in ["suppress","interrupt_charge"] or (b.kind=="boss" and ef=="observe" and carrier_protocol().count==3),announced)
+	else:response=finish_attack_turn(b,arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef in ["suppress","interrupt_charge"] or (b.kind=="boss" and ef=="observe" and carrier_protocol().count==3),announced,pre)
 	response.player_damage=before-after;response.enemy_hp_after_player=after;response.player_healed=healed;response.player_hp_after_player=hp_after_player;response.player_recoil=recoil
 	if not tactical_feedback.is_empty():response.tactical_feedback=tactical_feedback
 	return response
@@ -4033,6 +4080,7 @@ func load_case(path=SAVE_PATH)->bool:
 			b.last_switch_turn=int(turn_value)
 
 		if b.has("adversary") and not b.adversary is bool:return false
+		if b.has("initiative") and (not b.initiative is bool or not b.initiative or not b.has("accuracy_seed")):return false
 		if b.has("accuracy_seed"):
 			var seed=b.accuracy_seed
 			if not (seed is int or seed is float) or seed!=int(seed) or seed<0 or seed>2147483647 or not b.has("conditions"):return false

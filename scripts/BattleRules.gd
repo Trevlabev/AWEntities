@@ -150,6 +150,12 @@ static func accuracy_roll(seed:int,round_id:int,enemy_side:bool)->int:
 	value=(((value >> 16) ^ value)*0x45d9f3b) & 0xffffffff
 	value=(((value >> 16) ^ value)*0x45d9f3b) & 0xffffffff
 	return posmod((value >> 16) ^ value,100)
+# Independent deterministic tie-break; no additional random state or
+# dependence on the player's uncommitted choice in the enemy policy.
+static func initiative_order(player_priority:int,enemy_priority:int,player_speed:int,enemy_speed:int,seed:int,round_id:int)->String:
+	if player_priority!=enemy_priority:return "player" if player_priority>enemy_priority else "enemy"
+	if player_speed!=enemy_speed:return "player" if player_speed>enemy_speed else "enemy"
+	return "player" if accuracy_roll(seed ^ 0x3b7c911f,round_id,false)<50 else "enemy"
 static func attack_hits(b:Dictionary,move:Dictionary,record:Dictionary,enemy_side:bool)->bool:
 	if not b.has("accuracy_seed"):return true
 	return accuracy_roll(int(b.accuracy_seed),int(b.turn),enemy_side)<attack_accuracy(move,record)
