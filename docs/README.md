@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.123 Alpha / LOCAL RECORDS
+
+Sixteen named local checkpoints, batch import, manual snapshots, native active autosave and validated recovery. Existing records remain compatible.
+
 # AWEntities: IRREGULAR — 0.122 Alpha / DEAD AIR
 
 A new post-Alder investigation across Broadcast Ridge and the abandoned relay, with Echolet and Refrain, independent evidence, alternate encounter resolutions and protected record custody.

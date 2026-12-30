@@ -1,4 +1,9 @@
-# AWEntities: IRREGULAR — 0.122 Alpha / DEAD AIR
+# AWEntities: IRREGULAR — 0.123 Alpha / LOCAL RECORDS
+
+### 0.123 / LOCAL RECORDS
+
+The title Load Record and the field terminal Local Saves now open a sixteen-slot local checkpoint shelf, separate from the live autosave. Name and save snapshots, import one or many files without replacing the active autosave, load a selected slot using the native validated import transaction and recover previous versions. Starting a new investigation first archives the active record into an empty slot; a full shelf does not silently overwrite records. Export and active import remain available. Local files remain on the device/browser; no new network or cloud-save service.
+
 
 ### 0.122 / DEAD AIR
 

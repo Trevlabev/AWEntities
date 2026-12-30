@@ -80,6 +80,18 @@ var ui:CanvasLayer
 var screen:Control
 var hud:Control
 var layer:Control
+const LocalSaveShelf=preload("res://scripts/LocalSaveShelf.gd")
+var shelf_page=0
+var shelf_import_slot=0
+var shelf_batch_files
+var shelf_batch_current=0
+var shelf_batch_count=0
+var shelf_batch_good=0
+var shelf_batch_bad=0
+var shelf_batch_reader
+var shelf_batch_callback
+var shelf_batch_input_callback
+var shelf_batch_generation=0
 var portable_input
 var portable_reader
 var portable_input_callback
@@ -384,7 +396,7 @@ func show_title():
 	media_new_button=button("NEW INVESTIGATION",Vector2(23,165),Vector2(161,23),confirm_new_investigation);title_layer.add_child(media_new_button)
 	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
 	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
-	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_portable_records))
+	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_save_shelf))
 	title_layer.add_child(label(str(ProjectSettings.get_setting("application/config/version","0.86.0-alpha")).to_upper()+"  /  FIELD BUILD",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
 	if media_required:
 		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
@@ -409,7 +421,7 @@ func confirm_new_investigation():
 	if not media_ready:return
 	var existing=State.new()
 	if not existing.load_case(state.SAVE_PATH):begin_opening();return
-	show_panel("NEW INVESTIGATION","A local record exists for "+str(existing.g.name)+". Starting over replaces the active record. Export it first if you want to retain it.",[["KEEP RECORD",close_panel],["RECORD TOOLS",show_portable_records],["BEGIN NEW",func():close_panel();begin_opening()]])
+	show_panel("NEW INVESTIGATION","A local record exists for "+str(existing.g.name)+". Archive it in an empty local checkpoint before starting a new investigation.",[["KEEP RECORD",close_panel],["LOCAL SAVES",show_save_shelf],["ARCHIVE & BEGIN NEW",archive_and_begin_new]])
 func show_title_settings():
 	modal=true;new_layer();layer.name="TitleSettings"
 	bureau_surface(layer,Vector2(18,14),Vector2(444,260),BureauTheme.RED,33)
@@ -444,13 +456,184 @@ func show_conduit_settings(message:String=""):
 		show_conduit_settings())
 	toggle.name="ConduitConsent";layer.add_child(toggle)
 	layer.add_child(button("RETURN",Vector2(28,235),Vector2(420,28),show_presentation_settings if running else show_title_settings))
+# Personal local checkpoint shelf, separate from the live autosave. All loads
+# use State's existing validated portable-record transaction.
+func shelf_current_record()->State:
+	if running:return state
+	var saved=State.new()
+	return saved if saved.load_case(state.SAVE_PATH) else null
+func archive_and_begin_new():
+	var record=shelf_current_record()
+	if record==null:close_panel();begin_opening();return
+	var slot=LocalSaveShelf.first_empty()
+	if slot==0:show_panel("LOCAL SHELF FULL","All checkpoint slots are occupied. Use Local Saves to deliberately replace one or export the current record before starting again.",[["LOCAL SAVES",show_save_shelf],["CANCEL",close_panel]]);return
+	var result=LocalSaveShelf.store(record,slot,record.portable_record(),str(record.g.name)+" / Before new investigation")
+	if not result.ok:show_panel("ARCHIVE FAILED",result.reason,[["RETURN",show_save_shelf]]);return
+	close_panel();begin_opening()
+func shelf_location(info:Dictionary)->String:
+	var key=str(info.get("map",""));return str(state.data.maps.get(key,{}).get("name",key)).left(47)
+func show_save_shelf(page:int=-1,notice:String=""):
+	if not media_ready:return
+	shelf_import_slot=0
+	if page>=0:shelf_page=clampi(page,0,3)
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LocalSaveShelf"
+	bureau_surface(layer,Vector2(11,8),Vector2(458,272),BureauTheme.RED,36)
+	layer.add_child(label("PERSONNEL / LOCAL CHECKPOINTS",Vector2(23,16),Vector2(434,22),17,PAPER))
+	var active=shelf_current_record()
+	var status="AUTOSAVE / "+str(active.g.name)+" · "+str(active.map_data().name) if active!=null else "AUTOSAVE / NO ACTIVE RECORD"
+	layer.add_child(label(status.left(67),Vector2(23,44),Vector2(434,14),10,GOLD))
+	layer.add_child(label(notice.left(84) if not notice.is_empty() else "Save slots are snapshots. Continuing play changes the autosave, not these records.",Vector2(23,59),Vector2(434,16),9,PAPER))
+	for i in range(4):
+		var slot=shelf_page*4+i+1;var info=LocalSaveShelf.summary(slot);var y=77+i*39
+		rect(layer,Vector2(23,y),Vector2(434,36),Color("#20282f"))
+		var label_text="SLOT %02d   /   EMPTY"%slot
+		var secondary="Create a checkpoint or import a testing record."
+		if info.status=="stored":
+			label_text="%02d   /   "%slot+str(info.label);secondary=shelf_location(info)+" · "+str(info.partner_count)+" partner(s)"
+		elif info.status=="damaged" or info.status=="recoverable":
+			label_text="SLOT %02d   /   RECOVERY REQUIRED"%slot;secondary="Previous snapshot may still be available."
+		layer.add_child(label(label_text.left(53),Vector2(31,y+3),Vector2(323,15),11,PAPER))
+		layer.add_child(label(secondary.left(60),Vector2(31,y+19),Vector2(327,12),9,Color("#a7b2b9")))
+		var btn=button("OPEN",Vector2(374,y+5),Vector2(75,25),func():show_shelf_slot(slot));btn.name="ShelfOpen_%02d"%slot;btn.set_meta("preferred_focus",i==0);layer.add_child(btn)
+	var prev=button("PREV",Vector2(23,239),Vector2(53,18),func():show_save_shelf(shelf_page-1));prev.disabled=shelf_page==0;layer.add_child(prev)
+	layer.add_child(label("PAGE %d / 4"%(shelf_page+1),Vector2(80,241),Vector2(59,14),9,GOLD))
+	var next=button("NEXT",Vector2(141,239),Vector2(54,18),func():show_save_shelf(shelf_page+1));next.disabled=shelf_page==3;layer.add_child(next)
+	layer.add_child(button("IMPORT RECORD",Vector2(199,239),Vector2(94,18),choose_portable_record))
+	layer.add_child(button("BATCH IMPORT",Vector2(297,239),Vector2(86,18),choose_shelf_batch))
+	layer.add_child(button("TRANSFER",Vector2(387,239),Vector2(70,18),show_portable_records))
+	layer.add_child(button("RETURN",Vector2(23,260),Vector2(434,17),show_menu if running else close_panel))
+func show_shelf_slot(slot:int):
+	var info=LocalSaveShelf.summary(slot);var active=shelf_current_record()
+	var text="No saved checkpoint. Save the active case here or import a portable record without replacing the active autosave."
+	var actions:Array=[]
+	if info.status=="stored":
+		text=str(info.label)+"
+"+shelf_location(info)+"
+"+str(info.recruit)+" · "+str(info.partner_count)+" partner(s)
+Saved "+str(info.saved_at)+" · Build "+str(info.build)
+		actions.append(["LOAD CHECKPOINT",func():confirm_shelf_load(slot,false)])
+		actions.append(["EXPORT CHECKPOINT",func():export_shelf_slot(slot)])
+	if active!=null:actions.append(["SAVE ACTIVE HERE",func():name_shelf_snapshot(slot)])
+	actions.append(["IMPORT INTO THIS SLOT",func():choose_shelf_import(slot)])
+	if info.get("previous",false) or info.status=="recoverable":actions.append(["RECOVER PRIOR SNAPSHOT",func():confirm_shelf_load(slot,true)])
+	actions.append(["BACK",show_save_shelf])
+	modal=true;new_layer();layer.name="ShelfSlotDetail";bureau_surface(layer,Vector2(16,12),Vector2(448,264),GOLD,36)
+	layer.add_child(label("PERSONNEL / LOCAL SLOT %02d"%slot,Vector2(30,22),Vector2(420,25),16,PAPER))
+	var detail=label(text,Vector2(30,58),Vector2(420,85),12,PAPER);detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(detail)
+	for i in range(actions.size()):
+		var btn=button(actions[i][0],Vector2(30+212*(i%2),153+35*int(i/2)),Vector2(204,29),actions[i][1]);btn.name="ShelfSlotAction_%d"%i;btn.set_meta("preferred_focus",i==0);layer.add_child(btn)
+func name_shelf_snapshot(slot:int):
+	var active=shelf_current_record()
+	if active==null:show_save_shelf(shelf_page,"No active case can be saved.");return
+	var info=LocalSaveShelf.summary(slot)
+	modal=true;new_layer();layer.name="ShelfName"
+	bureau_surface(layer,Vector2(25,40),Vector2(430,205),GOLD,33)
+	layer.add_child(label("SAVE ACTIVE CASE TO SLOT %02d"%slot,Vector2(39,52),Vector2(402,25),15,PAPER))
+	layer.add_child(label("Snapshot of the current autosave. "+("The existing slot will be backed up before replacement." if info.status!="empty" else "This slot is empty."),Vector2(39,83),Vector2(402,20),10,GOLD))
+	var name_edit=LineEdit.new();name_edit.position=Vector2(39,120);name_edit.size=Vector2(402,30);name_edit.max_length=48;name_edit.placeholder_text="Checkpoint name";name_edit.text=str(active.g.name)+" / "+str(active.map_data().name).get_slice("/",1).strip_edges();layer.add_child(name_edit)
+	layer.add_child(button("SAVE CHECKPOINT",Vector2(39,173),Vector2(195,27),func():
+		if running and not state.save_case():show_save_shelf(shelf_page,"Active autosave failed; checkpoint was not replaced.");return
+		var result=LocalSaveShelf.store(active,slot,active.portable_record(),name_edit.text,true)
+		show_save_shelf(shelf_page,("Saved slot %02d"%slot) if result.ok else str(result.reason))))
+	layer.add_child(button("CANCEL",Vector2(244,173),Vector2(197,27),func():show_shelf_slot(slot)))
+	if Input.get_connected_joypads().is_empty():name_edit.call_deferred("grab_focus")
+func choose_shelf_batch():
+	if not media_ready:return
+	if LocalSaveShelf.first_empty()==0:show_save_shelf(shelf_page,"No empty checkpoint slots. Nothing was overwritten.");return
+	shelf_import_slot=0
+	if OS.has_feature("web"):
+		clear_portable_overlay();shelf_batch_generation+=1
+		show_panel("IMPORT MULTIPLE CHECKPOINTS","Select multiple JSON records. Valid records fill empty slots only; your active autosave is never replaced.",[["CANCEL",func():clear_portable_overlay();show_save_shelf()]])
+		var document=JavaScriptBridge.get_interface("document")
+		portable_input=document.createElement("input");portable_input.type="file";portable_input.accept=".json,application/json";portable_input.multiple=true
+		portable_input.setAttribute("aria-label","Select multiple AWEntities case records")
+		portable_input.style.cssText="position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);z-index:10000;max-width:90vw;padding:12px;color:#f4f3ee;background:#25292d;border:2px solid #b3262d;font:16px sans-serif;"
+		shelf_batch_input_callback=JavaScriptBridge.create_callback(shelf_batch_selected);portable_input.onchange=shelf_batch_input_callback;document.body.appendChild(portable_input);portable_input.focus()
+	else:
+		var dialog=FileDialog.new();dialog.title="Import multiple checkpoint records";dialog.access=FileDialog.ACCESS_FILESYSTEM;dialog.file_mode=FileDialog.FILE_MODE_OPEN_FILES;dialog.filters=PackedStringArray(["*.json ; Case record"]);add_child(dialog)
+		dialog.files_selected.connect(func(paths:PackedStringArray):
+			var good=0;var bad=0
+			for file in paths:
+				if LocalSaveShelf.first_empty()==0:break
+				var bytes=LocalSaveShelf.read_bytes(file)
+				if shelf_batch_store(bytes,file.get_file().get_basename()):good+=1
+				else:bad+=1
+			dialog.queue_free();show_save_shelf(0,"Imported %d · Rejected %d · remaining not overwritten"%[good,bad]))
+		dialog.canceled.connect(dialog.queue_free);dialog.popup_centered_ratio(.7)
+func shelf_batch_store(bytes:PackedByteArray,caption:String)->bool:
+	var slot=LocalSaveShelf.first_empty()
+	return slot>0 and LocalSaveShelf.store(state,slot,bytes,caption).get("ok",false)
+func shelf_batch_selected(_args:Array):
+	if portable_input==null:return
+	shelf_batch_files=portable_input.files;shelf_batch_current=0;shelf_batch_count=mini(int(shelf_batch_files.length),64);shelf_batch_good=0;shelf_batch_bad=0
+	portable_input.remove();portable_input=null
+	shelf_batch_next(shelf_batch_generation)
+func shelf_batch_next(generation:int):
+	if generation!=shelf_batch_generation:return
+	if shelf_batch_current>=shelf_batch_count or LocalSaveShelf.first_empty()==0:
+		shelf_batch_files=null;shelf_batch_reader=null
+		show_save_shelf(0,"Imported %d · Rejected %d · remaining not overwritten"%[shelf_batch_good,shelf_batch_bad]);return
+	var file=shelf_batch_files[shelf_batch_current]
+	if file.size>LocalSaveShelf.MAX_BYTES:
+		shelf_batch_current+=1;shelf_batch_bad+=1;call_deferred("shelf_batch_next",generation);return
+	var caption=str(file.name).get_basename()
+	shelf_batch_reader=JavaScriptBridge.create_object("FileReader")
+	shelf_batch_callback=JavaScriptBridge.create_callback(func(_args:Array):
+		if generation!=shelf_batch_generation:return
+		var bytes=JavaScriptBridge.js_buffer_to_packed_byte_array(shelf_batch_reader.result)
+		if shelf_batch_store(bytes,caption):shelf_batch_good+=1
+		else:shelf_batch_bad+=1
+		shelf_batch_current+=1;shelf_batch_reader=null;call_deferred("shelf_batch_next",generation))
+	shelf_batch_reader.onload=shelf_batch_callback;shelf_batch_reader.readAsArrayBuffer(file)
+func choose_shelf_import(slot:int):
+	shelf_import_slot=slot;choose_portable_record()
+func review_shelf_import(slot:int,bytes:PackedByteArray):
+	var staged=state.stage_portable_record(bytes)
+	if not staged.get("ok",false):show_save_shelf(shelf_page,str(staged.reason));return
+	var info=LocalSaveShelf.summary(slot)
+	show_panel("IMPORT INTO SLOT %02d"%slot,str(staged.summary)+"
+The active autosave is unchanged."+(" The previous slot is preserved as a backup." if info.status!="empty" else ""),[["CANCEL",show_save_shelf],["STORE CHECKPOINT",func():
+		var result=LocalSaveShelf.store(state,slot,bytes,str(staged.summary).left(48),true)
+		show_save_shelf(shelf_page,("Imported slot %02d"%slot) if result.ok else str(result.reason))]])
+func confirm_shelf_load(slot:int,previous:bool):
+	var staged=LocalSaveShelf.validated(state,slot,previous)
+	if not staged.get("ok",false):show_save_shelf(shelf_page,str(staged.reason));return
+	show_panel("LOAD LOCAL CHECKPOINT",str(staged.summary)+"
+The current autosave is backed up before replacement. The checkpoint itself remains unchanged.",[["CANCEL",show_save_shelf],["LOAD",func():
+		if running and not state.save_case():show_save_shelf(shelf_page,"Current autosave could not be protected.");return
+		if state.commit_portable_record(staged):clear_portable_overlay();start_case()
+		else:show_save_shelf(shelf_page,"Could not load; the previous active record remains intact.")]])
+func export_shelf_slot(slot:int):
+	var bytes=LocalSaveShelf.read_bytes(LocalSaveShelf.path(slot))
+	if bytes.is_empty():return
+	var filename="AWEntities-checkpoint-%02d.json"%slot
+	if OS.has_feature("web"):JavaScriptBridge.download_buffer(bytes,filename,"application/json")
+	else:
+		var dialog=FileDialog.new();dialog.title="Export local checkpoint";dialog.access=FileDialog.ACCESS_FILESYSTEM;dialog.file_mode=FileDialog.FILE_MODE_SAVE_FILE;dialog.filters=PackedStringArray(["*.json ; Case record"]);dialog.current_file=filename;add_child(dialog)
+		dialog.file_selected.connect(func(file:String):
+			var f=FileAccess.open(file,FileAccess.WRITE)
+			if f!=null:f.store_buffer(bytes);f.close()
+			dialog.queue_free())
+		dialog.canceled.connect(dialog.queue_free);dialog.popup_centered_ratio(.7)
+
 func show_portable_records():
+	shelf_import_slot=0
 	var existing=State.new()
 	var has_record=running or existing.load_case(state.SAVE_PATH)
-	show_panel("PERSONNEL / RECORD TRANSFER","Export a portable case record to retain your progress across supported devices. Imported records are validated before replacing the current local case.",[["EXPORT RECORD",export_portable_record],["IMPORT RECORD",choose_portable_record],["RETURN",show_menu if running else close_panel]])
+	var actions:Array=[["EXPORT RECORD",export_portable_record],["IMPORT RECORD",choose_portable_record],["LOCAL SAVES",show_save_shelf]]
+	if FileAccess.file_exists(state.SAVE_PATH+".previous"):actions.append(["RECOVER LAST AUTOSAVE",show_previous_autosave])
+	actions.append(["RETURN",show_menu if running else close_panel])
+	show_panel("PERSONNEL / RECORD TRANSFER","Export a portable case record to retain your progress across supported devices. Imported records are validated before replacing the current local case.",actions)
 	var export_button=layer.find_children("*","Button",true,false).filter(func(b):return b.text=="EXPORT RECORD")
 	if not export_button.is_empty():export_button[0].disabled=not has_record
 	media_controls_update()
+func show_previous_autosave():
+	var staged=state.stage_portable_record(LocalSaveShelf.read_bytes(state.SAVE_PATH+".previous"))
+	if not staged.get("ok",false):show_panel("AUTOSAVE BACKUP UNAVAILABLE",str(staged.reason),[["RETURN",show_save_shelf]]);return
+	show_panel("RECOVER PREVIOUS AUTOSAVE",str(staged.summary)+"
+The current active record is preserved in a backup before restoring this older record.",[["CANCEL",show_portable_records],["RESTORE",func():
+		if state.commit_portable_record(staged):clear_portable_overlay();start_case()
+		else:show_save_shelf(shelf_page,"Recovery failed. Your current record is unchanged.")]])
 func export_portable_record():
 	var record=state
 	if not running:
@@ -486,6 +669,7 @@ func choose_portable_record():
 			dialog.queue_free())
 		dialog.canceled.connect(dialog.queue_free);dialog.popup_centered_ratio(.7)
 func clear_portable_overlay():
+	shelf_batch_generation+=1;shelf_batch_files=null;shelf_batch_reader=null
 	if portable_input!=null:portable_input.remove();portable_input=null
 func portable_file_selected(_args:Array):
 	if portable_input==null:return
@@ -503,12 +687,14 @@ func portable_file_read(_args:Array):
 	portable_reader=null;review_portable_record(bytes)
 func review_portable_record(bytes:PackedByteArray):
 	if not media_ready:return
+	if shelf_import_slot>0:
+		var slot=shelf_import_slot;shelf_import_slot=0;review_shelf_import(slot,bytes);return
 	var result=state.stage_portable_record(bytes)
 	if not result.ok:show_panel("RECORD REJECTED",result.reason,[["RETURN",show_portable_records]]);return
 	show_panel("IMPORT PERSONNEL RECORD",str(result.summary)+"
 Replacing the active local record will preserve a byte-exact backup first.",[["CANCEL",show_portable_records],["IMPORT",func():
 		if not media_ready:return
-		if state.commit_portable_record(result):close_panel();start_case()
+		if state.commit_portable_record(result):clear_portable_overlay();start_case()
 		else:show_panel("IMPORT FAILED","The current record remains intact.",[["RETURN",show_portable_records]])]])
 func cancel_opening():
 	opening_epoch+=1;opening_index=-1;field_stage=-1
@@ -3743,7 +3929,7 @@ func show_menu():
 		rect(layer,Vector2(32+i*18,192),Vector2(15,5),BureauTheme.RED if i<int(q.done) else Color("#b9b9b2"))
 	layer.add_child(label(str(q.done)+"/"+str(q.total)+" MILESTONES    /    "+str(int(state.g.credits))+" CR",Vector2(32,201),Vector2(209,15),10,BureauTheme.INK))
 	var mode=button("FIELD MODE / "+str(state.g.difficulty).to_upper(),Vector2(32,218),Vector2(208,19),func():show_difficulty_options(false));layer.add_child(mode)
-	var commands=[["CASE FILE","dossier",show_journal],["PARTY","party",show_party],["EDIT RECRUIT / APPEARANCE","party",func():show_recruit_creator(false)],["FIELD KIT","bind",show_kit],["ALTERED ITEMS","protocol",show_artifacts],["FIELD MANUAL","dossier",show_field_manual],["LOCAL MAP","dossier",show_local_map],["SAVE","dossier",save_from_terminal],["RECORD","dossier",show_portable_records],["TITLE","withdraw",return_to_title]]
+	var commands=[["CASE FILE","dossier",show_journal],["PARTY","party",show_party],["EDIT RECRUIT / APPEARANCE","party",func():show_recruit_creator(false)],["FIELD KIT","bind",show_kit],["ALTERED ITEMS","protocol",show_artifacts],["FIELD MANUAL","dossier",show_field_manual],["LOCAL MAP","dossier",show_local_map],["SAVE","dossier",save_from_terminal],["LOCAL SAVES","dossier",show_save_shelf],["TITLE","withdraw",return_to_title]]
 	if state.g.map==State.Interstice.MAP or state.projection_available():commands.insert(2,["RETURN TO BODY" if state.g.map==State.Interstice.MAP else "ASTRAL PROJECTION","party",request_projection])
 	var step_size=minf(20.5,184.0/float(commands.size()))
 	for i in range(commands.size()):
