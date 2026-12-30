@@ -119,7 +119,9 @@ func _init():
 		"Recomposition":{"type":"Art","kind":"support","power":0,"pp":6,"effect":"cleanse"},
 		"False Signal":{"type":"Memetic","kind":"support","power":0,"pp":6,"effect":"false_signal"},
 		"Resonance Pulse":{"type":"Paranatural","kind":"special","power":12,"pp":8,"accuracy":95,"effect":"resonance_field"},
-		"Higher Projection":{"type":"Astral","kind":"support","power":0,"pp":6,"effect":"projection"}
+		"Higher Projection":{"type":"Astral","kind":"support","power":0,"pp":6,"effect":"projection"},
+		"Deferred Impact":{"type":"Temporal","kind":"special","power":15,"pp":7,"effect":"deferred_hit"},
+		"Chronal Shelter":{"type":"Temporal","kind":"support","power":0,"pp":6,"effect":"chronal_shelter"}
 	}
 	for name in tactical_moves:
 		assert(not data.moves.has(name))
@@ -3012,7 +3014,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool) -> bool:
 	g.battle.episteme=true
 	g.battle.adversary=true
 	g.battle.conditions={"major":{},"drowse_until":{}};g.battle.enemy.combat_id="opponent0"
-	g.battle.accuracy_seed=randi_range(0,2147483647);g.battle.enemy_last_move=""
+	g.battle.accuracy_seed=randi_range(0,2147483647);g.battle.enemy_last_move="";g.battle.deferred={}
 	note("Encounter: "+data.entities[id].name)
 	return true
 func begin_rival_rematch()->bool:
@@ -3065,6 +3067,7 @@ func condition_get(b:Dictionary,u:Dictionary,enemy_side:bool)->Dictionary:
 	return b.get("conditions",{}).get("major",{}).get(combatant_key(u,enemy_side),{})
 func condition_clear(b:Dictionary,key:String):
 	if b.has("conditions"):b.conditions.major.erase(key);b.conditions.drowse_until.erase(key)
+	if b.has("deferred"):b.deferred.erase(key)
 func clear_enemy_condition(b:Dictionary,u:Dictionary):
 	condition_clear(b,combatant_key(u,true))
 func condition_set(b:Dictionary,key:String,record:Dictionary):
@@ -3106,6 +3109,28 @@ func try_recomposition(b:Dictionary,u:Dictionary,enemy_side:bool)->String:
 	return "RECOMPOSED · adverse effects cleared" if count>0 else "No adverse effects to recompose"
 func anchored(b:Dictionary,u:Dictionary,enemy_side:bool)->bool:
 	return condition_get(b,u,enemy_side).get("kind","")=="anchored"
+func deferred_get(b:Dictionary,u:Dictionary,enemy_side:bool)->Dictionary:
+	return b.get("deferred",{}).get(combatant_key(u,enemy_side),{})
+func defer_impact(b:Dictionary,u:Dictionary,enemy_side:bool,amount:int,round_id:int)->Dictionary:
+	if not b.has("deferred"):return {}
+	var key=combatant_key(u,enemy_side)
+	var pending=Rules.deferred_schedule(deferred_get(b,u,enemy_side),amount,round_id)
+	if not pending.is_empty():b.deferred[key]=pending
+	return pending
+func cancel_deferred(b:Dictionary,u:Dictionary,enemy_side:bool)->bool:
+	if not b.has("deferred"):return false
+	return b.deferred.erase(combatant_key(u,enemy_side))
+func deferred_tick(b:Dictionary,u:Dictionary,enemy_side:bool,round_id:int)->int:
+	var pending=deferred_get(b,u,enemy_side)
+	if not Rules.deferred_ready(pending,round_id):return 0
+	cancel_deferred(b,u,enemy_side)
+	var hit=mini(int(u.hp),int(pending.hp))
+	u.hp=maxi(0,int(u.hp)-hit)
+	return hit
+func encounter_deferred()->Dictionary:
+	if g.battle==null:return {}
+	var b=g.battle
+	return {"player":deferred_get(b,g.party[int(g.active)],false).duplicate(true),"enemy":deferred_get(b,b.enemy,true).duplicate(true),"round":int(b.turn)}
 func encounter_conditions()->Dictionary:
 	var b=g.battle
 	if b==null or not b.has("conditions"):return {}
@@ -3182,7 +3207,8 @@ func move_details(name:String)->Dictionary:
 	if int(m.get("power",0))>0:
 		amount=maxi(1,roundi(hit.amount*Rules.player_multiplier(data,p,b,name,m)*(LastCall.damage_factor(b,g.lastCall.route) if b.kind=="last_call" else 1.0)*Rules.condition_damage_scale(condition_get(b,b.enemy,true))))
 	var accuracy=Rules.attack_accuracy(m,condition_get(b,p,false)) if b.has("accuracy_seed") else 100
-	return {"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
+	var timing="deferred" if m.get("effect","")=="deferred_hit" else "immediate"
+	return {"timing":timing,"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":str(m.get("effect","")),"damage":amount,"effectiveness":float(hit.mult)}
 func bind_details(anchor:String)->Dictionary:
 	if g.battle==null or not ANCHOR_AFFINITY.has(anchor):return {}
 	var b=g.battle;var e=data.entities[b.enemy.id];var match_aff=false
@@ -3248,7 +3274,7 @@ func enemy_intent()->Dictionary:
 			var ef=str(data.moves[action].get("effect",""))
 			var existing=condition_get(b,target,false)
 			var sleep_available=int(b.turn)>=int(b.conditions.drowse_until.get(combatant_key(target,false),0))
-			if (ef=="colonize" and existing.is_empty()) or (ef=="drowse" and existing.is_empty() and sleep_available) or (ef=="symbiosis" and existing.get("kind","")=="colonized" and float(b.enemy.hp)/b.enemy.maxHp<.65) or (b.has("accuracy_seed") and ((ef=="disorient" and existing.is_empty()) or (ef=="anchor" and existing.is_empty() and g.party.size()>1) or (ef in ["cleanse","projection"] and not condition_get(b,b.enemy,true).is_empty()))):
+			if (ef=="colonize" and existing.is_empty()) or (ef=="drowse" and existing.is_empty() and sleep_available) or (ef=="symbiosis" and existing.get("kind","")=="colonized" and float(b.enemy.hp)/b.enemy.maxHp<.65) or (b.has("accuracy_seed") and ((ef=="disorient" and existing.is_empty()) or (ef=="anchor" and existing.is_empty() and g.party.size()>1) or (ef in ["cleanse","projection"] and not condition_get(b,b.enemy,true).is_empty()) or (ef=="chronal_shelter" and not deferred_get(b,b.enemy,true).is_empty()))):
 				return {"kind":"support","move":action,"caption":"SETUP / "+str(action).to_upper()}
 	if b.get("adversary",false) and b.trainer and not scripted and not b.charging and Rules.timer(b,"player_mark")==0 and int(target.hp)>int(target.maxHp)*.45:
 		if legal.any(func(x):return data.moves[x].get("effect","")=="consume_mark"):
@@ -3260,8 +3286,9 @@ func enemy_intent()->Dictionary:
 		var effect_name=str(data.moves[m].get("effect",""))
 		var incoming=Rules.enemy_damage(data,b,target,int(g.active),m,str(plan.kind))
 		var acc=float(Rules.attack_accuracy(data.moves[m],condition_get(b,b.enemy,true)))/100.0 if b.has("accuracy_seed") else 1.0
-		var score=float(incoming.amount)*acc
-		if int(incoming.amount)>=int(target.hp):score+=12.0*acc
+		var delayed=data.moves[m].get("effect","")=="deferred_hit"
+		var score=float(incoming.amount)*acc*(.72 if delayed and b.has("deferred") and deferred_get(b,target,false).is_empty() else 0.0 if delayed else 1.0)
+		if not delayed and int(incoming.amount)>=int(target.hp):score+=12.0*acc
 		if effect_name=="drain":score+=minf(float(b.enemy.maxHp-b.enemy.hp),float(incoming.amount)*.4)*.6
 		if effect_name in ["mark","fear","suppress"] and Rules.timer(b,"player_"+("suppression" if effect_name=="suppress" else effect_name))==0:score+=3.0
 		var pp=int(b.enemy.pp.get(m,data.moves[m].get("pp",0)))
@@ -3291,6 +3318,7 @@ func forecast()->String:
 	if b.has("accuracy_seed") and data.moves.has(name) and int(data.moves[name].get("power",0))>0:
 		var accuracy=Rules.attack_accuracy(data.moves[name],condition_get(b,b.enemy,true))
 		if accuracy<100:text+=" · "+str(accuracy)+"% HIT"
+		if data.moves[name].get("effect","")=="deferred_hit":text+=" · DELAYED"
 	return text
 func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
@@ -3358,10 +3386,19 @@ func enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dict
 	if player_damage>0:result.player_condition_damage=player_damage;result.player_condition_kind=player_kind
 	if enemy_damage>0:result.enemy_condition_damage=enemy_damage;result.enemy_condition_kind=enemy_kind
 	if player_damage>0 or enemy_damage>0:note(last_message+" · Ongoing condition "+str(player_damage)+" ally / "+str(enemy_damage)+" enemy HP.")
+	# A due event follows its actual target. Benched partners are not hit by an
+	# invisible effect; it resolves at the end of their next active round.
+	var pd=deferred_tick(b,p,false,round_id) if g.party[int(g.active)].specimen_id==p.specimen_id and int(p.hp)>0 else 0
+	var ed=deferred_tick(b,e,true,round_id) if int(b.phase)==initial_phase and combatant_key(b.enemy,true)==combatant_key(e,true) and int(e.hp)>0 else 0
+	if pd>0:result.player_deferred_damage=pd
+	if ed>0:result.enemy_deferred_damage=ed
+	if pd>0 or ed>0:note(last_message+" · Deferred impact "+str(pd)+" ally / "+str(ed)+" enemy HP.")
+	if pd>0 or ed>0 or player_damage>0 or enemy_damage>0:
+		result.player_hp_after_round=int(p.hp);result.enemy_hp_after_round=int(e.hp)
 	if int(g.party[int(g.active)].hp)==0:
 		result=resolve_active_faint(b,result)
 		if result.get("lost",false):return result
-	if int(b.enemy.hp)==0:
+	if int(b.enemy.hp)==0 or (int(b.get("phase",1))==1 and b.get("escalation",false) and b.kind=="boss" and float(b.enemy.hp)<=float(b.enemy.maxHp)*float(encounter_profiles.boss.phaseAt)):
 		var end:Dictionary
 		if int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty():end=shift_boss_phase(b,true)
 		else:
@@ -3428,6 +3465,8 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dic
 		if ef=="mark":b.status.player_mark=1
 		elif ef in ["colonize","drowse","fracture","dissolve","disorient","anchor"]:feedback=apply_major(b,p,false,ef,int(b.turn)-1)
 		elif ef=="cleanse":feedback=try_recomposition(b,enemy,true)
+		elif ef=="chronal_shelter":
+			var sheltered=cancel_deferred(b,enemy,true);b.status.enemy_guard=1;feedback="TIMELINE CLOSED · WARD" if sheltered else "CHRONAL SHELTER · WARD"
 		elif ef=="projection":
 			b.status.enemy_guard=1
 			if b.has("conditions"):condition_set(b,combatant_key(enemy,true),{})
@@ -3447,6 +3486,16 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dic
 	var h=Rules.enemy_damage(data,b,p,int(g.active),name,intent)
 	var amount=int(h.amount)
 	if b.kind=="last_call":amount=maxi(1,roundi(amount*float(LastCall.definition().routes[g.lastCall.route].incoming_scale)))
+	if data.moves[name].get("effect","")=="deferred_hit":
+		var scheduled=defer_impact(b,p,false,amount,int(b.turn))
+		if not scheduled.is_empty() and not b.first_hits.has(int(g.active)):b.first_hits.append(int(g.active))
+		b.charging=false;b.turn+=1
+		enemy.pp[name]=maxi(0,int(enemy.pp.get(name,data.moves[name].get("pp",99)))-1)
+		age_enemy_status(b,true)
+		if b.get("item_brace",false):b.item_brace=false
+		var feedback="DEFERRED IMPACT · "+str(scheduled.hp)+" HP" if not scheduled.is_empty() else "No additional pending event"
+		note(msg+" · "+en.name+" uses "+name+". "+feedback)
+		return {"ok":true,"enemy_action":"defer","enemy_move":name,"enemy_type":"Temporal","enemy_damage":0,"enemy_tactical_feedback":feedback}
 	var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
 	if not b.first_hits.has(int(g.active)):b.first_hits.append(int(g.active))
 	if (Rules.modern(b) or b.get("adversary",false)) and name!="Strain":
@@ -3474,6 +3523,7 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={})->Dic
 	return resolve_active_faint(b,present)
 func resolve_active_faint(b:Dictionary,present:Dictionary)->Dictionary:
 	if int(g.party[int(g.active)].hp)==0:
+		cancel_deferred(b,g.party[int(g.active)],false)
 		for i in range(g.party.size()):
 			if g.party[i].hp>0:
 				g.active=i;mark_battle_participant(b,i);b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
@@ -3614,6 +3664,13 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	if b.kind=="last_call":LastCall.advance(b,arg)
 	if ef in ["colonize","fracture","drowse","dissolve","disorient","anchor"]:tactical_feedback=apply_major(b,b.enemy,true,ef)
 	if ef=="cleanse":tactical_feedback=try_recomposition(b,p,false)
+	if ef=="chronal_shelter":
+		var sheltered=cancel_deferred(b,p,false);b.guard=true;b.status.guard=1
+		tactical_feedback="TIMELINE CLOSED · BRACED" if sheltered else "CHRONAL SHELTER · BRACED"
+	if ef=="deferred_hit":
+		var scheduled=defer_impact(b,b.enemy,true,amount,int(b.turn))
+		tactical_feedback="DEFERRED IMPACT · "+str(scheduled.hp)+" HP" if not scheduled.is_empty() else "No additional pending event"
+		amount=0
 	if ef=="projection":
 		b.guard=true;b.status.guard=1
 		if b.has("conditions"):condition_set(b,combatant_key(p,false),{})
@@ -3636,6 +3693,7 @@ func action(kind:String,arg:String="",roll=-1.0)->Dictionary:
 	var hp_after_player=int(p.hp)
 	var after=int(b.enemy.hp);var response:Dictionary
 	if strain and p.hp==0:
+		cancel_deferred(b,p,false)
 		# No opponent attack after its target faints. If nobody remains, use
 		# the same retreat/recovery path as other failures, including Rhea.
 		var backup=g.party.find_custom(func(u):return int(u.hp)>0)
@@ -3997,6 +4055,11 @@ func load_case(path=SAVE_PATH)->bool:
 			for key in cond.drowse_until:
 				var value=cond.drowse_until[key]
 				if key not in allowed_keys or not (value is int or value is float) or value!=int(value) or value<0 or value>int(b.turn)+3:return false
+			if b.has("deferred"):
+				if not b.has("accuracy_seed") or not b.deferred is Dictionary:return false
+				for key in b.deferred:
+					if key not in allowed_keys or not Rules.deferred_valid(b.deferred[key],int(b.turn)):return false
+		elif b.has("deferred"):return false
 		if not Phenomena.valid(b,str(c.map)):return false
 		var member_ids=c.party.map(func(u):return str(u.specimen_id))
 		if legacy_share and not b.has("xp_members") and not b.has("xp_participants") and not b.has("xp_share"):

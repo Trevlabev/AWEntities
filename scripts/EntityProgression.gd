@@ -50,7 +50,8 @@ const TACTICAL_LEARNSETS={
 	"Art":[[7,"Recomposition"]],
 	"Memetic":[[7,"False Signal"]],
 	"Paranatural":[[8,"Resonance Pulse"]],
-	"Astral":[[7,"Higher Projection"]]
+	"Astral":[[7,"Higher Projection"]],
+	"Temporal":[[6,"Deferred Impact"],[8,"Chronal Shelter"]]
 }
 static func reconcile_tactics(data:Dictionary,unit:Dictionary)->Array:
 	var added=[]

@@ -153,6 +153,19 @@ static func accuracy_roll(seed:int,round_id:int,enemy_side:bool)->int:
 static func attack_hits(b:Dictionary,move:Dictionary,record:Dictionary,enemy_side:bool)->bool:
 	if not b.has("accuracy_seed"):return true
 	return accuracy_roll(int(b.accuracy_seed),int(b.turn),enemy_side)<attack_accuracy(move,record)
+# Temporal delay is a separate one-event pending record, not a major condition.
+# Persist the damage determined when the legal scheduled technique hit.
+static func deferred_schedule(record:Dictionary,amount:int,round_id:int)->Dictionary:
+	if not record.is_empty() or amount<=0:return {}
+	return {"hp":clampi(amount,1,9999),"due":round_id+1}
+static func deferred_ready(record:Dictionary,round_id:int)->bool:
+	return not record.is_empty() and int(record.due)<=round_id
+static func deferred_valid(record,round_id:int)->bool:
+	if not record is Dictionary or record.size()!=2:return false
+	for k in ["hp","due"]:
+		var v=record.get(k)
+		if not (v is int or v is float) or v!=int(v):return false
+	return int(record.hp)>=1 and int(record.hp)<=9999 and int(record.due)>=1 and int(record.due)<=round_id+1
 static func condition_valid(record,turn:int)->bool:
 	if not record is Dictionary or record.size()!=3:return false
 	var kind=str(record.get("kind",""));if not MAJOR_DURATIONS.has(kind):return false

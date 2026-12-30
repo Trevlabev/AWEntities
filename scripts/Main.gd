@@ -3188,7 +3188,7 @@ func show_menu():
 func show_field_manual():
 	show_panel("FIELD MANUAL / PARTNER GROWTH","Defeat opponents or successfully bind entities to earn experience. Every 14 XP raises a partner one level, up to level 20 in this field assignment. The Party screen shows the next form and the actual minimum level. Most forms change through ordinary experience. A few require a particular individual observation: project to the Interstice, place that specimen in the appropriate habitat, and follow the action described in its profile. Another specimen’s discovery does not count. Returning from the Interstice or canceling a proposed manifestation never loses progress.\n\nManifestation is an explicit choice, not an automatic event. It preserves your partner’s identity, level, experience, discoveries, techniques and spent PP. Injuries remain proportional; an incapacitated partner remains incapacitated. Recover at the established recovery points. Experience Share includes conscious party members, not specimens in reserve.",[["RETURN TO TERMINAL",show_menu],["TECHNIQUES",show_tactical_manual],["PARTY",show_party]])
 func show_tactical_manual():
-	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s announced response; suppression interrupts a gathering surge. Ordinary opponents have limited technique PP too. Trained opponents prioritize knockouts and useful conditions; wild opponents vary their approach. Marking a target improves your next damaging technique. Patterned and Light techniques learned at levels 6 and 8 offer a setup followed by a 50% mark-consuming hit. Telekinetic techniques interrupt or exploit charges; Entropy and Paradox learn ward breakers. Mold can establish colonization and heal from it; Dream can make an ordinary foe drowse once, and Altered can fracture a target. A major condition cannot stack with another. The technique inspector tells you when those conditions are present. Darkness may disorient, Threshold can temporarily anchor a partner, and Entropy can cause dissolution. Hit chance is displayed before committing a technique; the result is committed once, including misses and PP. Art can recompose adverse effects; Astral can brace and clear its current major condition; Memetic interrupts a detected repeating signal; Paranatural gains force in an anomalous field. Equip learned techniques in Party before entering combat.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate the attacker, including an exhausted opponent. Withdraw, switch or recover instead when possible. For ordinary containment, weaken the target and choose a compatible anchor; deliberate field research is separate. Special manifestations may require an observed relation.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
+	show_panel("FIELD MANUAL / TECHNIQUES","Your partner keeps every learned technique. Choose up to four in Party, then Partner Profile. You can exchange them outside an encounter; spent PP never resets when you equip a technique. Recover at established recovery points.\n\nGuard, Observe, Reconcile and Scan Field are separate procedures. Field observation and containment experiments advance research; defeating opponents or repeating attacks does not. Watch the opponent’s announced response; suppression interrupts a gathering surge. Ordinary opponents have limited technique PP too. Trained opponents prioritize knockouts and useful conditions; wild opponents vary their approach. Marking a target improves your next damaging technique. Patterned and Light techniques learned at levels 6 and 8 offer a setup followed by a 50% mark-consuming hit. Telekinetic techniques interrupt or exploit charges; Entropy and Paradox learn ward breakers. Mold can establish colonization and heal from it; Dream can make an ordinary foe drowse once, and Altered can fracture a target. A major condition cannot stack with another. The technique inspector tells you when those conditions are present. Darkness may disorient, Threshold can temporarily anchor a partner, and Entropy can cause dissolution. Hit chance is displayed before committing a technique; the result is committed once, including misses and PP. Art can recompose adverse effects; Astral can brace and clear its current major condition; Memetic interrupts a detected repeating signal; Paranatural gains force in an anomalous field. Temporal techniques can schedule one hit on a target for the end of its next active round. Switching delays the event; Chronal Shelter cancels it while bracing. The pending HP and timing are displayed above the battlefield. Equip learned techniques in Party before entering combat.\n\nIf no equipped damaging technique has PP left, Strain becomes available automatically. It costs no PP but consumes one eighth of maximum HP. It can incapacitate the attacker, including an exhausted opponent. Withdraw, switch or recover instead when possible. For ordinary containment, weaken the target and choose a compatible anchor; deliberate field research is separate. Special manifestations may require an observed relation.",[["GROWTH",show_field_manual],["PARTY",show_party],["TERMINAL",show_menu]])
 func show_local_map():
 	if not running or state.g.battle!=null or state.elevator_in_transit() or state.lab_intro_pending():return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldMapTerminal"
@@ -3912,9 +3912,11 @@ func show_battle_switch():
 	layer.add_child(label("ANCHORED / SWITCH UNAVAILABLE" if active_anchored else "SWITCH PARTNER",Vector2(45,34),Vector2(390,18),14,GOLD))
 	for i in range(state.g.party.size()):
 		var u=state.g.party[i];var index=i
-		var b=button(data_name(u.id)+"  /  HP "+str(int(u.hp))+"/"+str(int(u.maxHp))+( "   ACTIVE" if i==int(state.g.active) else ""),Vector2(45,58+i*26),Vector2(390,23),func():
+		var delay=state.deferred_get(state.g.battle,u,false)
+		var pending=" · DUE "+str(int(delay.hp))+" HP" if not delay.is_empty() else ""
+		var b=button(data_name(u.id)+"  /  HP "+str(int(u.hp))+"/"+str(int(u.maxHp))+pending+( "   ACTIVE" if i==int(state.g.active) else ""),Vector2(45,58+i*26),Vector2(390,23),func():
 			clear(layer);layer=null;modal=true;battle_use("switch",str(index)))
-		b.disabled=active_anchored or i==int(state.g.active) or u.hp<=0;b.tooltip_text="Active partner is anchored; wait for the condition to clear." if active_anchored else "";layer.add_child(b)
+		b.disabled=active_anchored or i==int(state.g.active) or u.hp<=0;b.tooltip_text="Active partner is anchored; wait for the condition to clear." if active_anchored else ("Returning to the active field triggers the pending "+str(int(delay.hp))+" HP event at the end of the round." if not delay.is_empty() else "");b.accessibility_name=b.text+" "+b.tooltip_text;layer.add_child(b)
 		orc_row(b,state.data.entities[u.id].affinities,Vector2(265,4),"ORCSwitchAffinity",14,true)
 	layer.add_child(button("KEEP ACTIVE",Vector2(45,230),Vector2(390,21),func():clear(layer);layer=null;modal=true;if is_instance_valid(battle_controls):battle_controls.show()))
 	call_deferred("focus_battle_commands",layer)
@@ -4635,6 +4637,15 @@ func build_battle():
 	if State.Rules.modern(b):
 		for k in descriptions:
 			if int(status.get(k,0))>0:statuses.append(descriptions[k]+" "+str(status[k]))
+	var pending=state.encounter_deferred()
+	for side in ["player","enemy"]:
+		var delayed=pending.get(side,{})
+		if delayed.is_empty():continue
+		var x=17 if side=="player" else 264
+		rect(battle_layer,Vector2(x-3,70),Vector2(201,12),Color("#182029ee"))
+		var due="END OF ROUND" if int(delayed.due)<=int(pending.round) else "NEXT ROUND"
+		var badge=label("DEFERRED  "+str(int(delayed.hp))+" HP  /  "+due,Vector2(x,70),Vector2(198,12),8,Color("#aabeec"))
+		badge.name="Deferred"+side.capitalize();badge.tooltip_text=badge.text;badge.accessibility_name=badge.text;battle_layer.add_child(badge)
 	var major=state.encounter_conditions()
 	for side in ["player","enemy"]:
 		var rec=major.get(side,{})
@@ -4673,7 +4684,7 @@ func battle_affinity_forecast(d:Dictionary)->Dictionary:
 	var known=state.g.difficulty in ["Narrative","Standard"] or int(state.g.research.get(b.enemy.id,{}).get("level",0))>=2
 	return ORC.forecast(state.data,str(d.type),state.registry_details(b.enemy.id).get("affinities",[]),known,int(d.power)>0)
 func move_effect_text(d:Dictionary)->String:
-	var effects={"dissolve":"3 later active rounds · 1/10 max HP each","disorient":"2 active rounds · target hit chance ×0.8","anchor":"2 active rounds · blocks voluntary switching","cleanse":"Clear major and adverse volatile conditions","false_signal":"Interrupt repeated announced signal","resonance_field":"+30% damage in anomalous fields","projection":"Brace and clear own major condition","colonize":"3 active rounds · 1/8 max HP each","symbiosis":"Heal 1/4 max HP if target is colonized","drowse":"Cancel next entity action; bosses resist","fracture":"Target takes +25% damage for 2 rounds","consume_mark":"Consume target mark for 50% bonus damage","interrupt_charge":"Cancel a telegraphed charge or charged surge","bonus_charge":"50% bonus against a charging foe","guard_break":"Bypass and remove target ward","strain":"Emergency attack; recoil costs 1/8 maximum HP","observe":"Observe response; advance research","sync":"Synchronize resonance","field":"Scan environment; advance research","guard":"Brace for next hit; appease","suppress":"Suppress response for two turns; interrupt surge","mark":"Mark for next damaging technique","fear":"Weaken two responses","repeat":"Establish recursion","drain":"Restore HP from damage","pierce":"Bypass part of defense"}
+	var effects={"deferred_hit":"Store a hit for the following active round; no immediate damage","chronal_shelter":"Cancel own deferred impact and brace","dissolve":"3 later active rounds · 1/10 max HP each","disorient":"2 active rounds · target hit chance ×0.8","anchor":"2 active rounds · blocks voluntary switching","cleanse":"Clear major and adverse volatile conditions","false_signal":"Interrupt repeated announced signal","resonance_field":"+30% damage in anomalous fields","projection":"Brace and clear own major condition","colonize":"3 active rounds · 1/8 max HP each","symbiosis":"Heal 1/4 max HP if target is colonized","drowse":"Cancel next entity action; bosses resist","fracture":"Target takes +25% damage for 2 rounds","consume_mark":"Consume target mark for 50% bonus damage","interrupt_charge":"Cancel a telegraphed charge or charged surge","bonus_charge":"50% bonus against a charging foe","guard_break":"Bypass and remove target ward","strain":"Emergency attack; recoil costs 1/8 maximum HP","observe":"Observe response; advance research","sync":"Synchronize resonance","field":"Scan environment; advance research","guard":"Brace for next hit; appease","suppress":"Suppress response for two turns; interrupt surge","mark":"Mark for next damaging technique","fear":"Weaken two responses","repeat":"Establish recursion","drain":"Restore HP from damage","pierce":"Bypass part of defense"}
 	if state.g.battle!=null:
 		var b=state.g.battle
 		var marked=State.Rules.timer(b,"mark")>0
@@ -4699,6 +4710,10 @@ func move_effect_text(d:Dictionary)->String:
 		var announced=str(state.enemy_intent().get("move",""))
 		effects.false_signal="REPEAT IDENTIFIED · interrupt" if not announced.is_empty() and announced==str(b.get("enemy_last_move","")) else "No repeated signal announced"
 		effects.resonance_field="ANOMALOUS FIELD · +30% damage" if b.field!="Standard Environment" else "Normal damage · no anomalous field"
+		var pending=state.encounter_deferred()
+		var knows_resistance=state.g.difficulty in ["Narrative","Standard"] or int(state.g.research.get(b.enemy.id,{}).get("level",0))>=2
+		effects.deferred_hit="Target already has a pending event · no additional hit" if not pending.get("enemy",{}).is_empty() else ("Schedule "+str(d.get("damage",0))+" HP next active round · no damage now" if knows_resistance else "Schedule a hit next active round · no damage now")
+		effects.chronal_shelter="Cancel "+str(pending.player.hp)+" pending HP and brace" if not pending.get("player",{}).is_empty() else "Brace · no pending impact"
 	if state.g.battle!=null and state.g.battle.get("episteme",false):
 		effects.observe="Read the response; deliberate case evidence only"
 		effects.field="Inspect field conditions; deliberate case evidence only"
@@ -5039,7 +5054,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	var r=state.action(kind,arg,roll)
 	if not r.get("ok",false):
 		battle_animating=false;build_battle();return
-	var committed_enemy=int(r.get("enemy_hp_after_player",e.hp));var committed_ally=int(p.hp)
+	var committed_enemy=int(r.get("enemy_hp_after_player",e.hp));var committed_ally=int(r.get("player_hp_after_round",p.hp))
 	state.save_case()
 	if kind=="bind":
 		# This is an instrument deployment, not a capture projectile. The anchor
@@ -5141,7 +5156,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		ally_before=int(r.player_hp_after_player)
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.player_recoil)+" HP","Neutral")
 		await animate_health(battle_ally_hp,battle_ally_health,ally_before,p.maxHp,197)
-	var incoming_damage=int(r.get("enemy_damage",maxi(0,ally_before-committed_ally-int(r.get("player_condition_damage",0)))))
+	var incoming_damage=int(r.get("enemy_damage",maxi(0,ally_before-committed_ally-int(r.get("player_condition_damage",0))-int(r.get("player_deferred_damage",0)))))
 	if not r.get("bound",false) and (incoming_damage>0 or (r.get("lost",false) and r.get("enemy_action","")=="attack")):
 		var enemy_type=str(r.get("enemy_type","Neutral"));play_coherence_sound(enemy_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(enemy_type,"neutral")))
 		await affinity_charge_cue(enemy_view.position+enemy_view.size*.5,enemy_type)
@@ -5151,18 +5166,18 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		else:
 			var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
 		play_coherence_sound(enemy_type+":impact","field-impact");ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
-		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) and int(r.get("player_condition_damage",0))==0 else mini(int(p.maxHp),committed_ally+int(r.get("player_condition_damage",0))),p.maxHp,197)
+		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) and int(r.get("player_condition_damage",0))==0 and int(r.get("player_deferred_damage",0))==0 else mini(int(p.maxHp),committed_ally+int(r.get("player_condition_damage",0))+int(r.get("player_deferred_damage",0))),p.maxHp,197)
 	if int(r.get("enemy_recoil",0))>0:
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.enemy_recoil)+" HP","Neutral")
 		await animate_health(battle_enemy_hp,battle_enemy_health,maxi(0,committed_enemy-int(r.enemy_recoil)),e.maxHp,198)
 	if not str(r.get("tactical_feedback","")).is_empty():
-		var tactical_actor=ally_view if state.data.moves.get(arg,{}).get("effect","") in ["cleanse","projection","symbiosis"] else enemy_view
+		var tactical_actor=ally_view if state.data.moves.get(arg,{}).get("effect","") in ["cleanse","projection","symbiosis","chronal_shelter"] else enemy_view
 		await battle_pulse(tactical_actor.position+tactical_actor.size*.5,Color("#e6c98d"),str(r.tactical_feedback),str(state.data.moves.get(arg,{}).get("type","Neutral")))
 	if r.get("enemy_action","")=="interrupted":
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e6c98d"),str(r.get("enemy_tactical_feedback","CHARGE INTERRUPTED")),"Memetic" if r.has("enemy_tactical_feedback") else "Telekinetic")
 	if r.get("enemy_action","")=="support":
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.get("enemy_tactical_feedback","MARKED"))+" · "+str(r.get("enemy_move","")).to_upper(),str(r.get("enemy_type","Neutral")))
-	if r.get("enemy_action","")=="attack" and not str(r.get("enemy_tactical_feedback","")).is_empty():
+	if r.get("enemy_action","") in ["attack","defer"] and not str(r.get("enemy_tactical_feedback","")).is_empty():
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
 	if r.get("enemy_missed",false):
 		await actor_gesture(enemy_view,"strike",-1.0)
@@ -5171,10 +5186,16 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b6a7e3"),"DROWSING · ACTION SKIPPED","Dream")
 	if int(r.get("player_condition_damage",0))>0:
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#a2bd80"),str(r.get("player_condition_kind","colonized")).to_upper()+" · -"+str(r.player_condition_damage)+" HP","Entropy" if r.get("player_condition_kind","")=="dissolving" else "Mold")
-		await animate_health(battle_ally_hp,battle_ally_health,committed_ally,p.maxHp,197)
+		await animate_health(battle_ally_hp,battle_ally_health,mini(int(p.maxHp),committed_ally+int(r.get("player_deferred_damage",0))),p.maxHp,197)
 	if int(r.get("enemy_condition_damage",0))>0:
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a2bd80"),str(r.get("enemy_condition_kind","colonized")).to_upper()+" · -"+str(r.enemy_condition_damage)+" HP","Entropy" if r.get("enemy_condition_kind","")=="dissolving" else "Mold")
-		await animate_health(battle_enemy_hp,battle_enemy_health,int(e.hp),e.maxHp,198)
+		await animate_health(battle_enemy_hp,battle_enemy_health,mini(int(e.maxHp),int(r.get("enemy_hp_after_round",e.hp))+int(r.get("enemy_deferred_damage",0))),e.maxHp,198)
+	if int(r.get("player_deferred_damage",0))>0:
+		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#aabeec"),"DEFERRED IMPACT · -"+str(r.player_deferred_damage)+" HP","Temporal")
+		await animate_health(battle_ally_hp,battle_ally_health,committed_ally,p.maxHp,197)
+	if int(r.get("enemy_deferred_damage",0))>0:
+		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#aabeec"),"DEFERRED IMPACT · -"+str(r.enemy_deferred_damage)+" HP","Temporal")
+		await animate_health(battle_enemy_hp,battle_enemy_health,int(r.get("enemy_hp_after_round",e.hp)),e.maxHp,198)
 	if r.get("opponent_changed",false):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"PARTNER WITHDRAWN","Resonance")
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#a9d7cf"),"NEW PARTNER INCOMING","Resonance")
