@@ -1433,7 +1433,7 @@ func register_recruit(name_in:String,profile:Variant=null)->Dictionary:
 	if profile!=null and not RecruitAppearance.valid(profile):return {"ok":false}
 	if profile!=null:g.recruitAppearance=RecruitAppearance.normalize(profile)
 	g.name=cleaned;g.flags.register=true
-	var result=witness_pages("ADRIAN MERCER","officer",["Good to meet you, "+cleaned+". Adrian Mercer. Normally I'd point you toward the coffee and leave you to Vale. Today's a little less normal. June, another recruit, didn't come back from yesterday's test.","Rhea has been staring at June's attendance records all morning. Give her a second set of eyes. Clock on the east side, mail on the west shelf. Take both to Vale in Briefing."]);result.ok=true
+	var result=witness_pages("ADRIAN MERCER","officer",["Good to meet you, "+cleaned+". Adrian Mercer. Normally I'd point you toward the coffee and leave you to Vale. Today's a little less normal. June, another recruit, didn't come back from yesterday's test.","Rhea has been staring at June's attendance records all morning. Give her a second set of eyes. Clock on the east side, mail on the west shelf. Take both to Vale in Briefing."]);result.ok=true;result.pages[0].leitmotif_cue="leitmotif_mercer"
 	result.pages.insert(1,{"speaker":"ADRIAN MERCER","role":"officer","text":"There. You're on the roster. The identity check is still open. That's a problem with the record, not with you. Your appointment's valid. I'll ask Personnel to compare the original."})
 	if RecruitAppearance.valid(g.get("recruitAppearance")):result.pages.insert(1,{"speaker":cleaned,"role":"recruit","pose":"talk","text":"June? I'll check where she last signed in."})
 	for page in result.pages:
@@ -1445,6 +1445,7 @@ func lab_intro_pages()->Array:
 	var pages=JSON.parse_string(FileAccess.get_file_as_string("res://data/lab-reveal.json"))
 	if g.orientationDebrief==null:pages[0].text="This is my favorite room in the building. These three sense things we miss. Meet them individually. None of them is being ordered to go with you."
 	pages[0].text+=" A bond is a relationship, not ownership. Choose when you're ready."
+	pages[0].leitmotif_cue="rv_hypothesis"
 	# Explain systems at the moment of use: the existing calibration and
 	# field manual cover research, technique resources, and actual growth.
 	# Do not interrupt the first meeting with six paragraphs of future mechanics.
@@ -2007,7 +2008,7 @@ func return_switch_action(action:String)->Dictionary:
 	match action:
 		"test":
 			if g.returnSpine.artifact!="recovered":return {"ok":false}
-			g.returnSpine.artifact="examined";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","asset":"return-switch","manifestation":"switch-examine","text":"No light from the lamp. But look at the doorway reflection! Did you see it change?"},{"speaker":"RHEA","role":"rhea","illustration":"meridian-return-switch","text":"The switch doesn't turn on the light. It changes where the doorway opens."}],"message":"The switch changes the doorway, not the lamp."}
+			g.returnSpine.artifact="examined";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","asset":"return-switch","manifestation":"switch-examine","leitmotif_cue":"rv_hypothesis","text":"No light from the lamp. But look at the doorway reflection! Did you see it change?"},{"speaker":"RHEA","role":"rhea","illustration":"meridian-return-switch","text":"The switch doesn't turn on the light. It changes where the doorway opens."}],"message":"The switch changes the doorway, not the lamp."}
 		"socket":
 			if g.returnSpine.artifact!="examined":return {"ok":false}
 			g.returnSpine.artifact="socketed";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","manifestation":"switch-socket","text":"Platform Three, 11:17. Select that address. An address isn't permission to open the route. The socket will keep this end in the lab while we test the doorway."}],"message":"The switch is anchored in the examination socket."}
@@ -2597,7 +2598,7 @@ func interact(id: String) -> Dictionary:
 		"training":
 			if g.party.is_empty():return note("Select a compatibility partner first.")
 			if flag("training"):
-				return witness_pages("INSTRUCTOR VALE","vale",["You noticed what changed, adjusted, and stopped when it was safe. That matters much more to me than how hard you can hit.", "Rhea is waiting at the evaluation station. Open your partner profile to see what it can do, then try a real match. If something feels wrong, tell me."])
+				var lesson=witness_pages("INSTRUCTOR VALE","vale",["You noticed what changed, adjusted, and stopped when it was safe. That matters much more to me than how hard you can hit.", "Rhea is waiting at the evaluation station. Open your partner profile to see what it can do, then try a real match. If something feels wrong, tell me."]);lesson.pages[0].leitmotif_cue="rv_hypothesis";return lesson
 			if not begin_battle("AWE-010","training","Harmonic Chamber",true):return note("Recover your partner before practicing.")
 			g.battle.calibration_step=0;return {"kind":"battle"}
 		"rival":
@@ -4967,7 +4968,7 @@ func personhood_topics(point:String)->Array:
 			var reflection="Remember our evaluation? I was trying not to think about the empty seat. I don't think I fooled either of us."
 			if g.get("rheaEvaluation","")=="lost":reflection="I remember ending your evaluation. You got back up, worked with your partner and came back. That's what I needed to see."
 			elif g.get("rheaEvaluation","")=="won":reflection="You beat me in orientation. I spent the rest of the afternoon pretending I was studying your technique. Really, I was worried we'd send you out before you were ready."
-			row.pages=[{"speaker":"AGENT RHEA","role":"rhea","expression":"concern","pose":"talk","text":extra},{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","text":reflection},{"speaker":"AGENT RHEA","role":"rhea","expression":"relieved","pose":"talk","text":"June is back. I don't want the next person who walks through those doors to have to earn their right to come home."}]
+			row.pages=[{"speaker":"AGENT RHEA","role":"rhea","expression":"concern","pose":"talk","leitmotif_cue":"leitmotif_rhea","text":extra},{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","text":reflection},{"speaker":"AGENT RHEA","role":"rhea","expression":"relieved","pose":"talk","text":"June is back. I don't want the next person who walks through those doors to have to earn their right to come home."}]
 			var remembered={"curiosity":"I still want to know what happened to Ward. But I know a little more about when to stop looking at a person and start asking them.","help":"You did what you said you wanted to do. I think we both need to remember that helping includes stopping when somebody asks.","experience":"I remember you said there was a reason you came. You still don't owe me the details.","ambition":"Responsibility felt different out there. Nobody handed us a perfect instruction. Next time, I want to be better prepared for that.","uncertain":"I still don't know if we're in the right job. I know we did something that mattered."}
 			if g.rheaMotivation!=null and remembered.has(g.rheaMotivation):row.pages.insert(2,{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","text":remembered[g.rheaMotivation]})
 	return offers
@@ -5169,7 +5170,7 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 	match action_id:
 		"accept":
 			c.phase="accepted"
-			pages=[ordinary_page("MERCER","officer","Venn asked me to keep the future-dated slip unchanged. I've requested a regional copy. But we aren't going to put an entire county under investigation just to explain our own records."),ordinary_page("RHEA","rhea","So we help the people who actually called us?",{"expression":"focused"}),ordinary_page("MERCER","officer","Exactly. You can put that on the forms if anyone asks. Talk to the field naturalist, Theo Bell. We don't take property without permission.",{"manifestationBeat":"dry_amusement"})]
+			pages=[ordinary_page("MERCER","officer","Venn asked me to keep the future-dated slip unchanged. I've requested a regional copy. But we aren't going to put an entire county under investigation just to explain our own records.",{"leitmotif_cue":"leitmotif_mercer"}),ordinary_page("RHEA","rhea","So we help the people who actually called us?",{"expression":"focused"}),ordinary_page("MERCER","officer","Exactly. You can put that on the forms if anyone asks. Talk to the field naturalist, Theo Bell. We don't take property without permission.",{"manifestationBeat":"dry_amusement"})]
 		"depart":
 			if c.phase=="accepted":c.phase="investigating"
 			visit("alder_town");g.x=3;g.y=10;g.dir="right"
@@ -5183,7 +5184,7 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 			c.records.append(key);text="Independent record preserved. It does not substitute for the other sources."
 		"compare":
 			c.theo=true;c.phase="surveying"
-			pages=[ordinary_page("THEO BELL","theo","The old step is still there even though the house is gone. The receipt tells us she gave the kettle away. Neither explains why it is returning to that particular piece of stone."),ordinary_page("ELSIE HUDSON","elsie","My husband built that step. I've moved twice since. I don't want more visits to a house that doesn't exist."),ordinary_page("VALE / COMMS","vale","A place with no house but a surviving relationship! If it can recognize the doorway after the building is gone, the physical boundary may not be what it is following. Oh. Elsie, I'm sorry. We're trying to stop it, not bring your old house back. Theo, do you have a completely independent marker?",{"expression":"focused","vitalityBeat":"speculation"}),ordinary_page("RHEA","rhea","We'll take care of the thing that's making it happen. You can stay here."),ordinary_page("THEO BELL","theo","The orchard is east of the lane. Follow the old survey path. We'll meet by the marker.")]
+			pages=[ordinary_page("THEO BELL","theo","The old step is still there even though the house is gone. The receipt tells us she gave the kettle away. Neither explains why it is returning to that particular piece of stone."),ordinary_page("ELSIE HUDSON","elsie","My husband built that step. I've moved twice since. I don't want more visits to a house that doesn't exist."),ordinary_page("VALE / COMMS","vale","A place with no house but a surviving relationship! If it can recognize the doorway after the building is gone, the physical boundary may not be what it is following. Oh. Elsie, I'm sorry. We're trying to stop it, not bring your old house back. Theo, do you have a completely independent marker?",{"leitmotif_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"speculation"}),ordinary_page("RHEA","rhea","We'll take care of the thing that's making it happen. You can stay here."),ordinary_page("THEO BELL","theo","The orchard is east of the lane. Follow the old survey path. We'll meet by the marker.")]
 		"marker":c.marker=true;text="The marker remains at the same measured position after the kettle is moved away. Independent reference recorded."
 		"observe":
 			c.response=true;text="The guardian turns from the old stone to the stable survey marker. No hostile response. Observe Rhea's assessment before committing to a disposition."
@@ -5363,7 +5364,7 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 	var text="";var pages=[]
 	match action:
 		"relay_accept":
-			r.phase="accepted";pages=[ordinary_page("MERCER","officer","Do not take away a warning unless you can offer something better."),ordinary_page("RHEA","rhea","We thought we were making the ridge safe. We didn't ask what they do when it rains. Let's go back.")]
+			r.phase="accepted";pages=[ordinary_page("MERCER","officer","Do not take away a warning unless you can offer something better.",{"leitmotif_cue":"leitmotif_mercer"}),ordinary_page("RHEA","rhea","We thought we were making the ridge safe. We didn't ask what they do when it rains. Let's go back.")]
 		"relay_consent":
 			r.consent=true;r.phase="collecting";pages=[ordinary_page("LENA ORTIZ","lena","They asked me not to photograph their houses. We can record how the warning works without recording who lives there."),ordinary_page("RHEA","rhea","Then the houses stay out of the file. Show us where the water reached.")]
 		"relay_record":
@@ -5371,7 +5372,7 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 		"relay_inevitable":return {"ok":false,"message":"The historical marks show that people changed their behavior after the warning. It is not a command."}
 		"relay_fault":return {"ok":false,"message":"The gauge only records the present. The separate historical warnings still agree."}
 		"relay_conditional":
-			r.phase="verified";pages=[ordinary_page("LENA ORTIZ","lena","The call told my neighbor to move his goats. The water never reached them. A warning isn't a verdict."),ordinary_page("VALE / COMMS","vale","Conditional. That would explain the disagreement in the records. Follow the stone, not the old receiver.")]
+			r.phase="verified";pages=[ordinary_page("LENA ORTIZ","lena","The call told my neighbor to move his goats. The water never reached them. A warning isn't a verdict."),ordinary_page("VALE / COMMS","vale","Conditional. That would explain the disagreement in the records. Follow the stone, not the old receiver.",{"leitmotif_cue":"rv_hypothesis"})]
 		"relay_battle":
 			if not begin_battle(Morrow.ID,"morrowcall","Relay 06 / Resonant Interior",false,17):return {"ok":false,"message":"Recover your partners before entering."}
 		"relay_rest":recover();text="Partners recovered."
@@ -5382,7 +5383,7 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 		"relay_finish":
 			if r.delivered:return {"ok":false,"message":"Already filed."}
 			r.delivered=true;r.phase="closed"
-			pages=[ordinary_page("MERCER / COMMS","officer","The advisory has reached the village. Lena's original remains protected."),ordinary_page("VALE / COMMS","vale","Oh! The address on the recorder is inside the Interstice. It is assigning a destination to a place where you cannot physically arrive. That is a completely new problem. Wait. The date is tomorrow again. Let's not let anyone follow it alone."),ordinary_page("RHEA","rhea","We have already proved it can get tomorrow wrong. Let's go home first.")]
+			pages=[ordinary_page("MERCER / COMMS","officer","The advisory has reached the village. Lena's original remains protected."),ordinary_page("VALE / COMMS","vale","Oh! The address on the recorder is inside the Interstice. It is assigning a destination to a place where you cannot physically arrive. That is a completely new problem. Wait. The date is tomorrow again. Let's not let anyone follow it alone.",{"leitmotif_cue":"rv_hypothesis"}),ordinary_page("RHEA","rhea","We have already proved it can get tomorrow wrong. Let's go home first.")]
 		"relay_return":
 			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned safely. Warning and original testimony preserved."
 		_:return {"ok":false,"message":"Unsupported response."}
@@ -5401,7 +5402,7 @@ func next_chapter_available(which:String)->bool:
 		"relay":return g.map in ["broadcast_station","operations"] and g.deadAirChapter.phase=="closed" and g.deadAirChapter.relay.phase=="idle"
 	return false
 func ordinary_opening()->Array:
-	return [ordinary_page("JUNE","june","I thought coming home would make the strange part stop. I'm glad you're here. Go help the person who still needs help.",{"expression":"concern","manifestationBeat":"exhausted"}),ordinary_page("MERCER","officer","Personnel just called. Someone came to work and found their office was a wall. There's a person waiting on a transfer record we can verify. No more expeditions today.",{"manifestationBeat":"command"}),ordinary_page("VALE","vale","Oh, a transfer approved to a nonexistent room? That is actually a beautiful independent-variable problem if the access reader still accepts—sorry. They have nowhere to sit. Let's get the three original readings and make sure they have a real place to work.",{"expression":"focused","vitalityBeat":"speculation","music_cue":"vestigia_staff"}),ordinary_page("RHEA","rhea","I'll go with you. Start with the clerk in Reception. We can leave the strange printout where it is.",{"manifestationBeat":"relieved"})]
+	return [ordinary_page("JUNE","june","I thought coming home would make the strange part stop. I'm glad you're here. Go help the person who still needs help.",{"leitmotif_cue":"leitmotif_june","expression":"concern","manifestationBeat":"exhausted"}),ordinary_page("MERCER","officer","Personnel just called. Someone came to work and found their office was a wall. There's a person waiting on a transfer record we can verify. No more expeditions today.",{"manifestationBeat":"command"}),ordinary_page("VALE","vale","Oh, a transfer approved to a nonexistent room? That is actually a beautiful independent-variable problem if the access reader still accepts—sorry. They have nowhere to sit. Let's get the three original readings and make sure they have a real place to work.",{"expression":"focused","vitalityBeat":"speculation","music_cue":"vestigia_staff"}),ordinary_page("RHEA","rhea","I'll go with you. Start with the clerk in Reception. We can leave the strange printout where it is.",{"manifestationBeat":"relieved"})]
 func start_next_chapter(which:String,path=SAVE_PATH)->Dictionary:
 	if not next_chapter_available(which):return {"ok":false,"message":"This chapter is already underway or not yet available."}
 	var before=g.duplicate(true);var pages=[]
@@ -5409,12 +5410,12 @@ func start_next_chapter(which:String,path=SAVE_PATH)->Dictionary:
 		"ordinary":g.ordinaryHours.phase="collecting";pages=ordinary_opening()
 		"alder":
 			g.alderBasin.phase="investigating";visit("alder_town");g.x=3;g.y=10;g.dir="right"
-			pages=[ordinary_page("RHEA","rhea","Let's get out of the building. I think the next test should be somewhere people actually live."),ordinary_page("THEO BELL","theo","Thanks for coming. Elsie's been very patient with the people who keep asking her to explain why a kettle won't stay where she leaves it."),ordinary_page("VALE / COMMS","vale","Same relationship, different object. If these are connected to that office, someone is going to need a very large notebook. Ask Elsie what happened before we measure anything.",{"expression":"focused","vitalityBeat":"delight"})]
+			pages=[ordinary_page("RHEA","rhea","Let's get out of the building. I think the next test should be somewhere people actually live."),ordinary_page("THEO BELL","theo","Thanks for coming. Elsie's been very patient with the people who keep asking her to explain why a kettle won't stay where she leaves it."),ordinary_page("VALE / COMMS","vale","Same relationship, different object. If these are connected to that office, someone is going to need a very large notebook. Ask Elsie what happened before we measure anything.",{"leitmotif_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"delight"})]
 		"dead_air":
 			g.deadAirChapter.phase="collecting";visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
-			pages=[ordinary_page("RHEA","rhea","The warning Lena recorded is dated tomorrow. Just like your return slip. I don't like that those things agree.",{"manifestationBeat":"worried"}),ordinary_page("VALE / COMMS","vale","Two independently recorded future dates! Do you have any idea how difficult it is to distinguish a prediction from a retained event? Well—actually, you do. We need Lena's original, and we need permission.",{"expression":"focused","vitalityBeat":"speculation"}),ordinary_page("LENA ORTIZ","lena","You made it. Come and listen before you turn anything on.")]
+			pages=[ordinary_page("RHEA","rhea","The warning Lena recorded is dated tomorrow. Just like your return slip. I don't like that those things agree.",{"manifestationBeat":"worried"}),ordinary_page("VALE / COMMS","vale","Two independently recorded future dates! Do you have any idea how difficult it is to distinguish a prediction from a retained event? Well—actually, you do. We need Lena's original, and we need permission.",{"leitmotif_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"speculation"}),ordinary_page("LENA ORTIZ","lena","You made it. Come and listen before you turn anything on.")]
 		"relay":
 			g.deadAirChapter.relay.phase="accepted";visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
-			pages=[ordinary_page("LENA ORTIZ","lena","The relay's silent, but people down the hill are worried. That warning told them when to get away from the water."),ordinary_page("RHEA","rhea","We didn't ask what happened when it rained. We've got to get down there."),ordinary_page("MERCER / COMMS","officer","Do not take away a warning unless you can offer something better.")]
+			pages=[ordinary_page("LENA ORTIZ","lena","The relay's silent, but people down the hill are worried. That warning told them when to get away from the water."),ordinary_page("RHEA","rhea","We didn't ask what happened when it rained. We've got to get down there."),ordinary_page("MERCER / COMMS","officer","Do not take away a warning unless you can offer something better.",{"leitmotif_cue":"leitmotif_mercer"})]
 	if not save_case(path):g=before;return {"ok":false,"message":"Record not saved; previous progress preserved."}
 	return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}

@@ -8464,5 +8464,178 @@
     "credit": "RESONANCE — GreenKappa Labs",
     "distribution": "Founder-supplied original WAV and stems authorized for integration",
     "placement": "Morrowcall phase 3"
+  },
+  {
+    "key": "leitmotif_vale",
+    "title": "AWEntities - An Entirely Testable Hypothesis (dialogue reprise)",
+    "asset": "leitmotif_vale.ogg",
+    "status": "RUNTIME_PREPARED",
+    "loop": {
+      "enabled": false
+    },
+    "runtimeDuration": 20.0,
+    "runtimeLUFS": -21.3,
+    "runtimeTruePeak": -4.0,
+    "runtimeBytes": 345006,
+    "sha256": "f0917b865d9ec2b08f06e71beef4573db20e311beb60846d0629f63ec7e87642",
+    "source": {
+      "runtimeKey": "rv_hypothesis",
+      "sha256": "5bd07edc89b0296046f917a6e15f9251e094bcfa503965222cf40745a94fdb4a",
+      "excerptStartSec": 15,
+      "excerptDurationSec": 20
+    },
+    "auditionStatus": "Signal and playback verification; exact fidelity to prompt notation and human musical audition not established.",
+    "originalPreserved": true
+  },
+  {
+    "key": "leitmotif_mercer",
+    "title": "Bring Them Home (dialogue reprise)",
+    "asset": "leitmotif_mercer.ogg",
+    "status": "RUNTIME_PREPARED",
+    "loop": {
+      "enabled": false
+    },
+    "runtimeDuration": 20.0,
+    "runtimeLUFS": -23.1,
+    "runtimeTruePeak": -11.1,
+    "runtimeBytes": 287128,
+    "sha256": "89783804d22743cefdc940ee991fe948d70165a2fa20822e6f74004e9aec5692",
+    "source": {
+      "runtimeKey": "vestigia_mercer",
+      "sha256": "5d034b90c31a605055b511b5342b363b7db5ab3cb1d01903cb14faba1c48cac8",
+      "excerptStartSec": 21,
+      "excerptDurationSec": 20
+    },
+    "auditionStatus": "Signal and playback verification; exact fidelity to prompt notation and human musical audition not established.",
+    "originalPreserved": true
+  },
+  {
+    "key": "leitmotif_june",
+    "title": "AWEntities - A Cup of Tea (dialogue reprise)",
+    "asset": "leitmotif_june.ogg",
+    "status": "RUNTIME_PREPARED",
+    "loop": {
+      "enabled": false
+    },
+    "runtimeDuration": 20.0,
+    "runtimeLUFS": -21.8,
+    "runtimeTruePeak": -6.2,
+    "runtimeBytes": 348767,
+    "sha256": "fab463d28367c0deef10ec09b0054969f32e794bfbcb7af945648cf90fb7a74e",
+    "source": {
+      "runtimeKey": "rv_cup_of_tea",
+      "sha256": "4db3c6abc41aaae6eba76569855861636affb2be88fdb544fa402df94b59ef53",
+      "excerptStartSec": 15,
+      "excerptDurationSec": 20
+    },
+    "auditionStatus": "Signal and playback verification; exact fidelity to prompt notation and human musical audition not established.",
+    "originalPreserved": true
+  },
+  {
+    "key": "leitmotif_rhea",
+    "title": "AWEntities - Necessary Disobedience (dialogue reprise)",
+    "asset": "leitmotif_rhea.ogg",
+    "status": "RUNTIME_PREPARED",
+    "loop": {
+      "enabled": false
+    },
+    "runtimeDuration": 20.0,
+    "runtimeLUFS": -20.3,
+    "runtimeTruePeak": -4.1,
+    "runtimeBytes": 333546,
+    "sha256": "c2a7b3dabdd82f84a0e09b43542d8cf8f998766c4b9581b08404df13e7cf38ed",
+    "source": {
+      "runtimeKey": "rv_disobedience",
+      "sha256": "561d521449a216162311a678128a9a5d22c69c66278c2501c6dfc84f42560af2",
+      "excerptStartSec": 18,
+      "excerptDurationSec": 20
+    },
+    "auditionStatus": "Signal and playback verification; exact fidelity to prompt notation and human musical audition not established.",
+    "originalPreserved": true
+  },
+  {
+    "key": "leitmotif_rao",
+    "title": "AWEntities - Independent Measurement (dialogue reprise)",
+    "asset": "leitmotif_rao.ogg",
+    "status": "RUNTIME_PREPARED",
+    "loop": {
+      "enabled": false
+    },
+    "runtimeDuration": 18.0,
+    "runtimeLUFS": -18.2,
+    "runtimeTruePeak": -3.5,
+    "runtimeBytes": 303084,
+    "sha256": "89cb21aadd440926c7d12d397c098aa934d1795c9857316131e2405c0cfe45b5",
+    "source": {
+      "runtimeKey": "rv_measurement",
+      "sha256": "0a0b662eb233d996a8c80d550b5e4eaefe92c4b2e324fa97845876beee746d0c",
+      "excerptStartSec": 18,
+      "excerptDurationSec": 18
+    },
+    "auditionStatus": "Signal and playback verification; exact fidelity to prompt notation and human musical audition not established.",
+    "originalPreserved": true
+  },
+  {
+    "key": "rv_master_clock",
+    "title": "AWEntities - Reality Has No Master Clock",
+    "asset": "rv_master_clock.ogg",
+    "status": "RUNTIME_PREPARED",
+    "loop": {
+      "enabled": false
+    },
+    "runtimeDuration": 296.309333,
+    "runtimeLUFS": -18.1,
+    "runtimeTruePeak": -3.5,
+    "runtimeBytes": 5717403,
+    "sha256": "d9d9054909d4d3238560f7ecd7ec402880dce13047c1f1547840ae01a1f22a52",
+    "source": {
+      "driveFileId": "1pKfWngyfsMyCA_0US2G3uqXcdlI-snCn",
+      "sha256": "e896ad1df8bd80300ad5c63d196ab5f674865f97759058c92d12f57ebffedc9c",
+      "size": 57870484
+    },
+    "originalPreserved": true,
+    "auditionStatus": "Original user audio; measured duration/loudness/peak; exact compositional notation and human audition pending."
+  },
+  {
+    "key": "rv_truths",
+    "title": "AWEntities - Incompatible Truths",
+    "asset": "rv_truths.ogg",
+    "status": "RUNTIME_PREPARED",
+    "loop": {
+      "enabled": false
+    },
+    "runtimeDuration": 297.664,
+    "runtimeLUFS": -18.1,
+    "runtimeTruePeak": -3.4,
+    "runtimeBytes": 5763466,
+    "sha256": "4f06740816826618dc6dcac2b7265ae41db92c34453097b5644a795300a9599c",
+    "source": {
+      "driveFileId": "1osrEMCtYM3jTmFrzGIHBcomdlhf7ZX-J",
+      "sha256": "b23d063fa1c7d3a5965f9afad10d20cf2e8dbf84f89537d7d484e5cbdcd25ad1",
+      "size": 57920718
+    },
+    "originalPreserved": true,
+    "auditionStatus": "Original user audio; measured duration/loudness/peak; exact compositional notation and human audition pending."
+  },
+  {
+    "key": "rv_emergency",
+    "title": "AWEntities - Ontological Emergency",
+    "asset": "rv_emergency.ogg",
+    "status": "RUNTIME_PREPARED",
+    "loop": {
+      "enabled": false
+    },
+    "runtimeDuration": 260.12,
+    "runtimeLUFS": -18.1,
+    "runtimeTruePeak": -3.7,
+    "runtimeBytes": 4938489,
+    "sha256": "71f534e8b7cd5018b74cf4b41b1c8d7d3b2a218e96a62f85957e55b3dfda2263",
+    "source": {
+      "driveFileId": "1Es-1_5KR8b6iBzX3oNARykcDn5KeA-za",
+      "sha256": "3aad7b01b10cb20cbdda775168096e74db10b111ab01feead0ef3126affa9bde",
+      "size": 50705140
+    },
+    "originalPreserved": true,
+    "auditionStatus": "Original user audio; measured duration/loudness/peak; exact compositional notation and human audition pending."
   }
 ]

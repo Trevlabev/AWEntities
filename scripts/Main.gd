@@ -1977,6 +1977,14 @@ func request_narrative_music(cue:String):
 	if state.g.battle!=null or scored_story_film:return
 	if music_one_shot=="return":music_one_shot=""
 	music_context=cue;music_context_done=false;music_prelude=false;refresh_music()
+# Reprises are subordinate to authored cues, battle, one-shots, and scored films.
+# Only explicitly authored scene beats request them; routine greetings stay quiet.
+func request_character_reprise(cue:String):
+	if not cue.begins_with("leitmotif_") and cue!="rv_hypothesis":return
+	if state.g.battle!=null or scored_story_film or not music_one_shot.is_empty() or music_prelude:return
+	if not music_context.is_empty():return
+	request_narrative_music(cue)
+
 func refresh_music():
 	if scored_story_film:return
 	if not music_one_shot.is_empty():
@@ -2012,6 +2020,7 @@ func play_music(key:String,restart_event:bool=false):
 	var stream=load(p)
 	if stream==null:return
 	var old=music
+	var previous_key=music_key
 	if old.playing and not MusicPolicy.ONE_SHOTS.has(music_key) and not MusicPolicy.FINITE_CONTEXT.has(music_key):
 		music_positions[music_key]=old.get_playback_position()
 	music_key=chosen;music_loop_end=0.0;music_loop_start=0.0
@@ -2029,7 +2038,7 @@ func play_music(key:String,restart_event:bool=false):
 	music.play(position)
 	music.stream_paused=audio_suspended
 	if fades:
-		var duration=.18 if state.g.battle!=null or MusicPolicy.ONE_SHOTS.has(chosen) else 1.1 if chosen.begins_with("rv_") or music_context.begins_with("rv_") else .45
+		var duration=.18 if state.g.battle!=null or MusicPolicy.ONE_SHOTS.has(chosen) else 1.1 if chosen.begins_with("rv_") or previous_key.begins_with("rv_") or chosen.begins_with("leitmotif_") or previous_key.begins_with("leitmotif_") else .45
 		music_fade=create_tween().set_parallel(true)
 		music_fade.tween_property(old,"volume_db",-48.0,duration)
 		music_fade.tween_property(music,"volume_db",field_music_gain(),duration)
@@ -3864,6 +3873,7 @@ func advance_page():
 	var p=page_queue.pop_front()
 	set_recorded_training_hold(bool(p.get("pre_breach",false)))
 	request_narrative_music(str(p.get("music_cue","")))
+	if not p.has("music_cue"):request_character_reprise(str(p.get("leitmotif_cue","")))
 	if p.has("crisis_sequence"):
 		show_crisis_page(p);return
 	if p.has("record_id") and not state.institutional_record(str(p.record_id)).is_empty():
@@ -6970,8 +6980,11 @@ func begin_interference(e:Dictionary,animate:bool):
 	interference_active_id=e.id;modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;held=Vector2i.ZERO;stick=Vector2i.ZERO
 	InterferenceField.restore(world,state,e.id)
 	if animate:
-		var cue={"astral":"rv_foreign_geometry","dark":"rv_uninvited","pattern":"rv_pattern","threshold":"rv_two_places","displaced":"rv_wasnt_here","convergence":"rv_uninvited"}.get(e.domain,"")
+		# Preserve the original Dark Place cue for Dark Place; use the
+		# newly recovered incident-specific recordings for cross-domain witnesses.
+		var cue={"INT-10":"rv_emergency","INT-11":"rv_truths","INT-12":"rv_master_clock"}.get(e.id,{"astral":"rv_foreign_geometry","dark":"rv_uninvited","pattern":"rv_pattern","threshold":"rv_two_places","displaced":"rv_wasnt_here","convergence":"rv_uninvited"}.get(e.domain,""))
 		if not str(cue).is_empty() and available_music.has(cue):request_narrative_music(str(cue))
+		elif e.domain=="convergence" and available_music.has("rv_uninvited"):request_narrative_music("rv_uninvited")
 		elif available_music.has("rv_borrowed_threshold") and e.domain in ["threshold","displaced"]:request_narrative_music("rv_borrowed_threshold")
 	if not animate or reduced_scene_motion or DisplayServer.get_name()=="headless":
 		if e.id=="INT-10" and is_instance_valid(camera):camera.position=field_camera_target(InterferenceField.anchor(e)+Vector2(0,4))

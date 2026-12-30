@@ -24,7 +24,7 @@ func run():
  ck(app.music_key=="rv_uninvited","Dark Place witness starts actual new finite score")
  ck(app.music.stream is AudioStreamOggVorbis and not app.music.stream.loop,"witness is a finite cue")
  var face=app.layer.get_node_or_null("ConversationPortrait")
- ck(face!=null and face.texture.resource_path.contains("vitality/expressions/vale-delight"),"new specific Vale expressive portrait stays selected")
+ ck(face!=null and (face.texture.resource_path.contains("vitality/expressions/vale-delight") or face.texture.resource_path.contains("manifestation/expressions/vale-curious")),"canonical contextual Vale expression stays selected (MNF-08 or prior approved art)")
  ck(app.layer.find_child("SpeakerSprite",true,false)!=null,"animated speaker sprite remains available")
  ck(absf(app.music.volume_db-(app.music_volume_db-4.0))<.1,"dialogue cue duck")
  while app.modal and app.state.g.interference.pending.has(event.id):app.advance_page();await process_frame

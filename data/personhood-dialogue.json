@@ -58,7 +58,8 @@
           "role": "vale",
           "text": "How's Whisplet settling in? If it starts repeating something you didn't say, write it down. I'd love to know where it heard it.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_vale"
         }
       ]
     },
@@ -78,7 +79,8 @@
           "role": "vale",
           "text": "Have you noticed which parts of Motif repeat? I keep finding new ones. Let me know if you spot something I missed.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_vale"
         }
       ]
     },
@@ -98,7 +100,8 @@
           "role": "vale",
           "text": "Facet's a particularly interesting one. Don't worry if you can't describe what you're seeing. Draw it instead. Sometimes that's more useful.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_vale"
         }
       ]
     },
@@ -118,7 +121,8 @@
           "role": "vale",
           "text": "Wait. Is that your original partner? Oh, that's remarkable. May I take a closer look? Only if you're both comfortable with it.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "rv_hypothesis"
         }
       ]
     },
@@ -159,7 +163,8 @@
           "role": "vale",
           "text": "The lamp didn't respond, but the doorway did. Let's work from what actually changed.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_vale"
         }
       ]
     },
@@ -302,7 +307,8 @@
           "role": "officer",
           "text": "Three people are going home because you went looking for them. Don't let the paperwork make that sound ordinary.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_mercer"
         }
       ]
     },
@@ -322,7 +328,8 @@
           "role": "officer",
           "text": "Well, look who it is. You gave us quite a scare. Your locker is still yours. I made sure of that.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_mercer"
         }
       ]
     },
@@ -449,7 +456,8 @@
           "role": "rhea",
           "text": "I keep thinking about Mara. She had every reason to leave and she stayed. I hope somebody's looking after her now.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_rhea"
         },
         {
           "speaker": "RECRUIT",
@@ -493,7 +501,8 @@
           "role": "rhea",
           "text": "You heard her again? Tell me what you remember. It doesn't have to make sense yet.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_rhea"
         },
         {
           "speaker": "AGENT RHEA",
@@ -557,7 +566,8 @@
           "role": "june",
           "text": "Everybody keeps asking how long I was gone. I don't know. I'd rather talk about something that happened today.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_june"
         }
       ]
     },
@@ -750,7 +760,8 @@
           "role": "vale",
           "text": "Mercer, come look at this.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_vale"
         },
         {
           "speaker": "ADRIAN MERCER",
@@ -1043,7 +1054,8 @@
           "role": "officer",
           "text": "Someone approved it. That's all I can establish. The ordinary checks came back, but the sequence was wrong.",
           "pose": "talk",
-          "expression": "concern"
+          "expression": "concern",
+          "leitmotif_cue": "leitmotif_mercer"
         },
         {
           "speaker": "RECRUIT",
@@ -1216,7 +1228,8 @@
           "role": "vale",
           "text": "I've read your record. I'd love to know who made it. You did exactly the right thing by writing 'provenance uncertain.'",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "rv_hypothesis"
         },
         {
           "speaker": "RECRUIT",
@@ -1260,7 +1273,8 @@
           "role": "rhea",
           "text": "Noor got to choose where she slept. Cal didn't have to give up the recording. Inez was allowed to keep a part of her life that wasn't ours.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_rhea"
         },
         {
           "speaker": "AGENT RHEA",
@@ -1806,7 +1820,8 @@
           "role": "vale",
           "text": "Yes. Containment is a care arrangement as well as a safety arrangement. If you change your team, the others don't cease to exist.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_vale"
         },
         {
           "speaker": "INSTRUCTOR VALE",
@@ -1908,7 +1923,8 @@
           "role": "officer",
           "text": "Today's danger resolved, people accounted for, next responsibility assigned. Not every question answered.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_mercer"
         },
         {
           "speaker": "ADRIAN MERCER",
@@ -1938,7 +1954,8 @@
           "role": "rhea",
           "text": "I've been keeping a list of everything we need to do when she comes back.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_rhea"
         },
         {
           "speaker": "RECRUIT",
@@ -1979,7 +1996,8 @@
           "role": "june",
           "text": "Something dull. Eat something that didn't come from a vending machine and go for a walk with no instructions.",
           "pose": "talk",
-          "expression": "relieved"
+          "expression": "relieved",
+          "leitmotif_cue": "leitmotif_june"
         },
         {
           "speaker": "JUNE",
@@ -2013,7 +2031,8 @@
           "role": "june",
           "text": "That place was full of things waiting for someone to claim them.",
           "pose": "talk",
-          "expression": "neutral"
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_june"
         },
         {
           "speaker": "JUNE",

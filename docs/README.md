@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.126 Alpha / REPRISE
+
+Character-informed scoring and all 32 RESONANCE V runtime recordings; Vale’s preferred primary theme and Mercer’s personal reprises.
+
 # AWEntities: IRREGULAR — 0.125 Alpha / MATERIAL WITNESS
 
 Ten existing incidents receive actual MATERIALIS surface/debris compositions, principal-character performances use contextual MANIFESTATION expression art, and explicit post-credits admission chooses and frames the canonical crisis before Ordinary Hours.
