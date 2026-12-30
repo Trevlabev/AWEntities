@@ -41,6 +41,10 @@ func play(action:String):
 	motion.tween_interval(.01)
 	var phone=objects.get_node_or_null("Point_call") as Node2D
 	match action:
+		"vestigia_held","vestigia_home","vestigia_motel","vestigia_archive":
+			var key={"vestigia_held":"held","vestigia_home":"home","vestigia_motel":"motel","vestigia_archive":"archive"}[action]
+			var target=objects.get_node_or_null("Point_vestigia-witness-"+key) as Node2D
+			if is_instance_valid(target):focus(target.position+Vector2(0,14),2.22)
 		"june_realm":
 			for id in ["astral-guide","astral-june","dark-june-street","dark-june","dark-june-platform","realm-june-return"]:
 				var actor=objects.get_node_or_null("Point_"+id) as Sprite2D

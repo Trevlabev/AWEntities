@@ -2132,6 +2132,12 @@ func handle(r:Dictionary):
 		else:show_panel("UNSENT POSTCARD",str(r.message)+"\n\nCarry it to the suitcase if you want to test why it keeps returning.",[["CARRY POSTCARD",func():change_attachment_carry(true)],["LEAVE IT",close_panel]],"guest-postcard")
 		return
 	match r.kind:
+		"vestigiaWitness":
+			var point=str(r.point);var id=str(r.id);var token=str(r.token)
+			show_pages(r.pages,func():
+				if not state.personhood_complete(point,id,token):
+					show_panel("OBSERVATION NOT SAVED","The place remains available. You can return to it.",[["RETURN",close_panel]])
+				else:close_panel())
 		"researchPacket":
 			refresh_field_objects()
 			show_research_archive("recovered","",str(r.ids[0]))
@@ -5401,6 +5407,8 @@ func show_coherence_survey_result(site:Dictionary,point:String,species:String):
 
 # HUMANITY III: characters are the entry point, not the optional study terminal.
 func interact_world(point:String):
+	if point.begins_with("vestigia-witness-"):
+		handle(state.interact(point));return
 	if point=="story-caseboard" and state.causal_return() and state.g.liminalChapter.debrief and not state.g.returnSpine.future:
 		var previous=state.g.duplicate(true)
 		var event=state.interact(point)

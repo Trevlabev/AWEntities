@@ -19,6 +19,7 @@ static func pages(state)->Array:
   if state.g.map!="operations":p.erase("sceneAction")
  return rows
 static func project(objects:Node,state):
+ project_witnesses(objects,state)
  # A newly printed physical slip belongs to the existing case board only after
  # the actual debrief. Its subject/date become readable only when investigated.
  if state.g.map!="operations":return
@@ -40,3 +41,61 @@ static func project(objects:Node,state):
   slip.set_meta("source_point","story-caseboard")
   objects.add_child(slip)
  slip.show()
+
+# VESTIGIA: four small physical anchors for optional witness scenes. Placement
+# is an existing field point, never a new quest, reward or cosmological fact.
+const WITNESSES=[
+ {"id":"vestigia-witness-held","map":"orientation","x":11,"y":2,"label":"A PLACE SAVED","asset":"res://assets/world/waiting-bench.png","width":38.0,"height":32.0},
+ {"id":"vestigia-witness-home","map":"operations","x":13,"y":4,"label":"A PLACE TO REST","asset":"res://assets/world/waiting-bench.png","width":38.0,"height":32.0},
+ {"id":"vestigia-witness-motel","map":"motel","x":6,"y":4,"label":"MARA'S TEA TABLE","asset":"res://assets/world/motel-mugs.png","width":34.0,"height":36.0},
+ {"id":"vestigia-witness-archive","map":"astral_archive","x":10,"y":13,"label":"TWO ADDRESSES","asset":"res://assets/world/dressing/foundry-astral-training-transcript.png","width":34.0,"height":36.0}
+]
+static func witness_active(state,id:String)->bool:
+ match id:
+  "vestigia-witness-held":return state.g.map=="orientation" and state.flag("register") and not state.flag("darkReunited")
+  "vestigia-witness-home":return state.g.map=="operations" and state.causal_return() and state.flag("darkReunited") and state.g.liminalChapter.debrief
+  "vestigia-witness-motel":return state.g.map=="motel" and state.flag("resolved") and state.g.liminalChapter.mara
+  "vestigia-witness-archive":return state.g.map=="astral_archive" and state.astral_expanded() and state.g.astralTopology.archive=="substituted"
+ return false
+static func witness_points(state,occupied:Array)->Array:
+ var result=[]
+ for row in WITNESSES:
+  if not witness_active(state,row.id):continue
+  var pos=Vector2i(row.x,row.y)
+  if not state.valid_cell(pos,state.map_data()) or not state.door_at(pos).is_empty():continue
+  if occupied.any(func(p):return Vector2i(p.x,p.y)==pos):continue
+  var point=row.duplicate(true);point.kind="story";point.vestigia_witness=true
+  result.append(point)
+ return result
+static func witness_interaction(state,id:String)->Dictionary:
+ if not witness_active(state,id) or not state.coherence_at(id):return {}
+ var offers=state.personhood_topics(id)
+ if offers.size()!=1:
+  var repeat={
+   "vestigia-witness-held":"The place is still empty. Nothing here tells you where June went.",
+   "vestigia-witness-home":"An ordinary place to rest. June is home; the questions can wait.",
+   "vestigia-witness-motel":"The tea has gone cold. The guests can decide whether or when to return.",
+   "vestigia-witness-archive":"J-00: one departure, two destinations. The cause remains unknown."
+  }.get(id,"")
+  return {"kind":"dialogue","message":repeat,"pages":[]}
+ var source=offers[0]
+ return {"kind":"vestigiaWitness","point":id,"id":source.id,"token":source.token,"pages":source.pages.duplicate(true),"message":source.label}
+static func project_witnesses(objects:Node,state):
+ var seen={}
+ for point in state.field_points():
+  if not point.get("vestigia_witness",false):continue
+  var id=str(point.id);seen[id]=true
+  var node=objects.get_node_or_null("Point_"+id) as Sprite2D
+  if node==null:
+   var tex=load(str(point.asset)) as Texture2D
+   if tex==null or tex.get_width()<=0 or tex.get_height()<=0:continue
+   node=Sprite2D.new();node.name="Point_"+id;node.texture=tex
+   node.position=Vector2(float(point.x)*24+12,float(point.y)*24+24)
+   node.scale=Vector2.ONE*minf(float(point.width)/tex.get_width(),float(point.height)/tex.get_height())
+   node.offset=Vector2(0,-tex.get_height()*.5);node.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+   node.set_meta("point",point);node.set_meta("vestigia_witness",true)
+   objects.add_child(node)
+  node.visible=state.position()!=Vector2i(point.x,point.y)
+ for node in objects.get_children():
+  if node.has_meta("vestigia_witness") and not seen.has(str(node.name).trim_prefix("Point_")):
+   objects.remove_child(node);node.queue_free()

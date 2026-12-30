@@ -1,3 +1,7 @@
+# 0.80 Alpha — VESTIGIA / Witnessed Places
+
+Four optional physical places now carry six grounded character scenes: the seat kept for June, her place after returning, Mara’s tea table and the archive’s conflicting addresses. They reflect the existing case facts and the player’s actual protect/monitor/secure decision. Finishing a scene records only its presentation history; nothing is gated or awarded. Distinct physical archival labels and existing original assets support discovery.
+
 # 0.79 Alpha — DYNAMICS / Tactical identities
 
 Seven learned techniques introduce seeded hit/miss resolution, dissolution, disorientation and anchoring; new field synergy, recovery and repeated-signal interruption. Damage, chance, PP and conditions remain authoritative in the existing combat rules. Existing active saves retain their established rules. Actual Wispup earned Blind Interval through field growth.

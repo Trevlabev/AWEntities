@@ -269,7 +269,9 @@ func vestigia_points()->Array:
 		if map_data().points.any(func(p):return Vector2i(p.x,p.y)==pos):continue
 		if DirectorateStaff.points(self).any(func(p):return Vector2i(p.x,p.y)==pos):continue
 		if SpecimenArchive.points(self,dossier_definition).any(func(p):return Vector2i(p.x,p.y)==pos):continue
-		result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":packet.label,"asset":"decor-folded-form","research_packet":true,"vestigia":true})
+		var names={"vestigia-packet-appointments":"APPOINTMENT REVIEW","vestigia-packet-memorial":"MEMORIAL REGISTER","vestigia-packet-region":"REGIONAL SURVEY","vestigia-packet-primer":"FIELD PRIMER","vestigia-packet-correspondence":"WORKING MODELS","vestigia-packet-return-instruments":"RETURN INSTRUMENT RECORDS","vestigia-packet-qualification":"FIELD QUALIFICATION FILE","vestigia-packet-regional-circular":"REGIONAL CIRCULAR","vestigia-packet-return-record":"RETURN ENTRY COPY","vestigia-packet-site-survey":"MOTEL SITE FILE","vestigia-packet-carrier":"SIGNAL OBSERVATION","vestigia-packet-key-record":"KEY XIII RECORD","vestigia-packet-astral-survey":"ASTRAL SURVEY","vestigia-packet-geometry":"RELATION NOTES","vestigia-packet-survey-fragment":"SURVEY FRAGMENT","vestigia-packet-station-survey":"STATION SURVEY","vestigia-packet-appointment-envelope":"MISFILED ENVELOPE"}
+		var ink={"vestigia-packet-return-record":"future-return-slip-world","vestigia-packet-qualification":"operations-field-report","vestigia-packet-regional-circular":"operations-field-report","vestigia-packet-site-survey":"operations-field-report","vestigia-packet-station-survey":"foundry-station-dispatch-record"}
+		result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":names.get(packet.id,packet.label),"asset":ink.get(packet.id,"decor-folded-form"),"research_packet":true,"vestigia":true})
 	return result
 func recover_vestigia_packet(id:String,path=SAVE_PATH)->Dictionary:
 	if g.battle!=null or direct_exposure_active():return {}
@@ -288,6 +290,7 @@ func recover_vestigia_packet(id:String,path=SAVE_PATH)->Dictionary:
 		pages.append({"speaker":"ARCHIVE / "+content.title.to_upper(),"role":"","text":content.text})
 	return {"kind":"dialogue","pages":pages,"message":"Filed "+str(ids.size())+" institutional record"+("s" if ids.size()>1 else "")+" in Observations."}
 func point_available(id:String)->bool:
+	if id.begins_with("vestigia-witness-"):return EpisodeConclusion.witness_active(self,id)
 	if id.begins_with("vestigia-packet-"):return vestigia_points().any(func(p):return p.id==id)
 	if id.begins_with("research-packet-"):return not SpecimenArchive.packet_at(self,dossier_definition,id).is_empty()
 	if DirectorateStaff.is_staff(id):return DirectorateStaff.available(self,id)
@@ -349,6 +352,7 @@ func field_points()->Array:
 	points.append_array(DirectorateStaff.points(self))
 	points.append_array(SpecimenArchive.points(self,dossier_definition))
 	points.append_array(vestigia_points())
+	points.append_array(EpisodeConclusion.witness_points(self,points))
 	return points
 func set_ecology_enabled(enabled:bool)->bool:
 	if g.battle!=null or direct_exposure_active():return false
@@ -2202,6 +2206,7 @@ func interact(id: String) -> Dictionary:
 	if DirectorateStaff.is_staff(id):return DirectorateStaff.dialogue(self,personhood_definition,id)
 	if id.begins_with("research-packet-"):return recover_dossier_packet(id)
 	if id.begins_with("vestigia-packet-"):return recover_vestigia_packet(id)
+	if id.begins_with("vestigia-witness-"):return EpisodeConclusion.witness_interaction(self,id)
 	if dark_expanded() and DarkTopology.MAPS.has(g.map):
 		var result=dark_field_interaction(id)
 		if not result.is_empty():return result

@@ -70,6 +70,12 @@ static func gate(state,guard:String,role:String)->bool:
   "key_relation":return state.flag("resolved") and bool(g.rituals.get("key",{}).get("bound",false))
   "station_recovery":return reunited and g.liminalChapter.debrief and g.liminalChapter.lost
   "future_return":return reunited and g.liminalChapter.debrief and bool(g.returnSpine.get("future",false))
+  "witness_held":return state.EpisodeConclusion.witness_active(state,"vestigia-witness-held")
+  "witness_home":return state.EpisodeConclusion.witness_active(state,"vestigia-witness-home")
+  "witness_motel_protect":return state.EpisodeConclusion.witness_active(state,"vestigia-witness-motel") and g.decision=="protect"
+  "witness_motel_monitor":return state.EpisodeConclusion.witness_active(state,"vestigia-witness-motel") and g.decision=="monitor"
+  "witness_motel_secure":return state.EpisodeConclusion.witness_active(state,"vestigia-witness-motel") and g.decision=="secure"
+  "witness_archive":return state.EpisodeConclusion.witness_active(state,"vestigia-witness-archive")
   "ambient_reception":return state.flag("register")
   "ambient_lab":return state.flag("training")
   "ambient_operations":return state.flag("deployed")

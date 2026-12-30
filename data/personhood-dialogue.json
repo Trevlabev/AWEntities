@@ -1380,6 +1380,247 @@
           "expression": "neutral"
         }
       ]
+    },
+    {
+      "id": "vestigia_place_held",
+      "role": "recruit",
+      "points": [
+        "vestigia-witness-held"
+      ],
+      "guard": "witness_held",
+      "label": "A place saved",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "FIELD OBSERVATION",
+          "role": "",
+          "text": "A red waiting bench faces the briefing area. One place is conspicuously clear. Everything else in this room seems to have a designated use.",
+          "pose": "talk",
+          "expression": "neutral",
+          "sceneAction": "vestigia_held"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "Mercer said June never returned from yesterday’s test. I hope the person this place belongs to can use it again.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_place_home",
+      "role": "recruit",
+      "points": [
+        "vestigia-witness-home"
+      ],
+      "guard": "witness_home",
+      "label": "A place to rest",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "FIELD OBSERVATION",
+          "role": "",
+          "text": "There is a red waiting bench at the edge of Field Operations. The ventilation is humming; no announcement follows.",
+          "pose": "talk",
+          "expression": "neutral",
+          "sceneAction": "vestigia_home"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Can we just sit a minute? I keep thinking I should be listening for my name.",
+          "pose": "talk",
+          "expression": "concern",
+          "sceneAction": "episode_june"
+        },
+        {
+          "speaker": "RHEA",
+          "role": "rhea",
+          "text": "No timetable. No test. We can wait until you want to move.",
+          "pose": "talk",
+          "expression": "relieved",
+          "sceneAction": "rhea_closing"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Thanks. It is strange how good a completely ordinary room can feel.",
+          "pose": "talk",
+          "expression": "relieved",
+          "sceneAction": "episode_june"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "I can leave the two of you to it.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_place_motel_protect",
+      "role": "recruit",
+      "points": [
+        "vestigia-witness-motel"
+      ],
+      "guard": "witness_motel_protect",
+      "label": "Keeping the place",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "FIELD OBSERVATION",
+          "role": "",
+          "text": "Mara has set out three cups. None is a claim that the missing guests have come back.",
+          "pose": "talk",
+          "expression": "neutral",
+          "sceneAction": "vestigia_motel"
+        },
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "They can return if they choose. I want to know what to do if they knock, not how many forms I have to fill in.",
+          "pose": "talk",
+          "expression": "concern",
+          "sceneAction": "mara_desk"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "We protected the refuge. I cannot guarantee the carrier will never return.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "Then do not guarantee it. Just tell me the truth, and tell me who to call.",
+          "pose": "talk",
+          "expression": "neutral",
+          "sceneAction": "mara_desk"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_place_motel_monitor",
+      "role": "recruit",
+      "points": [
+        "vestigia-witness-motel"
+      ],
+      "guard": "witness_motel_monitor",
+      "label": "Keeping in touch",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "FIELD OBSERVATION",
+          "role": "",
+          "text": "Three cups sit beside the lamp. The radio is no longer the focus of the room.",
+          "pose": "talk",
+          "expression": "neutral",
+          "sceneAction": "vestigia_motel"
+        },
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "They can keep an eye on the place. I just do not want the people in it turned into somebody’s readings.",
+          "pose": "talk",
+          "expression": "concern",
+          "sceneAction": "mara_desk"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "We agreed to monitor the refuge. That does not mean the guests owe us interviews.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "Good. If something changes, I will tell you what I saw. Do not put words in my mouth.",
+          "pose": "talk",
+          "expression": "neutral",
+          "sceneAction": "mara_desk"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_place_motel_secure",
+      "role": "recruit",
+      "points": [
+        "vestigia-witness-motel"
+      ],
+      "guard": "witness_motel_secure",
+      "label": "What comes after",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "FIELD OBSERVATION",
+          "role": "",
+          "text": "Mara has left the cups out. The room is quieter, but there are no guests here to drink from them.",
+          "pose": "talk",
+          "expression": "neutral",
+          "sceneAction": "vestigia_motel"
+        },
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "I know why you wanted it secured. I still do not know how to explain that to someone who thought they had found somewhere safe.",
+          "pose": "talk",
+          "expression": "concern",
+          "sceneAction": "mara_desk"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "We chose to secure the refuge. That choice has consequences, even if it was necessary.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "MARA",
+          "role": "mara",
+          "text": "All right. Then remember their names when you write the report.",
+          "pose": "talk",
+          "expression": "neutral",
+          "sceneAction": "mara_desk"
+        }
+      ]
+    },
+    {
+      "id": "vestigia_place_archive",
+      "role": "recruit",
+      "points": [
+        "vestigia-witness-archive"
+      ],
+      "guard": "witness_archive",
+      "label": "Two addresses",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "FIELD OBSERVATION",
+          "role": "",
+          "text": "An archive copy of the field note sits with the two readings. J-00 is the same departure in each; one address is the Compatibility Lab, the other Platform Three at 11:17.",
+          "pose": "talk",
+          "expression": "neutral",
+          "sceneAction": "vestigia_archive"
+        },
+        {
+          "speaker": "RECRUIT",
+          "role": "recruit",
+          "text": "A valid departure can arrive somewhere we did not choose. That does not establish who changed the destination.",
+          "pose": "talk",
+          "expression": "neutral"
+        },
+        {
+          "speaker": "FIELD OBSERVATION",
+          "role": "",
+          "text": "Both addresses remain visible. Neither has to erase the other for the finding to make sense.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
     }
   ]
 }
