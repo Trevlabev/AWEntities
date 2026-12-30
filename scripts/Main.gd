@@ -724,8 +724,14 @@ func render_field_stage():
 func finish_opening():
 	if opening_index<0:return
 	cancel_opening();start_case()
+const Interference=preload("res://scripts/Interference.gd")
+const InterferenceField=preload("res://scripts/InterferenceField.gd")
+const FieldPerformance=preload("res://scripts/FieldPerformance.gd")
+var interference_active_id=""
+var interference_tween:Tween
 func start_case():
 	if not media_ready:return
+	interference_active_id="";interference_tween=null
 	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;movement_dirty=false;movement_unwritten=0;movement_idle=0.0;idle_patrol_clock=0.0;idle_patrol_tick=0;staff_patrol_clock=0.0;staff_patrol_tick=0;idle_patrol_save_age=0.0;idle_patrol_unsaved=false;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
 	if state.direct_exposure_active():show_direct_exposure()
 	elif state.g.battle!=null:show_battle()
@@ -1188,6 +1194,10 @@ func refresh_field_objects():
 	project_ordinary_hours(objects)
 	project_alder_basin(objects)
 	project_directorate_materials(objects)
+	InterferenceField.restore(world,state,interference_active_id)
+	if not world.has_node("VitalityField") and state.g.map in ["reception","lab"]:
+		var vitality=preload("res://scripts/VitalityField.gd").new()
+		world.add_child(vitality);world.move_child(vitality,objects.get_index());vitality.configure(self,world,str(state.g.map),reduced_scene_motion)
 	if state.g.map=="expedition":
 		var dressing=world.get_node_or_null("FloorDetails/ArtDirection")
 		if dressing:
@@ -1852,6 +1862,9 @@ func _process(delta):
 			state.save_case();show_starter_contact(id)
 		else:refresh_starter_experiment()
 
+	if running and not modal and not busy and not field_transitioning and state.g.battle==null and interference_active_id.is_empty() and not state.g.interference.pending.is_empty():
+		var incident=Interference.by_id(str(state.g.interference.pending[0]))
+		if not incident.is_empty() and incident.map==state.g.map:begin_interference(incident,false)
 	if running and movement_dirty and not busy:
 		movement_idle+=delta
 		if movement_idle>=.55:flush_movement()
@@ -1873,6 +1886,14 @@ func _process(delta):
 				# Physical specimens stand on their foot anchors.
 				amplitude=1.1 if species in ["AWE-001","AWE-002","AWE-003","AWE-007","AWE-008","AWE-009"] else .25
 				if not point.get("roaming",false) and not point.get("habitat",false):amplitude=0.0
+				if FieldPerformance.data().has(species) and species!="AWE-023":
+					var distance=n.position.distance_to(player.position) if is_instance_valid(player) else 999.0
+					var prior=float(n.get_meta("performance_rearm",0.0))
+					if distance>96:n.set_meta("performance_rearm",maxf(prior,world_time+5.0) if n.get_meta("performance_seen",false) else 0.0);n.set_meta("performance_seen",false)
+					elif distance<=48 and not modal and not n.get_meta("performance_seen",false) and world_time>=prior:
+						FieldPerformance.cue(n,species,"startle" if Input.is_action_pressed("field_sprint") and distance<=24 else "inspect",world_time);n.set_meta("performance_seen",true)
+					if FieldPerformance.tick(n,species,"travel" if n.get_meta("RoamingMotion",false) else "idle",world_time,38.0,34.0,reduced_scene_motion or modal or audio_suspended):
+						amplitude=0.0
 				if n.get_meta("RoamingMotion",false):
 					amplitude*=.15
 					var marker=n.get_parent().get_node_or_null("Marker_"+str(point.id))
@@ -1884,6 +1905,9 @@ func _process(delta):
 			var species=str(specimen.get_meta("specimen"))
 			var phase=float(specimen.get_meta("idle_phase")) if reduced_scene_motion else world_time+float(specimen.get_meta("idle_phase"))
 			var base_y=float(specimen.get_meta("idle_y"))
+			var bounds=(specimen.region_rect.size if specimen.region_enabled else specimen.texture.get_size())*specimen.scale
+			if FieldPerformance.tick(specimen,species,"idle",world_time,bounds.x,bounds.y,reduced_scene_motion or modal or audio_suspended):
+				specimen.position=Vector2(0,base_y);specimen.rotation=0.0;specimen.modulate.a=1.0;continue
 			match species:
 				"AWE-001":
 					specimen.position.y=base_y+sin(phase*2.9)*5.0;specimen.position.x=sin(phase*1.35)*3.0
@@ -1899,7 +1923,10 @@ func _process(delta):
 		if not is_instance_valid(row.node):continue
 		var n:Sprite2D=row.node;var phase=world_time+float(row.phase)
 		set_creature_phase(n,0.0 if reduced_scene_motion or modal else phase)
+		FieldPerformance.tick(n,str(n.get_meta("species","")),"rest" if n.position.distance_to(player.position)>84 and world_time>12.0 else "idle",world_time,33.0,30.0,reduced_scene_motion or modal or audio_suspended)
 	if is_instance_valid(partner) and partner.visible:
+		if state.g.dir=="up":FieldPerformance.clear_actor(partner)
+		else:FieldPerformance.tick(partner,str(partner.get_meta("CreatureArtId","")),"travel" if walk_active else "idle",world_time,29.0,25.0,reduced_scene_motion or (modal and interference_active_id.is_empty()) or audio_suspended)
 		set_creature_phase(partner,world_time*1.25 if walk_active else world_time)
 		set_creature_drive(partner,.35 if walk_active else 0.0,-1.0 if state.g.dir=="left" else 1.0)
 	if music.playing and music_loop_end>0 and music.get_playback_position()>=music_loop_end:music.seek(music_loop_start)
@@ -2056,6 +2083,10 @@ func do_step(d:Vector2i):
 	if state.g.battle!=null:
 		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
 		flush_movement();show_committed_battle();return
+	if wanted_point.is_empty():
+		var incident=state.interference_step()
+		if not incident.is_empty():
+			queue.clear();buffered_step=Vector2i.ZERO;flush_movement();begin_interference(incident,true);return
 	if not wanted_point.is_empty() and (wanted_point.get("roaming",false) or wanted_point.get("habitat",false)):
 		var live=state.field_points().filter(func(q):return q.id==wanted_point.id)
 		if live.is_empty():queue.clear();wanted_point={}
@@ -2368,7 +2399,9 @@ func partner_action():
 	var lead=state.g.party[0];var nm=str(state.data.entities[lead.id].name)
 	if is_instance_valid(wayfinding):wayfinding.notify_at(partner.position,nm.to_upper()+" / "+("ATTENTIVE" if not p.is_empty() else "STAYING CLOSE"))
 	if not reduced_scene_motion:
-		var home=partner.position;var tm=partner.create_tween();tm.tween_property(partner,"position",home+Vector2(0,-4),.12);tm.tween_property(partner,"position",home,.15)
+		if FieldPerformance.data().has(str(lead.id)):FieldPerformance.cue(partner,str(lead.id),"recognize",world_time)
+		else:
+			var home=partner.position;var tm=partner.create_tween();tm.tween_property(partner,"position",home+Vector2(0,-4),.12);tm.tween_property(partner,"position",home,.15)
 func nearby_field_exit()->Dictionary:
 	var fallback={}
 	var facing=Vector2i.RIGHT if state.g.dir=="right" else Vector2i.LEFT if state.g.dir=="left" else Vector2i.UP if state.g.dir=="up" else Vector2i.DOWN
@@ -2385,6 +2418,9 @@ func field_context_action()->Dictionary:
 	var exit=nearby_field_exit()
 	if not exit.is_empty() and Vector2i(int(exit.x),int(exit.y))==state.position()+facing:return {"point":{},"exit":exit}
 	point=state.adjacent_point()
+	if point.is_empty() and exit.is_empty():
+		var incident=Interference.inspect_event(state)
+		if not incident.is_empty():point={"id":"interference:"+incident.id,"label":incident.title,"kind":"story"}
 	return {"point":point,"exit":exit if point.is_empty() else {}}
 # A pointer/controller activation of a specific advertised button must not
 # silently select a new creature if the field moves between press and release.
@@ -2399,6 +2435,10 @@ func use_advertised_action():
 	if advertised.get("map","")!=str(state.g.map):return
 	var id=str(advertised.get("id",""));var exit:Vector2i=advertised.get("exit",Vector2i(-1,-1))
 	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+	if id.begins_with("interference:"):
+		var incident=Interference.inspect_event(state)
+		if not incident.is_empty() and id=="interference:"+incident.id:interact_world(id)
+		return
 	if not id.is_empty() and state.nearby(id):interact_world(id);return
 	if exit!=Vector2i(-1,-1):
 		var d=state.door_at(exit);var offset=exit-state.position()
@@ -3634,6 +3674,10 @@ func close_panel():
 	dialogue_text=null;dialogue_reveal=null
 	if state.lab_intro_pending():state.complete_lab_intro();state.save_case()
 	if is_instance_valid(scene_director):scene_director.reset();scene_director=null
+	if not interference_active_id.is_empty():
+		interference_active_id=""
+		if interference_tween and interference_tween.is_valid():interference_tween.kill()
+		if is_instance_valid(world):InterferenceField.restore(world,state)
 	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable();clear_music_context();refresh_hud()
 	if not running and (controller_profile=="Steam Deck" or not Input.get_connected_joypads().is_empty()):call_deferred("focus_title_controller")
 func show_menu():
@@ -3839,7 +3883,7 @@ func toggle_field_motion():
 	var trace=world.get_node_or_null("ReceiverTraceField") if is_instance_valid(world) else null
 	if trace:trace.reduced=reduced_scene_motion
 	if is_instance_valid(world):
-		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere","OutdoorWeather","LastCallField","SynthesisLightfield"]:
+		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere","OutdoorWeather","LastCallField","SynthesisLightfield","VitalityField"]:
 			var node=world.get_node_or_null(visual)
 			if node:node.set_reduced(reduced_scene_motion)
 		var clock=world.get_node_or_null("Objects/ReceptionClockField")
@@ -4629,6 +4673,8 @@ func show_journal(mode:String="assignments"):
 	var sc=ScrollContainer.new();sc.name="DossierScroll";sc.position=Vector2(22,75);sc.size=Vector2(436,159);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=418;list.add_theme_constant_override("separation",5);sc.add_child(list)
 	if mode=="observations":
+		for e in Interference.events():
+			if state.g.interference.committed.has(e.id):dossier_line(list,"INTERFERENCE / "+e.title,e.record+"\n"+e.ecology,"",e.id)
 		if State.AlderBasin.admitted(state.g):
 			for id in state.g.alderBasin.records:
 				var texts={"receipt":"Voluntary household transfer recorded.","old_address":"Former threshold survives without the house.","current_address":"Resident has since moved. Ownership and location differ."}
@@ -6140,6 +6186,13 @@ func show_coherence_survey_result(site:Dictionary,point:String,species:String):
 
 # HUMANITY III: characters are the entry point, not the optional study terminal.
 func interact_world(point:String):
+	if state.g.map=="lab" and point in ["briefing","training"] and is_instance_valid(world):
+		var vitality=world.get_node_or_null("VitalityField")
+		if vitality:vitality.cue_paper()
+	if point.begins_with("interference:"):
+		var e=Interference.inspect_event(state)
+		if not e.is_empty() and point=="interference:"+e.id:show_panel(e.title.to_upper(),e.record+"\n\n"+e.ecology,[["RETURN",close_panel]])
+		return
 	if field_study_offer(point):
 		show_field_reading(point);return
 	if point.begins_with("vestigia-witness-"):
@@ -6587,3 +6640,38 @@ func commit_alder_case(id:String,action_id:String):
 		if next.is_empty():show_panel("ORDINARY THINGS",str(result.message),[["CONTINUE",close_panel]])
 		else:show_alder_case(next,str(result.message))
 	else:handle(result)
+
+
+# A committed local incident is durable before presentation. Replaying a pending
+# witness on resume only repeats the unread conversation, never the world mutation.
+func begin_interference(e:Dictionary,animate:bool):
+	if not interference_active_id.is_empty():return
+	interference_active_id=e.id;modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;held=Vector2i.ZERO;stick=Vector2i.ZERO
+	InterferenceField.restore(world,state,e.id)
+	if not animate or reduced_scene_motion or DisplayServer.get_name()=="headless":
+		interference_dialogue(e);return
+	new_layer();layer.name="InterferenceManifestation"
+	rect(layer,Vector2(0,233),Vector2(480,55),Color("#101419e8"))
+	layer.add_child(label("LOCAL INTERFERENCE",Vector2(10,237),Vector2(360,14),10,GOLD))
+	layer.add_child(label(str(e.title),Vector2(10,251),Vector2(360,25),16,PAPER))
+	layer.add_child(button("SKIP",Vector2(390,252),Vector2(82,26),func():interference_dialogue(e)))
+	interference_tween=create_tween()
+	InterferenceField.unfold(world,e,interference_tween)
+	if is_instance_valid(partner) and partner.visible:FieldPerformance.cue(partner,str(partner.get_meta("CreatureArtId","")),"bleed",world_time)
+	interference_tween.finished.connect(func():
+		if interference_active_id!=e.id:return
+		var film={"INT-01":"interference-angle","INT-04":"interference-weather","INT-07":"interference-address"}.get(e.id,"")
+		if not str(film).is_empty():
+			clear(layer);layer=null
+			if start_story_film(film,func():interference_dialogue(e)):return
+		interference_dialogue(e))
+func interference_dialogue(e:Dictionary):
+	if interference_active_id!=e.id:return
+	if interference_tween and interference_tween.is_valid():interference_tween.kill()
+	InterferenceField.restore(world,state)
+	show_pages(Interference.pages(state,e),func():finish_interference(e))
+func finish_interference(e:Dictionary):
+	if not state.interference_acknowledge(e.id):
+		show_panel("WITNESS RECORD NOT SAVED","Your observation is safe. Retry to acknowledge the conversation.",[["RETRY",func():finish_interference(e)]])
+		return
+	interference_active_id="";close_panel()

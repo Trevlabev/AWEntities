@@ -1,0 +1,1010 @@
+{
+  "AWE-001": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        22.5,
+        13.5,
+        73.5,
+        82.0
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        24.0,
+        13.5,
+        74.0,
+        82.5
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        22.5,
+        14.0,
+        73.5,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        22.5,
+        14.0,
+        73.5,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        22.5,
+        14.0,
+        73.5,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        23.5,
+        20.0,
+        71.5,
+        88.0
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        22.5,
+        14.0,
+        73.5,
+        82.0
+      ]
+    }
+  },
+  "AWE-002": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        15.5,
+        21.0,
+        82.0,
+        82.0
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        17.5,
+        21.0,
+        83.5,
+        82.5
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        21.5,
+        82.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        14.0,
+        21.5,
+        82.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        21.5,
+        82.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        16.0,
+        27.5,
+        79.5,
+        88.0
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        21.5,
+        82.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-003": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        14.5,
+        14.0,
+        81.5,
+        82.0
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        16.5,
+        14.0,
+        81.5,
+        82.0
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        14.5,
+        82.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        14.0,
+        14.5,
+        82.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        14.5,
+        82.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        16.0,
+        20.0,
+        79.5,
+        88.5
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        14.5,
+        82.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-004": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        13.5,
+        16.0,
+        82.0,
+        82.0
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        13.0,
+        15.5,
+        83.5,
+        83.0
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        16.0,
+        82.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        14.0,
+        16.0,
+        82.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        16.0,
+        82.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        15.0,
+        22.0,
+        80.5,
+        88.0
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        16.0,
+        82.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-005": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        20.5,
+        14.0,
+        77.0,
+        82.0
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        21.5,
+        14.0,
+        80.0,
+        81.5
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        20.5,
+        14.0,
+        75.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        20.5,
+        14.0,
+        75.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        20.5,
+        14.0,
+        75.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        21.5,
+        19.5,
+        74.0,
+        88.0
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        20.5,
+        14.0,
+        75.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-006": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        13.0,
+        17.0,
+        82.0,
+        81.5
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        12.5,
+        16.5,
+        83.0,
+        82.5
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        15.5,
+        23.0,
+        80.0,
+        88.0
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-007": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        18.5,
+        13.0,
+        77.5,
+        81.5
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        19.0,
+        12.0,
+        79.0,
+        80.0
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        18.5,
+        14.0,
+        77.5,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        18.5,
+        14.0,
+        77.5,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        18.5,
+        14.0,
+        77.5,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        20.0,
+        19.0,
+        75.5,
+        88.0
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        18.5,
+        14.0,
+        77.5,
+        82.0
+      ]
+    }
+  },
+  "AWE-008": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        81.5
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        14.5,
+        16.5,
+        83.0,
+        80.5
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        15.5,
+        23.0,
+        79.5,
+        88.0
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        17.0,
+        82.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-009": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        14.0,
+        29.5,
+        82.0,
+        81.5
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        14.0,
+        29.0,
+        83.0,
+        80.5
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        29.5,
+        82.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        14.0,
+        29.5,
+        82.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        29.5,
+        82.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        15.5,
+        35.5,
+        79.5,
+        88.0
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        29.5,
+        82.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-010": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        14.0,
+        19.0,
+        82.0,
+        82.0
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        13.5,
+        18.5,
+        85.0,
+        82.0
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        19.0,
+        82.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        14.0,
+        19.0,
+        82.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        19.0,
+        82.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        15.5,
+        25.0,
+        80.0,
+        82.5
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        19.0,
+        82.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-013": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        13.5,
+        35.5,
+        83.5,
+        82.0
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        14.0,
+        35.0,
+        87.0,
+        82.0
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        35.5,
+        82.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        14.0,
+        35.5,
+        82.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        35.5,
+        82.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        16.0,
+        41.5,
+        81.0,
+        82.5
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        35.5,
+        82.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-023": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        14.0,
+        20.0,
+        82.0,
+        82.0
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        11.5,
+        19.5,
+        85.0,
+        82.0
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        20.0,
+        82.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        14.0,
+        20.0,
+        82.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        20.0,
+        82.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        14.0,
+        26.0,
+        81.5,
+        82.5
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        20.0,
+        82.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-028": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        16.5,
+        14.0,
+        79.0,
+        82.0
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        16.5,
+        13.5,
+        82.5,
+        82.0
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        16.5,
+        14.0,
+        79.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        16.5,
+        14.0,
+        79.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        16.5,
+        14.0,
+        79.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        17.5,
+        20.0,
+        77.5,
+        82.5
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        16.5,
+        14.0,
+        79.0,
+        82.0
+      ]
+    }
+  },
+  "AWE-037": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "bounds": [
+        14.0,
+        18.5,
+        82.0,
+        82.0
+      ]
+    },
+    "travel": {
+      "fps": 18,
+      "loop": true,
+      "bounds": [
+        13.0,
+        18.0,
+        84.0,
+        82.0
+      ]
+    },
+    "inspect": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        18.5,
+        82.0,
+        82.0
+      ]
+    },
+    "startle": {
+      "fps": 24,
+      "loop": false,
+      "bounds": [
+        14.0,
+        18.5,
+        82.0,
+        82.0
+      ]
+    },
+    "recognize": {
+      "fps": 14,
+      "loop": false,
+      "bounds": [
+        14.0,
+        18.5,
+        82.0,
+        82.0
+      ]
+    },
+    "rest": {
+      "fps": 6,
+      "loop": true,
+      "bounds": [
+        15.5,
+        24.5,
+        79.5,
+        82.5
+      ]
+    },
+    "bleed": {
+      "fps": 12,
+      "loop": false,
+      "bounds": [
+        14.0,
+        18.5,
+        82.0,
+        82.0
+      ]
+    }
+  }
+}

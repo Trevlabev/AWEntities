@@ -26,6 +26,7 @@ const RecruitAppearance=preload("res://scripts/RecruitAppearance.gd")
 const Liminal=preload("res://scripts/LiminalChapter.gd")
 # Native state authority. All presentation consumes committed state.
 const LastCall=preload("res://scripts/LastCall.gd")
+const Interference=preload("res://scripts/Interference.gd")
 const ReceiverTrace=preload("res://scripts/ReceiverTrace.gd")
 const StarterExperiment=preload("res://scripts/StarterExperiment.gd")
 const StarterContact=preload("res://scripts/StarterContact.gd")
@@ -184,6 +185,7 @@ func new_case():
 	g.coherence=CoherenceLedger.empty()
 	g.ordinaryHours=OrdinaryHours.fresh()
 	g.alderBasin=AlderBasin.fresh()
+	g.interference=Interference.fresh()
 	g.personhood=Personhood.fresh()
 	g.dossierRecovered=[]
 	g.vestibule=Specimens.fresh()
@@ -4256,7 +4258,7 @@ func save_case(path=SAVE_PATH,silent_conduit:bool=false)->bool:
 	return true
 
 func _save_native(path)->bool:
-	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g):return false
+	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not Interference.valid(g):return false
 	if not Personhood.valid_history(g.get("personhood"),personhood_definition,data):return false
 	if not coherence_valid(g):return false
 	if not valid_dead_air_record(g) or not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
@@ -4269,6 +4271,8 @@ func _save_native(path)->bool:
 		# New guest-room IDs are additive but old runtimes do not know them.
 		# Keep the pre-expansion save byte-for-byte before its first upgrade.
 		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("interference") and not FileAccess.file_exists(path+".pre-interference"):
+			if DirAccess.copy_absolute(to,to+".pre-interference")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and not existing.case.has("conduit") and not FileAccess.file_exists(path+".pre-conduit"):
 			if DirAccess.copy_absolute(to,to+".pre-conduit")!=OK:return false
 		if existing is Dictionary and existing.get("case") is Dictionary and has_expanded_case_record(g) and not has_expanded_case_record(existing.case) and not FileAccess.file_exists(path+".pre-case-recovery"):
@@ -4629,7 +4633,8 @@ func load_case(path=SAVE_PATH)->bool:
 		c.caseTheories[id].revision=int(c.caseTheories[id].revision)
 	if not c.has("ordinaryHours"):c.ordinaryHours=OrdinaryHours.fresh()
 	if not c.has("alderBasin"):c.alderBasin=AlderBasin.fresh()
-	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c):return false
+	if not c.has("interference"):c.interference=Interference.fresh()
+	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c) or not Interference.valid(c):return false
 	if not c.has("fieldReadings"):c.fieldReadings={}
 	if not valid_field_readings(c) or not valid_ecology_record(c):return false
 	if c.flags.has("trainingCalibrated") and (not c.flags.trainingCalibrated is bool or (c.flags.trainingCalibrated and not c.flags.get("training",false))):return false
@@ -5096,3 +5101,21 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 	if action_id=="battle":return {"ok":true,"kind":"battle"}
 	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
 	note(text);return {"ok":true,"kind":"alderResult","id":id,"message":text}
+
+# INTERFERENCE: Native case owns all durable mutations. Presentation is
+# replayable from a pending event, and no progression record is inferred.
+func interference_step(path=SAVE_PATH)->Dictionary:
+	if g.battle!=null or direct_exposure_active() or elevator_in_transit() or lab_intro_pending():return {}
+	var e=Interference.choose(self)
+	if e.is_empty():return {}
+	var next=Interference.commit(g.interference,e)
+	if next.is_empty():return {}
+	var prior=g.interference;g.interference=next
+	if not save_case(path):g.interference=prior;return {}
+	return e
+func interference_acknowledge(id:String,path=SAVE_PATH)->bool:
+	var next=Interference.acknowledge(g.interference,id)
+	if next.is_empty():return false
+	var prior=g.interference;g.interference=next
+	if not save_case(path):g.interference=prior;return false
+	return true

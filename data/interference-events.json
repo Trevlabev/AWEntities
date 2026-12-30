@@ -1,0 +1,548 @@
+[
+  {
+    "id": "INT-01",
+    "map": "lab",
+    "cell": [
+      11,
+      7
+    ],
+    "radius_cells": 2,
+    "domain": "astral",
+    "phenomenon": "relational geometry",
+    "title": "The Second Angle",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit"
+    ],
+    "anchor": "Return Switch / central floor, never the switch point",
+    "seconds": 7.5,
+    "collision_policy": "unchanged",
+    "asset_key": "astral",
+    "visual": [
+      "0–1.5s: ruler shadows rotate independently of the instruments",
+      "1.5–4s: gold-black plane emerges from a seam; floor fragments hinge into a non-Euclidean lattice",
+      "4–6s: lattice settles into solid-looking inlaid floor and low raised fragments",
+      "6–7.5s: room lighting returns, residue remains"
+    ],
+    "residue": "Diagonal gold-black floor inlay plus two fractured low-relief geometric pieces; no replacement of Return Switch.",
+    "first": [
+      {
+        "speaker": "Vale",
+        "text": "Oh! Oh, did you SEE that? The corner moved without the tile moving!",
+        "portrait": "delighted",
+        "gesture": "leans forward; hand rises"
+      },
+      {
+        "speaker": "Vale",
+        "text": "If the angle is a relationship rather than a measurement, then the same object could have two perfectly valid orientations, which would make the floor a sort of—wait, no, the shadows disagree too! We need independent baselines. Two!",
+        "portrait": "animated",
+        "gesture": "traces relation in air, rapid speech"
+      },
+      {
+        "speaker": "Vale",
+        "text": "...You're standing next to it. Sorry. That's not a demonstration.",
+        "portrait": "startled",
+        "gesture": "hand stops; eyes return to recruit"
+      },
+      {
+        "speaker": "Vale",
+        "text": "Back away from the seam. Check your partner. I'll compare a physical measure with the untouched floor; nobody crosses it until we know what changed.",
+        "portrait": "focused",
+        "gesture": "steps back, palms down"
+      },
+      {
+        "speaker": "Rao",
+        "text": "Use a separate source for the second reading. Two copies of one instrument are not independent evidence.",
+        "portrait": "analytical",
+        "gesture": "checks second instrument; keeps original reading"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Vale",
+        "text": "Same angled residue. Better: it hasn't followed us. Let's record that before we call it stable.",
+        "portrait": "focused",
+        "gesture": "marks boundary on notebook"
+      }
+    ],
+    "record": "After shutdown, the inlay and fragments retained their new shapes. Origin attributed to Astral geometry only provisionally; two independent readings required.",
+    "ecology": "Observe the partner from the unaltered side of the room. Keep the original instrument reading.",
+    "audio": "dry metallic tick; low harmonic interval; no loud stinger",
+    "qualification": "source-screened candidate; in-build placement unverified"
+  },
+  {
+    "id": "INT-02",
+    "map": "operations",
+    "cell": [
+      8,
+      7
+    ],
+    "radius_cells": 2,
+    "domain": "dark",
+    "phenomenon": "narrative persistence",
+    "title": "The Empty Seat",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit"
+    ],
+    "anchor": "open floor away from closing Rhea/June and deployment",
+    "seconds": 7.5,
+    "collision_policy": "unchanged",
+    "asset_key": "dark",
+    "visual": [
+      "0–1.5s: one shadow elongates toward an empty position",
+      "1.5–4s: floor roughens into rain-dark station paving; a seat silhouette separates from its echo",
+      "4–6s: a torn timetable fragment and rail-like floor strip settle",
+      "6–7.5s: shadow withdraws but seat imprint persists"
+    ],
+    "residue": "Rain-dark floor replacement patch and collapsed timetable/seat impression, not an actual NPC or portal.",
+    "first": [
+      {
+        "speaker": "Vale",
+        "text": "Oh, the shadow isn't attached to anything! It's casting from a position that isn't occupied!",
+        "portrait": "delighted",
+        "gesture": "leans forward; hand rises"
+      },
+      {
+        "speaker": "Vale",
+        "text": "If the station preserves the relationship of waiting rather than the chair, then we'd expect a seat where someone was meant to be, or where the record thinks—no, that is spectacularly difficult to test without a witness!",
+        "portrait": "animated",
+        "gesture": "traces relation in air, rapid speech"
+      },
+      {
+        "speaker": "Vale",
+        "text": "Wait. June just came back. We cannot treat someone's absence as a clever diagram.",
+        "portrait": "startled",
+        "gesture": "hand stops; eyes return to recruit"
+      },
+      {
+        "speaker": "Vale",
+        "text": "Keep this space clear. Do not call out any names. I'll document the material without assigning a person to it.",
+        "portrait": "focused",
+        "gesture": "steps back, palms down"
+      },
+      {
+        "speaker": "Mercer",
+        "text": "No one is missing just because a chair appeared. Account for the people actually on shift.",
+        "portrait": "focused",
+        "gesture": "positions between hazard and route"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Mercer",
+        "text": "The imprint's still here. Keep the passage clear and don't start a rumor about who sat there.",
+        "portrait": "focused",
+        "gesture": "checks the roster, not the imprint"
+      }
+    ],
+    "record": "Rain-dark paving and empty-seat trace persisted after the light normalized. No evidence assigns it to June or any other person.",
+    "ecology": "No living presence detected. Mercer is checking who was actually on shift.",
+    "audio": "distant wet rail resonance and paper shift; no voice",
+    "qualification": "source-screened candidate; in-build placement unverified"
+  },
+  {
+    "id": "INT-03",
+    "map": "hall",
+    "cell": [
+      8,
+      6
+    ],
+    "radius_cells": 2,
+    "domain": "threshold",
+    "phenomenon": "route disagreement",
+    "title": "The Third Frame",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit"
+    ],
+    "anchor": "guest corridor between actual doors; never modify any door",
+    "seconds": 7.5,
+    "collision_policy": "unchanged",
+    "asset_key": "threshold",
+    "visual": [
+      "0–1.5s: two oblique frame outlines briefly align",
+      "1.5–4s: frame sections buckle sideways out of wall plane",
+      "4–6s: shallow jamb fragments and a diagonal strip of alternate flooring lock into current floor",
+      "6–7.5s: door-shaped aperture closes visibly; residue stays"
+    ],
+    "residue": "Non-interactive broken jamb relief and contrasting floor strip, clearly not an entrance.",
+    "first": [
+      {
+        "speaker": "Vale",
+        "text": "That's a frame! Not a doorway, a frame with no passage attached!",
+        "portrait": "delighted",
+        "gesture": "leans forward; hand rises"
+      },
+      {
+        "speaker": "Vale",
+        "text": "If an address can persist separately from the route, then these pieces could be what the threshold leaves behind when it fails to reconcile the destination. Or an entirely ordinary material imprint with a very odd shape—oh, we can test that!",
+        "portrait": "animated",
+        "gesture": "traces relation in air, rapid speech"
+      },
+      {
+        "speaker": "Vale",
+        "text": "And we are in a guest corridor. Right. People use this.",
+        "portrait": "startled",
+        "gesture": "hand stops; eyes return to recruit"
+      },
+      {
+        "speaker": "Vale",
+        "text": "Keep every real doorway accessible. We will photograph the fragment, not try to open it.",
+        "portrait": "focused",
+        "gesture": "steps back, palms down"
+      },
+      {
+        "speaker": "Mercer",
+        "text": "Mara needs a usable corridor, not an experimental checkpoint. We can work around it.",
+        "portrait": "focused",
+        "gesture": "positions between hazard and route"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Rhea",
+        "text": "Still no usable door. I checked the actual route twice. Let's leave the broken frame alone.",
+        "portrait": "resolved",
+        "gesture": "points at the established exit"
+      }
+    ],
+    "record": "Jamb relief solidified without a traversable aperture; no route or gate changed.",
+    "ecology": "The pieces are solid. Nothing opens behind them. Keep the guest corridor clear.",
+    "audio": "wood strain, low latch click, dead silence",
+    "qualification": "source-screened candidate; in-build placement unverified"
+  },
+  {
+    "id": "INT-04",
+    "map": "motel",
+    "cell": [
+      12,
+      7
+    ],
+    "radius_cells": 2,
+    "domain": "dark",
+    "phenomenon": "narrative persistence",
+    "title": "Rain Without Weather",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit"
+    ],
+    "anchor": "lobby away from clerk, return radio and keyrack",
+    "seconds": 7.5,
+    "collision_policy": "unchanged",
+    "asset_key": "dark",
+    "visual": [
+      "0–1.5s: isolated damp stain blooms",
+      "1.5–4s: station-like rain rings form on the dry surface; a paper edge rises",
+      "4–6s: blotched carpet yields to a patch of worn dark paving and crumpled blank ticket",
+      "6–7.5s: rain stops in midair; material remains"
+    ],
+    "residue": "Worn dark paving with permanent moisture-like stain and blank folded ticket; no identifiable name.",
+    "first": [
+      {
+        "speaker": "Rhea",
+        "text": "It's raining on the floor. Not the ceiling. Just there. I thought we'd left that place behind.",
+        "portrait": "alert",
+        "gesture": "half-step forward then checks herself"
+      },
+      {
+        "speaker": "Rhea",
+        "text": "No. Don't touch it. Let's tell Mara what we actually saw, not what we think it means.",
+        "portrait": "resolved",
+        "gesture": "checks partner and maintains exit sightline"
+      },
+      {
+        "speaker": "Vale",
+        "text": "A local effect, not proof of a return route. Preserve the blank ticket in place with permission.",
+        "portrait": "focused",
+        "gesture": "indicates dry perimeter"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Rhea",
+        "text": "Still dry everywhere else. Good. I'm not calling that normal, just contained.",
+        "portrait": "alert",
+        "gesture": "keeps distance"
+      }
+    ],
+    "record": "Local precipitation ceased; altered paving and blank paper remained. No person associated with residue.",
+    "ecology": "Record the ticket where it lies. Ask Mara before collecting anything.",
+    "audio": "three soft isolated drops, cloth rustle",
+    "qualification": "source-screened candidate; in-build placement unverified"
+  },
+  {
+    "id": "INT-05",
+    "map": "road",
+    "cell": [
+      25,
+      7
+    ],
+    "radius_cells": 2,
+    "domain": "astral",
+    "phenomenon": "relational geometry",
+    "title": "The Mile Between",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit"
+    ],
+    "anchor": "near false-distance observation, outside road exits/traversal",
+    "seconds": 7.5,
+    "collision_policy": "unchanged",
+    "asset_key": "astral",
+    "visual": [
+      "0–1.5s: gravel casts a thin geometric shadow",
+      "1.5–4s: asphalt seam unfolds into repeated oblique planes",
+      "4–6s: gold-black fractured survey marks and altered gravel settle flush",
+      "6–7.5s: distant horizon unchanged; local trace remains"
+    ],
+    "residue": "Flush fractured survey lattice and warped gravel patch; no road shortening.",
+    "first": [
+      {
+        "speaker": "Rhea",
+        "text": "That line was straight when I looked at it. It didn't just bend; it gained a corner.",
+        "portrait": "alert",
+        "gesture": "half-step forward then checks herself"
+      },
+      {
+        "speaker": "Rhea",
+        "text": "I'm not walking it to find out if the distance changed. We can compare the mile markers from here.",
+        "portrait": "resolved",
+        "gesture": "checks partner and maintains exit sightline"
+      },
+      {
+        "speaker": "Vale",
+        "text": "Good. A changed surface is not proof of changed distance. Test from two ordinary positions.",
+        "portrait": "delighted",
+        "gesture": "speaks quickly then signals caution"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Rhea",
+        "text": "Same extra corner. Ordinary road still takes us where it did. That distinction matters.",
+        "portrait": "resolved",
+        "gesture": "checks route"
+      }
+    ],
+    "record": "Road surface gained an extra geometric angle without verified distance change.",
+    "ecology": "The road remains usable. Compare both mile markers before drawing conclusions.",
+    "audio": "fine gravel shift, resonant metal overtone",
+    "qualification": "source-screened candidate; in-build placement unverified"
+  },
+  {
+    "id": "INT-06",
+    "map": "clearing",
+    "cell": [
+      23,
+      8
+    ],
+    "radius_cells": 2,
+    "domain": "pattern",
+    "phenomenon": "pattern-domain hypothesis",
+    "title": "The Repeating Scar",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit"
+    ],
+    "anchor": "abandoned survey area, not its interaction point",
+    "seconds": 7.5,
+    "collision_policy": "unchanged",
+    "asset_key": "pattern",
+    "visual": [
+      "0–1.5s: one bark-like motif appears in soil",
+      "1.5–4s: motif replicates with a measurable period, then loses phase",
+      "4–6s: repeated mineralized ridges settle into the ground",
+      "6–7.5s: propagation stops, ridge pattern remains"
+    ],
+    "residue": "Mineralized repeating soil relief; no living growth or tree collider change.",
+    "first": [
+      {
+        "speaker": "Vale",
+        "text": "Oh, that's repeating! Exactly three intervals, then the fourth slips!",
+        "portrait": "delighted",
+        "gesture": "leans forward; hand rises"
+      },
+      {
+        "speaker": "Vale",
+        "text": "A self-sustaining pattern might explain the repeat, but if the soil itself stores the phase then we don't need to posit a domain at all. We could compare the fourth interval with a physical ruler and—oh, this is wonderfully falsifiable!",
+        "portrait": "animated",
+        "gesture": "traces relation in air, rapid speech"
+      },
+      {
+        "speaker": "Vale",
+        "text": "Right. It might still be spreading under our feet.",
+        "portrait": "startled",
+        "gesture": "hand stops; eyes return to recruit"
+      },
+      {
+        "speaker": "Vale",
+        "text": "Stay on unchanged ground. No samples until the repetition has stopped. We'll mark its edge and check again.",
+        "portrait": "focused",
+        "gesture": "steps back, palms down"
+      },
+      {
+        "speaker": "Rao",
+        "text": "Preserve the null result too. If nothing propagates after we leave, that constrains the model.",
+        "portrait": "analytical",
+        "gesture": "checks second instrument; keeps original reading"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Vale",
+        "text": "Fourth interval still out of phase. Lovely result. No extension beyond the marked edge.",
+        "portrait": "focused",
+        "gesture": "checks measured perimeter"
+      }
+    ],
+    "record": "Mineralized pattern repeated and then stopped. Domain attribution unconfirmed; distinguish Patterned affinity from proposed Pattern Domains.",
+    "ecology": "The surrounding soil and inhabitants appear unchanged. Recheck the edge before sampling.",
+    "audio": "soft rhythmic stone taps that fall out of phase",
+    "qualification": "source-screened candidate; in-build placement unverified"
+  },
+  {
+    "id": "INT-07",
+    "map": "alder_town",
+    "cell": [
+      20,
+      9
+    ],
+    "radius_cells": 2,
+    "domain": "displaced",
+    "phenomenon": "displaced-state hypothesis",
+    "title": "The Address That Stayed",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit",
+      "alderBasin.consent"
+    ],
+    "anchor": "old-address vicinity; avoid resident, records and foundation collider",
+    "seconds": 7.5,
+    "collision_policy": "unchanged",
+    "asset_key": "displaced",
+    "visual": [
+      "0–1.5s: pavement edge draws an impossible room corner",
+      "1.5–4s: faded domestic floorboards and fragment of baseboard appear from the soil",
+      "4–6s: porch tile and door-number blank settle with no house",
+      "6–7.5s: the absent walls fade; material traces remain"
+    ],
+    "residue": "Small domestic floor strip and blank address plate; not a restored building or private record.",
+    "first": [
+      {
+        "speaker": "Rhea",
+        "text": "That looks like a room. But there's no house there.",
+        "portrait": "alert",
+        "gesture": "half-step forward then checks herself"
+      },
+      {
+        "speaker": "Rhea",
+        "text": "We already have her permission to investigate, not to decide what belongs to her. Let's show her the change before we make any promises.",
+        "portrait": "resolved",
+        "gesture": "checks partner and maintains exit sightline"
+      },
+      {
+        "speaker": "Vale",
+        "text": "It could preserve an address relation without preserving its occupant. We should not infer either from the floor.",
+        "portrait": "focused",
+        "gesture": "leaves material untouched"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Rhea",
+        "text": "The corner's still here. We need her wishes, not a reconstruction that makes us feel better.",
+        "portrait": "resolved",
+        "gesture": "looks toward resident, then backs away"
+      }
+    ],
+    "record": "Domestic material persists at a location with disputed address history; no evidence of restored resident or history.",
+    "ecology": "The resident has agreed to an investigation, not a transfer of property. Await her decision.",
+    "audio": "faint wooden settlement, single dry knock",
+    "qualification": "source-screened candidate; in-build placement unverified"
+  },
+  {
+    "id": "INT-08",
+    "map": "alder_habitat",
+    "cell": [
+      17,
+      13
+    ],
+    "radius_cells": 2,
+    "domain": "threshold",
+    "phenomenon": "route correspondence",
+    "title": "The Orchard With Two Edges",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit",
+      "alderBasin.marker"
+    ],
+    "anchor": "near relocation marker but off marker and guardian points",
+    "seconds": 7.5,
+    "collision_policy": "unchanged",
+    "asset_key": "threshold",
+    "visual": [
+      "0–1.5s: a line of dry leaves turns in place",
+      "1.5–4s: contrasting orchard soil texture slides into a geometric boundary; roots rise shallowly",
+      "4–6s: two textures stabilise side by side and a root relief settles",
+      "6–7.5s: wind normalizes; local boundary remains"
+    ],
+    "residue": "Two soil textures joined by a shallow warped root trace, never competing with relocation marker.",
+    "first": [
+      {
+        "speaker": "Rhea",
+        "text": "The boundary shifted without the marker moving. Okay. I hate that.",
+        "portrait": "alert",
+        "gesture": "half-step forward then checks herself"
+      },
+      {
+        "speaker": "Rhea",
+        "text": "But the guardian hasn't moved. We should watch its response, not assume it needs our intervention.",
+        "portrait": "resolved",
+        "gesture": "checks partner and maintains exit sightline"
+      },
+      {
+        "speaker": "Vale",
+        "text": "Record what the guardian actually does. A changed edge is not consent to relocate it.",
+        "portrait": "focused",
+        "gesture": "keeps hands off marker"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Rhea",
+        "text": "The seam hasn't gone anywhere. Keep our existing marker in view and leave the guardian room.",
+        "portrait": "resolved",
+        "gesture": "checks partner and marker"
+      }
+    ],
+    "record": "Soil boundary persisted while established marker remained unchanged. No evidence of a second authorized address.",
+    "ecology": "The known guardian remains at its established boundary. Do not disturb it; retain the original marker.",
+    "audio": "leaf scrape and muted root creak",
+    "qualification": "source-screened candidate; in-build placement unverified"
+  }
+]

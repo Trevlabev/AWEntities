@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.120 Alpha / INTERFERENCE: LIVING REALITY
+
+Eight optional persistent localized anomalies witnessed after Episode Zero, physical reliefs, selected VITALITY incident films and ambient instrumentation, and original entity performances for native field companions, pods and residents. Existing save migration preserves the previous record. Desktop installers remain separately versioned.
+
 # AWEntities: IRREGULAR — 0.119 Alpha / CONVERGENCE: RETAINED MOMENTS
 
 The Astral Gallery reveals a witnessed retained image of June across incompatible positions; the prologue finale physically prints the future-dated return record before revealing the player’s exact chosen name. Independently earned threshold footage can now be replayed from the Case File or Vale’s optional topic on existing completed saves. Reduced motion, skip and replay preserve the existing native case.

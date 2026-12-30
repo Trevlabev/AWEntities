@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.120 Alpha / INTERFERENCE: LIVING REALITY
+
+Eight persistent localized reality disruptions, three contextual incident films, instrument ambience and canonical creature field performances. Desktop packages remain 0.116.1 until next native installer release.
+
 # AWEntities: IRREGULAR — 0.119 Alpha / CONVERGENCE: RETAINED MOMENTS
 
 A witnessed retained image, animated future return record, and repeatable independent footage review for existing saves. Desktop packages remain 0.116.1 until next native installer release.

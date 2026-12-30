@@ -143,6 +143,30 @@
       "scored": false,
       "event": "first saved Last Street loop returns to telephone",
       "provenance": "Original INCARNATION animation, existing validated full pack. Silent; retains regional soundtrack."
+    },
+    "interference-angle": {
+      "path": "assets/interference/interference-angle.ogv",
+      "duration": 7.5,
+      "sha256": "71ae5f59acec8f5e2a11de80a238fdd68bef649154844bdd398307f1c41a1dd8",
+      "size": 6148893,
+      "event": "committed optional localized interference manifestation",
+      "scored": false
+    },
+    "interference-weather": {
+      "path": "assets/interference/interference-weather.ogv",
+      "duration": 7.0,
+      "sha256": "f34aaa8fe9926143b61372ebee4b7fe07e61d4afdbf4ed84637a678971bdeda8",
+      "size": 4764106,
+      "event": "committed optional localized interference manifestation",
+      "scored": false
+    },
+    "interference-address": {
+      "path": "assets/interference/interference-address.ogv",
+      "duration": 7.0,
+      "sha256": "54cd3310ddc64006723b4fc067b979898b0a3a995013fa4fb195f46f3d9f5932",
+      "size": 3665680,
+      "event": "committed optional localized interference manifestation",
+      "scored": false
     }
   },
   "behavior": "Skippable, reduced-motion bypass; presentation after committed event only; no save authority or fixed player depiction."
