@@ -6906,17 +6906,70 @@ func archive_paper_line(parent:VBoxContainer,text:String,size_in:int,ink:Color,h
 	l.custom_minimum_size.x=width;l.add_theme_font_override("font",BureauTheme.HEAD if heading else BureauTheme.BODY)
 	l.add_theme_font_size_override("font_size",size_in);l.add_theme_color_override("font_color",ink)
 	parent.add_child(l)
-func render_archive_document(panel:Control,id:String):
+func render_archive_study(body:VBoxContainer,d:Dictionary,ink:Color,stamp:Color):
+	var study:Dictionary=d.get("study",{})
+	if study.is_empty():return
+	var divider=ColorRect.new();divider.color=Color("#9F998D");divider.custom_minimum_size=Vector2(235,1);body.add_child(divider)
+	archive_paper_line(body,"INDEPENDENT EVIDENCE",13,stamp,true)
+	archive_paper_line(body,"Your own observations and individual studies, separate from the recovered report.",10,ink)
+	# Put the actionable controlled experiment first, not below a long dossier.
+	var trial:Dictionary=study.get("interstice",{})
+	if not trial.is_empty():
+		archive_paper_line(body,"CONTROLLED STUDY · "+("FILED" if trial.filed else "AVAILABLE" if trial.owned else "NO HELD SPECIMEN"),11,stamp,true)
+		if trial.filed or trial.owned:archive_paper_line(body,str(trial.zone)+" / "+str(trial.method),11,ink,true)
+		if trial.filed:
+			archive_paper_line(body,str(trial.finding),12,ink)
+			var witnesses:Array=trial.get("specimens",[])
+			if not witnesses.is_empty():
+				for i in range(mini(3,witnesses.size())):
+					var specimen=witnesses[i]
+					archive_paper_line(body,"Witness "+str(specimen.id)+" · now "+str(specimen.current_form),10,ink)
+				if witnesses.size()>3:archive_paper_line(body,"+"+str(witnesses.size()-3)+" other recorded individuals",10,ink)
+			else:archive_paper_line(body,"Historical species-level receipt; no matching individual is presently recorded.",10,ink)
+		elif not trial.owned:archive_paper_line(body,"No individual of this exact form is currently held. Registration alone does not establish ownership or a completed experiment.",12,ink)
+		elif not trial.conscious:archive_paper_line(body,"Restore this specimen’s health before performing the declared study in its Interstice habitat.",12,ink)
+		else:archive_paper_line(body,"No result filed. After projection clearance, deposit a conscious specimen in its Interstice habitat and perform this study.",12,ink)
+	var field:Dictionary=study.get("field",{})
+	if not field.is_empty():
+		archive_paper_line(body,"FIELD OBSERVATION · "+("FILED" if field.filed else "NOT RECORDED"),11,stamp,true)
+		archive_paper_line(body,str(field.finding) if field.filed else "No independent observation is retained for this form.",12,ink)
+	for ritual in study.get("rituals",[]):
+		archive_paper_line(body,"DIRECT RITUAL · CONTAINED",11,stamp,true)
+		archive_paper_line(body,str(ritual.location)+" / Specimen "+str(ritual.specimen),12,ink)
+func select_archive_document_view(panel:Control,id:String,view:String):
+	render_archive_document(panel,id,view)
+	var tab=panel.get_node_or_null("ArchiveStudyTab" if view=="study" else "ArchiveFileTab") as Button
+	if tab!=null:tab.call_deferred("grab_focus")
+func render_archive_document(panel:Control,id:String,view:String="file"):
 	for old in panel.get_children():panel.remove_child(old);old.queue_free()
 	ArchiveVisual.backing(panel,id if not id.is_empty() else "AWE-000",Vector2.ZERO,panel.size)
 	var d=state.dossier_record(id)
-	var scroll=ScrollContainer.new();scroll.name="SpecimenDocumentScroll";scroll.position=Vector2(9,7);scroll.size=panel.size-Vector2(18,14);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;panel.add_child(scroll)
+	var file_tab=button("DOSSIER",Vector2(9,5),Vector2(123,21),func():select_archive_document_view(panel,id,"file"));file_tab.name="ArchiveFileTab";decorate_command(file_tab,"",BureauTheme.AMBER,view=="file");panel.add_child(file_tab)
+	var research_tab=button("RESEARCH LOG",Vector2(138,5),Vector2(123,21),func():select_archive_document_view(panel,id,"study"));research_tab.name="ArchiveStudyTab";decorate_command(research_tab,"",BureauTheme.AMBER,view=="study");panel.add_child(research_tab)
+	research_tab.disabled=d.is_empty()
+	var scroll=ScrollContainer.new();scroll.name="SpecimenDocumentScroll";scroll.position=Vector2(9,30);scroll.size=panel.size-Vector2(18,37);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;panel.add_child(scroll)
 	var body=VBoxContainer.new();body.custom_minimum_size.x=235;body.add_theme_constant_override("separation",6);scroll.add_child(body)
 	var ink=Color("#252621");var stamp=ArchiveVisual.accent("AWE-000")
 	archive_paper_line(body,"DIRECTORATE  /  RESEARCH DIVISION    ·    ENT",11,stamp,true)
 	if d.is_empty():
 		archive_paper_line(body,"NO RECOVERED DOCUMENT",20,ink,true)
 		archive_paper_line(body,"Look for marked research packets in the field. Optional records do not alter your case assignments.",12,ink)
+		return
+	if view=="study":
+		archive_paper_line(body,d.id+"  /  PERSONAL RESEARCH LOG",11,stamp,true)
+		var study_head=HBoxContainer.new();study_head.add_theme_constant_override("separation",6);body.add_child(study_head)
+		var study_info=VBoxContainer.new();study_info.custom_minimum_size.x=177;study_head.add_child(study_info)
+		archive_paper_line(study_info,str(d.name).to_upper(),18,ink,true,177)
+		archive_paper_line(study_info," / ".join(d.affinities)+" · "+("REGISTERED" if d.registered else "RESTRICTED"),10,stamp,false,177)
+		if not d.art.is_empty():
+			var study_art=TextureRect.new();study_art.texture=texture(id+"-front");study_art.custom_minimum_size=Vector2(46,37);study_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;study_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;study_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;study_head.add_child(study_art)
+		if not d.registered:
+			archive_paper_line(body,"RESEARCH LOG RESTRICTED",14,stamp,true)
+			archive_paper_line(body,"Register this specimen before opening its individual research log.",12,ink)
+		elif d.study.is_empty():
+			archive_paper_line(body,"NO STUDIES FILED",14,stamp,true)
+			archive_paper_line(body,"No independent observation or controlled study is currently recorded for this form.",12,ink)
+		else:render_archive_study(body,d,ink,stamp)
 		return
 	archive_paper_line(body,d.id+"  /  SPECIMEN REPORT",11,stamp,true)
 	var heading=HBoxContainer.new();heading.add_theme_constant_override("separation",8);body.add_child(heading)
@@ -6928,6 +6981,7 @@ func render_archive_document(panel:Control,id:String):
 		var classified=Label.new();classified.text=str(affinity);classified.add_theme_font_size_override("font_size",11);classified.add_theme_color_override("font_color",ink);ar.add_child(classified)
 	archive_paper_line(info,"DECLASSIFIED" if d.recovered and d.registered else "RESTRICTED" if d.recovered else "FILE NOT RECOVERED",12,Color("#326548") if d.recovered and d.registered else stamp,true,145)
 	if d.classification!="TBD":archive_paper_line(info,str(d.classification),10,ink,false,145)
+	if d.study.get("filed",false):archive_paper_line(info,"EVIDENCE FILED",11,Color("#326548"),true,145)
 	if not d.art.is_empty():
 		var portrait=TextureRect.new();portrait.name="RegisteredSpecimenIllustration";portrait.texture=texture(id+"-front");portrait.custom_minimum_size=Vector2(82,76);portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;heading.add_child(portrait)
 	elif d.recovered:
@@ -6937,7 +6991,8 @@ func render_archive_document(panel:Control,id:String):
 		archive_paper_line(withheld,"WITHHELD",10,stamp,true,82)
 	var rule=ColorRect.new();rule.color=Color("#9F998D");rule.custom_minimum_size=Vector2(235,1);body.add_child(rule)
 	if not d.recovered:
-		archive_paper_line(body,"This specimen is registered. Recover its research document in the field to open the complete file.",12,ink);return
+		archive_paper_line(body,"This specimen is registered. Recover its research document in the field to open the complete file. Your own observations are available in the Research Log.",12,ink);return
+	if not str(d.file_source).is_empty():archive_paper_line(body,"Recovered from: "+str(d.file_source),10,ink)
 	for passage in d.passages:
 		archive_paper_line(body,str(passage.heading).to_upper(),12,stamp,true)
 		if passage.redacted:
@@ -6953,10 +7008,12 @@ func show_research_archive(filter:String="recovered",query:String="",selected:St
 	var counts=state.dossier_counts()
 	layer.add_child(label(str(counts.recovered)+"/"+str(counts.total)+" FILED  ·  "+str(counts.declassified)+" OPEN",Vector2(322,19),Vector2(136,18),10,BureauTheme.STEEL))
 	var search=LineEdit.new();search.name="ArchiveSearch";search.placeholder_text="Search known files";search.text=query;search.position=Vector2(22,46);search.size=Vector2(156,23);search.add_theme_font_size_override("font_size",11);layer.add_child(search)
-	var filters=["recovered","awaiting","all"]
-	var filter_names=["FILES","TO FIND","ALL"]
+	var filters=["recovered","awaiting","studied","all"]
+	var filter_names=["FILES","FIND","STUDY","ALL"]
+	var filter_descriptions=["Recovered documents","Registered specimens with documents still to find","Specimens with committed study evidence","All known records"]
 	for i in range(filters.size()):
-		var f=filters[i];var tab=button(filter_names[i],Vector2(22+i*52,73),Vector2(50,20),func():show_research_archive(f,search.text,""));decorate_command(tab,"",BureauTheme.STABLE,f==filter);layer.add_child(tab)
+		var f=filters[i];var tab=button(filter_names[i],Vector2(22+i*39,73),Vector2(37,20),func():show_research_archive(f,search.text,""));decorate_command(tab,"",BureauTheme.STABLE,f==filter);layer.add_child(tab)
+		tab.tooltip_text=filter_descriptions[i];tab.accessibility_name=filter_descriptions[i]
 	var aff=OptionButton.new();aff.name="ArchiveAffinity";aff.position=Vector2(22,98);aff.size=Vector2(156,22);aff.add_theme_font_size_override("font_size",10);aff.add_item("All affinities")
 	for a in ORC.ids():aff.add_item(a)
 	aff.select(0);aff.fit_to_longest_item=false;aff.accessibility_name="Filter recovered or registered documents by affinity";aff.add_theme_font_override("font",BureauTheme.HEAD);aff.add_theme_color_override("font_color",PAPER);aff.add_theme_stylebox_override("normal",style(BureauTheme.CHARCOAL,BureauTheme.DIVIDER));layer.add_child(aff);aff.set_deferred("size",Vector2(156,22))
@@ -6969,12 +7026,13 @@ func show_research_archive(filter:String="recovered",query:String="",selected:St
 		var rows=state.dossier_rows(filter,search.text,affinity)
 		for rec in rows:
 			var record_id=str(rec.id);var title=record_id+"  "+str(rec.name)
-			var item=button(title,Vector2.ZERO,Vector2(142,24),func():render_archive_document(detail,record_id))
+			var item=button(title,Vector2.ZERO,Vector2(142,24),func():render_archive_document(detail,record_id,"study" if filter=="studied" else "file"))
 			item.custom_minimum_size=Vector2(142,24);item.alignment=HORIZONTAL_ALIGNMENT_LEFT
 			var status="Declassified" if rec.recovered and rec.registered else "Restricted" if rec.recovered else "File not recovered"
+			if rec.study.get("filed",false):status+=" / Evidence filed"
 			item.tooltip_text=title+" / "+status;item.accessibility_name=title+" / "+status;item.icon=ORC.icon(str(rec.affinities[0])) if rec.has("affinities") and not rec.affinities.is_empty() else null;item.expand_icon=true;item.add_theme_constant_override("icon_max_width",14);list.add_child(item)
 		var first=selected if rows.any(func(row):return row.id==selected) else str(rows[0].id) if not rows.is_empty() else ""
-		render_archive_document(detail,first)
+		render_archive_document(detail,first,"study" if filter=="studied" else "file")
 	search.text_changed.connect(func(_text):refresh.call());aff.item_selected.connect(func(_index):refresh.call());refresh.call()
 	layer.add_child(button("CASE RECORDS",Vector2(22,244),Vector2(108,24),show_institutional_archive))
 	layer.add_child(button("FIELD DOSSIER",Vector2(132,244),Vector2(108,24),func():show_journal("entities")))

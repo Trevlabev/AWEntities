@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.140 Alpha / THE LIVING RECORD
+
+The Directorate Research Archive now separates recovered dossiers from the player's own Research Log. Registered specimens display actual field observations, controlled Interstice studies and direct-ritual receipts independently of document recovery. Research methods are shown only for presently held forms or previously filed experiments; results unlock from committed native evidence, never registration alone. The original dossier redactions remain intact. Recorded observations identify the actual individual specimen, including its current evolved form, and the recovered dossier cites its physical collection source. A Study filter opens filed evidence directly. No new research authority, reward, entity identity or save schema was introduced.
+
 # AWEntities: IRREGULAR — 0.139 Alpha / RESIDENT SIGNALS
 
 Performance maintenance: the authored creature-motion bank reuses the already resident animation sheet and immutable cropped frame views, and the battle renderer keeps only 24 recently used visual assets rather than retaining every encountered entity and action pose indefinitely. Previously computed crop geometry is kept separately, so eviction never changes silhouettes, framing or gameplay. Field animation also avoids repeated existence checks on the already displayed sheet. All original images, animation timings, music, encounters and saves are retained. Isolated stress and native gameplay tests verified the change; physical-device FPS is not certified.

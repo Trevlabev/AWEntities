@@ -49,6 +49,52 @@ static func packet_at(state,d:Dictionary,id:String)->Dictionary:
  for packet in d.get("packets",[]):
   if packet.id==id:return packet
  return {}
+# Supplemental observations are a read-only projection of committed native
+# research. Document recovery, identity registration and individual studies
+# remain independent. Never put an unearned response in the UI dictionary.
+static func study_addendum(state,id:String)->Dictionary:
+ if not registered(state,id):return {}
+ var proof:Dictionary=state.g.research.get(id,{}).get("proof",{})
+ var out={"filed":false}
+ var field:Dictionary=state.field_phenomena.get(id,{})
+ if not field.is_empty() or proof.get("field_observation",false):
+  var observed=bool(proof.get("field_observation",false))
+  out.field={"filed":observed,"finding":str(field.get("reading","A field observation was recorded.")) if observed else ""}
+  if observed:out.filed=true
+ var experiment:Dictionary=state.Interstice.experiment(state.data,id)
+ if not experiment.is_empty():
+  var record=str(experiment.id)
+  var completed=bool(proof.get("ics_"+record,false))
+  var specimens=[]
+  var owned=false;var conscious=false
+  for unit in state.g.party+state.g.reserve:
+   var current=str(unit.id)
+   if current==id:
+    owned=true
+    if int(unit.hp)>0:conscious=true
+   if completed and state.data.entities[current].family==state.data.entities[id].family and record in unit.get("ics",{}).get("discoveries",[]):
+    specimens.append({"id":str(unit.specimen_id),"current_form":str(state.data.entities[current].name)})
+  specimens.sort_custom(func(a,b):return a.id<b.id)
+  if completed:out.filed=true
+  # Narrative classification of an object is not ownership of an individual.
+  # Historical results survive evolution; an unheld form cannot offer a test.
+  out.interstice={"filed":completed,"owned":owned,"conscious":conscious,"method":str(experiment.action) if completed or owned else "","zone":str(state.Interstice.ZONES.get(str(experiment.zone),{}).get("name","INTERSTICE")) if completed or owned else "","finding":str(experiment.response) if completed else "","specimens":specimens}
+ var rituals=[]
+ if proof.get("direct_ritual",false):
+  for site in state.g.directExposure.get("resolved",{}):
+   var profile:Dictionary=state.DirectExposure.SITES.get(site,{})
+   if str(profile.get("species",""))!=id:continue
+   var map=str(site).get_slice(":",0)
+   rituals.append({"location":str(state.data.maps.get(map,{}).get("name",map)),"specimen":str(state.g.directExposure.resolved[site])})
+  if not rituals.is_empty():out.rituals=rituals;out.filed=true
+ return out if out.size()>1 else {}
+# Each current specimen file belongs to one native packet. Only recovered
+# records disclose their physical collection source; no future map leaks.
+static func recovered_source(state,d:Dictionary,id:String)->String:
+ if not id in state.g.dossierRecovered:return ""
+ for packet in d.get("packets",[]):
+  if id in packet.specimens:return str(state.data.maps.get(packet.map,{}).get("name",""))
+ return ""
 static func projected(state,d:Dictionary,id:String)->Dictionary:
  var all=d.get("records",{})
  if not all.has(id):return {}
@@ -61,17 +107,22 @@ static func projected(state,d:Dictionary,id:String)->Dictionary:
    var visible=p.unlock=="recovered" or (p.unlock=="registered" and bound)
    # Do not pass hidden text, hidden accessibility names, or search indexes to UI.
    passages.append({"heading":str(p.heading) if visible else "RESTRICTED PASSAGE","text":str(p.text) if visible else "████████████████  ████████████\n████████████████████████\nRegistration required for declassification.","redacted":not visible})
- return {"id":id,"name":str(record.name),"affinities":record.affinities.duplicate(),"recovered":found,"registered":bound,"classification":str(record.classification) if found or bound else "Withheld","art":str(record.art_path) if bound and record.art_path!=null else "","passages":passages}
+ return {"id":id,"name":str(record.name),"affinities":record.affinities.duplicate(),"recovered":found,"registered":bound,"classification":str(record.classification) if found or bound else "Withheld","art":str(record.art_path) if bound and record.art_path!=null else "","passages":passages,"file_source":recovered_source(state,d,id),"study":study_addendum(state,id) if bound else {}}
 static func rows(state,d:Dictionary,filter:String="recovered",query:String="",affinity:String="")->Array:
  var out=[];var q=query.strip_edges().to_lower()
  for id in d.get("records",{}):
+  # Exclude undisclosed identities before any search or detailed projection.
+  var found=id in state.g.dossierRecovered
+  var bound=registered(state,id)
+  if not found and not bound:continue
+  if filter=="recovered" and not found:continue
+  if filter in ["registered","studied"] and not bound:continue
+  if filter=="awaiting" and (not bound or found):continue
+  var record=d.records[id]
+  if not affinity.is_empty() and not affinity in record.affinities:continue
+  if not q.is_empty() and not q in (id+" "+str(record.name)+" "+" ".join(record.affinities)).to_lower():continue
   var rec=projected(state,d,id)
-  if rec.is_empty():continue
-  if filter=="recovered" and not rec.recovered:continue
-  if filter=="registered" and not rec.registered:continue
-  if filter=="awaiting" and (not rec.registered or rec.recovered):continue
-  if not affinity.is_empty() and not affinity in rec.affinities:continue
-  if not q.is_empty() and not q in (rec.id+" "+rec.name+" "+" ".join(rec.affinities)).to_lower():continue
+  if filter=="studied" and not rec.study.get("filed",false):continue
   out.append(rec)
  out.sort_custom(func(a,b):return a.id<b.id)
  return out
