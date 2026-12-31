@@ -4,6 +4,7 @@ extends Node2D
 const Wind=preload("res://scripts/OutdoorWind.gdshader")
 var water:Array[Vector2]=[]
 var elapsed=0.0
+var last_draw=-1
 var reduced=false
 var trees:Array[Sprite2D]=[]
 func configure(world:Node2D,m:Dictionary,reduce:bool):
@@ -16,7 +17,11 @@ func configure(world:Node2D,m:Dictionary,reduce:bool):
 	for y in range(int(m.height)):
 		for x in range(int(m.width)):
 			if str(m.tiles[y*int(m.width)+x]).contains("water") and (x*13+y*7)%3==0:water.append(Vector2(x*24,y*24))
-func _process(delta:float):elapsed+=delta;queue_redraw()
+func _process(delta:float):
+	elapsed+=delta
+	# Water is a low-frequency decorative detail; 12 Hz is sufficient.
+	var next=floori(elapsed*12.0)
+	if last_draw!=next:last_draw=next;queue_redraw()
 func _draw():
 	var time=0.0 if reduced else elapsed
 	for i in range(water.size()):

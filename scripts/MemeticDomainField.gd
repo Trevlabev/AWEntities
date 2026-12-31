@@ -21,6 +21,7 @@ var reduced=false
 var settled=false
 var moving:Array=[]
 var folds:Array=[]
+var resonant_cedars:Array=[]
 var bridge:Sprite2D
 var closed_span:Sprite2D
 var motion:Tween
@@ -42,11 +43,34 @@ func add_fold(pos:Vector2,w:float,index:int):
   var part=make_sprite(anchor,atlas,Vector2((i*2-1)*w*.25,0),atlas.get_width()*scale,"Lobe_"+str(i));part.visible=false
   pieces.append(part)
  folds.append({"dormant":dormant,"pieces":pieces,"width":w})
+# These are existing authored, nonwalkable tree anchors, not new collisions.
+# Four of the original ordinary trees become living acoustic structures. The
+# matched illustrations share their root anchor and respond only to a solved
+# Woods comparison. Unsolved/legacy/restored saves derive appearance natively.
+func install_resonant_cedars(world:Node2D):
+ var closed=texture_of("resonant-cedar-closed");var opened=texture_of("resonant-cedar-open")
+ if closed==null or opened==null:return
+ var ids=["Tree_0_5","Tree_2_0","Tree_3_2","Tree_4_1"]
+ for i in range(ids.size()):
+  var tree=world.get_node_or_null("Objects/"+ids[i]) as Sprite2D
+  if not is_instance_valid(tree):continue
+  var width=tree.texture.get_width()*tree.scale.x*1.24
+  tree.texture=closed;tree.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+  tree.scale=Vector2.ONE*width/closed.get_width()
+  tree.offset=Vector2(0,-closed.get_height()*.5)
+  tree.flip_h=i%2==1
+  # Keep both images foot-planted in the existing scene's y-sort scope.
+  var bloom=Sprite2D.new();bloom.name="ResonantCedarOpen_"+str(i)
+  bloom.texture=opened;bloom.position=tree.position;bloom.scale=tree.scale
+  bloom.offset=tree.offset;bloom.flip_h=tree.flip_h;bloom.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+  tree.get_parent().add_child(bloom)
+  resonant_cedars.append({"closed":tree,"open":bloom})
 func configure(world:Node2D,s,low_motion:bool):
  name="MemeticDomainField";owner_world=world;state=s;reduced=low_motion;row=Domain.spec_for_map(str(s.g.map))
  if row.is_empty():return
  y_sort_enabled=true
  settled=Domain.completed(state.g,row)
+ if row.id=="woods":install_resonant_cedars(world)
  for i in range(PLACES[row.id].size()):
   var entry=PLACES[row.id][i];var pos=base_pos(entry[1]);var target=base_pos(entry[2])
   if entry[0]=="fold":add_fold(pos,float(entry[3]),i)
@@ -65,6 +89,8 @@ func configure(world:Node2D,s,low_motion:bool):
  if not settled:apply_trial(false)
  update_reels()
 func set_settled(on:bool):
+ for cedar in resonant_cedars:
+  cedar.closed.visible=not on;cedar.open.visible=on;cedar.closed.self_modulate.a=1.0;cedar.open.self_modulate.a=1.0
  for item in moving:item.node.position=item.end if on else item.start
  for item in folds:
   item.dormant.visible=not on;item.dormant.modulate.a=1.0
@@ -120,6 +146,10 @@ func refresh():
   return
  if is_instance_valid(motion):motion.kill()
  motion=create_tween().set_parallel(true);motion.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+ for i in range(resonant_cedars.size()):
+  var cedar=resonant_cedars[i];cedar.open.visible=true;cedar.open.self_modulate.a=0.0
+  motion.tween_property(cedar.closed,"self_modulate:a",0.0,.75).set_delay(.1*i)
+  motion.tween_property(cedar.open,"self_modulate:a",1.0,.75).set_delay(.1*i)
  for item in moving:
   motion.tween_property(item.node,"position",item.end,1.25)
  for item in folds:

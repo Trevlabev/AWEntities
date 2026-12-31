@@ -16,7 +16,7 @@ const BOUNDARIES=["lobby","staff","corridor"]
 const BOUNDARY_TEXT=["LOBBY","STAFF HATCH","GUEST CORRIDOR"]
 func configure(id:String,values:Array):
 	kind=id;draft=values.duplicate()
-	focus_mode=FOCUS_ALL;mouse_filter=MOUSE_FILTER_STOP
+	focus_mode=FOCUS_ALL;mouse_filter=MOUSE_FILTER_STOP;set_process(false)
 	tooltip_text="Drag the graph controls, or focus the instrument and use arrow keys. Up/Down changes track; Left/Right changes its setting."
 	focus_entered.connect(queue_redraw);focus_exited.connect(queue_redraw)
 func _ink(p:Vector2,value:String,color:Color=INK,sz:int=9):
@@ -30,6 +30,39 @@ func _draw():
 		_clock()
 	else:
 		_key()
+	if has_focus() or dragging:
+		var r=active_row
+		if kind=="phone":_register(Rect2(150+(int(draft[r])-1)*105,9+r*26,20,16),false)
+		elif kind=="key":
+			var k=BOUNDARIES.find(draft[r])
+			if k>=0:_register(Rect2(65+k*130,10,28,26),false)
+		elif r==2:_register(Rect2(88+(int(draft[r])-1)*60,58,16,16),false)
+		else:_register(Rect2(71+((2 if r==0 else 7)+int(draft[r])+6)*13,9+25*r,53,15),false)
+
+# Moving registration marks show the active control. A double edge indicates
+# pointer overlap only. Never report whether the experiment is correct.
+var registration_static:=true
+var _travel:=0.0
+var _last_box:=Rect2()
+func _register(box:Rect2,inside:bool):
+	if box!=_last_box:
+		_last_box=box
+		_travel=0.0 if registration_static else 1.0
+		set_process(_travel>0)
+	var bounds=box.grow(1+3*_travel*_travel).intersection(Rect2(Vector2.ONE,size-Vector2.ONE*2))
+	var tint=Color("#fae8bb") if inside else GOLD
+	for x in [-1,1]:
+		for y in [-1,1]:
+			var pt=bounds.get_center()+bounds.size*Vector2(x,y)*0.5
+			var arm=minf(9.0,bounds.size.y*0.34)
+			var mark=PackedVector2Array([pt-Vector2(x*arm,0),pt,pt-Vector2(0,y*arm)])
+			draw_polyline(mark,Color("#10161c"),3)
+			draw_polyline(mark,tint,1)
+	if inside:draw_rect(bounds.grow(-3),tint,false,1)
+func _process(delta:float):
+	_travel=maxf(0.0,_travel-delta*6)
+	if _travel==0:set_process(false)
+	queue_redraw()
 func _row_frame(row:int,y:float,h:float):
 	if active_row==row and has_focus():draw_rect(Rect2(2,y, size.x-4,h),Color("#39424a"),false,1.)
 func _phone():

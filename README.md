@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.153 Alpha / RESONANT GROVE
+
+The Listening Woods now features four original paired organic vocal cedars which physically open when the independent echo is reconstructed. Resonant forms are driven by the real observation receipt and survive reload. Newly acquired developed nonstarter partners receive a signature-aware tactical loadout where appropriate; existing loadouts remain intact unless the player previews and applies a recommendation.
+
+COHERENCE Wave I adds motion feedback to physical controls, committed affinity charges, Morrowcall phase transitions, specific manifestations and local equipment or terrain. No effect substitutes for native game state. Reduced-motion mode preserves static cues. Performance graphics renders at 720×432, with the full original field of view, logical interaction layout and manually selectable Full/Balanced alternatives. Distant decorative actors and water animation use less unnecessary work.
+
 # AWEntities: IRREGULAR — 0.152 Alpha / INDEPENDENT VOICES
 
 ## 0.152 — Independent Voices

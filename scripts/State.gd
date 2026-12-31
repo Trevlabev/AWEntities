@@ -1016,6 +1016,12 @@ func owned_unit(id:String,level=5)->Dictionary:
 	var u=unit(id,level)
 	if not Specimens.assign(g,u):return {}
 	Progression.reconcile_equipped(data,u)
+	# Only newly acquired nonstarter specimens receive the contextual default.
+	var family=Progression.family(data,id)
+	if int(level)>=7 and not family.get("starter",false):
+		var suggested=Progression.recommended_equipped(data,u)
+		var prior=u.equipped_moves;u.equipped_moves=suggested
+		if not Progression.valid_equipped(data,u):u.equipped_moves=prior
 	return u
 func partner_stats(u:Dictionary)->Dictionary:
 	return Rules.combat_stats(data,u,g.battle) if g.battle!=null else Progression.stats(data,u)
@@ -1074,6 +1080,18 @@ func equip_technique(index:int,in_reserve:bool,name:String,replace_name:String="
 	if not Progression.valid_equipped(data,u):u.equipped_moves=before;return {"ok":false,"reason":"Keep at least one damaging technique."}
 	if not save_case(path):u.equipped_moves=before;return {"ok":false,"reason":"The loadout was not saved."}
 	return {"ok":true,"equipped":next.duplicate()}
+# Explicit player-confirmed recommendation transaction, not an automatic
+# migration. Learned library, PP, health and progression remain intact.
+func apply_recommended_loadout(index:int,in_reserve:bool,path=SAVE_PATH)->Dictionary:
+	if g.battle!=null or direct_exposure_active():return {"ok":false,"reason":"Finish the current encounter or ritual."}
+	var roster=g.reserve if in_reserve else g.party
+	if index<0 or index>=roster.size():return {"ok":false,"reason":"No partner selected."}
+	var u=roster[index];var before=equipped_techniques(u);var suggestion=Progression.recommended_equipped(data,u)
+	u.equipped_moves=suggestion
+	if not Progression.valid_equipped(data,u) or not save_case(path):
+		u.equipped_moves=before;return {"ok":false,"reason":"The recommendation could not be saved."}
+	return {"ok":true,"equipped":suggestion.duplicate()}
+
 func registry_details(id:String)->Dictionary:
 	if id==Morrow.ID and g.get("battle") is Dictionary and g.battle.kind=="morrowcall":
 		var e=Morrow.definition(data,id);return {"id":id,"known":true,"bound":false,"level":0,"name":e.name,"concept":e.concept,"affinities":e.affinities,"protocol":e.protocol,"hint":e.hint,"proof":{}}

@@ -82,6 +82,46 @@ static func default_equipped(data:Dictionary,unit:Dictionary)->Array:
 		if equipped.size()==4:equipped[3]=sig
 		else:equipped.append(sig)
 	return equipped
+# Select a usable tactical role from the already learned repertoire. This
+# never grants techniques, refills PP, or mutates an existing chosen loadout.
+static func recommended_equipped(data:Dictionary,unit:Dictionary)->Array:
+	var known=unit.moves.filter(func(n):return not n in PROCEDURES and data.moves.has(n))
+	var e=data.entities[unit.id];var affinities:Array=e.affinities
+	var sig=signature(data,str(unit.id));var result:Array=[]
+	var usable=func(n):return int(unit.get("pp",{}).get(n,data.moves[n].get("pp",0)))>0
+	var damage=func(n):return int(data.moves[n].get("power",0))>0
+	if sig in known and usable.call(sig):result.append(sig)
+	# Preserve at least one reliable attack that resonates with this family.
+	var attacks=known.filter(func(n):return not result.has(n) and damage.call(n) and usable.call(n))
+	attacks.sort_custom(func(a,b):
+		var ma=data.moves[a];var mb=data.moves[b]
+		var sa=float(ma.power)*float(ma.get("accuracy",100))/100.0+(9.0 if affinities.has(str(ma.get("type",""))) else 0.0)
+		var sb=float(mb.power)*float(mb.get("accuracy",100))/100.0+(9.0 if affinities.has(str(mb.get("type",""))) else 0.0)
+		return sa>sb if not is_equal_approx(sa,sb) else str(a)<str(b))
+	if not attacks.is_empty() and not result.any(damage):result.append(attacks[0])
+	# Look for a distinct tactical effect instead of an identically powered
+	# generic attack. A secondary affinity's attack provides useful coverage.
+	var distinct=known.filter(func(n):return not result.has(n) and usable.call(n) and n!="Strike" and n!="Disrupt")
+	distinct.sort_custom(func(a,b):
+		var ma=data.moves[a];var mb=data.moves[b]
+		var sa=float(ma.get("power",0))*.3+(8 if not str(ma.get("effect","")).is_empty() or not str(ma.get("stage_effect","")).is_empty() else 0)+(6 if affinities.has(str(ma.get("type",""))) else 0)
+		var sb=float(mb.get("power",0))*.3+(8 if not str(mb.get("effect","")).is_empty() or not str(mb.get("stage_effect","")).is_empty() else 0)+(6 if affinities.has(str(mb.get("type",""))) else 0)
+		return sa>sb if not is_equal_approx(sa,sb) else str(a)<str(b))
+	for n in distinct:
+		if result.size()>=3:break
+		if not result.has(n):result.append(n)
+	# Disrupt retains the universally legible boss counterplay if learned;
+	# otherwise choose a usable damage or coverage fallback.
+	if result.size()<4 and "Disrupt" in known and usable.call("Disrupt") and not result.has("Disrupt"):result.append("Disrupt")
+	for n in attacks+known:
+		if result.size()>=4:break
+		if not result.has(n):result.append(n)
+	if not result.any(damage) and known.any(damage):
+		var candidate=known.filter(damage)[0]
+		if result.size()==4:result[3]=candidate
+		else:result.append(candidate)
+	return result
+
 static func valid_equipped(data:Dictionary,unit:Dictionary)->bool:
 	var equipped=unit.get("equipped_moves")
 	if not equipped is Array or equipped.size()>4:return false

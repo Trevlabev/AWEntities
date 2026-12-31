@@ -27,7 +27,7 @@ static func mode_for(opts:Array,id:String)->String:
  if id.contains("voice-woods-test") and actions.has("memetic_commit"):return "woods"
  return ""
 func configure(which:String,texture:Texture2D,index:int):
- kind=which;prop=texture;stage_index=index;mouse_filter=MOUSE_FILTER_STOP;focus_mode=FOCUS_ALL
+ kind=which;prop=texture;stage_index=index;mouse_filter=MOUSE_FILTER_STOP;focus_mode=FOCUS_ALL;set_process(false)
  focus_entered.connect(queue_redraw);focus_exited.connect(queue_redraw)
  tooltip_text="Drag the movable object into its matching position. Arrow keys select or arrange; confirm operates the focused control."
 func note(p:Vector2,text_value:String,col:Color=PAPER,sz:int=10):
@@ -85,6 +85,43 @@ func _draw():
   draw_circle(Vector2(368,77),12,RIM,false,2)
   note(Vector2(327,113),"ISOLATED",GREEN,10)
   if has_focus():draw_rect(Rect2(end-Vector2(12,10),Vector2(24,20)),PAPER,false,1.)
+ if carried or drag_index>=0:
+  var target=Rect2()
+  match kind:
+   "woods":
+    if Rect2(30,91,374,45).has_point(cursor_pos):
+     target=Rect2(30+clampi(floori((cursor_pos.x-30)/128),0,2)*128,91,118,45)
+   "studio":target=Rect2(300,15,130,130)
+   "archive":target=Rect2(245,34,175,104)
+   "chamber":target=Rect2(316,39,104,94)
+  if target.has_area():_register(target,target.has_point(cursor_pos))
+ elif has_focus() and kind=="woods":
+  _register(Rect2(30+128*focus_index,91,118,45),false)
+
+# Moving registration marks show the active control. A double edge indicates
+# pointer overlap only. Never report whether the experiment is correct.
+var registration_static:=true
+var _travel:=0.0
+var _last_box:=Rect2()
+func _register(box:Rect2,inside:bool):
+ if box!=_last_box:
+  _last_box=box
+  _travel=0.0 if registration_static else 1.0
+  set_process(_travel>0)
+ var bounds=box.grow(1+3*_travel*_travel).intersection(Rect2(Vector2.ONE,size-Vector2.ONE*2))
+ var tint=Color("#fae8bb") if inside else GOLD
+ for x in [-1,1]:
+  for y in [-1,1]:
+   var pt=bounds.get_center()+bounds.size*Vector2(x,y)*0.5
+   var arm=minf(9.0,bounds.size.y*0.34)
+   var mark=PackedVector2Array([pt-Vector2(x*arm,0),pt,pt-Vector2(0,y*arm)])
+   draw_polyline(mark,Color("#10161c"),3)
+   draw_polyline(mark,tint,1)
+ if inside:draw_rect(bounds.grow(-3),tint,false,1)
+func _process(delta:float):
+ _travel=maxf(0.0,_travel-delta*6)
+ if _travel==0:set_process(false)
+ queue_redraw()
 func current_action()->String:
  if kind=="woods":return "memetic_commit" if order==[0,1,2] else "memetic_wrong"
  if kind=="studio":return "memetic_speak_dark" if focus_index==1 else "memetic_repeat_prediction"

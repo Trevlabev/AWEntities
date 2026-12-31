@@ -227,6 +227,7 @@ var controller_mode:String="Automatic"
 var controller_profile:String="Standard"
 var deck_fullscreen:bool=true
 var render_profile:String="Automatic"
+var render_scale:float=1.0
 var deck_trigger_held:Dictionary={}
 const PRESENTATION_SETTINGS="user://presentation-settings.cfg"
 const TEXT_RATES={"Instant":0.0,"Fast":160.0,"Normal":105.0,"Slow":55.0}
@@ -253,7 +254,7 @@ func _ready():
 	if not OS.has_feature("web"):state.conduit=State.Conduit.new()
 	InputBindings.install("Standard")
 	get_viewport().canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-	camera=Camera2D.new();camera.name="FieldCamera";add_child(camera);camera.enabled=true;camera.zoom=Vector2(2,2)
+	camera=Camera2D.new();camera.name="FieldCamera";add_child(camera);camera.enabled=true;camera.zoom=Vector2(2,2)*render_scale
 	ui=CanvasLayer.new();ui.name="Interface";add_child(ui)
 	screen=Control.new();screen.size=Vector2(480,288);screen.scale=Vector2(2,2);screen.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;screen.theme=BureauTheme.build();screen.mouse_filter=Control.MOUSE_FILTER_IGNORE;ui.add_child(screen)
 	music=AudioStreamPlayer.new();music.name="MusicDirector";add_child(music)
@@ -458,7 +459,7 @@ func show_title_settings():
 	for mode in TEXT_RATES:
 		var key=str(mode);layer.add_child(button(key.to_upper()+(" / ACTIVE" if text_speed==key else ""),Vector2(28+i*105,132),Vector2(101,23),func():text_speed=key;save_presentation_preferences();show_title_settings()));i+=1
 	layer.add_child(button("SCENE MOTION: "+("REDUCED" if reduced_scene_motion else "STANDARD"),Vector2(28,160),Vector2(205,23),func():reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences();show_title_settings()))
-	var graphics=button(render_profile_label(),Vector2(243,160),Vector2(205,23),func():cycle_render_profile(true));graphics.name="GraphicsProfile";graphics.tooltip_text="Full uses display resolution. Balanced uses the authored 960×576 canvas. Automatic selects Balanced for Steam Deck.";layer.add_child(graphics)
+	var graphics=button(render_profile_label(),Vector2(243,160),Vector2(205,23),func():cycle_render_profile(true));graphics.name="GraphicsProfile";graphics.tooltip_text="Full uses display resolution. Balanced: 960×576. Performance: 720×432 with unchanged field of view. Automatic selects Balanced for Steam Deck.";layer.add_child(graphics)
 	layer.add_child(button("CONTROLS / "+controller_profile.to_upper(),Vector2(28,187),Vector2(420,23),func():show_controller_settings(true)))
 	if state.conduit!=null:
 		layer.add_child(button("KAPPALINK / LOCAL GAME SHARING",Vector2(28,214),Vector2(420,23),show_conduit_settings))
@@ -723,7 +724,7 @@ Replacing the active local record will preserve a byte-exact backup first.",[["C
 		else:show_panel("IMPORT FAILED","The current record remains intact.",[["RETURN",show_portable_records]])]])
 func cancel_opening():
 	opening_epoch+=1;opening_index=-1;field_stage=-1
-	if is_instance_valid(camera):camera.zoom=Vector2(2,2)
+	if is_instance_valid(camera):camera.zoom=Vector2(2,2)*render_scale
 	held=Vector2i.ZERO;stick=Vector2i.ZERO;buffered_step=Vector2i.ZERO
 	if opening_motion and opening_motion.is_valid():opening_motion.kill()
 	if field_text_motion and field_text_motion.is_valid():field_text_motion.kill()
@@ -831,7 +832,7 @@ func begin_field_prologue():
 	var points=PackedVector2Array()
 	for j in range(33):points.append(Vector2(cos(float(j)*TAU/32),sin(float(j)*TAU/32))*15.0)
 	ring.points=points;field_signal.add_child(ring);field_signal.hide()
-	camera.position=Vector2(196,160);camera.zoom=Vector2(2.5,2.5)
+	camera.position=Vector2(196,160);camera.zoom=Vector2(2.5,2.5)*render_scale
 	render_field_stage()
 func set_opening_frame(dir:String,frame:int):
 	if not is_instance_valid(player):return
@@ -925,7 +926,7 @@ func render_field_stage():
 		"handoff":
 			field_actor.hide();target=Vector2(220,161);duration=.7
 	opening_motion.tween_property(camera,"position",target,duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	opening_motion.tween_property(camera,"zoom",Vector2(2.5,2.5),.6).set_trans(Tween.TRANS_SINE)
+	opening_motion.tween_property(camera,"zoom",Vector2(2.5,2.5)*render_scale,.6).set_trans(Tween.TRANS_SINE)
 	var epoch=opening_epoch
 	await opening_motion.finished
 	if epoch==opening_epoch and field_stage>=0:
@@ -978,7 +979,7 @@ func load_map():
 	shown_map=state.g.map
 	walk_active=false;walk_idle_time=0.0;walk_frame=0;staff_patrol_clock=0.0
 	field_specimens.clear();interstice_occupants.clear();interstice_roster_signature=""
-	if field_stage<0:camera.zoom=Vector2(1.68,1.68) if (state.g.map in ["road","clearing","expedition","listening_gorge","interstice","alder_town","alder_habitat","alder_square","alder_trail","broadcast_ridge","switchback_village","relay_gorge"] or state.g.map in State.DeadAirChapter.Domain.MAPS or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_")) else Vector2(2,2)
+	if field_stage<0:camera.zoom=render_scale*(Vector2(1.68,1.68) if (state.g.map in ["road","clearing","expedition","listening_gorge","interstice","alder_town","alder_habitat","alder_square","alder_trail","broadcast_ridge","switchback_village","relay_gorge"] or state.g.map in State.DeadAirChapter.Domain.MAPS or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_")) else Vector2(2,2))
 	idle_field.clear()
 	var m_data=state.map_data()
 	var atmosphere=LivingAtmosphere.new();atmosphere.configure(art_profiles.get(state.g.map,{}),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion);world.add_child(atmosphere)
@@ -1069,10 +1070,12 @@ func load_map():
 	var m=state.map_data();camera.limit_left=0;camera.limit_top=0;camera.limit_right=int(m.width)*24;camera.limit_bottom=int(m.height)*24
 	camera.position=field_camera_target(player.position)
 	camera.reset_smoothing()
+	var local_loops=preload("res://scripts/CoherenceFieldLoops.gd").new()
+	world.add_child(local_loops);world.move_child(local_loops,objects.get_index()+1);local_loops.configure(world,state,reduced_scene_motion)
 	refresh_hud();refresh_music();refresh_ambience()
 func field_camera_target(at:Vector2)->Vector2:
 	var extent=Vector2(float(state.map_data().width)*24,float(state.map_data().height)*24)
-	var half=Vector2(960,576)/(camera.zoom*2.0)
+	var half=Vector2(960,576)*render_scale/(camera.zoom*2.0)
 	return Vector2(clampf(at.x,minf(half.x,extent.x*.5),maxf(extent.x*.5,extent.x-half.x)),clampf(at.y,minf(half.y,extent.y*.5),maxf(extent.y*.5,extent.y-half.y)))
 func draw_rhea_field():
 	if state.g.map!="road" or not state.flag("deployed"):return
@@ -1471,6 +1474,8 @@ func refresh_field_objects():
 	project_chapter2(objects,points)
 	var domain=objects.get_node_or_null("MemeticDomainField")
 	if domain:domain.refresh()
+	var local_loops=world.get_node_or_null("CoherenceFieldLoops")
+	if local_loops:local_loops.refresh()
 	project_directorate_materials(objects)
 	InterferenceField.restore(world,state,interference_active_id)
 	MaterialisDamage.restore(world,state,interference_active_id)
@@ -2236,9 +2241,22 @@ func _process(delta):
 		elif state.g.battle!=null:
 			animate_creature_idle(enemy_view,world_time, bool(state.g.battle.charging))
 			animate_creature_idle(ally_view,world_time+.8,false)
+	# Tick offscreen proximity bookkeeping, but avoid expensive animation and
+	# texture selection for distant actors during ordinary exploration.
+	var cull=running and not modal and not busy and not field_transitioning and interference_active_id.is_empty() and is_instance_valid(player)
+	var visible_world=Rect2()
+	if cull:
+		var inverse=get_viewport().get_canvas_transform().affine_inverse()
+		var bounds=get_viewport_rect()
+		visible_world=Rect2(inverse*bounds.position,inverse*bounds.end-inverse*bounds.position).abs().grow(96.0)
+		cull=visible_world.has_point(player.global_position)
 	for row in idle_field:
 		if is_instance_valid(row.node):
 			var n:Sprite2D=row.node
+			if cull and not visible_world.has_point(n.global_position):
+				if not n.has_meta("performance_far_since"):n.set_meta("performance_far_since",world_time)
+				if world_time-float(n.get_meta("performance_far_since"))>=5.0:n.set_meta("performance_seen",false)
+				continue
 			var amplitude=1.05
 			var point=n.get_meta("point",{})
 			if point is Dictionary and point.get("kind","")=="wild":
@@ -4433,18 +4451,22 @@ func load_presentation_preferences():
 		guide_active=bool(cfg.get_value("presentation","guide_active",true))
 		var mode=str(cfg.get_value("presentation","controller_mode","Automatic"));controller_mode=mode if InputBindings.MODES.has(mode) else "Automatic"
 		deck_fullscreen=bool(cfg.get_value("presentation","deck_fullscreen",true))
-		var render=str(cfg.get_value("presentation","render_profile","Automatic"));render_profile=render if render in ["Automatic","Full","Balanced"] else "Automatic"
+		var render=str(cfg.get_value("presentation","render_profile","Automatic"));render_profile=render if render in ["Automatic","Full","Balanced","Performance"] else "Automatic"
 func save_presentation_preferences():
 	var cfg=ConfigFile.new();cfg.set_value("presentation","text_speed",text_speed);cfg.set_value("presentation","reduce_scene_motion",reduced_scene_motion);cfg.set_value("presentation","guide_active",guide_active);cfg.set_value("presentation","controller_mode",controller_mode);cfg.set_value("presentation","deck_fullscreen",deck_fullscreen);cfg.set_value("presentation","render_profile",render_profile);return cfg.save(PRESENTATION_SETTINGS)==OK
 func apply_render_profile():
-	var balanced=render_profile=="Balanced" or (render_profile=="Automatic" and controller_profile=="Steam Deck")
-	# Full UI coordinates and input transforms remain the same in both modes.
-	# The balanced mode renders at the game's authored 960×576 logical viewport.
+	var performance=render_profile=="Performance"
+	var balanced=performance or render_profile=="Balanced" or (render_profile=="Automatic" and controller_profile=="Steam Deck")
+	var previous=render_scale
+	render_scale=.75 if performance else 1.0
+	get_window().content_scale_size=Vector2i(720,432) if performance else Vector2i(960,576)
 	get_window().content_scale_mode=Window.CONTENT_SCALE_MODE_VIEWPORT if balanced else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	if is_instance_valid(screen):screen.scale=Vector2.ONE*2.0*render_scale
+	if is_instance_valid(camera):camera.zoom*=render_scale/previous
 func render_profile_label()->String:
 	return "GRAPHICS: "+render_profile.to_upper()
 func cycle_render_profile(from_title:bool=false):
-	var modes=["Automatic","Full","Balanced"]
+	var modes=["Automatic","Full","Balanced","Performance"]
 	render_profile=modes[(modes.find(render_profile)+1)%modes.size()]
 	apply_render_profile();save_presentation_preferences()
 	if from_title:show_title_settings()
@@ -4493,7 +4515,7 @@ func toggle_field_motion():
 	var trace=world.get_node_or_null("ReceiverTraceField") if is_instance_valid(world) else null
 	if trace:trace.reduced=reduced_scene_motion
 	if is_instance_valid(world):
-		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere","OutdoorWeather","LastCallField","SynthesisLightfield","VitalityField"]:
+		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere","OutdoorWeather","LastCallField","SynthesisLightfield","VitalityField","CoherenceFieldLoops"]:
 			var node=world.get_node_or_null(visual)
 			if node:node.set_reduced(reduced_scene_motion)
 		var clock=world.get_node_or_null("Objects/ReceptionClockField")
@@ -4521,7 +4543,7 @@ func show_presentation_settings():
 		var value=str(mode);var b=button(value.to_upper()+(" · ACTIVE" if text_speed==value else ""),Vector2(28+i*105,77),Vector2(101,29),func():text_speed=value;save_presentation_preferences();show_presentation_settings());layer.add_child(b);i+=1
 	var help=label("Continue: reveal, then advance. Balanced: faster rendering.",Vector2(28,109),Vector2(420,30),12,PAPER);help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(help)
 	layer.add_child(button("SCENE MOTION: REDUCED" if reduced_scene_motion else "SCENE MOTION: STANDARD",Vector2(28,142),Vector2(205,25),toggle_field_motion))
-	var graphics=button(render_profile_label(),Vector2(243,142),Vector2(205,25),func():cycle_render_profile(false));graphics.name="GraphicsProfile";graphics.tooltip_text="Full uses display resolution. Balanced uses the authored 960×576 canvas. Automatic selects Balanced for Steam Deck.";layer.add_child(graphics)
+	var graphics=button(render_profile_label(),Vector2(243,142),Vector2(205,25),func():cycle_render_profile(false));graphics.name="GraphicsProfile";graphics.tooltip_text="Full uses display resolution. Balanced: 960×576. Performance: 720×432 with unchanged field of view. Automatic selects Balanced for Steam Deck.";layer.add_child(graphics)
 	var ecology=button("ROAMING ENTITIES: "+("ON" if state.g.ecology.enabled else "OFF"),Vector2(28,172),Vector2(420,25),func():
 		var prior:bool=state.g.ecology.enabled
 		if state.set_ecology_enabled(not prior):
@@ -4682,7 +4704,7 @@ func show_relation_puzzle(id:String,draft:Array,feedback:String=""):
 	# Move the actual waveform, parallel time cards or physical boundary
 	# markers instead of cycling abstract answer buttons.
 	var instrument=preload("res://scripts/RitualInstrument.gd").new()
-	instrument.name="RelationInstrument";instrument.configure(id,draft)
+	instrument.name="RelationInstrument";instrument.configure(id,draft);instrument.registration_static=reduced_scene_motion
 	instrument.position=Vector2(18,133);instrument.size=Vector2(444,85);layer.add_child(instrument)
 	var result=label(feedback if feedback!="" else "Drag the traces or markers. Arrows adjust; confirm to test.",Vector2(18,220),Vector2(442,28),9,GOLD)
 	result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(result)
@@ -4930,7 +4952,8 @@ func show_partner_details(index:int,in_reserve:bool):
 	var expanded=not form.next.is_empty() and not str(form.get("requirement","")).is_empty()
 	var tech_y=170 if expanded else 136
 	var selection=state.equipped_techniques(u)
-	layer.add_child(label("TECHNIQUE LIBRARY  /  "+str(selection.size())+"/4 EQUIPPED",Vector2(184,tech_y),Vector2(274,14),10,GOLD))
+	layer.add_child(label("TECHNIQUES / "+str(selection.size())+"/4",Vector2(184,tech_y),Vector2(162,14),10,GOLD))
+	var recommend=button("RECOMMEND",Vector2(351,tech_y-3),Vector2(107,18),func():show_recommended_loadout(index,in_reserve));recommend.name="RecommendedLoadout";recommend.disabled=state.g.battle!=null or state.direct_exposure_active();layer.add_child(recommend)
 	var sc=ScrollContainer.new();sc.position=Vector2(184,tech_y+16);sc.size=Vector2(274,246-(tech_y+16));sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=256;list.add_theme_constant_override("separation",5);sc.add_child(list)
 	var ordered=State.Progression.unlocked(state.data,u).filter(func(n):return u.moves.has(n));ordered.reverse()
@@ -4958,6 +4981,24 @@ func show_partner_details(index:int,in_reserve:bool):
 			if not state.save_case():state.g=prior;show_panel("RECORD NOT SAVED","The transfer was not committed.",[["RETURN",show_party]]);return
 			set_partner();refresh_hud();show_party())
 		transfer.name="DepositSpecimen";layer.add_child(transfer)
+func show_recommended_loadout(index:int,in_reserve:bool):
+	var u=(state.g.reserve if in_reserve else state.g.party)[index]
+	var suggested=State.Progression.recommended_equipped(state.data,u)
+	modal=true;new_layer();layer.name="RecommendedTechniqueLoadout"
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),BureauTheme.AMBER,34)
+	layer.add_child(label("RECOMMENDED TECHNIQUES / "+data_name(u.id).to_upper(),Vector2(22,17),Vector2(430,22),13,GOLD))
+	layer.add_child(label("Uses your learned techniques and remaining PP. No resources are spent.",Vector2(22,44),Vector2(430,20),10,PAPER))
+	for i in range(suggested.size()):
+		var n=str(suggested[i]);var m=state.data.moves[n];var y=75+i*37
+		rect(layer,Vector2(22,y),Vector2(436,32),Color("#212b32"))
+		layer.add_child(label(n,Vector2(30,y+3),Vector2(280,15),12,PAPER))
+		layer.add_child(label(str(m.get("type","NEUTRAL"))+" / "+str(m.get("effect","Damage")).capitalize(),Vector2(30,y+18),Vector2(290,12),9,GOLD))
+		layer.add_child(label(str(u.pp.get(n,m.get("pp",0)))+" / "+str(m.get("pp",0))+" PP",Vector2(352,y+7),Vector2(97,15),11,PAPER))
+	layer.add_child(button("BACK",Vector2(22,247),Vector2(211,23),func():show_partner_details(index,in_reserve)))
+	layer.add_child(button("APPLY",Vector2(244,247),Vector2(214,23),func():
+		var result=state.apply_recommended_loadout(index,in_reserve)
+		if result.ok:show_partner_details(index,in_reserve)
+		else:show_panel("LOADOUT UNCHANGED",str(result.reason),[["RETURN",func():show_partner_details(index,in_reserve)]])))
 func show_equip_technique(index:int,in_reserve:bool,name:String):
 	var u=(state.g.reserve if in_reserve else state.g.party)[index]
 	var current=state.equipped_techniques(u)
@@ -6376,7 +6417,21 @@ func add_kinesis_overlay(parent:Node,group:String,key:String,point:Vector2,exten
 	if not effect.configure(group,key,reduced_scene_motion,extent):effect.free();return null
 	effect.position=point;parent.add_child(effect)
 	return effect
+# Supplemental authored motion; lifetime tied to the owning scene.
+func coherence_cue(parent:Node,key:String,at:Vector2,duration:float,extent:float=92.0,alpha:float=.72):
+	if not is_instance_valid(parent) or key.is_empty():return null
+	var motion=preload("res://scripts/CoherenceCue.gd").new()
+	if not motion.configure(key,reduced_scene_motion):motion.free();return null
+	motion.name="CoherenceCue_"+key;motion.position=at;motion.scale=Vector2.ONE*extent/192.0
+	motion.modulate.a=alpha;parent.add_child(motion)
+	var tween=motion.create_tween();tween.tween_method(motion.set_progress,0.0,1.0,duration)
+	tween.finished.connect(motion.queue_free)
+	return tween
 func affinity_charge_cue(at:Vector2,affinity:String):
+	var authored=coherence_cue(battle_effects,affinity.to_lower(),at,.22 if not reduced_scene_motion else .08)
+	if authored!=null:
+		await authored.finished
+		return
 	var cue=coherence_presentation.effect(affinity,"charge",at,92.0,reduced_scene_motion)
 	if cue==null:return
 	cue.set_process(false);battle_effects.add_child(cue)
@@ -6675,6 +6730,8 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			if not reduced_scene_motion and is_instance_valid(music) and not muted:
 				music.create_tween().tween_property(music,"volume_db",music_volume_db-5.0,.24)
 			play_coherence_sound(affinity+":charge","field-impact",false)
+			if committed.kind=="morrowcall":
+				coherence_cue(battle_effects,["listener","choir","reply"][clampi(int(committed.phase)-1,0,2)],enemy_view.position+enemy_view.size*.5,1.1,115.0,.7)
 			await PhasePerformance.perform(battle_layer,enemy_view,boss_phase_texture(committed),str(committed.kind),reduced_scene_motion)
 			configure_creature_pose(enemy_view,str(committed.enemy.id))
 			if committed.kind=="morrowcall":
@@ -7538,7 +7595,7 @@ func show_memetic_workbench(offer:Dictionary,mode:String):
 	layer.add_child(label("DEAD AIR / "+str(row.title).to_upper(),Vector2(19,17),Vector2(440,18),13,GOLD))
 	var art_key={"studio":"vox-microphone","archive":"vox-reel-recorder","chamber":"vox-receiver-rack"}.get(mode,"")
 	var tool=preload("res://scripts/MemeticWorkbench.gd").new()
-	tool.name="MemeticWorkbench";tool.configure(mode,texture(art_key) if not art_key.is_empty() else null,int(row.points.find(id)))
+	tool.name="MemeticWorkbench";tool.configure(mode,texture(art_key) if not art_key.is_empty() else null,int(row.points.find(id)));tool.registration_static=reduced_scene_motion
 	tool.position=Vector2(19,48);tool.size=Vector2(442,164);layer.add_child(tool)
 	tool.operated.connect(func(action):commit_alder_case(id,action))
 	var instruction={"woods":"Drag the echo blocks into the original order. Then compare.","studio":"Drag the spoken statement to the microphone.","archive":"Drag the original reel into its evidence sleeve.","chamber":"Unplug the shared clock. Move its plug into the isolated cradle."}[mode]
@@ -7622,12 +7679,18 @@ func commit_alder_case(id:String,action_id:String):
 	if action_id in ["memetic_speak_dark","memetic_verify_transcript","memetic_seal_tape","memetic_isolate_receiver"]:
 		play_action_effect("acoustica-vox-replication" if action_id=="memetic_seal_tape" else "acoustica-vox-intrusion",true)
 		if not reduced_scene_motion and DisplayServer.get_name()!="headless":
+			var row=State.DeadAirChapter.Domain.spec_for_point(id)
+			var instrument=world.get_node_or_null("Objects/Point_"+id) as Node2D
+			if instrument!=null:coherence_cue(world,str(row.get("id","")),instrument.position-Vector2(0,18),.78,48.0,.8)
 			busy=true;await get_tree().create_timer(.78).timeout;busy=false
 	if action_id=="memetic_commit":
 		var domain_row=State.DeadAirChapter.Domain.spec_for_point(id)
 		var source_cue="acoustica-vox-collapse" if str(domain_row.get("id")) in ["threshold","interior"] else "acoustica-vox-replication" if str(domain_row.get("id")) in ["approach","archive","assembly"] else "acoustica-vox-intrusion"
 		play_action_effect(source_cue)
 	if action_id=="memetic_commit" and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		var row=State.DeadAirChapter.Domain.spec_for_point(id)
+		var instrument=world.get_node_or_null("Objects/Point_"+id) as Node2D
+		if instrument!=null:coherence_cue(world,str(row.get("id","")),instrument.position-Vector2(0,20),1.24,60.0,.72)
 		busy=true;await get_tree().create_timer(1.42).timeout;busy=false
 	if result.kind=="dialogue" and not chapter2 and action_id=="return" and state.next_chapter_available("dead_air"):
 		show_pages(result.pages,func():next_chapter_scene("dead_air"));return
@@ -7665,6 +7728,9 @@ func begin_interference(e:Dictionary,animate:bool):
 	layer.add_child(label(str(e.title),Vector2(10,251),Vector2(360,25),16,PAPER))
 	layer.add_child(button("SKIP",Vector2(390,252),Vector2(82,26),func():interference_dialogue(e)))
 	interference_tween=create_tween()
+	var event_cue={"INT-03":"key","INT-04":"rain","INT-06":"fault","INT-07":"clock","INT-10":"concordance","INT-11":"rain","INT-12":"assembly","INT-13":"concordance"}.get(str(e.id),"")
+	if not str(event_cue).is_empty():
+		coherence_cue(world,str(event_cue),InterferenceField.anchor(e)-Vector2(0,22),.85,72.0,.48)
 	InterferenceField.unfold(world,e,interference_tween)
 	preload("res://scripts/CrisisPhysicalProps.gd").unfold(world,state,str(e.id),interference_tween)
 	preload("res://scripts/AlderBoundaryField.gd").unfold(world,str(e.id),interference_tween)

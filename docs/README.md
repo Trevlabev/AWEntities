@@ -1,3 +1,7 @@
+# AWEntities — 0.153 Alpha / RESONANT GROVE
+
+Physical transformation, COHERENCE motion, role-aware loadouts, optional lower rendering resolution.
+
 # AWEntities: IRREGULAR — 0.152 Alpha / INDEPENDENT VOICES
 
 The Memetic Domain now includes physical sound, recording and isolation experiments, plus an immediate post-credits primordial camera witness.
