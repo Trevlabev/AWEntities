@@ -1,3 +1,7 @@
+ # AWEntities — 0.156 Alpha / THE INDIVIDUAL WITNESS
+
+Original tactile puzzle audio, source-derived specimen vocal cues, native artifact receipts and individual study evidence.
+
 # AWEntities — 0.155 Alpha / THE SIGNAL FOLLOWED YOU
 
 Four physical Memetic interventions, independent vocal fader and earned optical return witness.

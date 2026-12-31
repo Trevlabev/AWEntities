@@ -2,6 +2,7 @@ extends Control
 # Transient physical instrument. Only State.submit_relation_puzzle attests a
 # relationship; manipulating or leaving this instrument never changes a save.
 signal request_attestation_focus
+signal adjusted(kind:String,row:int,value)
 var kind:String
 var draft:Array
 var active_row:int=0
@@ -133,6 +134,7 @@ func _key():
 		var index=BOUNDARIES.find(draft[row])
 		if index>=0:draw_line(Vector2(79+index*130,y+3),Vector2(79+index*130,37),GOLD,1)
 func select_at(p:Vector2,row:int=-1):
+	var previous=draft.duplicate()
 	if kind=="phone":
 		active_row=clampi(floori((p.y-5)/26),0,2) if row<0 else row
 		draft[active_row]=clampi(roundi((p.x-160)/105)+1,1,3)
@@ -143,6 +145,7 @@ func select_at(p:Vector2,row:int=-1):
 	else:
 		active_row=clampi(floori((p.y-50)/16),0,1) if row<0 else row
 		draft[active_row]=BOUNDARIES[clampi(roundi((p.x-79)/130),0,2)]
+	if draft!=previous:adjusted.emit(kind,active_row,draft[active_row])
 	queue_redraw()
 func _gui_input(event:InputEvent):
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
@@ -156,8 +159,10 @@ func _gui_input(event:InputEvent):
 	elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 		active_row=posmod(active_row+(-1 if event.is_action_pressed("ui_up") else 1),draft.size());queue_redraw();accept_event()
 	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+		var previous=draft[active_row]
 		var delta=-1 if event.is_action_pressed("ui_left") else 1
 		if kind=="key":draft[active_row]=BOUNDARIES[posmod(BOUNDARIES.find(draft[active_row])+delta,3)]
 		elif kind=="phone":draft[active_row]=clampi(int(draft[active_row])+delta,1,3)
 		else:draft[active_row]=clampi(int(draft[active_row])+delta,1 if active_row==2 else -8,6 if active_row==2 else 8)
+		if draft[active_row]!=previous:adjusted.emit(kind,active_row,draft[active_row])
 		queue_redraw();accept_event()

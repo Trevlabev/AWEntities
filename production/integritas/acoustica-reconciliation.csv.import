@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dpa4ppx3qi4yi"
+
+[deps]
+
+files=["res://production/integritas/acoustica-reconciliation.category.translation", "res://production/integritas/acoustica-reconciliation.source.translation", "res://production/integritas/acoustica-reconciliation.disposition.translation", "res://production/integritas/acoustica-reconciliation.runtime.translation", "res://production/integritas/acoustica-reconciliation.evidence.translation"]
+
+source_file="res://production/integritas/acoustica-reconciliation.csv"
+dest_files=["res://production/integritas/acoustica-reconciliation.category.translation", "res://production/integritas/acoustica-reconciliation.source.translation", "res://production/integritas/acoustica-reconciliation.disposition.translation", "res://production/integritas/acoustica-reconciliation.runtime.translation", "res://production/integritas/acoustica-reconciliation.evidence.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.156 Alpha / THE INDIVIDUAL WITNESS
+
+Physical CONTACT and AFTERVOICE interaction sounds now respond to committed player input without disclosing correct solutions. Phone, clock and key each display a distinct accepted-relation receipt. Twenty short source-derived specimen recognition and attack cues use the existing independent voice player, preserving the prior VOX cues and score. Partner profiles now provide an individual research receipt identifying actual controlled studies, ritual provenance, the next supported experiment and development requirements. No additional persistent state or duplicate gameplay authority.
+
 # AWEntities: IRREGULAR — 0.155 Alpha / THE SIGNAL FOLLOWED YOU
 
 The remaining four Memetic Domain comparisons now have distinct physical instruments: register the doubled mileposts, separate the chorus and independent witness using an actual fader and optional existing vocal samples, attach the probe to a separate measurement rather than the municipal feed, and physically choose the unpredicted passage through the responding membrane. The same authoritative receipts, actual environment transformations and independent route rules remain intact. Pointer, keyboard and controller access precede separate confirmation, with no mutation on wrong or abandoned drafts.

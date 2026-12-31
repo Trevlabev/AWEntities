@@ -1,0 +1,23 @@
+bank,runtime_path,sha256,disposition,evidence
+contact,assets/sfx/contact/corridor.wav,d7f127878185990c59b67d79c38d6ca17264d1c3b98b9e83ef6fc9b8f3039272,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/gap1.wav,6090414ae5d337eab342b208b898768a8364244b49bacb95b348667ea90e002c,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/gap2.wav,ffe909f6f3b80a5a21ceb7be5a65cd75c32ec228c48e3ffa5d265d076337b50b,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/gap3.wav,195b7cec8d269bedfa4688e6be4580483123ad25dcd78961b63710e4fe08d0d3,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/lobby.wav,1a015fe687d9e7af1944e15cd57bf2995805ee8b269a3a63ea567aede5411412,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/staff.wav,668e6bc1f4fba279329525f02516c2c3a99f16cdf76d2c18f3bb0de9b94fafd5,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/strip0.wav,7ad2e05aa5a0661b0f7a00a98cdce64fbc688bd8ae066888b67853807c25698f,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/strip1.wav,0facd2350d7397ddb714e8665fd50a823fafafc6980d52aae7f07d7e9ef8dbfb,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/strip2.wav,3a0b750063f4322131648de43093258166d77a1d494306a23d8f40c844f76bba,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/tooth0.wav,719dfe7225174739ddec4877104e3d865baf2cace87a33ef429989b54e64fc8c,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/tooth1.wav,6bbc1165a10155eab45abb7108dbaef9e01f7965efd13c980f25907c3cb6e8e7,integrated candidate,39/39 contact & receipt
+contact,assets/sfx/contact/tooth2.wav,cde9eac4b24232adeabc3dfdebd87d3e8ca42ef75528f18d4617faab4c60e6e1,integrated candidate,39/39 contact & receipt
+aftervoice,assets/sfx/aftervoice/echo012.wav,f3dbfd387ed6b3797d15eec226ec5c1e73408a5e29d6a5f78f7827da6abc9949,integrated candidate,64/64 aftervoice
+aftervoice,assets/sfx/aftervoice/echo021.wav,ca5e2d3013fc5c0050c2105d4645cdcaf065b5f8f0208b84f8bb10a5bf42d8d3,integrated candidate,64/64 aftervoice
+aftervoice,assets/sfx/aftervoice/echo102.wav,d0997e58920664f90d7cd43cbdd1985df9d1c5cd8dbe4201d15e197721e63df2,integrated candidate,64/64 aftervoice
+aftervoice,assets/sfx/aftervoice/echo120.wav,33c8068411ecf98ac3326b0776550a8eaa1cd2a6514862d683c038fd30086dad,integrated candidate,64/64 aftervoice
+aftervoice,assets/sfx/aftervoice/echo201.wav,d3d3464b1bc787e6640f2c3e8f9c23f79d984ad1a2ffb26ff84802b73594492d,integrated candidate,64/64 aftervoice
+aftervoice,assets/sfx/aftervoice/echo210.wav,6c17e35cfaea14945dead24de2ffce7eae16a80e6c7d712758c1baf594b3f445,integrated candidate,64/64 aftervoice
+aftervoice,assets/sfx/aftervoice/plug.wav,c5818d556e207220c6ccb1c57bf92019f6bb69a66b8cfc01655ba40734840e3d,integrated candidate,64/64 aftervoice
+aftervoice,assets/sfx/aftervoice/reel0.wav,2dc0013c038fc759a798eabd9ad275c894eab4751bbb4a44dfb3fcbd7ed032fb,integrated candidate,64/64 aftervoice
+aftervoice,assets/sfx/aftervoice/reel1.wav,f2acdc9c100ab4d3cc983601e7ec6d8e9041e75ae92350401af79f1dfa38a02d,integrated candidate,64/64 aftervoice
+aftervoice,assets/sfx/aftervoice/slip.wav,eee5ced2c1e3aae0586627acb3da17be0d3feddeee5a3e3a7aef7e6747e86342,integrated candidate,64/64 aftervoice

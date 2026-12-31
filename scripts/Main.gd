@@ -2005,7 +2005,7 @@ func load_audio_preferences():
 		effects_volume_db=clampf(float(cfg.get_value("audio","effects_db",-11.0)),-60.0,0.0)
 	binding_audio.volume_db=effects_volume_db
 	if is_instance_valid(action_audio):action_audio.volume_db=effects_volume_db-6.0
-	if is_instance_valid(entity_voice):entity_voice.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-3.0
+	if is_instance_valid(entity_voice):entity_voice.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-float(entity_voice.get_meta("pad_db",3.0))
 	if is_instance_valid(ambience):ambience.volume_db=effects_volume_db-16.0
 	AudioServer.set_bus_volume_db(0,master_volume_db)
 func save_audio_preferences():
@@ -2014,7 +2014,7 @@ func set_effects_volume(db:float):
 	effects_volume_db=clampf(db,-60.0,0.0);binding_audio.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db
 	if is_instance_valid(action_audio):action_audio.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-6.0
 	if is_instance_valid(entity_voice):
-		entity_voice.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-3.0
+		entity_voice.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-float(entity_voice.get_meta("pad_db",3.0))
 		if effects_volume_db<=-60:entity_voice.stop()
 	if is_instance_valid(ambience):ambience.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-16.0
 	save_audio_preferences()
@@ -2030,14 +2030,21 @@ func play_action_effect(key:String,quiet:bool=false):
 # VOX: short user-source vocal derivatives layered independently of soundtrack
 # and existing impact/charge/binding effects. No gameplay state mutation.
 func play_entity_voice(id:String,event:String)->bool:
-	if not is_instance_valid(entity_voice) or effects_volume_db<=-60 or id not in ["AWE-082","AWE-099","AWE-100"]:return false
+	if not is_instance_valid(entity_voice) or effects_volume_db<=-60:return false
 	if event not in ["encounter","physical","special","signature","guard","impact_light","impact_heavy","bind_reject","bind_success","observe","victory","defeat"]:return false
 	var path="res://assets/sfx/vox/"+id+"-"+event+".ogg"
-	if not ResourceLoader.exists(path):return false
+	var authored_vox=id in ["AWE-082","AWE-099","AWE-100"] and ResourceLoader.exists(path)
+	if not authored_vox:
+		# ACOUSTICA source-derived voices; exact specimen identifiers only.
+		var category="recognition" if event in ["encounter","observe"] else "attack" if event in ["physical","special","signature"] else ""
+		if category.is_empty():return false
+		path="res://assets/sfx/acoustica-specimens/"+id+"-"+category+".ogg"
+		if not ResourceLoader.exists(path):return false
 	if entity_voice.playing and entity_voice.stream!=null and entity_voice.stream.resource_path==path:return false
 	var clip=load(path) as AudioStreamOggVorbis
 	if clip==null:return false
-	entity_voice.stream=clip;entity_voice.volume_db=effects_volume_db-3.0;entity_voice.play();entity_voice.stream_paused=audio_suspended
+	entity_voice.set_meta("pad_db",3.0 if authored_vox else 9.0)
+	entity_voice.stream=clip;entity_voice.volume_db=effects_volume_db-float(entity_voice.get_meta("pad_db"));entity_voice.play();entity_voice.stream_paused=audio_suspended
 	entity_voice.set_meta("specimen",id);entity_voice.set_meta("event",event)
 	return true
 func voice_technique_event(name:String)->String:
@@ -4706,13 +4713,19 @@ func show_relation_puzzle(id:String,draft:Array,feedback:String=""):
 	var instrument=preload("res://scripts/RitualInstrument.gd").new()
 	instrument.name="RelationInstrument";instrument.configure(id,draft);instrument.registration_static=reduced_scene_motion
 	instrument.position=Vector2(18,133);instrument.size=Vector2(444,85);layer.add_child(instrument)
+	if is_instance_valid(action_audio):preload("res://scripts/InstrumentContactAudio.gd").new().attach(instrument,self)
 	var result=label(feedback if feedback!="" else "Drag the traces or markers. Arrows adjust; confirm to test.",Vector2(18,220),Vector2(442,28),9,GOLD)
 	result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(result)
 	layer.add_child(button("LEAVE",Vector2(20,251),Vector2(200,23),close_panel))
 	var attest=button("TEST AND ATTEST",Vector2(240,251),Vector2(220,23),func():
 		var r=state.submit_relation_puzzle(id,instrument.draft)
 		if r.get("bound",false):
-			refresh_hud();show_panel("RELATION ESTABLISHED",r.message+"  +10 CR.",[["ALTERED ITEMS",func():show_artifacts(id)]],d.asset)
+			refresh_hud()
+			var receipt=str(r.message)+"  +10 CR."
+			show_panel("RELATION ESTABLISHED",receipt,[["ALTERED ITEMS",func():show_artifacts(id)]],d.asset)
+			# Only a durable native completion earns the authored physical receipt.
+			var receipt_top=288-clampf(72+maxi(1,ceili(float(receipt.length())/46.0))*16,112,208)
+			coherence_cue(layer,id,Vector2(44,receipt_top+59),.72,52.0,.52)
 		else:show_relation_puzzle(id,instrument.draft,str(r.get("message","The relation remains unresolved."))))
 	layer.add_child(attest)
 	instrument.request_attestation_focus.connect(attest.grab_focus)
@@ -4922,6 +4935,23 @@ func show_party():
 			if not state.save_case():state.set_xp_share(prior)
 			show_party())
 	share.name="ExperienceShare";share.tooltip_text="Active partners and field participants earn full XP; conscious bench partners receive half when enabled. Reserve specimens grow through their own Interstice experiments.";layer.add_child(share)
+func show_individual_study(sid:String):
+	var receipt=State.SpecimenArchive.individual_receipt(state,sid)
+	if receipt.is_empty():show_party();return
+	var copy="INDIVIDUAL  "+sid+"  ·  "+receipt.name+"\n"+("INTERSTICE RESERVE" if receipt.reserve else "FIELD PARTY")+"  /  BOND "+str(receipt.bond)+"/100"
+	copy+="\n\nCONTROLLED STUDY"
+	if receipt.studies.is_empty():copy+="\nNo controlled study recorded for this individual."
+	for study in receipt.studies:copy+="\n"+study.form+" · "+study.method+"\n"+study.finding
+	for location in receipt.rituals:copy+="\n\nDIRECT RITUAL · "+location+"\nThis is the individual recovered through that encounter."
+	if not receipt.pending.is_empty():
+		copy+="\n\nNEXT OBSERVATION · "+receipt.pending.zone+"\n"+receipt.pending.method
+		copy+=" — Visit the indicated habitat." if receipt.reserve else " — Deposit this individual after projection clearance."
+		if not receipt.pending.conscious:copy+=" Observation is possible now; restore health to earn observation XP."
+	var manifest:Dictionary=receipt.manifestation
+	if not manifest.next.is_empty():copy+="\n\nDEVELOPMENT · "+str(manifest.get("reason",""))
+	copy+="\n\nSPECIES DOSSIER · "+("Recovered" if receipt.dossier_recovered else "Not yet recovered")
+	show_panel("INDIVIDUAL RESEARCH RECEIPT",copy,[["PARTNER",func():show_partner_details(receipt.index,receipt.reserve)],["SPECIES ARCHIVE",func():show_research_archive("all","",receipt.id)]],receipt.id+"-front")
+	layer.name="IndividualStudyReceipt"
 func show_partner_details(index:int,in_reserve:bool):
 	var roster=state.g.reserve if in_reserve else state.g.party
 	if index<0 or index>=roster.size():return
@@ -4930,7 +4960,8 @@ func show_partner_details(index:int,in_reserve:bool):
 	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),34)
 	layer.add_child(label(data_name(u.id).to_upper()+"  /  "+str(u.id)+"  /  "+str(u.specimen_id),Vector2(22,17),Vector2(430,23),16,GOLD))
 	rect(layer,Vector2(22,45),Vector2(150,152),Color("#20353a"))
-	var art=image(layer,texture(u.id+"-front"),Vector2(28,49),Vector2(138,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var art=image(layer,texture(u.id+"-front"),Vector2(28,49),Vector2(138,104));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var receipt_button=button("INDIVIDUAL STUDY",Vector2(28,155),Vector2(138,19),func():show_individual_study(str(u.specimen_id)));receipt_button.name="IndividualStudy";layer.add_child(receipt_button)
 	orc_row(layer,e.affinities,Vector2(29,177),"ORCPartnerProfile",12 if e.affinities.size()>1 else 14)
 	layer.add_child(label("LV "+str(int(u.level))+"     HP "+str(int(u.hp))+"/"+str(int(u.maxHp)),Vector2(22,201),Vector2(151,18),12,PAPER))
 	hp_bar(layer,Vector2(22,222),Vector2(150,7),u.hp,u.maxHp)
@@ -7241,8 +7272,8 @@ func render_archive_study(body:VBoxContainer,d:Dictionary,ink:Color,stamp:Color)
 				if witnesses.size()>3:archive_paper_line(body,"+"+str(witnesses.size()-3)+" other recorded individuals",10,ink)
 			else:archive_paper_line(body,"Historical species-level receipt; no matching individual is presently recorded.",10,ink)
 		elif not trial.owned:archive_paper_line(body,"No individual of this exact form is currently held. Registration alone does not establish ownership or a completed experiment.",12,ink)
-		elif not trial.conscious:archive_paper_line(body,"Restore this specimen’s health before performing the declared study in its Interstice habitat.",12,ink)
-		else:archive_paper_line(body,"No result filed. After projection clearance, deposit a conscious specimen in its Interstice habitat and perform this study.",12,ink)
+		elif not trial.conscious:archive_paper_line(body,"The study can be recorded in its Interstice habitat; restore this specimen’s health to earn observation XP.",12,ink)
+		else:archive_paper_line(body,"No result filed. After projection clearance, deposit a specimen in its Interstice habitat and perform this study.",12,ink)
 	var field:Dictionary=study.get("field",{})
 	if not field.is_empty():
 		archive_paper_line(body,"FIELD OBSERVATION · "+("FILED" if field.filed else "NOT RECORDED"),11,stamp,true)
@@ -7597,7 +7628,11 @@ func show_memetic_workbench(offer:Dictionary,mode:String):
 	var tool=preload("res://scripts/MemeticWorkbench.gd").new()
 	tool.name="MemeticWorkbench";tool.configure(mode,texture(art_key) if not art_key.is_empty() else null,int(row.points.find(id)));tool.registration_static=reduced_scene_motion
 	tool.position=Vector2(19,48);tool.size=Vector2(442,164);layer.add_child(tool)
-	tool.operated.connect(func(action):commit_alder_case(id,action))
+	if mode=="woods" and is_instance_valid(action_audio):preload("res://scripts/AftervoiceAudition.gd").new().attach(tool,self)
+	# Capture the actual operation's neutral sample before the workbench
+	# callback can replace the layer. Existing State still owns the receipt.
+	var sample={"studio":"slip","archive":"reel"+str(tool.stage_index),"chamber":"plug"}.get(mode,"")
+	tool.operated.connect(func(action):commit_alder_case(id,action,str(sample)))
 	var instruction={"woods":"Drag the echo blocks into the original order. Then compare.","studio":"Drag the spoken statement to the microphone.","archive":"Drag the original reel into its evidence sleeve.","chamber":"Unplug the shared clock. Move its plug into the isolated cradle."}[mode]
 	var hint=label(instruction,Vector2(21,218),Vector2(440,21),10,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
 	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),close_panel))
@@ -7704,7 +7739,13 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 			commit_alder_case(id,action_id))
 		b.name=("Chapter2Action_" if chapter2 else "AlderAction_")+action_id;b.set_meta("preferred_focus",i==0);layer.add_child(b)
 
-func commit_alder_case(id:String,action_id:String):
+func commit_alder_case(id:String,action_id:String,physical_sample:String=""):
+	var physical_seconds=0.0
+	if not physical_sample.is_empty() and effects_volume_db>-60 and not audio_suspended:
+		var path="res://assets/sfx/aftervoice/"+physical_sample+".wav"
+		if ResourceLoader.exists(path):
+			action_audio.stream=load(path);action_audio.volume_db=effects_volume_db-9.0;action_audio.play();action_audio.set_meta("last_neutral_sample",path)
+			physical_seconds=action_audio.stream.get_length()
 	var previous=str(state.g.map)
 	var chapter2=id.begins_with("chapter2-")
 	var lena_before=previous=="broadcast_ridge" and state.point_available("chapter2-lena")
@@ -7732,12 +7773,16 @@ func commit_alder_case(id:String,action_id:String):
 	refresh_hud()
 	if action_id=="memetic_read":play_action_effect("acoustica-vox-broadcast",true)
 	if action_id in ["memetic_speak_dark","memetic_verify_transcript","memetic_seal_tape","memetic_isolate_receiver"]:
+		if physical_seconds>0.0 and DisplayServer.get_name()!="headless":
+			busy=true;await get_tree().create_timer(minf(.6,physical_seconds)).timeout;busy=false
+		# Native committed-world sonic response is sequential, never a
+		# success hint layered over the neutral handling sound.
 		play_action_effect("acoustica-vox-replication" if action_id=="memetic_seal_tape" else "acoustica-vox-intrusion",true)
 		if not reduced_scene_motion and DisplayServer.get_name()!="headless":
 			var row=State.DeadAirChapter.Domain.spec_for_point(id)
 			var instrument=world.get_node_or_null("Objects/Point_"+id) as Node2D
 			if instrument!=null:coherence_cue(world,str(row.get("id","")),instrument.position-Vector2(0,18),.78,48.0,.8)
-			busy=true;await get_tree().create_timer(.78).timeout;busy=false
+			busy=true;await get_tree().create_timer(maxf(.15,.78-physical_seconds)).timeout;busy=false
 	if action_id=="memetic_commit":
 		var domain_row=State.DeadAirChapter.Domain.spec_for_point(id)
 		var source_cue="acoustica-vox-collapse" if str(domain_row.get("id")) in ["threshold","interior"] else "acoustica-vox-replication" if str(domain_row.get("id")) in ["approach","archive","assembly"] else "acoustica-vox-intrusion"

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://d25ueva2vj5lc"
+
+[deps]
+
+files=["res://production/integritas/soundtrack-inventory.title.translation", "res://production/integritas/soundtrack-inventory.manifest.translation", "res://production/integritas/soundtrack-inventory.actual.translation", "res://production/integritas/soundtrack-inventory.disposition.translation"]
+
+source_file="res://production/integritas/soundtrack-inventory.csv"
+dest_files=["res://production/integritas/soundtrack-inventory.title.translation", "res://production/integritas/soundtrack-inventory.manifest.translation", "res://production/integritas/soundtrack-inventory.actual.translation", "res://production/integritas/soundtrack-inventory.disposition.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

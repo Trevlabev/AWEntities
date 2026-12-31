@@ -3,6 +3,7 @@ extends Control
 ## The receiver, recorded words and reels are drawn as objects, not action
 ## codes. Only the already-authorized State action commits a fact.
 signal operated(action:String)
+signal draft_changed(order:Array)
 const PAPER=Color("#d9cfb2")
 const INK=Color("#12191e")
 const GOLD=Color("#d0ae76")
@@ -145,6 +146,7 @@ func _gui_input(event:InputEvent):
   else:
    if kind=="woods" and drag_index>=0 and Rect2(30,91,374,45).has_point(p):
     var dest=clampi(floori((p.x-30)/128),0,2);var tmp=order[dest];order[dest]=order[drag_index];order[drag_index]=tmp;focus_index=dest
+    if dest!=drag_index:draft_changed.emit(order.duplicate())
    var committed=carried and ((kind=="studio" and Rect2(300,15,130,130).has_point(p)) or (kind=="archive" and Rect2(245,34,175,104).has_point(p)) or (kind=="chamber" and Rect2(316,39,104,94).has_point(p)))
    carried=false;drag_index=-1;queue_redraw();accept_event()
    if committed:send_action()
@@ -157,6 +159,7 @@ func _gui_input(event:InputEvent):
    # Direction moves the selected echo segment; no answer is chosen for the player.
    if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
     var tmp=order[dest];order[dest]=order[focus_index];order[focus_index]=tmp
+    if dest!=focus_index:draft_changed.emit(order.duplicate())
    focus_index=dest
   elif kind=="studio":focus_index=posmod(focus_index+delta,2)
   queue_redraw();accept_event()

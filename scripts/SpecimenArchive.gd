@@ -88,6 +88,43 @@ static func study_addendum(state,id:String)->Dictionary:
    rituals.append({"location":str(state.data.maps.get(map,{}).get("name",map)),"specimen":str(state.g.directExposure.resolved[site])})
   if not rituals.is_empty():out.rituals=rituals;out.filed=true
  return out if out.size()>1 else {}
+# Read-only individual evidence receipt. Native specimen identity survives
+# evolution and roster transfers. Species observations never masquerade as
+# this individual's completed study. No additional save field or currency.
+static func individual_receipt(state,sid:String)->Dictionary:
+ var index=-1
+ var reserve=false
+ var unit={}
+ for slot in [state.g.party,state.g.reserve]:
+  for i in range(slot.size()):
+   if str(slot[i].get("specimen_id",""))==sid and not sid.is_empty():
+    index=i;unit=slot[i];break
+  if index>=0:break
+  reserve=true
+ if unit.is_empty():return {}
+ var id=str(unit.id)
+ var entity:Dictionary=state.data.entities.get(id,{})
+ if entity.is_empty() or not registered(state,id):return {}
+ var studies=[]
+ for observed_id in state.data.get("interstice_experiments",{}):
+  var other:Dictionary=state.data.entities.get(observed_id,{})
+  if other.get("family")!=entity.get("family"):continue
+  var profile:Dictionary=state.Interstice.experiment(state.data,observed_id)
+  if not str(profile.get("id","")) in unit.get("ics",{}).get("discoveries",[]):continue
+  if not state.g.research.get(observed_id,{}).get("proof",{}).get("ics_"+str(profile.id),false):continue
+  studies.append({"form":str(other.name),"method":str(profile.action),"finding":str(profile.response)})
+ var rituals=[]
+ for site in state.g.directExposure.get("resolved",{}):
+  if str(state.g.directExposure.resolved[site])!=sid:continue
+  var map=str(site).get_slice(":",0)
+  rituals.append(str(state.data.maps.get(map,{}).get("name",map)))
+ var available:Dictionary=state.Interstice.experiment(state.data,id)
+ var pending={}
+ if not available.is_empty() and not str(available.id) in unit.get("ics",{}).get("discoveries",[]):
+  pending={"zone":str(state.Interstice.ZONES.get(str(available.zone),{}).get("name","INTERSTICE")),"method":str(available.action),"conscious":int(unit.hp)>0}
+ return {"specimen":sid,"id":id,"name":str(entity.name),"reserve":reserve,"index":index,
+  "bond":int(unit.get("ics",{}).get("bond",0)),"studies":studies,"rituals":rituals,"pending":pending,
+  "dossier_recovered":id in state.g.dossierRecovered,"manifestation":state.manifestation_details(index,reserve)}
 # Each current specimen file belongs to one native packet. Only recovered
 # records disclose their physical collection source; no future map leaks.
 static func recovered_source(state,d:Dictionary,id:String)->String:

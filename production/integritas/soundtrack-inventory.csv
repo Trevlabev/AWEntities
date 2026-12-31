@@ -1,0 +1,95 @@
+key,title,manifest_status,actual_runtime,disposition
+title,IRREGULAR,PLAYBACK_VERIFIED,assets/music/title.ogg,runtime exists; retain approved assignment
+hq,Welcome to the Bureau,PLAYBACK_VERIFIED,assets/music/hq.ogg,runtime exists; retain approved assignment
+wild,Altered World Event,PLAYBACK_VERIFIED,assets/music/wild.ogg,runtime exists; retain approved assignment
+restricted,Spatial Anomaly,PLAYBACK_VERIFIED,assets/music/restricted.ogg,runtime exists; retain approved assignment
+agent,Field Evaluation,PLAYBACK_VERIFIED,assets/music/agent.ogg,runtime exists; retain approved assignment
+boss,Beyond Classification,PLAYBACK_VERIFIED,assets/music/boss.ogg,runtime exists; retain approved assignment
+victory,Incident Resolved,PLAYBACK_VERIFIED,assets/music/victory.ogg,runtime exists; retain approved assignment
+acquire,Resonance Established,SOURCE_PENDING,,no corresponding music; acquisition SFX remains
+manifestation,Manifestation,RUNTIME_PREPARED,assets/music/manifestation.ogg,runtime exists; retain approved assignment
+starter,Choose Your Irregular,PLAYBACK_VERIFIED,assets/music/starter.ogg,runtime exists; retain approved assignment
+astral_pending,The Astral Plane,SOURCE_PENDING,,founder reserved recording; approved astral substitute is Geometry Without Matter
+emergency,Containment Breach,RUNTIME_PREPARED,,missing from runtime; preserve pending source or historical prepared status
+stability,A Moment of Stability,PLAYBACK_VERIFIED,assets/music/stability.ogg,runtime exists; retain approved assignment
+architecture,The Building Has Changed,PLAYBACK_VERIFIED,assets/music/architecture.ogg,runtime exists; retain approved assignment
+containment,Containment Protocol,RUNTIME_PREPARED,,missing from runtime; preserve pending source or historical prepared status
+rival_theme,The Other Candidate,PLAYBACK_VERIFIED,assets/music/rival_theme.ogg,runtime exists; retain approved assignment
+research,Classified Material,PLAYBACK_VERIFIED,assets/music/research.ogg,runtime exists; retain approved assignment
+revelation,Departmental Secrets,PLAYBACK_VERIFIED,assets/music/revelation.ogg,runtime exists; retain approved assignment
+ending,Orientation Complete,PLAYBACK_VERIFIED,assets/music/ending.ogg,runtime exists; retain approved assignment
+astral,Geometry Without Matter,PLAYBACK_VERIFIED,assets/music/astral.ogg,runtime exists; retain approved assignment
+intelligence,WE_THEY_YOU,PLAYBACK_VERIFIED,assets/music/intelligence.ogg,runtime exists; retain approved assignment
+nonhostile,An Intelligence Without Form,RUNTIME_PREPARED_ALIAS_PENDING,,missing from runtime; preserve pending source or historical prepared status
+astral_wild,PARACAUSAL,PLAYBACK_VERIFIED,assets/music/astral_wild.ogg,runtime exists; retain approved assignment
+ancient,Outside the Hierarchy,SOURCE_PENDING,,source unconfirmed
+unobservable,The Unobservable,PLAYBACK_VERIFIED,assets/music/unobservable.ogg,runtime exists; retain approved assignment
+astral_guardian,Axiom of Violence,RUNTIME_PREPARED,,missing from runtime; preserve pending source or historical prepared status
+return,Return to Material Form,PLAYBACK_VERIFIED,assets/music/return.ogg,runtime exists; retain approved assignment
+direct_exposure,Direct Exposure,RUNTIME_CANDIDATE_AUDITION_PENDING,assets/music/direct_exposure.ogg,runtime exists; retain approved assignment
+interstice,The Continuum,RUNTIME_CANDIDATE_AUDITION_PENDING,assets/music/interstice.ogg,runtime exists; retain approved assignment
+channel_zero_reveal,Channel Zero — Reveal,NATIVE_PLAYBACK_VERIFIED,assets/music/channel_zero_reveal.ogg,runtime exists; retain approved assignment
+channel_zero_battle,Channel Zero — Battle,NATIVE_PLAYBACK_VERIFIED,assets/music/channel_zero_battle.ogg,runtime exists; retain approved assignment
+phantaxis_reveal,Phantaxis — Reveal,NATIVE_PLAYBACK_VERIFIED,assets/music/phantaxis_reveal.ogg,runtime exists; retain approved assignment
+phantaxis_battle,Phantaxis — Battle,NATIVE_PLAYBACK_VERIFIED,assets/music/phantaxis_battle.ogg,runtime exists; retain approved assignment
+broadcastor_reveal,Broadcastor — Reveal,NATIVE_PLAYBACK_VERIFIED,assets/music/broadcastor_reveal.ogg,runtime exists; retain approved assignment
+broadcastor_battle,Broadcastor — Battle,NATIVE_PLAYBACK_VERIFIED,assets/music/broadcastor_battle.ogg,runtime exists; retain approved assignment
+astral_coordinates,Coordinates of Absence,PLAYBACK_VERIFIED,assets/music/astral_coordinates.ogg,runtime exists; retain approved assignment
+astral_angles,The Space Between Angles,PLAYBACK_VERIFIED,assets/music/astral_angles.ogg,runtime exists; retain approved assignment
+dark_last_street,The Last Street,PLAYBACK_VERIFIED,assets/music/dark_last_street.ogg,runtime exists; retain approved assignment
+dark_repeat,We Have Been Here Before,PLAYBACK_VERIFIED,assets/music/dark_repeat.ogg,runtime exists; retain approved assignment
+dark_lost_property,Lost Property,PLAYBACK_VERIFIED,assets/music/dark_lost_property.ogg,runtime exists; retain approved assignment
+vestigia_crisis,The World Is Coming Apart,NATIVE_PLAYBACK_VERIFIED,assets/music/vestigia_crisis.ogg,runtime exists; retain approved assignment
+vestigia_meridian,Meridian,NATIVE_PLAYBACK_VERIFIED,assets/music/vestigia_meridian.ogg,runtime exists; retain approved assignment
+vestigia_method,A Difference of Method,NATIVE_PLAYBACK_VERIFIED,assets/music/vestigia_method.ogg,runtime exists; retain approved assignment
+vestigia_tomorrow,An Unverified Tomorrow,NATIVE_PLAYBACK_VERIFIED,assets/music/vestigia_tomorrow.ogg,runtime exists; retain approved assignment
+vestigia_memorial,Those Who Have Not Returned,NATIVE_PLAYBACK_VERIFIED,assets/music/vestigia_memorial.ogg,runtime exists; retain approved assignment
+vestigia_missing,Someone Is Missing,NATIVE_PLAYBACK_VERIFIED,assets/music/vestigia_missing.ogg,runtime exists; retain approved assignment
+vestigia_staff,The People Behind the Doors,NATIVE_PLAYBACK_VERIFIED,assets/music/vestigia_staff.ogg,runtime exists; retain approved assignment
+vestigia_vale,Something Like Understanding,NATIVE_PLAYBACK_VERIFIED,assets/music/vestigia_vale.ogg,runtime exists; retain approved assignment
+vestigia_mercer,Bring Them Home,NATIVE_PLAYBACK_VERIFIED,assets/music/vestigia_mercer.ogg,runtime exists; retain approved assignment
+vestigia_june,You Are Still You,NATIVE_PLAYBACK_VERIFIED,assets/music/vestigia_june.ogg,runtime exists; retain approved assignment
+ordinary_returned,Those Who Returned,NATIVE_PLAYBACK_VERIFIED,assets/music/ordinary_returned.ogg,runtime exists; retain approved assignment
+alder_basin,Beyond Stillwater,PLAYBACK_VERIFIED,assets/music/alder_basin.ogg,runtime exists; retain approved assignment
+rv_ordinary_hours,AWEntities - Ordinary Hours,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_ordinary_hours.ogg,runtime exists; retain approved assignment
+rv_occupational_hazards,AWEntities - Occupational Hazards,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_occupational_hazards.ogg,runtime exists; retain approved assignment
+rv_cup_of_tea,AWEntities - A Cup of Tea,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_cup_of_tea.ogg,runtime exists; retain approved assignment
+rv_hypothesis,AWEntities - An Entirely Testable Hypothesis,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_hypothesis.ogg,runtime exists; retain approved assignment
+rv_administrative,AWEntities - Administrative Discrepancy,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_administrative.ogg,runtime exists; retain approved assignment
+rv_borrowed_threshold,AWEntities - A Borrowed Threshold,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_borrowed_threshold.ogg,runtime exists; retain approved assignment
+rv_wasnt_here,AWEntities - This Wasn't Here Before,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_wasnt_here.ogg,runtime exists; retain approved assignment
+rv_measurement,AWEntities - Independent Measurement,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_measurement.ogg,runtime exists; retain approved assignment
+rv_practice,"AWEntities - Practice, Not Proof",NATIVE_PLAYBACK_VERIFIED,assets/music/rv_practice.ogg,runtime exists; retain approved assignment
+rv_alder,AWEntities - Alder Basin,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_alder.ogg,runtime exists; retain approved assignment
+rv_leave_behind,AWEntities - The Things We Leave Behind,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_leave_behind.ogg,runtime exists; retain approved assignment
+rv_object_affection,An Object,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_object_affection.ogg,runtime exists; retain approved assignment
+rv_underbrush,AWEntities - Something in the Underbrush,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_underbrush.ogg,runtime exists; retain approved assignment
+rv_local_phenomena,AWEntities - Local Phenomena,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_local_phenomena.ogg,runtime exists; retain approved assignment
+rv_right_remain,AWEntities - The Right to Remain,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_right_remain.ogg,runtime exists; retain approved assignment
+rv_disobedience,AWEntities - Necessary Disobedience,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_disobedience.ogg,runtime exists; retain approved assignment
+rv_home,AWEntities - Everything Finds Its Way Home,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_home.ogg,runtime exists; retain approved assignment
+rv_foreign_geometry,AWEntities - Foreign Geometry,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_foreign_geometry.ogg,runtime exists; retain approved assignment
+rv_uninvited,AWEntities - An Uninvited Narrative,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_uninvited.ogg,runtime exists; retain approved assignment
+rv_pattern,AWEntities - The Pattern Beneath,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_pattern.ogg,runtime exists; retain approved assignment
+rv_two_places,Two Places,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_two_places.ogg,runtime exists; retain approved assignment
+rv_residual,AWEntities - Residual Presence,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_residual.ogg,runtime exists; retain approved assignment
+rv_listening,AWEntities - Listening Gorge,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_listening.ogg,runtime exists; retain approved assignment
+rv_carrier,AWEntities - Carrier Signal,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_carrier.ogg,runtime exists; retain approved assignment
+rv_dead_air,AWEntities - Dead Air,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_dead_air.ogg,runtime exists; retain approved assignment
+rv_frequency,AWEntities - A Frequency Without a Source,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_frequency.ogg,runtime exists; retain approved assignment
+rv_reconciliation,AWEntities - Reconciliation,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_reconciliation.ogg,runtime exists; retain approved assignment
+rv_stations,AWEntities - Between Stations,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_stations.ogg,runtime exists; retain approved assignment
+rv_tuned,AWEntities - Please Remain Tuned,NATIVE_PLAYBACK_VERIFIED,assets/music/rv_tuned.ogg,positional radio at broadcast station verified/manifested; no global replacement
+morrowcall_soloist,Morrowcall I - The Voice Before the Voice,RUNTIME_CANDIDATE,assets/music/morrowcall_soloist.ogg,runtime exists; retain approved assignment
+morrowcall_ensemble,Morrowcall II - A Choir of Disagreements,RUNTIME_CANDIDATE,assets/music/morrowcall_ensemble.ogg,runtime exists; retain approved assignment
+morrowcall_consensus,Morrowcall III - There Is Only One Voice,RUNTIME_CANDIDATE,assets/music/morrowcall_consensus.ogg,runtime exists; retain approved assignment
+leitmotif_vale,AWEntities - An Entirely Testable Hypothesis (dialogue reprise),RUNTIME_PREPARED,assets/music/leitmotif_vale.ogg,runtime exists; retain approved assignment
+leitmotif_mercer,Bring Them Home (dialogue reprise),RUNTIME_PREPARED,assets/music/leitmotif_mercer.ogg,runtime exists; retain approved assignment
+leitmotif_june,AWEntities - A Cup of Tea (dialogue reprise),RUNTIME_PREPARED,assets/music/leitmotif_june.ogg,runtime exists; retain approved assignment
+leitmotif_rhea,AWEntities - Necessary Disobedience (dialogue reprise),RUNTIME_PREPARED,assets/music/leitmotif_rhea.ogg,runtime exists; retain approved assignment
+leitmotif_rao,AWEntities - Independent Measurement (dialogue reprise),RUNTIME_PREPARED,assets/music/leitmotif_rao.ogg,runtime exists; retain approved assignment
+rv_master_clock,AWEntities - Reality Has No Master Clock,RUNTIME_PREPARED,assets/music/rv_master_clock.ogg,runtime exists; retain approved assignment
+rv_truths,AWEntities - Incompatible Truths,RUNTIME_PREPARED,assets/music/rv_truths.ogg,runtime exists; retain approved assignment
+rv_emergency,AWEntities - Ontological Emergency,RUNTIME_PREPARED,assets/music/rv_emergency.ogg,runtime exists; retain approved assignment
+leitmotif_june_absence,AWEntities - Someone Was Here (first absence reprise),RUNTIME_PREPARED,assets/music/leitmotif_june_absence.ogg,runtime exists; retain approved assignment
+vale_calculus,Vale's Calculus,RUNTIME_PREPARED,assets/music/vale_calculus.ogg,"required Vale training and trainer trials, existing exact runtime"

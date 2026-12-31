@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://chxpvsxue4rgc"
+
+[deps]
+
+files=["res://production/integritas/puzzle-audio-inventory.runtime.translation", "res://production/integritas/puzzle-audio-inventory.sha256.translation", "res://production/integritas/puzzle-audio-inventory.disposition.translation", "res://production/integritas/puzzle-audio-inventory.evidence.translation"]
+
+source_file="res://production/integritas/puzzle-audio-inventory.csv"
+dest_files=["res://production/integritas/puzzle-audio-inventory.runtime.translation", "res://production/integritas/puzzle-audio-inventory.sha256.translation", "res://production/integritas/puzzle-audio-inventory.disposition.translation", "res://production/integritas/puzzle-audio-inventory.evidence.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
