@@ -3,6 +3,7 @@ extends RefCounted
 # transaction/save/rollback, battle, navigation, and choices.
 const MAPS=["relay_approach","relay_woods","relay_studio","relay_archive","relay_chamber","relay_assembly","relay06_threshold","relay_interior"]
 const PREFIX="chapter2-voice-"
+const EXPERIMENTS=["studio","archive","chamber"]
 const DATA="res://data/memetic-domain.json"
 static var _data:Dictionary={}
 static func content()->Dictionary:
@@ -24,11 +25,52 @@ static func available(g:Dictionary,id:String)->bool:
  if not admitted(g):return false
  var row=spec_for_point(id)
  return not row.is_empty() and g.get("map","")==row.map
+static func trial_keys(row:Dictionary)->Array:
+ if row.id=="studio":return ["memetic_trial_studio_spoken","memetic_trial_studio_verified"]
+ if row.id in ["archive","chamber"]:return ["memetic_trial_"+row.id+"_0","memetic_trial_"+row.id+"_1"]
+ return []
+static func ready(g:Dictionary,row:Dictionary)->bool:
+ return g.observations.has(row.receipts[0]) and g.observations.has(row.receipts[1])
+static func trial_complete(g:Dictionary,row:Dictionary)->bool:
+ return trial_keys(row).all(func(k):return g.observations.has(k))
+static func trial_receipt(row:Dictionary,index:int,action:String)->String:
+ var keys=trial_keys(row)
+ if keys.is_empty():return ""
+ if row.id=="studio":
+  if index==2 and action=="memetic_speak_dark":return keys[0]
+  if index==1 and action=="memetic_verify_transcript":return keys[1]
+ elif index<2 and action==("memetic_seal_tape" if row.id=="archive" else "memetic_isolate_receiver"):return keys[index]
+ return ""
+static func trial_message(row:Dictionary,index:int,action:String)->String:
+ if row.id=="studio":
+  if action=="memetic_speak_dark":return "You say, ‘The lamp stays dark.’ The reel begins turning without power. Read the independent transcript, not the prediction at the microphone."
+  return "The independent paper now reads: ‘The lamp stayed dark.’ The earlier prediction is still intact on the other sheet."
+ if row.id=="archive":return ("Tape A" if index==0 else "Tape B")+" is sealed with its original ending and source intact. The second outcome cannot overwrite it."
+ return ("Left" if index==0 else "Right")+" receiver freed from the shared signal. Its own rhythm remains audible."
+static func trial_target(g:Dictionary,row:Dictionary)->Array:
+ if row.id not in EXPERIMENTS or trial_complete(g,row):return [row.points[2]]
+ var keys=trial_keys(row)
+ if row.id=="studio":return [row.points[1] if g.observations.has(keys[0]) else row.points[2]]
+ var out=[]
+ for i in range(2):
+  if not g.observations.has(keys[i]):out.append(row.points[i])
+ return out
+static func trial_objective(g:Dictionary,row:Dictionary)->String:
+ if trial_complete(g,row):return "Return to the local instrument to confirm the measured relation."
+ if row.id=="studio":
+  return "Check the independent transcript beside the unlit lamp." if g.observations.has(trial_keys(row)[0]) else "Speak a sentence that contradicts the printed prediction at the microphone."
+ if row.id=="archive":return "Seal the two original reels separately; bring both records to the archive terminal."
+ return "Disconnect the shared timing reference at both receivers. Their individual rhythms must survive."
 static func valid(g:Dictionary)->bool:
  for row in content().get("stages",[]):
   var any_read=row.receipts.any(func(k):return g.observations.has(k))
   if any_read and (not admitted(g) or not g.visited.has(row.map)):return false
-  if completed(g,row) and (not g.observations.has(row.receipts[0]) or not g.observations.has(row.receipts[1])):return false
+  if completed(g,row) and not ready(g,row):return false
+  var keys=trial_keys(row)
+  if keys.any(func(k):return g.observations.count(k)>1):return false
+  if keys.any(func(k):return g.observations.has(k)):
+   if not admitted(g) or not g.visited.has(row.map) or not ready(g,row):return false
+   if row.id=="studio" and g.observations.has(keys[1]) and not g.observations.has(keys[0]):return false
  if g.get("map","") in MAPS and not admitted(g):return false
  return true
 static func offer(g:Dictionary,id:String)->Dictionary:
@@ -40,14 +82,36 @@ static func offer(g:Dictionary,id:String)->Dictionary:
   text=row.readings[index]
   if not obs.has(row.receipts[index]):options.append(["RECORD WHAT YOU OBSERVED","memetic_read"])
   else:text+="\n\nOriginal observation preserved."
+  if row.id in EXPERIMENTS and ready(g,row) and not completed(g,row):
+   var keys=trial_keys(row)
+   if row.id=="studio" and index==1 and obs.has(keys[0]):
+    text="The lamp remains dark. The original prediction says ‘The lamp is on.’ Below it, a new independent line reads ‘The lamp stayed dark.’"
+    if not obs.has(keys[1]):options.append(["VERIFY NEW TRANSCRIPT","memetic_verify_transcript"])
+    else:text+="\n\nBoth versions retained."
+   elif row.id in ["archive","chamber"]:
+    if not obs.has(keys[index]):
+     options.append(["SEAL ORIGINAL REEL","memetic_seal_tape"] if row.id=="archive" else ["ISOLATE THIS RECEIVER","memetic_isolate_receiver"])
+    else:text+="\n\n"+trial_message(row,index,"")
  elif completed(g,row):
   text=row.settled+"\n\nVerified relation retained on return."
- elif not obs.has(row.receipts[0]) or not obs.has(row.receipts[1]):
-  text=row.objective+" The two independent observations are required before choosing an intervention."
+ elif not ready(g,row):
+  text=row.objective+" The two independent observations are needed before using this instrument."
+ elif row.id in EXPERIMENTS:
+  text=trial_objective(g,row)
+  if trial_complete(g,row):
+   var final_label={"studio":"CONFIRM CHANGED RECORD","archive":"FILE BOTH ORIGINALS","chamber":"OPEN INDEPENDENT PASSAGE"}[row.id]
+   options=[[final_label,"memetic_commit"]]
+  elif row.id=="studio" and not obs.has(trial_keys(row)[0]):
+   text="The paper anticipates your next sentence: ‘The lamp is on.’ The actual lamp is dark. Say one sentence into the powerless microphone."
+   options=[["THE LAMP IS ON","memetic_repeat_prediction"],["THE LAMP STAYS DARK","memetic_speak_dark"]]
+  elif row.id=="chamber":options=[["SYNC BOTH RECEIVERS","memetic_wrong"]]
  else:
   text="What follows from the two independent observations? Choose an intervention. The environment may respond differently depending on what you do."
   options=[[row.correct_short,"memetic_commit"],[row.wrong_short,"memetic_wrong"]] if MAPS.find(g.map)%2==0 else [[row.wrong_short,"memetic_wrong"],[row.correct_short,"memetic_commit"]]
- return {"kind":"chapter2Case","id":id,"speaker":row.title.to_upper(),"role":"","message":text,"options":options}
+ var out={"kind":"chapter2Case","id":id,"speaker":row.title.to_upper(),"role":"","message":text,"options":options}
+ if row.id=="studio" and index==1:
+  out.comparison={"prediction":"THE LAMP IS ON.","independent":"THE LAMP STAYED DARK." if obs.has("memetic_trial_studio_spoken") or completed(g,row) else "NO UTTERANCE YET"}
+ return out
 static func objective(g:Dictionary)->String:
  var row=spec_for_map(str(g.get("map","")))
  if row.is_empty():
@@ -58,6 +122,7 @@ static func objective(g:Dictionary)->String:
   return "The relation is stable. Continue to "+str(next.get("title","the next passage"))+"."
  if not g.observations.has(row.receipts[0]) or not g.observations.has(row.receipts[1]):
   return row.objective
+ if row.id in EXPERIMENTS:return trial_objective(g,row)
  return "Use the two observed records to test the relation."
 static func guide(state)->Array:
  var row=spec_for_map(str(state.g.map));var out:Array=[]
@@ -73,7 +138,7 @@ static func guide(state)->Array:
  var missing=[]
  for i in range(2):
   if not state.g.observations.has(row.receipts[i]):missing.append(row.points[i])
- if missing.is_empty():missing=[row.points[2]]
+ if missing.is_empty():missing=trial_target(state.g,row)
  for p in state.field_points():
   if p.id in missing:out.append({"id":p.id,"target":Vector2i(p.x,p.y),"label":p.label,"kind":"point","optional":false})
  return out

@@ -89,8 +89,13 @@ func run():
   if not ok:continue
   for row in State.DeadAirChapter.Domain.content().stages:
    if not door(s,row.map):ck(false,"physical door "+row.map);ok=false;break
-   for i in range(3):
-    if not chapter(s,row.points[i],"memetic_read" if i<2 else "memetic_commit",path):ok=false;break
+   var sequence=[[0,"memetic_read"],[1,"memetic_read"]]
+   if row.id=="studio":sequence.append_array([[2,"memetic_speak_dark"],[1,"memetic_verify_transcript"]])
+   elif row.id=="archive":sequence.append_array([[0,"memetic_seal_tape"],[1,"memetic_seal_tape"]])
+   elif row.id=="chamber":sequence.append_array([[0,"memetic_isolate_receiver"],[1,"memetic_isolate_receiver"]])
+   sequence.append([2,"memetic_commit"])
+   for pair in sequence:
+    if not chapter(s,row.points[pair[0]],pair[1],path):ok=false;break
    if not ok:break
   if not ok or not door(s,"relay_gorge"):ck(false,"native Memetic route completed");continue
   ck(s.save_case("user://expanded-locus-"+starter+".json"),"all expanded chapter state saved "+starter)

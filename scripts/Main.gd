@@ -336,7 +336,16 @@ const EvidenceProps=preload("res://scripts/EvidenceProps.gd")
 const LabInstruments=preload("res://scripts/LabInstruments.gd")
 const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
 const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
+var clean_vox_microphone:AtlasTexture
 func texture(key:String)->Texture2D:
+	# The supplied sheet includes the edge of another prop at x=351.
+	# Crop the authored microphone instance, preserving its original master.
+	if key=="vox-microphone":
+		if clean_vox_microphone==null:
+			var original=load("res://assets/world/dressing/vox-microphone.png") as Texture2D
+			if original.get_width()!=387 or original.get_height()!=408:return original
+			clean_vox_microphone=AtlasTexture.new();clean_vox_microphone.atlas=original;clean_vox_microphone.region=Rect2(0,0,280,408);clean_vox_microphone.filter_clip=true
+		return clean_vox_microphone
 	var existing_evidence="res://assets/ui/evidence/"+key+".png"
 	if ResourceLoader.exists(existing_evidence):return load(existing_evidence)
 	var physical=EvidenceProps.art(key)
@@ -7263,7 +7272,17 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 		if music_context!="rv_object_affection":music_context="rv_object_affection";music_context_done=false;refresh_music()
 	var role=str(offer.role);var pts=state.field_points().filter(func(p):return str(p.id)==id);var art=speaker_portrait(role)
 	if art==null and not pts.is_empty():art=texture(str(pts[0].asset))
-	if art!=null:
+	if offer.has("comparison"):
+		var paper=Panel.new();paper.name="IndependentTranscript";paper.position=Vector2(25,48);paper.size=Vector2(137,132)
+		paper.add_theme_stylebox_override("panel",style(Color("#d7c8a3"),Color("#887b62")));layer.add_child(paper)
+		paper.add_child(label("RELAY 06 / TRANSCRIPT",Vector2(7,7),Vector2(123,15),9,Color("#423a31")))
+		paper.add_child(label("ORIGINAL FORECAST",Vector2(7,28),Vector2(123,13),9,Color("#704441")))
+		paper.add_child(label(str(offer.comparison.prediction),Vector2(7,42),Vector2(123,17),11,Color("#27251f")))
+		var line=ColorRect.new();line.position=Vector2(7,67);line.size=Vector2(123,1);line.color=Color("#9a8b6e");paper.add_child(line)
+		paper.add_child(label("INDEPENDENT RECORD",Vector2(7,75),Vector2(123,13),9,Color("#315b4d")))
+		var independent=label(str(offer.comparison.independent),Vector2(7,90),Vector2(123,32),11,Color("#27251f"))
+		independent.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;paper.add_child(independent)
+	elif art!=null:
 		var view=image(layer,art,Vector2(20,46),Vector2(148,136));view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	if offer.has("meridian_status"):
 		var badge=image(layer,load("res://assets/ui/meridian/meridian-primary.png"),Vector2(22,47),Vector2(27,27));badge.name="MeridianFieldCaseEmblem";badge.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -7299,6 +7318,10 @@ func commit_alder_case(id:String,action_id:String):
 	else:refresh_field_objects()
 	refresh_hud()
 	if action_id=="memetic_read":play_action_effect("acoustica-vox-broadcast",true)
+	if action_id in ["memetic_speak_dark","memetic_verify_transcript","memetic_seal_tape","memetic_isolate_receiver"]:
+		play_action_effect("acoustica-vox-replication" if action_id=="memetic_seal_tape" else "acoustica-vox-intrusion",true)
+		if not reduced_scene_motion and DisplayServer.get_name()!="headless":
+			busy=true;await get_tree().create_timer(.78).timeout;busy=false
 	if action_id=="memetic_commit":
 		var domain_row=State.DeadAirChapter.Domain.spec_for_point(id)
 		var source_cue="acoustica-vox-collapse" if str(domain_row.get("id")) in ["threshold","interior"] else "acoustica-vox-replication" if str(domain_row.get("id")) in ["approach","archive","assembly"] else "acoustica-vox-intrusion"
@@ -7455,6 +7478,9 @@ func project_chapter2(objects:Node2D,projected:Variant=null):
 		if p.id=="chapter2-meridian-case" and p.id in ids:n=ensure_meridian_field_case(objects,p)
 		var mark=objects.get_node_or_null("Marker_"+p.id)
 		if n!=null:
+			if p.asset=="vox-microphone" and not n.texture is AtlasTexture:
+				var mic=texture("vox-microphone")
+				n.texture=mic;n.scale=Vector2.ONE*minf(float(p.get("width",42))/mic.get_width(),float(p.get("height",42))/mic.get_height());n.offset=Vector2(0,-mic.get_height()*.5)
 			n.visible=p.id in ids
 			if p.id=="chapter2-meridian-case" and n.visible:project_meridian_field_case(n,false)
 			if p.id in ["chapter2-isolate","chapter2-check","chapter2-tone","chapter2-receiver","chapter2-custody","chapter2-rest"]:

@@ -52279,7 +52279,7 @@
           "y": 6,
           "kind": "story",
           "asset": "vox-reel-recorder",
-          "label": "THE REPLY BEFORE THE SPEAKER / SOURCE A",
+          "label": "POWERLESS REEL RECORDER",
           "width": 33,
           "height": 30
         },
@@ -52289,7 +52289,7 @@
           "y": 10,
           "kind": "story",
           "asset": "broadcast-isolator",
-          "label": "THE REPLY BEFORE THE SPEAKER / SOURCE B",
+          "label": "INDEPENDENT TRANSCRIPT",
           "width": 33,
           "height": 30
         },
@@ -52299,7 +52299,7 @@
           "y": 9,
           "kind": "story",
           "asset": "vox-microphone",
-          "label": "TEST / THE REPLY BEFORE THE SPEAKER",
+          "label": "PREDICTING MICROPHONE",
           "width": 42,
           "height": 42
         }
@@ -54080,7 +54080,7 @@
           "y": 7,
           "kind": "story",
           "asset": "vox-reel-recorder",
-          "label": "ARCHIVE OF UNSPOKEN THINGS / SOURCE A",
+          "label": "ORIGINAL REEL A — FAILED CROSSING",
           "width": 33,
           "height": 30
         },
@@ -54090,7 +54090,7 @@
           "y": 19,
           "kind": "story",
           "asset": "vox-receiver-rack",
-          "label": "ARCHIVE OF UNSPOKEN THINGS / SOURCE B",
+          "label": "ORIGINAL REEL B — SAFE CROSSING",
           "width": 33,
           "height": 30
         },
@@ -54100,7 +54100,7 @@
           "y": 12,
           "kind": "story",
           "asset": "vox-copper-terminal",
-          "label": "TEST / ARCHIVE OF UNSPOKEN THINGS",
+          "label": "INDEPENDENT ARCHIVE TERMINAL",
           "width": 34,
           "height": 32
         }
@@ -55607,7 +55607,7 @@
           "y": 6,
           "kind": "story",
           "asset": "vox-receiver-rack",
-          "label": "THE CHAMBER OF SEPARATE BREATH / SOURCE A",
+          "label": "LEFT RECEIVER / EARLY BREATH",
           "width": 33,
           "height": 30
         },
@@ -55617,7 +55617,7 @@
           "y": 15,
           "kind": "story",
           "asset": "vox-receiver-rack",
-          "label": "THE CHAMBER OF SEPARATE BREATH / SOURCE B",
+          "label": "RIGHT RECEIVER / LATE BREATH",
           "width": 33,
           "height": 30
         },
@@ -55627,7 +55627,7 @@
           "y": 11,
           "kind": "story",
           "asset": "vox-fold-dormant",
-          "label": "TEST / THE CHAMBER OF SEPARATE BREATH",
+          "label": "RESONANT WALL CONTROLLER",
           "width": 42,
           "height": 42
         }
@@ -72706,6 +72706,42 @@
       "title": "The Grove That Replies",
       "text": "Three stone folds turn towards the call in sequence. The path no longer answers itself.",
       "map": "relay_woods"
+    },
+    "memetic_trial_studio_spoken": {
+      "id": "memetic_trial_studio_spoken",
+      "title": "Counterprediction spoken",
+      "text": "The recruit spoke the observed condition into the powerless microphone.",
+      "map": "relay_studio"
+    },
+    "memetic_trial_studio_verified": {
+      "id": "memetic_trial_studio_verified",
+      "title": "Independent transcript retained",
+      "text": "A separate record now contains the spoken sentence; the original forecast remains intact.",
+      "map": "relay_studio"
+    },
+    "memetic_trial_archive_0": {
+      "id": "memetic_trial_archive_0",
+      "title": "Original reel A sealed",
+      "text": "The original failed-crossing account remains separately sealed.",
+      "map": "relay_archive"
+    },
+    "memetic_trial_archive_1": {
+      "id": "memetic_trial_archive_1",
+      "title": "Original reel B sealed",
+      "text": "The original safe-crossing account remains separately sealed.",
+      "map": "relay_archive"
+    },
+    "memetic_trial_chamber_0": {
+      "id": "memetic_trial_chamber_0",
+      "title": "Left receiver isolated",
+      "text": "The left receiver retains its independent timing reference.",
+      "map": "relay_chamber"
+    },
+    "memetic_trial_chamber_1": {
+      "id": "memetic_trial_chamber_1",
+      "title": "Right receiver isolated",
+      "text": "The right receiver retains its independent timing reference.",
+      "map": "relay_chamber"
     },
     "memetic_studio_a": {
       "id": "memetic_studio_a",

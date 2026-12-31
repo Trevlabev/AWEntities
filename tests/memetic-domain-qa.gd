@@ -59,6 +59,24 @@ func run():
   check(s.save_case("user://memetic-"+row.id+"-before.json"),"earned pre-transformation fixture "+row.id)
   var forward=s.map_data().doors.filter(func(x):return x.to==row.next)[0]
   check(not s.door_open(forward),"unproved spatial route remains closed")
+  if row.id in ["studio","archive","chamber"]:
+   check(not s.chapter2_action(row.points[2],"memetic_commit",path).ok,"generic choice cannot bypass actual trial")
+   var actions=[]
+   if row.id=="studio":
+    var before_wrong=s.g.duplicate(true)
+    check(not s.chapter2_action(row.points[2],"memetic_repeat_prediction",path).ok and s.g==before_wrong,"repeating forecast does not establish separate evidence")
+    actions=[[2,"memetic_speak_dark"],[1,"memetic_verify_transcript"]]
+   elif row.id=="archive":actions=[[0,"memetic_seal_tape"],[1,"memetic_seal_tape"]]
+   else:actions=[[1,"memetic_isolate_receiver"],[0,"memetic_isolate_receiver"]]
+   for pair in actions:
+    check(go(s,row.points[pair[0]]),"walk to actual instrument")
+    check(s.chapter2_action(row.points[pair[0]],pair[1],path).ok,"perform "+pair[1])
+    app.refresh_field_objects();await process_frame
+    check(domain.trial_marks.count(true)==actions.find(pair)+1 and not domain.settled,"partial physical state before route opens")
+    if row.id=="chamber":check(domain.folds.filter(func(f):return not f.dormant.visible).size()==actions.find(pair)+1,"each isolated receiver opens its actual corresponding fold")
+    else:check(domain.moving[actions.find(pair)].node.position!=domain.moving[actions.find(pair)].start,"physical intermediate prop changes")
+    var partial=State.new();check(partial.load_case(path) and D.trial_keys(row).filter(func(k):return partial.g.observations.has(k)).size()==actions.find(pair)+1,"partial trial save/reload")
+   check(go(s,row.points[2]),"return to experiment after operating both instruments")
   var result=s.chapter2_action(row.points[2],"memetic_commit",path)
   if not result.ok:check(false,"native observation commit "+row.id);quit(1);return
   check(result.kind=="dialogue" and s.g.observations.has(row.receipts[2]),"native physical relation committed")

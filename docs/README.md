@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.146 Alpha / INDEPENDENT EXPERIMENTS
+
+Three distinct Memetic Interior experiments with committed physical effects, separate evidence, and persistent intermediate results.
+
 # AWEntities: IRREGULAR — 0.137 Alpha / STEADY FIELD
 
 Continuous field navigation marker updates now avoid repeatedly rebuilding native interactive points while the recruit stands still; current map, movement, facing and HUD changes still refresh immediately. All game assets and saves remain unchanged.

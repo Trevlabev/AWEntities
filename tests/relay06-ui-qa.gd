@@ -58,6 +58,13 @@ func run():
   for i in range(2):
    ck(point(s,row.points[i]),"reach source "+row.points[i])
    ck(s.chapter2_action(row.points[i],"memetic_read","user://relay06-ui.json").ok,"record source "+row.points[i])
+  var actions=[]
+  if row.id=="studio":actions=[[2,"memetic_speak_dark"],[1,"memetic_verify_transcript"]]
+  elif row.id=="archive":actions=[[0,"memetic_seal_tape"],[1,"memetic_seal_tape"]]
+  elif row.id=="chamber":actions=[[1,"memetic_isolate_receiver"],[0,"memetic_isolate_receiver"]]
+  for pair in actions:
+   ck(point(s,row.points[pair[0]]),"reach native operating station")
+   ck(s.chapter2_action(row.points[pair[0]],pair[1],"user://relay06-ui.json").ok,"complete meaningful trial "+pair[1])
   ck(point(s,row.points[2]),"reach actual Memetic test")
   ck(s.chapter2_action(row.points[2],"memetic_commit","user://relay06-ui.json").ok,"commit conditional relation")
  ck(door(s,"relay_gorge"),"walk actual bridge and signal locus doorway")

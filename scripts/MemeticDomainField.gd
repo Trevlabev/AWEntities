@@ -7,7 +7,7 @@ const ROOT="res://assets/world/dressing/"
 const PLACES={
  "approach":[["decor-survey-sign",[16,8],[17,7],31]],
  "woods":[["fold",[14,2],[14,2],69],["fold",[19,3],[19,3],64],["fold",[26,13],[26,13],72]],
- "studio":[["awe-platform-bench",[16,7],[16,5],38],["vox-reel-recorder",[17,3],[18,3],40]],
+ "studio":[["vox-reel-recorder",[17,3],[18,3],40],["awe-platform-bench",[16,7],[16,5],38]],
  "archive":[["vox-reel-recorder",[15,9],[14,8],46],["vox-reel-recorder",[16,9],[16,10],39],["vox-reel-recorder",[17,9],[18,8],46]],
  "chamber":[["fold",[14,4],[14,4],104],["fold",[17,18],[17,18],108]],
  "assembly":[["awe-platform-bench",[13,9],[14,7],38],["awe-platform-bench",[22,9],[22,7],38],["awe-platform-bench",[13,17],[14,19],38],["awe-platform-bench",[22,17],[23,19],38]],
@@ -24,6 +24,8 @@ var folds:Array=[]
 var bridge:Sprite2D
 var closed_span:Sprite2D
 var motion:Tween
+var trial_marks:Array=[]
+var reel_material:ShaderMaterial
 func base_pos(cell:Array)->Vector2:return Vector2(int(cell[0])*24+12,int(cell[1])*24+22)
 func texture_of(k:String)->Texture2D:return load(ROOT+k+".png")
 func make_sprite(parent:Node,tex:Texture2D,pos:Vector2,w:float,label:String)->Sprite2D:
@@ -51,11 +53,17 @@ func configure(world:Node2D,s,low_motion:bool):
   else:
    var n=make_sprite(self,texture_of(entry[0]),pos,float(entry[3]),"FieldObject_"+str(i))
    moving.append({"node":n,"start":pos,"end":target})
+ if row.id=="studio":
+  var lamp=make_sprite(self,texture_of("decor-lamp"),base_pos([14,10])+Vector2(15,-7),27,"UnlitTestLamp")
+  lamp.modulate=Color(.42,.42,.45)
  if row.id=="interior":
   var floor=world.get_node("FloorDetails")
   closed_span=Sprite2D.new();closed_span.name="UnmanifestedResonantSpan";closed_span.texture=load(ROOT+"floor-memetic-span-closed.webp");closed_span.centered=false;closed_span.position=Vector2(15*24,11*24);closed_span.scale=Vector2(120,96)/closed_span.texture.get_size();closed_span.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;floor.add_child(closed_span)
   bridge=Sprite2D.new();bridge.name="ManifestedResonantBridge";bridge.texture=texture_of("memetic-span-aligned");bridge.position=Vector2(17.5*24,14.0*24);bridge.scale=Vector2(120,82)/bridge.texture.get_size();bridge.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;floor.add_child(bridge)
  set_settled(settled)
+ trial_marks=current_trial_marks()
+ if not settled:apply_trial(false)
+ update_reels()
 func set_settled(on:bool):
  for item in moving:item.node.position=item.end if on else item.start
  for item in folds:
@@ -64,14 +72,52 @@ func set_settled(on:bool):
    var n=item.pieces[i];n.visible=on;n.position=Vector2((i*2-1)*float(item.width)*.25,0);n.rotation=0.0;n.modulate.a=1.0
  if is_instance_valid(bridge):
   bridge.visible=on;bridge.modulate.a=1.0;closed_span.visible=not on;closed_span.modulate.a=1.0
+func current_trial_marks()->Array:
+ return Domain.trial_keys(row).map(func(key):return state.g.observations.has(key))
+func update_reels():
+ if row.id!="studio":return
+ var active=not reduced and not settled and trial_marks.size()==2 and trial_marks[0]
+ if active and reel_material==null:
+  reel_material=ShaderMaterial.new();reel_material.shader=preload("res://scripts/MemeticReel.gdshader")
+ if not moving.is_empty():moving[0].node.material=reel_material if active else null
+ var local=owner_world.get_node_or_null("Objects/Point_chapter2-voice-studio-a") as Sprite2D
+ if local!=null:local.material=reel_material if active else null
+func apply_trial(animate:bool):
+ # The physical response follows each independent committed operation.
+ # On re-entry the native receipt restores it.
+ if trial_marks.size()!=2:return
+ if is_instance_valid(motion):motion.kill()
+ if animate:motion=create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+ if row.id in ["studio","archive"]:
+  for i in range(mini(2,moving.size())):
+   var item=moving[i];var target:Vector2=item.start.lerp(item.end,.62 if trial_marks[i] else 0.0)
+   if animate:motion.tween_property(item.node,"position",target,.7)
+   else:item.node.position=target
+ elif row.id=="chamber":
+  for i in range(mini(2,folds.size())):
+   var f=folds[i];var opened=bool(trial_marks[i]);f.dormant.visible=not opened
+   for j in range(2):
+    var limb=f.pieces[j];limb.visible=opened
+    var target=Vector2((j*2-1)*float(f.width)*.16,0)
+    if animate and opened:
+     if limb.position.distance_to(target)>1.0:motion.tween_property(limb,"position",target,.72)
+    else:limb.position=target
 func refresh():
  if row.is_empty():return
  var now=Domain.completed(state.g,row)
- if now==settled:return
+ var marks=current_trial_marks()
+ if now==settled:
+  if not now and marks!=trial_marks:
+   trial_marks=marks;apply_trial(not reduced);update_reels()
+  return
+ trial_marks=marks
  settled=now
+ update_reels()
  if not now or reduced:
   if is_instance_valid(motion):motion.kill()
-  set_settled(now);return
+  set_settled(now)
+  if not now:apply_trial(false)
+  return
  if is_instance_valid(motion):motion.kill()
  motion=create_tween().set_parallel(true);motion.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
  for item in moving:
@@ -80,7 +126,9 @@ func refresh():
   var dormant=item.dormant
   motion.tween_property(dormant,"modulate:a",0.0,.68)
   for i in range(2):
-   var n=item.pieces[i];var sign_dir=float(i*2-1);n.visible=true;n.position=Vector2(sign_dir*float(item.width)*.06,-2);n.rotation=-sign_dir*.26;n.modulate.a=.0
+   var n=item.pieces[i];var sign_dir=float(i*2-1)
+   if not n.visible:
+    n.visible=true;n.position=Vector2(sign_dir*float(item.width)*.06,-2);n.rotation=-sign_dir*.26;n.modulate.a=.0
    motion.tween_property(n,"modulate:a",1.0,.48).set_delay(.14)
    motion.tween_property(n,"position",Vector2(sign_dir*float(item.width)*.25,0),1.25)
    motion.tween_property(n,"rotation",0.0,1.25)

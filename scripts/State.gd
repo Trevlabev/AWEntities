@@ -5530,11 +5530,19 @@ func memetic_domain_action(id:String,action:String,path:String)->Dictionary:
 	if row.is_empty() or not DeadAirChapter.Domain.available(g,id) or not nearby(id):return {"ok":false,"message":"The local relation is not within reach."}
 	var index=row.points.find(id);var before=g.duplicate(true)
 	if action=="memetic_wrong":return {"ok":false,"message":row.feedback}
+	if action=="memetic_repeat_prediction":return {"ok":false,"message":"The receiver repeats the forecast. That is not independent evidence. Try saying what you actually see."}
 	if action=="memetic_read" and index<2 and not g.observations.has(row.receipts[index]):
 		g.observations.append(row.receipts[index])
 		if not save_case(path):g=before;return {"ok":false,"message":"The previous observation was preserved."}
 		return {"ok":true,"kind":"chapter2Result","id":id,"message":"Independent observation recorded. "+row.readings[index]}
-	if action!="memetic_commit" or index!=2 or not g.observations.has(row.receipts[0]) or not g.observations.has(row.receipts[1]) or g.observations.has(row.receipts[2]):
+	var trial=DeadAirChapter.Domain.trial_receipt(row,index,action)
+	if not trial.is_empty():
+		if not DeadAirChapter.Domain.ready(g,row) or g.observations.has(trial) or DeadAirChapter.Domain.completed(g,row):return {"ok":false,"message":"The independent trial is not available."}
+		if row.id=="studio" and index==1 and not g.observations.has("memetic_trial_studio_spoken"):return {"ok":false,"message":"Speak a different phrase at the microphone first."}
+		g.observations.append(trial)
+		if not save_case(path):g=before;return {"ok":false,"message":"The previous trial was preserved."}
+		return {"ok":true,"kind":"chapter2Result","id":id,"message":DeadAirChapter.Domain.trial_message(row,index,action)}
+	if action!="memetic_commit" or index!=2 or not DeadAirChapter.Domain.ready(g,row) or not DeadAirChapter.Domain.trial_complete(g,row) or g.observations.has(row.receipts[2]):
 		return {"ok":false,"message":"Both original observations must be recorded."}
 	g.observations.append(row.receipts[2])
 	if not save_case(path):g=before;return {"ok":false,"message":"The relation was not committed; previous state preserved."}

@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.146 Alpha / INDEPENDENT EXPERIMENTS
+
+## 0.146 — Independent Experiments
+
+Three of the Memetic Interior investigations now involve distinct physical operations rather than a single comparison prompt. Speak against a forecast and verify the changed independent transcript; preserve the two original tapes separately; isolate each receiver to expose its own spatial fold. Intermediate results change the environment, retain evidence across reload, and guide you to the next operation. The microphone presentation is cropped to remove a stray adjacent donor fragment, the independent transcript is displayed as an actual comparative record, and the original reel faces animate after the counterprediction. Existing solved saves, final gates, warning choices, and Morrowcall remain intact.
+
 # AWEntities: IRREGULAR — 0.145 Alpha / CONDITIONAL WARNING
 
 ## 0.145 — Conditional Warning
