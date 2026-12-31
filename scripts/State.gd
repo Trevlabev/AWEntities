@@ -2698,7 +2698,7 @@ func interact(id: String) -> Dictionary:
 			var opening="I've been watching the compatibility tests. They measure how closely a thing responds to commands, not why it responds."
 			if g.orientationEvent.stage=="resolved":opening=interactive_prologue_definition.choices[g.orientationEvent.choice].rival
 			if g.observations.has(Reception.TOLD):opening="Remember the clock? Pressing harder would never have told us what was wrong. Try bringing that same curiosity into our match."
-			var challenge="Vale says you read the drawing and stopped without breaking it. Good. Let's see what your partner can do when I'm not holding still." if flag("trainingCalibrated") else "Let's try something different. Don't just tell your partner to win. Find out what it can do."
+			var challenge="Vale says you finished her trial without forcing a knockout. Good. Let's see what your partner can do when I'm not holding still." if flag("trainingCalibrated") else "Let's try something different. Don't just tell your partner to win. Find out what it can do."
 			var lesson=evaluation_guidance()
 			var r=witness_pages("AGENT RHEA","rhea",[opening,"My "+data.entities[g.rivalPartner].name+" has been waiting for this. Vale took "+data.entities[g.valePartner].name+"; she’s barely stopped asking it questions.",challenge,"Read the intent strip. A 2× affinity hit is stronger; ½× is resisted. Techniques spend PP; Guard is always available.",lesson])
 			r.pages[2].manifestationBeat="competitive";r.kind="battle";r.music_cue="rival_theme";return r
@@ -4215,8 +4215,10 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		return result
 	if kind=="calibrate":
 		if arg!="complete" or not training_details().get("ready",false):return {"ok":false}
+		var opponent_name=str(e.get("name","my partner"))
+		var unharmed=b.enemy.hp==b.enemy.maxHp
 		var result=victory(false);g.flags.trainingCalibrated=true;result.training_calibrated=true
-		note("Vale: You observed, aligned and guarded. Scribbit remains unharmed by the exercise's procedures. Knowing when to stop is part of the job." if b.enemy.hp==b.enemy.maxHp else "Vale: You observed, aligned and guarded. You stopped before forcing the drawing apart. That's part of the job.")
+		note(("Vale: Exactly! You observed, aligned and guarded, and "+opponent_name+" is unharmed. A complete experiment without a fight. Knowing when to stop matters." if unharmed else "Vale: You observed, aligned and guarded. "+opponent_name+" is still with us. You stopped before forcing a knockout. Knowing when to stop matters."))
 		return result
 	if kind=="carrier":
 		if arg=="isolate":

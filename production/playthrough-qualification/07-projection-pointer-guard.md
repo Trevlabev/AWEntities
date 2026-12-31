@@ -1,0 +1,6 @@
+# Prevent accidental world transfer after dialogue
+During the continuous baseline recording, the operator accidentally triggered Interstice projection twice because the large Continue button disappeared under a stationary click location and revealed the field HUD Project control. Both actual transfers and normal returns are preserved in footage. The input problem is reproducible even though these were operator mistakes, not scripted sequence defects.
+
+Candidate only guards the field HUD projection if a just-closed modal left its pointer over the Project button. Moving the pointer away rearms normal direct selection; V/R1 and explicit Party/menu projection stay direct. If selected from the same unchanged pointer position, an intentional choice surface opens above the obsolete Continue coordinates, with Stay Here and deliberate Project/Return buttons. Repeated bottom-button clicks cannot directly commit a world transfer. State remains unchanged until native projection itself commits.
+
+11/11 actual native UI/state checks passed using the authentic captured motel record: eligibility, overlapping control guard, no state change, explicit cancel, pointer-away rearm, scaled UI hit testing, separate confirm position, normal confirmed projection and direct native return. No save or navigation schema modification.

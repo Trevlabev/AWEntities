@@ -1,0 +1,6 @@
+# Actual Mara portrait clipping at first greetings
+Baseline 0.156 continued playthrough evidence: Part02_MaraPortraitBlackBand.png in the playthrough archive. The displayed portrait had a dark horizontal band and abrupt torso cutoff. Inspection of original master expressions identifies the cause: all three concern/relieved/focused images include part of the next contact-sheet tile at the bottom. Their 64-frame life sheets already contain a stretched dark strip. Neutral Mara art is intact.
+
+The candidate frames only those three known defective canonical expressions to the upper central 87.5% square, and applies the same framing to each isolated life-sheet cell (224×224 from 256×256). It retains the original files and full speaking/idle animations, preserving the source resource path for PersonaMotion, and applies the same crop under reduced motion. The unaffected neutral portrait/animation and all other character sources remain unchanged. This is a runtime presentation crop, not a new generated portrait.
+
+32/32 actual Godot source/animation checks passed across all three expressions: original source identity; framed static portrait; real authored atlas attachment; multiple exact idle frames; distinct speaking frame; reduced-motion crop; animation resume; untouched neutral source and animation. Actual exact browser visual comparison remains a release gate.

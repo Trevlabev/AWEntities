@@ -1,0 +1,8 @@
+# Isolated performance candidate — don't recompute invisible navigation
+Playthrough slowdown occurred and recovered while recording around the orientation anomaly; this is not proof of a gameplay deadlock or overall rendering bottleneck.
+
+Actual source profiling: repeated same-state native headless UI refreshes in the exact 0.157 source gave reception median 10.9 ms full / 6.3 ms HUD-only; relay archive 5.5 / 4.9 ms; motel office 3.3 / 2.4 ms. Concurrent capture causes substantial variance; these are CPU instrumentation, not FPS or physical hardware evidence.
+
+The field already draws the committed click route instead of the objective breadcrumb. Yet each HUD refresh calculates native BFS for an invisible objective route while the recruit follows the click route. Candidate avoids only that redundant read-only calculation while a committed route has queued steps. Guidance markers remain present, the selected route is entirely authoritative, and objective breadcrumb is recomputed immediately after route cancellation/arrival. No cached gameplay authority, transition mutation, collision or save changes.
+
+9/9 actual native UI checks passed (guide on, committed native route, markers, no state mutation, native step, route cancel, exact guidance restoration and guide off). In an isolated 100-iteration same-state committed route benchmark, baseline HUD-only total 448665 µs, median 3068 µs, p95 12173 µs; candidate 220640 µs, median 1650 µs, p95 4572 µs. About 51% reduction in this specific CPU operation. Native test does not establish global FPS gain. The exact 0.157 release candidate and live 0.156 have not been changed. Include in next cohesive version after visual acceptance and end-to-end route tests.

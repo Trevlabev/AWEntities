@@ -182,6 +182,9 @@ var log_line:Label
 var action_button:Button
 var observation_button:Button
 var projection_button:Button
+# A dialogue Continue button can disappear beneath a stationary pointer.
+# Rearm only that HUD projection control on deliberate pointer movement.
+var projection_pointer_guard=false
 var interstice_occupants:Array=[]
 var synthesis_persona_cues:Dictionary={}
 var synthesis_evidence_data:Dictionary={}
@@ -969,7 +972,7 @@ func build_hud():
 	action_button.button_down.connect(func():action_button.set_meta("pressed_field_context",action_button.get_meta("advertised_field_context",{}).duplicate(true)))
 	action_button.button_up.connect(func():call_deferred("clear_field_action_press"))
 	observation_button=button("X · OBSERVE" if controller_profile=="Steam Deck" else "Q · OBSERVE",Vector2(206,261),Vector2(91,23),partner_action);observation_button.name="FieldObservationButton";observation_button.hide();hud.add_child(observation_button)
-	projection_button=button("R1 · PROJECT" if controller_profile=="Steam Deck" else "V · PROJECT",Vector2(206,261),Vector2(91,23),request_projection);projection_button.name="ProjectionButton";projection_button.hide();hud.add_child(projection_button)
+	projection_button=button("R1 · PROJECT" if controller_profile=="Steam Deck" else "V · PROJECT",Vector2(206,261),Vector2(91,23),projection_hud_pressed);projection_button.name="ProjectionButton";projection_button.hide();hud.add_child(projection_button)
 	coherence_button=button("Y · FIELD STUDY" if controller_profile=="Steam Deck" else "F · FIELD STUDY",Vector2(331,233),Vector2(142,22),show_coherence_field);coherence_button.name="SupplementalFieldStudy";coherence_button.tooltip_text="Optional observation or conversation; never required for the main case.";coherence_button.hide();hud.add_child(coherence_button)
 func load_map():
 	attachment_carry=false # Any uncommitted handling is reset when leaving / restoring.
@@ -1935,7 +1938,10 @@ func refresh_hud(refresh_objects:bool=true):
 		if is_instance_valid(wayfinding):
 			# Present the exact new marker in this refresh, not one frame later.
 			wayfinding.update_field(state.position(),queue,wanted_point,wayfinding.preview_adjacent(state,0.0))
-			wayfinding.set_guidance(targets if guide_active else [],state.objective_guide(attachment_carry,targets).get("steps",[]) if guide_active else [])
+			# While a committed click-route is visible, the objective breadcrumb
+			# is deliberately not drawn. Avoid a redundant full BFS per step.
+			# The next field refresh with an empty queue recomputes it immediately.
+			wayfinding.set_guidance(targets if guide_active else [],state.objective_guide(attachment_carry,targets).get("steps",[]) if guide_active and queue.is_empty() else [])
 	log_line.text=str(int(m.credits))+" CR"+(" · NOT SAVED" if movement_dirty and movement_unwritten>=8 else "")
 	if is_instance_valid(party_button):
 		var ready=state.g.party.any(func(u):return State.Progression.manifestation(state.data,u,state.g).ready)
@@ -2222,6 +2228,7 @@ func flush_movement():
 func _exit_tree():
 	if state.conduit!=null:state.conduit.pause()
 func _process(delta):
+	if projection_pointer_guard and not projection_pointer_over(get_viewport().get_mouse_position()):projection_pointer_guard=false
 	if state.conduit!=null:state.conduit.tick(delta)
 	poll_media_admission(delta)
 	update_recording_silence()
@@ -4017,6 +4024,7 @@ func dialogue_performance_face(p:Dictionary,role:String)->Texture2D:
 			face=load(authored_path);p.manifestationBeat=authored_beat
 	return face
 func animate_dialogue_portrait(portrait:TextureRect,role:String,speech:Label,customized:bool=false):
+	SynthesisPersonaMotion.frame_static(portrait)
 	if reduced_scene_motion:return
 	# The authored sheets supply blinking and expressions where available.
 	# Customized portraits retain their original masks and appearance.
@@ -4269,6 +4277,7 @@ func close_panel():
 		interference_active_id=""
 		if interference_tween and interference_tween.is_valid():interference_tween.kill()
 		if is_instance_valid(world):InterferenceField.restore(world,state);MaterialisDamage.restore(world,state)
+	if modal and is_instance_valid(layer):arm_projection_click_guard(get_viewport().get_mouse_position())
 	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable()
 	if not soundtrack_was_open:clear_music_context()
 	episode_conclusion_presenting=false;refresh_hud()
@@ -4732,6 +4741,28 @@ func show_relation_puzzle(id:String,draft:Array,feedback:String=""):
 	layer.add_child(attest)
 	instrument.request_attestation_focus.connect(attest.grab_focus)
 
+func projection_pointer_over(pointer:Vector2)->bool:
+	if not is_instance_valid(projection_button):return false
+	var local=projection_button.get_global_transform_with_canvas().affine_inverse()*pointer
+	return Rect2(Vector2.ZERO,projection_button.size).has_point(local)
+func arm_projection_click_guard(pointer:Vector2):
+	projection_pointer_guard=projection_pointer_over(pointer)
+func projection_hud_pressed():
+	if not projection_pointer_guard:
+		request_projection();return
+	# The cursor was sitting over a newly revealed projection control when
+	# the previous modal closed. One additional click cannot transfer worlds.
+	# Offer explicit choices well above the old Continue coordinates. V/R1,
+	# menu and Party projection retain their direct intentional paths.
+	projection_pointer_guard=false
+	if not running or modal or busy or state.g.battle!=null:return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="ProjectionConfirmation"
+	var returning=state.g.map==State.Interstice.MAP
+	bureau_surface(layer,Vector2(80,80),Vector2(320,148),GOLD,25)
+	layer.add_child(label("RETURN TO BODY?" if returning else "PROJECT TO INTERSTICE?",Vector2(96,95),Vector2(290,22),16,PAPER))
+	layer.add_child(label("This is a separate field action. Choose deliberately." if returning else "Your current field position stays anchored.",Vector2(96,126),Vector2(290,44),12,PAPER))
+	layer.add_child(button("STAY HERE",Vector2(96,187),Vector2(137,25),close_panel))
+	layer.add_child(button("RETURN" if returning else "PROJECT",Vector2(247,187),Vector2(137,25),func():close_panel();projection_pointer_guard=false;request_projection()))
 func request_projection():
 	if not running or busy or field_transitioning or battle_animating or bond_animating or state.direct_exposure_active() or attachment_carry:return
 	if modal and (not is_instance_valid(layer) or str(layer.name) not in ["FieldTerminal","PartyRoster","ReserveRoster","Dialogue"]):return

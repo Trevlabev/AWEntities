@@ -6,6 +6,12 @@ const PlaceNarrative=preload("res://scripts/NarrativeEnvironment.gd")
 var camera:Camera2D
 var objects:Node
 var rhea:Sprite2D
+# Rhea may already exist as a real authored field actor. Borrow that
+# sprite for a scripted performance instead of rendering a second Rhea.
+# All movement/visibility here is presentation-only and restored at cleanup.
+const RHEA_NATIVE_POINTS=["Point_rhea-reception","Point_rival","Point_rhea-field","Point_rhea-closing","Point_rhea-midpoint","Point_rhea-thirteen"]
+var rhea_native_snapshot:Dictionary={}
+var suppressed_native_rhea:Array[Sprite2D]=[]
 var vale:Sprite2D
 var saved_vale:Dictionary={}
 var field_actor:Sprite2D
@@ -24,11 +30,38 @@ func configure(owner_camera:Camera2D,object_root:Node,reduced:bool=false):
 	if is_instance_valid(vale):saved_vale={"texture":vale.texture,"scale":vale.scale,"offset":vale.offset}
 	light=CanvasModulate.new();light.name="SceneLight";light.color=Color.WHITE;add_child(light)
 func foot(x:float,y:float)->Vector2:return Vector2(x*24+12,y*24+24)
+func native_rhea_actors()->Array[Sprite2D]:
+	var result:Array[Sprite2D]=[]
+	if not is_instance_valid(objects):return result
+	for id in RHEA_NATIVE_POINTS:
+		var candidate=objects.get_node_or_null(id) as Sprite2D
+		if is_instance_valid(candidate) and candidate.visible and not candidate.get_meta("evaluation_terminal",false):
+			result.append(candidate)
+	return result
 func ensure_rhea()->Sprite2D:
 	if is_instance_valid(rhea):return rhea
+	var actors=native_rhea_actors()
+	if not actors.is_empty():
+		rhea=actors[0]
+		rhea_native_snapshot={"texture":rhea.texture,"scale":rhea.scale,"offset":rhea.offset,"position":rhea.position,"visible":rhea.visible,"modulate":rhea.modulate,"z_index":rhea.z_index,"markers":[]}
+		for child in rhea.get_children():
+			if child is CanvasItem and str(child.name) in ["MidpointSignal","ClockInvitation","ObjectiveSignal"]:
+				rhea_native_snapshot.markers.append({"node":child,"visible":child.visible});child.hide()
+		# Keep the field actor in ordinary object ordering; it already has
+		# a correct foot anchor and current native sprite identity.
+		return rhea
 	rhea=Sprite2D.new();rhea.name="CinematicRhea";rhea.z_index=7;add_child(rhea)
 	perform_pose(rhea,"rhea","idle");rhea.position=foot(17.5,6)
 	return rhea
+func _process(_delta:float):
+	# An authored point can become admitted during a scene (e.g. the third
+	# motel clue opens the midpoint). Ensure a single visible performer even
+	# if an existing field projection appears after cinematic staging.
+	if not running or not is_instance_valid(rhea):return
+	for actor in native_rhea_actors():
+		if actor==rhea:continue
+		if actor not in suppressed_native_rhea:suppressed_native_rhea.append(actor)
+		actor.hide()
 func perform_pose(actor:Sprite2D,role:String,key:String):
 	Poses.set_world_pose(actor,role,key,38.0,reduce_motion)
 # The actors are the real visible June and Rhea nodes in Operations.
@@ -232,7 +265,7 @@ func play(action:String):
 			perform_pose(actor,"rhea","talk");focus(actor.position+Vector2(-8,10),2.12)
 		"rhea_dispatch":
 			var actor=ensure_rhea();var desk=objects.get_node_or_null("Point_deploy") as Node2D
-			if is_instance_valid(desk):actor.position=desk.position+Vector2(38,22)
+			if rhea_native_snapshot.is_empty() and is_instance_valid(desk):actor.position=desk.position+Vector2(38,22)
 			perform_pose(actor,"rhea","talk");focus(actor.position+Vector2(-12,12),2.22)
 		"rhea_recording":
 			var actor=ensure_rhea();var tape=objects.get_node_or_null("Point_story-guest-eight-tape") as Node2D
@@ -288,7 +321,16 @@ func reset():
 		Poses.stop_world_motion(vale);vale.texture=saved_vale.texture;vale.scale=saved_vale.scale;vale.offset=saved_vale.offset
 	if is_instance_valid(field_actor) and not field_original.is_empty():
 		Poses.stop_world_motion(field_actor);field_actor.texture=field_original.texture;field_actor.scale=field_original.scale;field_actor.offset=field_original.offset;field_actor.position=field_original.position
-	if is_instance_valid(rhea):rhea.queue_free()
+	if is_instance_valid(rhea):
+		if rhea_native_snapshot.is_empty():rhea.queue_free()
+		else:
+			Poses.stop_world_motion(rhea);rhea.texture=rhea_native_snapshot.texture;rhea.scale=rhea_native_snapshot.scale;rhea.offset=rhea_native_snapshot.offset;rhea.position=rhea_native_snapshot.position
+			rhea.visible=rhea_native_snapshot.visible;rhea.modulate=rhea_native_snapshot.modulate;rhea.z_index=rhea_native_snapshot.z_index
+			for marker in rhea_native_snapshot.markers:
+				if is_instance_valid(marker.node):marker.node.visible=marker.visible
+	for actor in suppressed_native_rhea:
+		if is_instance_valid(actor):actor.show()
+	suppressed_native_rhea.clear();rhea_native_snapshot.clear();rhea=null
 	if is_instance_valid(light):light.color=Color.WHITE
 	if is_instance_valid(camera):camera.zoom=return_zoom;camera.reset_smoothing()
 	running=false

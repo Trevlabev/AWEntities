@@ -1,3 +1,7 @@
+# AWEntities — 0.158 Alpha / CONTINUOUS WITNESS
+
+Fresh playthrough evidence-led interaction, character and portrait corrections and measured dialogue/guide CPU savings.
+
 # AWEntities — 0.157 Alpha / EVIDENCE IN MOTION
 
 Room Thirteen optional dossier, known archive recovery leads, authentic moving reel hardware and cached Interstice actor presentation.

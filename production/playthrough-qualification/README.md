@@ -1,0 +1,4 @@
+# CONTINUOUS WITNESS — verified player-visible repairs
+0.156 full fresh continuous ordinary gameplay capture, through prologue/post-training and continued on the authentic exported record. The capture is independent of the 0.157/0.158 changes. Every section preserved with short consecutive clips and explicit intermission at the actual save boundary: https://drive.google.com/drive/folders/1a46Ig9xpvoXqvYgnNy3cyQKOlIFr2_mM.
+
+Source-level observations, isolated candidate patches/QA logs and actual earlier baseline reproduction are preserved in the accompanying indexed notes. The current increment includes the verified combined staff-clearance patch (Nadia mail and Ada east doorway), guide CPU optimization, Vale/Rhea dynamic lesson dialogue and single native Rhea actor for deployment. Never modify the baseline recording to hide discovered issues. No new gameplay authority or save schema.

@@ -31,16 +31,24 @@ func run():
  ck(app.dialogue_role({"speaker":"FIELD RECORD","role":""})=="","unidentified/document page stays faceless")
  app.state.g.name="Mara";ck(app.dialogue_role({"speaker":"MARA","role":"mara"})=="mara","NPC identity precedes identical recruit name");app.state.g.name="Recruit"
  app.clear(app.title_layer);app.title_layer=null;app.begin_field_prologue();await process_frame
- app.field_stage=4;app.render_field_stage();await process_frame
- var face=app.opening_layer.find_child("ConversationPortrait",true,false) as TextureRect
- var icon=app.opening_layer.find_child("AnimatedSpeakerSprite",true,false) as TextureRect
- ck(face!=null and face.texture!=null and face.material is ShaderMaterial,"actual scripted opening has default protagonist portrait + palette")
- ck(icon!=null and icon.get_meta("SpeakerAction","")=="interact","opening has speaking sprite motion")
- await capture("opening-recruit")
- var initial=icon.get_meta("SpeakerFrameBox",Rect2())
- ck(initial.size.y>0 and icon.size.y>0,"speaker icon has normalized frame box")
- app.opening_next();await process_frame;await process_frame
- ck(icon.get_meta("SpeakerAction","")=="idle","opening sprite settles when text finishes")
+ # Current authored prologue has three Mercer/Rhea pages and no
+ # scripted recruit reply; qualify the real current cast, not retired index 4.
+ ck(app.field_lines.size()>0,"current authored scripted opening loaded")
+ var face:TextureRect
+ var icon:TextureRect
+ for stage in range(app.field_lines.size()):
+  app.field_stage=stage;app.render_field_stage();await process_frame
+  var role=app.dialogue_role(app.field_lines[stage],str(app.field_lines[stage].portrait))
+  face=app.opening_layer.find_child("ConversationPortrait",true,false) as TextureRect
+  icon=app.opening_layer.find_child("AnimatedSpeakerSprite",true,false) as TextureRect
+  ck(face!=null and face.texture!=null and str(face.get_meta("AuthoredPortraitSource",face.texture.resource_path)).contains(role),"actual scripted opening portrait for "+role)
+  ck(icon!=null and icon.get_meta("SpeakerAction","")=="talk","actual opening speaking motion for "+role)
+  if icon!=null:
+   var initial=icon.get_meta("SpeakerFrameBox",Rect2())
+   ck(initial.size.y>0 and icon.size.y>0,"speaker icon has normalized frame box")
+   app.opening_next();await process_frame;await process_frame
+   ck(icon.get_meta("SpeakerAction","")=="idle","opening sprite settles when text finishes")
+  await capture("opening-"+role+"-"+str(stage))
  app.finish_opening();await process_frame
  var look=Appearance.default();look.base=5;look.hair=7;look.skin=5;look.accessory=2
  ck(app.state.set_recruit_appearance(look),"select customized protagonist")
@@ -65,7 +73,7 @@ func run():
  app.reduced_scene_motion=true
  app.show_pages([{"speaker":"MARA","role":"clerk","text":"The kettle is on."}],func():pass);await process_frame
  face=app.layer.find_child("ConversationPortrait",true,false) as TextureRect
- ck(face!=null and face.texture.resource_path.contains("mara") and face.get_child_count()==0,"reduced motion uses still portrait")
+ ck(face!=null and str(face.get_meta("AuthoredPortraitSource",face.texture.resource_path)).contains("mara") and face.get_child_count()==0,"reduced motion uses still portrait")
  var ids=["019","020","021","031","032","033","043","044","045","049","050","051","055","056","057"]
  for id in ids:
   for side in ["front","back"]:

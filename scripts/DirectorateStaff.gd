@@ -14,12 +14,14 @@ const PAIRS=[
 # Short, non-overlapping walk circuits. Every entry is adjacent to the next.
 # The two researchers use the actual return-instrument work area on return.
 const ROUTINES={
- "personnel-staff-one":[[2,8],[2,7],[2,6],[2,5]],
+ # Keep the mandatory mail shelf and approach unobstructed.
+ "personnel-staff-one":[[2,8],[2,7],[2,6]],
  "personnel-staff-two":[[4,8],[4,7],[4,6],[4,5]],
  "research-staff-one":[[2,5],[2,4],[3,4]],
  "research-staff-two":[[3,5],[4,5],[4,4]],
  "maintenance-staff-one":[[17,9],[17,8],[16,8]],
- "maintenance-staff-two":[[18,9],[18,8],[18,7]],
+ # The laboratory east portal is immediately north at (18,6).
+ "maintenance-staff-two":[[18,9],[18,8]],
  "operations-staff-one":[[3,8],[3,7],[3,6]],
  "operations-staff-two":[[5,7],[5,6],[5,5]]
 }
