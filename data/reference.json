@@ -55987,7 +55987,7 @@
       "name": "Good Intentions",
       "entity": "AWE-125",
       "bound": true,
-      "brief": "Pocket Absence appears beside people in danger. Stand guard and observe how it responds. Establish a voluntary binding, then return.",
+      "brief": "Find Pocket Absence in Room XIII. Read its field behavior, then protect the vacant place during direct exposure; or use Guard and bind voluntarily in partner combat. Return to the missing log with that record.",
       "reward": 25,
       "anchor": "Dimensional"
     },
@@ -56459,7 +56459,7 @@
     },
     "office:quest-goodIntentions": {
       "kind": "dialogue",
-      "message": "Good Intentions — Pocket Absence appears beside people who need protection. It settles when someone stands guard rather than attacking. Establish a voluntary binding, then return.",
+      "message": "Good Intentions — Find Pocket Absence in Room XIII. A missing chair left a space that cannot be filled. Read its behavior, protect the vacant place or guard during partner combat, establish a voluntary binding, then return to this log.",
       "pages": [],
       "entity": null
     },

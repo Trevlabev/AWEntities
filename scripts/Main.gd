@@ -5435,6 +5435,17 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 		var socket=image(layer,texture("return-socket"),Vector2(276,100),Vector2(163,68));socket.name="RitualSocket";socket.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var anomaly=image(layer,texture("return-switch") if d.artifact else battle_actor_texture(d.species+"-front"),Vector2(298,67) if d.artifact else Vector2(275,61),Vector2(112,88) if d.artifact else Vector2(178,108));anomaly.name="RitualEntity";anomaly.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var authored_body=not d.artifact and RitualEntityMotion.attach(anomaly,str(d.species),entity_motion,reduced_scene_motion)
+	# This witness responds to an open place, not a weapon. Reuse the native
+	# void presentation behind its canonical illustration; protection is read
+	# from the actual committed relationship rather than a cinematic clock.
+	var pocket_vacancy=not d.artifact and d.visual=="void"
+	if pocket_vacancy:
+		var protected:bool=d.get("relations",[]).has("shield")
+		var vacancy=load("res://scripts/EncounterFieldVisual.gd").new()
+		vacancy.configure_protected_vacancy(protected,bool(d.get("evidence",false)),reduced_scene_motion)
+		layer.add_child(vacancy);layer.move_child(vacancy,anomaly.get_index())
+		rect(layer,Vector2(279,157),Vector2(173,13),Color("#101419ec"))
+		var status=label("EMPTY PLACE / "+("PROTECTED" if protected else "UNPROTECTED"),Vector2(282,157),Vector2(167,13),9,Color("#a9dcc2") if protected else Color("#f0c67b"));status.name="VacancyStatus";status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(status)
 	if not reduced_scene_motion:
 		if not authored_body:
 			var pulse=anomaly.create_tween().set_loops();pulse.tween_property(anomaly,"modulate",Color("#d2b5dc"),.75);pulse.tween_property(anomaly,"modulate",Color.WHITE,.75)
@@ -5476,11 +5487,14 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 		var command=cmds[i];var wide_selection=witness_mode and address_selecting;var columns=4 if wide_selection else 5 if relationship_mode else 4;var spacing=113 if wide_selection or not relationship_mode else 90;var x=15+(i%columns)*spacing;var y=230+floori(i/float(columns))*24
 		var caption={"inscribe:archive":"ARCHIVE","inscribe:directorate":"DIRECTORATE","inscribe:platform":"PLATFORM 3","address_back":"BACK"}.get(command,command.to_upper())
 		if witness_mode:caption=witness_labels.get(command,"INTERPRET" if command=="inscribe" else caption)
+		if pocket_vacancy:caption={"shield":"PROTECT","anchor":"HOLD SPACE","attune":"INVITE","seal":"ACCEPT"}.get(command,caption)
 		var control=button(caption,Vector2(x,y),Vector2(106 if wide_selection or not relationship_mode else 85,22),func():commit_direct_exposure(command))
 		control.name="RitualAction_"+command.replace(":","_")
 		control.tooltip_text={"observe":"Read the anomaly at lower exposure; no automatic relationship.","inscribe":"Record the address on the examination socket.","ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding.","inscribe:archive":"Inscribe the Archive as the intended destination.","inscribe:directorate":"Inscribe the familiar Directorate view.","inscribe:platform":"Inscribe the apparition of Platform Three.","address_back":"Return to exposure actions without committing."}.get(command,"")
 		if witness_mode and command=="inscribe":control.tooltip_text="Choose what persists across the observed readings."
 		if witness_mode and witness_labels.has(command):control.tooltip_text="Attest that "+str(witness_labels[command]).to_lower()+" remains consistent across the observations."
+		if pocket_vacancy:
+			control.tooltip_text={"shield":"Protect the empty place without taking it; reduces physical exposure.","anchor":"Hold the protected space open even when the furniture moves.","attune":"Invite the absence after you identify and protect the open place.","seal":"Accept its approach only after all relational facts are supported.","ground":"Ground yourself against psychic exposure; no protective relation is committed."}.get(command,control.tooltip_text)
 		control.set_meta("preferred_focus",i==0 if address_selecting else command=="observe" if relationship_mode else command==("inscribe" if d.inscribe else "ground"));layer.add_child(control)
 	if witness_mode and address_selecting:
 		layer.add_child(label("Attesting to a reading commits one exposure round. Back leaves the record unchanged.",Vector2(15,256),Vector2(440,15),9,Color("#b8c2cc")))

@@ -5,6 +5,10 @@ var stable=false
 var observed=false
 var reduced=false
 var t=0.0
+var vacancy_mode=false
+func _ready():
+ # Node entry auto-enables _process; restore the configured motion policy.
+ set_process(not reduced and not (vacancy_mode and stable))
 func configure(b:Dictionary,reduce:bool):
  var rules=preload("res://scripts/EncounterPhenomena.gd")
  phenotype=rules.id(b);stable=rules.ready(b);observed=b.observed or b.scanned;reduced=reduce
@@ -18,6 +22,13 @@ func configure_reading(entity:String,visual:String,recorded:bool,reduce:bool):
  name="ReadingPhenomenonVisual"
  scale=Vector2(1.15,1.15);position=Vector2(97,148)-Vector2(367,159)*scale
  set_process(not reduced)
+# Reuse the canonical void motif in direct exposure at the actual specimen.
+# The protective relation stabilizes its movement; this never commits a fact.
+func configure_protected_vacancy(protected:bool,recorded:bool,reduce:bool):
+ phenotype="AWE-125";stable=protected;observed=recorded;reduced=reduce;vacancy_mode=true
+ name="ProtectedVacancyVisual"
+ scale=Vector2(.95,.95);position=Vector2(364,142)-Vector2(367,159)*scale
+ set_process(not reduced and not stable)
 func _process(dt:float):
  t+=dt
  queue_redraw()

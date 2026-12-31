@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.138 Alpha / A PLACE LEFT OPEN
+
+The missing motel log now tells a small human story about a place that survived the disappearance of its furniture. Pocket Absence can be approached directly after an actual field reading: identify what stays vacant, protect the space, hold the boundary and invite the creature to decide. The original partner-combat route, one-time Good Intentions reward, post-defeat habitat recovery and existing saves remain available. The direct ritual is a native encounter rather than a cutscene; exposure, withdrawal, blackout, retry and voluntary binding remain consequential. No soundtrack, canonical artwork or campaign route was removed.
+
 # AWEntities: IRREGULAR — 0.137 Alpha / STEADY FIELD
 
 Further performance work removes repeated native point reconstruction from the visual overworld navigation marker while standing still. Immediate movement, facing, map and HUD changes refresh the correct marker, and idle changes are rechecked within 125 ms. All gameplay admission remains authoritative, all original media and saves are retained. This is a CPU-side optimization; physical device FPS is not yet measured.

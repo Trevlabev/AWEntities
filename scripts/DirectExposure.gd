@@ -38,6 +38,16 @@ const SITES={"motel:wild61":{
  "blackout":"You regain your footing on the lower gallery terrace. Portallax remains at its original relation; your partners are unharmed.",
  "withdraw":"You step away. The reflected doors continue to turn.",
  "resolved":"The gallery opening is silent."
+},"thirteen:wild125":{
+ "species":"AWE-125","name":"POCKET ABSENCE / A PLACE LEFT OPEN","level":6,"visual":"void",
+ "sequence":["inscribe","shield","anchor","attune","seal"],
+ "hazards":[["physical",18],["psychic",18],["physical",16],["psychic",19],["physical",16],["psychic",13]],
+ "clues":["Compare the three places without deciding what needs to occupy them."],
+ "safe":[2,6],"intro":"The missing shape makes room for your partner, then recoils when the spare seat is occupied. The motel guests' belongings are safe where they are. Investigate what survives when an offered place changes; do not force the absence nearer.",
+ "success":"You leave the place beside your partner unoccupied. The little absence crosses the boundary on its own and settles there. Nothing has been taken from the room.",
+ "blackout":"You recover beside the corridor entrance. Your partner and the guests are unharmed. Pocket Absence still waits at the empty place.",
+ "withdraw":"You step back and leave the vacant place undisturbed. Pocket Absence remains.",
+ "resolved":"The place is still open, but the little absence has chosen to accompany you."
 },"lab:return-switch":{
  "name":"RETURN SWITCH / ALTERED ARTIFACT","artifact":true,
  "sequence":["inscribe","anchor","attune","seal"],
@@ -53,9 +63,10 @@ const ADDRESS_MODE="relation:v3"
 const WITNESS_MODE="relation:v4"
 const WITNESS_CHOICES={
  "office:wild62":[["inscribe:voice","VOICE"],["inscribe:cadence","CADENCE"],["inscribe:room","ROOM"]],
- "astral_gallery:gallery-wild24":[["inscribe:appearance","APPEARANCE"],["inscribe:destination","DESTINATION"],["inscribe:origin","ORIGIN"]]
+ "astral_gallery:gallery-wild24":[["inscribe:appearance","APPEARANCE"],["inscribe:destination","DESTINATION"],["inscribe:origin","ORIGIN"]],
+ "thirteen:wild125":[["inscribe:person","PERSON"],["inscribe:chair","CHAIR"],["inscribe:vacancy","VACANCY"]]
 }
-const WITNESS_ANSWER={"office:wild62":"inscribe:cadence","astral_gallery:gallery-wild24":"inscribe:origin"}
+const WITNESS_ANSWER={"office:wild62":"inscribe:cadence","astral_gallery:gallery-wild24":"inscribe:origin","thirteen:wild125":"inscribe:vacancy"}
 static func optional_site(site:String)->bool:return WITNESS_CHOICES.has(site)
 static func witness_choices(site:String)->Array:return WITNESS_CHOICES.get(site,[]).duplicate(true)
 const ADDRESSES=["inscribe:archive","inscribe:directorate","inscribe:platform"]
@@ -83,6 +94,12 @@ const DIPLOMATIC_FACTS={
   "anchor":"The gallery floor remains the local reference.",
   "attune":"The aperture now respects its fixed origin.",
   "seal":"The observed spatial relation is stable."},
+ "thirteen:wild125":{
+  "inscribe":"The absence follows unoccupied space, not a particular person or chair.",
+  "shield":"You stand between the pressure and the vacant place without filling it yourself.",
+  "anchor":"The protected boundary remains open, independent of the furniture.",
+  "attune":"The empty shape settles at the edge; you let it decide whether to approach.",
+  "seal":"It crosses of its own accord. You preserve the open place."},
  "lab:return-switch":{
   "inscribe":"The ticket establishes Platform Three, 11:17.",
   "anchor":"The socket remains at the lab.",
@@ -91,6 +108,11 @@ const DIPLOMATIC_FACTS={
 static func new_actions(site:String="")->Array:return [WITNESS_MODE] if optional_site(site) else [ADDRESS_MODE] if site=="astral_archive:wild101" else [RELATION_MODE]
 static func uses_relation(mode:String)->bool:return mode in [RELATION_MODE,ADDRESS_MODE,WITNESS_MODE]
 static func relation_requirements(site:String,action:String)->Array:
+ if site=="thirteen:wild125":
+  if action=="anchor":return ["shield"]
+  if action=="attune":return ["inscribe","shield","anchor"]
+  if action=="seal":return ["inscribe","shield","anchor","attune"]
+  return []
  if optional_site(site):
   if action=="attune":return ["inscribe","ground","anchor"]
   if action=="seal":return ["inscribe","ground","anchor","attune"]
@@ -111,6 +133,10 @@ static func relation_requirements(site:String,action:String)->Array:
  return []
 static func relation_clue(site:String,s:Dictionary)->String:
  var done:Array=s.get("relations",[])
+ if site=="thirteen:wild125":
+  if done.has("attune"):return "The outline approaches the protected vacancy without displacing anyone. Leave the opening intact."
+  if done.has("shield") and done.has("inscribe"):return "The protected empty place persists even when the furniture moves. Anchor its boundary without filling it."
+  return "A / empty chair: outline holds. B / chair occupied: outline shifts to empty floor. C / chair removed: outline holds in the empty space." if s.get("evidence",false) else "A spare place seems to move with the absence. Observe what it keeps when the seat is occupied or removed."
  if optional_site(site):
   if done.has("inscribe") and done.has("attune"):return "The independent readings now agree. The physical reference is stable."
   if site=="office:wild62":
@@ -134,7 +160,7 @@ static func relation_turn(s:Dictionary,profile:Dictionary,action:String)->Dictio
   if not choices.any(func(c):return c[0]==action):return {}
   if not s.get("evidence",false):address_error="An interpretation needs an independent reading."
   elif action!=WITNESS_ANSWER.get(s.site,""):
-   address_error={"inscribe:voice":"Three different voices; the identity is not stable.","inscribe:room":"The rooms differ: office, hall and stairwell.","inscribe:appearance":"Brass, iron and stone do not agree.","inscribe:destination":"The three destinations differ."}.get(action,"Compare what changes between observations.")
+   address_error={"inscribe:voice":"Three different voices; the identity is not stable.","inscribe:room":"The rooms differ: office, hall and stairwell.","inscribe:appearance":"Brass, iron and stone do not agree.","inscribe:destination":"The three destinations differ.","inscribe:person":"The outline stays even when nobody occupies the place.","inscribe:chair":"The outline remains after the chair is removed."}.get(action,"Compare what changes between observations.")
   action="inscribe"
  elif address_mode and action in ADDRESSES:
   if not s.get("evidence",false):address_error="An address must rest on an observed relation, not a guess."
@@ -164,6 +190,10 @@ static func relation_turn(s:Dictionary,profile:Dictionary,action:String)->Dictio
  else:
   n.focus=maxi(0,int(n.focus)-5)
   n.feedback="The relationship is unsupported." if action!="seal" else "The incomplete relation snaps back."
+  if site=="thirteen:wild125":
+   if action=="anchor" and not done.has("shield"):n.feedback="Without protection, the empty place collapses."
+   elif action=="attune":n.feedback="The absence keeps its distance until the observed place is protected."
+   elif action=="seal":n.feedback="Forcing a bond would close the empty place."
   if action=="seal":damage+=10
  if (action=="shield" and channel=="physical") or (action=="ground" and channel=="psychic"):damage=ceili(damage/4.0)
  if action=="observe" and n.evidence:damage=maxi(1,ceili(damage*.65))
@@ -202,6 +232,7 @@ static func replay(active:Dictionary)->Dictionary:
  var result=initial()
  if profile.get("artifact",false):result.feedback="The independent lamp remains dark."
  elif profile.get("visual","")=="threshold":result.feedback="The aperture waits for an intended destination."
+ elif profile.get("visual","")=="void":result.feedback="The empty space remains. The absence keeps its distance."
  var actions:Array=active.actions
  if optional_site(str(active.site)) and (actions.is_empty() or actions[0]!=WITNESS_MODE):return {}
  if not actions.is_empty() and uses_relation(str(actions[0])):

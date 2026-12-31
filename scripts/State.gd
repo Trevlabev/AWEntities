@@ -2824,7 +2824,7 @@ func quest_status(id:String)->String:
 const CASE_VOICE={
 	"deadAir":["FORESTRY TECH","That radio has no battery. Every evening it calls my name using somebody else's voice.","The signal is recorded. I can finally stop writing down the names."],
 	"tomorrow":["NIGHT MANAGER","Every time it rings, someone apologizes for a mistake they haven't made.","The calls can remain unanswered now. Thank you for listening."],
-	"goodIntentions":["FIELD CLERK","The missing log describes something standing between frightened guests and danger, never attacking.","Then let the record show that it approached you willingly."],
+	"goodIntentions":["MISSING LOG","Night shift, Twelve Pines: One of the guests asked for an extra chair. There were already enough. She said it wasn’t for someone arriving; she was afraid there wouldn’t be anywhere left to go. By morning, the chair was gone. The empty place was still there.","Report accepted. The entity responded to protection rather than force."],
 	"unfinished":["MAINTENANCE","I kept trying to repair the hinge. Then I noticed it was breathing.","I'll stop trying to force it closed."],
 	"audience":["SERVICE TECH","Every channel shows the same empty chair. The applause makes it worse.","The audience is quiet. I think we can turn the television off."],
 	"carrier":["RELAY TECH","I inherited a transmitter with no message and a duty to keep it running.","Eleven years of silence, and finally a record that explains it."],
@@ -2835,12 +2835,18 @@ func quest_interaction(id:String)->Dictionary:
 	if not data.cases.has(id):return note("Unknown field file.")
 	var q=data.cases[id];var status=quest_status(id)
 	if id=="deadAir":return dead_air_contact(status)
-	if status=="complete":return note(q.name+" remains closed. Thank you, Agent.")
+	if status=="complete":
+		if id=="goodIntentions":
+			return note("MISSING LOG: A place is to be kept open for anyone who needs it. Do not assign a room number to the absence. Case closed.")
+		return note(q.name+" remains closed. Thank you, Agent.")
 	if status=="ready":
 		if g.credits>100000000-int(q.reward) or g.anchors[q.anchor]>9998:return note("Make room for the requisition before filing this case.")
 		g.flags[id+"Complete"]=true;g.credits+=int(q.reward);g.anchors[q.anchor]+=2
 		var voice=CASE_VOICE.get(id,["FIELD OFFICER","","Documentation accepted."])
-		return note(str(voice[0])+": "+str(voice[2])+" CASE CLOSED / +"+str(int(q.reward))+" CR / 2 "+q.anchor+" Anchors.")
+		var closing=str(voice[2])
+		if id=="goodIntentions" and g.directExposure.resolved.has("thirteen:wild125"):
+			closing="Supplement: the creature approached of its own accord. No chair, guest or belonging was removed. Leave a place open, not for the entity, but for whoever might need it next."
+		return note(str(voice[0])+": "+closing+" CASE CLOSED / +"+str(int(q.reward))+" CR / 2 "+q.anchor+" Anchors.")
 	var accepted=flag(id+"Accepted")
 	g.flags[id+"Accepted"]=true
 	var recovery=str(quest_details(id).get("recovery",""))
