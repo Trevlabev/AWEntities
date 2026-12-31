@@ -4,6 +4,7 @@
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_overview",
+    "vitalityBeat": "delight",
     "text": "Okay. My favorite part of the tour. These three notice things we can't, in entirely different ways. Think of it as a meeting, not an equipment checkout. Nobody here is being ordered to go with you."
   },
   {
@@ -11,6 +12,7 @@
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_memetic",
+    "vitalityBeat": "speculation",
     "text": "Whisplet responds to voices. I can't tell whether its echoes are memories or separate thoughts. That's fascinating, isn't it? Try echoing it, or simply listen and see what it does."
   },
   {
@@ -18,6 +20,7 @@
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_patterned",
+    "vitalityBeat": "delight",
     "text": "Look at Motif's shell. Every time I think I've worked out the pattern, it does something I haven't seen. Trace it and watch the change. Honestly, I could spend all afternoon with it."
   },
   {
@@ -25,6 +28,7 @@
     "role": "vale",
     "pose": "concern",
     "sceneAction": "lab_astral",
+    "vitalityBeat": "concern",
     "text": "Facet. The reflection and the entity disagree about where it's standing. Try lining them up. If you start to feel disoriented, stop and tell me immediately."
   },
   {

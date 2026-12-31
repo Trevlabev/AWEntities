@@ -638,42 +638,43 @@
     "first": [
       {
         "speaker": "Vale",
-        "text": "Oh! The black stone is Astral. And that paving's from the station. See the wet seams? Wait. Step back. Are you and your partner all right?",
+        "text": "Oh—the paving is wet station stone, and those gold-black seams are Astral. Both here. Wait! Hands off. Is your partner all right?",
         "portrait": "startled",
         "gesture": "witness",
         "manifestationBeat": "realization"
       },
       {
         "speaker": "Rhea",
-        "text": "June, come over here. You don't need to look. I'll tell you when it's stopped.",
+        "text": "June. Look at me, not the floor. We can move away. You don't have to prove anything.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "worried"
       },
       {
         "speaker": "June",
-        "text": "Rain. I can hear rain under the floor. I'm here, not on that platform. I'm not going back.",
+        "text": "Rain. I can hear it under the floor. I'm here, not on that platform. I'm not going back. But I can tell you what I hear.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "resolute"
       },
       {
         "speaker": "Mercer",
-        "text": "Clear this aisle. Keep the exits open. Nobody tests the floor by walking across it.",
+        "text": "Clear the aisle. Keep both exits open. Nobody walks across that patch to see what happens.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "command"
       },
       {
         "speaker": "Vale",
-        "text": "The motel, the impossible angle, the station, the date. All separate cases. Now two surfaces are here without anyone opening a doorway. If the boundaries are failing, we have to look outside the lab.",
+        "vitalityBeat": "speculation",
+        "text": "A room that shouldn't exist. Two destinations. A record from tomorrow. And now two surfaces are here without a doorway opening. We need independent observations outside this building.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "curious"
       },
       {
         "speaker": "Rao",
-        "text": "We have independent readings of the same overlap. Keep the originals. If one institution dismisses the other as an error, we'll lose the evidence that lets us challenge either one.",
+        "text": "We have independent readings of the same overlap. Preserve the original. If either institution erases a mismatch, we might erase the only warning the other one has.",
         "portrait": "focused",
         "gesture": "witness"
       }

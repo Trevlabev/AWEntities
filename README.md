@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.142 Alpha / INDEPENDENT WITNESSES
+
+Vale’s authored delight, speculation and realization now select the distinct existing expressive portraits rather than their subtler fallbacks. The lab, independent Meridian observation, post-rescue record, physical crisis and Chapter One opening now distinguish scientific excitement from protective urgency, preserve June’s agency and make the dispute over independent records personal and concrete. The original June and Vale motifs are used at authored emotional beats, without removing existing music. No new state authority, quest requirements or save format.
+
 # AWEntities: IRREGULAR — 0.141 Alpha / HABITAT RHYTHMS
 
 Regional manifestations now have different movement habits based on their existing field behavior: rooted colonies pause between locomotion pulses, cautious shades and silence-sensitive creatures prefer retreat, signal-bearing specimens approach intermittently, and relational geometry moves laterally. A recorded nearby resident stays available for deliberate contact. Native pathing, encounter admission, ecology settings, individual identity, observation rewards and saved cases remain authoritative. No original creature art or encounters were removed.

@@ -845,11 +845,11 @@ func render_field_stage():
 	if field_text_motion and field_text_motion.is_valid():field_text_motion.kill()
 	clear(opening_layer)
 	opening_layer=Control.new();opening_layer.name="ScriptedOpening";opening_layer.size=Vector2(480,288);opening_layer.clip_contents=true;screen.add_child(opening_layer)
-	var line=field_lines[field_stage]
+	var line=field_lines[field_stage].duplicate(true)
 	rect(opening_layer,Vector2.ZERO,Vector2(480,21),Color("#101b24ed"))
 	opening_layer.add_child(label(line.section,Vector2(12,4),Vector2(460,15),10,GOLD))
 	rect(opening_layer,Vector2(0,185),Vector2(480,103),Color("#111b24f5"));rect(opening_layer,Vector2(10,188),Vector2(460,1),GOLD)
-	var role=dialogue_role(line,str(line.portrait));var face=speaker_portrait(role,SynthesisPersonaCues.expression(line,role,synthesis_persona_cues))
+	var role=dialogue_role(line,str(line.portrait));var face=dialogue_performance_face(line,role)
 	var profile=dialogue_profile(role);var customized=RecruitAppearance.valid(profile)
 	var portrait:TextureRect=null
 	if face!=null:
@@ -861,7 +861,7 @@ func render_field_stage():
 	var spoken_name=str(state.g.get("name","RECRUIT")) if role=="recruit" else str(line.speaker)
 	opening_layer.add_child(label(spoken_name,Vector2(124,192),Vector2(340,18),12,GOLD))
 	field_text=label(line.text,Vector2(124,210),Vector2(342,56),11,PAPER);field_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;field_text.visible_ratio=0.0;opening_layer.add_child(field_text)
-	if portrait!=null:animate_dialogue_portrait(portrait,role,field_text,customized)
+	if portrait!=null:animate_dialogue_portrait(portrait,role,field_text,customized or not str(line.get("vitalityBeat","")).is_empty() or not str(line.get("manifestationBeat","")).is_empty())
 	if SynthesisSpeakerMotion.attach(actor_icon,field_text,"recruit" if customized else role,str(line.get("pose","talk")),profile,reduced_scene_motion)==null:animate_speaker(actor_icon,role,str(line.get("pose","talk")))
 	opening_layer.add_child(button("SKIP",Vector2(12,267),Vector2(48,17),finish_opening))
 	field_next=button("REVEAL TEXT",Vector2(347,267),Vector2(121,17),opening_next);opening_layer.add_child(field_next)
@@ -3775,6 +3775,27 @@ func speaker_portrait(role:String,expression:String="neutral")->Texture2D:
 		if ResourceLoader.exists(expressive):return load(expressive)
 	var path="res://assets/cinematic/portraits/"+role+".webp"
 	return load(path) if ResourceLoader.exists(path) else null
+# Authored emotion beats choose an existing canonical portrait. For Vale,
+# preserve the deliberately exuberant VITALITY performance instead of
+# overwriting delight/speculation with the subtler manifestation fallback.
+func dialogue_performance_face(p:Dictionary,role:String)->Texture2D:
+	var expression=SynthesisPersonaCues.expression(p,role,synthesis_persona_cues)
+	var face=speaker_portrait(role,expression)
+	var vitality_selected=false
+	var vitality_beat=str(p.get("vitalityBeat",""))
+	var authored_beat=str(p.get("manifestationBeat",""))
+	if authored_beat.is_empty():
+		authored_beat=str({"vale":{"speculation":"curious","delight":"curious","realization":"realization","command":"authority"},"officer":{"vigilance":"command","protection":"protective_concern"},"rhea":{"concern":"worried","admiration":"relieved"},"june":{"tentative":"recognition"}}.get(role,{}).get(vitality_beat,""))
+	if not vitality_beat.is_empty():
+		var performance_path="res://assets/vitality/expressions/"+role+"-"+vitality_beat+".webp"
+		if ResourceLoader.exists(performance_path):
+			face=load(performance_path);vitality_selected=true
+		else:p.erase("vitalityBeat")
+	if not authored_beat.is_empty() and not (role=="vale" and vitality_selected):
+		var authored_path="res://assets/manifestation/expressions/"+role+"-"+authored_beat+".webp"
+		if ResourceLoader.exists(authored_path):
+			face=load(authored_path);p.manifestationBeat=authored_beat
+	return face
 func animate_dialogue_portrait(portrait:TextureRect,role:String,speech:Label,customized:bool=false):
 	if reduced_scene_motion:return
 	# The authored sheets supply blinking and expressions where available.
@@ -3998,20 +4019,7 @@ func advance_page():
 	if role=="recruit" and str(p.get("speaker","")).to_upper()=="RECRUIT" and not str(state.g.get("name","")).is_empty():p.speaker=state.g.name
 	var portrait="map-"+role
 	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
-	var expression=SynthesisPersonaCues.expression(p,role,synthesis_persona_cues)
-	var face=speaker_portrait(role,expression)
-	var vitality_beat=str(p.get("vitalityBeat",""))
-	var authored_beat=str(p.get("manifestationBeat",""))
-	if authored_beat.is_empty():
-		authored_beat=str({"vale":{"speculation":"curious","delight":"curious","realization":"realization","command":"authority"},"officer":{"vigilance":"command","protection":"protective_concern"},"rhea":{"concern":"worried","admiration":"relieved"},"june":{"tentative":"recognition"}}.get(role,{}).get(vitality_beat,""))
-	if not vitality_beat.is_empty():
-		var performance_path="res://assets/vitality/expressions/"+role+"-"+vitality_beat+".webp"
-		if ResourceLoader.exists(performance_path):face=load(performance_path)
-		else:p.erase("vitalityBeat")
-	if not authored_beat.is_empty():
-		var authored_path="res://assets/manifestation/expressions/"+role+"-"+authored_beat+".webp"
-		if ResourceLoader.exists(authored_path):
-			face=load(authored_path);p.manifestationBeat=authored_beat
+	var face=dialogue_performance_face(p,role)
 	if role=="entity" and state.data.entities.has(str(p.get("entity_id",""))):
 		var entity_id=str(p.entity_id)
 		if ResourceLoader.exists("res://assets/sprites/"+entity_id+"-front.png"):face=battle_actor_texture(entity_id+"-front")
@@ -6874,7 +6882,7 @@ func postcredit_exposition():
 	start_next_chapter("ordinary")
 func show_episode_summary():
 	if not EpisodeConclusion.ready(state):close_panel();return
-	if music_context=="vestigia_tomorrow" and not music_context_done:
+	if music_context in ["vestigia_tomorrow","leitmotif_june"] and not music_context_done:
 		music_context_done=true;music_one_shot="";refresh_music()
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="EpisodeZeroConclusion"
 	# The actual field remains behind the closing typography, not a false map.

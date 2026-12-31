@@ -95,7 +95,7 @@ static func pages(state,event:Dictionary)->Array:
   var speaker=who.to_upper()+("" if present else " / COMMS")
   var expression="concern" if str(line.portrait) in ["startled","alert"] else "focused" if str(line.portrait) in ["analytical","focused","resolved"] else "neutral"
   var beats={"vale":{"delighted":"delight","animated":"speculation","startled":"realization","focused":"command","analytical":"speculation","concern":"concern"},"rao":{"analytical":"skepticism","focused":"conviction","resolved":"conviction"},"rhea":{"startled":"concern","alert":"preparation","focused":"resolve","concern":"concern","resolved":"resolve"},"officer":{"alert":"vigilance","focused":"protection","resolved":"reassurance","concern":"protection"}}
-  var beat=str(beats.get(role,{}).get(str(line.portrait),""))
+  var beat=str(line.get("vitalityBeat",beats.get(role,{}).get(str(line.portrait),"")))
   output.append({"speaker":speaker,"role":role,"expression":expression,"vitalityBeat":beat,"manifestationBeat":str(line.get("manifestationBeat","")),"pose":"talk","text":str(line.text),"humanityScene":"INTERFERENCE_"+event.id})
  return output
 static func inspect_event(state)->Dictionary:

@@ -1734,7 +1734,7 @@ func astral_puzzle_action(kind:String,choice:String)->Dictionary:
 	match kind:
 		"archive":
 			g.astralTopology.archive=choice
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"FIELD RECORD","role":"","text":"Departure J–00: expected lab, observed station. Both readings retained.","crisis_sequence":"route","music_cue":"vestigia_crisis"},{"speaker":"VALE / COMMS","role":"vale","expression":"focused","text":"The first reading leads back to our lab. The second ends at a railway station. Neither reports a fault. Look at the departure number. It's the same."},{"speaker":"RECRUIT","role":"recruit","text":"So the route was valid. The destination was wrong."},{"speaker":"THE UNCOUNTED","role":"","text":"<ONE ROUTE / ONE RETURN. DISCARD THE OTHER.>"}],"message":"The Archive gateway now leads to the Observation Gallery."}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"FIELD RECORD","role":"","text":"Departure J–00: expected lab, observed station. Both readings retained.","crisis_sequence":"route","music_cue":"vestigia_crisis"},{"speaker":"VALE / COMMS","role":"vale","expression":"focused","vitalityBeat":"realization","text":"The lab. The station. Neither reports a fault. Look at the departure number: it's the same. Maybe June left along a valid route and came out somewhere else."},{"speaker":"RECRUIT","role":"recruit","text":"So the route was valid. The destination was wrong."},{"speaker":"THE UNCOUNTED","role":"","text":"<ONE ROUTE / ONE RETURN. DISCARD THE OTHER.>"}],"message":"The Archive gateway now leads to the Observation Gallery."}
 		"gallery":
 			g.astralTopology.gallery=choice
 			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The stones are moving. I can see the far side now. The two images finally line up."},{"speaker":"RHEA / COMMS","role":"rhea","text":"I can see it too. One step at a time. I'm not losing both of you."}],"message":"The near and far observations reveal the physical bridge.","bridge":true}
@@ -2012,38 +2012,39 @@ func resolve_dark(choice:String)->Dictionary:
 func return_from_heart()->Dictionary:
 	if not first_astral_rupture() or g.battle!=null or g.map!="astral_vault" or not nearby("astral-heart") or not flag("astralFiled") or g.returnSpine.artifact!="recovered":return {"ok":false}
 	g.returnSpine.returned=true;visit("lab");g.x=12;g.y=7;g.dir="right";recover()
-	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"RHEA","role":"rhea","expression":"relieved","text":"I thought I'd lost you too."},{"speaker":"VALE","role":"vale","text":"You came back somewhere other than where you left. And you brought a switch. Can I see it?"}]+humanity_pages("A005"),"message":"Returned to Compatibility Lab","music_cue":"return"}
+	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"RHEA","role":"rhea","expression":"relieved","text":"I thought I'd lost you too."},{"speaker":"VALE","role":"vale","vitalityBeat":"realization","text":"You came out here? That is not where you left. And you brought something back. Put the switch on the tray, please. I want to see what it does."}]+humanity_pages("A005"),"message":"Returned to Compatibility Lab","music_cue":"return"}
 # VESTIGIA S09 is part of the native Astral return acknowledgement.
 # No separate quest flag, disclosure of future lore, or gate on the rescue.
 func vestigia_return_pages()->Array:
 	return [
-		{"speaker":"VALE","role":"vale","expression":"concern","music_cue":"vestigia_crisis","illustration":"meridian-vale-mercer","text":"Oh! Look at the test window. We haven't even put the switch in the socket and it's already showing two places. Wait. Don't touch it."},
+		{"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","music_cue":"vestigia_crisis","illustration":"meridian-vale-mercer","text":"Oh! The test window. That is the station. And that's the lab. We haven't even connected the switch. Don't touch anything."},
 		{"speaker":"FIELD RECORD","role":"","text":"The same doorway gives two incompatible destinations. The independent measurements both remain valid.","crisis_sequence":"independent","music_cue":"vestigia_crisis"},
-		{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","illustration":"meridian-vale-mercer","text":"Everyone back from the bench. Vale, kill the feed."},
-		{"speaker":"VALE","role":"vale","expression":"focused","text":"It's off. Two independent instruments, two destinations, neither showing a fault. We can control for the instruments, but not while someone's standing in the doorway. Adrian, keep everyone back."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","music_cue":"vestigia_meridian","illustration":"meridian-rao","text":"Anika Rao, Meridian. A technician opened a service door this morning. She'd put her hand through when the other side changed. I pulled her back. The trial is stopped."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","meridian_trace":true,"text":"Our instruments aren't connected to your array. Same disagreement. I was told to repeat the measurement. Instead I signed the stop order. I kept the original timestamp."},
-		{"speaker":"ADRIAN MERCER","role":"officer","expression":"skeptical","text":"I know why you're calling. You can have an instrument trace, not June's file. Not my recruit's. We still have somebody missing."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"Send the raw reading now. No names. If a Directorate copy is the only one that survives, nobody outside your building can check what really happened."},
-		{"speaker":"VALE","role":"vale","expression":"focused","text":"Two copies. Yes! A genuinely independent control. But first we establish a way home. No personal records, and no one crosses until we can verify the return."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","text":"Your procedure says to discard the incompatible reading. Our other doorway was still there. If you erase one reading, what happens to the place the other one describes?"},
-		{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"I can't make a doorway safe by believing in it. And I'm not holding up June's rescue while we negotiate who gets to own the evidence."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"Then record my objection to exclusive custody. Either institution can make the same mistake. You need someone outside this building who can tell you when you have."},
-		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","text":"I'll keep our trial shut and send you the original trace. Get June home. When you're back, I will ask for yours again."},
-		{"speaker":"RHEA","role":"rhea","expression":"concern","text":"Platform Three. June's still there. Can we test the switch properly, then bring her home?"}
+		{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","manifestationBeat":"command","illustration":"meridian-vale-mercer","text":"Back from the bench. Vale, cut the feed. Nobody goes near that doorway."},
+		{"speaker":"VALE","role":"vale","expression":"focused","vitalityBeat":"speculation","text":"Off. They're still there. Two independent instruments, no fault. I want to swap one for a control, but not while anyone's standing there."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","music_cue":"vestigia_meridian","illustration":"meridian-rao","text":"Anika Rao, Meridian. My technician had her hand through a service doorway when the other side changed. I had hold of her sleeve. I got her out."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","meridian_trace":true,"text":"Our instruments aren't connected to your array. Same disagreement. Management wanted a repeat. I signed the stop order. I kept the original timestamp."},
+		{"speaker":"ADRIAN MERCER","role":"officer","expression":"skeptical","manifestationBeat":"protective_concern","text":"I can share a measurement. Not June's file or the recruit's. We still have somebody missing."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"Measurement, then. No names. I need a copy your system can't revise. You need a copy mine can't. That's the point of an independent record."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"concern","text":"My technician has to walk through that door again someday. I owe her more than a clean report."},
+		{"speaker":"VALE","role":"vale","expression":"focused","vitalityBeat":"delight","text":"Yes! A control that can't share our error. If the readings disagree, we have a way to find out which assumption failed."},
+		{"speaker":"VALE","role":"vale","expression":"focused","vitalityBeat":"command","text":"But first, June. We test both ends of the route from here. No one crosses until we can verify the return."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"skeptical","text":"Your procedure says to discard the incompatible reading. I was holding a person's arm when our second doorway appeared. Which reading should I erase?"},
+		{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"Neither. Keep both. But the person we're looking for is waiting at a station. I'm not making her rescue part of this negotiation."},
+		{"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","expression":"focused","text":"Then record my objection to exclusive custody. I'll keep our trial shut and send the original trace. Get June home. After that, we talk again."},
+		{"speaker":"RHEA","role":"rhea","expression":"concern","manifestationBeat":"worried","text":"Platform Three. She's been there long enough. Vale, show us how to bring her home."}
 	]
 func return_switch_action(action:String)->Dictionary:
 	if not causal_return() or not g.returnSpine.returned or not g.liminalChapter.astral_return or g.battle!=null or direct_exposure_active() or g.map!="lab" or not nearby("return-switch"):return {"ok":false}
 	match action:
 		"test":
 			if g.returnSpine.artifact!="recovered":return {"ok":false}
-			g.returnSpine.artifact="examined";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","asset":"return-switch","manifestation":"switch-examine","leitmotif_cue":"rv_hypothesis","text":"No light from the lamp. But look at the doorway reflection! Did you see it change?"},{"speaker":"RHEA","role":"rhea","illustration":"meridian-return-switch","text":"The switch doesn't turn on the light. It changes where the doorway opens."}],"message":"The switch changes the doorway, not the lamp."}
+			g.returnSpine.artifact="examined";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","asset":"return-switch","manifestation":"switch-examine","leitmotif_cue":"rv_hypothesis","vitalityBeat":"delight","text":"The lamp is off, but look at the doorway reflection! Did you see it change? The switch is not connected to the light at all."},{"speaker":"RHEA","role":"rhea","illustration":"meridian-return-switch","text":"The switch doesn't turn on the light. It changes where the doorway opens."}],"message":"The switch changes the doorway, not the lamp."}
 		"socket":
 			if g.returnSpine.artifact!="examined":return {"ok":false}
-			g.returnSpine.artifact="socketed";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","manifestation":"switch-socket","text":"Platform Three, 11:17. Select that address. An address isn't permission to open the route. The socket will keep this end in the lab while we test the doorway."}],"message":"The switch is anchored in the examination socket."}
+			g.returnSpine.artifact="socketed";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","manifestation":"switch-socket","vitalityBeat":"speculation","text":"Platform Three, 11:17. Select that address. An address isn't permission to open the route. The socket will keep this end in the lab while we test the doorway."}],"message":"The switch is anchored in the examination socket."}
 		"prepare":
 			if g.returnSpine.artifact!="bound":return {"ok":false}
-			g.returnSpine.artifact="ready";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","manifestation":"switch-ready","text":"Two separately verified relations. The exit light is independent of the station. Follow that light, not the speaker. Understood?"},{"speaker":"RHEA","role":"rhea","text":"Take a minute for your supplies and partners. Then come back here. Bring her home."}]+humanity_pages("A006"),"message":"Independent return tether verified."}
+			g.returnSpine.artifact="ready";return {"ok":true,"kind":"dialogue","pages":[{"speaker":"VALE","role":"vale","manifestation":"switch-ready","vitalityBeat":"command","text":"Two separately verified relations. The exit light is independent of the station. Follow that light, not the speaker. Understood?"},{"speaker":"RHEA","role":"rhea","text":"Take a minute for your supplies and partners. Then come back here. Bring her home."}]+humanity_pages("A006"),"message":"Independent return tether verified."}
 	return {"ok":false}
 func leave_dark_with_june()->Dictionary:
 	if not causal_return() or not g.returnSpine.ruptured or g.returnSpine.dark_exit or not flag("darkFiled") or g.battle!=null or g.map!="dark_platform" or not nearby("dark-exit-note"):return {"ok":false}
@@ -2632,7 +2633,7 @@ func interact(id: String) -> Dictionary:
 		"training":
 			if g.party.is_empty():return note("Select a compatibility partner first.")
 			if flag("training"):
-				var lesson=witness_pages("INSTRUCTOR VALE","vale",["You noticed what changed, adjusted, and stopped when it was safe. That matters much more to me than how hard you can hit.", "Rhea is waiting at the evaluation station. Open your partner profile to see what it can do, then try a real match. If something feels wrong, tell me."]);lesson.pages[0].leitmotif_cue="rv_hypothesis";return lesson
+				var lesson=witness_pages("INSTRUCTOR VALE","vale",["You noticed what changed, adjusted, and stopped when it was safe. That matters much more to me than how hard you can hit.", "Rhea is waiting at the evaluation station. Open your partner profile to see what it can do, then try a real match. If something feels wrong, tell me."]);lesson.pages[0].leitmotif_cue="rv_hypothesis";lesson.pages[0].vitalityBeat="delight";return lesson
 			if not begin_battle("AWE-010","training","Harmonic Chamber",true):return note("Recover your partner before practicing.")
 			g.battle.calibration_step=0;return {"kind":"battle"}
 		"rival":
@@ -5443,7 +5444,7 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 		"relay_inevitable":return {"ok":false,"message":"The historical marks show that people changed their behavior after the warning. It is not a command."}
 		"relay_fault":return {"ok":false,"message":"The gauge only records the present. The separate historical warnings still agree."}
 		"relay_conditional":
-			r.phase="verified";pages=[ordinary_page("LENA ORTIZ","lena","The call told my neighbor to move his goats. The water never reached them. A warning isn't a verdict."),ordinary_page("VALE / COMMS","vale","Conditional. That would explain the disagreement in the records. Follow the stone, not the old receiver.",{"leitmotif_cue":"rv_hypothesis"})]
+			r.phase="verified";pages=[ordinary_page("LENA ORTIZ","lena","The call told my neighbor to move his goats. The water never reached them. A warning isn't a verdict."),ordinary_page("VALE / COMMS","vale","Conditional. That would explain the disagreement in the records. Follow the stone, not the old receiver.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization"})]
 		"relay_battle":
 			if not begin_battle(Morrow.ID,"morrowcall","Relay 06 / Resonant Interior",false,17):return {"ok":false,"message":"Recover your partners before entering."}
 		"relay_rest":recover();text="Partners recovered."
@@ -5454,7 +5455,7 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 		"relay_finish":
 			if r.delivered:return {"ok":false,"message":"Already filed."}
 			r.delivered=true;r.phase="closed"
-			pages=[ordinary_page("MERCER / COMMS","officer","The advisory has reached the village. Lena's original remains protected."),ordinary_page("VALE / COMMS","vale","Oh! The address on the recorder is inside the Interstice. It is assigning a destination to a place where you cannot physically arrive. That is a completely new problem. Wait. The date is tomorrow again. Let's not let anyone follow it alone.",{"leitmotif_cue":"rv_hypothesis"}),ordinary_page("RHEA","rhea","We have already proved it can get tomorrow wrong. Let's go home first.")]
+			pages=[ordinary_page("MERCER / COMMS","officer","The advisory has reached the village. Lena's original remains protected."),ordinary_page("VALE / COMMS","vale","Oh! The address on the recorder is inside the Interstice. It is assigning a destination to a place where you cannot physically arrive. That is a completely new problem. Wait. The date is tomorrow again. Let's not let anyone follow it alone.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization"}),ordinary_page("RHEA","rhea","We have already proved it can get tomorrow wrong. Let's go home first.")]
 		"relay_return":
 			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned safely. Warning and original testimony preserved."
 		_:return {"ok":false,"message":"Unsupported response."}
@@ -5473,7 +5474,13 @@ func next_chapter_available(which:String)->bool:
 		"relay":return g.map in ["broadcast_station","operations"] and g.deadAirChapter.phase=="closed" and g.deadAirChapter.relay.phase=="idle"
 	return false
 func ordinary_opening()->Array:
-	return [ordinary_page("JUNE","june","I thought coming home would make the strange part stop. I don't want to become the reason you never leave this building again. Go help the person who needs you.",{"leitmotif_cue":"leitmotif_june","expression":"concern","manifestationBeat":"exhausted"}),ordinary_page("MERCER","officer","Facilities closed the aisle. Personnel just called: someone came to work and their office was a wall. They're waiting at Reception. No more expeditions today.",{"manifestationBeat":"command"}),ordinary_page("VALE","vale","Oh! Their badge works, but the room isn't there? That's an entirely testable hypothesis. Change one thing at a time. Sorry. First, find the employee. Then the three original records.",{"expression":"focused","vitalityBeat":"speculation","music_cue":"vestigia_staff"}),ordinary_page("RHEA","rhea","I'll go with you. Let's start with the clerk in Reception. June, you don't have to come. I'll see you when we get back.",{"manifestationBeat":"relieved"})]
+	return [
+		ordinary_page("JUNE","june","I thought coming home would make it stop. I can't do another expedition today. I can get myself a cup of tea. Go help whoever needs you.",{"music_cue":"leitmotif_june","expression":"concern","manifestationBeat":"exhausted"}),
+		ordinary_page("MERCER","officer","Facilities has closed the aisle. Personnel just called. An employee came in this morning and found a wall where her office should be. She's waiting at Reception. No more expeditions today.",{"manifestationBeat":"command"}),
+		ordinary_page("VALE","vale","Oh! Her badge still works? That's an entirely testable hypothesis! If the access system remembers a room the corridor doesn't, then...",{"music_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"delight"}),
+		ordinary_page("VALE","vale","Sorry. Find her first. Ask for the three original records before we touch the system. One change at a time.",{"expression":"focused","vitalityBeat":"speculation"}),
+		ordinary_page("RHEA","rhea","I'll come with you. June, I'll see you after the interview. You decide how you spend the morning.",{"manifestationBeat":"relieved"})
+	]
 func start_next_chapter(which:String,path=SAVE_PATH)->Dictionary:
 	if not next_chapter_available(which):return {"ok":false,"message":"This chapter is already underway or not yet available."}
 	var before=g.duplicate(true);var pages=[]

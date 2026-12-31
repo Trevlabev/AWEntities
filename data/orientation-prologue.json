@@ -53,6 +53,7 @@
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_concern",
+      "vitalityBeat": "command",
       "text": "Rhea! Look at me. Back away from the light. Recruit, check the phone. We're not losing anyone else today."
     }
   ],
@@ -69,6 +70,7 @@
           "role": "vale",
           "pose": "concern",
           "sceneAction": "vale_relief",
+          "vitalityBeat": "realization",
           "text": "Three people, and the light goes out when you count them. Oh! It was responding to the count, not the door. That's interesting. I'm sorry, Rhea. It doesn't mean she's gone."
         },
         {
@@ -102,6 +104,7 @@
           "role": "vale",
           "pose": "concern",
           "sceneAction": "vale_relief",
+          "vitalityBeat": "realization",
           "text": "June's tag! Good catch. The light closed when you found it, not when we touched the phone. I don't know why yet. That gives us something real to work from."
         },
         {
