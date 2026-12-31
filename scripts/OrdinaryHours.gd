@@ -21,6 +21,10 @@ static func fresh()->Dictionary:
  return {"phase":"idle","records":[],"classified":[],"consent":false,"control":false,"return_verified":false,"badge_removed":false,"response_observed":false,"resolution":"","reassigned":false,"rewarded":false}
 static func gate(g:Dictionary)->bool:
  return bool(g.get("flags",{}).get("resolved",false)) and bool(g.get("flags",{}).get("darkReunited",false)) and bool(g.get("liminalChapter",{}).get("debrief",false)) and bool(g.get("returnSpine",{}).get("future",false)) and bool(g.get("returnSpine",{}).get("dark_exit",false))
+# Earlier game versions admitted Alder Basin before Ordinary Hours was mandatory.
+# Do not manufacture completion or present the earlier case as a new obligation.
+static func earlier_optional(g:Dictionary)->bool:
+ return gate(g) and str(g.get("ordinaryHours",{}).get("phase","idle"))!="closed" and str(g.get("alderBasin",{}).get("phase","idle"))!="idle"
 static func valid(g:Dictionary)->bool:
  var c=g.get("ordinaryHours")
  if not c is Dictionary or c.size()!=fresh().size() or str(c.get("phase","")) not in PHASES:return false

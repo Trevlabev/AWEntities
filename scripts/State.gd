@@ -626,8 +626,11 @@ func local_case_focus()->Dictionary:
 func field_objectives(holding_postcard:bool=false)->Array:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return []
 	if AlderBasin.active(g) or g.map in AlderBasin.MAPS:return AlderBasin.guide(self)
+	if OrdinaryHours.earlier_optional(g) and (DeadAirChapter.active(g) or (DeadAirChapter.gate(g) and g.deadAirChapter.phase=="idle" and g.map=="operations")):return DeadAirChapter.guide(self)
 	if OrdinaryHours.gate(g) and g.ordinaryHours.phase!="closed" and g.map in ["reception","orientation","lab","operations"]:
 		var ordinary=OrdinaryHours.guide(self)
+		if OrdinaryHours.earlier_optional(g) and g.ordinaryHours.phase=="idle":
+			for target in ordinary:target.optional=true
 		if g.map=="operations" and AlderBasin.gate(g):
 			for p in field_points():
 				if p.id==AlderBasin.START.id:ordinary.append({"id":p.id,"target":Vector2i(p.x,p.y),"label":p.label,"kind":"point","optional":true})
@@ -2125,6 +2128,8 @@ func realm_interaction(id:String)->Dictionary:
 			return {"kind":"darkResolution","message":"June has chosen to leave. The two feeds are separate; you can stop the voice without cutting the exit light, or confront Broadcastor." if dark_expanded() else realm_story.dark.resolution,"can_silence":flag("darkSignal"),"prepared":dark_expanded()}
 	return {}
 func room_objective()->String:
+	if g.map in ["operations","reception","orientation","lab"] and DeadAirChapter.gate(g) and g.deadAirChapter.phase=="closed" and g.ordinaryHours.phase in ["idle","closed"]:
+		return DeadAirChapter.objective(g)
 	if g.map in DeadAirChapter.MAPS or DeadAirChapter.active(g) or (DeadAirChapter.gate(g) and g.deadAirChapter.phase=="idle" and g.map=="operations"):return DeadAirChapter.objective(g)
 	if g.map in AlderBasin.MAPS or AlderBasin.active(g) or (AlderBasin.gate(g) and g.ordinaryHours.phase=="closed" and g.alderBasin.phase=="idle"):return AlderBasin.objective(g)
 	if g.map in ["operations","reception","orientation","lab"] and OrdinaryHours.gate(g):

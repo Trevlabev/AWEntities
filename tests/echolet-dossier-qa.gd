@@ -31,6 +31,7 @@ func encounter(s,desired:String="")->String:
   var p=s.habitat_point()
   if p.is_empty():return ""
   if s.nearby(str(p.id)):
+   if desired=="AWE-081":s.save_case("user://echolet-nearby-unread.json")
    s.read_field_phenomenon(str(p.id));s.interact(str(p.id));break
   var route=s.route(Vector2i(p.x,p.y))
   if route.is_empty() or route.steps.is_empty():return ""

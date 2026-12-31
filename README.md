@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.135 Alpha / LIVING SIGNALS
+
+Echolet, Refrain, Antennit and Relaygon now use the existing illustrated front and rear animation banks for field life, companion recognition and observation. Twelve original supplied Refrain vocal effects extend the existing sound layer, including its actual learned signatures and partner check-in; no soundtrack replacement or invented Echolet voice. The case journal and field guide identify the real current chapter on earlier saves, preserve optional earlier investigations without fabricated completion, and honor the actual return location. Reduced motion restores the authoritative roaming destination; old companion notices cannot linger through a lead change.
+
 # AWEntities: IRREGULAR — 0.134 Alpha / LIVING WITNESSES
 
 Four direct rituals now present creature-specific idle, signal, resistance and acceptance key poses. Echolet and Refrain receive a genuinely discoverable research folio, retained declassification through earned evolution, and four ordinary specimen forms gain distinct tactical base profiles without changing the authored bosses or grandfathered active battles. Meridian and the Directorate confront incompatible readings and independent custody; June and Rhea lead the renewed postcredit transition. The intended Ordinary Hours, Alder and DEAD AIR scores now coexist with persistent reality-bleed ambience.

@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.135 Alpha / LIVING SIGNALS
+
+Four canonical vocal-family field animation integrations, twelve Refrain voice effects, clearer legacy continuation journal and field guide, reduced-motion and companion feedback. Existing saves and original assets preserved.
+
 # AWEntities: IRREGULAR — 0.134 Alpha / LIVING WITNESSES
 
 Four animated direct rituals, playable Echolet/Refrain research, distinct ordinary specimen profiles, character-led crisis and improved chapter score. Existing saves and assets preserved.

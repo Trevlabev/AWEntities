@@ -20,6 +20,8 @@ func set_guidance(targets:Array,steps:Array):
 	guide_targets=targets.duplicate(true);guide_steps=steps.duplicate();queue_redraw()
 func notify_at(pos:Vector2,text:String):
 	notice=text;notice_pos=pos;remain=1.4;queue_redraw()
+func clear_notice():
+	notice="";remain=0.0;queue_redraw()
 func _process(delta:float):
 	if remain>0:
 		remain=maxf(0,remain-delta);queue_redraw()

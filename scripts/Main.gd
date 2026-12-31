@@ -1228,14 +1228,18 @@ func refresh_habitat(objects:Node):
 func update_roaming_actor(actor:Sprite2D,p:Dictionary):
 	var destination=foot(Vector2i(p.x,p.y))
 	actor.set_meta("point",p)
-	if actor.get_meta("roam_target",Vector2.INF)==destination:return
+	if not reduced_scene_motion and actor.get_meta("roam_target",Vector2.INF)==destination:return
 	actor.set_meta("roam_target",destination)
-	if reduced_scene_motion or actor.position.distance_to(destination)>28:actor.position=destination
+	var prior=actor.get_meta("roam_tween") if actor.has_meta("roam_tween") else null
+	if prior is Tween and prior.is_valid():prior.kill()
+	var motion=destination-actor.position
+	if motion.length_squared()>.001:
+		actor.set_meta("field_motion_side","back" if motion.y<0 and absf(motion.y)>absf(motion.x) else "front")
+		actor.set_meta("field_motion_flip",motion.x<0)
+	if reduced_scene_motion or motion.length()>28:
+		actor.position=destination;actor.set_meta("RoamingMotion",false);set_creature_drive(actor,0.0,1.0)
 	else:
-		var prior=actor.get_meta("roam_tween") if actor.has_meta("roam_tween") else null
-		if prior is Tween and prior.is_valid():prior.kill()
 		var tween=actor.create_tween();actor.set_meta("roam_tween",tween)
-		var motion=destination-actor.position
 		var duration=.42 if idle_patrol_presentation else .15
 		actor.set_meta("RoamingMotion",true);set_creature_drive(actor,.42,-1.0 if motion.x<0 else 1.0)
 		tween.tween_property(actor,"position",destination,duration).set_trans(Tween.TRANS_SINE)
@@ -1758,6 +1762,10 @@ func place_carried_postcard():
 func set_partner():
 	if not is_instance_valid(partner):return
 	var lead=state.field_companion()
+	var previous_id=str(partner.get_meta("CreatureArtId",""))
+	if is_instance_valid(wayfinding) and previous_id!=str(lead.get("id","")) and state.data.entities.has(previous_id):
+		var prior_name=str(state.data.entities[previous_id].name).to_upper()
+		if wayfinding.notice in [prior_name+" / ATTENTIVE",prior_name+" / STAYING CLOSE"]:wayfinding.clear_notice()
 	if lead.is_empty():partner.hide();return
 	partner.show()
 	var dir=str(state.g.dir)
@@ -1778,6 +1786,7 @@ func current_field_objective()->String:
 	if episode_conclusion_presenting and m.ordinaryHours.phase=="idle":return "Episode Zero / The Right of Return"
 	if m.map in State.AlderBasin.MAPS or State.AlderBasin.active(m) or (State.AlderBasin.gate(m) and m.ordinaryHours.phase=="closed" and m.alderBasin.phase=="idle"):return State.AlderBasin.objective(m)
 	if State.OrdinaryHours.gate(m) and m.map in ["reception","orientation","lab","operations"]:
+		if m.ordinaryHours.phase=="closed" or (State.OrdinaryHours.earlier_optional(m) and m.ordinaryHours.phase=="idle"):return state.room_objective()
 		return State.OrdinaryHours.objective(m)
 	var objective=state.room_objective()
 	if m.map in ["reception","orientation"]:
@@ -1907,7 +1916,7 @@ func play_action_effect(key:String,quiet:bool=false):
 # VOX: short user-source vocal derivatives layered independently of soundtrack
 # and existing impact/charge/binding effects. No gameplay state mutation.
 func play_entity_voice(id:String,event:String)->bool:
-	if not is_instance_valid(entity_voice) or effects_volume_db<=-60 or id not in ["AWE-099","AWE-100"]:return false
+	if not is_instance_valid(entity_voice) or effects_volume_db<=-60 or id not in ["AWE-082","AWE-099","AWE-100"]:return false
 	if event not in ["encounter","physical","special","signature","guard","impact_light","impact_heavy","bind_reject","bind_success","observe","victory","defeat"]:return false
 	var path="res://assets/sfx/vox/"+id+"-"+event+".ogg"
 	if not ResourceLoader.exists(path):return false
@@ -1918,7 +1927,7 @@ func play_entity_voice(id:String,event:String)->bool:
 	entity_voice.set_meta("specimen",id);entity_voice.set_meta("event",event)
 	return true
 func voice_technique_event(name:String)->String:
-	if name in ["Mimetic Pulse","Borrowed Syllable","Dissonant Resolution"]:return "signature"
+	if name in ["Mimetic Pulse","Borrowed Syllable","Dissonant Resolution","Late Arrival","Unfinished Sentence"]:return "signature"
 	var move=state.data.moves.get(name,{})
 	if name=="Guard" or move.get("effect","")=="guard" or name=="Harmonic Shelter":return "guard"
 	return "physical" if move.get("kind","")=="physical" else "special" if int(move.get("power",0))>0 else ""
@@ -2124,7 +2133,7 @@ func _process(delta):
 				# Physical specimens stand on their foot anchors.
 				amplitude=1.1 if species in ["AWE-001","AWE-002","AWE-003","AWE-007","AWE-008","AWE-009"] else .25
 				if not point.get("roaming",false) and not point.get("habitat",false):amplitude=0.0
-				if FieldPerformance.data().has(species) and species!="AWE-023":
+				if FieldPerformance.supports(species) and species!="AWE-023":
 					var distance=n.position.distance_to(player.position) if is_instance_valid(player) else 999.0
 					var prior=float(n.get_meta("performance_rearm",0.0))
 					if distance>96:
@@ -2134,7 +2143,7 @@ func _process(delta):
 						if n.has_meta("performance_far_since"):n.remove_meta("performance_far_since")
 					if distance<=48 and not modal and not n.get_meta("performance_seen",false) and world_time>=prior:
 						FieldPerformance.cue(n,species,"startle" if Input.is_action_pressed("field_sprint") and distance<=24 else "inspect",world_time);n.set_meta("performance_seen",true)
-					if FieldPerformance.tick(n,species,"travel" if n.get_meta("RoamingMotion",false) else "idle",world_time,38.0,34.0,reduced_scene_motion or (modal and interference_active_id.is_empty()) or audio_suspended):
+					if FieldPerformance.tick(n,species,"travel" if n.get_meta("RoamingMotion",false) else "idle",world_time,38.0,34.0,reduced_scene_motion or (modal and interference_active_id.is_empty()) or audio_suspended,kinesis_motion,str(n.get_meta("field_motion_side","front"))):
 						amplitude=0.0
 				if n.get_meta("RoamingMotion",false):
 					amplitude*=.15
@@ -2148,7 +2157,7 @@ func _process(delta):
 			var phase=float(specimen.get_meta("idle_phase")) if reduced_scene_motion else world_time+float(specimen.get_meta("idle_phase"))
 			var base_y=float(specimen.get_meta("idle_y"))
 			var bounds=(specimen.region_rect.size if specimen.region_enabled else specimen.texture.get_size())*specimen.scale
-			if FieldPerformance.tick(specimen,species,"idle",world_time,bounds.x,bounds.y,reduced_scene_motion or modal or audio_suspended):
+			if FieldPerformance.tick(specimen,species,"idle",world_time,bounds.x,bounds.y,reduced_scene_motion or modal or audio_suspended,kinesis_motion):
 				specimen.position=Vector2(0,base_y);specimen.rotation=0.0;specimen.modulate.a=1.0;continue
 			match species:
 				"AWE-001":
@@ -2170,10 +2179,11 @@ func _process(delta):
 			if bool(row.get("resting",false)) and int(row.get("bond",0))>0 and not modal:FieldPerformance.cue(n,str(n.get_meta("species","")),"recognize",world_time)
 			row.last_near=world_time;row.resting=false
 		elif world_time-float(row.get("last_near",world_time))>=12.0:row.resting=true
-		FieldPerformance.tick(n,str(n.get_meta("species","")),"rest" if row.get("resting",false) else "idle",world_time,33.0,30.0,reduced_scene_motion or modal or audio_suspended)
+		FieldPerformance.tick(n,str(n.get_meta("species","")),"rest" if row.get("resting",false) else "idle",world_time,33.0,30.0,reduced_scene_motion or modal or audio_suspended,kinesis_motion)
 	if is_instance_valid(partner) and partner.visible:
-		if state.g.dir=="up" and interference_active_id.is_empty():FieldPerformance.clear_actor(partner)
-		else:FieldPerformance.tick(partner,str(partner.get_meta("CreatureArtId","")),"travel" if walk_active else "idle",world_time,29.0,25.0,reduced_scene_motion or (modal and interference_active_id.is_empty()) or audio_suspended)
+		var partner_id=str(partner.get_meta("CreatureArtId",""))
+		if state.g.dir=="up" and interference_active_id.is_empty() and not FieldPerformance.kinesis_data().has(partner_id):FieldPerformance.clear_actor(partner)
+		else:FieldPerformance.tick(partner,partner_id,"travel" if walk_active else "idle",world_time,29.0,25.0,reduced_scene_motion or (modal and interference_active_id.is_empty()) or audio_suspended,kinesis_motion,"back" if state.g.dir=="up" else "front")
 		set_creature_phase(partner,world_time*1.25 if walk_active else world_time)
 		set_creature_drive(partner,.35 if walk_active else 0.0,-1.0 if state.g.dir=="left" else 1.0)
 	if music.playing and music_loop_end>0 and music.get_playback_position()>=music_loop_end:music.seek(music_loop_start)
@@ -2618,7 +2628,7 @@ func show_field_reading(id:String,feedback:String=""):
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,34)
 	layer.add_child(label("FIELD OBSERVATION  /  "+("RECORD ESTABLISHED" if d.recorded else "UNCLASSIFIED PHENOMENON"),Vector2(20,17),Vector2(440,21),13,GOLD))
 	var art=image(layer,battle_actor_texture(d.entity+"-front"),Vector2(24,45),Vector2(145,135));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	if not feedback.is_empty():FieldPerformance.panel_display(art,str(d.entity),reduced_scene_motion or audio_suspended)
+	if not feedback.is_empty():FieldPerformance.panel_display(art,str(d.entity),reduced_scene_motion or audio_suspended,kinesis_motion)
 	var phenomenon=load("res://scripts/EncounterFieldVisual.gd").new();phenomenon.configure_reading(str(d.entity),str(d.visual),bool(d.recorded),reduced_scene_motion);layer.add_child(phenomenon)
 	var partner_art=image(layer,battle_actor_texture(str(state.g.party[int(d.partner_index)].id)+"-front"),Vector2(38,163),Vector2(80,60));partner_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(label("FIELD PARTNER",Vector2(28,226),Vector2(138,17),9,BureauTheme.STABLE))
@@ -2665,10 +2675,13 @@ func partner_action():
 	if not p.is_empty() and p.kind=="wild" and not state.field_phenomenon_details(str(p.id)).is_empty():
 		show_field_reading(str(p.id));return
 	if not is_instance_valid(partner):return
-	var lead=state.g.party[0];var nm=str(state.data.entities[lead.id].name)
+	var lead=state.field_companion()
+	if lead.is_empty():return
+	var nm=str(state.data.entities[lead.id].name)
+	play_entity_voice(str(lead.id),"observe")
 	if is_instance_valid(wayfinding):wayfinding.notify_at(partner.position,nm.to_upper()+" / "+("ATTENTIVE" if not p.is_empty() else "STAYING CLOSE"))
 	if not reduced_scene_motion:
-		if FieldPerformance.data().has(str(lead.id)):FieldPerformance.cue(partner,str(lead.id),"recognize",world_time)
+		if FieldPerformance.supports(str(lead.id)):FieldPerformance.cue(partner,str(lead.id),"recognize",world_time)
 		else:
 			var home=partner.position;var tm=partner.create_tween();tm.tween_property(partner,"position",home+Vector2(0,-4),.12);tm.tween_property(partner,"position",home,.15)
 func nearby_field_exit()->Dictionary:
@@ -4217,6 +4230,10 @@ func toggle_field_motion():
 				for child in sprite.get_children():
 					if child is KinesisOverlay:child.reduced=reduced_scene_motion;child.update_frame()
 		if not reduced_scene_motion and state.g.map==State.Interstice.MAP:animate_interstice_props(world)
+		if reduced_scene_motion and running:
+			var objects=world.get_node_or_null("Objects")
+			if objects:
+				refresh_habitat(objects);refresh_authored_population(objects)
 	show_presentation_settings()
 func show_presentation_settings():
 	if not running or battle_animating or state.g.battle!=null:return
@@ -5048,13 +5065,20 @@ func show_journal(mode:String="assignments"):
 		var chapter=state.liminal_chapter_details()
 		if not chapter.is_empty():dossier_line(list,chapter.title,chapter.body,chapter.asset,"LiminalChapter")
 		if State.AlderBasin.gate(state.g):
-			dossier_line(list,"ORDINARY THINGS / "+("FILED" if state.g.alderBasin.phase=="closed" else "ALDER BASIN"),State.AlderBasin.objective(state.g),"archive-folio-road","AlderAssignment")
+			var later_unstarted=state.g.alderBasin.phase=="idle" and state.g.ordinaryHours.phase!="closed"
+			var alder_status="FILED" if state.g.alderBasin.phase=="closed" else "FOLLOW-UP CASE" if later_unstarted else "ALDER BASIN"
+			var alder_text="Speak with Rhea about Alder Basin after Ordinary Hours, or revisit this file later." if later_unstarted else State.AlderBasin.objective(state.g)
+			dossier_line(list,"ORDINARY THINGS / "+alder_status,alder_text,"archive-folio-road","AlderAssignment")
 		if state.g.returnSpine.returned and state.g.liminalChapter.astral_return:
 			var witness=button("REVIEW INDEPENDENT THRESHOLD FOOTAGE",Vector2.ZERO,Vector2(418,24),func():
 				show_pages([{"speaker":"FIELD RECORD","role":"","crisis_sequence":"independent","music_cue":"vestigia_crisis","text":"Archived independent threshold footage. Original readings preserved."}],close_panel));witness.custom_minimum_size.y=24;witness.name="ReviewIndependentThreshold";list.add_child(witness)
 		if EpisodeConclusion.ready(state):
-			dossier_line(list,"ORDINARY HOURS / "+("FILED" if state.g.ordinaryHours.phase=="closed" else "DIRECTORATE ASSIGNMENT"),State.OrdinaryHours.objective(state.g),"archive-folio-directorate","OrdinaryHoursAssignment")
-			list.move_child(list.get_node("OrdinaryHoursAssignment"),0)
+			var earlier_optional=State.OrdinaryHours.earlier_optional(state.g)
+			var ordinary_status="FILED" if state.g.ordinaryHours.phase=="closed" else "OPTIONAL EARLIER CASE" if earlier_optional else "DIRECTORATE ASSIGNMENT"
+			var ordinary_text=State.OrdinaryHours.objective(state.g)
+			if earlier_optional:ordinary_text="Optional earlier investigation. "+ordinary_text
+			dossier_line(list,"ORDINARY HOURS / "+ordinary_status,ordinary_text,"archive-folio-directorate","OrdinaryHoursAssignment")
+			if not earlier_optional and state.g.ordinaryHours.phase!="closed":list.move_child(list.get_node("OrdinaryHoursAssignment"),0)
 			var review=button("REVIEW EPISODE ZERO CONCLUSION",Vector2.ZERO,Vector2(418,24),begin_episode_conclusion);review.custom_minimum_size.y=24;review.name="ReviewEpisodeConclusion";list.add_child(review)
 		var local_missing=state.flag("deployed") and state.g.map in ["road","motel","hall","guest04","guest08","guest12","thirteen"]
 		if not local_missing and chapter.is_empty():dossier_line(list,"EPISODE 0 / "+str(main.done)+"/"+str(main.total)+" · "+main.title.to_upper(),main.location+"\n"+main.description)
@@ -5125,6 +5149,12 @@ func show_journal(mode:String="assignments"):
 			dossier_line(list,"THREE ROOMS, ONE SHELTER / "+("CLOSED" if witness.reported else str(witness.found)+"/3 RECORDS"),message,"guest-bird")
 		var correlation=state.correlation_status()
 		if correlation.started:dossier_line(list,"ABSENCE IS NOT REMOVAL  /  "+("CLOSED" if correlation.filed else str(correlation.found)+"/3 RECORDS"),"Compare the independent traces at the Archive retention box." if not correlation.filed else "Three independent traces corroborate an unresolved absence.")
+		if State.DeadAirChapter.gate(state.g):
+			dossier_line(list,main.title+" / "+("FILED" if main.done==main.total else "CURRENT CASE"),main.description,"archive-folio-road","CurrentContinuation")
+			list.move_child(list.get_node("CurrentContinuation"),0)
+		elif State.AlderBasin.admitted(state.g) or (State.AlderBasin.gate(state.g) and state.g.ordinaryHours.phase=="closed"):
+			var alder_row=list.get_node_or_null("AlderAssignment")
+			if alder_row!=null:list.move_child(alder_row,0)
 	layer.add_child(button("RETURN TO FIELD",Vector2(22,242),Vector2(436,25),close_panel))
 # Original vector instrument panels, command glyphs, and containment reticle.
 func battle_art(parent:Control,key:String,p:Vector2,extent:Vector2)->TextureRect:
@@ -7128,7 +7158,7 @@ func begin_interference(e:Dictionary,animate:bool):
 		var n=row.node as Sprite2D
 		if not is_instance_valid(n) or not n.visible:continue
 		var pt=n.get_meta("point",{});var species=str(pt.get("entity",""))
-		if not FieldPerformance.data().has(species) or species=="AWE-023":continue
+		if not FieldPerformance.supports(species) or species=="AWE-023":continue
 		var distance=n.position.distance_to(InterferenceField.anchor(e))
 		if distance<nearest:witness=n;nearest=distance
 	if witness:FieldPerformance.cue(witness,str(witness.get_meta("point").entity),"bleed",world_time)

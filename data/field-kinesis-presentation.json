@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "source": "data/kinesis-iii-anima.json",
+  "species": {
+    "AWE-081": {
+      "views": {
+        "front": {
+          "crop": [
+            38,
+            57,
+            245,
+            205
+          ]
+        },
+        "back": {
+          "crop": [
+            33,
+            60,
+            248,
+            200
+          ]
+        }
+      },
+      "clips": {
+        "idle": {
+          "action": "idle",
+          "speed": 1.0,
+          "duration": 1.0
+        },
+        "travel": {
+          "action": "idle",
+          "speed": 1.35,
+          "duration": 0.7407407407407407
+        },
+        "inspect": {
+          "action": "focus",
+          "speed": 0.92,
+          "duration": 1.0869565217391304
+        },
+        "startle": {
+          "action": "guard",
+          "speed": 1.0,
+          "duration": 1.0
+        },
+        "recognize": {
+          "action": "recovery",
+          "speed": 0.88,
+          "duration": 1.1363636363636365
+        },
+        "rest": {
+          "action": "idle",
+          "speed": 0.48,
+          "duration": 2.0833333333333335
+        },
+        "bleed": {
+          "action": "manifestation",
+          "speed": 1.0,
+          "duration": 1.0
+        },
+        "display": {
+          "action": "focus",
+          "speed": 0.92,
+          "duration": 1.0869565217391304
+        }
+      },
+      "scale_bounds": [
+        248,
+        205
+      ]
+    },
+    "AWE-082": {
+      "views": {
+        "front": {
+          "crop": [
+            9,
+            27,
+            305,
+            265
+          ]
+        },
+        "back": {
+          "crop": [
+            5,
+            36,
+            306,
+            246
+          ]
+        }
+      },
+      "clips": {
+        "idle": {
+          "action": "idle",
+          "speed": 1.0,
+          "duration": 1.0
+        },
+        "travel": {
+          "action": "idle",
+          "speed": 1.35,
+          "duration": 0.7407407407407407
+        },
+        "inspect": {
+          "action": "focus",
+          "speed": 0.92,
+          "duration": 1.0869565217391304
+        },
+        "startle": {
+          "action": "guard",
+          "speed": 1.0,
+          "duration": 1.0
+        },
+        "recognize": {
+          "action": "recovery",
+          "speed": 0.88,
+          "duration": 1.1363636363636365
+        },
+        "rest": {
+          "action": "idle",
+          "speed": 0.48,
+          "duration": 2.0833333333333335
+        },
+        "bleed": {
+          "action": "manifestation",
+          "speed": 1.0,
+          "duration": 1.0
+        },
+        "display": {
+          "action": "focus",
+          "speed": 0.92,
+          "duration": 1.0869565217391304
+        }
+      },
+      "scale_bounds": [
+        306,
+        265
+      ]
+    },
+    "AWE-099": {
+      "views": {
+        "front": {
+          "crop": [
+            56,
+            19,
+            208,
+            273
+          ]
+        },
+        "back": {
+          "crop": [
+            48,
+            20,
+            224,
+            272
+          ]
+        }
+      },
+      "clips": {
+        "idle": {
+          "action": "idle",
+          "speed": 1.0,
+          "duration": 1.2
+        },
+        "travel": {
+          "action": "idle",
+          "speed": 1.35,
+          "duration": 0.8888888888888888
+        },
+        "inspect": {
+          "action": "anticipation",
+          "speed": 0.92,
+          "duration": 0.9316770186335402
+        },
+        "startle": {
+          "action": "guard",
+          "speed": 1.0,
+          "duration": 1.0
+        },
+        "recognize": {
+          "action": "recovery",
+          "speed": 0.88,
+          "duration": 0.974025974025974
+        },
+        "rest": {
+          "action": "idle",
+          "speed": 0.48,
+          "duration": 2.5
+        },
+        "bleed": {
+          "action": "manifestation",
+          "speed": 1.0,
+          "duration": 0.8571428571428571
+        },
+        "display": {
+          "action": "anticipation",
+          "speed": 0.92,
+          "duration": 0.9316770186335402
+        }
+      },
+      "scale_bounds": [
+        224,
+        273
+      ]
+    },
+    "AWE-100": {
+      "views": {
+        "front": {
+          "crop": [
+            26,
+            27,
+            268,
+            259
+          ]
+        },
+        "back": {
+          "crop": [
+            26,
+            26,
+            268,
+            260
+          ]
+        }
+      },
+      "clips": {
+        "idle": {
+          "action": "idle",
+          "speed": 1.0,
+          "duration": 1.2
+        },
+        "travel": {
+          "action": "idle",
+          "speed": 1.35,
+          "duration": 0.8888888888888888
+        },
+        "inspect": {
+          "action": "anticipation",
+          "speed": 0.92,
+          "duration": 0.9316770186335402
+        },
+        "startle": {
+          "action": "guard",
+          "speed": 1.0,
+          "duration": 1.0
+        },
+        "recognize": {
+          "action": "recovery",
+          "speed": 0.88,
+          "duration": 0.974025974025974
+        },
+        "rest": {
+          "action": "idle",
+          "speed": 0.48,
+          "duration": 2.5
+        },
+        "bleed": {
+          "action": "manifestation",
+          "speed": 1.0,
+          "duration": 0.8571428571428571
+        },
+        "display": {
+          "action": "anticipation",
+          "speed": 0.92,
+          "duration": 0.9316770186335402
+        }
+      },
+      "scale_bounds": [
+        268,
+        260
+      ]
+    }
+  }
+}

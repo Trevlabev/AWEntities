@@ -28,6 +28,13 @@ func run():
  ck(app.layer.name=="OrdinaryHoursCase" and app.layer.get_node_or_null("OrdinaryAction_start")!=null,"actual input opens interlude panel")
  var before=app.state.g.duplicate(true)
  app.layer.get_node("OrdinaryAction_start").pressed.emit();await process_frame
+ # Post-credit physical crisis and witness dialogue now precede admission.
+ if not before.interference.committed.has("INT-10"):
+  ck(app.state.g.interference.pending.has("INT-10"),"actual crisis committed before Ordinary Hours admission")
+  for i in range(25):
+   if not app.state.g.interference.pending.has("INT-10"):break
+   app.advance_page();await process_frame
+  ck(app.state.g.interference.committed.has("INT-10") and not app.state.g.interference.pending.has("INT-10"),"actual crisis dialogue acknowledgement")
  ck(app.state.g.ordinaryHours.phase=="collecting" and app.state.g.credits==before.credits,"accepting case changes native state, not credits")
  ck(app.layer.name=="BureauSpeakerDialogue","authored opening dialogue displayed")
  app.close_panel();await process_frame

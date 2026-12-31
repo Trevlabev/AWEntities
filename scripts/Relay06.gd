@@ -64,7 +64,9 @@ static func objective(g:Dictionary)->String:
    return "Compare the three independent warning records with Lena."
   "verified":return "Enter Relay 06. Find the actual voice sustaining the warning."
   "resolved":return "Choose how to preserve the village's safety." if r.route.is_empty() else "Use the return microphone to deliver the warning and file the report."
-  "closed":return "Relay 06 resolved; warning delivered. Revisit the village or return to the Directorate."
+  "closed":
+   if str(g.get("map","")) in ["operations","reception","orientation","lab"]:return "Relay 06 resolved; warning delivered. Review the case or revisit the village."
+   return "Relay 06 resolved; warning delivered. Revisit the village or return to the Directorate."
  return "Dead Air filed. Mercer has a follow-up concerning the village."
 static func offer(g:Dictionary,id:String)->Dictionary:
  if not available(g,id):return {}
