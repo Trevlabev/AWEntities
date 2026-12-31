@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.143 Alpha / TERMS OF ACCESS
+
+Dr. Anika Rao now presses a specific Meridian agenda: independent access to the Return Switch and threshold research. Her disagreement with Mercer concerns access, the ethics of an experiment, who benefits from withheld research, and who controls the records. The existing Meridian call, post-rescue sequence, reality-bleed events, optional lab conversation and physical correspondence carry that conflict forward. She remains a credible investigator whose independent observations matter. Original story outcomes, privacy/consent boundaries, all gameplay gates and save formats are unchanged. Existing conviction, skepticism, discomfort and disagreement portraits are used deliberately.
+
 # AWEntities: IRREGULAR — 0.142 Alpha / INDEPENDENT WITNESSES
 
 Vale’s authored delight, speculation and realization now select the distinct existing expressive portraits rather than their subtler fallbacks. The lab, independent Meridian observation, post-rescue record, physical crisis and Chapter One opening now distinguish scientific excitement from protective urgency, preserve June’s agency and make the dispute over independent records personal and concrete. The original June and Vale motifs are used at authored emotional beats, without removing existing music. No new state authority, quest requirements or save format.

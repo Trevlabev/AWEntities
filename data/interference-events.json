@@ -55,9 +55,10 @@
       },
       {
         "speaker": "Rao",
-        "text": "Use a separate source for the second reading. Two copies of one instrument are not independent evidence.",
+        "text": "Do not move those fragments into containment yet. I want the second reading from an instrument your people didn't calibrate.",
         "portrait": "analytical",
-        "gesture": "checks second instrument; keeps original reading"
+        "gesture": "checks second instrument; keeps original reading",
+        "vitalityBeat": "conviction"
       }
     ],
     "later": [
@@ -401,9 +402,10 @@
       },
       {
         "speaker": "Rao",
-        "text": "Preserve the null result too. If nothing propagates after we leave, that constrains the model.",
+        "text": "Send me the edge coordinates, including where nothing changed. If your office files this as closed, Meridian will continue the survey.",
         "portrait": "analytical",
-        "gesture": "checks second instrument; keeps original reading"
+        "gesture": "checks second instrument; keeps original reading",
+        "vitalityBeat": "conviction"
       }
     ],
     "later": [
@@ -674,9 +676,10 @@
       },
       {
         "speaker": "Rao",
-        "text": "We have independent readings of the same overlap. Preserve the original. If either institution erases a mismatch, we might erase the only warning the other one has.",
+        "text": "That changed while we were talking. Send the original readings. Meridian will run an independent comparison with or without your permission.",
         "portrait": "focused",
-        "gesture": "witness"
+        "gesture": "witness",
+        "vitalityBeat": "disagreement"
       }
     ],
     "later": [

@@ -1098,7 +1098,7 @@
         {
           "speaker": "RECRUIT",
           "role": "recruit",
-          "text": "Rao stopped her own trial. Why are you worried about sharing our reading?",
+          "text": "She stopped her own trial. Why is she asking for our switch?",
           "pose": "talk",
           "expression": "neutral",
           "music_cue": "vestigia_method"
@@ -1106,14 +1106,14 @@
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "Because I've seen an investigation become a dispute over who gets to keep the person at the center of it.",
+          "text": "Because Meridian wants to put thresholds to work, and she's under pressure to deliver. That's not a reason to let their people set foot in here.",
           "pose": "talk",
           "expression": "concern"
         },
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "She's right about separating custody. I still have to protect June. A copy of a reading and access to a person aren't the same thing.",
+          "text": "She can be right about our secrecy and still be wrong about what that buys her. I won't trade a rescue for a promise of laboratory access.",
           "pose": "talk",
           "expression": "neutral"
         },
@@ -1127,7 +1127,7 @@
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "I'll make sure the technical reading can be checked. And I'll ask June what she wants done with her information. Those are separate decisions.",
+          "text": "She can check the technical reading. She can't take a person or that switch out of this building without permission. We're keeping those decisions separate.",
           "pose": "talk",
           "expression": "neutral"
         }
@@ -1155,7 +1155,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "It means our instruments aren't the whole story. Which is exciting, and I wish I could be excited under different circumstances.",
+          "text": "The mismatch is her strongest argument! Separate equipment, the same failure. I would love to be comparing it under different circumstances.",
           "pose": "talk",
           "expression": "concern"
         },
@@ -1164,12 +1164,12 @@
           "role": "vale",
           "expression": "focused",
           "pose": "talk",
-          "text": "That is a useful result. Not a satisfying one, perhaps, but useful. Record what happened before you decide what it means."
+          "text": "Meridian sees a result and starts designing a device. I see a result and have about fourteen new questions. Both approaches matter. Only one has to answer to their investors."
         },
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "The motel produced a signal without its transmitter. The Astral and Meridian measurements disagree about destinations. These are separate observations, not a general explanation. But a contradiction can now affect where people go.",
+          "text": "The motel signal survived its transmitter. Now two independent arrays report different destinations. We can show that the contradictions affect where people go, not why.",
           "pose": "talk",
           "expression": "neutral"
         },
@@ -1183,7 +1183,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "A prediction we can test without sending somebody else through a doorway. I can work with Rao on that, if we can both agree what counts as evidence.",
+          "text": "An independent test where nobody has to go through a doorway. I want her data. She wants the switch. That doesn't mean we have to agree to give it to her.",
           "pose": "talk",
           "expression": "neutral"
         }
@@ -1220,7 +1220,8 @@
           "expression": "concern",
           "illustration": "meridian-rao",
           "meridian_trace": true,
-          "text": "If our records ever disagree again, please don't replace one with the other. Keep both, even if you're certain mine is wrong."
+          "text": "Don't send me a result after your office has cleaned it up. I want both originals and the chance to try it on our equipment. Your approval isn't a measurement.",
+          "vitalityBeat": "skepticism"
         }
       ]
     },
