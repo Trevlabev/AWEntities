@@ -1,3 +1,7 @@
+# AWEntities — 0.154 Alpha / INDEPENDENT BEARINGS
+
+Interactive Alder evidence table, woodland survey, mandatory characterization scene.
+
 # AWEntities — 0.153 Alpha / RESONANT GROVE
 
 Physical transformation, COHERENCE motion, role-aware loadouts, optional lower rendering resolution.

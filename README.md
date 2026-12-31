@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.154 Alpha / INDEPENDENT BEARINGS
+
+Alder Basin's naturalist now asks the recruit to physically reconstruct ownership, manifestation site and current residence using the collected object records. The woodland survey then requires plotting both real bearings on the local plan and selecting an independent reference before attesting the route. Native receipts and physical stakes remain authoritative; no wrong or abandoned puzzle changes durable state. Focus, pointer and controller access use a separate confirmation.
+
+Rao now directly pressures the team during the mandatory Alder investigation when the recorder has not been paused, with concrete consequences for the county's boundary determination. Elsie's objection and Vale's excited-to-protective response establish the human stakes and the difference between a consistent reading and a true location. The optional prior pause is honored.
+
 # AWEntities: IRREGULAR — 0.153 Alpha / RESONANT GROVE
 
 The Listening Woods now features four original paired organic vocal cedars which physically open when the independent echo is reconstructed. Resonant forms are driven by the real observation receipt and survive reload. Newly acquired developed nonstarter partners receive a signature-aware tactical loadout where appropriate; existing loadouts remain intact unless the player previews and applies a recommendation.

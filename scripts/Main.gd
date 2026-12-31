@@ -7606,8 +7606,41 @@ func show_memetic_workbench(offer:Dictionary,mode:String):
 func focus_memetic_workbench(tool:Control):
 	if is_instance_valid(tool) and is_instance_valid(layer) and layer.is_ancestor_of(tool):tool.grab_focus()
 
+func show_alder_evidence(offer:Dictionary):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlderEvidenceCase"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("THEO / THREE INDEPENDENT RECORDS",Vector2(19,17),Vector2(442,18),13,GOLD))
+	var tool=preload("res://scripts/AlderEvidenceTable.gd").new()
+	tool.name="AlderEvidenceTable"
+	var sources:Array[Texture2D]=[texture("alder-receipt-crate"),texture("alder-kettle-step"),texture("alder-address-mailbox")]
+	tool.configure(sources);tool.position=Vector2(19,40);tool.size=Vector2(442,179);layer.add_child(tool)
+	var hint=label("Place each object record under the fact it supports. Then compare the independent evidence.",Vector2(21,222),Vector2(440,24),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),close_panel))
+	var apply=button("COMPARE RECORDS",Vector2(184,249),Vector2(273,23),tool.submit);apply.name="CompareAlderEvidence";apply.disabled=true;layer.add_child(apply)
+	tool.ready_changed.connect(func(ready):apply.disabled=not ready)
+	tool.request_attestation_focus.connect(apply.grab_focus)
+	tool.operated.connect(func(action):commit_alder_case(str(offer.id),action))
+	call_deferred("focus_memetic_workbench",tool)
+func show_alder_survey(offer:Dictionary,feedback:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlderSurveyCase"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("ALDER BASIN / TWO SURVEYS",Vector2(19,17),Vector2(442,18),13,GOLD))
+	var tool=preload("res://scripts/AlderSurveyWorkbench.gd").new()
+	tool.name="AlderSurveyWorkbench";tool.configure(state.map_data(),texture("forest-survey-stake"),texture("alder-foundation"))
+	tool.position=Vector2(19,40);tool.size=Vector2(442,179);layer.add_child(tool)
+	var hint=label(feedback if not feedback.is_empty() else "The old stake was surveyed before the discrepancy. Plot the records; pin your reference.",Vector2(21,222),Vector2(440,24),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),close_panel))
+	var apply=button("ATTEST ROUTE",Vector2(184,249),Vector2(273,23),tool.submit);apply.name="AttestAlderSurvey";apply.disabled=true;layer.add_child(apply)
+	tool.selection_changed.connect(func(ready):apply.disabled=not ready)
+	tool.request_attestation_focus.connect(apply.grab_focus)
+	tool.operated.connect(func(action):commit_alder_case(str(offer.id),action))
+	call_deferred("focus_memetic_workbench",tool)
 func show_alder_case(offer:Dictionary,feedback:String=""):
 	if offer.is_empty():close_panel();return
+	if str(offer.id)=="alder-theo" and offer.get("options",[]).any(func(o):return str(o[1])=="compare"):
+		show_alder_evidence(offer);return
+	if str(offer.id)=="alder-trail-test" and offer.get("options",[]).any(func(o):return str(o[1])=="region_commit"):
+		show_alder_survey(offer,feedback);return
 	var chapter2=str(offer.id).begins_with("chapter2-")
 	var memetic_mode=preload("res://scripts/MemeticWorkbench.gd").mode_for(offer.get("options",[]),str(offer.id)) if chapter2 else ""
 	if not memetic_mode.is_empty() and feedback.is_empty():

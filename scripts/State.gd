@@ -5417,7 +5417,26 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 			c.records.append(key);text="Independent record preserved. It does not substitute for the other sources."
 		"compare":
 			c.theo=true;c.phase="surveying"
-			pages=[ordinary_page("THEO BELL","theo","The old address is appearing on the new register. The object came back to a step where no house stands. Look at the two positions on the survey map: if they keep converging, this street could have two incompatible layouts."),ordinary_page("ELSIE HUDSON","elsie","My husband built that step. I've moved twice since. Yesterday the postman walked right up to that empty lot with my letters. I don’t want my old home back if it means the one I’ve got vanishes."),ordinary_page("VALE / COMMS","vale","A place with no house but a surviving relationship! If it can recognize the doorway after the building is gone, the physical boundary may not be what it is following. Oh. Elsie, I'm sorry. We're trying to stop it, not bring your old house back. Theo, do you have a completely independent marker?",{"leitmotif_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"speculation"}),ordinary_page("RHEA","rhea","We'll take care of the thing that's making it happen. You can stay here."),ordinary_page("THEO BELL","theo","The orchard is east of the lane. Follow the old survey path. We'll meet by the marker.")]
+			pages=[
+				ordinary_page("THEO BELL","theo","Three different records. Look: the kettle changed hands, Elsie moved, and the old step never moved an inch. Which one of those facts does it care about?"),
+				ordinary_page("ELSIE HUDSON","elsie","My husband built that step. I've moved twice since. Yesterday the postman walked right up to the empty lot with my letters. I don’t want my old home back if it means the one I’ve got vanishes.",{"expression":"concern"}),
+				ordinary_page("VALE / COMMS","vale","Oh! It remembered the address, not the person! Wait, that's testable. We have a step that hasn't moved and an object that has, and if we change one reference at a time—",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"delight"}),
+				ordinary_page("VALE / COMMS","vale","Sorry. Elsie, we are going to keep your house where it belongs. Theo, I need a marker that was put in the ground before this started.",{"vitalityBeat":"concern","expression":"concern"})
+			]
+			if g.observations.has("vestigia-meridian-alder-pause"):
+				pages.append_array([
+					ordinary_page("THEO BELL","theo","Rao paused her recorder like she promised. Doesn't mean the county won't use the old survey. They have a crew standing by."),
+					ordinary_page("RHEA","rhea","Then we get them an independent reading before someone puts a road through the wrong house.")
+				])
+			else:
+				pages.append_array([
+					ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","The county engineer is waiting for a boundary determination. My instruments agree with the old parcel. I can give him a usable map today.",{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),
+					ordinary_page("ELSIE HUDSON","elsie","Usable for who? That's where my house used to be."),
+					ordinary_page("RHEA","rhea","Your instrument agreeing with a missing building isn't grounds to send a road crew there."),
+					ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I need an independent position, not an objection. Get me one. Otherwise the engineer has to work with the only measurement he's got.",{"expression":"focused","vitalityBeat":"conviction"}),
+					ordinary_page("VALE / COMMS","vale","A machine can be entirely consistent and entirely wrong. Give us an hour to check the reference.",{"vitalityBeat":"command"})
+				])
+			pages.append(ordinary_page("THEO BELL","theo","The original iron stake is on the orchard trail. I'll meet you beyond it. Elsie, if anybody calls about your address before we get back, give them my number."))
 		"marker":c.marker=true;text="The marker remains at the same measured position after the kettle is moved away. Independent reference recorded."
 		"observe":
 			c.response=true;text="As the independent marker holds, the distorted roots settle. The guardian turns from the old stone to the stable boundary. No hostile response. Speak with Rhea before choosing an intervention."
