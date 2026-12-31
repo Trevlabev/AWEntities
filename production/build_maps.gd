@@ -116,6 +116,27 @@ func forest_understory(root:Node,objects:Node,m:Dictionary,id:String):
 			var sprite=prop(root,group,["forest-fern-patch","forest-berry-shrub","forest-fungal-stump"][(q.x+q.y)%3],Vector2(q.x*CELL+12,q.y*CELL+24),Vector2(30,19),"TreeBase_%d_%d"%[q.x,q.y])
 			sprite.set_meta("decorative_cell",q);sprite.set_meta("decorative_only",true);used[q]=true
 
+
+# Individual 2.5D landmarks anchor each vocal space. All architecture is
+# presentation-only, behind the actors; walk masks and interaction points stay exact.
+func memetic_scene_art(root:Node,deco:Node,id:String):
+	var composition:Dictionary={
+		"relay_studio":[["memetic-reel-archive",14,4,150,140],["memetic-floor-slab",14,11,176,80],["memetic-wall-bank",23,5,144,120]],
+		"relay_archive":[["memetic-reel-archive",15,7,210,192],["memetic-reel-archive",23,19,144,135],["memetic-escarpment",5,14,162,131]],
+		"relay_chamber":[["memetic-wall-bank",7,7,180,150],["memetic-wall-bank",23,8,210,185],["memetic-floor-slab",16,13,180,95]],
+		"relay_assembly":[["memetic-choir-monument",19,8,300,255],["memetic-escarpment",7,11,170,140],["memetic-floor-slab",19,16,220,102]],
+		"relay06_threshold":[["memetic-portal",21,8,174,183],["memetic-wall-bank",6,8,170,155],["memetic-floor-slab",19,12,190,86]],
+		"relay_interior":[["memetic-wall-bank",7,8,185,158],["memetic-escarpment",27,8,180,148],["memetic-portal",29,15,152,150]],
+		"relay_gorge":[["memetic-choir-monument",27,8,265,228],["memetic-floor-slab",27,11,230,120],["memetic-wall-bank",16,10,175,154],["memetic-escarpment",31,18,160,140]]
+	}
+	if not composition.has(id):return
+	var a=Node2D.new();a.name="MemeticArchitecturalLandmarks";attach(root,deco,a)
+	for i in range(composition[id].size()):
+		var r=composition[id][i]
+		var sprite=prop(root,a,r[0],Vector2(r[1]*CELL+CELL/2,r[2]*CELL),Vector2(r[3],r[4]),"Landmark_%02d"%i)
+		sprite.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		sprite.set_meta("presentation_only",true)
+
 func compatibility_architecture(root:Node,deco:Node,m:Dictionary):
 	var a=Node2D.new();a.name="CompatibilityArchitecture";attach(root,deco,a)
 	# Dark polished service-wall apron, continuous trim, three bespoke bays.
@@ -201,7 +222,7 @@ func _initialize():
 		if not material.is_empty():
 			var plate=Sprite2D.new();plate.name="ContinuousFloor";plate.texture=load("res://assets/world/dressing/floor-"+material+".webp");plate.centered=false
 			plate.scale=Vector2(float(m.width)*CELL/plate.texture.get_width(),float(m.height)*CELL/plate.texture.get_height());plate.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;attach(root,root,plate)
-		if id in ["road","clearing","listening_gorge","alder_town","alder_habitat","broadcast_ridge","switchback_village","relay_gorge"]:
+		if id in ["road","clearing","listening_gorge","alder_town","alder_habitat","broadcast_ridge","switchback_village","alder_square","alder_trail"]:
 			var terrain=Sprite2D.new();terrain.name="OutdoorTerrain";terrain.texture=load("res://assets/world/dressing/lastcall-gorge.webp" if id=="listening_gorge" else "res://assets/world/dressing/outdoor-"+id+".webp");terrain.centered=false;terrain.scale=Vector2(.5,.5);terrain.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;attach(root,root,terrain)
 		var deco=Node2D.new();deco.name="FloorDetails";attach(root,root,deco)
 		if id=="lab":compatibility_architecture(root,deco,m)
@@ -220,6 +241,7 @@ func _initialize():
 			elif id=="thirteen":
 				rug(root,deco,Rect2(45,174,103,70),"material-ornamental-rug");rug(root,deco,Rect2(190,124,135,69),"material-ornamental-rug");rug(root,deco,Rect2(362,173,88,60),"material-ornamental-rug")
 		art_direction(root,deco,m,id)
+		memetic_scene_art(root,deco,id)
 		# Native world collision layer derived from the exact same reference mask.
 		var blocked=StaticBody2D.new();blocked.name="CollisionFromReference";attach(root,root,blocked)
 		for y in range(int(m.height)):
@@ -240,7 +262,7 @@ func _initialize():
 					prop(root,objects,key,Vector2((o.x+j+.5)*CELL,foot.y),extent,"Tree_%d_%d"%[i,j])
 			else:
 				prop(root,objects,o.asset,foot,Vector2(o.w*CELL+5,140.0 if o.asset=="broadcast-relay-mast" else maxf(34,o.h*CELL+24)),"Obstacle_%d"%i)
-		if id in ["road","clearing","listening_gorge","alder_town","alder_habitat","broadcast_ridge","switchback_village","relay_gorge"]:forest_understory(root,objects,m,id)
+		if id in ["road","clearing","listening_gorge","alder_town","alder_habitat","broadcast_ridge","switchback_village","relay_approach","relay_woods","alder_square","alder_trail"]:forest_understory(root,objects,m,id)
 		for d in m.doors:
 			var key="map-open"
 			if d.has("gate"):key="map-locked"
@@ -283,7 +305,7 @@ func _initialize():
 			if tabletop:sprite.offset.y-=19.0/maxf(.01,sprite.scale.y)
 			sprite.set_meta("point",p)
 			if (id=="astral" and p.id=="wild110") or p.id=="tribunal-guardian":sprite.set_script(load("res://scripts/PhantaxisRig.gd"))
-			if id in ["astral_archive","astral_gallery","astral_tribunal","alder_town","alder_habitat","broadcast_ridge","switchback_village","relay_gorge"] or p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-") or str(p.id).begins_with("astral-") or str(p.id).begins_with("dark-") or str(p.id).begins_with("realm-") or str(p.id).begins_with("return-"):
+			if id in ["astral_archive","astral_gallery","astral_tribunal","alder_town","alder_habitat","broadcast_ridge","switchback_village"] or str(p.id).begins_with("alder-square-") or str(p.id).begins_with("alder-trail-") or str(p.id).begins_with("chapter2-voice-") or p.kind in ["npc","pod","wild"] or p.id in ["registerClue","broadcastClue","resolve"] or str(p.id).begins_with("story-guest-") or str(p.id).begins_with("astral-") or str(p.id).begins_with("dark-") or str(p.id).begins_with("realm-") or str(p.id).begins_with("return-"):
 				var mark=Polygon2D.new();mark.name="Marker_"+p.id;mark.position=feet-Vector2(0,75 if p.id=="dark-ticket" else 46 if tabletop else 31 if str(p.id).begins_with("story-guest-") else 39);mark.polygon=PackedVector2Array([Vector2(0,-3),Vector2(3,0),Vector2(0,3),Vector2(-3,0)]);mark.color=Color("#c6b4e3") if p.kind=="wild" else Color("#a8d0c7") if str(p.id).begins_with("story-guest-") else Color("#d9c999");attach(root,objects,mark)
 			if p.kind=="pod":
 				insert_specimen(root,sprite,p)

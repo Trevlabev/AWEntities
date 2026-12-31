@@ -1,0 +1,363 @@
+{
+  "source": "MATERIALIS III v1.0 original production archive",
+  "source_archive_sha256": "55f91c2d8430081a9376193b7734202b2984b202d7bc3183918bb40701d91d9a",
+  "variants": [
+    {
+      "asset": "assets/materialis-iii/crisis/terminals-base.webp",
+      "source": "variants/terminals_base.png",
+      "crop": [
+        0,
+        8,
+        256,
+        255
+      ],
+      "sha256": "c45073955f73974bbce93a4c7b10568dae18ad4d20798fa159fc318ccb219ed0",
+      "dimensions": [
+        256,
+        247
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/terminals-astral.webp",
+      "source": "variants/terminals_astral.png",
+      "crop": [
+        0,
+        8,
+        256,
+        255
+      ],
+      "sha256": "7459e744d08baac584de33022235273ca77f13fe4002e566c2d1169690ac29d4",
+      "dimensions": [
+        256,
+        247
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/terminals-damp.webp",
+      "source": "variants/terminals_damp.png",
+      "crop": [
+        0,
+        8,
+        256,
+        255
+      ],
+      "sha256": "4f275a536e8dd9824709ec9722ebf8e808c0a5dff3086b910fd1aad2c79fbce5",
+      "dimensions": [
+        256,
+        247
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/terminals-broken.webp",
+      "source": "variants/terminals_broken.png",
+      "crop": [
+        0,
+        8,
+        256,
+        255
+      ],
+      "sha256": "373ba157e3e3d8e665ae04a29a1ca3f13ee0891619cbebd6be69e36429445e37",
+      "dimensions": [
+        256,
+        247
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/terminals-astral-motion.webp",
+      "source": "motion/terminals_astral.png",
+      "crop": [
+        0,
+        8,
+        256,
+        255
+      ],
+      "frames": 24,
+      "frame_width": 256,
+      "frame_height": 247,
+      "sha256": "3caa6d391ece141547948c9e6ccbd86df1297d761c867e45f51bbf73628a3a54",
+      "dimensions": [
+        1536,
+        988
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/terminals-damp-motion.webp",
+      "source": "motion/terminals_damp.png",
+      "crop": [
+        0,
+        8,
+        256,
+        255
+      ],
+      "frames": 24,
+      "frame_width": 256,
+      "frame_height": 247,
+      "sha256": "f3ada9dd3a95eb920134e50e945d58cdfb28a807abff7cd64e1ecf761bbf969a",
+      "dimensions": [
+        1536,
+        988
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/terminals-broken-motion.webp",
+      "source": "motion/terminals_broken.png",
+      "crop": [
+        0,
+        8,
+        256,
+        255
+      ],
+      "frames": 24,
+      "frame_width": 256,
+      "frame_height": 247,
+      "sha256": "d19f4c3a175063100be8bf86050428b4a977ecbefd2f01457f4cd5b6fa0252ba",
+      "dimensions": [
+        1536,
+        988
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/files-base.webp",
+      "source": "variants/files_base.png",
+      "crop": [
+        14,
+        7,
+        231,
+        241
+      ],
+      "sha256": "907128e899868067d17d5241e794f99fa058d5aabcf5f9158538c2c16bfffe57",
+      "dimensions": [
+        217,
+        234
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/files-astral.webp",
+      "source": "variants/files_astral.png",
+      "crop": [
+        14,
+        7,
+        231,
+        241
+      ],
+      "sha256": "307742981b36602188ae4373d7334be8e420f93a3613aeab01fa15b61fe770fc",
+      "dimensions": [
+        217,
+        234
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/files-damp.webp",
+      "source": "variants/files_damp.png",
+      "crop": [
+        14,
+        7,
+        231,
+        241
+      ],
+      "sha256": "ef7c044cfc60daaaa7b4eae51333e3ba06c095eba9643ad67cc29dd0a24ab460",
+      "dimensions": [
+        217,
+        234
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/files-astral-motion.webp",
+      "source": "motion/files_astral.png",
+      "crop": [
+        14,
+        7,
+        231,
+        241
+      ],
+      "frames": 24,
+      "frame_width": 217,
+      "frame_height": 234,
+      "sha256": "c7833dae5320745a0e44924d69f5aa163a748a54458afd627b2c788fe8f44210",
+      "dimensions": [
+        1302,
+        936
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/files-damp-motion.webp",
+      "source": "motion/files_damp.png",
+      "crop": [
+        14,
+        7,
+        231,
+        241
+      ],
+      "frames": 24,
+      "frame_width": 217,
+      "frame_height": 234,
+      "sha256": "bd8194931700a97f8166d45b89a07a6ebfdbf840d3d9797718033054b01fcdea",
+      "dimensions": [
+        1302,
+        936
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/jamb-base.webp",
+      "source": "variants/jamb_base.png",
+      "crop": [
+        14,
+        8,
+        242,
+        241
+      ],
+      "sha256": "a7173304c53eec9644dd1f2e441b5e2c9293430c3e17d5b2f2ca8dada902dca9",
+      "dimensions": [
+        228,
+        233
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/jamb-astral.webp",
+      "source": "variants/jamb_astral.png",
+      "crop": [
+        14,
+        8,
+        242,
+        241
+      ],
+      "sha256": "d518b37f58136146333a3ff912163d7871356ac5f02db60212a3f9d02b58848b",
+      "dimensions": [
+        228,
+        233
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/jamb-damp.webp",
+      "source": "variants/jamb_damp.png",
+      "crop": [
+        14,
+        8,
+        242,
+        241
+      ],
+      "sha256": "4569531fa7f2db69441b15a5cc7776b78fbe374cb5675e8ae2821a14a3492342",
+      "dimensions": [
+        228,
+        233
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/jamb-astral-motion.webp",
+      "source": "motion/jamb_astral.png",
+      "crop": [
+        14,
+        8,
+        242,
+        241
+      ],
+      "frames": 24,
+      "frame_width": 228,
+      "frame_height": 233,
+      "sha256": "1022d3e74048e79a0b96d7cee29b1a36ff6df43bfc66ec8c9e1b60c0ac437c7b",
+      "dimensions": [
+        1368,
+        932
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/jamb-damp-motion.webp",
+      "source": "motion/jamb_damp.png",
+      "crop": [
+        14,
+        8,
+        242,
+        241
+      ],
+      "frames": 24,
+      "frame_width": 228,
+      "frame_height": 233,
+      "sha256": "b4df7c6c8999000319eccc47ec400de83d10e7b72e4408a797ab2fcd6810f324",
+      "dimensions": [
+        1368,
+        932
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/window-base.webp",
+      "source": "variants/window_base.png",
+      "crop": [
+        18,
+        8,
+        243,
+        241
+      ],
+      "sha256": "4ffeb5939abf8d6e1c19e96e7a6b8730f6445b410d02e40eee4170adfc263e4d",
+      "dimensions": [
+        225,
+        233
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/window-astral.webp",
+      "source": "variants/window_astral.png",
+      "crop": [
+        18,
+        8,
+        243,
+        241
+      ],
+      "sha256": "05b38a1ee823650ec22911430f5f93a2d4811e7494f82a1b482bab6ce5eb8e98",
+      "dimensions": [
+        225,
+        233
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/window-damp.webp",
+      "source": "variants/window_damp.png",
+      "crop": [
+        18,
+        8,
+        243,
+        241
+      ],
+      "sha256": "e02e1cb2bd522189f07d23cb2350572262a39e10a63db7c056eb66f2613a1df8",
+      "dimensions": [
+        225,
+        233
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/window-astral-motion.webp",
+      "source": "motion/window_astral.png",
+      "crop": [
+        18,
+        8,
+        243,
+        241
+      ],
+      "frames": 24,
+      "frame_width": 225,
+      "frame_height": 233,
+      "sha256": "c23487f8cc6814cc42d35ba168df712d31af89373770d244e8d6595c9e473289",
+      "dimensions": [
+        1350,
+        932
+      ]
+    },
+    {
+      "asset": "assets/materialis-iii/crisis/window-damp-motion.webp",
+      "source": "motion/window_damp.png",
+      "crop": [
+        18,
+        8,
+        243,
+        241
+      ],
+      "frames": 24,
+      "frame_width": 225,
+      "frame_height": 233,
+      "sha256": "f048bd528fedf12f0fdafb1d888325ab54024c50a745472bedd9f09d3ad02337",
+      "dimensions": [
+        1350,
+        932
+      ]
+    }
+  ]
+}

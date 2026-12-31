@@ -81,6 +81,54 @@
       "seed": 3082027,
       "source": "original terrain tile art + deterministic organic blend",
       "referenceMaskSha256": "c600f939a5490b0a531cda352b62d09b8a5229b133bb65920dec2e86e342b806"
+    },
+    {
+      "map": "relay_approach",
+      "asset": "assets/world/dressing/outdoor-relay_approach.webp",
+      "sha256": "a8481512eb48ad21f62bb5ecb1f7bf23a6758e43e9c92fed78827d2bb2ba4d1e",
+      "dimensions": [
+        1536,
+        1056
+      ],
+      "seed": 3082026,
+      "source": "original terrain tile art + deterministic organic blend",
+      "referenceMaskSha256": "6deab9a6defa46feaf7b0e673392a5b9da99f0daf2171b6dfbc9da26f24ebf22"
+    },
+    {
+      "map": "relay_woods",
+      "asset": "assets/world/dressing/outdoor-relay_woods.webp",
+      "sha256": "cec930f343a5b1976f0b78d7c9703354f5d093b0e780a326047458012508dd09",
+      "dimensions": [
+        1632,
+        1152
+      ],
+      "seed": 3082027,
+      "source": "original terrain tile art + deterministic organic blend",
+      "referenceMaskSha256": "bfd706e27fcffef5710981d1fe65adafc5f6010122828576b012260e3c15c264"
+    },
+    {
+      "map": "alder_square",
+      "asset": "assets/world/dressing/outdoor-alder_square.webp",
+      "sha256": "de1f5e1a3c41184a6df1eb2b52a5c467e74262a84c0a49766b162678c06d0cce",
+      "dimensions": [
+        1824,
+        1200
+      ],
+      "seed": 3082026,
+      "source": "original terrain tile art + deterministic organic blend",
+      "referenceMaskSha256": "e02c97263ec781839428701ac7e159857e7146b1acf17d7cf48e49241f54cbfc"
+    },
+    {
+      "map": "alder_trail",
+      "asset": "assets/world/dressing/outdoor-alder_trail.webp",
+      "sha256": "65f199264c28c6cd0b10c88c64878dc110eecdb5ac000e229e8d081b64377926",
+      "dimensions": [
+        1584,
+        1152
+      ],
+      "seed": 3082027,
+      "source": "original terrain tile art + deterministic organic blend",
+      "referenceMaskSha256": "3c4b9b4e9b694096eca7b80886a38ca07264bcb2fc77fd9cc4b71f48365b8df3"
     }
   ],
   "authority": "presentation-only; original tile and walk data unchanged"

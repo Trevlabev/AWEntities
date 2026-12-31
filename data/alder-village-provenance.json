@@ -1,0 +1,66 @@
+{
+  "source": "original generated village modular art calibrated to existing canonical Alder house",
+  "master_sha256": "7d7dedb29e24d5043d2c210dff93016ca5d874a37da4326a3ad38a31c239cd47",
+  "assets": [
+    {
+      "id": "alder-post-office",
+      "path": "assets/world/dressing/alder-post-office.png",
+      "sha256": "85d60d0e6197fa5ff44d99ff0abc0170ef211ab784c8e5f7963eea300910a822",
+      "dimensions": [
+        657,
+        478
+      ],
+      "master_crop": [
+        36,
+        69,
+        681,
+        535
+      ]
+    },
+    {
+      "id": "alder-general-store",
+      "path": "assets/world/dressing/alder-general-store.png",
+      "sha256": "a25b06b48961392668841bba1c0d5322766874c3020f8826f5b5df1e9018efb4",
+      "dimensions": [
+        732,
+        536
+      ],
+      "master_crop": [
+        707,
+        16,
+        1427,
+        540
+      ]
+    },
+    {
+      "id": "alder-public-works",
+      "path": "assets/world/dressing/alder-public-works.png",
+      "sha256": "0fd6f6c50c704280d930d374823a9cef94c1a7233a4404f9a65a38cb5b44886f",
+      "dimensions": [
+        743,
+        455
+      ],
+      "master_crop": [
+        14,
+        591,
+        745,
+        1034
+      ]
+    },
+    {
+      "id": "alder-pavilion",
+      "path": "assets/world/dressing/alder-pavilion.png",
+      "sha256": "0f5e66a8e47cdff9646e29141d3a712a328a2a2793b2bb3fba05c3d3d7c31b30",
+      "dimensions": [
+        692,
+        498
+      ],
+      "master_crop": [
+        751,
+        579,
+        1431,
+        1065
+      ]
+    }
+  ]
+}

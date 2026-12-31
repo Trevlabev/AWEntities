@@ -1,0 +1,91 @@
+extends Node2D
+# Presentation of committed native observations only. Original modular VOX art
+# has separately moving paired stones; spatial relationships settle after a
+# real case action and are projected directly on reload. No state mutation.
+const Domain=preload("res://scripts/MemeticDomain.gd")
+const ROOT="res://assets/world/dressing/"
+const PLACES={
+ "approach":[["decor-survey-sign",[16,8],[17,7],31]],
+ "woods":[["fold",[14,2],[14,2],69],["fold",[19,3],[19,3],64],["fold",[26,13],[26,13],72]],
+ "studio":[["awe-platform-bench",[16,7],[16,5],38],["vox-reel-recorder",[17,3],[18,3],40]],
+ "archive":[["vox-reel-recorder",[15,9],[14,8],46],["vox-reel-recorder",[16,9],[16,10],39],["vox-reel-recorder",[17,9],[18,8],46]],
+ "chamber":[["fold",[14,4],[14,4],104],["fold",[17,18],[17,18],108]],
+ "assembly":[["awe-platform-bench",[13,9],[14,7],38],["awe-platform-bench",[22,9],[22,7],38],["awe-platform-bench",[13,17],[14,19],38],["awe-platform-bench",[22,17],[23,19],38]],
+ "threshold":[["vox-copper-terminal",[12,3],[11,3],54],["fold",[16,3],[16,3],94],["vox-copper-terminal",[16,17],[17,17],42]],
+ "interior":[["fold",[16,9],[16,9],113],["fold",[19,17],[19,17],108]]
+}
+var owner_world:Node2D
+var state
+var row:Dictionary={}
+var reduced=false
+var settled=false
+var moving:Array=[]
+var folds:Array=[]
+var bridge:Sprite2D
+var closed_span:Sprite2D
+var motion:Tween
+func base_pos(cell:Array)->Vector2:return Vector2(int(cell[0])*24+12,int(cell[1])*24+22)
+func texture_of(k:String)->Texture2D:return load(ROOT+k+".png")
+func make_sprite(parent:Node,tex:Texture2D,pos:Vector2,w:float,label:String)->Sprite2D:
+ var n=Sprite2D.new();n.name=label;n.texture=tex;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;n.position=pos
+ n.scale=Vector2.ONE*w/tex.get_width();n.offset=Vector2(0,-tex.get_height()*.5);parent.add_child(n);return n
+func add_fold(pos:Vector2,w:float,index:int):
+ var anchor=Node2D.new();anchor.name="VocalStone_"+str(index);anchor.position=pos;add_child(anchor)
+ var dormant=make_sprite(anchor,texture_of("vox-fold-dormant"),Vector2.ZERO,w,"Dormant")
+ var open=texture_of("vox-fold-open")
+ var split=int(open.get_width()/2.0);var scale=w/open.get_width()
+ var pieces:Array=[]
+ for i in range(2):
+  var atlas=AtlasTexture.new();atlas.atlas=open;atlas.region=Rect2(i*split,0,split if i==0 else open.get_width()-split,open.get_height())
+  var part=make_sprite(anchor,atlas,Vector2((i*2-1)*w*.25,0),atlas.get_width()*scale,"Lobe_"+str(i));part.visible=false
+  pieces.append(part)
+ folds.append({"dormant":dormant,"pieces":pieces,"width":w})
+func configure(world:Node2D,s,low_motion:bool):
+ name="MemeticDomainField";owner_world=world;state=s;reduced=low_motion;row=Domain.spec_for_map(str(s.g.map))
+ if row.is_empty():return
+ y_sort_enabled=true
+ settled=Domain.completed(state.g,row)
+ for i in range(PLACES[row.id].size()):
+  var entry=PLACES[row.id][i];var pos=base_pos(entry[1]);var target=base_pos(entry[2])
+  if entry[0]=="fold":add_fold(pos,float(entry[3]),i)
+  else:
+   var n=make_sprite(self,texture_of(entry[0]),pos,float(entry[3]),"FieldObject_"+str(i))
+   moving.append({"node":n,"start":pos,"end":target})
+ if row.id=="interior":
+  var floor=world.get_node("FloorDetails")
+  closed_span=Sprite2D.new();closed_span.name="UnmanifestedResonantSpan";closed_span.texture=load(ROOT+"floor-memetic-span-closed.webp");closed_span.centered=false;closed_span.position=Vector2(15*24,11*24);closed_span.scale=Vector2(120,96)/closed_span.texture.get_size();closed_span.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;floor.add_child(closed_span)
+  bridge=Sprite2D.new();bridge.name="ManifestedResonantBridge";bridge.texture=texture_of("memetic-span-aligned");bridge.position=Vector2(17.5*24,14.0*24);bridge.scale=Vector2(120,82)/bridge.texture.get_size();bridge.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;floor.add_child(bridge)
+ set_settled(settled)
+func set_settled(on:bool):
+ for item in moving:item.node.position=item.end if on else item.start
+ for item in folds:
+  item.dormant.visible=not on;item.dormant.modulate.a=1.0
+  for i in range(2):
+   var n=item.pieces[i];n.visible=on;n.position=Vector2((i*2-1)*float(item.width)*.25,0);n.rotation=0.0;n.modulate.a=1.0
+ if is_instance_valid(bridge):
+  bridge.visible=on;bridge.modulate.a=1.0;closed_span.visible=not on;closed_span.modulate.a=1.0
+func refresh():
+ if row.is_empty():return
+ var now=Domain.completed(state.g,row)
+ if now==settled:return
+ settled=now
+ if not now or reduced:
+  if is_instance_valid(motion):motion.kill()
+  set_settled(now);return
+ if is_instance_valid(motion):motion.kill()
+ motion=create_tween().set_parallel(true);motion.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+ for item in moving:
+  motion.tween_property(item.node,"position",item.end,1.25)
+ for item in folds:
+  var dormant=item.dormant
+  motion.tween_property(dormant,"modulate:a",0.0,.68)
+  for i in range(2):
+   var n=item.pieces[i];var sign_dir=float(i*2-1);n.visible=true;n.position=Vector2(sign_dir*float(item.width)*.06,-2);n.rotation=-sign_dir*.26;n.modulate.a=.0
+   motion.tween_property(n,"modulate:a",1.0,.48).set_delay(.14)
+   motion.tween_property(n,"position",Vector2(sign_dir*float(item.width)*.25,0),1.25)
+   motion.tween_property(n,"rotation",0.0,1.25)
+ if is_instance_valid(bridge):
+  bridge.visible=true;bridge.modulate.a=0.0
+  motion.tween_property(bridge,"modulate:a",1.0,1.2).set_delay(.15)
+  motion.tween_property(closed_span,"modulate:a",0.0,1.3)
+ motion.chain().tween_callback(func():set_settled(true))

@@ -320,5 +320,6 @@ func run():
 		ck(State.EpisodeConclusion.pages(s)==finale.pages and s.g==postfinale,"finale replay is read-only")
 		test_topic(s,"return-june","fabula_june_normal",true,true);test_topic(s,"return-june","fabula_june_envelope",true,true);test_topic(s,"return-june","fabula_june_report",true);test_topic(s,"rhea-closing","fabula_rhea_after_emergency",true,true);test_topic(s,"deploy","fabula_mercer_complete",true,true)
 		if entry[0]=="AWE-004":ck(s.save_case("user://fabula-optional-complete.json"),"real complete contextual fixture")
+		ck(s.save_case("user://episode-zero-qualified-"+entry[0]+".json"),"starter-specific earned Episode Zero fixture")
 		var file="user://right-of-return-full.json";ck(s.save_case(file),"save entire journey");var restored=State.new();ck(restored.load_case(file) and restored.g.completed and restored.g.closingChoice=="figured" and restored.g.decision==entry[2] and restored.flag("carrierSeparated") and restored.flag("trainingCalibrated") and restored.flag("darkReunited") and restored.g.party.size()==2,"all independently earned state survives one record")
 	print("CHECKS ",checks," FAILURES ",failures);quit(1 if failures else 0)

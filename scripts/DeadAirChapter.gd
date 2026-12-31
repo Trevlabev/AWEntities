@@ -2,7 +2,8 @@ extends RefCounted
 # Chapter II / Dead Air. Existing optional Dead Air and Last Call remain
 # independent. State alone owns mutations, reward, map travel and durable case.
 const Relay=preload("res://scripts/Relay06.gd")
-const MAPS=["broadcast_ridge","broadcast_station","switchback_village","relay_gorge"]
+const Domain=preload("res://scripts/MemeticDomain.gd")
+const MAPS=["broadcast_ridge","broadcast_station","switchback_village","relay_gorge"]+Domain.MAPS
 const PHASES=["idle","accepted","collecting","verified","manifested","resolved","closed"]
 const RECORDS=["programme","maintenance","copy"]
 const SPECIES="AWE-082"
@@ -40,7 +41,7 @@ static func valid(g:Dictionary)->bool:
  if n>=5 and (c.disposition not in ["reconciled","stabilized","contained"] or not c.tone):return false
  if n<6 and (c.custody!="" or c.contact or c.rewarded):return false
  if n==6 and (c.custody not in ["sealed","anonymized"] or not c.contact or not c.rewarded):return false
- if not Relay.valid(g):return false
+ if not Relay.valid(g) or not Domain.valid(g):return false
  var b=g.get("battle")
  if b is Dictionary and b.get("dead_air_chapter",false):
   if n!=4 or not c.tone or g.get("map")!="broadcast_station" or b.get("enemy",{}).get("id")!=SPECIES or b.get("kind")!="wild":return false
@@ -49,8 +50,10 @@ static func available(state,id:String)->bool:
  if not gate(state.g):return false
  var c=state.g.deadAirChapter
  if id==START.id:return state.g.map=="operations"
+ if id.begins_with(Domain.PREFIX):return Domain.available(state.g,id)
  if id.begins_with(Relay.PREFIX):return Relay.available(state.g,id)
  if c.phase in ["idle","accepted"]:return false
+ if id=="chapter2-meridian-case":return state.g.map=="broadcast_ridge" and c.consent
  match id:
   "chapter2-lena":return not (c.phase=="collecting" and c.consent and c.records.size()==3)
   "chapter2-compare":return c.phase=="collecting" and c.consent and c.records.size()==3
@@ -68,7 +71,9 @@ static func points(state,occupied:Array)->Array:
  return [p]
 static func objective(g:Dictionary)->String:
  var c=g.deadAirChapter
- if c.phase=="closed":return Relay.objective(g)
+ if c.phase=="closed":
+  if g.map in Domain.MAPS or (g.map=="switchback_village" and c.relay.phase=="verified"):return Domain.objective(g)
+  return Relay.objective(g)
  match c.phase:
   "idle":return "Field Operations: inspect the new Dead Air assignment."
   "accepted":return "Depart for Broadcast Ridge from Field Operations."
@@ -103,6 +108,7 @@ static func target_ids(g:Dictionary)->Array:
   "resolved":return ["chapter2-custody"]
  return []
 static func guide(state)->Array:
+ if state.g.map in Domain.MAPS or (state.g.map=="switchback_village" and state.g.deadAirChapter.relay.phase=="verified"):return Domain.guide(state)
  var ids=target_ids(state.g);var result=[]
  for p in state.field_points():
   if p.id in ids:result.append({"id":p.id,"target":Vector2i(p.x,p.y),"label":p.label,"kind":"point","optional":false})

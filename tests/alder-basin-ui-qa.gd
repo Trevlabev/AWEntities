@@ -30,12 +30,12 @@ func run():
  app.interact_world("alder-assignment");await process_frame
  ck(app.layer.get_node_or_null("AlderAction_depart")!=null,"physical regional travel accessible")
  app.layer.get_node("AlderAction_depart").pressed.emit();await process_frame
- ck(app.state.g.map=="alder_town" and app.shown_map=="alder_town" and app.world.name=="Map_alder_town","actual native regional scene instantiated")
- ck(app.world.get_node_or_null("OutdoorTerrain")!=null and app.world.get_node_or_null("Objects/Point_alder-theo")!=null,"painterly terrain and original Theo actor present")
+ ck(app.state.g.map=="alder_square" and app.shown_map=="alder_square" and app.world.name=="Map_alder_square","actual native village center scene instantiated")
+ ck(app.world.get_node_or_null("OutdoorTerrain")!=null and app.world.get_node_or_null("Objects/Point_alder-square-theo")!=null,"painterly terrain and original Theo actor present")
  ck(app.available_music.has("alder_basin") and app.music_key=="alder_basin","regional original music selected")
  ck(app.music.stream is AudioStreamOggVorbis and app.music.stream.loop and app.music_loop_start>0 and app.music_loop_end>app.music_loop_start,"actual music director configured loop bounds")
  app.close_panel();await process_frame
- ck(app.current_field_objective().contains("Interview the resident"),"HUD directs to actual human investigation")
+ ck(app.current_field_objective().contains("dispatch maps"),"HUD directs to actual human investigation")
  ck(app.state.load_case("user://alder-witness-before.json"),"earned orchard witness fixture")
  app.start_case();await process_frame
  ck(app.shown_map=="alder_habitat","orchard scene actual save restored")
@@ -45,9 +45,9 @@ func run():
  app.layer.get_node("AlderAction_observe").pressed.emit();await process_frame
  ck(app.layer.name=="CrisisWitness" and app.layer.get_node_or_null("CosmologicalCrisisSequence/OrchardBoundaryPlate")!=null,"new cinematic actual authored scene")
  var seq=app.layer.get_node_or_null("CosmologicalCrisisSequence")
- ck(seq!=null and seq.kettle_origin.texture!=null and seq.kettle_echo.texture!=null,"original kettle sprite and duplicate overlay")
+ ck(seq!=null and seq.boundary_origin.texture.resource_path.ends_with("alder-foundation.png") and seq.boundary_echo.texture.resource_path.ends_with("alder-foundation.png") and seq.get_node_or_null("FixedAddressMarker")!=null,"actual foundation and fixed address marker")
  if seq!=null:
-  seq.set_phase(.6);ck(seq.kettle_echo.modulate.a>.1,"manifestation animation advances")
+  seq.set_phase(.6);ck(seq.boundary_echo.modulate.a>.1,"manifestation animation advances")
   seq.finish_now();ck(seq.finished,"skip and reduced-motion final state settles")
  app.close_panel();await process_frame
  app.show_journal();await process_frame

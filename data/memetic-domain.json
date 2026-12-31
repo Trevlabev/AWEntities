@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "source": "LOCUS II maps/manifestations and VOX DOMINION, 0.143+0.144 local baseline",
+  "stages": [
+    {
+      "id": "approach",
+      "map": "relay_approach",
+      "title": "The Two Mileposts",
+      "objective": "Read the original marker and its double.",
+      "points": [
+        "chapter2-voice-approach-a",
+        "chapter2-voice-approach-b",
+        "chapter2-voice-approach-test"
+      ],
+      "receipts": [
+        "memetic_approach_a",
+        "memetic_approach_b",
+        "memetic_commit_approach"
+      ],
+      "readings": [
+        "The old enamel plate reads: RELAY 06 — TWO MILES. The mileage agrees with Theo’s map.",
+        "The second plate has the same rust scratches. Its distance reads ZERO. No post was moved into this verge."
+      ],
+      "correct": "The distance on the copied plate is false; the original station is still ahead.",
+      "wrong": "The station has been physically moved to the roadside.",
+      "feedback": "The copied address has detached from the ordinary route. Follow the known road, not the new number.",
+      "settled": "The second sign lifts out of the first and remains beside the road.",
+      "speaker": "RHEA",
+      "role": "rhea",
+      "dialogue": "That’s the same rust. It copied the sign, not the distance. We’re still going to the station; I’m not letting a sign decide where we are.",
+      "next": "relay_woods",
+      "appearance": "forest",
+      "correct_short": "TRUST THE ORIGINAL DISTANCE",
+      "wrong_short": "FOLLOW THE DUPLICATE"
+    },
+    {
+      "id": "woods",
+      "map": "relay_woods",
+      "title": "The Grove That Replies",
+      "objective": "Trace what the trees repeat against the recorded source.",
+      "points": [
+        "chapter2-voice-woods-a",
+        "chapter2-voice-woods-b",
+        "chapter2-voice-woods-test"
+      ],
+      "receipts": [
+        "memetic_woods_a",
+        "memetic_woods_b",
+        "memetic_commit_woods"
+      ],
+      "readings": [
+        "Lena’s recording contains a steady three-part call. The final breath falls after the last syllable.",
+        "The stones in the grove repeat the third syllable before the second. There is no speaker beyond the roots."
+      ],
+      "correct": "The grove is reorganizing a known phrase.",
+      "wrong": "There must be a person waiting in the trees.",
+      "feedback": "Use the original recording to separate the echo from an unseen speaker.",
+      "settled": "Three stone folds turn towards the call in sequence. The path no longer answers itself.",
+      "speaker": "VALE / COMMS",
+      "role": "vale",
+      "dialogue": "Oh! That’s articulation, not just an echo. The last syllable is taking the place of the second, and if we can hold the original sequence steady—right. Keep moving on the marked path. Let the voices answer each other.",
+      "next": "relay_studio",
+      "appearance": "forest",
+      "correct_short": "COMPARE THE KNOWN PHRASE",
+      "wrong_short": "SEARCH FOR THE SPEAKER"
+    },
+    {
+      "id": "studio",
+      "map": "relay_studio",
+      "title": "The Reply Before the Speaker",
+      "objective": "Test a neutral phrase against an independent transcript.",
+      "points": [
+        "chapter2-voice-studio-a",
+        "chapter2-voice-studio-b",
+        "chapter2-voice-studio-test"
+      ],
+      "receipts": [
+        "memetic_studio_a",
+        "memetic_studio_b",
+        "memetic_commit_studio"
+      ],
+      "readings": [
+        "The reel is motionless with its mains lead on the table. Its spool cannot receive the county signal.",
+        "The paper transcript reads: “The lamp is on.” The lamp is still dark. A blank line follows."
+      ],
+      "correct": "Read a different neutral sentence; compare the actual transcript.",
+      "wrong": "Repeat the printed sentence exactly to prove the prediction.",
+      "feedback": "Disagree with the predicted phrase to measure whether it is conditional.",
+      "settled": "The chair slides to an empty microphone; the reel turns, and the wall behind it opens onto a second room.",
+      "speaker": "VALE / COMMS",
+      "role": "vale",
+      "dialogue": "Oh! It has put our sentence into the past tense before we’ve spoken. We could compare the written record to a recording of a deliberately different sentence—wait. It’s opening a room. Rhea, take the recruit away from the microphone.",
+      "next": "relay_archive",
+      "appearance": "relay",
+      "correct_short": "SPEAK A DIFFERENT PHRASE",
+      "wrong_short": "REPEAT THE PRINTED PHRASE"
+    },
+    {
+      "id": "archive",
+      "map": "relay_archive",
+      "title": "Archive of Unspoken Things",
+      "objective": "Compare two incompatible endings to the same recorded warning.",
+      "points": [
+        "chapter2-voice-archive-a",
+        "chapter2-voice-archive-b",
+        "chapter2-voice-archive-test"
+      ],
+      "receipts": [
+        "memetic_archive_a",
+        "memetic_archive_b",
+        "memetic_commit_archive"
+      ],
+      "readings": [
+        "Tape A: “The crossing failed. I stayed on the bridge.” Its date and source match the first recording.",
+        "Tape B: “The crossing held. I waited on the ridge.” Same voice, timestamp and location. Different action."
+      ],
+      "correct": "Retain both readings; the outcome changes with the decision.",
+      "wrong": "Discard the tape that contradicts the incident report.",
+      "feedback": "Two incompatible records describe outcomes conditioned on the speaker’s choice. Keep both originals.",
+      "settled": "Tapes lift out of their slots, turn independently, and form two visibly separate sequences.",
+      "speaker": "LENA ORTIZ / COMMS",
+      "role": "lena",
+      "dialogue": "Keep both. Someone could have lived through either of those accounts. This is exactly why I don’t hand one recording to somebody who wants a clean answer.",
+      "next": "relay_chamber",
+      "appearance": "memetic",
+      "correct_short": "PRESERVE BOTH RECORDINGS",
+      "wrong_short": "DISCARD THE CONFLICTING TAPE"
+    },
+    {
+      "id": "chamber",
+      "map": "relay_chamber",
+      "title": "The Chamber of Separate Breath",
+      "objective": "Compare the visual indicators instead of trusting the same repeating voice.",
+      "points": [
+        "chapter2-voice-chamber-a",
+        "chapter2-voice-chamber-b",
+        "chapter2-voice-chamber-test"
+      ],
+      "receipts": [
+        "memetic_chamber_a",
+        "memetic_chamber_b",
+        "memetic_commit_chamber"
+      ],
+      "readings": [
+        "The receiver on the left answers at its own interval. It leads the signal by one breath.",
+        "The right receiver begins late and ends early. Their meters are separate, even when the recording sounds like one voice."
+      ],
+      "correct": "Allow the receivers to remain independent.",
+      "wrong": "Synchronize both receivers to the dominant voice.",
+      "feedback": "Independent intervals reveal the actual relationship. Unison hides the discrepancy.",
+      "settled": "Two folded stone walls move apart, exposing the previously obscured bridge.",
+      "speaker": "VALE / COMMS",
+      "role": "vale",
+      "dialogue": "Yes! Those meters disagree and neither one is broken. We can preserve the separation, measure the interval, and—hang on, they’re moving physically apart. Please wait until the bridge stops changing.",
+      "next": "relay_assembly",
+      "appearance": "memetic",
+      "correct_short": "KEEP THE INTERVALS SEPARATE",
+      "wrong_short": "SYNCHRONIZE THE RECEIVERS"
+    },
+    {
+      "id": "assembly",
+      "map": "relay_assembly",
+      "title": "An Audience Without a Speaker",
+      "objective": "Examine distinct responses before choosing whether to join the chorus.",
+      "points": [
+        "chapter2-voice-assembly-a",
+        "chapter2-voice-assembly-b",
+        "chapter2-voice-assembly-test"
+      ],
+      "receipts": [
+        "memetic_assembly_a",
+        "memetic_assembly_b",
+        "memetic_commit_assembly"
+      ],
+      "readings": [
+        "A chair faces the center from a different angle. A voice says: “I was not there.”",
+        "The other seats answer “WE WERE THERE” simultaneously. The original voice is still audible underneath."
+      ],
+      "correct": "Preserve the dissenting testimony.",
+      "wrong": "Confirm the loudest collective answer.",
+      "feedback": "Collective agreement is not independent evidence. Keep the dissenter audible.",
+      "settled": "The empty seats draw into a circle; one turns outwards, leaving an opening in the chorus.",
+      "speaker": "RHEA",
+      "role": "rhea",
+      "dialogue": "That one said no. It keeps saying no, every time the others talk over it. We’re leaving it room to speak.",
+      "next": "relay06_threshold",
+      "appearance": "memetic",
+      "correct_short": "PRESERVE THE DISSENTING VOICE",
+      "wrong_short": "CONFIRM THE COLLECTIVE"
+    },
+    {
+      "id": "threshold",
+      "map": "relay06_threshold",
+      "title": "Relay 06 / Independent Channel",
+      "objective": "Verify the transmitter is disconnected and choose a separate measurement.",
+      "points": [
+        "chapter2-voice-threshold-a",
+        "chapter2-voice-threshold-b",
+        "chapter2-voice-threshold-test"
+      ],
+      "receipts": [
+        "memetic_threshold_a",
+        "memetic_threshold_b",
+        "memetic_commit_threshold"
+      ],
+      "readings": [
+        "The copper feed stops at an open circuit. It carries no current into the relay.",
+        "A battery-powered monitor still receives a fragment of the warning. Its signal does not come through the relay’s copper feed."
+      ],
+      "correct": "Keep the independent monitor and leave the original feed open.",
+      "wrong": "Reconnect the municipal feed to strengthen the signal.",
+      "feedback": "Amplifying the original would reinforce the phenomenon. A separate channel lets us test it.",
+      "settled": "The copper terminal separates from its duplicate; the gate opens through the red stone.",
+      "speaker": "MERCER / COMMS",
+      "role": "officer",
+      "dialogue": "Leave the municipal feed open. If the thing wants us to reconnect it, that’s one more reason not to. You’ve got an independent line and a clear way out.",
+      "next": "relay_interior",
+      "appearance": "memetic",
+      "correct_short": "KEEP THE INDEPENDENT CHANNEL",
+      "wrong_short": "RECONNECT THE MUNICIPAL FEED"
+    },
+    {
+      "id": "interior",
+      "map": "relay_interior",
+      "title": "The Resonant Span",
+      "objective": "Look for the path that remains when a recorded prediction is contradicted.",
+      "points": [
+        "chapter2-voice-interior-a",
+        "chapter2-voice-interior-b",
+        "chapter2-voice-interior-test"
+      ],
+      "receipts": [
+        "memetic_interior_a",
+        "memetic_interior_b",
+        "memetic_commit_interior"
+      ],
+      "readings": [
+        "The left membrane tightens when the receiver announces a route that you have not taken.",
+        "The right membrane slackens when the second receiver records a different response. A platform is emerging underneath."
+      ],
+      "correct": "Choose the unpredicted route through the opening.",
+      "wrong": "Follow the route spoken by the dominant voice.",
+      "feedback": "The route exists because the imposed prediction is not fulfilled. Cross the stable opening.",
+      "settled": "The slate membranes unfold, the passage solidifies and the source voice falls silent for one breath.",
+      "speaker": "VALE / COMMS",
+      "role": "vale",
+      "dialogue": "It made a prediction and you broke it. The geometry changed. It wasn’t a message about the future at all—it was trying to make one. I’m right here. Stay with your partner.",
+      "next": "relay_gorge",
+      "appearance": "memetic",
+      "correct_short": "TAKE THE UNPREDICTED ROUTE",
+      "wrong_short": "FOLLOW THE DOMINANT VOICE"
+    }
+  ]
+}

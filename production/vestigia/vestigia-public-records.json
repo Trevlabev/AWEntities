@@ -191,6 +191,36 @@
       "map": "dark_lost_property",
       "gate": "lost_property",
       "asset": "keepsake-operations-field-report"
+    },
+    {
+      "id": "vestigia-meridian-alder-label",
+      "title": "Meridian field survey / Alder Basin",
+      "text": "Meridian has placed a passive boundary-survey recorder on the public verge, outside Elsie’s property.",
+      "map": "alder_town",
+      "gate": "meridian_alder",
+      "asset": "meridian-equipment-case",
+      "department": "External correspondence / field notice",
+      "public_body": "MERIDIAN APPLIED SYSTEMS — FIELD KIT AB-04. Public verge. Passive monitoring of boundary displacement, no physical intervention. Independent operator: Meridian. This equipment is not part of the Directorate survey. Theo reports he refused a proposal to retest the old residential threshold without the resident’s authorization. The label does not establish Meridian as the source of the anomaly."
+    },
+    {
+      "id": "vestigia-meridian-alder-pause",
+      "title": "Meridian survey suspension",
+      "text": "At Theo’s request, Rao confirmed that the Alder Basin unit has stopped acquiring measurements. Its case remains in place.",
+      "map": "alder_town",
+      "gate": "meridian_alder_pause",
+      "asset": "meridian-equipment-case",
+      "department": "Field operations / comparative study",
+      "public_body": "Kit AB-04 — ACQUISITION PAUSED. The resident did not authorize external testing of her property. The operator confirmed suspension for the current field survey; the status lamp is extinguished and no equipment was seized. This is not an agreement to remove Meridian from future research or grant the Directorate exclusive jurisdiction."
+    },
+    {
+      "id": "vestigia-meridian-ridge-label",
+      "title": "Meridian receiver survey / Broadcast Ridge",
+      "text": "Meridian placed a separate passive receiver on the ridge. It seeks a reference signal, not the source recording or the identity of its speaker.",
+      "map": "broadcast_ridge",
+      "gate": "meridian_ridge",
+      "asset": "meridian-equipment-case",
+      "department": "External correspondence / field notice",
+      "public_body": "MERIDIAN APPLIED SYSTEMS — FIELD KIT BR-06. Public ridge trail. Passive receiver and independent clock. No recording of private testimony is authorized. The station’s main relay has not been connected by this kit. Retain the label and compare technical readings with consent; a survey device at the ridge does not prove the source of the warning."
     }
   ],
   "packets": [

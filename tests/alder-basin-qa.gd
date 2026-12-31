@@ -33,7 +33,10 @@ func prepare(s,path:String,order:Array)->bool:
  if not action(s,"alder-assignment","accept",path):return false
  ck(s.g.ordinaryHours.phase=="idle","optional Ordinary Hours does not block chapter")
  if not action(s,"alder-assignment","depart",path):return false
- ck(s.g.map=="alder_town" and s.g.alderBasin.phase=="investigating","ordinary departure enters new region")
+ ck(s.g.map=="alder_square" and s.g.alderBasin.phase=="investigating","ordinary departure enters inhabited village center")
+ if not action(s,"alder-square-report","region_record",path):return false
+ if not action(s,"alder-square-theo","region_commit",path):return false
+ ck(door(s,"alder_town"),"native neighborhood route after county report")
  ck(not s.flag("alderHabitatOpen"),"orchard gate requires evidence and consultation")
  if not go(s,"alder-theo"):return false
  var snapshot=s.g.duplicate(true)
@@ -43,6 +46,10 @@ func prepare(s,path:String,order:Array)->bool:
   if not action(s,id,"record",path):return false
  if not action(s,"alder-theo","compare",path):return false
  ck(s.flag("alderHabitatOpen"),"record comparison opens ecological route")
+ ck(door(s,"alder_trail"),"actual woodland trail from town")
+ for id in ["alder-trail-a","alder-trail-b"]:
+  if not action(s,id,"region_record",path):return false
+ if not action(s,"alder-trail-test","region_commit",path):return false
  ck(door(s,"alder_habitat"),"native physical route to orchard")
  ck(go(s,"alder-guardian"),"guardian physically reachable")
  ck(not s.alder_action("alder-guardian","relocate",path).get("ok",false),"no displacement before independent marker")

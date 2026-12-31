@@ -964,7 +964,7 @@ func load_map():
 	shown_map=state.g.map
 	walk_active=false;walk_idle_time=0.0;walk_frame=0;staff_patrol_clock=0.0
 	field_specimens.clear();interstice_occupants.clear();interstice_roster_signature=""
-	if field_stage<0:camera.zoom=Vector2(1.68,1.68) if (state.g.map in ["road","clearing","expedition","listening_gorge","interstice","alder_town","alder_habitat","broadcast_ridge"] or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_")) else Vector2(2,2)
+	if field_stage<0:camera.zoom=Vector2(1.68,1.68) if (state.g.map in ["road","clearing","expedition","listening_gorge","interstice","alder_town","alder_habitat","alder_square","alder_trail","broadcast_ridge","switchback_village","relay_gorge"] or state.g.map in State.DeadAirChapter.Domain.MAPS or str(state.g.map).begins_with("astral") or str(state.g.map).begins_with("dark_")) else Vector2(2,2)
 	idle_field.clear()
 	var m_data=state.map_data()
 	var atmosphere=LivingAtmosphere.new();atmosphere.configure(art_profiles.get(state.g.map,{}),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion);world.add_child(atmosphere)
@@ -972,9 +972,11 @@ func load_map():
 	var composition=SpatialComposition.new();composition.configure(world,m_data,str(state.g.map),art_profiles.get(state.g.map,{}));world.add_child(composition);world.move_child(composition,world.get_node("FloorDetails").get_index())
 	preload("res://scripts/Materialis.gd").install(world,str(state.g.map))
 	preload("res://scripts/ShorelineFinish.gd").install(world,m_data,str(state.g.map))
+	if state.g.map in State.DeadAirChapter.Domain.MAPS:
+		var domain=preload("res://scripts/MemeticDomainField.gd").new();objects.add_child(domain);domain.configure(world,state,reduced_scene_motion)
 	SynthesisLightfield.install(world,str(state.g.map),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion)
 	wayfinding=FieldWayfinding.new();wayfinding.name="FieldWayfinding";world.add_child(wayfinding)
-	if state.g.map in ["road","clearing","listening_gorge","broadcast_ridge","alder_habitat","switchback_village","relay_gorge"]:
+	if state.g.map in ["road","clearing","listening_gorge","broadcast_ridge","alder_habitat","switchback_village","relay_approach","relay_woods","alder_square","alder_trail"]:
 		var weather=OutdoorWeather.new();weather.configure(world,m_data,reduced_scene_motion);world.add_child(weather);world.move_child(weather,objects.get_index())
 	if str(state.g.map).begins_with("astral"):
 		var architecture=AstralArchitecture.new();architecture.configure(m_data,reduced_scene_motion,str(state.g.map),art_profiles.get(state.g.map,{}).get("astral_void",[]));world.add_child(architecture);world.move_child(architecture,objects.get_index());architecture.set_stage(state.flag("astralWest"),state.flag("astralEast"),state.flag("astralFiled"))
@@ -1400,9 +1402,13 @@ func refresh_field_objects():
 	project_ordinary_hours(objects,points)
 	project_alder_basin(objects,points)
 	project_chapter2(objects,points)
+	var domain=objects.get_node_or_null("MemeticDomainField")
+	if domain:domain.refresh()
 	project_directorate_materials(objects)
 	InterferenceField.restore(world,state,interference_active_id)
 	MaterialisDamage.restore(world,state,interference_active_id)
+	preload("res://scripts/CrisisPhysicalProps.gd").restore(world,state,interference_active_id)
+	preload("res://scripts/AlderBoundaryField.gd").restore(world,state,interference_active_id)
 	if not world.has_node("VitalityField") and state.g.map in ["reception","lab","alder_habitat"]:
 		var vitality=preload("res://scripts/VitalityField.gd").new()
 		world.add_child(vitality);world.move_child(vitality,objects.get_index());vitality.configure(self,world,str(state.g.map),reduced_scene_motion)
@@ -7180,6 +7186,28 @@ func commit_ordinary_hours(id:String,action_id:String):
 		else:show_ordinary_hours_panel(next,str(result.message))
 	else:handle(result)
 
+# The authored Meridian kit remains a world-visible object. The status lamp
+# projects a native observation receipt instead of a separate animation state.
+func ensure_meridian_field_case(objects:Node2D,p:Dictionary)->Sprite2D:
+	var n=objects.get_node_or_null("Point_"+p.id) as Sprite2D
+	if n==null:
+		n=Sprite2D.new();n.name="Point_"+p.id;n.position=foot(Vector2i(p.x,p.y));n.set_meta("point",p);objects.add_child(n)
+		var marker=Polygon2D.new();marker.name="Marker_"+p.id;marker.position=n.position+Vector2(0,-31);marker.color=GOLD;marker.polygon=PackedVector2Array([Vector2(0,-3),Vector2(3,0),Vector2(0,3),Vector2(-3,0)]);objects.add_child(marker)
+	return n
+
+func project_meridian_field_case(n:Sprite2D,paused:bool):
+	if n==null:return
+	if not n.has_meta("meridian_field_case"):
+		n.texture=texture("meridian-equipment-case");n.region_enabled=false;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		n.scale=Vector2.ONE*minf(34.0/n.texture.get_width(),27.0/n.texture.get_height());n.offset=Vector2(0,-n.texture.get_height()*.5)
+		var seal=Sprite2D.new();seal.name="MeridianSeal";seal.texture=load("res://assets/ui/meridian/meridian-primary.png");seal.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		seal.position=Vector2(3,-80);seal.scale=Vector2.ONE*86.0/seal.texture.get_width();n.add_child(seal)
+		var lamp=Polygon2D.new();lamp.name="MeridianStatusLamp";lamp.position=Vector2(142,-78);lamp.polygon=PackedVector2Array([Vector2(-16,-5),Vector2(16,-5),Vector2(16,5),Vector2(-16,5)]);n.add_child(lamp)
+		n.set_meta("meridian_field_case",true)
+	var status=n.get_node_or_null("MeridianStatusLamp") as Polygon2D
+	if status!=null:status.color=Color("#353b3d") if paused else Color("#82cdbb")
+	n.set_meta("meridian_status","PAUSED" if paused else "PASSIVE MONITORING")
+
 func project_alder_basin(objects:Node2D,projected:Variant=null):
 	var dynamic=objects.get_node_or_null("Point_alder-assignment") as Sprite2D
 	var pts=(state.field_points() if projected==null else projected).filter(func(p):return str(p.id).begins_with("alder-"))
@@ -7194,9 +7222,11 @@ func project_alder_basin(objects:Node2D,projected:Variant=null):
 	for p in state.map_data().points:
 		if not str(p.id).begins_with("alder-"):continue
 		var n=objects.get_node_or_null("Point_"+p.id) as Sprite2D
+		if p.id=="alder-meridian-case" and p.id in ids:n=ensure_meridian_field_case(objects,p)
 		var mark=objects.get_node_or_null("Marker_"+p.id)
 		if n!=null:
 			n.visible=p.id in ids
+			if p.id=="alder-meridian-case" and n.visible:project_meridian_field_case(n,state.g.observations.has("vestigia-meridian-alder-pause"))
 			if p.id=="alder-guardian" and n.visible and not n.has_meta("alder_pose"):
 				configure_creature_pose(n,State.AlderBasin.GUARDIAN);n.set_meta("alder_pose",true)
 			if p.id in ["alder-theo","alder-resident"]:
@@ -7235,6 +7265,9 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 	if art==null and not pts.is_empty():art=texture(str(pts[0].asset))
 	if art!=null:
 		var view=image(layer,art,Vector2(20,46),Vector2(148,136));view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	if offer.has("meridian_status"):
+		var badge=image(layer,load("res://assets/ui/meridian/meridian-primary.png"),Vector2(22,47),Vector2(27,27));badge.name="MeridianFieldCaseEmblem";badge.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		var status=label(str(offer.meridian_status),Vector2(20,165),Vector2(148,14),10,Color("#b8c2cc") if offer.meridian_status=="PAUSED" else Color("#8ed6ae"));status.name="MeridianFieldCaseStatus";status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(status)
 	var sc=ScrollContainer.new();sc.position=Vector2(177,46);sc.size=Vector2(272,135);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var next_goal=State.DeadAirChapter.objective(state.g) if chapter2 else State.AlderBasin.objective(state.g)
 	var body=Label.new();body.text=feedback+"\n\nNEXT: "+next_goal if not feedback.is_empty() else str(offer.message);body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
@@ -7252,10 +7285,20 @@ func commit_alder_case(id:String,action_id:String):
 	var result=state.chapter2_action(id,action_id) if chapter2 else state.alder_action(id,action_id)
 	if not result.get("ok",false):show_alder_case(state.chapter2_offer(id) if chapter2 else state.alder_offer(id),str(result.get("message","Conditions changed.")));return
 	close_panel()
+	if not str(result.get("manifestation","")).is_empty():
+		var event=State.Interference.by_id(str(result.manifestation))
+		if not event.is_empty():refresh_hud();begin_interference(event,true);return
 	if previous!=state.g.map:
 		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
 	else:refresh_field_objects()
 	refresh_hud()
+	if action_id=="memetic_read":play_action_effect("acoustica-vox-broadcast",true)
+	if action_id=="memetic_commit":
+		var domain_row=State.DeadAirChapter.Domain.spec_for_point(id)
+		var source_cue="acoustica-vox-collapse" if str(domain_row.get("id")) in ["threshold","interior"] else "acoustica-vox-replication" if str(domain_row.get("id")) in ["approach","archive","assembly"] else "acoustica-vox-intrusion"
+		play_action_effect(source_cue)
+	if action_id=="memetic_commit" and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		busy=true;await get_tree().create_timer(1.42).timeout;busy=false
 	if result.kind=="dialogue" and not chapter2 and action_id=="return" and state.next_chapter_available("dead_air"):
 		show_pages(result.pages,func():next_chapter_scene("dead_air"));return
 	if result.kind=="dialogue" and chapter2 and action_id in ["sealed","anonymized"] and state.next_chapter_available("relay"):
@@ -7276,6 +7319,7 @@ func begin_interference(e:Dictionary,animate:bool):
 	interference_active_id=e.id;modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;held=Vector2i.ZERO;stick=Vector2i.ZERO
 	InterferenceField.restore(world,state,e.id)
 	if animate:
+		play_action_effect("acoustica-crisis-onset" if e.id=="INT-10" else "acoustica-crisis-incursion",e.id!="INT-10")
 		# Preserve the original Dark Place cue for Dark Place; use the
 		# newly recovered incident-specific recordings for cross-domain witnesses.
 		var cue={"INT-10":"rv_emergency","INT-11":"rv_truths","INT-12":"rv_master_clock"}.get(e.id,{"astral":"rv_foreign_geometry","dark":"rv_uninvited","pattern":"rv_pattern","threshold":"rv_two_places","displaced":"rv_wasnt_here","convergence":"rv_uninvited"}.get(e.domain,""))
@@ -7292,6 +7336,8 @@ func begin_interference(e:Dictionary,animate:bool):
 	layer.add_child(button("SKIP",Vector2(390,252),Vector2(82,26),func():interference_dialogue(e)))
 	interference_tween=create_tween()
 	InterferenceField.unfold(world,e,interference_tween)
+	preload("res://scripts/CrisisPhysicalProps.gd").unfold(world,state,str(e.id),interference_tween)
+	preload("res://scripts/AlderBoundaryField.gd").unfold(world,str(e.id),interference_tween)
 	if e.id=="INT-10" and is_instance_valid(camera):
 		interference_tween.parallel().tween_property(camera,"position",field_camera_target(InterferenceField.anchor(e)+Vector2(0,4)),.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if e.id=="INT-04":MaterialisDamage.unfold(world,state,interference_tween)
@@ -7308,6 +7354,7 @@ func begin_interference(e:Dictionary,animate:bool):
 	if witness:FieldPerformance.cue(witness,str(witness.get_meta("point").entity),"bleed",world_time)
 	interference_tween.finished.connect(func():
 		if interference_active_id!=e.id:return
+		play_action_effect("acoustica-crisis-collapse" if e.id=="INT-10" else "acoustica-crisis-reconcile",true)
 		var film={"INT-01":"interference-angle","INT-04":"interference-weather","INT-07":"interference-address"}.get(e.id,"")
 		if not str(film).is_empty():
 			clear(layer);layer=null
@@ -7318,6 +7365,8 @@ func interference_dialogue(e:Dictionary):
 	if interference_tween and interference_tween.is_valid():interference_tween.kill()
 	InterferenceField.restore(world,state)
 	MaterialisDamage.restore(world,state)
+	preload("res://scripts/CrisisPhysicalProps.gd").restore(world,state)
+	preload("res://scripts/AlderBoundaryField.gd").restore(world,state)
 	interference_duck=true
 	show_pages(Interference.pages(state,e),func():finish_interference(e))
 	if is_instance_valid(music):
@@ -7397,9 +7446,11 @@ func project_chapter2(objects:Node2D,projected:Variant=null):
 	for p in state.map_data().points:
 		if not str(p.id).begins_with("chapter2-"):continue
 		var n=objects.get_node_or_null("Point_"+p.id) as Sprite2D
+		if p.id=="chapter2-meridian-case" and p.id in ids:n=ensure_meridian_field_case(objects,p)
 		var mark=objects.get_node_or_null("Marker_"+p.id)
 		if n!=null:
 			n.visible=p.id in ids
+			if p.id=="chapter2-meridian-case" and n.visible:project_meridian_field_case(n,false)
 			if p.id in ["chapter2-isolate","chapter2-check","chapter2-tone","chapter2-receiver","chapter2-custody","chapter2-rest"]:
 				n.modulate.a=.49 if Vector2i(p.x,p.y)==Vector2i(state.g.x,state.g.y) else 1.0
 			if p.id=="chapter2-relay-route":

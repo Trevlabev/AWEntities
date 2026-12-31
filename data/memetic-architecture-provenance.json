@@ -1,0 +1,102 @@
+{
+  "source_master_sha256": "f292076db004a4976aac87622f9e55cbd90336b4ae7493af9c0e10285ea41da0",
+  "source": "Original GreenKappa Labs image-generated modular environment sheet, grounded in VOX Dominion donor artwork",
+  "assets": [
+    {
+      "id": "memetic-wall-bank",
+      "path": "assets/world/dressing/memetic-wall-bank.png",
+      "sha256": "903bbfd1d5db8ee03c40abd75588d5b482a3cd4a56a7d0131bb7f1989c7efe4b",
+      "dimensions": [
+        570,
+        449
+      ],
+      "source_crop": [
+        6,
+        45,
+        564,
+        482
+      ],
+      "alpha": true
+    },
+    {
+      "id": "memetic-portal",
+      "path": "assets/world/dressing/memetic-portal.png",
+      "sha256": "621ba510f67a85cd711d7f0866cfae5f85722c7d5b8a0d7e621669bbd0716eb1",
+      "dimensions": [
+        439,
+        489
+      ],
+      "source_crop": [
+        549,
+        7,
+        976,
+        484
+      ],
+      "alpha": true
+    },
+    {
+      "id": "memetic-escarpment",
+      "path": "assets/world/dressing/memetic-escarpment.png",
+      "sha256": "930182ea36bed3fea688ac0168f2c3e02663b79e01a76d41015193bb39785c4a",
+      "dimensions": [
+        536,
+        464
+      ],
+      "source_crop": [
+        1004,
+        37,
+        1528,
+        489
+      ],
+      "alpha": true
+    },
+    {
+      "id": "memetic-floor-slab",
+      "path": "assets/world/dressing/memetic-floor-slab.png",
+      "sha256": "7cf401e0cf8191ce1ea3d0643dd300bc7fb53200fc2e0583a5378c205909152a",
+      "dimensions": [
+        577,
+        419
+      ],
+      "source_crop": [
+        9,
+        582,
+        574,
+        989
+      ],
+      "alpha": true
+    },
+    {
+      "id": "memetic-reel-archive",
+      "path": "assets/world/dressing/memetic-reel-archive.png",
+      "sha256": "1fb36a761d5e78b988b4f2a5418db8b7f071617c2e6ac256281af543bdcc66a2",
+      "dimensions": [
+        467,
+        487
+      ],
+      "source_crop": [
+        528,
+        525,
+        983,
+        1000
+      ],
+      "alpha": true
+    },
+    {
+      "id": "memetic-choir-monument",
+      "path": "assets/world/dressing/memetic-choir-monument.png",
+      "sha256": "9e3feed741beeb0248c5164269bb6abb155fbf13aaa61929fb7b80623080c32d",
+      "dimensions": [
+        540,
+        478
+      ],
+      "source_crop": [
+        1003,
+        528,
+        1531,
+        994
+      ],
+      "alpha": true
+    }
+  ]
+}

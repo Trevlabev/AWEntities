@@ -53,9 +53,16 @@ func run():
   ck(s.chapter2_action("chapter2-relay-"+key,"relay_record","user://relay06-ui.json").ok,"record "+key)
  ck(point(s,"chapter2-relay-compare"),"walk village comparison")
  ck(s.chapter2_action("chapter2-relay-compare","relay_conditional","user://relay06-ui.json").ok,"verified observation")
- ck(door(s,"relay_gorge"),"walk actual bridge and gorge doorway")
+ for row in State.DeadAirChapter.Domain.content().stages:
+  ck(door(s,row.map),"walk actual Memetic route "+row.map)
+  for i in range(2):
+   ck(point(s,row.points[i]),"reach source "+row.points[i])
+   ck(s.chapter2_action(row.points[i],"memetic_read","user://relay06-ui.json").ok,"record source "+row.points[i])
+  ck(point(s,row.points[2]),"reach actual Memetic test")
+  ck(s.chapter2_action(row.points[2],"memetic_commit","user://relay06-ui.json").ok,"commit conditional relation")
+ ck(door(s,"relay_gorge"),"walk actual bridge and signal locus doorway")
  app.load_map();await process_frame
- ck(app.world.name=="Map_relay_gorge" and app.world.get_node_or_null("OutdoorTerrain")!=null,"native gorge and continuous terrain")
+ ck(app.world.name=="Map_relay_gorge" and app.world.get_node_or_null("ContinuousFloor")!=null and app.world.get_node_or_null("OutdoorTerrain")==null,"native distinct Memetic core environment")
  for asset in ["recorder","morrowcall"]:
   var obj=app.world.get_node_or_null("Objects/Point_chapter2-relay-"+asset)
   ck(obj!=null and obj.texture.resource_path.contains("vox-") if asset=="recorder" else obj!=null and obj.texture.resource_path.contains("morrowcall-soloist"),"real rendered prop "+asset)

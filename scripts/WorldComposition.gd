@@ -17,6 +17,7 @@ static func family(id:String)->String:
 static func route_key(id:String,dest:String)->String:
 	return str(EXTERNAL.get(id,{}).get(dest,""))
 static func orientation_for(id:String,d:Dictionary,m:Dictionary)->String:
+	if id in ["relay_archive","relay_chamber","relay_assembly","relay06_threshold","relay_interior","relay_gorge"]:return "memetic"
 	if id.begins_with("astral"):return "astral"
 	if id.begins_with("dark_"):return "dark"
 	if not route_key(id,str(d.to)).is_empty():return "outdoor"
@@ -28,6 +29,7 @@ static func threshold_texture(meta:Dictionary,open:bool)->Texture2D:
 		if meta.has("landmark"):return load(ROOT+str(meta.landmark)+".png")
 		return load(ROOT+"route-"+str(meta.route)+"-v2.png")
 	if meta.get("astral_heart_gate",false):return load(ROOT+"astral-threshold-painterly.png")
+	if str(meta.direction)=="memetic":return load(ROOT+("memetic-portal.png" if open else "vox-fold-dormant.png"))
 	if str(meta.direction)=="astral":return load(ROOT+"astral-threshold-painterly.png") if open else load(ROOT+"astral-beacon-real.png")
 	if str(meta.direction)=="dark":
 		if meta.get("dark_arch",false):return load(ROOT+"dark-underpass-arch.png")
@@ -108,10 +110,12 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 			caption.size=Vector2(116,14)
 			caption.z_index=3
 			caption.add_theme_font_size_override("font_size",8)
+		if caption and direction=="memetic":
+			caption.clip_text=true;caption.position=Vector2(10 if int(d.x)<int(m.width)/2 else float(m.width)*CELL-126,portal.position.y+2);caption.size=Vector2(116,14);caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.z_index=3
 		if caption and direction=="outdoor":caption.hide() # wordmark printed on the roadside sign itself
 		if caption and recessed and direction=="south" and not id.begins_with("guest"):
 			caption.position=portal.position+Vector2(-43,-31);caption.clip_text=true;caption.size=Vector2(86,14);caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.z_index=3
-		if caption and not integrated and not recessed and direction not in ["outdoor","astral","dark"] and id!="hall" and not id.begins_with("guest"):
+		if caption and not integrated and not recessed and direction not in ["outdoor","astral","dark","memetic"] and id!="hall" and not id.begins_with("guest"):
 			caption.position=portal.position+Vector2(-42,2);caption.clip_text=true;caption.size=Vector2(84,14)
 	if id=="guest04":
 		chapter_prop(objects,"ClueTable_story-guest-four-card","writing-bureau",49)
@@ -295,7 +299,7 @@ func gap(y:int,x:int)->bool:
 		if orientation_for(region,d,area)=="east" and x==int(area.width)-1 and absi(y-int(d.y))==0:return true
 	return false
 func _draw():
-	if area.is_empty() or region.begins_with("astral") or region.begins_with("dark_") or region=="expedition" or region in ["road","clearing","listening_gorge","alder_town","alder_habitat"]:return
+	if area.is_empty() or region.begins_with("astral") or region.begins_with("dark_") or region=="expedition" or region in ["road","clearing","listening_gorge","alder_town","alder_habitat","alder_square","alder_trail","broadcast_ridge","switchback_village","relay_approach","relay_woods","relay_studio","relay_archive","relay_chamber","relay_assembly","relay06_threshold","relay_interior","relay_gorge"]:return
 	var w=float(area.width)*CELL;var h=float(area.height)*CELL
 	var warm=theme_family=="motel"
 	var dark=Color("#1a1e1e") if warm else Color("#151e22")

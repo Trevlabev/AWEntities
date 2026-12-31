@@ -2511,36 +2511,11 @@
     "floor": ""
   },
   "relay_gorge": {
-    "label": "RELAY 06 / LISTENING GORGE",
-    "ink": "#b9b5a4",
-    "tint": "#777f88",
+    "label": "SIGNAL LOCUS",
+    "ink": "#e4a18e",
+    "tint": "#987374",
     "walls": [],
-    "dressing": [
-      [
-        "vox-fold-dormant",
-        16,
-        8,
-        60
-      ],
-      [
-        "vox-fold-open",
-        17,
-        18,
-        66
-      ],
-      [
-        "vox-bridge-module",
-        18,
-        10,
-        48
-      ],
-      [
-        "vox-receiver-rack",
-        31,
-        6,
-        40
-      ]
-    ],
+    "dressing": [],
     "zones": [],
     "lights": [
       [
@@ -2556,8 +2531,200 @@
         18
       ]
     ],
+    "atmosphere": "quiet",
+    "battle": "resonant-interior",
+    "floor": "memetic-locus"
+  },
+  "relay_approach": {
+    "label": "THE TWO MILEPOSTS",
+    "ink": "#9ea69e",
+    "tint": "#8a8677",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [
+      [
+        6,
+        10
+      ],
+      [
+        23,
+        8
+      ]
+    ],
     "atmosphere": "mist",
     "battle": "resonant-interior",
+    "floor": "memetic-approach"
+  },
+  "relay_woods": {
+    "label": "THE GROVE THAT REPLIES",
+    "ink": "#9ea69e",
+    "tint": "#8a8677",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [
+      [
+        10,
+        6
+      ],
+      [
+        28,
+        16
+      ]
+    ],
+    "atmosphere": "mist",
+    "battle": "resonant-interior",
+    "floor": "memetic-woods"
+  },
+  "relay_studio": {
+    "label": "THE REPLY BEFORE THE SPEAKER",
+    "ink": "#e4a18e",
+    "tint": "#987374",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [
+      [
+        8,
+        6
+      ],
+      [
+        21,
+        9
+      ]
+    ],
+    "atmosphere": "quiet",
+    "battle": "resonant-interior",
+    "floor": "memetic-studio"
+  },
+  "relay_archive": {
+    "label": "ARCHIVE OF UNSPOKEN THINGS",
+    "ink": "#e4a18e",
+    "tint": "#987374",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [
+      [
+        9,
+        7
+      ],
+      [
+        27,
+        12
+      ]
+    ],
+    "atmosphere": "quiet",
+    "battle": "resonant-interior",
+    "floor": "memetic-archive"
+  },
+  "relay_chamber": {
+    "label": "THE CHAMBER OF SEPARATE BREATH",
+    "ink": "#e4a18e",
+    "tint": "#987374",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [
+      [
+        11,
+        6
+      ],
+      [
+        25,
+        11
+      ]
+    ],
+    "atmosphere": "quiet",
+    "battle": "resonant-interior",
+    "floor": "memetic-chamber"
+  },
+  "relay_assembly": {
+    "label": "AN AUDIENCE WITHOUT A SPEAKER",
+    "ink": "#e4a18e",
+    "tint": "#987374",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [
+      [
+        13,
+        5
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "atmosphere": "quiet",
+    "battle": "resonant-interior",
+    "floor": "memetic-assembly"
+  },
+  "relay06_threshold": {
+    "label": "RELAY 06 / INDEPENDENT CHANNEL",
+    "ink": "#e4a18e",
+    "tint": "#987374",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [
+      [
+        9,
+        6
+      ],
+      [
+        23,
+        9
+      ]
+    ],
+    "atmosphere": "quiet",
+    "battle": "resonant-interior",
+    "floor": "memetic-threshold"
+  },
+  "relay_interior": {
+    "label": "THE RESONANT SPAN",
+    "ink": "#e4a18e",
+    "tint": "#987374",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [
+      [
+        10,
+        7
+      ],
+      [
+        29,
+        12
+      ]
+    ],
+    "atmosphere": "quiet",
+    "battle": "resonant-interior",
+    "floor": "memetic-interior"
+  },
+  "alder_square": {
+    "label": "ALDER BASIN / VILLAGE CENTER",
+    "ink": "#d1c39b",
+    "tint": "#827d70",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [],
+    "atmosphere": "mist",
+    "battle": "alder-basin",
+    "floor": ""
+  },
+  "alder_trail": {
+    "label": "ALDER BASIN / SURVEY TRAIL",
+    "ink": "#c7bba0",
+    "tint": "#827d70",
+    "walls": [],
+    "dressing": [],
+    "zones": [],
+    "lights": [],
+    "atmosphere": "mist",
+    "battle": "alder-basin",
     "floor": ""
   }
 }

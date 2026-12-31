@@ -26,8 +26,8 @@ var date:Label
 var bridge:TextureRect
 var independent_film:VideoStreamPlayer
 var retained_film:VideoStreamPlayer
-var kettle_origin:TextureRect
-var kettle_echo:TextureRect
+var boundary_origin:TextureRect
+var boundary_echo:TextureRect
 var reduction=false
 const GOLD=Color("#d7b87b")
 const PAPER=Color("#eef0e9")
@@ -119,14 +119,15 @@ func configure(which:String,subject:String,reduced:bool):
    status_text=text_box("Comparing with the independent marker…",Vector2(14,194),Vector2(450,16),11,PAPER)
   "alder":
    var orchard=art("res://assets/cinematic/illustrations/alder-orchard.webp",Vector2(0,0),Vector2(480,288));orchard.name="OrchardBoundaryPlate";orchard.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED;orchard.clip_contents=true
-   kettle_origin=art("res://assets/world/dressing/alder-kettle.png",Vector2(82,136),Vector2(43,49));kettle_origin.name="OriginalHouseholdObject"
-   kettle_echo=art("res://assets/world/dressing/alder-kettle.png",Vector2(324,138),Vector2(39,45));kettle_echo.name="ObservedEcho"
+   boundary_origin=art("res://assets/world/dressing/alder-foundation.png",Vector2(40,92),Vector2(150,100));boundary_origin.name="OriginalFoundation"
+   boundary_echo=art("res://assets/world/dressing/alder-foundation.png",Vector2(290,92),Vector2(150,100));boundary_echo.name="DisplacedFoundation"
+   var marker=art("res://assets/world/dressing/alder-address-mailbox.png",Vector2(260,125),Vector2(27,44));marker.name="FixedAddressMarker"
    block(Vector2.ZERO,Vector2(480,23),Color("#14211be8"))
    text_box("ALDER BASIN / ORCHARD BOUNDARY",Vector2(12,4),Vector2(453,16),12,GOLD)
    left_note=card(Vector2(17,38),Vector2(189,38),"FORMER ADDRESS","Original threshold",GOLD)
    right_note=card(Vector2(276,38),Vector2(188,38),"INDEPENDENT MARKER","Stable reference",COOL)
    block(Vector2(9,197),Vector2(462,19),Color("#10171be2"))
-   status_text=text_box("Trace the returning object's relation…",Vector2(14,199),Vector2(450,17),12,PAPER)
+   status_text=text_box("Compare the foundation with fixed survey coordinates…",Vector2(14,199),Vector2(450,17),12,PAPER)
    result_note=card(Vector2(13,219),Vector2(454,34),"FIELD OBSERVATION","The guardian responds to a stable boundary.",GOLD)
   "time":
    var backdrop=art("res://assets/cinematic/illustrations/crisis-record-printer.webp",Vector2(0,0),Vector2(480,270));backdrop.modulate=Color(.58,.58,.60,1)
@@ -161,10 +162,10 @@ func set_phase(v:float):
   if phase>.68:status_text.text="Original record preserved. Do not correct the date." if stage=="time" else "Boundary stable. Observe before acting." if stage=="office" else "Both readings retained. Do not discard the disagreement."
   elif phase>.29:status_text.text="Compared with present date…" if stage=="time" else "Second reading persists. Rechecking…"
  if stage=="alder":
-  if is_instance_valid(kettle_origin):kettle_origin.modulate.a=1.0-.27*smoothstep(.4,.83,phase)
-  if is_instance_valid(kettle_echo):
+  if is_instance_valid(boundary_origin):boundary_origin.modulate.a=1.0-.27*smoothstep(.4,.83,phase)
+  if is_instance_valid(boundary_echo):
    var echo=smoothstep(.29,.59,phase)*(1.0-.8*smoothstep(.75,1.0,phase))
-   kettle_echo.modulate=Color(.68,.94,.85,clampf(echo,0.0,1.0));kettle_echo.position.y=138.0-3.0*sin(phase*PI)
+   boundary_echo.modulate=Color(.68,.94,.85,clampf(echo,0.0,1.0));boundary_echo.position.y=92.0-3.0*sin(phase*PI)
   if is_instance_valid(status_text):status_text.text="Reference remains stable. The return relation changes." if phase>.69 else "A second trace is resolving at the independent marker…" if phase>.32 else "Comparing the former threshold with the survey marker…"
  if is_instance_valid(record):record.position.y=31.0+lerpf(24.0,0.0,smoothstep(.0,.45,phase))
  if is_instance_valid(date):date.modulate.a=smoothstep(.43,.65,phase)

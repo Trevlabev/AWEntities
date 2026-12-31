@@ -1,5 +1,5 @@
 {
-  "scope": "current Episode Zero only; Sorel art private future campaign concept",
+  "scope": "Episode Zero and existing Chapters I–II; Sorel art remains private future campaign concept",
   "files": [
     "assets/music/vestigia_staff.ogg",
     "assets/music/vestigia_method.ogg",
@@ -18,8 +18,15 @@
     "assets/cinematic/portraits/expressions/rao-relieved.webp",
     "assets/cinematic/portraits/expressions/rao-skeptical.webp",
     "assets/cinematic/portraits/expressions/rao-focused.webp",
-    "assets/cinematic/portraits/expressions/rao-concern.webp"
+    "assets/cinematic/portraits/expressions/rao-concern.webp",
+    "assets/world/dressing/meridian-equipment-case.png"
   ],
   "visual_source_archive": "ICONOGRAPHIA first batch; SOREL-DIVERGENCE private archive",
-  "music_source": "Wave IV qualified audio private archive; future six kept private"
+  "music_source": "Wave IV qualified audio private archive; future six kept private",
+  "field_case_source": {
+    "archive": "ICONOGRAPHIA-MATERIALIS-III-WAVE1.zip",
+    "member": "runtime/meridian-equipment-case.png",
+    "sha256": "e0a5a23abdbd86b74e9fa98ee1d2da3f9a418041db856a6ae87296a351bbd838",
+    "usage": "Alder Basin and Broadcast Ridge; original image unchanged; native emblem and status lamp"
+  }
 }

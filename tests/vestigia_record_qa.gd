@@ -62,6 +62,6 @@ func run():
  s=fixture("right-of-return-full");collect(s)
  ck(door(s,"lab"),"actual post-epilogue lab revisit");collect(s)
  ck(door(s,"operations"),"actual return to operations");ck(door(s,"road"),"actual road revisit");ck(door(s,"motel"),"actual motel revisit after crisis");collect(s)
- var missing=State.VESTIGIA_RECORDS.keys().filter(func(id):return not seen.has(id));print("MISSING ",missing)
+ var missing=State.VESTIGIA_RECORDS.keys().filter(func(id):return str(id).begins_with("vestigia-vst-") and not seen.has(id));print("MISSING ORIGINAL PACKET RECORDS ",missing)
  ck(seen.size()==24,"all 24 canonical authored public records accessed through actual game routes")
  print("VESTIGIA RECORDS ",checks," checks / ",fails," failures");quit(1 if fails else 0)

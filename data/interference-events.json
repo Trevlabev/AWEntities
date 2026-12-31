@@ -445,22 +445,20 @@
     "collision_policy": "unchanged",
     "asset_key": "displaced",
     "visual": [
-      "0–1.5s: pavement edge draws an impossible room corner",
-      "1.5–4s: faded domestic floorboards and fragment of baseboard appear from the soil",
-      "4–6s: porch tile and door-number blank settle with no house",
-      "6–7.5s: the absent walls fade; material traces remain"
+      "The disused foundation separates into an original slab and a second displaced porch fragment. A mailbox with no address number emerges next to it.",
+      "The two incompatible residence traces remain where they settled."
     ],
-    "residue": "Small domestic floor strip and blank address plate; not a restored building or private record.",
+    "residue": "A physically displaced porch fragment and unaddressed mailbox persist; no additional resident or route is inferred.",
     "first": [
       {
         "speaker": "Rhea",
-        "text": "That looks like a room. But there's no house there.",
+        "text": "That’s the edge of a porch. It’s not a picture, it’s sitting on the ground twice. If that happened to her actual house, how would she know which door to open?",
         "portrait": "alert",
         "gesture": "half-step forward then checks herself"
       },
       {
         "speaker": "Rhea",
-        "text": "We already have her permission to investigate, not to decide what belongs to her. Let's show her the change before we make any promises.",
+        "text": "We can show Elsie both readings without asking her to walk into the wrong home. The physical reference has to come first.",
         "portrait": "resolved",
         "gesture": "checks partner and maintains exit sightline"
       },
@@ -508,22 +506,20 @@
     "collision_policy": "unchanged",
     "asset_key": "threshold",
     "visual": [
-      "0–1.5s: a line of dry leaves turns in place",
-      "1.5–4s: contrasting orchard soil texture slides into a geometric boundary; roots rise shallowly",
-      "4–6s: two textures stabilise side by side and a root relief settles",
-      "6–7.5s: wind normalizes; local boundary remains"
+      "The old root system splits into two visible alignments. One follows the unstable property boundary; another remains keyed to the original survey marker.",
+      "Both edges persist after the marker test."
     ],
     "residue": "Two soil textures joined by a shallow warped root trace, never competing with relocation marker.",
     "first": [
       {
         "speaker": "Rhea",
-        "text": "The boundary shifted without the marker moving. Okay. I hate that.",
+        "text": "Those roots moved. One set is growing along a boundary the orchard hasn't had for years. The guardian is watching both of them.",
         "portrait": "alert",
         "gesture": "half-step forward then checks herself"
       },
       {
         "speaker": "Rhea",
-        "text": "But the guardian hasn't moved. We should watch its response, not assume it needs our intervention.",
+        "text": "It still recognizes the independent marker. If we can stabilize one relationship, we may stop the other one from pushing into the street.",
         "portrait": "resolved",
         "gesture": "checks partner and maintains exit sightline"
       },
@@ -629,68 +625,84 @@
       "returnSpine.dark_exit"
     ],
     "anchor": "open aisle next to the return record; nonblocking",
-    "seconds": 3.5,
+    "seconds": 5.0,
     "collision_policy": "unchanged",
     "asset_key": "astral",
     "visual": [
-      "Wet station paving seeps into the aisle, its seams turning into fractured gold-black mineral lines.",
-      "The two materials remain together after the light settles. The aisle is still traversable."
+      "The nearest terminal bank folds into black-gold mineral ribs. Another fills with standing water without any inlet; the opposite terminal fractures. The aisle retains the station paving and Astral seams.",
+      "The case-file rack behind the staff positions twists as papers lift. Local services remain independently available. The equipment and floor do not revert after the pulse.",
+      "The county survey telephone reports the same time-displaced event at a distant inhabited site. This is no longer contained inside the Directorate."
     ],
-    "residue": "Fractured gold-inlaid paving with a red seam. The aisle remains traversable.",
+    "residue": "Original physical terminals retain divergent Astral, water-damaged and fractured states; one archive rack remains spatially displaced. The floor retains two domains. The aisle remains traversable and the independent service desk remains operational.",
     "first": [
       {
         "speaker": "Vale",
-        "text": "Oh—the paving is wet station stone, and those gold-black seams are Astral. Both here. Wait! Hands off. Is your partner all right?",
-        "portrait": "startled",
+        "text": "Oh! The terminals were identical a second ago! This one's folding; that one's full of water. We've got two material configurations developing at the same time, on the same circuit. If the circuit is shared, the independent variable must be—wait. Is anyone still at those desks?",
+        "portrait": "delighted",
         "gesture": "witness",
+        "vitalityBeat": "delight",
         "manifestationBeat": "realization"
       },
       {
-        "speaker": "Rhea",
-        "text": "June. Look at me, not the floor. We can move away. You don't have to prove anything.",
+        "speaker": "Mercer",
+        "text": "Step away from the equipment. June, you and Rhea take the clear side of the aisle. Nobody tries to rescue a file. I've still got the independent line.",
         "portrait": "focused",
         "gesture": "witness",
-        "manifestationBeat": "worried"
+        "manifestationBeat": "command"
       },
       {
         "speaker": "June",
-        "text": "Rain. I can hear it under the floor. I'm here, not on that platform. I'm not going back. But I can tell you what I hear.",
+        "text": "The rain sounds exactly like the platform. But the terminal over there is doing something completely different. Neither one has a door. They can reach us here.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "resolute"
       },
       {
+        "speaker": "Rhea",
+        "text": "You’re here, June. We got you out. Whatever this is, we're not sending you back. Mercer, can we clear the rest of the building?",
+        "portrait": "focused",
+        "gesture": "witness",
+        "manifestationBeat": "worried"
+      },
+      {
         "speaker": "Mercer",
-        "text": "Clear the aisle. Keep both exits open. Nobody walks across that patch to see what happens.",
+        "text": "I've got calls coming in from two county survey teams. A front step is where a house no longer stands. A receiver has announced a repair for tomorrow. The reports aren't from our equipment.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "command"
       },
       {
         "speaker": "Vale",
-        "vitalityBeat": "speculation",
-        "text": "A room that shouldn't exist. Two destinations. A record from tomorrow. And now two surfaces are here without a doorway opening. We need independent observations outside this building.",
-        "portrait": "focused",
+        "text": "So it's not the Switch doing it. Or at least not only the Switch. Three independent locations, three different effects. We need to work out whether they’re responding to one another before another person gets caught between them.",
+        "portrait": "animated",
         "gesture": "witness",
+        "vitalityBeat": "speculation",
         "manifestationBeat": "curious"
       },
       {
         "speaker": "Rao",
-        "text": "That changed while we were talking. Send the original readings. Meridian will run an independent comparison with or without your permission.",
+        "text": "Meridian received the same county reports before your internal alert. You could have let us run a controlled comparison. Now you have an uncontrolled one. Give us direct access to your apparatus or we'll use our own measurements.",
         "portrait": "focused",
         "gesture": "witness",
         "vitalityBeat": "disagreement"
+      },
+      {
+        "speaker": "Mercer",
+        "text": "You're not getting access while we're evacuating. We will keep the field teams informed. Recruit, when they're safe, we're going out there. This is not going to stay behind a locked door.",
+        "portrait": "focused",
+        "gesture": "witness",
+        "manifestationBeat": "command"
       }
     ],
     "later": [
       {
         "speaker": "Vale",
-        "text": "The floor didn't revert. Astral stone and wet station paving are both in Operations. The independent readings agree. We can measure it, but that doesn't make it safe.",
+        "text": "The terminal banks still disagree, and the wet paving hasn’t dried. Those independent county reports establish that the phenomenon isn't confined to this building. Our working model has to change.",
         "portrait": "focused",
         "gesture": "witness"
       }
     ],
-    "record": "Independent observations establish coexisting dimensional material. Cause unresolved.",
+    "record": "Witnessed concurrent physical transformation of separate terminal banks, the evidence rack and the Operations aisle. Independent regional reports suggest wider cross-domain instability; mechanism unverified.",
     "ecology": "Partners respond to the moving boundary without new encounters.",
     "audio": "quiet metallic fracture and rain resonance",
     "qualification": "native local persistent candidate"

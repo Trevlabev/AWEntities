@@ -1,7 +1,8 @@
 extends RefCounted
 ## Chapter One / Ordinary Things. Presentation and legal-state validation only.
 ## State.gd owns every mutation; no new save store or detached combat rules.
-const MAPS=["alder_town","alder_habitat"]
+const Region=preload("res://scripts/AlderRegion.gd")
+const MAPS=["alder_town","alder_habitat"]+Region.MAPS
 const PHASES=["idle","accepted","investigating","surveying","resolved","closed"]
 const GUARDIAN="AWE-023"
 const RECORDS=["receipt","old_address","current_address"]
@@ -30,7 +31,8 @@ static func valid(g:Dictionary)->bool:
  if c.consent and not c.resident:return false
  if c.theo and not (c.consent and c.records.size()==3):return false
  if n>=3 and not c.theo:return false
- if str(g.get("map",""))=="alder_habitat" and n<3:return false
+ if str(g.get("map","")) in ["alder_habitat","alder_trail"] and n<3:return false
+ if not Region.valid(g):return false
  if n<3 and (c.marker or c.response or c.rhea):return false
  if c.response and not c.marker:return false
  if c.rhea and not c.response:return false
@@ -47,6 +49,8 @@ static func available(state,id:String)->bool:
  var c=state.g.alderBasin
  if id==START.id:return state.g.map=="operations"
  if not admitted(state.g):return false
+ if id in Region.POINTS:return Region.available(state.g,id)
+ if id=="alder-meridian-case":return state.g.map=="alder_town" and c.phase in ["investigating","surveying","resolved","closed"]
  if id in ["alder-resident","alder-theo","alder-receipt","alder-old-address","alder-current-address","alder-rhea","alder-rest"]:return true
  if id=="alder-marker":return c.phase in ["surveying","resolved","closed"]
  if id=="alder-guardian":return c.phase=="surveying"
@@ -63,6 +67,7 @@ static func points(state,occupied:Array)->Array:
 static func objective(g:Dictionary)->String:
  var c=g.alderBasin
  var map_id=str(g.map)
+ if map_id in Region.MAPS:return Region.objective(g)
  match c.phase:
   "idle":return "Field Operations: review the Alder Basin assignment."
   "accepted":return "Depart from Field Operations for Alder Basin."
@@ -93,6 +98,7 @@ static func target_ids(g:Dictionary)->Array:
   "resolved":return ["alder-resident"]
  return []
 static func guide(state)->Array:
+ if state.g.map in Region.MAPS:return Region.guide(state)
  var ids=target_ids(state.g)
  var result=[]
  for p in state.field_points():
@@ -100,7 +106,7 @@ static func guide(state)->Array:
  if not result.is_empty():return result
  var current=str(state.g.map)
  var next=""
- if current=="alder_town" and state.g.alderBasin.phase=="surveying":next="alder_habitat"
+ if current=="alder_town" and state.g.alderBasin.phase=="surveying":next="alder_trail"
  elif current=="alder_habitat" and state.g.alderBasin.phase=="resolved":next="alder_town"
  elif current=="reception":next="orientation"
  elif current=="orientation":next="lab"

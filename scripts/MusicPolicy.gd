@@ -26,22 +26,26 @@ static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
 		if map_id=="reception":return "rv_administrative"
 	var alder=str(flags.get("alderPhase","idle"))
 	if alder!="idle":
-		if map_id=="alder_town":return "rv_alder" if alder=="closed" else "rv_leave_behind" if flags.get("alderConsent",false) else "alder_basin"
-		if map_id=="alder_habitat" and alder!="closed":return "rv_underbrush"
+		if map_id in ["alder_town","alder_square"]:return "rv_alder" if alder=="closed" else "rv_leave_behind" if flags.get("alderConsent",false) else "alder_basin"
+		if map_id in ["alder_habitat","alder_trail"] and alder!="closed":return "rv_underbrush"
 	var dead_air=str(flags.get("deadAirPhase","idle"))
 	if dead_air not in ["idle","closed"] or flags.get("relayActive",false):
 		if map_id in ["broadcast_ridge","switchback_village"]:return "rv_listening"
-		if map_id in ["broadcast_station","relay_gorge"]:return "rv_stations"
+		if map_id in ["relay_archive","relay_chamber","relay_assembly","relay06_threshold","relay_interior","relay_gorge"]:return "rv_dead_air"
+		if map_id in ["broadcast_station","relay_studio"]:return "rv_stations"
+		if map_id in ["relay_approach","relay_woods"]:return "rv_dead_air"
 	if flags.get("interferenceResidue",false) and flags.get("interferenceAudioAvailable",false):return "rv_residual"
 	match map_id:
 		"interstice":return "interstice"
 		"listening_gorge":return "rv_listening"
 		"reception","orientation","operations","expedition":return "hq"
 		"lab":return "hq" if has_partner else "starter"
-		"alder_town":return "rv_alder" if flags.get("alderPhase","")=="closed" else "rv_leave_behind" if flags.get("alderConsent",false) else "alder_basin"
-		"alder_habitat":return "rv_underbrush"
+		"alder_town","alder_square":return "rv_alder" if flags.get("alderPhase","")=="closed" else "rv_leave_behind" if flags.get("alderConsent",false) else "alder_basin"
+		"alder_habitat","alder_trail":return "rv_underbrush"
 		"broadcast_ridge","switchback_village":return "rv_listening"
-		"relay_gorge":return "rv_stations"
+		"relay_archive","relay_chamber","relay_assembly","relay06_threshold","relay_interior","relay_gorge":return "rv_dead_air"
+		"relay_approach","relay_woods":return "rv_listening"
+		"relay_studio":return "rv_stations"
 		"broadcast_station":return "rv_stations"
 		"archive":return "research"
 		"annex":return "architecture"

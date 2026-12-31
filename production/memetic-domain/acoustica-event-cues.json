@@ -1,0 +1,133 @@
+{
+  "source": "user-origin RESONANCE VII ACOUSTICA; actual qualified source bytes; local runtime qualification, human listening pending",
+  "cues": [
+    {
+      "cue": "acoustica-crisis-onset",
+      "source_id": "ontological_fracture_onset_1",
+      "source_member": "ACOUSTICA/audio/reality_bleed_events/ontological_fracture_onset_1.wav",
+      "sha256": "0ecc0230a84b93c5c8462d3dcd79b98aa87e3743532b2ed2366fb2a31708c0de",
+      "seconds": 1.605,
+      "peak_dbfs": -4.0,
+      "rms_dbfs": -17.01,
+      "source": {
+        "archive": "Ontological Fracture_stems.zip",
+        "member": "other.m4a",
+        "start_sample": 1493520,
+        "end_sample_exclusive": 1570560,
+        "decode_rate": 48000
+      }
+    },
+    {
+      "cue": "acoustica-crisis-incursion",
+      "source_id": "ontological_fracture_incursion_1",
+      "source_member": "ACOUSTICA/audio/reality_bleed_events/ontological_fracture_incursion_1.wav",
+      "sha256": "925d0eb05ccacb1bfff501f4c2be652889c21bdbd49728efcdd31857aa5d7473",
+      "seconds": 1.845,
+      "peak_dbfs": -4.0,
+      "rms_dbfs": -21.44,
+      "source": {
+        "archive": "Ontological Fracture_stems.zip",
+        "member": "other.m4a",
+        "start_sample": 2813520,
+        "end_sample_exclusive": 2890560,
+        "decode_rate": 48000
+      }
+    },
+    {
+      "cue": "acoustica-crisis-collapse",
+      "source_id": "ontological_fracture_collapse_1",
+      "source_member": "ACOUSTICA/audio/reality_bleed_events/ontological_fracture_collapse_1.wav",
+      "sha256": "960616e1a93e353fe262d24099e2f0a86b30157707fa4077e0d25249549f80d1",
+      "seconds": 1.605,
+      "peak_dbfs": -4.0,
+      "rms_dbfs": -23.0,
+      "source": {
+        "archive": "Ontological Fracture_stems.zip",
+        "member": "other.m4a",
+        "start_sample": 4758480,
+        "end_sample_exclusive": 4835520,
+        "decode_rate": 48000
+      }
+    },
+    {
+      "cue": "acoustica-crisis-reconcile",
+      "source_id": "ontological_fracture_reconciliation_1",
+      "source_member": "ACOUSTICA/audio/reality_bleed_events/ontological_fracture_reconciliation_1.wav",
+      "sha256": "19e928c9ef57a15004a549917bd1ab8c6bb52c88e3b2a426784572ff0e616da7",
+      "seconds": 1.845,
+      "peak_dbfs": -4.0,
+      "rms_dbfs": -21.68,
+      "source": {
+        "archive": "Ontological Fracture_stems.zip",
+        "member": "other.m4a",
+        "start_sample": 6003600,
+        "end_sample_exclusive": 6080640,
+        "decode_rate": 48000
+      }
+    },
+    {
+      "cue": "acoustica-vox-broadcast",
+      "source_id": "vox_machina_broadcast_1",
+      "source_member": "ACOUSTICA/audio/memetic_signal_events/vox_machina_broadcast_1.wav",
+      "sha256": "22d7493039d55fffc1cc58a0736ee3af9eadf7f9203d965d105ea5079b35b81f",
+      "seconds": 0.385,
+      "peak_dbfs": -4.0,
+      "rms_dbfs": -19.03,
+      "source": {
+        "archive": "Vox Machina_stems.zip",
+        "member": "other.m4a",
+        "start_sample": 1111440,
+        "end_sample_exclusive": 1129920,
+        "decode_rate": 48000
+      }
+    },
+    {
+      "cue": "acoustica-vox-replication",
+      "source_id": "vox_machina_replication_1",
+      "source_member": "ACOUSTICA/audio/memetic_signal_events/vox_machina_replication_1.wav",
+      "sha256": "a83ec2bf595e9c1eb8c490fa6853092798d00cfdba3aad1f455e08ff06a742c7",
+      "seconds": 1.165,
+      "peak_dbfs": -4.0,
+      "rms_dbfs": -19.26,
+      "source": {
+        "archive": "Vox Machina_stems.zip",
+        "member": "other.m4a",
+        "start_sample": 2485200,
+        "end_sample_exclusive": 2529600,
+        "decode_rate": 48000
+      }
+    },
+    {
+      "cue": "acoustica-vox-intrusion",
+      "source_id": "vox_machina_intrusion_1",
+      "source_member": "ACOUSTICA/audio/memetic_signal_events/vox_machina_intrusion_1.wav",
+      "sha256": "d3e8d9f2f05316c2117b88f19beb5951e934c160a81ae598d4b7d6047c3bce45",
+      "seconds": 0.405,
+      "peak_dbfs": -4.0,
+      "rms_dbfs": -20.0,
+      "source": {
+        "archive": "Vox Machina_stems.zip",
+        "member": "other.m4a",
+        "start_sample": 4781520,
+        "end_sample_exclusive": 4800960,
+        "decode_rate": 48000
+      }
+    },
+    {
+      "cue": "acoustica-vox-collapse",
+      "source_id": "vox_machina_signal_collapse_1",
+      "source_member": "ACOUSTICA/audio/memetic_signal_events/vox_machina_signal_collapse_1.wav",
+      "sha256": "2a3f0f7bd49189575c25730af1fea65c98bbd13961274c15745e4090df1ee3d6",
+      "seconds": 1.605,
+      "peak_dbfs": -4.0,
+      "rms_dbfs": -17.3,
+      "source": {
+        "archive": "Vox Machina_stems.zip",
+        "member": "other.m4a",
+        "start_sample": 5256720,
+        "end_sample_exclusive": 5333760,
+        "decode_rate": 48000
+      }
+    }
+  ]
+}

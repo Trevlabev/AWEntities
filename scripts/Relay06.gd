@@ -1,6 +1,7 @@
 extends RefCounted
 # Next Dead Air investigation. Durable mutations are committed by State only.
-const MAPS=["switchback_village","relay_gorge"]
+const Domain=preload("res://scripts/MemeticDomain.gd")
+const MAPS=["switchback_village","relay_gorge"]+Domain.MAPS
 const PHASES=["idle","accepted","collecting","verified","resolved","closed"]
 const RECORDS=["flood_log","rain_gauge","retained_phrase"]
 const PREFIX="chapter2-relay-"
@@ -23,7 +24,7 @@ static func valid(g:Dictionary)->bool:
  if phase==5 and (not r.route in ["quiet","preserve"] or not r.delivered):return false
  if phase==4 and not r.route in ["","quiet","preserve"]:return false
  if phase<5 and r.delivered:return false
- if g.get("map","")=="relay_gorge" and phase<3:return false
+ if (g.get("map","")=="relay_gorge" or g.get("map","") in Domain.MAPS) and phase<3:return false
  var b=g.get("battle")
  if b is Dictionary and b.get("kind")=="morrowcall" and (phase!=3 or g.map!="relay_gorge"):return false
  return true
