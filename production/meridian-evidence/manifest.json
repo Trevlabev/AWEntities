@@ -1,0 +1,16 @@
+{
+  "source_asset": "MNF-03-03 original trace_atlas.png from supplied production checkpoint",
+  "source_sha256": "f71e71fb599fc1b8a9cf61667679fe880c8189fed4effb9a68349be6a564662e",
+  "canonical_instrument": "cross-domain-monitor.png",
+  "instrument_sha256": "24e3f757692523fb2dd41e9e87f5a020e94a72d73feb476010a916567ab071d0",
+  "runtime": "meridian-independent-briefing.webp",
+  "runtime_sha256": "67082cb47690187aada5273d48fb443a3292844aa45772ce90ef9f809bb5ad3d",
+  "frames": 36,
+  "fps": 12,
+  "cell": [
+    256,
+    183
+  ],
+  "columns": 6,
+  "method": "Original donor trace isolated into canonical illustrated screen glass. No geometry replacement or invented values."
+}

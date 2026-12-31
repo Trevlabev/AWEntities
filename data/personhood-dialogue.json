@@ -1215,6 +1215,7 @@
           "role": "rao",
           "expression": "concern",
           "illustration": "meridian-rao",
+          "meridian_trace": true,
           "text": "If our records ever disagree again, please don't replace one with the other. Keep both, even if you're certain mine is wrong."
         }
       ]

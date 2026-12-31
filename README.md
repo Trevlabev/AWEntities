@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.129 Alpha / SIGNAL WITNESS
+
+The VOX vocal layer adds 24 short source-derived, species-specific encounter, attack, impact and binding cues without replacing the score. A committed habitat removal no longer leaves a stale observation marker during battle presentation. Rao’s independent comparison now plays the actual supplied MANIFESTATION traces within our established illustrated monitor, preserving the visual style and reduced-motion behavior.
+
 # AWEntities: IRREGULAR — 0.128 Alpha / SIGNAL FILTRATION
 
 After Relay 06 is filed, the broadcast ridge supports Antennit and rare Relaygon roaming encounters, independent research folios and actual binding, Interstice study, and a level-16 individual evolution. Four new tactical techniques, 44 front/rear motion sheets and a 20-frame transformation retain the established 151-specimen registry.

@@ -19,6 +19,15 @@ func _draw():
  var player=Vector2(state.position())*24+Vector2(12,12)
  var objects=get_parent().get_node_or_null("Objects")
  for p in current:
+  # The committed battle consumes a habitat spawn before its animation
+  # finishes. Never dereference a cached field actor's vanished receipt.
+  var habitat_observed=false
+  if p.get("habitat",false):
+   var live=state.habitat_point()
+   if live.is_empty() or live.id!=p.id or live.entity!=p.entity:continue
+   var receipt=state.g.ecology.regions.get(state.g.map,{}).get("spawn")
+   if not receipt is Dictionary:continue
+   habitat_observed=bool(receipt.get("read",false))
   var profile=state.field_phenomena[p.entity]
   if state.g.directExposure.resolved.has(str(state.g.map)+":"+str(p.id)):continue
   var at=Vector2(float(p.x)*24+12,float(p.y)*24+18)
@@ -119,6 +128,6 @@ func _draw():
     col=Color("#b4a1ce");col.a=.54*f
     draw_arc(at+Vector2(5,3),14,0.15+wave*.7,PI*1.4,24,col,1.2,true)
   var key=str(state.g.map)+":"+str(p.id)
-  if state.g.fieldReadings.has(key) or (p.get("habitat",false) and state.g.ecology.regions[state.g.map].spawn.read):
+  if state.g.fieldReadings.has(key) or habitat_observed:
    var mark=Color("#a7d6b9");mark.a=.85*f
    draw_circle(at+Vector2(12,-23),2.1,mark,true,-1,true)

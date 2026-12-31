@@ -126,6 +126,7 @@ var music:AudioStreamPlayer
 var spare_music:AudioStreamPlayer
 var binding_audio:AudioStreamPlayer
 var action_audio:AudioStreamPlayer
+var entity_voice:AudioStreamPlayer
 var ambience:AudioStreamPlayer
 var ambience_key=""
 var last_step_audio=0.0
@@ -248,6 +249,7 @@ func _ready():
 	spare_music=AudioStreamPlayer.new();spare_music.name="MusicTransition";add_child(spare_music)
 	binding_audio=AudioStreamPlayer.new();binding_audio.name="BindingFeedback";add_child(binding_audio)
 	action_audio=AudioStreamPlayer.new();action_audio.name="ActionEffects";add_child(action_audio)
+	entity_voice=AudioStreamPlayer.new();entity_voice.name="EntityVocalFeedback";add_child(entity_voice)
 	ambience=AudioStreamPlayer.new();ambience.name="FieldAmbience";add_child(ambience)
 	var initial=music;var alternate=spare_music
 	initial.finished.connect(func():music_finished(initial))
@@ -919,6 +921,7 @@ var interference_duck=false
 var interference_tween:Tween
 func start_case():
 	if not media_ready:return
+	if is_instance_valid(entity_voice):entity_voice.stop()
 	interference_active_id="";interference_duck=false;interference_tween=null
 	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;movement_dirty=false;movement_unwritten=0;movement_idle=0.0;idle_patrol_clock=0.0;idle_patrol_tick=0;staff_patrol_clock=0.0;staff_patrol_tick=0;idle_patrol_save_age=0.0;idle_patrol_unsaved=false;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
 	if state.direct_exposure_active():show_direct_exposure()
@@ -1878,6 +1881,7 @@ func load_audio_preferences():
 		effects_volume_db=clampf(float(cfg.get_value("audio","effects_db",-11.0)),-60.0,0.0)
 	binding_audio.volume_db=effects_volume_db
 	if is_instance_valid(action_audio):action_audio.volume_db=effects_volume_db-6.0
+	if is_instance_valid(entity_voice):entity_voice.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-3.0
 	if is_instance_valid(ambience):ambience.volume_db=effects_volume_db-16.0
 	AudioServer.set_bus_volume_db(0,master_volume_db)
 func save_audio_preferences():
@@ -1885,6 +1889,9 @@ func save_audio_preferences():
 func set_effects_volume(db:float):
 	effects_volume_db=clampf(db,-60.0,0.0);binding_audio.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db
 	if is_instance_valid(action_audio):action_audio.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-6.0
+	if is_instance_valid(entity_voice):
+		entity_voice.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-3.0
+		if effects_volume_db<=-60:entity_voice.stop()
 	if is_instance_valid(ambience):ambience.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-16.0
 	save_audio_preferences()
 func play_binding_feedback(key:String):
@@ -1896,6 +1903,24 @@ func play_action_effect(key:String,quiet:bool=false):
 	var path="res://assets/sfx/"+key+".wav"
 	if not ResourceLoader.exists(path):return
 	action_audio.stream=load(path);action_audio.volume_db=effects_volume_db-(14.0 if quiet else 5.0);action_audio.play();action_audio.stream_paused=audio_suspended
+# VOX: short user-source vocal derivatives layered independently of soundtrack
+# and existing impact/charge/binding effects. No gameplay state mutation.
+func play_entity_voice(id:String,event:String)->bool:
+	if not is_instance_valid(entity_voice) or effects_volume_db<=-60 or id not in ["AWE-099","AWE-100"]:return false
+	if event not in ["encounter","physical","special","signature","guard","impact_light","impact_heavy","bind_reject","bind_success","observe","victory","defeat"]:return false
+	var path="res://assets/sfx/vox/"+id+"-"+event+".ogg"
+	if not ResourceLoader.exists(path):return false
+	if entity_voice.playing and entity_voice.stream!=null and entity_voice.stream.resource_path==path:return false
+	var clip=load(path) as AudioStreamOggVorbis
+	if clip==null:return false
+	entity_voice.stream=clip;entity_voice.volume_db=effects_volume_db-3.0;entity_voice.play();entity_voice.stream_paused=audio_suspended
+	entity_voice.set_meta("specimen",id);entity_voice.set_meta("event",event)
+	return true
+func voice_technique_event(name:String)->String:
+	if name in ["Mimetic Pulse","Borrowed Syllable","Dissonant Resolution"]:return "signature"
+	var move=state.data.moves.get(name,{})
+	if name=="Guard" or move.get("effect","")=="guard" or name=="Harmonic Shelter":return "guard"
+	return "physical" if move.get("kind","")=="physical" else "special" if int(move.get("power",0))>0 else ""
 func play_coherence_sound(key:String,fallback:String="",quiet:bool=false):
 	if not is_instance_valid(action_audio) or effects_volume_db<=-60:return
 	var clip=coherence_presentation.sound(key)
@@ -1932,6 +1957,7 @@ func _notification(what):
 		if is_instance_valid(spare_music):spare_music.stream_paused=true
 		if is_instance_valid(binding_audio):binding_audio.stream_paused=true
 		if is_instance_valid(action_audio):action_audio.stream_paused=true
+		if is_instance_valid(entity_voice):entity_voice.stream_paused=true
 		if is_instance_valid(ambience):ambience.stream_paused=true
 		if is_instance_valid(boss_video):boss_video.paused=true
 		if is_instance_valid(boss_reveal_timer):boss_reveal_timer.paused=true
@@ -1941,6 +1967,7 @@ func _notification(what):
 		if is_instance_valid(spare_music):spare_music.stream_paused=scored_story_film
 		if is_instance_valid(binding_audio):binding_audio.stream_paused=false
 		if is_instance_valid(action_audio):action_audio.stream_paused=false
+		if is_instance_valid(entity_voice):entity_voice.stream_paused=false
 		if is_instance_valid(ambience):ambience.stream_paused=scored_story_film
 		if is_instance_valid(boss_video):boss_video.paused=false
 		if is_instance_valid(boss_reveal_timer):boss_reveal_timer.paused=false
@@ -2596,7 +2623,7 @@ func show_field_reading(id:String,feedback:String=""):
 	var h=label(("PREPARATION USED / " if d.used else "FIELD PREPARATION / ")+d.hint if d.recorded else "Study its behavior without combat. Your partner can record evidence and may prepare an approach. Or approach directly.",Vector2(184,174),Vector2(269,60),10,GOLD);h.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(h)
 	var record=button("OBSERVE WITH PARTNER",Vector2(20,248),Vector2(180,23),func():
 		var r=state.read_field_phenomenon(id)
-		if r.get("ok",false):state.save_case();play_action_effect("field-scan");show_field_reading(id,r.message))
+		if r.get("ok",false):state.save_case();play_action_effect("field-scan");play_entity_voice(str(d.entity),"observe");show_field_reading(id,r.message))
 	record.disabled=d.recorded;layer.add_child(record)
 	layer.add_child(button("APPROACH",Vector2(207,248),Vector2(132,23),func():close_panel();handle(state.interact(id))))
 	layer.add_child(button("LEAVE",Vector2(345,248),Vector2(113,23),close_panel))
@@ -3773,6 +3800,31 @@ func show_crisis_page(p:Dictionary):
 		advance_page())
 	next.name="CrisisContinue";next.set_meta("preferred_focus",true);layer.add_child(next)
 	sequence.settled.connect(func():if is_instance_valid(next):next.text="CONTINUE";next.tooltip_text="Continue with the observed evidence")
+# Presentation projection: only the authored independent reading page has
+# this close-up. Reduced motion receives the settled pair immediately.
+func show_independent_meridian_trace(parent:Control):
+	var atlas_path="res://assets/cinematic/illustrations/meridian-traces/meridian-independent-briefing.webp"
+	if not ResourceLoader.exists(atlas_path):return
+	var atlas=AtlasTexture.new();atlas.atlas=load(atlas_path);atlas.filter_clip=true
+	atlas.region=Rect2(5*256,5*183,256,183) if reduced_scene_motion else Rect2(0,0,256,183)
+	rect(parent,Vector2(6,5),Vector2(468,134),Color("#10191ef7"))
+	rect(parent,Vector2(6,5),Vector2(468,1),Color("#b59b6c"))
+	parent.add_child(label("INDEPENDENT OBSERVATIONS",Vector2(18,12),Vector2(427,17),12,GOLD))
+	var observation=image(parent,atlas,Vector2(20,29),Vector2(196,105));observation.name="MeridianIndependentTrace";observation.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	parent.add_child(label("DIRECTORATE",Vector2(227,33),Vector2(220,13),10,Color("#a5dbca")))
+	rect(parent,Vector2(228,49),Vector2(176,1),Color("#a5dbca"))
+	parent.add_child(label("MERIDIAN",Vector2(227,58),Vector2(220,13),10,Color("#eabb7c")))
+	rect(parent,Vector2(228,73),Vector2(176,1),Color("#eabb7c"))
+	parent.add_child(label("BOTH READINGS VALID / NO SHARED FEED",Vector2(227,82),Vector2(239,24),9,PAPER))
+	observation.set_meta("trace_frame",35 if reduced_scene_motion else 0)
+	if not reduced_scene_motion:
+		var playback=observation.create_tween()
+		playback.tween_method(func(v:float):
+			if not is_instance_valid(observation):return
+			var n=clampi(int(v),0,35)
+			atlas.region=Rect2((n%6)*256,int(n/6)*183,256,183)
+			observation.set_meta("trace_frame",n)
+			,0.0,35.999,3.0)
 func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	modal=true;queue.clear();wanted_point={};new_layer()
 	layer.name="BureauSpeakerDialogue"
@@ -3816,6 +3868,7 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 			var label_text={"protect":"REFUGE PROTECTED","monitor":"FOLLOW-UP REQUESTED","secure":"SECURITY REVIEW ORDERED"}.get(str(state.g.decision),"")
 			layer.add_child(label(label_text,Vector2(268,104),Vector2(196,15),10,GOLD))
 	if p.has("manifestation"):show_manifestation_reading(str(p.manifestation))
+	if role=="rao" and bool(p.get("meridian_trace",false)):show_independent_meridian_trace(layer)
 	if role=="rao":
 		rect(layer,Vector2(288,111),Vector2(186,28),Color("#172b2bee"))
 		var emblem=image(layer,load("res://assets/ui/meridian/meridian-primary.png"),Vector2(295,113),Vector2(23,23));emblem.name="MeridianCommsEmblem";emblem.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -4488,7 +4541,7 @@ func show_interstice_specimen(zone:String,sid:String,feedback:String=""):
 			var r=state.interstice_experiment(sid,str(profile.id))
 			if not r.get("ok",false):return
 			if not state.save_case():state.g=snapshot;state.last_message=previous;show_interstice_specimen(zone,sid,"The observation could not be saved.");return
-			play_coherence_sound("specimen_accept","field-scan");refresh_hud();show_interstice_specimen(zone,sid,str(r.message)))
+			play_coherence_sound("specimen_accept","field-scan");play_entity_voice(str(u.id),"observe");refresh_hud();show_interstice_specimen(zone,sid,str(r.message)))
 		observe.name="PerformExperiment";observe.disabled=done;layer.add_child(observe)
 	layer.add_child(button("PARTNER DETAILS",Vector2(208,194),Vector2(120,25),func():show_partner_details(state.interstice_reserve_index(sid),true)))
 	var visit=button("SPEND TIME",Vector2(332,194),Vector2(124,25),func():show_coherence_relationship(zone,sid));visit.name="SpecimenRelationship";visit.disabled=not state.coherence_specimen_allowed(zone,sid) or not state.coherence.relationships.species.has(u.id);layer.add_child(visit)
@@ -5369,6 +5422,7 @@ func start_story_film(key:String,on_finish:Callable)->bool:
 		if is_instance_valid(ambience):ambience.stream_paused=true
 		if is_instance_valid(binding_audio):binding_audio.stop()
 		if is_instance_valid(action_audio):action_audio.stop()
+		if is_instance_valid(entity_voice):entity_voice.stop()
 	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
 	boss_reveal=Control.new();boss_reveal.name="ChapterFilm";boss_reveal.size=Vector2(480,288);boss_reveal.mouse_filter=Control.MOUSE_FILTER_STOP;screen.add_child(boss_reveal)
 	rect(boss_reveal,Vector2.ZERO,Vector2(480,288),Color.BLACK)
@@ -5392,6 +5446,7 @@ func show_committed_battle():
 	var b=state.g.battle
 	if b==null or is_instance_valid(boss_reveal):return
 	incarnation_spawn_pending=int(b.turn)==0
+	if int(b.turn)==0:play_entity_voice(str(b.enemy.id),"encounter")
 	if b.kind=="morrowcall" and int(b.turn)==0:
 		clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true
 		for key in ["morrowcall_soloist","morrowcall_ensemble","morrowcall_consensus"]:music_positions.erase(key)
@@ -6009,19 +6064,20 @@ func animate_health(meter:ColorRect,health:Label,hp:float,maxhp:float,width:floa
 func present_incoming_action(r:Dictionary,p:Dictionary,ally_before:int,committed_ally:int):
 	var incoming_damage=int(r.get("enemy_damage",maxi(0,ally_before-committed_ally-int(r.get("player_condition_damage",0))-int(r.get("player_deferred_damage",0)))))
 	if not r.get("bound",false) and (incoming_damage>0 or (r.get("lost",false) and r.get("enemy_action","")=="attack")):
-		var enemy_type=str(r.get("enemy_type","Neutral"));play_coherence_sound(enemy_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(enemy_type,"neutral")))
+		var enemy_type=str(r.get("enemy_type","Neutral"));play_entity_voice(str(state.g.battle.enemy.id) if state.g.battle!=null else str(enemy_view.get_meta("CreatureArtId","")),voice_technique_event(str(r.get("enemy_move",""))));play_coherence_sound(enemy_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(enemy_type,"neutral")))
 		await affinity_charge_cue(enemy_view.position+enemy_view.size*.5,enemy_type)
 		var signature=begin_signature(str(r.get("enemy_move","")),enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type))
 		await actor_gesture(enemy_view,"strike",-1.0)
 		if signature!=null:await finish_signature(signature)
 		else:
 			var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
-		play_coherence_sound(enemy_type+":impact","field-impact");ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
+		play_coherence_sound(enemy_type+":impact","field-impact");play_entity_voice(str(p.id),"impact_heavy" if incoming_damage>=maxi(10,int(p.maxHp*.25)) else "impact_light");ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
 		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) and int(r.get("player_condition_damage",0))==0 and int(r.get("player_deferred_damage",0))==0 else committed_ally if r.get("enemy_first",false) else mini(int(p.maxHp),committed_ally+int(r.get("player_condition_damage",0))+int(r.get("player_deferred_damage",0))),p.maxHp,197)
 func present_initiative_first(r:Dictionary,p:Dictionary,ally_before:int):
 	await battle_pulse(enemy_view.position+enemy_view.size*.5,GOLD,"FASTER RESPONSE","Neutral")
 	await present_incoming_action(r,p,ally_before,int(r.ally_hp_after_enemy))
 	if r.get("enemy_missed",false):
+		play_entity_voice(str(enemy_view.get_meta("CreatureArtId","")),voice_technique_event(str(r.get("enemy_move",""))))
 		await actor_gesture(enemy_view,"strike",-1.0)
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#c7c8c4"),"MISSED","Neutral")
 	if r.get("enemy_action","")=="drowsing":
@@ -6082,6 +6138,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			if kinesis_motion.has_motion(art_id,side,"bind_reaction"):await actor_gesture(enemy_view,"bind_reaction",-1.0)
 		phase_label.text="RELATIONSHIP ESTABLISHED" if accepted else "FIELD UNSTABLE";seal.resolve_success(accepted)
 		play_binding_feedback("bind-accepted" if accepted else "bind-rejected")
+		play_entity_voice(enemy_id,"bind_success" if accepted else "bind_reject")
 		if accepted:
 			if available_music.has("acquire"):play_one_shot("acquire")
 			# Identity is retained rather than shrinking into an imitation capsule.
@@ -6095,6 +6152,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		clear(seal);clear(instrument)
 
 	elif kind=="move" and r.get("player_missed",false):
+		play_entity_voice(str(p.id),voice_technique_event(arg))
 		await actor_gesture(ally_view,"strike",1.0)
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#c7c8c4"),"MISSED","Neutral")
 	elif kind=="move" and r.get("player_action_skipped",false):
@@ -6104,6 +6162,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		if int(visual.get("power",0))>0:
 			var tint=affinity_tint(str(visual.get("type","Neutral")))
 			var player_type=str(visual.get("type","Neutral"))
+			play_entity_voice(str(p.id),voice_technique_event(arg))
 			play_coherence_sound(player_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(player_type,"neutral")))
 			await affinity_charge_cue(ally_view.position+ally_view.size*.5,player_type)
 			var signature=begin_signature(arg,ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,tint)
@@ -6113,12 +6172,14 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 				var hit=await battle_fx(ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,tint,false,str(visual.get("type","Neutral")));clear(hit)
 			if committed_enemy<enemy_before:
 				play_coherence_sound(player_type+":impact","field-impact")
+				play_entity_voice(enemy_id,"impact_heavy" if enemy_before-committed_enemy>=maxi(10,int(e.maxHp*.25)) else "impact_light")
 				enemy_view.modulate=Color("#ffc7a8");await actor_gesture(enemy_view,"recoil",1.0);await battle_pulse(enemy_view.position+enemy_view.size*.5,tint,"-"+str(enemy_before-committed_enemy)+" HP"+(" · "+str(committed_forecast.short) if committed_forecast.get("status","") in ["effective","resisted"] else ""),str(visual.get("type","Neutral")),committed_forecast.get("status","")=="resisted");enemy_view.modulate=Color.WHITE
 				await animate_health(battle_enemy_hp,battle_enemy_health,committed_enemy,e.maxHp,198)
 		else:
 			play_action_effect("field-scan")
 			var effect_art={"observe":"Memetic","sync":"Resonance","field":"Broadcast","guard":"Altered"}.get(str(visual.get("effect","")),"Neutral")
-			await actor_gesture(ally_view,"guard" if arg=="Guard" else "focus",1.0)
+			play_entity_voice(str(p.id),voice_technique_event(arg))
+			await actor_gesture(ally_view,"guard" if str(visual.get("effect",""))=="guard" or arg=="Guard" else "focus",1.0)
 			if str(visual.get("effect",""))=="mark":
 				await battle_pulse(enemy_view.position+enemy_view.size*.5,affinity_tint(str(visual.type)),"MARK ESTABLISHED",str(visual.type))
 			else:await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper(),effect_art)
@@ -6175,10 +6236,12 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	if r.get("enemy_action","")=="interrupted":
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e6c98d"),str(r.get("enemy_tactical_feedback","CHARGE INTERRUPTED")),"Memetic" if r.has("enemy_tactical_feedback") else "Telekinetic")
 	if r.get("enemy_action","")=="support":
+		play_entity_voice(enemy_id,voice_technique_event(str(r.get("enemy_move",""))))
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.get("enemy_tactical_feedback","MARKED"))+" · "+str(r.get("enemy_move","")).to_upper(),str(r.get("enemy_type","Neutral")))
 	if not r.get("enemy_first",false) and r.get("enemy_action","") in ["attack","defer"] and not str(r.get("enemy_tactical_feedback","")).is_empty():
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
 	if not r.get("enemy_first",false) and r.get("enemy_missed",false):
+		play_entity_voice(enemy_id,voice_technique_event(str(r.get("enemy_move",""))))
 		await actor_gesture(enemy_view,"strike",-1.0)
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#c7c8c4"),"MISSED","Neutral")
 	if not r.get("enemy_first",false) and r.get("enemy_action","")=="drowsing":
@@ -6254,6 +6317,8 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b9ddca"),"QUIET INTERVAL","Broadcast")
 	battle_animating=false;battle_menu_mode="commands"
 	if state.g.battle==null:
+		if r.get("won",false) and not r.get("bound",false):play_entity_voice(str(p.id),"victory")
+		elif r.get("lost",false):play_entity_voice(str(p.id),"defeat")
 		if not reduced_scene_motion and r.get("won",false) and not r.get("bound",false):
 			if kinesis_motion.has_motion(str(enemy_view.get_meta("CreatureArtId","")),"front","collapse"):await actor_gesture(enemy_view,"collapse",1.0)
 			if kinesis_motion.has_motion(str(ally_view.get_meta("CreatureArtId","")),"back","victory"):await actor_gesture(ally_view,"victory",1.0)

@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.129 Alpha / SIGNAL WITNESS
+
+24 short entity vocal cues, a corrected habitat render race, and an illustrated animated Meridian cross-comparison.
+
 # AWEntities: IRREGULAR — 0.128 Alpha / SIGNAL FILTRATION
 
 Antennit and Relaygon are collectible after Relay 06, with individualized research, native evolution, original motion, and four tactical techniques.
