@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.151 Alpha / MATERIAL RELATIONS
+
+## 0.151 — Material Relations
+
+Manipulate the real instruments: move the telephone signal gaps, align the chronal index time strips, place Key XIII in its enamel dish and pin the two recorded architectural boundaries. Direct exposure presents a diegetic interactive relationship field; connecting observer, witness, source, ward and independent origin resolves existing ritual operations. Focus-based controls preserve controller and keyboard access, while all submissions continue through the original native state and saves.
+
+The first post-June controlled designation now witnesses a terrifying second optical reading: a vast, unclassified manifestation forces incompatible architecture into agreement, while another remains unresolved. The original office experiment, its consent and independent return safeguards, and the employee's actual outcome remain authoritative. Meridian challenges the Directorate over the practical consequences and intends to reproduce the experiment. Neither primordial is identified or obtainable at this point.
+
 # AWEntities: IRREGULAR — 0.150 Alpha / THREE COMPATIBILITIES
 
 ## 0.150 — Three Compatibilities

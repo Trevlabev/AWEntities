@@ -3835,6 +3835,9 @@ func focus_layer(panel:Control):
 	if not is_instance_valid(panel) or panel!=layer:return
 	# Registration keyboard entry takes precedence over decorative appearance controls.
 	# A gamepad still starts at the appearance buttons and can move focus to Name.
+	if panel.name=="EvidenceRelationPuzzle":
+		var instrument=panel.get_node_or_null("RelationInstrument")
+		if is_instance_valid(instrument):instrument.grab_focus();return
 	if panel.name=="RecruitCreator" and Input.get_connected_joypads().is_empty():
 		var name_field=panel.get_node_or_null("RecruitName") as LineEdit
 		if is_instance_valid(name_field) and name_field.editable:
@@ -4648,16 +4651,19 @@ func show_key_ritual(feedback:String=""):
 	layer.add_child(label(headings[step],Vector2(191,66),Vector2(264,19),11,GOLD))
 	var prompt=label(d.steps[step].prompt,Vector2(191,90),Vector2(262,67),12,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
 	var evidence=label("MARA'S PERMISSION  /  REGISTER 01–12" if step==0 else "DISH PLACEMENT RECORDED" if step==1 else "STAFF LATCH CONTRADICTION RECORDED",Vector2(191,158),Vector2(262,18),9,BureauTheme.STABLE);layer.add_child(evidence)
-	var action=button("PLACE KEY IN DISH" if step==0 else "RETURN TO FIELD" if step==1 else "COMPARE RETURN BOUNDARIES",Vector2(191,182),Vector2(260,28),func():
+	var operate=func():
 		if step==1:close_panel();return
 		if step==2:show_relation_puzzle("key",["lobby","corridor"]);return
 		var r=state.ritual_submit_key("place")
 		if not r.ok:return
 		refresh_hud()
 		if r.get("bound",false):show_panel("KEY XIII / RELATION ESTABLISHED",r.message+"  +10 CR. "+state.artifact_details("key").field_hint,[["RETURN TO FIELD",close_panel],["ALTERED ITEMS",func():show_artifacts("key")]],"key-thirteen")
-		else:show_key_ritual(r.message))
+		else:show_key_ritual(r.message)
+	var action=button("PLACE KEY IN DISH" if step==0 else "RETURN TO FIELD" if step==1 else "COMPARE RETURN BOUNDARIES",Vector2(191,182),Vector2(260,28),operate)
 	action.disabled=step!=1 and not d.can_ritual;layer.add_child(action)
-	var reply=label(feedback if feedback!="" else "No combat anchor required. The object stays with Mara.",Vector2(20,218),Vector2(440,30),10,GOLD);reply.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(reply)
+	if step==0 and d.can_ritual:
+		var drop=preload("res://scripts/RitualKeyDrag.gd").new();drop.configure(key,dish);drop.name="PhysicalKeyPlacement";drop.position=Vector2(18,63);drop.size=Vector2(161,150);layer.add_child(drop);drop.placed.connect(operate)
+	var reply=label(feedback if feedback!="" else ("Drag the key from the rack into Mara’s dish." if step==0 else "No combat anchor required. The object stays with Mara."),Vector2(20,218),Vector2(440,30),10,GOLD);reply.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(reply)
 	layer.add_child(button("LEAVE RITUAL",Vector2(22,252),Vector2(436,22),close_panel))
 func show_artifact_ritual(id:String,feedback:String=""):
 	if id=="key":show_key_ritual(feedback);return
@@ -4673,37 +4679,22 @@ func show_relation_puzzle(id:String,draft:Array,feedback:String=""):
 	for i in range(d.clues.size()):
 		var clue=label(d.clues[i],Vector2(122,79+i*18),Vector2(330,18),9,GOLD)
 		clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
-	if id=="phone":
-		for i in range(3):
-			var at=i;var x=18+i*147
-			layer.add_child(label("PAUSE "+str(i+1),Vector2(x,146),Vector2(142,16),10,GOLD))
-			var c=button(str(draft[i])+(" TICK  /  CHANGE" if int(draft[i])==1 else " TICKS  /  CHANGE"),Vector2(x,166),Vector2(140,38),func():
-				var next=draft.duplicate();next[at]=int(next[at])%3+1;show_relation_puzzle(id,next))
-			layer.add_child(c)
-	elif id=="clock":
-		for i in range(3):
-			var at=i;var y=138+i*26
-			var description="A OFFSET "+str(draft[i])+" / BELL "+str(2+int(draft[i]))+" · KNOCK "+str(5+int(draft[i])) if i==0 else "B OFFSET "+str(draft[i])+" / BELL "+str(7+int(draft[i]))+" · KNOCK "+str(10+int(draft[i])) if i==1 else "INVARIANT INTERVAL   "+str(draft[i])+" TICKS"
-			layer.add_child(label(description,Vector2(78,y+3),Vector2(326,19),10,PAPER))
-			for sign in [-1,1]:
-				var delta=sign
-				layer.add_child(button("−" if delta<0 else "+",Vector2(18 if delta<0 else 414,y),Vector2(50,22),func():
-					var next=draft.duplicate();next[at]=clampi(int(next[at])+delta,1 if at==2 else -8,6 if at==2 else 8);show_relation_puzzle(id,next)))
-	else:
-		var names={"lobby":"LOBBY","staff":"STAFF HATCH","corridor":"GUEST CORRIDOR"};var choices=["lobby","staff","corridor"]
-		for i in range(2):
-			var at=i;var x=20+i*223
-			layer.add_child(label("DEPARTURE" if i==0 else "RETURN",Vector2(x,146),Vector2(216,15),10,GOLD))
-			layer.add_child(button(names[draft[i]]+"  /  CHANGE",Vector2(x,167),Vector2(214,36),func():
-				var next=draft.duplicate();next[at]=choices[(choices.find(next[at])+1)%choices.size()];show_relation_puzzle(id,next)))
-	var result=label(feedback if feedback!="" else "Unsubmitted controls reset if you leave. No penalty for reconsidering.",Vector2(18,220),Vector2(442,28),9,GOLD)
+	# Move the actual waveform, parallel time cards or physical boundary
+	# markers instead of cycling abstract answer buttons.
+	var instrument=preload("res://scripts/RitualInstrument.gd").new()
+	instrument.name="RelationInstrument";instrument.configure(id,draft)
+	instrument.position=Vector2(18,133);instrument.size=Vector2(444,85);layer.add_child(instrument)
+	var result=label(feedback if feedback!="" else "Drag the traces or markers. Arrows adjust; confirm to test.",Vector2(18,220),Vector2(442,28),9,GOLD)
 	result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(result)
 	layer.add_child(button("LEAVE",Vector2(20,251),Vector2(200,23),close_panel))
-	layer.add_child(button("TEST AND ATTEST",Vector2(240,251),Vector2(220,23),func():
-		var r=state.submit_relation_puzzle(id,draft)
+	var attest=button("TEST AND ATTEST",Vector2(240,251),Vector2(220,23),func():
+		var r=state.submit_relation_puzzle(id,instrument.draft)
 		if r.get("bound",false):
 			refresh_hud();show_panel("RELATION ESTABLISHED",r.message+"  +10 CR.",[["ALTERED ITEMS",func():show_artifacts(id)]],d.asset)
-		else:show_relation_puzzle(id,draft,str(r.get("message","The relation remains unresolved.")))))
+		else:show_relation_puzzle(id,instrument.draft,str(r.get("message","The relation remains unresolved."))))
+	layer.add_child(attest)
+	instrument.request_attestation_focus.connect(attest.grab_focus)
+
 func request_projection():
 	if not running or busy or field_transitioning or battle_animating or bond_animating or state.direct_exposure_active() or attachment_carry:return
 	if modal and (not is_instance_valid(layer) or str(layer.name) not in ["FieldTerminal","PartyRoster","ReserveRoster","Dialogue"]):return
@@ -5736,6 +5727,13 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 				var motion=seam.create_tween().set_loops();motion.tween_method(seam.set_progress,0.0,1.0,1.8)
 		if int(d.turn)>0:
 			var reaction=recruit.create_tween();reaction.tween_property(recruit,"modulate",Color("#efc9c1") if "psychic" in str(d.feedback) else Color("#e6c4a8"),.09);reaction.tween_property(recruit,"modulate",Color.WHITE,.24)
+	# Spatial instrument lives in the negative space between the actors. Drag
+	# relation lines or touch a witness; focused native actions remain available.
+	if State.DirectExposure.uses_relation(str(d.get("mode",""))) and not address_selecting:
+		var field=preload("res://scripts/RitualField.gd").new()
+		field.name="PhysicalRelationField";field.configure(d)
+		field.position=Vector2(171,58);field.size=Vector2(134,114);layer.add_child(field)
+		field.operated.connect(func(command):commit_direct_exposure(command))
 	rect(layer,Vector2(8,171),Vector2(464,112),Color("#101419fc"))
 	var relationship_mode=State.DirectExposure.uses_relation(str(d.get("mode","")))
 	var address_mode=d.get("mode","")==State.DirectExposure.ADDRESS_MODE
@@ -5743,7 +5741,7 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 	layer.add_child(label("RELATION   "+str(d.step)+"/"+str(d.total)+("   /   EVIDENCE READ" if relationship_mode and d.get("evidence",false) else "" if relationship_mode else "   /   NEXT: "+str(d.next).to_upper()),Vector2(15,175),Vector2(238,15),11,GOLD))
 	var threat=label("INCOMING  "+str(d.hazard).to_upper()+"  "+str(d.damage),Vector2(267,175),Vector2(195,15),10,Color("#e6a17f"));threat.name="RitualThreat";layer.add_child(threat)
 	var clue=label(str(d.clue),Vector2(15,191),Vector2(450,30),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;clue.name="RitualClue";layer.add_child(clue)
-	var feedback=label(warning if not warning.is_empty() else str(d.feedback),Vector2(15,216),Vector2(450,13),8,Color("#b8c2cc"));feedback.name="RitualFeedback";layer.add_child(feedback)
+	var feedback=label(warning if not warning.is_empty() else ("Drag two field nodes to connect them. Tap WITNESS to read." if int(d.turn)==0 and relationship_mode else str(d.feedback)),Vector2(15,216),Vector2(450,13),8,Color("#b8c2cc"));feedback.name="RitualFeedback";layer.add_child(feedback)
 	var cmds=["inscribe","anchor","attune","seal","shield","ground","stabilize","withdraw"] if d.inscribe else ["ground","attune","anchor","seal","shield","stabilize","withdraw"]
 	if relationship_mode:cmds.insert(0,"observe")
 	if address_mode and address_selecting:cmds=["inscribe:archive","inscribe:directorate","inscribe:platform","address_back"]

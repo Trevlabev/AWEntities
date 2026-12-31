@@ -24,6 +24,7 @@ var status_text:Label
 var record:Control
 var date:Label
 var bridge:TextureRect
+var primordial_reveal:TextureRect
 var independent_film:VideoStreamPlayer
 var retained_film:VideoStreamPlayer
 var boundary_origin:TextureRect
@@ -89,6 +90,20 @@ func configure(which:String,subject:String,reduced:bool):
    result_note=Control.new();result_note.position=Vector2(10,196);result_note.size=Vector2(460,17);result_note.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(result_note)
    block(Vector2.ZERO,Vector2(460,16),Color("#101719e6"),result_note)
    text_box("BOTH SYSTEMS ACCEPT PASSAGE. THE ENDPOINTS DISAGREE.",Vector2(5,2),Vector2(450,13),10,PAPER,result_note)
+  "primordial":
+   # A second camera observes the already established incompatible window
+   # after June's return and during the controlled office experiment.
+   # The entities are NOT registered or named by this presentation.
+   bridge=art(PLATE,Vector2(0,0),Vector2(480,270));bridge.name="IndependentBaselineWindow"
+   primordial_reveal=art("res://assets/cinematic/illustrations/primordial-window.webp",Vector2(0,0),Vector2(480,270))
+   primordial_reveal.name="UnclassifiedManifestation";primordial_reveal.modulate.a=0
+   block(Vector2(0,0),Vector2(480,19),Color("#101719d9"))
+   text_box("COMPATIBILITY LAB  /  SECOND OPTICAL CHANNEL",Vector2(10,4),Vector2(458,14),10,GOLD)
+   left_note=card(Vector2(10,215),Vector2(216,37),"OBSERVATORY","STRUCTURES REALIGN",GOLD)
+   right_note=card(Vector2(254,215),Vector2(216,37),"STATION","INDEPENDENT GEOMETRY",COOL)
+   result_note=Control.new();result_note.position=Vector2(10,196);result_note.size=Vector2(460,17);result_note.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(result_note)
+   block(Vector2.ZERO,Vector2(460,16),Color("#101719e6"),result_note)
+   text_box("NO SPECIMEN IDENTIFICATION  /  PRESERVE BOTH RECORDS",Vector2(5,2),Vector2(450,13),10,PAPER,result_note)
   "retained":
    # The already-observed echo in the gallery: one moment, incompatible
    # positions. This presentation cannot establish a new observation or route.
@@ -149,15 +164,17 @@ func configure(which:String,subject:String,reduced:bool):
  else:
   set_phase(0.0)
   movement=create_tween()
-  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 4.6).set_trans(Tween.TRANS_LINEAR)
+  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 6.2 if stage=="primordial" else 4.6).set_trans(Tween.TRANS_LINEAR)
   movement.tween_callback(finish_now)
 
 func set_phase(v:float):
  phase=clampf(v,0.0,1.0)
  if shader_material!=null:shader_material.set_shader_parameter("progress",phase)
- if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage in ["independent","retained"] else smoothstep(.0,.19,phase)
- if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage in ["independent","retained"] else smoothstep(.45,.69,phase)
- if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage in ["independent","retained"] else smoothstep(.71,.92,phase)
+ if is_instance_valid(primordial_reveal):
+  primordial_reveal.modulate.a=smoothstep(.14,.62,phase)
+ if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage in ["independent","retained","primordial"] else smoothstep(.0,.19,phase)
+ if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage in ["independent","retained","primordial"] else smoothstep(.45,.69,phase)
+ if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage in ["independent","retained","primordial"] else smoothstep(.71,.92,phase)
  if is_instance_valid(status_text):
   if phase>.68:status_text.text="Original record preserved. Do not correct the date." if stage=="time" else "Boundary stable. Observe before acting." if stage=="office" else "Both readings retained. Do not discard the disagreement."
   elif phase>.29:status_text.text="Compared with present date…" if stage=="time" else "Second reading persists. Rechecking…"

@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.151 Alpha / MATERIAL RELATIONS
+
+Physical ritual instruments and a new witnessed post-June cosmological manifestation.
+
 # AWEntities: IRREGULAR — 0.150 Alpha / THREE COMPATIBILITIES
 
 Rhea and Vale establish their original partners in a staged sequence and Vale’s instructional and optional matches use the dedicated founder-supplied battle theme.
