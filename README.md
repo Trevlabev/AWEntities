@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.139 Alpha / RESIDENT SIGNALS
+
+Performance maintenance: the authored creature-motion bank reuses the already resident animation sheet and immutable cropped frame views, and the battle renderer keeps only 24 recently used visual assets rather than retaining every encountered entity and action pose indefinitely. Previously computed crop geometry is kept separately, so eviction never changes silhouettes, framing or gameplay. Field animation also avoids repeated existence checks on the already displayed sheet. All original images, animation timings, music, encounters and saves are retained. Isolated stress and native gameplay tests verified the change; physical-device FPS is not certified.
+
 # AWEntities: IRREGULAR — 0.138 Alpha / A PLACE LEFT OPEN
 
 The missing motel log now tells a small human story about a place that survived the disappearance of its furniture. Pocket Absence can be approached directly after an actual field reading: identify what stays vacant, protect the space, hold the boundary and invite the creature to decide. The original partner-combat route, one-time Good Intentions reward, post-defeat habitat recovery and existing saves remain available. The direct ritual is a native encounter rather than a cutscene; exposure, withdrawal, blackout, retry and voluntary binding remain consequential. No soundtrack, canonical artwork or campaign route was removed.

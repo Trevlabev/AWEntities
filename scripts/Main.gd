@@ -155,7 +155,13 @@ var world_time=0.0
 var art_profiles:Dictionary={}
 var idle_field:Array=[]
 var field_sprite_bounds:Dictionary={}
+# Only retain a working set of battle textures. Long-running investigations
+# should not pin every defeated entity and action pose in GPU memory.
+const BATTLE_ART_LIMIT=24
 var battle_sprite_views:Dictionary={}
+var battle_sprite_recent:Array[String]=[]
+# Cropping metadata is tiny and independent of the actual GPU textures.
+var battle_sprite_regions:Dictionary={}
 var running=false
 var modal=false
 var next_step=0.0
@@ -5209,34 +5215,53 @@ func decorate_command(c:Button,key:String,tint:Color=Color("#b7cdb6"),active=fal
 		c.icon=load("res://assets/ui/icon-"+key+".svg");c.expand_icon=true;c.add_theme_constant_override("icon_max_width",13);c.alignment=HORIZONTAL_ALIGNMENT_LEFT
 # Use real alpha bounds so sparse square production canvases do not shrink
 # creatures into tiny floating thumbnails. Never crop opaque anatomy.
+func recent_battle_art(key:String)->Texture2D:
+	if not battle_sprite_views.has(key):return null
+	battle_sprite_recent.erase(key);battle_sprite_recent.append(key)
+	return battle_sprite_views[key]
+func retain_battle_art(key:String,art:Texture2D)->Texture2D:
+	if art==null:return null
+	if battle_sprite_views.has(key):battle_sprite_recent.erase(key)
+	while battle_sprite_recent.size()>=BATTLE_ART_LIMIT:
+		battle_sprite_views.erase(battle_sprite_recent.pop_front())
+	battle_sprite_recent.append(key);battle_sprite_views[key]=art
+	return art
+func shared_battle_crop(id:String,side:String,original:Texture2D)->Rect2i:
+	var key=id+":"+side+":shared"
+	if not battle_sprite_regions.has(key):
+		var region=original.get_image().get_used_rect()
+		for stage in ["alert","action"]:
+			var p="res://assets/sprites/action/"+id+"-"+side+"-"+stage+".png"
+			if ResourceLoader.exists(p):region=region.merge((load(p) as Texture2D).get_image().get_used_rect())
+		battle_sprite_regions[key]=region.grow(7).intersection(Rect2i(Vector2i.ZERO,Vector2i(original.get_size())))
+	return battle_sprite_regions[key]
 func inverse_flame_pose(id:String,side:String,pose:String)->Texture2D:
-	# Use the shared union of all original frame bounds. The creature never
-	# jumps in size as the artwork changes between anticipation and impact.
-	var cache=id+":"+side+":"+pose+":shared"
-	if battle_sprite_views.has(cache):return battle_sprite_views[cache]
-	var original=texture(id+"-"+side);var region=original.get_image().get_used_rect()
-	for stage in ["alert","action"]:
-		var p="res://assets/sprites/action/"+id+"-"+side+"-"+stage+".png"
-		if ResourceLoader.exists(p):region=region.merge((load(p) as Texture2D).get_image().get_used_rect())
-	region=region.grow(7).intersection(Rect2i(Vector2i.ZERO,Vector2i(original.get_size())))
+	# Preserve the common optical crop across poses, independently of residency.
+	var key=id+":"+side+":"+pose+":shared"
+	var cached=recent_battle_art(key)
+	if cached!=null:return cached
+	var original=texture(id+"-"+side)
+	var region=shared_battle_crop(id,side,original)
 	var atlas=original if pose=="idle" else load("res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png") as Texture2D
 	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
-	battle_sprite_views[cache]=view;return view
+	return retain_battle_art(key,view)
 func battle_actor_texture(key:String)->Texture2D:
 	if key.left(7) in THRESHOLD_POSE_FAMILY or key.left(7) in REDESIGNED_SPECIES or key.left(7) in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"]:
 		return inverse_flame_pose(key.left(7),key.get_slice("-",2),"idle")
-	if battle_sprite_views.has(key):return battle_sprite_views[key]
+	var cached=recent_battle_art(key)
+	if cached!=null:return cached
 	var atlas=texture(key)
-	var used=atlas.get_image().get_used_rect()
-	if used.size.x<=0 or used.size.y<=0:return atlas
-	var region=used.grow(9).intersection(Rect2i(Vector2i.ZERO,Vector2i(atlas.get_size())))
-	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
-	battle_sprite_views[key]=view
-	return view
+	if not battle_sprite_regions.has(key):
+		var used=atlas.get_image().get_used_rect()
+		if used.size.x<=0 or used.size.y<=0:return atlas
+		battle_sprite_regions[key]=used.grow(9).intersection(Rect2i(Vector2i.ZERO,Vector2i(atlas.get_size())))
+	var view=AtlasTexture.new();view.atlas=atlas;view.region=battle_sprite_regions[key];view.filter_clip=true
+	return retain_battle_art(key,view)
 func carrier_texture(pose:String)->Texture2D:
 	var key="res://assets/sprites/carrier/"+pose+".png"
-	if not battle_sprite_views.has(key):battle_sprite_views[key]=load(key)
-	return battle_sprite_views[key]
+	var cached=recent_battle_art(key)
+	if cached!=null:return cached
+	return retain_battle_art(key,load(key))
 var morrow_visual=preload("res://scripts/MorrowcallVisual.gd").new()
 func boss_phase_texture(b:Dictionary)->Texture2D:
 	if b.kind=="morrowcall":return morrow_visual.pose(int(b.phase))
@@ -5319,8 +5344,12 @@ func select_battle_pose(view:TextureRect,pose:String)->bool:
 		view.set_meta("AuthoredBattlePose",pose);return true
 	var path="res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png"
 	if not ResourceLoader.exists(path):return false
-	if not battle_sprite_views.has(path):battle_sprite_views[path]=load(path)
-	view.texture=inverse_flame_pose(id,side,pose) if id in THRESHOLD_POSE_FAMILY or id in REDESIGNED_SPECIES or id in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"] else battle_sprite_views[path];configure_creature_pose(view,id)
+	if id in THRESHOLD_POSE_FAMILY or id in REDESIGNED_SPECIES or id in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"]:
+		view.texture=inverse_flame_pose(id,side,pose)
+	else:
+		var cached=recent_battle_art(path)
+		view.texture=retain_battle_art(path,load(path)) if cached==null else cached
+	configure_creature_pose(view,id)
 	view.set_meta("AuthoredBattlePose",pose)
 	return true
 func kinesis_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:

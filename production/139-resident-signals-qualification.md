@@ -1,0 +1,8 @@
+# 0.139 Resident Signals — native rendering qualification
+Baseline f863bb374b24773b6e0b1a0010bbda6212409c5a (0.138).
+- Native actual 12-sheet residency stress (8-bank slots, 12 live actor views): original 96 duplicate sheet instances in 96 frame requests; candidate 0. Original elapsed 1.996–2.609 seconds versus candidate 1.127–4.565 ms for the same isolated loop, not actual gameplay frame rate.
+- 402 focused final residency checks incl missing-primary fallback, exact canonical crops, bounded cache and reset.
+- 1,513 existing original Kinesis action art checks; 960 actual field visual projection parity checks (headless native real imported art, identical source rectangles, transforms, cue timing and reduction).
+- Actual Main battle residency baseline 36/188 failures (58 retained views, old view never released), candidate 188/188 (24 max; old unreferenced view freed, active actor still holds exact source, post-eviction framing identical). State unchanged.
+- Actual earned older Broadcast Ridge team: 39/39 field lifecycle checks, front/rear movement, native observation, ecology and reduced motion; actual threshold family battle pose and gesture 39/39; connected three-starter native journey 1,223/1,223. An initial fixture-path error placed records in an unsanitized directory; corrected to the actual Godot user directory and all 39 passed.
+- All gameplay and media original. No hardware FPS measurement; actual final-pack WebGL title and full deferred media mount, legacy record import, party, field observation and native Echolet encounter verified with real screenshots. Browser used identical compiled native assets and local direct-pack transport for visual qualification; public segmented deployment requires separate live check.

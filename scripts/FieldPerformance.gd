@@ -19,11 +19,11 @@ static func kinesis_frame(bank,id:String,side:String,clip:String,elapsed:float,r
  var view=spec.get("views",{}).get(side,{})
  if view.is_empty():return null
  var action=str(cue.action)
- if not bank.has_motion(id,side,action):return null
  var row=bank.action_record(id,side,action)
+ if row.is_empty():return null
  var atlas=bank.sheet(str(row.path))
  if atlas==null:return null
- var i=bank.frame_index(id,side,action,elapsed*float(cue.speed))
+ var i=bank.frame_index_for_record(row,elapsed*float(cue.speed))
  var cell=Vector2i(int(row.cell[0]),int(row.cell[1]))
  var c=view.crop
  var origin=Vector2i(i%int(row.columns),i/int(row.columns))*cell
@@ -72,11 +72,15 @@ static func display(actor:Sprite2D,id:String,clip:String,time:float,max_w:float,
  if not data().has(id) or not data()[id].has(clip) or actor.texture==null:
   clear_actor(actor);return false
  var spec=data()[id][clip];var path="res://assets/ethology/"+id+"/"+clip+".webp"
- if not ResourceLoader.exists(path):clear_actor(actor);return false
  var n=actor.get_node_or_null("FieldPerformance") as Sprite2D
- if n==null:
-  n=Sprite2D.new();n.name="FieldPerformance";n.hframes=6;n.vframes=4;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;actor.add_child(n)
- if n.texture==null or n.texture.resource_path!=path:n.texture=load(path)
+ if n==null or n.texture==null or n.texture.resource_path!=path:
+  # Only inspect and load an asset when the actual displayed sheet changes.
+  if not ResourceLoader.exists(path):clear_actor(actor);return false
+  var sheet=load(path) as Texture2D
+  if sheet==null:clear_actor(actor);return false
+  if n==null:
+   n=Sprite2D.new();n.name="FieldPerformance";n.hframes=6;n.vframes=4;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;actor.add_child(n)
+  n.texture=sheet
  var base=data()[id].idle.bounds
  var width=float(base[2])-float(base[0]);var height=float(base[3])-float(base[1])
  var scale_world=minf(max_w/width,max_h/height)
