@@ -38,7 +38,9 @@ static func point(state,p:Dictionary)->Dictionary:
  if p.id=="rival" and rematch_terminal(state):
   var q=p.duplicate(true);q.asset="map-console";q.label="EVALUATION SCHEDULE";q.kind="terminal";q.relocated_contact=true;return q
  if p.id=="training" and state.flag("training"):
-  var q=p.duplicate(true);q.label="VALE / RESEARCH";return q
+  var q=p.duplicate(true);q.label="VALE / PRACTICE" if not state.TrainerCircuit.latest(state.g,"vale").is_empty() else "VALE / RESEARCH";return q
+ if p.id=="rhea-closing" and not state.TrainerCircuit.latest(state.g,"rhea").is_empty():
+  var q=p.duplicate(true);q.label="RHEA / PRACTICE";return q
  return p
 static func context(state,id:String)->Dictionary:
  var g=state.g

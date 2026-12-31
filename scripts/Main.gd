@@ -1047,16 +1047,20 @@ func load_map():
 	for n in objects.find_children("*","Sprite2D",true,false):
 		if n.has_meta("specimen"):
 			var bound=bool(state.g.research.get(n.get_meta("specimen"),{}).get("bound",false))
-			n.visible=not bound
+			var assigned=state.flag("rival") and str(n.get_meta("specimen")) in [str(state.g.get("rivalPartner","")),str(state.g.get("valePartner",""))]
+			n.visible=not bound and not assigned
 			field_specimens.append(n)
 			configure_creature_pose(n,str(n.get_meta("specimen")))
 	for n in objects.find_children("*","Polygon2D",true,false):
 		if n.has_meta("pod_sensor"):
-			n.color=Color("#748486") if state.g.research.get(n.get_meta("pod_sensor"),{}).get("bound",false) else Color("#a0e7ad")
+			var assigned=state.flag("rival") and str(n.get_meta("pod_sensor")) in [str(state.g.get("rivalPartner","")),str(state.g.get("valePartner",""))]
+			n.color=Color("#748486") if assigned or state.g.research.get(n.get_meta("pod_sensor"),{}).get("bound",false) else Color("#a0e7ad")
 	for n in world.get_node("FloorDetails").find_children("*","Label",true,false):
 		if n.has_meta("specimen_status"):
 			var bound=bool(state.g.research.get(n.get_meta("specimen_status"),{}).get("bound",false))
-			n.text="RELEASED" if bound else str(n.get_meta("specimen_name"))
+			var specimen=str(n.get_meta("specimen_status"))
+			var contact="RHEA / BOUND" if specimen==str(state.g.get("rivalPartner","")) else "VALE / BOUND" if specimen==str(state.g.get("valePartner","")) else ""
+			n.text=contact if state.flag("rival") and not contact.is_empty() else "RELEASED" if bound else str(n.get_meta("specimen_name"))
 			n.add_theme_color_override("font_color",Color("#a8e7b0") if bound else GOLD)
 	# A real Camera2D follows committed world coordinates, with bounds.
 	var m=state.map_data();camera.limit_left=0;camera.limit_top=0;camera.limit_right=int(m.width)*24;camera.limit_bottom=int(m.height)*24
@@ -1386,7 +1390,8 @@ func project_directorate_continuity(objects:Node2D):
 				PoseLibrary.stop_world_motion(n);n.texture=texture("map-console");n.scale=Vector2.ONE*minf(30.0/n.texture.get_width(),28.0/n.texture.get_height());n.offset=Vector2(0,-n.texture.get_height()*.5);n.set_meta("point",flow.point(state,p));n.set_meta("evaluation_terminal",true)
 		if mark!=null:
 			if id in ["heal","poster"] or (id.begins_with("story-") and state.g.observations.has(id)):mark.hide()
-			if id=="training" and state.flag("training"):mark.hide()
+			if id=="training" and state.flag("training"):mark.visible=not state.TrainerCircuit.latest(state.g,"vale").is_empty()
+			if id=="rhea-closing" and not state.TrainerCircuit.latest(state.g,"rhea").is_empty():mark.show()
 			if id=="deploy" and state.flag("deployed"):mark.hide()
 			if id=="certify" and (not state.flag("resolved") or state.flag("certification")):mark.hide()
 			if id=="return-june" and state.flag("darkReunited"):mark.hide()
@@ -1488,11 +1493,20 @@ func refresh_field_objects():
 		if not reduced_scene_motion:animate_interstice_props(world)
 	refresh_key_environment(objects)
 	if state.g.map=="lab":
+		if state.flag("rival"):
+			var assigned={str(state.g.get("rivalPartner","")):"RHEA / BOUND",str(state.g.get("valePartner","")):"VALE / BOUND"}
+			for specimen in objects.find_children("*","Sprite2D",true,false):
+				if specimen.has_meta("specimen") and assigned.has(str(specimen.get_meta("specimen"))):specimen.hide()
+			for sensor in objects.find_children("*","Polygon2D",true,false):
+				if sensor.has_meta("pod_sensor") and assigned.has(str(sensor.get_meta("pod_sensor"))):sensor.color=Color("#748486")
+			for nameplate in world.get_node("FloorDetails").find_children("*","Label",true,false):
+				if nameplate.has_meta("specimen_status") and assigned.has(str(nameplate.get_meta("specimen_status"))):
+					nameplate.text=assigned[str(nameplate.get_meta("specimen_status"))];nameplate.add_theme_color_override("font_color",Color("#a8e7b0"))
 		var bays=world.get_node_or_null("FloorDetails/CompatibilityArchitecture")
 		if bays:
 			var vale_sign=bays.get_node_or_null("Zone_training") as Label
 			var rhea_sign=bays.get_node_or_null("Zone_rival") as Label
-			if vale_sign:vale_sign.text="VALE / RESEARCH" if state.flag("training") else "VALE / PRACTICE"
+			if vale_sign:vale_sign.text="VALE / PRACTICE" if not state.TrainerCircuit.latest(state.g,"vale").is_empty() or not state.flag("training") else "VALE / RESEARCH"
 			if rhea_sign:rhea_sign.text="EVALUATION" if state.flag("rival") else "RHEA / MATCH"
 	if state.g.map=="reception":
 		var actor=objects.get_node_or_null("Point_rhea-reception") as Sprite2D
@@ -5867,10 +5881,11 @@ func build_battle():
 	var header="FIELD ENCOUNTER  /  "+str(b.field).to_upper()
 	if b.kind=="training":header="SUPERVISED PRACTICE / CALIBRATION"
 	elif b.kind=="rival":header="RHEA / PARTNER EVALUATION"
+	elif b.has("trainer_trial"):header=state.TrainerCircuit.owner(b).to_upper()+" / FIELD PRACTICE · "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
 	elif b.kind=="last_call":header="THE LAST CALL  /  CARRIER FEEDBACK"
 	if b.kind=="morrowcall":header="MORROWCALL / "+str(b.phase)+"/3 · "+State.Morrow.PHASE_NAMES[int(b.phase)-1]
 	elif int(b.get("phase_cap",1))>1:header=State.Bosses.header(b)
-	elif int(b.get("opponent_count",1))>1:header="RIVAL EVALUATION  /  PARTNER "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
+	elif int(b.get("opponent_count",1))>1 and not b.has("trainer_trial"):header="RHEA / FOLLOW-UP · "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
 	var encounter_header=label(header,Vector2(12,4),Vector2(362,15),10,GOLD);encounter_header.name="EncounterHeader";battle_layer.add_child(encounter_header)
 	battle_layer.add_child(label("ROUND "+str(int(b.turn)+1),Vector2(400,3),Vector2(76,15),10,PAPER))
 	# Side-correct telemetry: the left instrument belongs to your partner, the
@@ -6644,7 +6659,7 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 		var objects=world.get_node("Objects")
 		refresh_habitat(objects);refresh_authored_population(objects)
 	set_partner();refresh_music();refresh_ambience()
-	var title="ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
+	var title="ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "FIELD PRACTICE COMPLETE" if not str(result.get("trainer_trial_completed","")).is_empty() else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
 	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)
 	else:
 		var report=state.last_message
@@ -6671,6 +6686,9 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 		if state.g.map=="dark_platform" and state.flag("darkFiled") and result.get("won",false):options=[["CONTINUE",func():handle(state.realm_page("JUNE","june",state.realm_story.dark.confront))]]
 		if state.flag("rival") and state.g.rheaMotivation==null and state.g.map=="lab" and state.nearby("rival"):
 			options.append(["TALK TO RHEA",func():handle(state.interact("rival"))])
+		if not str(result.get("trainer_trial_completed","")).is_empty():
+			var trial=state.TrainerCircuit.profile(str(result.trainer_trial_completed));var role=str(trial.role)
+			options=[["CONTINUE",func():show_pages([{"speaker":"VALE" if role=="vale" else "RHEA","role":role,"text":"Oh, that's a result! I want to compare our partners' responses after they've rested. Thank you." if role=="vale" else "Good match. You made your own decisions, not just the ones I expected. Let's recover and get back to work.","vitalityBeat":"delight" if role=="vale" else "relief"}],close_panel)]]
 		if result.get("manifestation_ready",false):
 			report+="\nManifestation available. Inspect your developed partner."
 			options.append(["PARTNER PROFILE",func():show_partner_details(int(state.g.active),false)])
@@ -6854,7 +6872,7 @@ func interact_world(point:String):
 				state.g=previous;show_panel("RETURN RECORD NOT SAVED","The entry is still available at the board. Please try again.",[["RETURN",close_panel]]);return
 			begin_episode_conclusion();return
 		handle(event);return
-	if not state.personhood_topics(point).is_empty():
+	if not state.personhood_topics(point).is_empty() or not state.trainer_offer(point).is_empty():
 		show_personhood_topics(point)
 	else:handle(state.interact(point))
 func personhood_contact_role(point:String)->String:
@@ -6901,7 +6919,8 @@ func show_personhood_topics(point:String):
 	clear_personhood_guest()
 	if MusicPolicy.FINITE_CONTEXT.has(music_context):clear_music_context()
 	var offers=state.personhood_topics(point)
-	if offers.is_empty():close_panel();return
+	var trial=state.trainer_offer(point)
+	if offers.is_empty() and trial.is_empty():close_panel();return
 	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;new_layer();layer.name="PersonhoodTopics"
 	var role=personhood_contact_role(point)
 	bureau_surface(layer,Vector2(8,86),Vector2(464,198),Color("#819f98"),28)
@@ -6911,9 +6930,12 @@ func show_personhood_topics(point:String):
 	elif not role.is_empty():
 		image(layer,texture("map-"+role),Vector2(36,116),Vector2(76,94),true)
 	layer.add_child(label(personhood_contact_name(point),Vector2(146,96),Vector2(309,18),14,GOLD))
-	layer.add_child(label("OPTIONAL CONVERSATIONS / "+str(offers.size())+" TOPICS",Vector2(146,117),Vector2(310,15),10,PAPER))
+	layer.add_child(label("CONVERSATION / FIELD PRACTICE" if not trial.is_empty() else "OPTIONAL CONVERSATIONS / "+str(offers.size())+" TOPICS",Vector2(146,117),Vector2(310,15),10,PAPER))
 	var sc=ScrollContainer.new();sc.position=Vector2(146,136);sc.size=Vector2(310,115);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=292;list.add_theme_constant_override("separation",3);sc.add_child(list)
+	if not trial.is_empty():
+		var spar=button("SPAR / "+str(trial.title),Vector2.ZERO,Vector2(292,24),func():show_trainer_trial(point,str(trial.id)))
+		spar.name="TrainerTrialOffer";spar.custom_minimum_size=Vector2(292,24);spar.set_meta("preferred_focus",true);list.add_child(spar)
 	for i in range(offers.size()):
 		var row:Dictionary=offers[i]
 		# Joint scenes require their visiting character to be physically present in the existing scene.
@@ -6922,6 +6944,16 @@ func show_personhood_topics(point:String):
 		b.custom_minimum_size=Vector2(292,24);b.set_meta("preferred_focus",i==0);list.add_child(b)
 	layer.add_child(button("CASE BUSINESS",Vector2(18,258),Vector2(218,22),func():clear_personhood_guest();handle(state.interact(point))))
 	layer.add_child(button("LEAVE",Vector2(244,258),Vector2(210,22),close_panel))
+func show_trainer_trial(point:String,id:String):
+	var trial=state.trainer_offer(point)
+	if trial.is_empty() or trial.id!=id:close_panel();return
+	var role=str(trial.role);var speaker="INSTRUCTOR VALE" if role=="vale" else "AGENT RHEA"
+	var roster=state.TrainerCircuit.roster(state,trial)
+	var pages=[{"speaker":speaker,"role":role,"text":trial.line,"vitalityBeat":"delight" if role=="vale" else "competitive","leitmotif_cue":"rv_hypothesis" if role=="vale" else ""}]
+	show_pages(pages,func():show_scene_choice(speaker,role,"Supervised practice: "+str(roster.size())+" partners, lead level "+str(trial.level)+". Your field assignment is not affected.",[["BEGIN MATCH",func():
+		var prior=state.g.duplicate(true)
+		if state.begin_trainer_trial(point,id) and state.save_case():show_battle()
+		else:state.g=prior;show_panel("MATCH UNAVAILABLE","Recover your partners first, or try again after the current case.",[["RETURN",close_panel]])],["NOT YET",func():show_personhood_topics(point)]]))
 func play_personhood_topic(point:String,id:String,token:String):
 	for row in state.personhood_topics(point):
 		if row.id!=id or row.token!=token:continue

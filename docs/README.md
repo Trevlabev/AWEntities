@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.148 Alpha / INDEPENDENT PARTNERS
+
+Distinct three-way starter assignments and five authored milestone trainer battles with Rhea and Vale.
+
 # AWEntities: IRREGULAR — 0.147 Alpha / WORKING DIRECTORATE
 
 Field terminal, party and research archive rebuilt; 86-track native soundtrack player; chapter-aware Directorate contacts, movement and document placement.

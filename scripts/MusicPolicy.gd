@@ -70,6 +70,7 @@ static func resolve(running:bool,map_id:String,flags:Dictionary,has_partner:bool
 		if map_id in ["broadcast_ridge","broadcast_station"] and battle.kind=="wild":return "rv_carrier"
 		if battle.get("alder_guardian",false):return "rv_right_remain"
 		if map_id in ["alder_town","alder_habitat"]:return "rv_local_phenomena"
+		if battle.has("trainer_trial"):return "rv_practice" if str(battle.trainer_trial).begins_with("vale") else "agent"
 		if battle.kind=="rival" and map_id=="lab" and not prelude:return "rv_practice"
 		if map_id=="listening_gorge" and battle.kind=="wild" and not battle.trainer:return "rv_carrier"
 		if battle.enemy.id=="AWE-064" and battle.kind=="boss":return "channel_zero_battle"

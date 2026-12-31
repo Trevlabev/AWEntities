@@ -2,7 +2,7 @@
 config_version=5
 [application]
 config/name="AWEntities: IRREGULAR"
-config/version="0.147.0-alpha"
+config/version="0.148.0-alpha"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://assets/title.png"

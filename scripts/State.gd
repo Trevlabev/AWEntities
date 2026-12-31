@@ -1,4 +1,5 @@
 extends RefCounted
+const TrainerCircuit=preload("res://scripts/TrainerCircuit.gd")
 const Personhood=preload("res://scripts/Personhood.gd")
 const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
 const SpecimenArchive=preload("res://scripts/SpecimenArchive.gd")
@@ -1152,7 +1153,9 @@ func choose(id: String) -> bool:
 	if not g.party.is_empty() or not data.starters.has(id):return false
 	var u=owned_unit(id)
 	if u.is_empty():return false
-	cancel_starter_experiment();g.party.append(u);learn(id,1,true);g.flags.starter=true;note(data.entities[id].name+" is now your partner.");return true
+	cancel_starter_experiment();g.party.append(u);learn(id,1,true);g.flags.starter=true;g.starterPartner=id
+	var assigned=TrainerCircuit.assignment(g,data);g.rivalPartner=assigned.rhea;g.valePartner=assigned.vale
+	note(data.entities[id].name+" is now your partner.");return true
 func set_field_lead(index:int)->bool:
 	if direct_exposure_active() or g.battle!=null or index<0 or index>=g.party.size() or g.party[index].hp<=0:return false
 	if index==0:return true
@@ -2663,9 +2666,9 @@ func interact(id: String) -> Dictionary:
 				if g.rheaMotivation==null:return rhea_personal_scene()
 				var r=witness_pages("AGENT RHEA","rhea",["They keep score because it makes the uncertainty look smaller. We finished the exercise, but the real field has no judges.","Field Operations is through the east door. If the official explanation stops making sense, trust what you actually see."])
 				r.music_cue="rival_theme";return r
-			var lineage=Progression.family(data,str(g.party[0].id))
-			var starter_id=g.party[0].id if lineage.is_empty() else lineage.forms[0]
-			g.rivalPartner=data.starters[(data.starters.find(starter_id)+1)%3]
+			var assignment=TrainerCircuit.assignment(g,data)
+			if assignment.is_empty():return note("No compatible evaluation partner is assigned.")
+			g.starterPartner=assignment.player;g.rivalPartner=assignment.rhea;g.valePartner=assignment.vale
 			prepare_evaluation_partner()
 			begin_battle(g.rivalPartner,"rival","Standard Environment",true)
 			var opening="I've been watching the compatibility tests. They measure how closely a thing responds to commands, not why it responds."
@@ -2673,8 +2676,8 @@ func interact(id: String) -> Dictionary:
 			if g.observations.has(Reception.TOLD):opening="Remember the clock? Pressing harder would never have told us what was wrong. Try bringing that same curiosity into our match."
 			var challenge="Vale says you read the drawing and stopped without breaking it. Good. Let's see what your partner can do when I'm not holding still." if flag("trainingCalibrated") else "Let's try something different. Don't just tell your partner to win. Find out what it can do."
 			var lesson=evaluation_guidance()
-			var r=witness_pages("AGENT RHEA","rhea",[opening,challenge,"Read the intent strip. A 2× affinity hit is stronger; ½× is resisted. Techniques spend PP; Guard is always available.",lesson])
-			r.pages[1].manifestationBeat="competitive";r.kind="battle";r.music_cue="rival_theme";return r
+			var r=witness_pages("AGENT RHEA","rhea",[opening,"I chose "+data.entities[g.rivalPartner].name+". Vale took "+data.entities[g.valePartner].name+"; they’ve barely been apart since the compatibility test.",challenge,"Read the intent strip. A 2× affinity hit is stronger; ½× is resisted. Techniques spend PP; Guard is always available.",lesson])
+			r.pages[2].manifestationBeat="competitive";r.kind="battle";r.music_cue="rival_theme";return r
 		"deploy":
 			var first=not flag("deployed")
 			g.flags.deployed=true;recover()
@@ -3401,6 +3404,20 @@ func begin_rival_rematch()->bool:
 	var b=g.battle;b.enemy=e;b.enemy_queue=[second];b.opponent_count=2;b.opponent_index=0;b.modern=true;b.tactical_switch=true
 	b.enemy.combat_id="opponent0";b.enemy_queue[0].combat_id="opponent1"
 	return true
+func trainer_offer(point:String)->Dictionary:return TrainerCircuit.offer(self,point)
+func begin_trainer_trial(point:String,id:String)->bool:
+	var offered=trainer_offer(point)
+	if offered.is_empty() or offered.id!=id:return false
+	var roster=TrainerCircuit.roster(self,offered)
+	if roster.is_empty():return false
+	if not begin_battle(str(roster[0][0]),"rival_rematch","Standard Environment",true):return false
+	var b=g.battle;b.trainer_trial=id;b.enemy_queue=[];b.opponent_count=roster.size();b.opponent_index=0;b.modern=true
+	if roster.size()>1:b.tactical_switch=true
+	for i in range(roster.size()):
+		var u=unit(str(roster[i][0]),int(roster[i][1]));u.combat_id="opponent"+str(i)
+		if i==0:b.enemy=u
+		else:b.enemy_queue.append(u)
+	return true
 func advance_opponent(b:Dictionary)->Dictionary:
 	if b.enemy_queue.is_empty():return victory(false)
 	var prior=str(b.enemy.id);b.defeated.append(prior)
@@ -3410,7 +3427,7 @@ func advance_opponent(b:Dictionary)->Dictionary:
 	for k in ["observed","synced","suppressed","guard","scanned","repeat","marked","feared","charging"]:b[k]=false
 	for k in ["guard","suppression","fear","mark","enemy_guard"]:b.status[k]=0
 	b.last="";b.recent_repeat=false;learn(str(b.enemy.id))
-	note("Rhea withdraws "+data.entities[prior].name+" and sends "+data.entities[b.enemy.id].name+".")
+	note(TrainerCircuit.owner(b)+" withdraws "+data.entities[prior].name+" and sends "+data.entities[b.enemy.id].name+".")
 	return {"ok":true,"opponent_changed":true,"enemy_action":"switch","previous":prior,"next":b.enemy.id}
 # Old suspended fights keep their original half-health phase trigger.
 func carrier_phase_threshold(b:Dictionary)->bool:
@@ -3838,13 +3855,15 @@ func victory(bound=false)->Dictionary:
 	var level_before=int(growth.level_before)
 	if ["training","rival","boss"].has(b.kind):g.flags[b.kind]=true
 	if b.kind=="rival":g.rheaEvaluation="won"
-	if b.kind=="rival_rematch":g.flags.rivalRematch=true
+	if b.kind=="rival_rematch":
+		if b.has("trainer_trial"):g.flags["trainer_"+str(b.trainer_trial)]=true
+		else:g.flags.rivalRematch=true
 	if b.kind=="dark_guardian" and not flag("darkFiled"):
 		g.flags.darkFiled=true;g.realmChoices.dark="confront";credit_reward+=35
 	g.credits+=credit_reward;g.battle=null
-	if not bound and b.kind!="morrowcall":Conduit.mark_victory(g,str(b.enemy.id))
-	note("The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "The anomaly withdraws. The field is quiet again.")
-	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","bound":bound,"xp":experience,"team_xp":team_awards,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p,g).ready}
+	if not bound and b.kind!="morrowcall" and not b.has("trainer_trial"):Conduit.mark_victory(g,str(b.enemy.id))
+	note(TrainerCircuit.owner(b)+" recalls the team. The supervised challenge is complete." if b.has("trainer_trial") else "The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "The anomaly withdraws. The field is quiet again.")
+	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","trainer_trial_completed":str(b.get("trainer_trial","")),"bound":bound,"xp":experience,"team_xp":team_awards,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p,g).ready}
 func mark_battle_participant(b:Dictionary,index:int):
 	var sid=str(g.party[index].specimen_id)
 	if b.get("xp_members",[]).has(sid) and not b.xp_participants.has(sid):b.xp_participants.append(sid)
@@ -3960,7 +3979,7 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 		if b.has("enemy_last_move"):b.enemy_last_move=""
 		for key in ["suppression","fear","mark","enemy_guard"]:b.status[key]=0
 		for key in ["observed","synced","suppressed","scanned","repeat","marked","feared"]:b[key]=false
-		learn(str(b.enemy.id));note(msg+" · Rhea recalls "+data.entities[prior.id].name+" and sends "+data.entities[b.enemy.id].name+".")
+		learn(str(b.enemy.id));note(msg+" · "+TrainerCircuit.owner(b)+" recalls "+data.entities[prior.id].name+" and sends "+data.entities[b.enemy.id].name+".")
 		return {"ok":true,"opponent_changed":true,"enemy_action":"switch","voluntary_switch":true,"previous":prior.id,"next":b.enemy.id}
 
 	if not first and b.has("accuracy_seed") and b.last=="False Signal" and intent in ["attack","surge","test","pounce"] and not name.is_empty() and name==b.enemy_last_move:
@@ -4096,6 +4115,8 @@ func resolve_active_faint(b:Dictionary,present:Dictionary)->Dictionary:
 			g.flags.rival=true;g.rheaEvaluation="lost";recover()
 			note("Rhea ends the exercise and calls for recovery. The supervised evaluation is complete; Field Operations is cleared.")
 			present.evaluation_completed=true
+		elif b.has("trainer_trial"):
+			recover();note(TrainerCircuit.owner(b)+" ends the exercise. Rest your partners, then ask for another attempt.");present.trainer_trial_lost=true
 		elif b.get("dead_air_chapter",false):
 			visit("broadcast_ridge");g.x=3;g.y=17;recover();note("Lena helps you back to the field vehicle. The evidence is safe. Recover your partners, then return to the isolated relay.")
 		elif b.get("alder_guardian",false):
@@ -4672,6 +4693,14 @@ func load_case(path=SAVE_PATH)->bool:
 		Progression.reconcile_equipped(data,u)
 		if not Progression.valid_equipped(data,u):return false
 	if not Specimens.migrate(c):return false
+	var assigned=TrainerCircuit.assignment(c,data)
+	if not assigned.is_empty():
+		for k in ["starterPartner","valePartner"]:
+			if c.has(k) and c[k] not in data.starters:return false
+		if c.has("starterPartner") and c.starterPartner!=assigned.player:return false
+		if c.has("valePartner") and c.valePartner!=assigned.vale:return false
+		c.starterPartner=assigned.player;c.rivalPartner=assigned.rhea;c.valePartner=assigned.vale
+
 	if not c.has("directExposure"):c.directExposure=DirectExposure.fresh()
 	if not DirectExposure.valid(c,data):return false
 	if not Interstice.valid(c,data,traversal_definitions):return false
@@ -4830,6 +4859,25 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("deadAirChapter"):c.deadAirChapter=DeadAirChapter.fresh()
 	if c.deadAirChapter is Dictionary and not c.deadAirChapter.has("relay"):c.deadAirChapter.relay=Relay06.fresh()
 	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c) or not Interference.valid(c) or not DeadAirChapter.valid(c):return false
+	for trial in TrainerCircuit.TRIALS:
+		var key="trainer_"+str(trial.id)
+		if c.flags.has(key) and (not c.flags[key] is bool or (c.flags[key] and not TrainerCircuit.gate(c,trial.id))):return false
+	if c.battle!=null and c.battle.has("trainer_trial"):
+		var challenge=TrainerCircuit.profile(str(c.battle.trainer_trial))
+		if challenge.is_empty() or c.battle.kind!="rival_rematch" or not c.battle.trainer or c.map!=challenge.map or not TrainerCircuit.gate(c,challenge.id) or c.flags.get("trainer_"+challenge.id,false) or int(c.battle.opponent_count)!=challenge.partners.size()+1:return false
+		var expected=TrainerCircuit.roster_for(c,data,challenge)
+		var remaining=expected.duplicate(true)
+		for defeated_id in c.battle.defeated:
+			var found=remaining.filter(func(row):return row[0]==defeated_id)
+			if found.size()!=1:return false
+			remaining.erase(found[0])
+		for opponent in [c.battle.enemy]+c.battle.enemy_queue:
+			var item=[str(opponent.id),int(opponent.level)]
+			if not remaining.has(item):return false
+			remaining.erase(item)
+		if not remaining.is_empty():return false
+
+
 	if not c.has("fieldReadings"):c.fieldReadings={}
 	if not valid_field_readings(c) or not valid_ecology_record(c):return false
 	if c.flags.has("trainingCalibrated") and (not c.flags.trainingCalibrated is bool or (c.flags.trainingCalibrated and not c.flags.get("training",false))):return false

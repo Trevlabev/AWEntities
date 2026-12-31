@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.148 Alpha / INDEPENDENT PARTNERS
+
+## 0.148 — Independent Partners
+
+The recruit, Rhea and Vale now establish distinct original starter-family partnerships. After the first evaluation, the two remaining compatibility pods reflect the instructors' actual assignments. Five further optional authored supervised battles become available through the existing character conversation menus: Vale's first hypothesis, Vale after the Astral return, Rhea following June's return, Vale after the Alder survey, and Rhea after Relay 06. Teams retain their original lineage, gain levels and evolve, and increase to three and four opponents. Normal combat techniques, turn economy, trainer intelligence, party switching and experience awards are used. The battles cannot accidentally bind another person's partner or alter main-case progression. Defeat preserves the opportunity to retry; a completed challenge is rewarded only once. Older saves infer the original partner family from persistent specimen identity and preserve the prior Rhea evaluation; active new encounters retain exact participant identity and roster across reload.
+
 # AWEntities: IRREGULAR — 0.147 Alpha / WORKING DIRECTORATE
 
 ## 0.147 — Working Directorate
