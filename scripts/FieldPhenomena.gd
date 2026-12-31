@@ -7,8 +7,8 @@ var time=0.0
 var reduced=false
 func configure(s,reduce:bool):
  state=s;reduced=reduce;name="FieldPhenomena";z_index=2;refresh_points()
-func refresh_points():
- current=state.field_points().filter(func(p):return p.kind=="wild" and state.field_phenomena.has(p.entity))
+func refresh_points(projected:Variant=null):
+ current=(state.field_points() if projected==null else projected).filter(func(p):return p.kind=="wild" and state.field_phenomena.has(p.entity))
  set_process(not current.is_empty())
  queue_redraw()
 func _process(dt):

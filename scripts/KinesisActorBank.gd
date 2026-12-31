@@ -8,6 +8,8 @@ const LIMIT=12
 static var definitions:Dictionary={}
 static var textures:Dictionary={}
 static var recent:Array[String]=[]
+# Each active atlas has at most 32 immutable frame views. Evict with its sheet.
+static var regions:Dictionary={}
 static func data()->Dictionary:
  if definitions.is_empty():
   var a=JSON.parse_string(FileAccess.get_file_as_string(PATH))
@@ -19,9 +21,13 @@ static func sheet(path:String)->Texture2D:
  if textures.has(path):
   recent.erase(path);recent.append(path);return textures[path]
  if not ResourceLoader.exists(path):return null
- var t=ResourceLoader.load(path,"Texture2D",ResourceLoader.CACHE_MODE_IGNORE) as Texture2D
+ var t=ResourceLoader.load(path,"Texture2D",ResourceLoader.CACHE_MODE_REUSE) as Texture2D
  if t==null:return null
- while recent.size()>=LIMIT:textures.erase(recent.pop_front())
+ while recent.size()>=LIMIT:
+  var evicted=recent.pop_front()
+  var prior:Texture2D=textures[evicted]
+  regions.erase(prior.get_instance_id())
+  textures.erase(evicted)
  recent.append(path);textures[path]=t;return t
 static func layer_sheet(base:int,layer:String,action:String)->Texture2D:
  var a=data().get("recruit",{}).get(str(base),{}).get(layer,{}).get(action,{})
@@ -30,7 +36,14 @@ static func region(t:Texture2D,row:int,col:int)->AtlasTexture:
  if t==null or row<0 or col<0 or col>=8:return null
  var r=Rect2i(Vector2i(col,row)*CELL,CELL)
  if not Rect2i(Vector2i.ZERO,Vector2i(t.get_size())).encloses(r):return null
- var view=AtlasTexture.new();view.atlas=t;view.region=Rect2(r);view.filter_clip=true;return view
+ var id=t.get_instance_id()
+ # Caller only receives immutable region views. No per-frame resource allocation.
+ var key=Vector2i(col,row)
+ if not regions.has(id):regions[id]={}
+ var frames:Dictionary=regions[id]
+ if not frames.has(key):
+  var view=AtlasTexture.new();view.atlas=t;view.region=Rect2(r);view.filter_clip=true;frames[key]=view
+ return frames[key]
 static func recruit_frame(base:int,direction:String,action:String,index:int)->AtlasTexture:
  var row=DIRS.find(direction)
  return region(layer_sheet(base,"base",action),row,clampi(index,0,7))

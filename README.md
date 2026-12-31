@@ -1,4 +1,8 @@
-# AWEntities: IRREGULAR — 0.135 Alpha / LIVING SIGNALS
+# AWEntities: IRREGULAR — 0.136 Alpha / FLUID FIELD
+
+Performance maintenance: native route planning takes a per-request interaction and door snapshot, preserving existing priorities, collisions, and dynamic encounters. Field presentation reuses one current projection per refresh, staff animation reuses actor metadata, and character motion caches immutable atlas frame views and per-action materials. Graphics can be set to Full, Balanced (960×576 internal canvas), or Automatic (Balanced on the Steam Deck controller profile). Saves and game content are unchanged. The fix targets input and route stalls; GPU performance depends on the device.
+
+## 0.135 Alpha / LIVING SIGNALS
 
 Echolet, Refrain, Antennit and Relaygon now use the existing illustrated front and rear animation banks for field life, companion recognition and observation. Twelve original supplied Refrain vocal effects extend the existing sound layer, including its actual learned signatures and partner check-in; no soundtrack replacement or invented Echolet voice. The case journal and field guide identify the real current chapter on earlier saves, preserve optional earlier investigations without fabricated completion, and honor the actual return location. Reduced motion restores the authoritative roaming destination; old companion notices cannot linger through a lead change.
 

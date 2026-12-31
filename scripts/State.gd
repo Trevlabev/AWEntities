@@ -531,8 +531,17 @@ func advance_ecology():
 		if not moved.is_empty() and Vector2i(moved.x,moved.y)==position():interact(str(moved.id))
 func point_at(pos: Vector2i) -> Dictionary:
 	for p in field_points():
-		if point_available(str(p.id)) and Vector2i(p.x,p.y)==pos: return p
+		if Vector2i(p.x,p.y)==pos and point_available(str(p.id)):return p
 	return {}
+# Read-only snapshot for one synchronous navigation calculation. Rebuild on
+# each request: moving staff, habitat encounters, discoveries, and state changes
+# can alter admission between requests. Keep the first available native point.
+func navigation_point_index()->Dictionary:
+	var occupied={}
+	for p in field_points():
+		var at=Vector2i(p.x,p.y)
+		if not occupied.has(at) and point_available(str(p.id)):occupied[at]=p
+	return occupied
 func door_open(d:Dictionary)->bool:
 	if d.is_empty() or not door_visible(d):return false
 	if return_blocks_door(d):return false
@@ -887,9 +896,9 @@ func field_objectives(holding_postcard:bool=false)->Array:
 			if d.to==dest and door_open(d):
 				result.append({"id":str(dest),"target":Vector2i(d.x,d.y),"label":str(d.get("label",data.maps[dest].name)),"kind":"exit","optional":dest in optional_exits or (dest=="expedition" and g.map=="operations" and not flag("resolved"))})
 	return result
-func objective_guide(holding_postcard:bool=false)->Dictionary:
+func objective_guide(holding_postcard:bool=false,targets:Variant=null)->Dictionary:
 	var chosen={}
-	for row in field_objectives(holding_postcard):
+	for row in field_objectives(holding_postcard) if targets==null else targets:
 		if row.optional:continue
 		var r=route(row.target)
 		if r.is_empty():continue
@@ -927,16 +936,23 @@ func map_route(target:Vector2i,holding_postcard:bool=false)->Dictionary:
 	return result
 func adjacent_point() -> Dictionary:
 	var d=Vector2i.RIGHT if g.dir=="right" else Vector2i.LEFT if g.dir=="left" else Vector2i.UP if g.dir=="up" else Vector2i.DOWN
-	var exact=point_at(position()+d)
-	if not exact.is_empty():return exact
+	var here=position();var exact_at=here+d
+	var fallback={}
 	for p in field_points():
-		if point_available(str(p.id)) and abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))<=1:return p
-	return {}
+		var at=Vector2i(p.x,p.y)
+		if at==exact_at and point_available(str(p.id)):return p
+		if fallback.is_empty() and abs(at.x-here.x)+abs(at.y-here.y)<=1 and at!=exact_at and point_available(str(p.id)):fallback=p
+	return fallback
 func route(target: Vector2i) -> Dictionary:
 	var m=map_data()
 	if not valid_cell(target,m):return {}
-	var target_point=point_at(target)
-	var d=door_at(target)
+	var occupied=navigation_point_index()
+	var target_point:Dictionary=occupied.get(target,{})
+	var doors={}
+	for door in m.doors:
+		var at=Vector2i(door.x,door.y)
+		if not doors.has(at):doors[at]=door
+	var d:Dictionary=doors.get(target,{})
 	if not d.is_empty() and not door_open(d):return {}
 	var q=[position()]
 	var seen={position():Vector2i.ZERO}
@@ -948,7 +964,9 @@ func route(target: Vector2i) -> Dictionary:
 			goal=pos;break
 		for v in [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.DOWN,Vector2i.UP]:
 			var nxt:Vector2i=pos+v
-			if seen.has(nxt) or not valid_cell(nxt,m) or (not point_at(nxt).is_empty() and not point_at(nxt).get("habitat",false) and not point_at(nxt).get("research_packet",false)) or (not door_at(nxt).is_empty() and nxt!=target):continue
+			if seen.has(nxt) or not valid_cell(nxt,m):continue
+			var point:Dictionary=occupied.get(nxt,{})
+			if (not point.is_empty() and not point.get("habitat",false) and not point.get("research_packet",false)) or (doors.has(nxt) and nxt!=target):continue
 			if g.map=="annex" and not flag("annexSolved") and nxt!=target and annex_plate_index(nxt)>=0:continue
 			seen[nxt]=v;q.append(nxt)
 	if goal.x<0:return {}

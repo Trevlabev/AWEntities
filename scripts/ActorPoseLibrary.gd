@@ -32,7 +32,7 @@ static func set_world_pose(sprite:Sprite2D,role:String,key:String,height:float=3
 			tween.tween_method(func(t:float):
 				if not is_instance_valid(sprite):return
 				var f=Motion.npc_frame(role,key,t,false)
-				if f!=null:sprite.texture=f
+				if f!=null and sprite.texture!=f:sprite.texture=f
 				,0.0,maxf(0.01,cycle-.001),cycle)
 			sprite.set_meta("ActorMotion",tween)
 		return

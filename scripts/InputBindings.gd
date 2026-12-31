@@ -9,13 +9,14 @@ const DECK_TRIGGER_ACTIONS={JOY_AXIS_TRIGGER_LEFT:"field_kit",JOY_AXIS_TRIGGER_R
 static var managed_events:Dictionary={}
 static var active_profile="Standard"
 static func steam_deck_detected()->bool:
- if OS.has_feature("web") or not OS.has_feature("linux"):return false
+ if OS.has_feature("web"):return false
  for v in ["SteamDeck","STEAM_DECK","AWENTITIES_STEAM_DECK"]:
   if OS.get_environment(v).to_lower() in ["1","true","yes"]:return true
  if OS.get_cmdline_user_args().has("--steam-deck"):return true
- var vendor=FileAccess.get_file_as_string("/sys/class/dmi/id/sys_vendor").strip_edges().to_lower()
- var product=FileAccess.get_file_as_string("/sys/class/dmi/id/product_name").strip_edges().to_lower()
- if vendor.contains("valve") and (product.contains("jupiter") or product.contains("galileo") or product.contains("steam deck")):return true
+ if OS.has_feature("linux"):
+  var vendor=FileAccess.get_file_as_string("/sys/class/dmi/id/sys_vendor").strip_edges().to_lower()
+  var product=FileAccess.get_file_as_string("/sys/class/dmi/id/product_name").strip_edges().to_lower()
+  if vendor.contains("valve") and (product.contains("jupiter") or product.contains("galileo") or product.contains("steam deck")):return true
  for device in Input.get_connected_joypads():
   if Input.get_joy_name(device).to_lower().contains("steam deck"):return true
  return false

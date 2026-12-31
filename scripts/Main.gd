@@ -216,6 +216,7 @@ var reduced_scene_motion=false
 var controller_mode:String="Automatic"
 var controller_profile:String="Standard"
 var deck_fullscreen:bool=true
+var render_profile:String="Automatic"
 var deck_trigger_held:Dictionary={}
 const PRESENTATION_SETTINGS="user://presentation-settings.cfg"
 const TEXT_RATES={"Instant":0.0,"Fast":160.0,"Normal":105.0,"Slow":55.0}
@@ -257,6 +258,7 @@ func _ready():
 	load_audio_preferences()
 	load_presentation_preferences()
 	controller_profile=InputBindings.install(controller_mode)
+	apply_render_profile()
 	Input.joy_connection_changed.connect(controller_connection_changed)
 	if controller_profile=="Steam Deck" and deck_fullscreen:apply_deck_display()
 	# Cues are optional: install the reviewed JSON only after art/cue acceptance.
@@ -435,7 +437,8 @@ func show_title_settings():
 	var i=0
 	for mode in TEXT_RATES:
 		var key=str(mode);layer.add_child(button(key.to_upper()+(" / ACTIVE" if text_speed==key else ""),Vector2(28+i*105,132),Vector2(101,23),func():text_speed=key;save_presentation_preferences();show_title_settings()));i+=1
-	layer.add_child(button("SCENE MOTION: "+("REDUCED" if reduced_scene_motion else "STANDARD"),Vector2(28,160),Vector2(420,23),func():reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences();show_title_settings()))
+	layer.add_child(button("SCENE MOTION: "+("REDUCED" if reduced_scene_motion else "STANDARD"),Vector2(28,160),Vector2(205,23),func():reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences();show_title_settings()))
+	var graphics=button(render_profile_label(),Vector2(243,160),Vector2(205,23),func():cycle_render_profile(true));graphics.name="GraphicsProfile";graphics.tooltip_text="Full uses display resolution. Balanced uses the authored 960×576 canvas. Automatic selects Balanced for Steam Deck.";layer.add_child(graphics)
 	layer.add_child(button("CONTROLS / "+controller_profile.to_upper(),Vector2(28,187),Vector2(420,23),func():show_controller_settings(true)))
 	if state.conduit!=null:
 		layer.add_child(button("KAPPALINK / LOCAL GAME SHARING",Vector2(28,214),Vector2(420,23),show_conduit_settings))
@@ -1247,9 +1250,9 @@ func update_roaming_actor(actor:Sprite2D,p:Dictionary):
 			if is_instance_valid(actor):
 				actor.set_meta("RoamingMotion",false);set_creature_drive(actor,0.0,1.0)
 		)
-func refresh_authored_population(objects:Node):
+func refresh_authored_population(objects:Node,projected:Variant=null):
 	var available={}
-	for p in state.field_points():
+	for p in (state.field_points() if projected==null else projected):
 		if p.kind=="wild" and not p.get("habitat",false):
 			available[p.id]=p
 			if p.get("created_with","")=="realm-restoration" and not objects.has_node("Point_"+p.id):
@@ -1270,7 +1273,7 @@ func refresh_authored_population(objects:Node):
 			marker.visible=actor.visible
 			if actor.visible and available[p.id].get("roaming",false):marker.position=actor.position-Vector2(0,39)
 	var phenomena=world.get_node_or_null("FieldPhenomena")
-	if is_instance_valid(phenomena):phenomena.refresh_points()
+	if is_instance_valid(phenomena):phenomena.refresh_points(projected)
 # Use explicit committed station states. No new points, collision, or lore.
 func refresh_station_realization(objects:Node2D):
 	var replacements=[]
@@ -1374,12 +1377,13 @@ func project_motel_noor(objects:Node2D):
 	if is_instance_valid(bird):bird.visible=state.aftercare_status("noor")==3
 func refresh_field_objects():
 	if not is_instance_valid(world):return
+	var points=state.field_points()
 	var incident=world.get_node_or_null("LastCallField")
 	if incident:incident.refresh()
 	var objects=world.get_node("Objects")
-	refresh_research_packets(objects)
+	refresh_research_packets(objects,points)
 	refresh_habitat(objects)
-	refresh_authored_population(objects)
+	refresh_authored_population(objects,points)
 	refresh_station_realization(objects)
 	PhysicalProps.project(objects,state,reduced_scene_motion)
 	EvidenceProps.project(objects,state)
@@ -1387,9 +1391,9 @@ func refresh_field_objects():
 	DirectorateStaff.project(objects,state,reduced_scene_motion)
 	project_motel_noor(objects)
 	EpisodeConclusion.project(objects,state)
-	project_ordinary_hours(objects)
-	project_alder_basin(objects)
-	project_chapter2(objects)
+	project_ordinary_hours(objects,points)
+	project_alder_basin(objects,points)
+	project_chapter2(objects,points)
 	project_directorate_materials(objects)
 	InterferenceField.restore(world,state,interference_active_id)
 	MaterialisDamage.restore(world,state,interference_active_id)
@@ -1714,9 +1718,18 @@ func draw_astral_topology_field(animate:bool=false):
 func foot(p:Vector2i)->Vector2:return Vector2(p.x*24+12,p.y*24+24)
 func set_player_frame(i:int):
 	if not is_instance_valid(player):return
-	var profile=state.recruit_appearance()
-	if RecruitAppearance.valid(profile):
-		var palette_key=JSON.stringify(profile)
+	# The saved palette changes only when a recruit is created/edited/restored.
+	# Avoid validating, normalizing and serializing seven fields every render frame.
+	var raw=state.g.get("recruitAppearance",{})
+	if not player.has_meta("recruit_profile") or player.get_meta("recruit_raw_profile",{})!=raw:
+		var normalized=state.recruit_appearance()
+		player.set_meta("recruit_raw_profile",raw.duplicate(true) if raw is Dictionary else {})
+		player.set_meta("recruit_profile",normalized)
+		player.set_meta("recruit_profile_key",JSON.stringify(normalized))
+		player.set_meta("recruit_motion_materials",{})
+	var profile:Dictionary=player.get_meta("recruit_profile")
+	if not profile.is_empty():
+		var palette_key:String=player.get_meta("recruit_profile_key")
 		var action="idle" if i==0 or reduced_scene_motion else "run" if Input.is_action_pressed("field_sprint") else "walk"
 		var kframe=KinesisActors.recruit_index(int(profile.base),action,world_time,reduced_scene_motion)
 		var motion_key=palette_key+"/kinesis/"+action
@@ -1724,7 +1737,11 @@ func set_player_frame(i:int):
 		if player.get_meta("recruit_frame_key","")==motion_frame_key:return
 		var motion_tex=KinesisActors.recruit_frame(int(profile.base),str(state.g.dir),action,kframe)
 		if motion_tex!=null:
-			var motion_palette=player.material if player.get_meta("recruit_palette_key","")==motion_key else RecruitAppearance.motion_material(profile,action)
+			var materials:Dictionary=player.get_meta("recruit_motion_materials")
+			var motion_palette=materials.get(action)
+			if motion_palette==null:
+				motion_palette=RecruitAppearance.motion_material(profile,action)
+				if motion_palette!=null:materials[action]=motion_palette
 			if motion_palette!=null:
 				player.texture=motion_tex;player.material=motion_palette;player.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 				player.scale=Vector2.ONE*(36.0/164.0);player.offset=Vector2(0,104-188)
@@ -1821,7 +1838,7 @@ func refresh_hud(refresh_objects:bool=true):
 		guide_button.text=("L3 ON" if guide_active else "L3 GUIDE") if controller_profile=="Steam Deck" else ("GUIDE ON" if guide_active else "GUIDE")
 		if is_instance_valid(wayfinding):
 			wayfinding.update_field(state.position(),queue,wanted_point,Vector2i(-1,-1))
-			wayfinding.set_guidance(targets if guide_active else [],state.objective_guide(attachment_carry).get("steps",[]) if guide_active else [])
+			wayfinding.set_guidance(targets if guide_active else [],state.objective_guide(attachment_carry,targets).get("steps",[]) if guide_active else [])
 	log_line.text=str(int(m.credits))+" CR"+(" · NOT SAVED" if movement_dirty and movement_unwritten>=8 else "")
 	if is_instance_valid(party_button):
 		var ready=state.g.party.any(func(u):return State.Progression.manifestation(state.data,u,state.g).ready)
@@ -4172,8 +4189,22 @@ func load_presentation_preferences():
 		guide_active=bool(cfg.get_value("presentation","guide_active",true))
 		var mode=str(cfg.get_value("presentation","controller_mode","Automatic"));controller_mode=mode if InputBindings.MODES.has(mode) else "Automatic"
 		deck_fullscreen=bool(cfg.get_value("presentation","deck_fullscreen",true))
+		var render=str(cfg.get_value("presentation","render_profile","Automatic"));render_profile=render if render in ["Automatic","Full","Balanced"] else "Automatic"
 func save_presentation_preferences():
-	var cfg=ConfigFile.new();cfg.set_value("presentation","text_speed",text_speed);cfg.set_value("presentation","reduce_scene_motion",reduced_scene_motion);cfg.set_value("presentation","guide_active",guide_active);cfg.set_value("presentation","controller_mode",controller_mode);cfg.set_value("presentation","deck_fullscreen",deck_fullscreen);return cfg.save(PRESENTATION_SETTINGS)==OK
+	var cfg=ConfigFile.new();cfg.set_value("presentation","text_speed",text_speed);cfg.set_value("presentation","reduce_scene_motion",reduced_scene_motion);cfg.set_value("presentation","guide_active",guide_active);cfg.set_value("presentation","controller_mode",controller_mode);cfg.set_value("presentation","deck_fullscreen",deck_fullscreen);cfg.set_value("presentation","render_profile",render_profile);return cfg.save(PRESENTATION_SETTINGS)==OK
+func apply_render_profile():
+	var balanced=render_profile=="Balanced" or (render_profile=="Automatic" and controller_profile=="Steam Deck")
+	# Full UI coordinates and input transforms remain the same in both modes.
+	# The balanced mode renders at the game's authored 960×576 logical viewport.
+	get_window().content_scale_mode=Window.CONTENT_SCALE_MODE_VIEWPORT if balanced else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+func render_profile_label()->String:
+	return "GRAPHICS: "+render_profile.to_upper()
+func cycle_render_profile(from_title:bool=false):
+	var modes=["Automatic","Full","Balanced"]
+	render_profile=modes[(modes.find(render_profile)+1)%modes.size()]
+	apply_render_profile();save_presentation_preferences()
+	if from_title:show_title_settings()
+	else:show_presentation_settings()
 func apply_deck_display():
 	if OS.has_feature("web") or DisplayServer.get_name()=="headless" or not OS.has_feature("linux"):return
 	if controller_profile=="Steam Deck":
@@ -4182,13 +4213,13 @@ func controller_connection_changed(_device:int,_connected:bool):
 	if controller_mode!="Automatic":return
 	var next=InputBindings.choose_profile("Automatic")
 	if next==controller_profile:return
-	controller_profile=InputBindings.install("Automatic");deck_trigger_held.clear()
+	controller_profile=InputBindings.install("Automatic");deck_trigger_held.clear();apply_render_profile()
 	if controller_profile=="Steam Deck" and deck_fullscreen:apply_deck_display()
 	if running:build_hud();refresh_hud()
 	elif not modal:call_deferred("focus_title_controller")
 func set_controller_mode(mode:String,refresh_panel:bool=true):
 	if not InputBindings.MODES.has(mode):return
-	controller_mode=mode;controller_profile=InputBindings.install(mode);deck_trigger_held.clear()
+	controller_mode=mode;controller_profile=InputBindings.install(mode);deck_trigger_held.clear();apply_render_profile()
 	save_presentation_preferences()
 	if controller_profile=="Steam Deck" and InputBindings.steam_deck_detected():apply_deck_display()
 	if running:build_hud();refresh_hud()
@@ -4244,8 +4275,9 @@ func show_presentation_settings():
 	var i=0
 	for mode in TEXT_RATES:
 		var value=str(mode);var b=button(value.to_upper()+(" · ACTIVE" if text_speed==value else ""),Vector2(28+i*105,77),Vector2(101,29),func():text_speed=value;save_presentation_preferences();show_presentation_settings());layer.add_child(b);i+=1
-	var help=label("Continue reveals unfinished text first. Press it again to advance the conversation.",Vector2(28,109),Vector2(420,30),12,PAPER);help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(help)
-	layer.add_child(button("SCENE MOTION: REDUCED" if reduced_scene_motion else "SCENE MOTION: STANDARD",Vector2(28,142),Vector2(420,25),toggle_field_motion))
+	var help=label("Continue: reveal, then advance. Balanced: faster rendering.",Vector2(28,109),Vector2(420,30),12,PAPER);help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(help)
+	layer.add_child(button("SCENE MOTION: REDUCED" if reduced_scene_motion else "SCENE MOTION: STANDARD",Vector2(28,142),Vector2(205,25),toggle_field_motion))
+	var graphics=button(render_profile_label(),Vector2(243,142),Vector2(205,25),func():cycle_render_profile(false));graphics.name="GraphicsProfile";graphics.tooltip_text="Full uses display resolution. Balanced uses the authored 960×576 canvas. Automatic selects Balanced for Steam Deck.";layer.add_child(graphics)
 	var ecology=button("ROAMING ENTITIES: "+("ON" if state.g.ecology.enabled else "OFF"),Vector2(28,172),Vector2(420,25),func():
 		var prior:bool=state.g.ecology.enabled
 		if state.set_ecology_enabled(not prior):
@@ -6960,9 +6992,9 @@ func present_recovered_folio(r:Dictionary):
 
 # The field packet is a real visible optional object, not a hidden coordinate.
 # Region-specific physical folios use original illustrated art; bespoke narrative records retain their own props. The dossier indicator remains discoverable.
-func refresh_research_packets(objects:Node):
+func refresh_research_packets(objects:Node,projected:Variant=null):
 	var live={}
-	for p in state.field_points():
+	for p in (state.field_points() if projected==null else projected):
 		if not p.get("research_packet",false):continue
 		live[p.id]=p
 		var n=objects.get_node_or_null("Point_"+str(p.id))
@@ -6978,9 +7010,9 @@ func refresh_research_packets(objects:Node):
 
 
 # INTERSTITIUM: physical, state-projected interaction anchors; no map replacement.
-func project_ordinary_hours(objects:Node2D):
+func project_ordinary_hours(objects:Node2D,projected:Variant=null):
 	var seen={}
-	for p in state.field_points():
+	for p in (state.field_points() if projected==null else projected):
 		if not p.get("ordinary_hours",false):continue
 		var id=str(p.id);seen[id]=true
 		var sprite=objects.get_node_or_null("Point_"+id) as Sprite2D
@@ -7036,9 +7068,9 @@ func commit_ordinary_hours(id:String,action_id:String):
 		else:show_ordinary_hours_panel(next,str(result.message))
 	else:handle(result)
 
-func project_alder_basin(objects:Node2D):
+func project_alder_basin(objects:Node2D,projected:Variant=null):
 	var dynamic=objects.get_node_or_null("Point_alder-assignment") as Sprite2D
-	var pts=state.field_points().filter(func(p):return str(p.id).begins_with("alder-"))
+	var pts=(state.field_points() if projected==null else projected).filter(func(p):return str(p.id).begins_with("alder-"))
 	var ids=pts.map(func(p):return p.id)
 	if pts.any(func(p):return p.id=="alder-assignment"):
 		var p=pts.filter(func(q):return q.id=="alder-assignment")[0]
@@ -7222,9 +7254,9 @@ func show_refrain_witness(result:Dictionary):
 	timeline.tween_callback(func():
 		if chapter2_reveal_finish.is_valid():chapter2_reveal_finish.call())
 
-func project_chapter2(objects:Node2D):
+func project_chapter2(objects:Node2D,projected:Variant=null):
 	var dynamic=objects.get_node_or_null("Point_chapter2-assignment") as Sprite2D
-	var points=state.field_points().filter(func(p):return str(p.id).begins_with("chapter2-"))
+	var points=(state.field_points() if projected==null else projected).filter(func(p):return str(p.id).begins_with("chapter2-"))
 	var ids=points.map(func(p):return str(p.id))
 	if ids.has("chapter2-assignment"):
 		var p=points.filter(func(q):return q.id=="chapter2-assignment")[0]

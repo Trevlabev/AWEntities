@@ -290,9 +290,13 @@ static func finish_walk(actor:Sprite2D,id:String):
  actor.set_meta("staff_walking",false)
  apply_frame(actor,id,"up" if actor.get_meta("point",{}).get("at_station",false) else face(id),0)
 static func animate(objects:Node,state,elapsed:float,reduced:bool):
- for point in points(state):
-  var id=str(point.id);var actor=objects.get_node_or_null("Point_"+id) as Sprite2D
-  if not is_instance_valid(actor) or not actor.visible:continue
+ # Actors already hold the latest projected native point from project().
+ # Do not reconstruct admissions/packet checks for every animation frame.
+ for actor in objects.get_children():
+  if not actor is Sprite2D or not actor.get_meta("staff_actor",false) or not actor.visible:continue
+  var point:Dictionary=actor.get_meta("point",{})
+  if point.is_empty():continue
+  var id=str(point.id)
   if actor.get_meta("staff_walking",false):
    if reduced:
     var tween=actor.get_meta("staff_tween") if actor.has_meta("staff_tween") else null
