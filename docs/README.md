@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.132 Alpha / FIELD WITNESSES
+
+Existing Dialgeist and Portallax field encounters now offer optional evidence-led direct rituals or ordinary partner combat. Native receipt, blackout, recovery and population authority retained.
+
 # AWEntities: IRREGULAR — 0.131 Alpha / FIELD TRAITS
 
 Eight contextual traits across twenty species, shown in the battle inspector and partner profile. Legacy and authored encounter rules retained.

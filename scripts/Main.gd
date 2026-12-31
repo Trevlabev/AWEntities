@@ -1839,7 +1839,7 @@ func refresh_hud(refresh_objects:bool=true):
 		if projection_button.visible:log_line.hide()
 	if not p.is_empty():
 		var verb={"npc":"SPEAK","story":"INSPECT","sign":"INSPECT","terminal":"EXAMINE","pod":"MEET","wild":"APPROACH"}.get(str(p.kind),"INTERACT")
-		if p.kind=="wild" and field_study_offer(str(p.id)):verb="STUDY"
+		if p.kind=="wild" and field_study_offer(str(p.id)):verb="CHOOSE APPROACH" if State.DirectExposure.optional_site(str(state.g.map)+":"+str(p.id)) and field_info.get("recorded",false) else "STUDY"
 		if state.g.map=="motel" and p.id=="wild61":verb="INSPECT" if state.g.directExposure.resolved.has("motel:wild61") else "RITUAL"
 		if str(p.id).begins_with("traversal-"):verb="PARTNER / "+("X" if controller_profile=="Steam Deck" else "Q")
 		if str(p.id).begins_with("starter") and not m.party.is_empty():verb="INSPECT"
@@ -2607,7 +2607,9 @@ func commit_recording_stimulus(stimulus:String):
 		state.save_case();close_panel();refresh_hud()
 func field_study_offer(id:String)->bool:
 	var d=state.field_phenomenon_details(id)
-	return not d.is_empty() and not d.recorded and not State.DirectExposure.SITES.has(d.key) and not state.g.research.get(d.entity,{}).get("seen",false)
+	if d.is_empty():return false
+	if State.DirectExposure.optional_site(str(d.key)):return true
+	return not d.recorded and not State.DirectExposure.SITES.has(d.key) and not state.g.research.get(d.entity,{}).get("seen",false)
 func show_field_reading(id:String,feedback:String=""):
 	var d=state.field_phenomenon_details(id)
 	if d.is_empty():close_panel();return
@@ -2621,13 +2623,26 @@ func show_field_reading(id:String,feedback:String=""):
 	layer.add_child(label("FIELD PARTNER",Vector2(28,226),Vector2(138,17),9,BureauTheme.STABLE))
 	layer.add_child(label(str(d.name).to_upper() if d.recorded else "VISIBLE BEHAVIOR",Vector2(184,52),Vector2(269,20),12,PAPER))
 	var message=label(feedback if feedback!="" else d.reading if d.recorded else d.behavior,Vector2(184,78),Vector2(269,93),12,PAPER);message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(message)
-	var h=label(("PREPARATION USED / " if d.used else "FIELD PREPARATION / ")+d.hint if d.recorded else "Study its behavior without combat. Your partner can record evidence and may prepare an approach. Or approach directly.",Vector2(184,174),Vector2(269,60),10,GOLD);h.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(h)
-	var record=button("OBSERVE WITH PARTNER",Vector2(20,248),Vector2(180,23),func():
+	var h=label(("PREPARATION USED / " if d.used else "FIELD PREPARATION / ")+d.hint if d.recorded else "Observe the phenomenon with your partner to open a direct ritual, or choose ordinary partner combat." if State.DirectExposure.optional_site(str(d.key)) else "Study its behavior without combat. Your partner can record evidence and may prepare an approach. Or approach directly.",Vector2(184,174),Vector2(269,60),10,GOLD);h.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(h)
+	var witness_route=State.DirectExposure.optional_site(str(d.key))
+	var record=button("OBSERVE" if witness_route else "OBSERVE WITH PARTNER",Vector2(20,248),Vector2(117 if witness_route else 180,23),func():
 		var r=state.read_field_phenomenon(id)
 		if r.get("ok",false):state.save_case();play_action_effect("field-scan");play_entity_voice(str(d.entity),"observe");show_field_reading(id,r.message))
-	record.disabled=d.recorded;layer.add_child(record)
-	layer.add_child(button("APPROACH",Vector2(207,248),Vector2(132,23),func():close_panel();handle(state.interact(id))))
-	layer.add_child(button("LEAVE",Vector2(345,248),Vector2(113,23),close_panel))
+	record.name="FieldObserve";record.disabled=d.recorded;layer.add_child(record)
+	if witness_route:
+		var ritual=button("DIRECT RITUAL",Vector2(143,248),Vector2(115,23),func():
+			var reading=state.field_phenomenon_details(id)
+			if not reading.get("direct_ritual",false):return
+			var profile=State.DirectExposure.SITES[str(reading.key)]
+			handle({"kind":"directExposureOffer","site":reading.key,"message":profile.intro}))
+		ritual.name="FieldDirectRitual";ritual.disabled=not d.get("direct_ritual",false)
+		ritual.tooltip_text="Compare physical evidence yourself, without partner combat." if not ritual.disabled else "Observe with your partner first to identify a supported relation."
+		layer.add_child(ritual)
+		layer.add_child(button("PARTNER COMBAT",Vector2(264,248),Vector2(119,23),func():close_panel();handle(state.interact(id))))
+		layer.add_child(button("LEAVE",Vector2(389,248),Vector2(69,23),close_panel))
+	else:
+		layer.add_child(button("APPROACH",Vector2(207,248),Vector2(132,23),func():close_panel();handle(state.interact(id))))
+		layer.add_child(button("LEAVE",Vector2(345,248),Vector2(113,23),close_panel))
 func partner_action():
 	if not running or modal or busy or battle_animating or state.g.battle!=null or state.g.party.is_empty():return
 	var trace=state.receiver_trace_details()
@@ -5366,6 +5381,7 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 	rect(layer,Vector2(8,171),Vector2(464,112),Color("#101419fc"))
 	var relationship_mode=State.DirectExposure.uses_relation(str(d.get("mode","")))
 	var address_mode=d.get("mode","")==State.DirectExposure.ADDRESS_MODE
+	var witness_mode=d.get("mode","")==State.DirectExposure.WITNESS_MODE
 	layer.add_child(label("RELATION   "+str(d.step)+"/"+str(d.total)+("   /   EVIDENCE READ" if relationship_mode and d.get("evidence",false) else "" if relationship_mode else "   /   NEXT: "+str(d.next).to_upper()),Vector2(15,175),Vector2(238,15),11,GOLD))
 	var threat=label("INCOMING  "+str(d.hazard).to_upper()+"  "+str(d.damage),Vector2(267,175),Vector2(195,15),10,Color("#e6a17f"));threat.name="RitualThreat";layer.add_child(threat)
 	var clue=label(str(d.clue),Vector2(15,191),Vector2(450,30),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;clue.name="RitualClue";layer.add_child(clue)
@@ -5373,18 +5389,29 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 	var cmds=["inscribe","anchor","attune","seal","shield","ground","stabilize","withdraw"] if d.inscribe else ["ground","attune","anchor","seal","shield","stabilize","withdraw"]
 	if relationship_mode:cmds.insert(0,"observe")
 	if address_mode and address_selecting:cmds=["inscribe:archive","inscribe:directorate","inscribe:platform","address_back"]
+	var witness_labels={}
+	if witness_mode:
+		for choice in State.DirectExposure.witness_choices(str(d.site)):witness_labels[choice[0]]=choice[1]
+		if address_selecting:
+			cmds=witness_labels.keys();cmds.append("address_back")
 	for i in range(cmds.size()):
-		var command=cmds[i];var columns=5 if relationship_mode else 4;var spacing=90 if relationship_mode else 113;var x=15+(i%columns)*spacing;var y=230+floori(i/float(columns))*24
+		var command=cmds[i];var wide_selection=witness_mode and address_selecting;var columns=4 if wide_selection else 5 if relationship_mode else 4;var spacing=113 if wide_selection or not relationship_mode else 90;var x=15+(i%columns)*spacing;var y=230+floori(i/float(columns))*24
 		var caption={"inscribe:archive":"ARCHIVE","inscribe:directorate":"DIRECTORATE","inscribe:platform":"PLATFORM 3","address_back":"BACK"}.get(command,command.to_upper())
-		var control=button(caption,Vector2(x,y),Vector2(85 if relationship_mode else 106,22),func():commit_direct_exposure(command))
+		if witness_mode:caption=witness_labels.get(command,"INTERPRET" if command=="inscribe" else caption)
+		var control=button(caption,Vector2(x,y),Vector2(106 if wide_selection or not relationship_mode else 85,22),func():commit_direct_exposure(command))
 		control.name="RitualAction_"+command.replace(":","_")
 		control.tooltip_text={"observe":"Read the anomaly at lower exposure; no automatic relationship.","inscribe":"Record the address on the examination socket.","ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding.","inscribe:archive":"Inscribe the Archive as the intended destination.","inscribe:directorate":"Inscribe the familiar Directorate view.","inscribe:platform":"Inscribe the apparition of Platform Three.","address_back":"Return to exposure actions without committing."}.get(command,"")
+		if witness_mode and command=="inscribe":control.tooltip_text="Choose what persists across the observed readings."
+		if witness_mode and witness_labels.has(command):control.tooltip_text="Attest that "+str(witness_labels[command]).to_lower()+" remains consistent across the observations."
 		control.set_meta("preferred_focus",i==0 if address_selecting else command=="observe" if relationship_mode else command==("inscribe" if d.inscribe else "ground"));layer.add_child(control)
+	if witness_mode and address_selecting:
+		layer.add_child(label("Attesting to a reading commits one exposure round. Back leaves the record unchanged.",Vector2(15,256),Vector2(440,15),9,Color("#b8c2cc")))
 	refresh_music()
 func commit_direct_exposure(command:String):
 	var details=state.direct_exposure_details()
-	if details.get("mode","")==State.DirectExposure.ADDRESS_MODE:
-		if command=="inscribe":show_direct_exposure("Choose an address supported by the physical reading.","idle",true);return
+	if details.get("mode","") in [State.DirectExposure.ADDRESS_MODE,State.DirectExposure.WITNESS_MODE]:
+		if command=="inscribe":
+			show_direct_exposure("Which property remains unchanged in all observations?" if details.mode==State.DirectExposure.WITNESS_MODE else "Choose an address supported by the physical reading.","idle",true);return
 		if command=="address_back":show_direct_exposure();return
 	var snapshot=state.g.duplicate(true);var before=state.last_message
 	var r=state.direct_exposure_action(command)

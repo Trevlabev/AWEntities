@@ -1,4 +1,5 @@
 extends RefCounted
+const Population=preload("res://scripts/FieldPopulation.gd")
 # Pure encounter calculation. State.gd alone owns admission, rewards and recovery.
 const SITES={"motel:wild61":{
  "species":"AWE-061","name":"RINGRING / UNREALIZED CALL",
@@ -17,6 +18,26 @@ const SITES={"motel:wild61":{
  "withdraw":"You step away from the frame. The view vanishes, but Hingelet remains.",
  "resolved":"The frame is empty. Hingelet's own return relation is now recorded.",
  "hint":"Inscribe the intended location, ground yourself, attune to the address, anchor its origin, then seal. Only the recruit enters the field."
+},"office:wild62":{
+ "species":"AWE-062","name":"DIALGEIST / UNFINISHED CALL","level":6,"visual":"telephone",
+ "sequence":["inscribe","ground","anchor","attune","seal"],
+ "hazards":[["psychic",16],["physical",13],["psychic",17],["physical",15],["psychic",15]],
+ "clues":["Compare the repeated call, not the apparent speaker."],
+ "safe":[10,3],"intro":"The dial turns, but no voice stays the same. The reading suggests an unfinished call. Compare three independent attempts before you decide what the entity preserves.",
+ "success":"The dial finally comes to rest. Dialgeist repeats the interval once, then waits for your answer.",
+ "blackout":"Mara finds you by the office door. The line is still open. Your partners are unharmed.",
+ "withdraw":"You leave the receiver undisturbed. Dialgeist stays in the office.",
+ "resolved":"Only the empty receiver remains."
+},"astral_gallery:gallery-wild24":{
+ "species":"AWE-024","name":"PORTALLAX / THE FIXED POINT","level":10,"visual":"threshold",
+ "sequence":["inscribe","ground","anchor","attune","seal"],
+ "hazards":[["physical",16],["psychic",17],["physical",14],["psychic",18],["physical",14]],
+ "clues":["Compare three positions rather than follow a reflected destination."],
+ "safe":[10,22],"intro":"Three doorways rotate through the same architecture, but their reflections disagree. Your partner can remain on the gallery floor while you identify the position that does not change.",
+ "success":"Portallax closes the contradictory apertures and leaves a single clear opening toward you. It chooses to travel with you.",
+ "blackout":"You regain your footing on the lower gallery terrace. Portallax remains at its original relation; your partners are unharmed.",
+ "withdraw":"You step away. The reflected doors continue to turn.",
+ "resolved":"The gallery opening is silent."
 },"lab:return-switch":{
  "name":"RETURN SWITCH / ALTERED ARTIFACT","artifact":true,
  "sequence":["inscribe","anchor","attune","seal"],
@@ -29,6 +50,14 @@ const ACTIONS=["ground","attune","anchor","seal","shield","stabilize","withdraw"
 # including unsuccessful ones, replay exactly under their original rules.
 const RELATION_MODE="relation:v2"
 const ADDRESS_MODE="relation:v3"
+const WITNESS_MODE="relation:v4"
+const WITNESS_CHOICES={
+ "office:wild62":[["inscribe:voice","VOICE"],["inscribe:cadence","CADENCE"],["inscribe:room","ROOM"]],
+ "astral_gallery:gallery-wild24":[["inscribe:appearance","APPEARANCE"],["inscribe:destination","DESTINATION"],["inscribe:origin","ORIGIN"]]
+}
+const WITNESS_ANSWER={"office:wild62":"inscribe:cadence","astral_gallery:gallery-wild24":"inscribe:origin"}
+static func optional_site(site:String)->bool:return WITNESS_CHOICES.has(site)
+static func witness_choices(site:String)->Array:return WITNESS_CHOICES.get(site,[]).duplicate(true)
 const ADDRESSES=["inscribe:archive","inscribe:directorate","inscribe:platform"]
 const DIPLOMATIC_FACTS={
  "motel:wild61":{
@@ -42,14 +71,30 @@ const DIPLOMATIC_FACTS={
   "ground":"The projection no longer pulls the recruit toward memory.",
   "attune":"The aperture agrees with the intended destination.",
   "seal":"The observed spatial relation is established."},
+ "office:wild62":{
+  "inscribe":"The repeated interval survives each different voice.",
+  "ground":"You recognize your own thoughts beneath the borrowed call.",
+  "anchor":"The office receiver is the stable physical reference.",
+  "attune":"The altered call accepts its cadence rather than an invented identity.",
+  "seal":"The unfinished call resolves without assuming a caller."},
+ "astral_gallery:gallery-wild24":{
+  "inscribe":"All three observations agree at the origin, not the destination.",
+  "ground":"You stop following the moving reflections.",
+  "anchor":"The gallery floor remains the local reference.",
+  "attune":"The aperture now respects its fixed origin.",
+  "seal":"The observed spatial relation is stable."},
  "lab:return-switch":{
   "inscribe":"The ticket establishes Platform Three, 11:17.",
   "anchor":"The socket remains at the lab.",
   "attune":"The doorway reflects the addressed relation.",
   "seal":"The object is attuned; the independent exit-light check remains."}}
-static func new_actions(site:String="")->Array:return [ADDRESS_MODE] if site=="astral_archive:wild101" else [RELATION_MODE]
-static func uses_relation(mode:String)->bool:return mode in [RELATION_MODE,ADDRESS_MODE]
+static func new_actions(site:String="")->Array:return [WITNESS_MODE] if optional_site(site) else [ADDRESS_MODE] if site=="astral_archive:wild101" else [RELATION_MODE]
+static func uses_relation(mode:String)->bool:return mode in [RELATION_MODE,ADDRESS_MODE,WITNESS_MODE]
 static func relation_requirements(site:String,action:String)->Array:
+ if optional_site(site):
+  if action=="attune":return ["inscribe","ground","anchor"]
+  if action=="seal":return ["inscribe","ground","anchor","attune"]
+  return []
  match site:
   "motel:wild61":
    match action:
@@ -66,6 +111,11 @@ static func relation_requirements(site:String,action:String)->Array:
  return []
 static func relation_clue(site:String,s:Dictionary)->String:
  var done:Array=s.get("relations",[])
+ if optional_site(site):
+  if done.has("inscribe") and done.has("attune"):return "The independent readings now agree. The physical reference is stable."
+  if site=="office:wild62":
+   return "A / woman, office: 2 clicks · pause · 1 click. B / man, hall: 2 · pause · 1. C / child, stairwell: 2 · pause · 1." if s.get("evidence",false) else "Three calls interrupt one another. The same dial turns. A deliberate observation may expose what persists."
+  return "A / office, brass: floor mark 06. B / station, iron: floor mark 06. C / arch, stone: floor mark 06." if s.get("evidence",false) else "The projected destinations differ; a physical reading may reveal their shared reference."
  if site=="motel:wild61":
   if done.has("ground") and done.has("anchor") and done.has("attune"):return "The tone and its physical origin agree. No voice needs an answer."
   return "Three different voices share the same pause pattern. The handset is physically in the lobby." if s.get("evidence",false) else "Three calls, different voices. The same handset keeps ringing. Your thoughts feel unfamiliar."
@@ -78,11 +128,19 @@ static func relation_turn(s:Dictionary,profile:Dictionary,action:String)->Dictio
  if s.status!="active":return {}
  var address_error=""
  var address_mode=s.get("mode","")==ADDRESS_MODE
- if address_mode and action in ADDRESSES:
+ var witness_mode=s.get("mode","")==WITNESS_MODE
+ if witness_mode and action.begins_with("inscribe:"):
+  var choices=witness_choices(str(s.site))
+  if not choices.any(func(c):return c[0]==action):return {}
+  if not s.get("evidence",false):address_error="An interpretation needs an independent reading."
+  elif action!=WITNESS_ANSWER.get(s.site,""):
+   address_error={"inscribe:voice":"Three different voices; the identity is not stable.","inscribe:room":"The rooms differ: office, hall and stairwell.","inscribe:appearance":"Brass, iron and stone do not agree.","inscribe:destination":"The three destinations differ."}.get(action,"Compare what changes between observations.")
+  action="inscribe"
+ elif address_mode and action in ADDRESSES:
   if not s.get("evidence",false):address_error="An address must rest on an observed relation, not a guess."
   elif action!="inscribe:archive":address_error="That view is a borrowed memory, not the observed destination."
   action="inscribe"
- elif not action in ACTIONS or (address_mode and action=="inscribe"):return {}
+ elif not action in ACTIONS or ((address_mode or witness_mode) and action=="inscribe"):return {}
  var n=s.duplicate(true);var site:String=s.site
  if action=="withdraw":n.status="withdrawn";n.feedback="You step away. No relation is committed.";return n
  var hazard:Array=profile.hazards[int(s.turn)%profile.hazards.size()]
@@ -145,7 +203,9 @@ static func replay(active:Dictionary)->Dictionary:
  if profile.get("artifact",false):result.feedback="The independent lamp remains dark."
  elif profile.get("visual","")=="threshold":result.feedback="The aperture waits for an intended destination."
  var actions:Array=active.actions
+ if optional_site(str(active.site)) and (actions.is_empty() or actions[0]!=WITNESS_MODE):return {}
  if not actions.is_empty() and uses_relation(str(actions[0])):
+  if actions[0]==WITNESS_MODE and not optional_site(str(active.site)):return {}
   if actions[0]==ADDRESS_MODE and active.site!="astral_archive:wild101":return {}
   result.mode=actions[0];result.site=active.site;result.relations=[];result.evidence=false
   actions=actions.slice(1)
@@ -168,6 +228,7 @@ static func valid(c:Dictionary,data:Dictionary)->bool:
   var species=SITES[site].species
   if not c.research.get(species,{}).get("bound",false) or not c.research[species].get("proof",{}).get("direct_ritual",false):return false
   if data.entities[units[0].id].family!=data.entities[species].family:return false
+  if optional_site(str(site)) and (c.get("fieldPopulation",{}).get("resolved",{}).get(site,"")!="contained" or not c.get("fieldReadings",{}).has(site)):return false
   claimed.append(sid)
  if r.active==null:return true
  var a=r.active
@@ -178,7 +239,10 @@ static func valid(c:Dictionary,data:Dictionary)->bool:
  var profile=SITES[a.site]
  if profile.get("artifact",false) and (not c.get("returnSpine",{}).get("returned",false) or c.returnSpine.artifact!="socketed" or not c.liminalChapter.astral_return):return false
  var pt=data.maps[c.map].points.filter(func(p):return p.id==parts[1] and (profile.get("artifact",false) or p.get("entity")==profile.get("species")))
- if pt.size()!=1 or abs(int(c.x)-int(pt[0].x))+abs(int(c.y)-int(pt[0].y))!=1:return false
+ if pt.size()!=1:return false
+ var point=Population.projected(c.fieldPopulation,str(c.map),pt[0])
+ if abs(int(c.x)-int(point.x))+abs(int(c.y)-int(point.y))!=1:return false
+ if optional_site(str(a.site)) and (not c.get("fieldReadings",{}).has(a.site) or c.fieldPopulation.resolved.has(a.site)):return false
  var result=replay(a)
  return not result.is_empty() and result.status=="active"
 

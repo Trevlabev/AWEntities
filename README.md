@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.132 Alpha / FIELD WITNESSES
+
+Two existing living field encounters now offer a genuine alternative: observe Dialgeist in the Twelve Pines office or Portallax in the Astral Gallery, then compare independent readings in a direct ritual or use ordinary partner combat. The recruit bears exposure, tests an invariant, establishes relational facts and seals the result. Incorrect interpretations, blackout, withdrawal and retry remain consequential; all old receipt modes and native encounter levels remain intact. Successful binding registers one specimen and removes the actual individual, including a roaming position.
+
 # AWEntities: IRREGULAR — 0.131 Alpha / FIELD TRAITS
 
 Eight families gain twenty species-specific contextual field traits in ordinary encounters. Original abilities remain; the same native combat calculation transparently applies conditional attack and defense modifiers to both sides. The battle inspector puts an active trait first, while the partner profile describes its scope. Older suspended battles, training, bosses and authored phenomenon procedures retain their established resolution. Genuine earlier saves, active-fight reload, native keyboard focus and connected campaign were qualified.

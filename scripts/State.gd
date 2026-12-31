@@ -958,7 +958,7 @@ func route(target: Vector2i) -> Dictionary:
 func field_encounter_level(point:Dictionary)->int:
 	if point.get("kind","")!="wild" or str(point.get("id",""))=="lastcall-carrier" or not data.entities.has(point.get("entity","")):return 0
 	var site=str(g.map)+":"+str(point.id)
-	if DirectExposure.SITES.has(site):return 0
+	if DirectExposure.SITES.has(site) and not DirectExposure.optional_site(site):return 0
 	var id=str(point.entity)
 	if point.get("habitat",false):
 		for entry in habitats.get(g.map,{}).get("entries",[]):
@@ -2281,7 +2281,10 @@ func field_phenomenon_details(id:String)->Dictionary:
 		d.habitat=true;d.recorded=g.ecology.regions[g.map].spawn.read;d.used=false
 	if DirectExposure.SITES.has(key):
 		if g.directExposure.resolved.has(key):return {}
-		d.hint="This is direct exposure, not partner combat. Read the object’s evidence, establish independent relational facts, protect yourself from the announced hazard, and seal only when the relationship is supported."
+		if DirectExposure.optional_site(key):
+			d.direct_ritual=d.recorded
+			d.hint="Your reading supports a direct ritual. Compare independent evidence yourself, or enter ordinary partner combat."
+		else:d.hint="This is direct exposure, not partner combat. Read the object’s evidence, establish independent relational facts, protect yourself from the announced hazard, and seal only when the relationship is supported."
 	return d
 func read_field_phenomenon(id:String)->Dictionary:
 	var d=field_phenomenon_details(id)
@@ -2742,7 +2745,7 @@ func interact(id: String) -> Dictionary:
 		return {"kind":"starter","entity":p.entity,"message":data.entities[p.entity].concept}
 	if p.kind=="wild" and id!="lastcall-carrier":
 		var exposure_site=str(g.map)+":"+id
-		if DirectExposure.SITES.has(exposure_site):
+		if DirectExposure.SITES.has(exposure_site) and not DirectExposure.optional_site(exposure_site):
 			if g.directExposure.resolved.has(exposure_site):return note(str(DirectExposure.SITES[exposure_site].get("resolved","The payphone is quiet. Your partner has left the repeating call behind.")))
 			if not flag("deployed") or g.party.is_empty():return note("Complete deployment before approaching the receiver.")
 			return {"kind":"directExposureOffer","site":exposure_site,"message":DirectExposure.SITES[exposure_site].intro}
@@ -3190,8 +3193,9 @@ func start_direct_exposure(site:String)->Dictionary:
 	var profile=DirectExposure.SITES[site]
 	if profile.get("artifact",false) and (not causal_return() or not g.returnSpine.returned or not g.liminalChapter.astral_return or g.returnSpine.artifact!="socketed"):return {}
 	var parts=site.split(":")
-	if parts[0]!=g.map or not nearby(parts[1]):return {}
-	var p=map_data().points.filter(func(q):return q.id==parts[1])
+	if parts[0]!=g.map or not nearby(parts[1]) or not point_available(parts[1]):return {}
+	if DirectExposure.optional_site(site) and (not g.fieldReadings.has(site) or g.fieldPopulation.resolved.has(site)):return {}
+	var p=field_points().filter(func(q):return q.id==parts[1])
 	if p.size()!=1 or abs(int(p[0].x)-int(g.x))+abs(int(p[0].y)-int(g.y))!=1:return {}
 	var candidate={"site":site,"actions":DirectExposure.new_actions(site)}
 	g.directExposure.active=candidate
@@ -3225,6 +3229,9 @@ func direct_exposure_action(action_id:String)->Dictionary:
 		learn(p.species,2,true)
 		g.research[p.species].proof.direct_ritual=true
 		g.directExposure.resolved[a.site]=u.specimen_id
+		if DirectExposure.optional_site(str(a.site)):
+			g.fieldPopulation.resolved[a.site]="contained"
+			g.fieldPopulation.positions.erase(a.site)
 		g.directExposure.active=null
 		note(str(p.get("success","Ringring accepts the anchor. The repeating call falls quiet."))+" Bound partner sent to "+destination+".")
 		return {"ok":true,"status":"bound","destination":destination,"specimen":u.specimen_id,"species":p.species,"message":last_message}
