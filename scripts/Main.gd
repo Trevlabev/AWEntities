@@ -962,9 +962,10 @@ func load_map():
 	var objects=world.get_node("Objects")
 	var composition=SpatialComposition.new();composition.configure(world,m_data,str(state.g.map),art_profiles.get(state.g.map,{}));world.add_child(composition);world.move_child(composition,world.get_node("FloorDetails").get_index())
 	preload("res://scripts/Materialis.gd").install(world,str(state.g.map))
+	preload("res://scripts/ShorelineFinish.gd").install(world,m_data,str(state.g.map))
 	SynthesisLightfield.install(world,str(state.g.map),Vector2(float(m_data.width)*24,float(m_data.height)*24),reduced_scene_motion)
 	wayfinding=FieldWayfinding.new();wayfinding.name="FieldWayfinding";world.add_child(wayfinding)
-	if state.g.map in ["road","clearing","listening_gorge","broadcast_ridge"]:
+	if state.g.map in ["road","clearing","listening_gorge","broadcast_ridge","alder_habitat","switchback_village","relay_gorge"]:
 		var weather=OutdoorWeather.new();weather.configure(world,m_data,reduced_scene_motion);world.add_child(weather);world.move_child(weather,objects.get_index())
 	if str(state.g.map).begins_with("astral"):
 		var architecture=AstralArchitecture.new();architecture.configure(m_data,reduced_scene_motion,str(state.g.map),art_profiles.get(state.g.map,{}).get("astral_void",[]));world.add_child(architecture);world.move_child(architecture,objects.get_index());architecture.set_stage(state.flag("astralWest"),state.flag("astralEast"),state.flag("astralFiled"))
@@ -3837,6 +3838,12 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 			rect(layer,Vector2(255,8),Vector2(219,1),Color("#867c62"))
 			var witness=image(layer,marked,Vector2(264,10),Vector2(202,105));witness.name="StreetChalkCloseup";witness.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 			layer.add_child(label("THE CHALK STAYED",Vector2(266,114),Vector2(196,14),10,Color("#d1c7b1")))
+	if illustration=="ward-personnel-photo" and role=="rhea" and state.g.map=="lab":
+		var photograph=load("res://assets/cinematic/illustrations/ward-personnel-photo.webp") as Texture2D
+		if photograph!=null:
+			bureau_surface(layer,Vector2(248,7),Vector2(226,124),BureauTheme.AMBER,12)
+			var memory=image(layer,photograph,Vector2(255,12),Vector2(212,99),true);memory.name="WardPersonnelPhotograph";memory.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;memory.clip_contents=true
+			layer.add_child(label("E. WARD  /  STATUS: MISSING",Vector2(260,113),Vector2(205,15),10,PAPER))
 	if illustration=="lost-property-satchel" and state.g.map=="dark_lost_property":
 		var bag=PhysicalProps.inspection_texture("lost-property-bag",state)
 		if bag!=null:

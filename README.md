@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.130 Alpha / FIELD MEMORY
+
+Six field environments now have authored shoreline materials and grounded wetland dressing while retaining exact gameplay collision. Rhea’s existing E. Ward testimony now presents a dedicated personnel photograph without altering the established record or player response. The original returning storyline, saves and soundtrack remain intact.
+
 # AWEntities: IRREGULAR — 0.129 Alpha / SIGNAL WITNESS
 
 The VOX vocal layer adds 24 short source-derived, species-specific encounter, attack, impact and binding cues without replacing the score. A committed habitat removal no longer leaves a stale observation marker during battle presentation. Rao’s independent comparison now plays the actual supplied MANIFESTATION traces within our established illustrated monitor, preserving the visual style and reduced-motion behavior.

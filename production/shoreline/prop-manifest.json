@@ -1,0 +1,66 @@
+[
+  {
+    "asset": "shore-sedge.png",
+    "source_sha256": "99afa77d8cb7de891e2f7e24117c00ce8c3c7efa9272c443b4a000b7aa438924",
+    "sha256": "db254a1e31b46a467fd9cd60e01c2d33b3ef0de1da1930378ea90ecdc710e732",
+    "size": [
+      392,
+      278
+    ],
+    "bbox": [
+      4,
+      4,
+      388,
+      274
+    ],
+    "preprocessing": "crop transparent original asset, remove alpha below 8, preserve fine edges, downsample crop, four pixel pad"
+  },
+  {
+    "asset": "shore-cattails.png",
+    "source_sha256": "99afa77d8cb7de891e2f7e24117c00ce8c3c7efa9272c443b4a000b7aa438924",
+    "sha256": "d3b73da3ac803a2a2058ec146fce73c9bc32ddff31eacd5600e144a98f9cae44",
+    "size": [
+      392,
+      363
+    ],
+    "bbox": [
+      4,
+      4,
+      388,
+      359
+    ],
+    "preprocessing": "crop transparent original asset, remove alpha below 8, preserve fine edges, downsample crop, four pixel pad"
+  },
+  {
+    "asset": "shore-slate.png",
+    "source_sha256": "99afa77d8cb7de891e2f7e24117c00ce8c3c7efa9272c443b4a000b7aa438924",
+    "sha256": "220132e93555fb18f0cb2e48490f8813a67f15aca6783cc9390b96f991cf2e02",
+    "size": [
+      392,
+      219
+    ],
+    "bbox": [
+      4,
+      4,
+      388,
+      215
+    ],
+    "preprocessing": "crop transparent original asset, remove alpha below 8, preserve fine edges, downsample crop, four pixel pad"
+  },
+  {
+    "asset": "shore-litter.png",
+    "source_sha256": "99afa77d8cb7de891e2f7e24117c00ce8c3c7efa9272c443b4a000b7aa438924",
+    "sha256": "fa3725a96d4a6638c49a564682e197bef9531e101ed3d2d4cd564eac28ab8495",
+    "size": [
+      392,
+      179
+    ],
+    "bbox": [
+      4,
+      4,
+      388,
+      175
+    ],
+    "preprocessing": "crop transparent original asset, remove alpha below 8, preserve fine edges, downsample crop, four pixel pad"
+  }
+]

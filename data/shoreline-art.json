@@ -1,0 +1,1409 @@
+{
+  "schema": 1,
+  "maps": {
+    "road": {
+      "floor_overlay": "shoreline-road.webp",
+      "walk_mask_sha256": "c0ffe5d1c572a06abda2f3e3dab685e5d89466bcfc3376611d7343b0fc0d4749",
+      "placements": [
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            15,
+            13
+          ],
+          "foot": [
+            375,
+            316
+          ],
+          "width": 20.5,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            21,
+            15
+          ],
+          "foot": [
+            517,
+            380
+          ],
+          "width": 30.8,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            1,
+            13
+          ],
+          "foot": [
+            36,
+            316
+          ],
+          "width": 25.4,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            28,
+            15
+          ],
+          "foot": [
+            684,
+            380
+          ],
+          "width": 21.0,
+          "max_height": 28,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            9,
+            13
+          ],
+          "foot": [
+            222,
+            316
+          ],
+          "width": 21.5,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            17,
+            13
+          ],
+          "foot": [
+            423,
+            316
+          ],
+          "width": 29.5,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            0,
+            15
+          ],
+          "foot": [
+            10,
+            380
+          ],
+          "width": 30.1,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            26,
+            13
+          ],
+          "foot": [
+            636,
+            316
+          ],
+          "width": 23.4,
+          "max_height": 28,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            33,
+            15
+          ],
+          "foot": [
+            800,
+            380
+          ],
+          "width": 23.4,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            30,
+            13
+          ],
+          "foot": [
+            727,
+            316
+          ],
+          "width": 27.1,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            21,
+            13
+          ],
+          "foot": [
+            521,
+            316
+          ],
+          "width": 20.0,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            24,
+            15
+          ],
+          "foot": [
+            586,
+            380
+          ],
+          "width": 22.6,
+          "max_height": 28,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            32,
+            13
+          ],
+          "foot": [
+            786,
+            316
+          ],
+          "width": 26.6,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            19,
+            13
+          ],
+          "foot": [
+            472,
+            316
+          ],
+          "width": 28.8,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            26,
+            15
+          ],
+          "foot": [
+            632,
+            380
+          ],
+          "width": 22.1,
+          "max_height": 23,
+          "flip_h": false
+        }
+      ],
+      "water_indices": [
+        442,
+        443,
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450,
+        451,
+        452,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466,
+        467,
+        468,
+        469,
+        470,
+        471,
+        472,
+        473,
+        474,
+        475,
+        476,
+        477,
+        478,
+        479,
+        480,
+        481,
+        482,
+        483,
+        484,
+        485,
+        486,
+        490,
+        491,
+        492,
+        493,
+        494,
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501,
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        508,
+        509,
+        510,
+        511,
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519,
+        520,
+        524,
+        525,
+        526,
+        527,
+        528,
+        529,
+        530,
+        531,
+        532,
+        533,
+        534,
+        535,
+        536,
+        537,
+        538,
+        539,
+        540,
+        541,
+        542,
+        543
+      ],
+      "dimensions": [
+        34,
+        22
+      ]
+    },
+    "listening_gorge": {
+      "floor_overlay": "shoreline-listening-gorge.webp",
+      "walk_mask_sha256": "3aac5375064d0b44dcb07bfcca4b580bd3828241b92d5e1d07778dbfd6300f09",
+      "placements": [
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            28,
+            11
+          ],
+          "foot": [
+            684,
+            284
+          ],
+          "width": 28.7,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            13,
+            11
+          ],
+          "foot": [
+            318,
+            284
+          ],
+          "width": 28.6,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            10,
+            11
+          ],
+          "foot": [
+            249,
+            284
+          ],
+          "width": 21.5,
+          "max_height": 28,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            23,
+            11
+          ],
+          "foot": [
+            568,
+            284
+          ],
+          "width": 27.5,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            7,
+            9
+          ],
+          "foot": [
+            185,
+            220
+          ],
+          "width": 21.4,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            17,
+            11
+          ],
+          "foot": [
+            425,
+            284
+          ],
+          "width": 22.2,
+          "max_height": 28,
+          "flip_h": false
+        }
+      ],
+      "water_indices": [
+        271,
+        272,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        280,
+        281,
+        282,
+        283,
+        284,
+        285,
+        286,
+        287,
+        288,
+        289,
+        290,
+        291,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297,
+        298,
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328,
+        331,
+        332,
+        333,
+        334,
+        335,
+        336,
+        337,
+        338,
+        339,
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        347,
+        348,
+        349,
+        350,
+        351,
+        352,
+        353,
+        354,
+        355,
+        356,
+        357,
+        358
+      ],
+      "dimensions": [
+        30,
+        23
+      ]
+    },
+    "alder_habitat": {
+      "floor_overlay": "shoreline-alder-habitat.webp",
+      "walk_mask_sha256": "3d1a838fd3df5c66468657c85c4500f2d48d24cd0d444f1f3dd3d157921b87b6",
+      "placements": [
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            32,
+            22
+          ],
+          "foot": [
+            788,
+            542
+          ],
+          "width": 22.6,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            32,
+            3
+          ],
+          "foot": [
+            788,
+            80
+          ],
+          "width": 22.8,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            32,
+            19
+          ],
+          "foot": [
+            772,
+            470
+          ],
+          "width": 28.7,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            32,
+            11
+          ],
+          "foot": [
+            788,
+            272
+          ],
+          "width": 18.7,
+          "max_height": 28,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            32,
+            7
+          ],
+          "foot": [
+            772,
+            174
+          ],
+          "width": 28.7,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            32,
+            1
+          ],
+          "foot": [
+            788,
+            33
+          ],
+          "width": 26.4,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            32,
+            17
+          ],
+          "foot": [
+            772,
+            418
+          ],
+          "width": 27.2,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            32,
+            15
+          ],
+          "foot": [
+            772,
+            368
+          ],
+          "width": 23.1,
+          "max_height": 28,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            32,
+            9
+          ],
+          "foot": [
+            788,
+            230
+          ],
+          "width": 24.5,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            32,
+            12
+          ],
+          "foot": [
+            788,
+            305
+          ],
+          "width": 27.4,
+          "max_height": 23,
+          "flip_h": false
+        }
+      ],
+      "water_indices": [
+        66,
+        100,
+        134,
+        168,
+        202,
+        236,
+        270,
+        304,
+        338,
+        372,
+        406,
+        440,
+        474,
+        508,
+        542,
+        576,
+        610,
+        644,
+        678,
+        712,
+        746,
+        780
+      ],
+      "dimensions": [
+        34,
+        24
+      ]
+    },
+    "broadcast_ridge": {
+      "floor_overlay": "shoreline-broadcast-ridge.webp",
+      "walk_mask_sha256": "e01c237944348d505b332013946df2f05b741dd3886d5bff6d1c698f16e7d0dc",
+      "placements": [
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            6,
+            4
+          ],
+          "foot": [
+            154,
+            116
+          ],
+          "width": 22.2,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            32,
+            2
+          ],
+          "foot": [
+            780,
+            52
+          ],
+          "width": 22.6,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            31,
+            21
+          ],
+          "foot": [
+            762,
+            524
+          ],
+          "width": 20.0,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            3,
+            4
+          ],
+          "foot": [
+            90,
+            116
+          ],
+          "width": 18.1,
+          "max_height": 28,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            28,
+            21
+          ],
+          "foot": [
+            684,
+            524
+          ],
+          "width": 31.0,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            32,
+            19
+          ],
+          "foot": [
+            784,
+            460
+          ],
+          "width": 28.8,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            30,
+            2
+          ],
+          "foot": [
+            727,
+            52
+          ],
+          "width": 25.5,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            28,
+            19
+          ],
+          "foot": [
+            689,
+            460
+          ],
+          "width": 20.8,
+          "max_height": 28,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            30,
+            19
+          ],
+          "foot": [
+            736,
+            460
+          ],
+          "width": 25.7,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            25,
+            21
+          ],
+          "foot": [
+            604,
+            513
+          ],
+          "width": 23.1,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            31,
+            3
+          ],
+          "foot": [
+            750,
+            92
+          ],
+          "width": 27.6,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            33,
+            3
+          ],
+          "foot": [
+            801,
+            92
+          ],
+          "width": 18.8,
+          "max_height": 28,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            2,
+            3
+          ],
+          "foot": [
+            52,
+            87
+          ],
+          "width": 21.7,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            26,
+            19
+          ],
+          "foot": [
+            638,
+            460
+          ],
+          "width": 28.2,
+          "max_height": 23,
+          "flip_h": false
+        }
+      ],
+      "water_indices": [
+        74,
+        75,
+        76,
+        77,
+        78,
+        101,
+        102,
+        103,
+        104,
+        105,
+        110,
+        111,
+        112,
+        113,
+        114,
+        137,
+        138,
+        139,
+        140,
+        141,
+        146,
+        147,
+        148,
+        149,
+        150,
+        709,
+        710,
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        745,
+        746,
+        747,
+        748,
+        749,
+        750,
+        751,
+        752,
+        781,
+        782,
+        783,
+        784,
+        785,
+        786,
+        787,
+        788
+      ],
+      "dimensions": [
+        36,
+        25
+      ]
+    },
+    "switchback_village": {
+      "floor_overlay": "shoreline-switchback-village.webp",
+      "walk_mask_sha256": "63d27415820f108a1d4ddb33284df79db1ab01c64818e18b4f251b561472137a",
+      "placements": [
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            23,
+            3
+          ],
+          "foot": [
+            556,
+            85
+          ],
+          "width": 29.7,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            25,
+            23
+          ],
+          "foot": [
+            620,
+            558
+          ],
+          "width": 27.7,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            24,
+            1
+          ],
+          "foot": [
+            584,
+            28
+          ],
+          "width": 19.4,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            25,
+            4
+          ],
+          "foot": [
+            620,
+            103
+          ],
+          "width": 19.1,
+          "max_height": 28,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            23,
+            6
+          ],
+          "foot": [
+            556,
+            161
+          ],
+          "width": 28.3,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            25,
+            6
+          ],
+          "foot": [
+            620,
+            154
+          ],
+          "width": 29.9,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            23,
+            23
+          ],
+          "foot": [
+            564,
+            572
+          ],
+          "width": 29.3,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            25,
+            1
+          ],
+          "foot": [
+            620,
+            39
+          ],
+          "width": 23.7,
+          "max_height": 28,
+          "flip_h": false
+        }
+      ],
+      "water_indices": [
+        59,
+        60,
+        61,
+        95,
+        96,
+        97,
+        131,
+        132,
+        133,
+        167,
+        168,
+        169,
+        203,
+        204,
+        205,
+        239,
+        240,
+        241,
+        275,
+        276,
+        277,
+        815,
+        816,
+        817,
+        851,
+        852,
+        853
+      ],
+      "dimensions": [
+        36,
+        25
+      ]
+    },
+    "relay_gorge": {
+      "floor_overlay": "shoreline-relay-gorge.webp",
+      "walk_mask_sha256": "c600f939a5490b0a531cda352b62d09b8a5229b133bb65920dec2e86e342b806",
+      "placements": [
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            17,
+            1
+          ],
+          "foot": [
+            422,
+            28
+          ],
+          "width": 29.4,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            18,
+            2
+          ],
+          "foot": [
+            452,
+            61
+          ],
+          "width": 26.3,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            16,
+            10
+          ],
+          "foot": [
+            400,
+            260
+          ],
+          "width": 21.2,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            14,
+            1
+          ],
+          "foot": [
+            345,
+            28
+          ],
+          "width": 23.5,
+          "max_height": 28,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            18,
+            10
+          ],
+          "foot": [
+            446,
+            260
+          ],
+          "width": 28.5,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            14,
+            10
+          ],
+          "foot": [
+            340,
+            250
+          ],
+          "width": 25.3,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            18,
+            8
+          ],
+          "foot": [
+            452,
+            200
+          ],
+          "width": 22.7,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            18,
+            22
+          ],
+          "foot": [
+            452,
+            538
+          ],
+          "width": 21.1,
+          "max_height": 28,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            14,
+            21
+          ],
+          "foot": [
+            340,
+            519
+          ],
+          "width": 29.6,
+          "max_height": 23,
+          "flip_h": false
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            18,
+            19
+          ],
+          "foot": [
+            452,
+            468
+          ],
+          "width": 24.6,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            14,
+            15
+          ],
+          "foot": [
+            340,
+            368
+          ],
+          "width": 20.9,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            14,
+            7
+          ],
+          "foot": [
+            340,
+            185
+          ],
+          "width": 18.9,
+          "max_height": 28,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-sedge",
+          "cell": [
+            18,
+            4
+          ],
+          "foot": [
+            452,
+            105
+          ],
+          "width": 23.3,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-litter",
+          "cell": [
+            14,
+            5
+          ],
+          "foot": [
+            340,
+            128
+          ],
+          "width": 23.2,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-slate",
+          "cell": [
+            18,
+            15
+          ],
+          "foot": [
+            452,
+            371
+          ],
+          "width": 25.4,
+          "max_height": 23,
+          "flip_h": true
+        },
+        {
+          "asset": "shore-cattails",
+          "cell": [
+            18,
+            17
+          ],
+          "foot": [
+            452,
+            414
+          ],
+          "width": 23.3,
+          "max_height": 28,
+          "flip_h": true
+        }
+      ],
+      "water_indices": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        82,
+        83,
+        84,
+        85,
+        86,
+        116,
+        117,
+        118,
+        119,
+        120,
+        150,
+        151,
+        152,
+        153,
+        154,
+        184,
+        185,
+        186,
+        187,
+        188,
+        218,
+        219,
+        220,
+        221,
+        222,
+        252,
+        253,
+        254,
+        255,
+        256,
+        286,
+        287,
+        288,
+        289,
+        290,
+        320,
+        321,
+        322,
+        323,
+        324,
+        354,
+        355,
+        356,
+        357,
+        358,
+        524,
+        525,
+        526,
+        527,
+        528,
+        558,
+        559,
+        560,
+        561,
+        562,
+        592,
+        593,
+        594,
+        595,
+        596,
+        626,
+        627,
+        628,
+        629,
+        630,
+        660,
+        661,
+        662,
+        663,
+        664,
+        694,
+        695,
+        696,
+        697,
+        698,
+        728,
+        729,
+        730,
+        731,
+        732,
+        762,
+        763,
+        764,
+        765,
+        766
+      ],
+      "dimensions": [
+        34,
+        24
+      ]
+    }
+  },
+  "authority": "presentation-only on original blocked water; native geometry unchanged"
+}

@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.130 Alpha / FIELD MEMORY
+
+Six field environments receive shore and wetland material detailing, with Rhea’s authored personnel testimony presentation.
+
 # AWEntities: IRREGULAR — 0.129 Alpha / SIGNAL WITNESS
 
 24 short entity vocal cues, a corrected habitat render race, and an illustrated animated Meridian cross-comparison.

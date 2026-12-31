@@ -1760,7 +1760,9 @@ func rhea_personal_scene()->Dictionary:
 	var lines=rhea_personal_definition.opening.duplicate()
 	lines[0]=str(rhea_personal_definition.get(str(g.rheaEvaluation),rhea_personal_definition.legacy))
 	var r=witness_pages("AGENT RHEA","rhea",lines);r.kind="rheaPersonal";r.music_cue="rival_theme"
-	for page in r.pages:page.sceneAction="lab_rhea";page.pose="concern"
+	for page in r.pages:
+		page.sceneAction="lab_rhea";page.pose="concern"
+		if "E. Ward taught me" in str(page.text):page.illustration="ward-personnel-photo"
 	return r
 func resolve_rhea_motivation(choice:String)->Dictionary:
 	if g.battle!=null or g.map!="lab" or not nearby("rival") or not flag("training") or not flag("rival") or g.rheaMotivation!=null or not rhea_personal_definition.choices.has(choice):return {"ok":false}

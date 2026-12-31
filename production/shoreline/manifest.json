@@ -1,0 +1,95 @@
+{
+  "authority": "visual-only masked overlays, no tiles/collision/objects/coordinates altered",
+  "records": [
+    {
+      "map": "road",
+      "source": "outdoor-road.webp",
+      "source_sha256": "801c76811bfa8ea1566c703777f2553bad329a4d6bec3b30db15570374cebf68",
+      "overlay": "shoreline-road.webp",
+      "overlay_sha256": "cf1fb700b5a25e622c54fc61237a3b0aeadd837b746713bfd71f88bda6f38c55",
+      "dims": [
+        1632,
+        1056
+      ],
+      "affected_pixels": 70343,
+      "walkable_pixels_changed": 0,
+      "water_cells": 93,
+      "mask_sha256": "c0ffe5d1c572a06abda2f3e3dab685e5d89466bcfc3376611d7343b0fc0d4749"
+    },
+    {
+      "map": "listening_gorge",
+      "source": "lastcall-gorge.webp",
+      "source_sha256": "6bbe78e91d3797ab8c63d390bff745210113c31b0a2c08c815c37555e561d585",
+      "overlay": "shoreline-listening-gorge.webp",
+      "overlay_sha256": "e4d309045b7d481acf77c6a192e159dc954a4db666b4b637fa38f78e5191817c",
+      "dims": [
+        1440,
+        1104
+      ],
+      "affected_pixels": 63659,
+      "walkable_pixels_changed": 0,
+      "water_cells": 84,
+      "mask_sha256": "3aac5375064d0b44dcb07bfcca4b580bd3828241b92d5e1d07778dbfd6300f09"
+    },
+    {
+      "map": "alder_habitat",
+      "source": "outdoor-alder_habitat.webp",
+      "source_sha256": "308ed2db7069bcbdb49cf0df00033c5804a8bcb29342bcb64eb9d290e5486d21",
+      "overlay": "shoreline-alder-habitat.webp",
+      "overlay_sha256": "77d168010d4c2588b9b9a4622a5d5afe31d6c4381e5c4c75155128e187a4ba61",
+      "dims": [
+        1632,
+        1152
+      ],
+      "affected_pixels": 45239,
+      "walkable_pixels_changed": 0,
+      "water_cells": 22,
+      "mask_sha256": "3d1a838fd3df5c66468657c85c4500f2d48d24cd0d444f1f3dd3d157921b87b6"
+    },
+    {
+      "map": "broadcast_ridge",
+      "source": "outdoor-broadcast_ridge.webp",
+      "source_sha256": "52f98b81e26dfe34af38b6f670ad5059187d2de3b2fcd9742192cdc1e9aa593e",
+      "overlay": "shoreline-broadcast-ridge.webp",
+      "overlay_sha256": "15db22064d2b9610ca025c8b9e2806b3bca4ba311ed7cdd32797122321ad7871",
+      "dims": [
+        1728,
+        1200
+      ],
+      "affected_pixels": 55640,
+      "walkable_pixels_changed": 0,
+      "water_cells": 49,
+      "mask_sha256": "e01c237944348d505b332013946df2f05b741dd3886d5bff6d1c698f16e7d0dc"
+    },
+    {
+      "map": "switchback_village",
+      "source": "outdoor-switchback_village.webp",
+      "source_sha256": "da4b5d9d1afd799d9d7754d9d76182ccd5f5de66df6edacceda5a7c81c11a804",
+      "overlay": "shoreline-switchback-village.webp",
+      "overlay_sha256": "c62c0a134a137d9fd72d900afcd3e7e5f566d8c6d836d45c4f5eb31e54712052",
+      "dims": [
+        1728,
+        1200
+      ],
+      "affected_pixels": 27107,
+      "walkable_pixels_changed": 0,
+      "water_cells": 27,
+      "mask_sha256": "63d27415820f108a1d4ddb33284df79db1ab01c64818e18b4f251b561472137a"
+    },
+    {
+      "map": "relay_gorge",
+      "source": "outdoor-relay_gorge.webp",
+      "source_sha256": "660173b0bbdc9df0df01420d9d43f075dd25082c7c8ea374c2d83aae7cdc291b",
+      "overlay": "shoreline-relay-gorge.webp",
+      "overlay_sha256": "80dc3334a4b0ed6bba211132e3beb2e0b3dc9f84397ce7b42e2a1d582ecf6653",
+      "dims": [
+        1632,
+        1152
+      ],
+      "affected_pixels": 55928,
+      "walkable_pixels_changed": 0,
+      "water_cells": 90,
+      "mask_sha256": "c600f939a5490b0a531cda352b62d09b8a5229b133bb65920dec2e86e342b806"
+    }
+  ]
+}
