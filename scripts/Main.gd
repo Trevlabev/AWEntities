@@ -1820,6 +1820,7 @@ func current_field_objective()->String:
 	return objective
 func refresh_hud(refresh_objects:bool=true):
 	if not is_instance_valid(loc):return
+	if is_instance_valid(wayfinding):wayfinding.invalidate_adjacency()
 	if refresh_objects:refresh_field_objects()
 	loc.text=state.map_data().name
 	if is_instance_valid(world) and is_instance_valid(world.get_node_or_null("PropertyCaseEnvironment")):
@@ -1837,7 +1838,8 @@ func refresh_hud(refresh_objects:bool=true):
 		guide_button.visible=not targets.is_empty()
 		guide_button.text=("L3 ON" if guide_active else "L3 GUIDE") if controller_profile=="Steam Deck" else ("GUIDE ON" if guide_active else "GUIDE")
 		if is_instance_valid(wayfinding):
-			wayfinding.update_field(state.position(),queue,wanted_point,Vector2i(-1,-1))
+			# Present the exact new marker in this refresh, not one frame later.
+			wayfinding.update_field(state.position(),queue,wanted_point,wayfinding.preview_adjacent(state,0.0))
 			wayfinding.set_guidance(targets if guide_active else [],state.objective_guide(attachment_carry,targets).get("steps",[]) if guide_active else [])
 	log_line.text=str(int(m.credits))+" CR"+(" · NOT SAVED" if movement_dirty and movement_unwritten>=8 else "")
 	if is_instance_valid(party_button):
@@ -2206,9 +2208,10 @@ func _process(delta):
 	if music.playing and music_loop_end>0 and music.get_playback_position()>=music_loop_end:music.seek(music_loop_start)
 	if is_instance_valid(wayfinding):
 		var active=running and not modal and not battle_animating and state.g.battle==null
+		if wayfinding.visible!=active:wayfinding.invalidate_adjacency()
 		wayfinding.visible=active
 		if active:
-			var near=state.adjacent_point();var target=Vector2i(near.x,near.y) if not near.is_empty() else Vector2i(-1,-1)
+			var target:Vector2i=wayfinding.preview_adjacent(state,delta)
 			wayfinding.update_field(state.position(),queue,wanted_point,target)
 	if not running or modal or battle_animating or state.g.battle!=null:return
 	if not is_instance_valid(player):return

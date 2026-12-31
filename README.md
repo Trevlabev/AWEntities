@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.137 Alpha / STEADY FIELD
+
+Further performance work removes repeated native point reconstruction from the visual overworld navigation marker while standing still. Immediate movement, facing, map and HUD changes refresh the correct marker, and idle changes are rechecked within 125 ms. All gameplay admission remains authoritative, all original media and saves are retained. This is a CPU-side optimization; physical device FPS is not yet measured.
+
 # AWEntities: IRREGULAR — 0.136 Alpha / FLUID FIELD
 
 Performance maintenance: native route planning takes a per-request interaction and door snapshot, preserving existing priorities, collisions, and dynamic encounters. Field presentation reuses one current projection per refresh, staff animation reuses actor metadata, and character motion caches immutable atlas frame views and per-action materials. Graphics can be set to Full, Balanced (960×576 internal canvas), or Automatic (Balanced on the Steam Deck controller profile). Saves and game content are unchanged. The fix targets input and route stalls; GPU performance depends on the device.

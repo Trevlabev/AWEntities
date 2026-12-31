@@ -10,6 +10,32 @@ var notice_pos=Vector2.ZERO
 var remain=0.0
 var guide_steps:Array=[]
 var guide_targets:Array=[]
+# Visual marker only: never cache native admission for an actual interaction.
+# Position, facing, map and explicit field refreshes update immediately; a
+# bounded idle refresh handles any other changes while standing still.
+const ADJACENCY_INTERVAL=.125
+var _adjacency_valid=false
+var _adjacency_age=0.0
+var _adjacency_state_id=0
+var _adjacency_map=""
+var _adjacency_cell=Vector2i(-1,-1)
+var _adjacency_dir=""
+var _adjacency_target=Vector2i(-1,-1)
+func invalidate_adjacency():
+	_adjacency_valid=false
+func preview_adjacent(state,delta:float)->Vector2i:
+	_adjacency_age+=maxf(0.0,delta)
+	var cell:Vector2i=state.position()
+	var map:String=str(state.g.map)
+	var facing:String=str(state.g.dir)
+	var source_id:int=state.get_instance_id()
+	if _adjacency_valid and _adjacency_age<ADJACENCY_INTERVAL and _adjacency_state_id==source_id and _adjacency_map==map and _adjacency_cell==cell and _adjacency_dir==facing:
+		return _adjacency_target
+	var point:Dictionary=state.adjacent_point()
+	_adjacency_target=Vector2i(point.x,point.y) if not point.is_empty() else Vector2i(-1,-1)
+	_adjacency_valid=true;_adjacency_age=0.0;_adjacency_state_id=source_id
+	_adjacency_map=map;_adjacency_cell=cell;_adjacency_dir=facing
+	return _adjacency_target
 func _ready():z_index=6
 func update_field(pos:Vector2i,steps:Array,point:Dictionary,target:Vector2i):
 	var end=Vector2i(int(point.x),int(point.y)) if point.has("x") and point.has("y") else Vector2i(-1,-1)

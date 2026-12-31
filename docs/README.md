@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.137 Alpha / STEADY FIELD
+
+Continuous field navigation marker updates now avoid repeatedly rebuilding native interactive points while the recruit stands still; current map, movement, facing and HUD changes still refresh immediately. All game assets and saves remain unchanged.
+
 # AWEntities: IRREGULAR — 0.135 Alpha / LIVING SIGNALS
 
 Four canonical vocal-family field animation integrations, twelve Refrain voice effects, clearer legacy continuation journal and field guide, reduced-motion and companion feedback. Existing saves and original assets preserved.
