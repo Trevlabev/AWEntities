@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.131 Alpha / FIELD TRAITS
+
+Eight families gain twenty species-specific contextual field traits in ordinary encounters. Original abilities remain; the same native combat calculation transparently applies conditional attack and defense modifiers to both sides. The battle inspector puts an active trait first, while the partner profile describes its scope. Older suspended battles, training, bosses and authored phenomenon procedures retain their established resolution. Genuine earlier saves, active-fight reload, native keyboard focus and connected campaign were qualified.
+
 # AWEntities: IRREGULAR — 0.130 Alpha / FIELD MEMORY
 
 Six field environments now have authored shoreline materials and grounded wetland dressing while retaining exact gameplay collision. Rhea’s existing E. Ward testimony now presents a dedicated personnel photograph without altering the established record or player response. The original returning storyline, saves and soundtrack remain intact.

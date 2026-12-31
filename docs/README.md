@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.131 Alpha / FIELD TRAITS
+
+Eight contextual traits across twenty species, shown in the battle inspector and partner profile. Legacy and authored encounter rules retained.
+
 # AWEntities: IRREGULAR — 0.130 Alpha / FIELD MEMORY
 
 Six field environments receive shore and wetland material detailing, with Rhea’s authored personnel testimony presentation.

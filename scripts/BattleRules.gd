@@ -77,6 +77,44 @@ static func dampened(b:Dictionary)->bool:
 	return b.has("field_until") and int(b.field_until)>int(b.turn)
 static func combat_field(b:Dictionary,field:String)->String:
 	return "Standard Environment" if dampened(b) else field
+# Field traits are metadata on the canonical ability records. The same pure
+# damage calculation drives both previews and committed ordinary encounters.
+# Legacy fights and authored manifestation procedures stay unchanged.
+static func field_traits_valid(b)->bool:
+	if b==null:return true
+	if not b is Dictionary:return false
+	if not b.has("field_traits_revision"):return true
+	var revision=b.field_traits_revision
+	return (revision is int or revision is float) and revision==1 and b.get("kind","")=="wild" and not b.get("trainer",false)
+static func field_traits(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,b:Dictionary,field:String)->Dictionary:
+	var result={"scale":1.0,"labels":[]}
+	if b.get("field_traits_revision",0)!=1 or b.get("kind","")!="wild" or b.get("trainer",false) or not Phenomena.id(b).is_empty() or int(m.get("power",0))<=0 or m.get("effect","")=="strain":return result
+	var a=data.abilities.get(str(att.id),{}).get("field_trait",{})
+	var d=data.abilities.get(str(def.id),{}).get("field_trait",{})
+	var enemy_side=att.has("combat_id")
+	var target_mark=timer(b,"player_mark" if enemy_side else "mark")>0
+	var attacker_mark=timer(b,"mark" if enemy_side else "player_mark")>0
+	var target_suppression=timer(b,"player_suppression" if enemy_side else "suppression")>0
+	var target_condition=b.get("conditions",{}).get("major",{}).get(stage_key(def),{})
+	var ty=str(m.get("type","Neutral"))
+	var kind=str(m.get("kind","physical"))
+	var boost=false
+	match str(a.get("id","")):
+		"glimpse":boost=ty=="Light" and target_mark
+		"premature":boost=kind=="physical" and staged_stats(data,att,b).spd>staged_stats(data,def,b).spd
+		"reverie":boost=ty in ["Dream","Mold"] and not target_condition.is_empty()
+		"counterpoint":boost=ty=="Memetic" and target_suppression
+	if boost:
+		result.scale*=1.15;result.labels.append(str(a.label).to_upper()+" +15%")
+	var reduce=false
+	match str(d.get("id","")):
+		"oblique":reduce=kind=="special" and attacker_mark
+		"negative_light":reduce=ty=="Light"
+		"quiet":reduce=ty=="Memetic"
+		"filtration":reduce=kind=="special" and field=="Broadcast Interference"
+	if reduce:
+		result.scale*=.85;result.labels.append(str(d.label).to_upper()+" −15%")
+	return result
 static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,field:String,calibration=false,battle:Dictionary={})->Dictionary:
 	m=move_for_round(battle,m)
 	field=combat_field(battle,field)
@@ -95,7 +133,11 @@ static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,fi
 	if effect(data,att)=="broadcast" and field=="Broadcast Interference" and ty=="Memetic":scale*=1.13
 	if m.get("effect","")=="resonance_field" and field!="Standard Environment":scale*=1.3
 	if m.get("effect","")=="property_discharge":scale*=1.0+.25*maxi(0,int(stage_record(battle,att).get("def",0)))
-	return {"amount":maxi(2,roundi((m.get("power",0)*.72+attack*.2-defense*(.03 if m.get("effect")=="pierce" else .09))*mult*field_effect(field,ty)*scale)),"mult":mult}
+	var field_modifier=field_traits(data,att,def,m,battle,field)
+	scale*=float(field_modifier.scale)
+	var result={"amount":maxi(2,roundi((m.get("power",0)*.72+attack*.2-defense*(.03 if m.get("effect")=="pierce" else .09))*mult*field_effect(field,ty)*scale)),"mult":mult}
+	if not field_modifier.labels.is_empty():result.trait_caption=" · ".join(field_modifier.labels)
+	return result
 static func modern(b:Dictionary)->bool:return not b.trainer or b.get("kind","")=="boss" or bool(b.get("modern",false)) or Difficulty.advanced(b)
 static func timer(b:Dictionary,id:String)->int:return int(b.get("status",{}).get(id,0))
 # An entity's phenomenon determines how it responds to already committed
@@ -190,7 +232,9 @@ static func enemy_damage(data:Dictionary,b:Dictionary,p:Dictionary,active:int,na
 	if b.get("boss_tactics",false):boss_pressure=1.1 if b.difficulty=="Operational" else 1.2 if b.difficulty=="Critical" else 1.0
 	var amount=maxi(2,roundi(hit.amount*.62*factor*mult*Difficulty.incoming_scale(b)*boss_pressure*condition_damage_scale(condition)))
 	if b.get("item_brace",false):amount=maxi(1,roundi(amount*.5))
-	return {"amount":amount,"mult":hit.mult,"first":first}
+	var result={"amount":amount,"mult":hit.mult,"first":first}
+	if hit.has("trait_caption"):result.trait_caption=hit.trait_caption
+	return result
 
 # Per-combatant conditions remain inside State.gd's existing battle record.
 # Pure rules: no HP mutations, RNG, scene or quest changes here. A round is

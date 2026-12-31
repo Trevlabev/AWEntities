@@ -4610,7 +4610,9 @@ func show_partner_details(index:int,in_reserve:bool):
 	layer.add_child(label("XP "+str(int(u.xp))+"/14",Vector2(22,232),Vector2(151,15),10,PAPER))
 	var st=state.partner_stats(u);var ability=state.data.abilities[u.id]
 	layer.add_child(label(ability.name.to_upper(),Vector2(184,44),Vector2(274,16),12,GOLD))
-	var description=label(ability.description,Vector2(184,60),Vector2(274,31),8,PAPER);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;description.clip_text=false;description.name="AbilityDescription";layer.add_child(description)
+	var ability_text=str(ability.description)
+	if ability.has("field_trait"):ability_text+="\nFIELD · "+str(ability.field_trait.label)+": "+str(ability.field_trait.description)
+	var description=label(ability_text,Vector2(184,60),Vector2(274,31),8,PAPER);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;description.clip_text=false;description.name="AbilityDescription";description.tooltip_text=ability_text;layer.add_child(description)
 	layer.add_child(label("ATK %d   DEF %d   SP %d   RES %d   SPD %d"%[st.atk,st.def,st.sp,st.res,st.spd],Vector2(184,93),Vector2(274,15),10,PAPER))
 	var form=state.manifestation_details(index,in_reserve)
 	if not form.next.is_empty():
@@ -5728,7 +5730,13 @@ func move_hint(d:Dictionary)->String:
 		if not str(d.get("order_hint","")).is_empty():initiative_tip+=" · "+str(d.order_hint)
 	if int(d.power)>0:
 		if state.g.battle!=null and state.g.battle.get("boss_opening",false):initiative_tip+=" · OPENING +65%"
-		return "%s / %s · %s PWR · %s%s\n%s · %s%s"%[d.type,category,d.power,f.caption," · "+str(d.get("accuracy",100))+"% HIT" if int(d.get("accuracy",100))<100 else "",pp,move_effect_text(d)+initiative_tip,(" · "+status) if not status.is_empty() else ""]
+		var trait_caption=str(d.get("trait_caption",""))
+		var hit_tip=" · "+str(d.get("accuracy",100))+"% HIT" if int(d.get("accuracy",100))<100 else ""
+		# Prioritize an active contextual trait on the first visible line of
+		# the compact command inspector, rather than clipping it after a long effect.
+		if not trait_caption.is_empty():
+			return "%s · %s PWR · %s%s\n%s · %s%s"%[trait_caption,d.power,f.caption,hit_tip,pp,move_effect_text(d)+initiative_tip,(" · "+status) if not status.is_empty() else ""]
+		return "%s / %s · %s PWR · %s%s\n%s · %s%s"%[d.type,category,d.power,f.caption,hit_tip,pp,move_effect_text(d)+initiative_tip,(" · "+status) if not status.is_empty() else ""]
 	return "%s · %s · %s%s"%[category,pp,move_effect_text(d),(" · "+status) if not status.is_empty() else ""]
 func configure_orc_move(c:Button,d:Dictionary,quick:bool=false,show_forecast:bool=true):
 	var f=battle_affinity_forecast(d)

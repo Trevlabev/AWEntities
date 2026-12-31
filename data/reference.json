@@ -54167,32 +54167,62 @@
     "AWE-016": {
       "name": "Advance Glimpse",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "glimpse",
+        "label": "Advance Glimpse",
+        "description": "Light attacks +15% against marked targets."
+      }
     },
     "AWE-017": {
       "name": "Advance Glimpse",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "glimpse",
+        "label": "Advance Glimpse",
+        "description": "Light attacks +15% against marked targets."
+      }
     },
     "AWE-018": {
       "name": "Advance Glimpse",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "glimpse",
+        "label": "Advance Glimpse",
+        "description": "Light attacks +15% against marked targets."
+      }
     },
     "AWE-019": {
       "name": "Quiet Mantle",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "quiet",
+        "label": "Quiet Mantle",
+        "description": "Incoming Memetic damage reduced by 15%."
+      }
     },
     "AWE-020": {
       "name": "Acoustic Mantle",
       "description": "Super-effective incoming damage is reduced.",
-      "effect": "resist"
+      "effect": "resist",
+      "field_trait": {
+        "id": "quiet",
+        "label": "Quiet Mantle",
+        "description": "Incoming Memetic damage reduced by 15%."
+      }
     },
     "AWE-021": {
       "name": "Still Air",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "quiet",
+        "label": "Quiet Mantle",
+        "description": "Incoming Memetic damage reduced by 15%."
+      }
     },
     "AWE-022": {
       "name": "Hinge Resonance",
@@ -54257,17 +54287,32 @@
     "AWE-034": {
       "name": "Hypnagogic Veil",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "reverie",
+        "label": "Reverie Mantle",
+        "description": "Dream/Mold damage +15% against affected targets."
+      }
     },
     "AWE-035": {
       "name": "Reverie Mantle",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "reverie",
+        "label": "Reverie Mantle",
+        "description": "Dream/Mold damage +15% against affected targets."
+      }
     },
     "AWE-036": {
       "name": "Lucid Habitat",
       "description": "Super-effective incoming damage is reduced.",
-      "effect": "resist"
+      "effect": "resist",
+      "field_trait": {
+        "id": "reverie",
+        "label": "Reverie Mantle",
+        "description": "Dream/Mold damage +15% against affected targets."
+      }
     },
     "AWE-037": {
       "name": "Carrier Wave",
@@ -54302,17 +54347,32 @@
     "AWE-043": {
       "name": "Premature Trace",
       "description": "Its advance footprint cushions the first incoming attack.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "premature",
+        "label": "Premature Trace",
+        "description": "Physical attacks +15% when faster than the target."
+      }
     },
     "AWE-044": {
       "name": "Anticipatory Pursuit",
       "description": "Its first footprint forms before an incoming attack and cushions that first impact.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "premature",
+        "label": "Premature Trace",
+        "description": "Physical attacks +15% when faster than the target."
+      }
     },
     "AWE-045": {
       "name": "Predictive Shelter",
       "effect": "first",
-      "description": "Its anticipatory footprint cushions the first incoming attack."
+      "description": "Its anticipatory footprint cushions the first incoming attack.",
+      "field_trait": {
+        "id": "premature",
+        "label": "Premature Trace",
+        "description": "Physical attacks +15% when faster than the target."
+      }
     },
     "AWE-046": {
       "name": "Adaptation",
@@ -54492,22 +54552,42 @@
     "AWE-081": {
       "name": "Adaptation",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "counterpoint",
+        "label": "Counterpoint",
+        "description": "Memetic attacks +15% against suppressed targets."
+      }
     },
     "AWE-082": {
       "name": "Adaptation",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "counterpoint",
+        "label": "Counterpoint",
+        "description": "Memetic attacks +15% against suppressed targets."
+      }
     },
     "AWE-083": {
       "name": "Light Eater",
       "description": "The negative flame cushions the first incoming hit.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "negative_light",
+        "label": "Light Eater",
+        "description": "Incoming Light damage reduced by 15%."
+      }
     },
     "AWE-084": {
       "name": "Hollow Flame",
       "description": "A stable inverse flame restores 1 HP after each enemy turn if conscious.",
-      "effect": "regen"
+      "effect": "regen",
+      "field_trait": {
+        "id": "negative_light",
+        "label": "Light Eater",
+        "description": "Incoming Light damage reduced by 15%."
+      }
     },
     "AWE-085": {
       "name": "Safe Passage",
@@ -54582,12 +54662,22 @@
     "AWE-099": {
       "name": "Quiet Aperture",
       "description": "Its membrane cushions the first incoming attack.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "filtration",
+        "label": "Signal Filtration",
+        "description": "Special damage reduced 15% in broadcast fields."
+      }
     },
     "AWE-100": {
       "name": "Independent Returns",
       "description": "Super-effective incoming damage is reduced.",
-      "effect": "resist"
+      "effect": "resist",
+      "field_trait": {
+        "id": "filtration",
+        "label": "Signal Filtration",
+        "description": "Special damage reduced 15% in broadcast fields."
+      }
     },
     "AWE-101": {
       "name": "Fixed Intention",
@@ -54632,12 +54722,22 @@
     "AWE-109": {
       "name": "Adaptation",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "oblique",
+        "label": "Indirect Observation",
+        "description": "Marked attackers deal 15% less special damage."
+      }
     },
     "AWE-110": {
       "name": "Adaptation",
       "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "effect": "first",
+      "field_trait": {
+        "id": "oblique",
+        "label": "Indirect Observation",
+        "description": "Marked attackers deal 15% less special damage."
+      }
     },
     "AWE-111": {
       "name": "Adaptation",

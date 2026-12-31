@@ -3325,6 +3325,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_l
 	g.battle.episteme=true
 	g.battle.adversary=true
 	if kind=="wild":g.battle.convergence_signatures=true;g.battle.convergence_signature_revision=2
+	if kind=="wild" and not trainer:g.battle.field_traits_revision=1
 	g.battle.conditions={"major":{},"drowse_until":{}};g.battle.enemy.combat_id="opponent0"
 	g.battle.accuracy_seed=randi_range(0,2147483647);g.battle.enemy_last_move="";g.battle.deferred={};g.battle.initiative=true;g.battle.field_until=0
 	if kind in ["wild","rival_rematch","rival"]:g.battle.stages={}
@@ -3590,7 +3591,7 @@ func move_details(name:String)->Dictionary:
 	var technique_effect=Rules.technique_effect(b,name,m)
 	if name in ["Interval Fracture","Unfinished Sentence"] and technique_effect=="deferred_hit" and not deferred_get(b,b.enemy,true).is_empty():allowed=false;reason="Target already carries a deferred impact"
 	var timing="deferred" if technique_effect=="deferred_hit" else "immediate"
-	return {"reason":reason,"timing":timing,"priority":int(m.get("priority",0)),"order":attack_order(b,name,enemy_intent()),"order_hint":attack_order_hint(b,name,enemy_intent()),"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":technique_effect,"damage":amount,"effectiveness":float(hit.mult)}
+	return {"reason":reason,"timing":timing,"priority":int(m.get("priority",0)),"order":attack_order(b,name,enemy_intent()),"order_hint":attack_order_hint(b,name,enemy_intent()),"accuracy":accuracy,"name":name,"type":str(m.get("type","Procedure")),"kind":str(m.get("kind","support")),"power":int(m.get("power",0)),"pp":pp,"max_pp":int(m.get("pp",99)),"utility":is_utility,"allowed":allowed,"effect":technique_effect,"damage":amount,"effectiveness":float(hit.mult),"trait_caption":str(hit.get("trait_caption",""))}
 func bind_details(anchor:String)->Dictionary:
 	if g.battle==null or not ANCHOR_AFFINITY.has(anchor):return {}
 	var b=g.battle;var e=Morrow.definition(data,str(b.enemy.id));var match_aff=false
@@ -3992,6 +3993,7 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 		age_enemy_status(b,true)
 		if b.get("item_brace",false):b.item_brace=false
 		var feedback="DEFERRED IMPACT · "+str(scheduled.hp)+" HP" if not scheduled.is_empty() else "No additional pending event"
+		if h.has("trait_caption"):feedback+=" · "+str(h.trait_caption)
 		note(msg+" · "+en.name+" uses "+name+". "+feedback)
 		return {"ok":true,"enemy_action":"defer","enemy_move":name,"enemy_type":"Temporal","enemy_damage":0,"enemy_tactical_feedback":feedback}
 	var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
@@ -4004,6 +4006,8 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 	var enemy_feedback=""
 	if int(p.hp)>0 and committed_effect in ["colonize","drowse","fracture","dissolve","disorient","anchor"]:enemy_feedback=apply_major(b,p,false,committed_effect,int(b.turn)-1)
 	var stage_feedback=apply_stage_effect(b,name,enemy,p)
+	var trait_caption=str(h.get("trait_caption",""))
+	if not trait_caption.is_empty():enemy_feedback+=(" · " if not enemy_feedback.is_empty() else "")+trait_caption
 	if p.hp>0 and effect(p)=="regen":p.hp=mini(int(p.maxHp),int(p.hp)+1)
 	note(msg+" · "+en.name+" uses "+name+" for "+str(actual)+" damage."+((" Restored "+str(healed)+" HP.") if healed>0 else ""))
 	var present={"ok":true,"enemy_action":"attack","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Neutral")),"enemy_damage":actual,"enemy_healed":healed}
@@ -4191,7 +4195,9 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 	elif ef=="guard_break" and Rules.timer(b,"enemy_guard")>0:tactical_feedback="WARD BROKEN"
 	elif ef=="bonus_charge" and b.charging:tactical_feedback="CHARGE EXPLOITED · +50%"
 	elif ef=="bonus_guarded" and Rules.timer(b,"enemy_guard")>0:tactical_feedback="FALSE PREMISE · +50% AGAINST WARD"
-	var amount=planned_amount if b.kind=="morrowcall" else int(move_details(arg).damage)
+	var selected_detail=move_details(arg)
+	var amount=planned_amount if b.kind=="morrowcall" else int(selected_detail.damage)
+	var trait_caption=str(selected_detail.get("trait_caption",""))
 	if Phenomena.id(b) in ["AWE-034","AWE-028","AWE-125","AWE-085","AWE-093","AWE-043","AWE-031"] and int(m.get("power",0))>0:
 		b.guard=false;b.status.guard=0
 		if Phenomena.id(b) in ["AWE-125","AWE-034"]:b.synced=false
@@ -4275,6 +4281,7 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		response={"ok":true,"enemy_action":"none","enemy_damage":0}
 	else:response=finish_attack_turn(b,arg+(" · "+str(before-after)+" damage" if amount>0 else ""),ef in ["suppress","interrupt_charge"] or (b.kind=="boss" and ef=="observe" and carrier_protocol().count==3),announced,pre)
 	response.player_damage=before-after;response.enemy_hp_after_player=after;response.player_healed=healed;response.player_hp_after_player=hp_after_player;response.player_recoil=recoil
+	if not trait_caption.is_empty():tactical_feedback+=(" · " if not tactical_feedback.is_empty() else "")+trait_caption
 	if not tactical_feedback.is_empty():response.tactical_feedback=tactical_feedback
 	if not stage_feedback.is_empty():
 		response.stage_feedback=stage_feedback
@@ -4377,6 +4384,7 @@ func save_case(path=SAVE_PATH,silent_conduit:bool=false)->bool:
 	return true
 
 func _save_native(path)->bool:
+	if not Rules.field_traits_valid(g.get("battle")):return false
 	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not Interference.valid(g) or not DeadAirChapter.valid(g):return false
 	if not Personhood.valid_history(g.get("personhood"),personhood_definition,data):return false
 	if not coherence_valid(g):return false
@@ -4636,6 +4644,8 @@ func load_case(path=SAVE_PATH)->bool:
 			var revision=b.convergence_signature_revision
 			if not (revision is int or revision is float) or revision!=2 or not b.get("convergence_signatures",false) or b.kind!="wild":return false
 			b.convergence_signature_revision=2
+		if not Rules.field_traits_valid(b):return false
+		if b.has("field_traits_revision"):b.field_traits_revision=1
 		if b.has("field_until"):
 			var until=b.field_until
 			if not b.has("initiative") or not (until is int or until is float) or until!=int(until) or until<0 or until>int(b.turn)+3:return false
