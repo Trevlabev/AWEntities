@@ -6218,40 +6218,40 @@
       "id": "research-packet-lab-fam-001",
       "map": "lab",
       "x": 5,
-      "y": 7,
+      "y": 5,
       "specimens": [
         "AWE-001",
         "AWE-002",
         "AWE-003"
       ],
       "source_anchor": "starter1",
-      "provenance": "Optional dossier station in clear central aisle; non-blocking, no quest dependency."
+      "provenance": "Optional dossier at the corresponding laboratory workstation; non-blocking, no quest dependency."
     },
     {
       "id": "research-packet-lab-fam-002",
       "map": "lab",
       "x": 10,
-      "y": 7,
+      "y": 5,
       "specimens": [
         "AWE-004",
         "AWE-005",
         "AWE-006"
       ],
       "source_anchor": "starter4",
-      "provenance": "Optional dossier station in clear central aisle; non-blocking, no quest dependency."
+      "provenance": "Optional dossier at the corresponding laboratory workstation; non-blocking, no quest dependency."
     },
     {
       "id": "research-packet-lab-fam-003",
       "map": "lab",
       "x": 15,
-      "y": 7,
+      "y": 5,
       "specimens": [
         "AWE-007",
         "AWE-008",
         "AWE-009"
       ],
       "source_anchor": "starter7",
-      "provenance": "Optional dossier station in clear central aisle; non-blocking, no quest dependency."
+      "provenance": "Optional dossier at the corresponding laboratory workstation; non-blocking, no quest dependency."
     },
     {
       "id": "research-packet-listening_gorge-fam-007",

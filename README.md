@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.147 Alpha / WORKING DIRECTORATE
+
+## 0.147 — Working Directorate
+
+The Directorate now changes with the case: stale contact markers and completed briefings retire, current personnel discuss the current investigation, and principal contacts visibly walk on the actual map through their shared doors during the opening deployment. Duplicate dressing is suppressed without deleting original art, and recovered research documents are anchored to existing desks, shelving and equipment. The field terminal groups its controls; the party roster offers a six-slot overview and individual partner details; the research archive separates the file index from a dossier reader and preserves declassification. The new soundtrack player browses 86 existing runtime tracks, with seeking and playback controls, and returns to the current scene's audio when closed. No second audio library or parallel gameplay authority is introduced.
+
 # AWEntities: IRREGULAR — 0.146 Alpha / INDEPENDENT EXPERIMENTS
 
 ## 0.146 — Independent Experiments

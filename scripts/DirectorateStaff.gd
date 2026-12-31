@@ -76,6 +76,13 @@ static func current(state)->Dictionary:
  var runtime=state.staff_runtime
  return runtime if runtime.get("map","")==state.g.map else initial(state)
 static func duty(state,role:String)->Array:
+ if state.g.deadAirChapter.phase!="idle":
+  if role.begins_with("operations"):return ["RELAY 06","Preserving both independent warning records"]
+  if role.begins_with("research"):return ["CONDITIONAL TRACE","Comparing independent timestamps"]
+  if role.begins_with("maintenance"):return ["ISOLATION","Checking that the receivers have separate feeds"]
+ if state.g.alderBasin.phase!="idle":
+  if role.begins_with("operations"):return ["COUNTY SURVEY","Comparing the original and displaced property records"]
+  if role.begins_with("research"):return ["BOUNDARY STUDY","Measuring the displaced address without intervention"]
  if role.begins_with("research") and state.g.get("returnSpine",{}).get("returned",false):
   return ["RETURN DATA","Comparing the independent return readings"] if role.ends_with("one") else ["TRACE","Retaining both measured addresses"]
  if role.begins_with("maintenance") and state.g.get("returnSpine",{}).get("returned",false):
@@ -186,6 +193,12 @@ static func dialogue(state,definition:Dictionary,role:String)->Dictionary:
  # A later visit reflects only facts actually committed in the connected arc.
  if unlocked and state.flag("darkReunited") and state.g.liminalChapter.debrief and pair.id=="operations":
   pages=[{"speaker":name1,"role":pair.id+"-staff-one","text":"June's back. I'm glad. I don't think I knew what to say if she wasn't.","pose":"talk"},{"speaker":name2,"role":pair.id+"-staff-two","text":"Maybe just say welcome home. That's enough.","pose":"talk"}]
+ if unlocked and state.g.deadAirChapter.phase!="idle" and pair.id in ["operations","research","maintenance"]:
+  var one="Lena kept both recordings. Make sure the county gets a warning, not a person's private testimony." if pair.id=="operations" else "The receivers agree on the voice and disagree on when it will speak. Keep them on separate channels."
+  var two="The original stays intact. We only need the technical comparison."
+  pages=[{"speaker":name1,"role":pair.id+"-staff-one","text":one,"pose":"talk"},{"speaker":name2,"role":pair.id+"-staff-two","text":two,"pose":"talk"}]
+ elif unlocked and state.g.alderBasin.phase!="idle" and pair.id in ["operations","research"]:
+  pages=[{"speaker":name1,"role":pair.id+"-staff-one","text":"The old parcel plan has the same address in a different place. We're keeping the resident's account with both copies.","pose":"talk"},{"speaker":name2,"role":pair.id+"-staff-two","text":"Don't mark the newer version as automatically right. The county can tell us which house she actually lives in.","pose":"talk"}]
  # Workstation conversations add a brief, personal detail only when the
  # corresponding duty is visibly active. No implied new evidence/quest.
  var point=points(state).filter(func(p):return str(p.id)==role)
@@ -195,6 +208,7 @@ static func dialogue(state,definition:Dictionary,role:String)->Dictionary:
    pages.append({"speaker":name1 if role.ends_with("-one") else name2,"role":role,"text":line,"pose":"talk"})
  return {"kind":"dialogue","pages":pages}
 static func workstation_line(state,role:String)->String:
+ if state.g.deadAirChapter.phase!="idle" or state.g.alderBasin.phase!="idle":return ""
  if state.flag("darkReunited"):
   match role:
    "personnel-staff-one":return "I'm filing June as returned. The strange dates stay in the case; her name goes back on the roster."

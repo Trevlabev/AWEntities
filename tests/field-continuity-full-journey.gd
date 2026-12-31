@@ -21,7 +21,35 @@ func look(s,id:String)->Dictionary:
 func door(s,to:String):
 	for d in s.map_data().doors:
 		if d.to==to:
-			ck(go(s,Vector2i(d.x,d.y)) and s.g.map==to,"actual doorway "+to);return
+			var key=str(s.g.map)+":"+to
+			if not s.g.visited.has(to) and key in ["reception:orientation","orientation:lab","lab:operations","operations:road"]:
+				var cast=s.directorate_handoff(d)
+				var expected=2 if key=="reception:orientation" else 1
+				ck(cast.size()==expected,"actual staged actor departure "+key)
+				for actor in cast:
+					var previous=s.map_data().points.filter(func(p):return p.id==actor.point)[0]
+					var at=Vector2i(previous.x,previous.y)
+					for cell in actor.path:
+						ck(abs(cell.x-at.x)+abs(cell.y-at.y)==1 and s.valid_cell(cell,s.map_data()),"actor route uses walkable adjacent tile")
+						at=cell
+					ck(at==Vector2i(d.x,d.y),"actor exits through actual shared doorway")
+			if key=="reception:orientation" and not s.g.visited.has(to):
+				var route=s.route(Vector2i(d.x,d.y))
+				if route.steps.size()>0:
+					for step in route.steps.slice(0,-1):s.step(step.x,step.y)
+					s.save_case("user://directorate-first-exit.json")
+			var first_arrival=not s.g.visited.has(to)
+			var prev_map=str(s.g.map)
+			ck(go(s,Vector2i(d.x,d.y)) and s.g.map==to,"actual doorway "+to)
+			if first_arrival and key in ["orientation:lab","lab:operations","operations:road"]:
+				var arriving=State.DirectorateContinuity.arrival(s,prev_map)
+				ck(arriving.size()==(2 if key=="orientation:lab" else 1),"actual staged destination arrival "+key)
+				for actor in arriving:
+					var at:Vector2i=actor.origin
+					for cell in actor.path:
+						ck(abs(cell.x-at.x)+abs(cell.y-at.y)==1 and s.valid_cell(cell,s.map_data()),"arrival walks native floor")
+						at=cell
+			return
 	ck(false,"door "+to)
 func attack(s)->Dictionary:
 	var p=s.g.party[int(s.g.active)]

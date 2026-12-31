@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.147 Alpha / WORKING DIRECTORATE
+
+Field terminal, party and research archive rebuilt; 86-track native soundtrack player; chapter-aware Directorate contacts, movement and document placement.
+
 # AWEntities: IRREGULAR — 0.146 Alpha / INDEPENDENT EXPERIMENTS
 
 Three distinct Memetic Interior experiments with committed physical effects, separate evidence, and persistent intermediate results.

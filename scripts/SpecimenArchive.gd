@@ -42,7 +42,7 @@ static func points(state,d:Dictionary)->Array:
   if map.points.any(func(p):return Vector2i(p.x,p.y)==pos):continue
   if state.DirectorateStaff.points(state).any(func(p):return Vector2i(p.x,p.y)==pos):continue
   var presentation=packet_presentation(str(packet.map))
-  result.append({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":presentation.label,"asset":presentation.asset,"research_packet":true})
+  result.append(state.DirectorateContinuity.packet({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":presentation.label,"asset":presentation.asset,"research_packet":true}))
  return result
 static func packet_at(state,d:Dictionary,id:String)->Dictionary:
  if not points(state,d).any(func(p):return p.id==id):return {}
