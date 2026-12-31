@@ -17,13 +17,22 @@ const FALLBACK={
 	"astral_coordinates":"unobservable","astral_angles":"unobservable","dark_last_street":"revelation","dark_repeat":"dark_last_street","dark_lost_property":"stability","dark_platform_three":"revelation"
 }
 static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
-	# A persisted residue changes the local score, never the world state.
-	if flags.get("interferenceResidue",false) and flags.get("interferenceAudioAvailable",false):return "rv_residual"
+	# An active chapter has a deliberately authored regional score. Persistent
+	# residue remains an exploration layer, not a permanent override.
 	var ordinary=str(flags.get("ordinaryPhase","idle"))
 	if ordinary in ["collecting","ready","controlled","manifested","resolved"]:
 		if map_id=="operations":return "rv_ordinary_hours"
 		if map_id=="orientation":return "rv_occupational_hazards"
 		if map_id=="reception":return "rv_administrative"
+	var alder=str(flags.get("alderPhase","idle"))
+	if alder!="idle":
+		if map_id=="alder_town":return "rv_alder" if alder=="closed" else "rv_leave_behind" if flags.get("alderConsent",false) else "alder_basin"
+		if map_id=="alder_habitat" and alder!="closed":return "rv_underbrush"
+	var dead_air=str(flags.get("deadAirPhase","idle"))
+	if dead_air not in ["idle","closed"] or flags.get("relayActive",false):
+		if map_id in ["broadcast_ridge","switchback_village"]:return "rv_listening"
+		if map_id in ["broadcast_station","relay_gorge"]:return "rv_stations"
+	if flags.get("interferenceResidue",false) and flags.get("interferenceAudioAvailable",false):return "rv_residual"
 	match map_id:
 		"interstice":return "interstice"
 		"listening_gorge":return "rv_listening"

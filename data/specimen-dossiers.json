@@ -3248,35 +3248,37 @@
       ],
       "family": "FAM-031",
       "stage": 0,
-      "classification": "TBD",
+      "classification": "Residual conversational echo",
       "passages": [
         {
           "heading": "Preliminary summary",
-          "text": "Echolet is indexed under Memetic research. The current registry identifies the associated phenomenon as ended conversations. A formal classification has not yet been assigned.",
+          "text": "Field staff on Broadcast Ridge report a small Memetic manifestation that repeats the cadence of a conversation after its speakers have gone. It stops at the gap where a second voice would normally answer. Its response is not evidence of the missing speaker’s location.",
           "unlock": "recovered",
-          "provenance": "registry paraphrase"
+          "provenance": "Native DEAD AIR ridge ecology, field observation, canonical FAM-031 and actual level-12 manifestation"
         },
         {
           "heading": "Research proposal",
-          "text": "Proposed controlled investigation: Can a conversation resume after both speakers have left? Record a baseline before introducing the specimen. Preserve independent measurements; do not substitute a witness account for an instrument reading.",
+          "text": "Record the same response from two independent sources, one disconnected. Introduce a steady reference tone or a partner who does not echo the original voice. Does the pause change? Keep the unanswered portion of each observation intact.",
           "unlock": "recovered",
-          "provenance": "proposed lore / unperformed experiment"
+          "provenance": "Native DEAD AIR ridge ecology, field observation, canonical FAM-031 and actual level-12 manifestation"
         },
         {
           "heading": "Restricted field assessment",
-          "text": "No specimen-specific binding procedure is established in this registry. Observe before proposing a handling protocol.",
+          "text": "Echolet responds to a stable independent reference. False Signal destabilizes a repeated response. Use field observation and ordinary eligible containment; avoid treating every repeated word as an instruction.",
           "unlock": "registered",
-          "provenance": "registry hint"
+          "provenance": "Native DEAD AIR ridge ecology, field observation, canonical FAM-031 and actual level-12 manifestation"
         },
         {
           "heading": "Related specimens",
-          "text": "Related registry specimens: Refrain",
+          "text": "Echolet can manifest as Refrain at level 12 through ordinary partner development. The registered partner is not the hostile station manifestation and must be recorded separately.",
           "unlock": "registered",
-          "provenance": "registry family membership; not evolution guarantee"
+          "provenance": "Native DEAD AIR ridge ecology, field observation, canonical FAM-031 and actual level-12 manifestation"
         }
       ],
-      "art_path": null,
-      "actual_candidate_maps": []
+      "art_path": "res://assets/sprites/AWE-081-front.png",
+      "actual_candidate_maps": [
+        "broadcast_ridge"
+      ]
     },
     "AWE-082": {
       "id": "AWE-082",
@@ -3287,35 +3289,37 @@
       ],
       "family": "FAM-031",
       "stage": 1,
-      "classification": "TBD",
+      "classification": "Overlapping temporal conversation",
       "passages": [
         {
           "heading": "Preliminary summary",
-          "text": "Refrain is indexed under Memetic, Temporal research. The current registry identifies the associated phenomenon as ended conversations. A formal classification has not yet been assigned.",
+          "text": "The family’s advanced manifestation is classified as overlapping temporal conversation. Field observations distinguish a possible advanced individual from an encounter-specific hostile manifestation; a witness report alone does not establish custody.",
           "unlock": "recovered",
-          "provenance": "registry paraphrase"
+          "provenance": "Native DEAD AIR ridge ecology, field observation, canonical FAM-031 and actual level-12 manifestation"
         },
         {
           "heading": "Research proposal",
-          "text": "Proposed controlled investigation: Does a repeated exchange contain a response to a question asked later? Record a baseline before introducing the specimen. Preserve independent measurements; do not substitute a witness account for an instrument reading.",
+          "text": "Compare the first and second replies against a control source. Record whether an apparent answer arrives before the earlier exchange finishes. Do not infer which voice is original from timing alone.",
           "unlock": "recovered",
-          "provenance": "proposed lore / unperformed experiment"
+          "provenance": "Native DEAD AIR ridge ecology, field observation, canonical FAM-031 and actual level-12 manifestation"
         },
         {
           "heading": "Restricted field assessment",
-          "text": "No specimen-specific binding procedure is established in this registry. Observe before proposing a handling protocol.",
+          "text": "The manifested individual’s two voice phases overlap; a steady reference changes its response. Its Memetic/Temporal repertoire includes Late Arrival and Unfinished Sentence. Earlier observations remain linked to the same specimen.",
           "unlock": "registered",
-          "provenance": "registry hint"
+          "provenance": "Native DEAD AIR ridge ecology, field observation, canonical FAM-031 and actual level-12 manifestation"
         },
         {
           "heading": "Related specimens",
-          "text": "Related registry specimens: Echolet",
+          "text": "A registered Echolet develops into Refrain at level 12; the new registration declassifies this report independently of any chapter boss encounter.",
           "unlock": "registered",
-          "provenance": "registry family membership; not evolution guarantee"
+          "provenance": "Native DEAD AIR ridge ecology, field observation, canonical FAM-031 and actual level-12 manifestation"
         }
       ],
-      "art_path": null,
-      "actual_candidate_maps": []
+      "art_path": "res://assets/sprites/AWE-082-front.png",
+      "actual_candidate_maps": [
+        "broadcast_ridge"
+      ]
     },
     "AWE-083": {
       "id": "AWE-083",
@@ -6434,6 +6438,16 @@
       "source_anchor": "relay06-follow-up",
       "provenance": "post-Relay field folio",
       "requires_relay_closed": true
+    },
+    {
+      "id": "research-packet-broadcast-fam-031",
+      "map": "broadcast_ridge",
+      "x": 9,
+      "y": 8,
+      "specimens": [
+        "AWE-081",
+        "AWE-082"
+      ]
     }
   ]
 }

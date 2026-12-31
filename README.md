@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.134 Alpha / LIVING WITNESSES
+
+Four direct rituals now present creature-specific idle, signal, resistance and acceptance key poses. Echolet and Refrain receive a genuinely discoverable research folio, retained declassification through earned evolution, and four ordinary specimen forms gain distinct tactical base profiles without changing the authored bosses or grandfathered active battles. Meridian and the Directorate confront incompatible readings and independent custody; June and Rhea lead the renewed postcredit transition. The intended Ordinary Hours, Alder and DEAD AIR scores now coexist with persistent reality-bleed ambience.
+
 # AWEntities: IRREGULAR — 0.133 Alpha / PAINTED RECRUIT
 
 The original default recruit appearance now uses directional painted full-body artwork matching the newer character designs, with distinct gait, reach, brace, recoil and projection key poses. Existing customization, canonical portrait, other seven looks and save profiles are retained. Legacy direct-exposure records that predate the creator now correctly use the same default painted appearance as the overworld.

@@ -11,13 +11,16 @@ static func signature(data:Dictionary,id:String)->String:
 	return name if data.moves.has(name) else ""
 static func family(data:Dictionary,id:String)->Dictionary:
 	return {} if id==Morrow.ID else data.get("family_progression",{}).get(data.entities[id].family,{})
-static func stats(data:Dictionary,unit:Dictionary,calibration=false)->Dictionary:
+static func stats(data:Dictionary,unit:Dictionary,calibration=false,realized_profile=true)->Dictionary:
 	var e=Morrow.definition(data,str(unit.id));var profile=family(data,unit.id)
 	var delta=0 if calibration else maxi(0,int(unit.level)-5)
+	# Realized form profiles live in the existing family progression registry.
+	# Earlier suspended encounters can still select the unchanged original base.
+	var form=profile.get("form_base_stats",{}).get(str(unit.id),{}) if realized_profile else {}
 	var out={}
 	for k in ["atk","def","sp","res","spd"]:
 		var rate=int(profile.get("growth",{}).get(k,1))
-		out[k]=int(e[k])+delta*rate
+		out[k]=int(form.get(k,e[k]))+delta*rate
 	out.hp=int(unit.maxHp)
 	return out
 static func unlocked(data:Dictionary,unit:Dictionary)->Array:

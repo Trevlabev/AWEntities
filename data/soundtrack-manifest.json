@@ -2920,10 +2920,16 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
-    "distribution": "Founder-supplied original music for AWEntities integration."
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "id": "VST-02",
@@ -2939,10 +2945,16 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
-    "distribution": "Founder-supplied original music for AWEntities integration."
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "id": "VST-03",
@@ -2958,10 +2970,16 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
-    "distribution": "Founder-supplied original music for AWEntities integration."
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "id": "VST-04",
@@ -2977,10 +2995,16 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
-    "distribution": "Founder-supplied original music for AWEntities integration."
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "id": "VST-05",
@@ -2996,10 +3020,16 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
-    "distribution": "Founder-supplied original music for AWEntities integration."
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "id": "VST-06",
@@ -3015,10 +3045,16 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
-    "distribution": "Founder-supplied original music for AWEntities integration."
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "id": "VST-07",
@@ -3034,10 +3070,16 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
-    "distribution": "Founder-supplied original music for AWEntities integration."
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "id": "VST-08",
@@ -3053,10 +3095,16 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
-    "distribution": "Founder-supplied original music for AWEntities integration."
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "id": "VST-09",
@@ -3072,10 +3120,16 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
-    "distribution": "Founder-supplied original music for AWEntities integration."
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "id": "VST-10",
@@ -3091,10 +3145,16 @@
       "enabled": false,
       "loopVerified": false
     },
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "auditionStatus": "not human-auditioned; technical analysis and user source description only",
     "credit": "RESONANCE — GreenKappa Labs",
-    "distribution": "Founder-supplied original music for AWEntities integration."
+    "distribution": "Founder-supplied original music for AWEntities integration.",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "id": "INT-RESONANCE-01",
@@ -3366,9 +3426,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -3551,9 +3617,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.029999999999999,
@@ -3716,11 +3788,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.039999999999999,
@@ -3883,11 +3961,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -4070,9 +4154,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.039999999999999,
@@ -4235,11 +4325,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.02,
@@ -4402,11 +4498,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.01,
@@ -4569,11 +4671,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -4756,9 +4864,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -4941,9 +5055,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -5126,9 +5246,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -5311,10 +5437,16 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "aliasStatus": "Unique shortened title in founder-provided RESONANCE V folder; source filename and embedded title preserved. Musical audition pending.",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -5497,9 +5629,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -5682,9 +5820,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -5867,9 +6011,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.039999999999999,
@@ -6032,11 +6182,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.029999999999999,
@@ -6199,11 +6355,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.039999999999999,
@@ -6366,11 +6528,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.029999999999999,
@@ -6533,11 +6701,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.039999999999999,
@@ -6700,11 +6874,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.029999999999999,
@@ -6867,12 +7047,18 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "aliasStatus": "Unique shortened title in founder-provided RESONANCE V folder; source filename and embedded title preserved. Musical audition pending.",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -7055,9 +7241,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -7240,9 +7432,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -7425,9 +7623,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V, native music owner; original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -7610,9 +7814,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V; Chapter II, original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.0600000000000005,
@@ -7775,11 +7985,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V; Chapter II, original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "gainDb": -4.039999999999999,
@@ -7942,11 +8158,17 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "originalPreserved": true,
     "auditionStatus": "decoded signal and waveform inspected; human audition pending",
     "scope": "RESONANCE V; Chapter II, original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -8129,9 +8351,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V; Chapter II, original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {
@@ -8314,9 +8542,15 @@
       }
     ],
     "tempoStatus": "signal periodicity estimate; meter and musical audition pending",
-    "status": "RUNTIME_PREPARED_PLAYBACK_TEST_PENDING",
+    "status": "NATIVE_PLAYBACK_VERIFIED",
     "scope": "RESONANCE V; Chapter II, original title-matched founder recording",
-    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization"
+    "distribution": "Founder-provided original recordings; prior soundtrack redistribution authorization",
+    "nativePlaybackQualification": {
+      "revision": "0.134",
+      "scope": "Godot 4.8 native Vorbis, exact file SHA-256, finite nonsilent middle sample window, finite endpoint, declared EOF termination or one returned loop offset. Full-loop musical audition remains pending.",
+      "test": "resonance-prepared-playback-qa.gd",
+      "humanAudition": "pending"
+    }
   },
   {
     "source": {

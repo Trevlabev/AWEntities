@@ -2023,6 +2023,7 @@ func refresh_music():
 	var ctx="" if music_context_done else music_context
 	var music_flags=state.g.flags.duplicate();music_flags.darkStreetLoop=int(state.g.liminalChapter.get("loop",0))
 	music_flags.ordinaryPhase=state.g.ordinaryHours.phase;music_flags.alderConsent=state.g.alderBasin.consent;music_flags.alderPhase=state.g.alderBasin.phase
+	music_flags.deadAirPhase=state.g.deadAirChapter.phase;music_flags.relayActive=state.DeadAirChapter.Relay.active(state.g)
 	music_flags.interferenceAudioAvailable=available_music.has("rv_residual")
 	music_flags.interferenceResidue=Interference.events().any(func(e):return e.map==state.g.map and state.g.interference.committed.has(e.id))
 	var chosen="direct_exposure" if state.direct_exposure_active() else MusicPolicy.resolve(running,str(state.g.map),music_flags,not state.g.party.is_empty(),state.g.battle,ctx,music_prelude)
@@ -5324,7 +5325,8 @@ func begin_direct_exposure(site:String):
 	if not state.save_case():
 		state.g=snapshot;show_panel("RECORD NOT SAVED","The field record could not be saved. The ritual has not started.",[["RETURN",close_panel]]);return
 	play_coherence_sound("anomaly_near","field-scan",true);show_direct_exposure()
-func show_direct_exposure(warning:String="",motion_action:String="idle",address_selecting:bool=false):
+const RitualEntityMotion=preload("res://scripts/RitualEntityMotion.gd")
+func show_direct_exposure(warning:String="",motion_action:String="idle",address_selecting:bool=false,entity_motion:String="idle"):
 	var d=state.direct_exposure_details()
 	if d.is_empty():return
 	modal=true;queue.clear();wanted_point={};panel_done=Callable();page_queue.clear()
@@ -5367,14 +5369,25 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 	if d.artifact:
 		var socket=image(layer,texture("return-socket"),Vector2(276,100),Vector2(163,68));socket.name="RitualSocket";socket.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var anomaly=image(layer,texture("return-switch") if d.artifact else battle_actor_texture(d.species+"-front"),Vector2(298,67) if d.artifact else Vector2(275,61),Vector2(112,88) if d.artifact else Vector2(178,108));anomaly.name="RitualEntity";anomaly.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var authored_body=not d.artifact and RitualEntityMotion.attach(anomaly,str(d.species),entity_motion,reduced_scene_motion)
 	if not reduced_scene_motion:
-		var pulse=anomaly.create_tween().set_loops();pulse.tween_property(anomaly,"modulate",Color("#d2b5dc"),.75);pulse.tween_property(anomaly,"modulate",Color.WHITE,.75)
-		if not d.artifact and d.visual=="telephone":
-			var ring=TelephoneSignal.new();ring.position=Vector2(354,83);ring.scale=Vector2.ONE*1.6;layer.add_child(ring)
-		if d.visual=="threshold":
+		if not authored_body:
+			var pulse=anomaly.create_tween().set_loops();pulse.tween_property(anomaly,"modulate",Color("#d2b5dc"),.75);pulse.tween_property(anomaly,"modulate",Color.WHITE,.75)
+		# With articulated art, these cues belong to the signal beat; keep
+		# them behind the creature and away from the telemetry.
+		var signal_beat=not authored_body or entity_motion in ["idle","signal"]
+		if not d.artifact and d.visual=="telephone" and signal_beat:
+			var ring=TelephoneSignal.new()
+			ring.position=Vector2(364,98 if d.species=="AWE-061" else 86) if authored_body else Vector2(354,83)
+			ring.scale=Vector2.ONE*(1.05 if authored_body else 1.6);layer.add_child(ring)
+			if authored_body:layer.move_child(ring,anomaly.get_index())
+		if d.visual=="threshold" and signal_beat:
 			var seam=preload("res://scripts/AffinityImpactAtlas.gd").new()
 			if seam.configure("Threshold",false):
-				seam.position=Vector2(360,110);seam.scale*=1.6;layer.add_child(seam)
+				seam.position=Vector2(364,117) if authored_body else Vector2(360,110)
+				seam.scale*=.8 if authored_body else 1.6;layer.add_child(seam)
+				if authored_body:
+					seam.modulate=Color(1,1,1,.52);layer.move_child(seam,anomaly.get_index())
 				var motion=seam.create_tween().set_loops();motion.tween_method(seam.set_progress,0.0,1.0,1.8)
 		if int(d.turn)>0:
 			var reaction=recruit.create_tween();reaction.tween_property(recruit,"modulate",Color("#efc9c1") if "psychic" in str(d.feedback) else Color("#e6c4a8"),.09);reaction.tween_property(recruit,"modulate",Color.WHITE,.24)
@@ -5423,7 +5436,8 @@ func commit_direct_exposure(command:String):
 		var old_r=State.DirectExposure.replay(snapshot.directExposure.active)
 		var new_r=state.direct_exposure_details()
 		var kind="exposure_physical_impact" if int(new_r.physical)<int(old_r.physical) else "exposure_psychic_impact" if int(new_r.psychic)<int(old_r.psychic) else "exposure_recovery"
-		show_direct_exposure("","brace" if command=="shield" or command=="ground" else "stagger" if kind!="exposure_recovery" else "interact")
+		var specimen_action="accept" if command=="attune" and int(new_r.step)>int(old_r.step) else "press" if kind=="exposure_physical_impact" else "signal" if kind=="exposure_psychic_impact" else "accept" if int(new_r.step)>int(old_r.step) else "idle"
+		show_direct_exposure("","brace" if command=="shield" or command=="ground" else "stagger" if kind!="exposure_recovery" else "interact",false,specimen_action)
 		var ritual_key="recoil" if kind=="exposure_physical_impact" else "psychic" if kind=="exposure_psychic_impact" else "resistance" if int(new_r.step)==int(old_r.step) else ""
 		var ritual_fx=add_kinesis_overlay(layer,"incarnation_ritual",ritual_key,Vector2(110,115),116.0) if not ritual_key.is_empty() else null
 		if ritual_fx==null:add_kinesis_overlay(layer,"exposure",kind,Vector2(110,115),116.0)

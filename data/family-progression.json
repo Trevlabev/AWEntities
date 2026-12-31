@@ -429,6 +429,22 @@
           "species": "AWE-109",
           "discovery": "oblique-reflection"
         }
+      },
+      "form_base_stats": {
+        "AWE-109": {
+          "atk": 8,
+          "def": 9,
+          "sp": 15,
+          "res": 10,
+          "spd": 13
+        },
+        "AWE-110": {
+          "atk": 10,
+          "def": 11,
+          "sp": 20,
+          "res": 13,
+          "spd": 15
+        }
       }
     },
     "FAM-006": {
@@ -1019,6 +1035,22 @@
         "signal_filter": {
           "species": "AWE-099",
           "discovery": "signal-filter-study"
+        }
+      },
+      "form_base_stats": {
+        "AWE-099": {
+          "atk": 8,
+          "def": 10,
+          "sp": 14,
+          "res": 15,
+          "spd": 8
+        },
+        "AWE-100": {
+          "atk": 10,
+          "def": 14,
+          "sp": 19,
+          "res": 17,
+          "spd": 9
         }
       }
     }

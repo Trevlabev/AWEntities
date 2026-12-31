@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.134 Alpha / LIVING WITNESSES
+
+Four animated direct rituals, playable Echolet/Refrain research, distinct ordinary specimen profiles, character-led crisis and improved chapter score. Existing saves and assets preserved.
+
 # AWEntities: IRREGULAR — 0.133 Alpha / PAINTED RECRUIT
 
 The default recruit now uses an illustrated four-direction gait and synchronized action layers. Existing appearance options and legacy saves remain supported.

@@ -1,0 +1,257 @@
+{
+  "schema": 1,
+  "species": {
+    "AWE-062": {
+      "path": "res://assets/sprites/ritual-motion/AWE-062-front.webp",
+      "cell": [
+        384,
+        320
+      ],
+      "columns": 4,
+      "rows": 3,
+      "frames": 12,
+      "source_sha256": "443a51eb8d133fa6cbc8ec3d2fb08d58185226ebb178d9eeb0148ed854361a1b",
+      "runtime_sha256": "1759d9e3a8d93c9b034504b63668dbf60ddd975fd686e8138f1a6e717d9d5319",
+      "source": "foundry authored front pose library; original canonical art preserved",
+      "actions": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            1,
+            0
+          ],
+          "fps": 4.0,
+          "loop": true
+        },
+        "signal": {
+          "frames": [
+            0,
+            1,
+            2,
+            2,
+            3,
+            0
+          ],
+          "fps": 8.0,
+          "loop": false
+        },
+        "press": {
+          "frames": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            0
+          ],
+          "fps": 9.0,
+          "loop": false
+        },
+        "accept": {
+          "frames": [
+            0,
+            8,
+            9,
+            10,
+            11,
+            0
+          ],
+          "fps": 7.0,
+          "loop": false
+        }
+      }
+    },
+    "AWE-024": {
+      "path": "res://assets/sprites/ritual-motion/AWE-024-front.webp",
+      "cell": [
+        384,
+        320
+      ],
+      "columns": 4,
+      "rows": 3,
+      "frames": 12,
+      "source_sha256": "ca0e5adac3104cc8937f3d385387de1cf062bbf698413ff3bd7e775b1ac6370d",
+      "runtime_sha256": "558e20176a0a3f0e59da4591c012a2508777d8327707d7e468e70b2dbb951544",
+      "source": "foundry authored front pose library; original canonical art preserved",
+      "actions": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            1,
+            0
+          ],
+          "fps": 4.0,
+          "loop": true
+        },
+        "signal": {
+          "frames": [
+            0,
+            1,
+            2,
+            2,
+            3,
+            0
+          ],
+          "fps": 8.0,
+          "loop": false
+        },
+        "press": {
+          "frames": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            0
+          ],
+          "fps": 9.0,
+          "loop": false
+        },
+        "accept": {
+          "frames": [
+            0,
+            8,
+            9,
+            10,
+            11,
+            0
+          ],
+          "fps": 7.0,
+          "loop": false
+        }
+      }
+    },
+    "AWE-061": {
+      "path": "res://assets/sprites/ritual-motion/AWE-061-front.webp",
+      "cell": [
+        384,
+        320
+      ],
+      "columns": 4,
+      "rows": 3,
+      "frames": 12,
+      "source_sha256": "93995203468a21068d7ea195cc53a2c72b4414688bb203ca51fb517dccbf5209",
+      "runtime_sha256": "f64ae08bc37a5c64b19c58c39fb753fdb221d0d857ada8bff5e6807ba90dfc47",
+      "source": "foundry authored front pose library; original canonical art preserved",
+      "actions": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            1,
+            0
+          ],
+          "fps": 4.0,
+          "loop": true
+        },
+        "signal": {
+          "frames": [
+            0,
+            1,
+            2,
+            2,
+            3,
+            0
+          ],
+          "fps": 8.0,
+          "loop": false
+        },
+        "press": {
+          "frames": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            0
+          ],
+          "fps": 9.0,
+          "loop": false
+        },
+        "accept": {
+          "frames": [
+            0,
+            8,
+            9,
+            10,
+            11,
+            0
+          ],
+          "fps": 7.0,
+          "loop": false
+        }
+      }
+    },
+    "AWE-101": {
+      "path": "res://assets/sprites/ritual-motion/AWE-101-front.webp",
+      "cell": [
+        384,
+        320
+      ],
+      "columns": 4,
+      "rows": 3,
+      "frames": 12,
+      "source_sha256": "f903f5eb8edfcebe6091e730107d673707e73a780b73f829f73305704b6b8c45",
+      "runtime_sha256": "4d4cfaed2f16666a3f6f213c5d76b8d97134132885c256fb6d95d655ab1e54d4",
+      "source": "foundry authored front pose library; original canonical art preserved",
+      "actions": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            1,
+            0
+          ],
+          "fps": 4.0,
+          "loop": true
+        },
+        "signal": {
+          "frames": [
+            0,
+            1,
+            2,
+            2,
+            3,
+            0
+          ],
+          "fps": 8.0,
+          "loop": false
+        },
+        "press": {
+          "frames": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            0
+          ],
+          "fps": 9.0,
+          "loop": false
+        },
+        "accept": {
+          "frames": [
+            0,
+            8,
+            9,
+            10,
+            11,
+            0
+          ],
+          "fps": 7.0,
+          "loop": false
+        }
+      }
+    }
+  }
+}

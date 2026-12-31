@@ -1,0 +1,42 @@
+extends SceneTree
+const S=preload("res://scripts/State.gd")
+var checks=0
+var fails=0
+func ck(v:bool,why:String):
+ checks+=1
+ if v:print("PASS ",why)
+ else:fails+=1;push_error(why)
+func _initialize():call_deferred("run")
+func role_text(rows:Array,role:String)->String:
+ var found=rows.filter(func(p):return p.get("role")==role)
+ return " ".join(found.map(func(p):return str(p.text)))
+func run():
+ var s=S.new()
+ ck(s.load_case("user://return-heart-exit.json") and s.return_from_heart().ok,"earned Astral return")
+ var before=s.g.duplicate(true);var rows=s.vestigia_return_pages()
+ var vale=role_text(rows,"vale");var rao=role_text(rows,"rao")
+ ck("test window" in vale and "independent" in vale and "control" in vale,"Vale articulates observable test and curiosity before safety")
+ ck("record" in rao and "exclusive custody" in rao and "timestamp" in rao,"Rao formally challenges exclusive custody using independently held evidence")
+ ck(rows.filter(func(p):return p.get("crisis_sequence","")=="independent").size()==1 and rows.filter(func(p):return p.get("meridian_trace",false)).size()==1,"one visual independent comparison; no duplicate scenes")
+ ck(rows.filter(func(p):return p.get("role")=="rao").size()==6 and "Anika Rao, Meridian" in rao,"one canonical introduction")
+ ck(s.g==before,"narrative projection cannot change native state")
+ ck(s.load_case("user://fabula-optional-complete.json") and S.EpisodeConclusion.ready(s),"June genuinely returned, actual future record")
+ before=s.g.duplicate(true);rows=S.EpisodeConclusion.pages(s)
+ ck("tomorrow" in role_text(rows,"recruit").to_lower() and "not a prediction" in role_text(rows,"vale"),"future record stays evidence, not prophecy")
+ ck("independent review" in role_text(rows,"rao") and "original" in role_text(rows,"officer"),"material disagreement persists after rescue")
+ ck("sky" in role_text(rows,"june"),"June retains personal choice after rescue")
+ ck(s.g==before,"closing pages preserve case")
+ var e=s.interference_postcredits("user://new-crisis-proof.json")
+ ck(e.id=="INT-10" and s.g.interference.pending.has("INT-10"),"existing postcredits physical crisis commits once")
+ before=s.g.duplicate(true);rows=S.Interference.pages(s,e)
+ ck("paving" in role_text(rows,"vale") and "without" in role_text(rows,"vale"),"Vale identifies actual material crossing and new scale of mystery")
+ ck("rain" in role_text(rows,"june").to_lower() and "not going back" in role_text(rows,"june"),"June voices sensory consequence and autonomy")
+ ck("aisle" in role_text(rows,"officer") and "exits" in role_text(rows,"officer"),"Mercer issues concrete protective direction")
+ ck("independent" in role_text(rows,"rao") and "original" in role_text(rows,"rao"),"Rao retains credible independent oversight and evidence conflict")
+ ck(s.g==before,"witness dialogue is read-only")
+ ck(s.interference_acknowledge("INT-10","user://new-crisis-proof.json"),"actual witness acknowledgement")
+ var r=s.start_next_chapter("ordinary","user://new-crisis-proof.json")
+ ck(r.ok and s.g.ordinaryHours.phase=="collecting","native next chapter starts after event")
+ ck("no more expeditions" in role_text(r.pages,"officer").to_lower() and "testable hypothesis" in role_text(r.pages,"vale").to_lower(),"next chapter ties emergency to civilian need and Vale's scientific voice")
+ ck(s.flag("darkReunited") and s.g.returnSpine.future,"rescue and future record remain intact")
+ print("NARRATIVE PUNCHUP ",checks," checks / ",fails," failures");quit(1 if fails else 0)

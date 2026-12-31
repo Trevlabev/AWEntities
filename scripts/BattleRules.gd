@@ -48,8 +48,14 @@ static func stage_record_valid(record)->bool:
 		var n=record[key]
 		if not key in STAGE_STATS or not(n is int or n is float) or n!=int(n) or n==0 or abs(int(n))>3:return false
 	return true
+# One native profile selection for offense, defense, initiative and the
+# inspector. Old active battles lack a revision, and authored boss enemies
+# retain their calibrated original base even with new protagonist partners.
+static func combat_stats(data:Dictionary,u:Dictionary,b:Dictionary,calibration=false)->Dictionary:
+	var realized=b.is_empty() or (b.get("species_stats_revision",0)==1 and (u.has("specimen_id") or (b.get("kind","")=="wild" and not b.get("trainer",false))))
+	return Growth.stats(data,u,calibration,realized)
 static func staged_stats(data:Dictionary,u:Dictionary,b:Dictionary,calibration=false)->Dictionary:
-	var out=Growth.stats(data,u,calibration);var rec=stage_record(b,u)
+	var out=combat_stats(data,u,b,calibration);var rec=stage_record(b,u)
 	for k in STAGE_STATS:out[k]=maxi(1,roundi(float(out[k])*stage_factor(int(rec.get(k,0)))))
 	return out
 # CONVERGENCE: signature mechanics use the same condition and deferred-event
@@ -119,7 +125,7 @@ static func damage(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,fi
 	m=move_for_round(battle,m)
 	field=combat_field(battle,field)
 	var a=Morrow.definition(data,str(att.id));var d=Morrow.definition(data,str(def.id));var ty=m.get("type",a.affinities[0]);var mult=effectiveness(data,ty,d.affinities)
-	var ap=Growth.stats(data,att,calibration);var dp=Growth.stats(data,def,calibration)
+	var ap=combat_stats(data,att,battle,calibration);var dp=combat_stats(data,def,battle,calibration)
 	var attack=ap.sp if m.get("kind")=="special" else ap.atk;var defense=dp.res if m.get("kind")=="special" else dp.def
 	# The existing subtractive raw damage curve makes a +1 defense stage
 	# disappear through rounding. Apply the documented stage ratio once to

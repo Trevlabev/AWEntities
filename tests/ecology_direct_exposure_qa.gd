@@ -15,7 +15,8 @@ func run():
   ck(s.g.battle==null,"no partner battle")
   if not s.direct_exposure_active():quit(1);return
   ck(not s.step(0,-1) and not s.begin_battle("AWE-010","wild","Standard Environment",false),"movement and battle mutually excluded")
-  ck(s.direct_exposure_details().next=="ground","known step and telegraph")
+  var details=s.direct_exposure_details()
+  ck(details.mode=="relation:v2" and details.next=="" and details.hazard=="psychic" and not str(details.clue).is_empty(),"evidence-led relation and visible hazard telegraph")
   var invalid=s.g.duplicate(true)
   ck(not s.direct_exposure_action("attack").get("ok",false) and s.g==invalid,"invalid action unchanged")
   s.direct_exposure_action("ground")
