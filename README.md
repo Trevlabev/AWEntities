@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.152 Alpha / INDEPENDENT VOICES
+
+## 0.152 — Independent Voices
+
+In DEAD AIR the Listening Woods echo is an actual waveform reconstruction; the studio's unpowered microphone receives a physical statement slip; archive reels are sealed independently and the chamber's shared clock connector can be physically removed to preserve the separate intervals. The existing native experimental receipts, alternate outcomes, field guidance and map transformations remain authoritative, including when leaving, retrying and restoring a save. Keyboard or controller focus operations provide equivalent access.
+
+The post-credits Operations incursion now includes an original partial optical witness of an enormous unidentified articulated form in overlapping geometry, immediately after June recognizes the station-like rain. This is an observable first glimpse and not a specimen registration; the later Ordinary Hours controlled experiment lets the recruit witness both independent shapes. Native crisis acknowledgement and human rescue are unchanged.
+
 # AWEntities: IRREGULAR — 0.151 Alpha / MATERIAL RELATIONS
 
 ## 0.151 — Material Relations

@@ -90,6 +90,21 @@ func configure(which:String,subject:String,reduced:bool):
    result_note=Control.new();result_note.position=Vector2(10,196);result_note.size=Vector2(460,17);result_note.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(result_note)
    block(Vector2.ZERO,Vector2(460,16),Color("#101719e6"),result_note)
    text_box("BOTH SYSTEMS ACCEPT PASSAGE. THE ENDPOINTS DISAGREE.",Vector2(5,2),Vector2(450,13),10,PAPER,result_note)
+  "primordial_hint":
+   # The county/Operations incident produces a brief partial camera capture.
+   # Crop to the original unclassified articulated form; the second-domain
+   # relation is deliberately left for the later controlled observation.
+   bridge=art(PLATE,Vector2.ZERO,Vector2(480,270));bridge.name="PostcreditOpticalBaseline"
+   var base_crop=AtlasTexture.new();base_crop.atlas=bridge.texture
+   base_crop.region=Rect2(bridge.texture.get_width()*.09,bridge.texture.get_height()*.04,bridge.texture.get_width()*.61,bridge.texture.get_height()*.61)
+   bridge.texture=base_crop
+   primordial_reveal=art("res://assets/cinematic/illustrations/primordial-window.webp",Vector2.ZERO,Vector2(480,270))
+   primordial_reveal.name="UnclassifiedCoherenceTrace";var figure_crop=AtlasTexture.new();figure_crop.atlas=primordial_reveal.texture
+   figure_crop.region=Rect2(primordial_reveal.texture.get_width()*.09,primordial_reveal.texture.get_height()*.04,primordial_reveal.texture.get_width()*.61,primordial_reveal.texture.get_height()*.61)
+   primordial_reveal.texture=figure_crop;primordial_reveal.modulate.a=0.0
+   block(Vector2.ZERO,Vector2(480,19),Color("#101719e4"))
+   text_box("OPERATIONS  /  EMERGENCY CAMERA RELAY",Vector2(10,4),Vector2(458,14),10,GOLD)
+   result_note=card(Vector2(14,217),Vector2(452,36),"UNCLASSIFIED OPTICAL TRACE","Independent camera. Articulated motion. Scale unknown.",COOL)
   "primordial":
    # A second camera observes the already established incompatible window
    # after June's return and during the controlled office experiment.
@@ -164,17 +179,17 @@ func configure(which:String,subject:String,reduced:bool):
  else:
   set_phase(0.0)
   movement=create_tween()
-  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 6.2 if stage=="primordial" else 4.6).set_trans(Tween.TRANS_LINEAR)
+  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 6.2 if stage in ["primordial","primordial_hint"] else 4.6).set_trans(Tween.TRANS_LINEAR)
   movement.tween_callback(finish_now)
 
 func set_phase(v:float):
  phase=clampf(v,0.0,1.0)
  if shader_material!=null:shader_material.set_shader_parameter("progress",phase)
  if is_instance_valid(primordial_reveal):
-  primordial_reveal.modulate.a=smoothstep(.14,.62,phase)
- if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage in ["independent","retained","primordial"] else smoothstep(.0,.19,phase)
- if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage in ["independent","retained","primordial"] else smoothstep(.45,.69,phase)
- if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage in ["independent","retained","primordial"] else smoothstep(.71,.92,phase)
+  primordial_reveal.modulate.a=smoothstep(.11,.42,phase) if stage=="primordial_hint" else smoothstep(.14,.62,phase)
+ if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage in ["independent","retained","primordial","primordial_hint"] else smoothstep(.0,.19,phase)
+ if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage in ["independent","retained","primordial","primordial_hint"] else smoothstep(.45,.69,phase)
+ if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage in ["independent","retained","primordial","primordial_hint"] else smoothstep(.71,.92,phase)
  if is_instance_valid(status_text):
   if phase>.68:status_text.text="Original record preserved. Do not correct the date." if stage=="time" else "Boundary stable. Observe before acting." if stage=="office" else "Both readings retained. Do not discard the disagreement."
   elif phase>.29:status_text.text="Compared with present date…" if stage=="time" else "Second reading persists. Rechecking…"

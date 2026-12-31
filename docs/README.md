@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.152 Alpha / INDEPENDENT VOICES
+
+The Memetic Domain now includes physical sound, recording and isolation experiments, plus an immediate post-credits primordial camera witness.
+
 # AWEntities: IRREGULAR — 0.151 Alpha / MATERIAL RELATIONS
 
 Physical ritual instruments and a new witnessed post-June cosmological manifestation.

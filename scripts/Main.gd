@@ -7529,9 +7529,32 @@ func project_alder_basin(objects:Node2D,projected:Variant=null):
 		settled.visible=true
 	elif settled!=null:settled.visible=false
 
+# Physical manipulation is a presentation path to the same chapter actions.
+# Leaving before submission never records anything.
+func show_memetic_workbench(offer:Dictionary,mode:String):
+	var id=str(offer.id);var row=State.DeadAirChapter.Domain.spec_for_point(id)
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="MemeticWorkbenchCase"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("DEAD AIR / "+str(row.title).to_upper(),Vector2(19,17),Vector2(440,18),13,GOLD))
+	var art_key={"studio":"vox-microphone","archive":"vox-reel-recorder","chamber":"vox-receiver-rack"}.get(mode,"")
+	var tool=preload("res://scripts/MemeticWorkbench.gd").new()
+	tool.name="MemeticWorkbench";tool.configure(mode,texture(art_key) if not art_key.is_empty() else null,int(row.points.find(id)))
+	tool.position=Vector2(19,48);tool.size=Vector2(442,164);layer.add_child(tool)
+	tool.operated.connect(func(action):commit_alder_case(id,action))
+	var instruction={"woods":"Drag the echo blocks into the original order. Then compare.","studio":"Drag the spoken statement to the microphone.","archive":"Drag the original reel into its evidence sleeve.","chamber":"Unplug the shared clock. Move its plug into the isolated cradle."}[mode]
+	var hint=label(instruction,Vector2(21,218),Vector2(440,21),10,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),close_panel))
+	var apply=button("COMPARE RECORDINGS" if mode=="woods" else "CONFIRM FOCUSED OBJECT",Vector2(184,249),Vector2(273,23),tool.send_action);apply.name="MemeticWorkbenchConfirm";layer.add_child(apply)
+	call_deferred("focus_memetic_workbench",tool)
+func focus_memetic_workbench(tool:Control):
+	if is_instance_valid(tool) and is_instance_valid(layer) and layer.is_ancestor_of(tool):tool.grab_focus()
+
 func show_alder_case(offer:Dictionary,feedback:String=""):
 	if offer.is_empty():close_panel();return
 	var chapter2=str(offer.id).begins_with("chapter2-")
+	var memetic_mode=preload("res://scripts/MemeticWorkbench.gd").mode_for(offer.get("options",[]),str(offer.id)) if chapter2 else ""
+	if not memetic_mode.is_empty() and feedback.is_empty():
+		show_memetic_workbench(offer,memetic_mode);return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="DeadAirChapterCase" if chapter2 else "AlderCase"
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
 	layer.add_child(label(("DEAD AIR / " if chapter2 else "ORDINARY THINGS / ")+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))
@@ -7558,6 +7581,9 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 	var sc=ScrollContainer.new();sc.position=Vector2(177,46);sc.size=Vector2(272,135);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var next_goal=State.DeadAirChapter.objective(state.g) if chapter2 else State.AlderBasin.objective(state.g)
 	var body=Label.new();body.text=feedback+"\n\nNEXT: "+next_goal if not feedback.is_empty() else str(offer.message);body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
+	if not memetic_mode.is_empty() and not feedback.is_empty():
+		layer.add_child(button("TRY THE INSTRUMENT AGAIN",Vector2(20,190),Vector2(440,26),func():show_memetic_workbench(offer,memetic_mode)))
+		layer.add_child(button("LEAVE",Vector2(20,249),Vector2(440,23),close_panel));return
 	var opts=offer.get("options",[]).duplicate(true);opts.append(["CONTINUE" if not feedback.is_empty() and opts.is_empty() else "LEAVE",""])
 	for i in range(opts.size()):
 		var action_id=str(opts[i][1]);var x=20+float(i%2)*222;var y=189+int(i/2)*27
