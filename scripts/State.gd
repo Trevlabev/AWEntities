@@ -1414,6 +1414,7 @@ func reception_rhea()->Dictionary:
 	var result=Reception.result(g)
 	if result.is_empty():
 		var talk=witness_pages("RHEA","rhea",["June was going to be my training partner. She never came back from the test.","She said she'd save me a seat, which was ridiculous. We always sat in the same place.","She was better at the written tests. I was better at pretending I hadn't studied. We had a system.","She always asked whether an entity knew who was standing in front of it. Vale wanted a bigger sample, which was Vale for probably.","Anyway. Could you look at those cards? I can't keep looking at them by myself. Her clock is east; her mail is on the west shelf."],"concern")
+		talk.pages[0].leitmotif_cue="leitmotif_june_absence"
 		talk.pages.insert(2,{"speaker":"RECRUIT","role":"recruit","text":"You were in her intake?","pose":"talk"})
 		return talk
 	if not g.observations.has(Reception.TOLD):g.observations.append(Reception.TOLD)
@@ -3316,7 +3317,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_l
 	g.battle.arsenal=true
 	g.battle.episteme=true
 	g.battle.adversary=true
-	if kind=="wild":g.battle.convergence_signatures=true
+	if kind=="wild":g.battle.convergence_signatures=true;g.battle.convergence_signature_revision=2
 	g.battle.conditions={"major":{},"drowse_until":{}};g.battle.enemy.combat_id="opponent0"
 	g.battle.accuracy_seed=randi_range(0,2147483647);g.battle.enemy_last_move="";g.battle.deferred={};g.battle.initiative=true;g.battle.field_until=0
 	if kind in ["wild","rival_rematch","rival"]:g.battle.stages={}
@@ -4182,6 +4183,7 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 	if ef=="consume_mark" and Rules.timer(b,"mark")>0:tactical_feedback="MARK CONSUMED · +50%"
 	elif ef=="guard_break" and Rules.timer(b,"enemy_guard")>0:tactical_feedback="WARD BROKEN"
 	elif ef=="bonus_charge" and b.charging:tactical_feedback="CHARGE EXPLOITED · +50%"
+	elif ef=="bonus_guarded" and Rules.timer(b,"enemy_guard")>0:tactical_feedback="FALSE PREMISE · +50% AGAINST WARD"
 	var amount=planned_amount if b.kind=="morrowcall" else int(move_details(arg).damage)
 	if Phenomena.id(b) in ["AWE-034","AWE-028","AWE-125","AWE-085","AWE-093","AWE-043","AWE-031"] and int(m.get("power",0))>0:
 		b.guard=false;b.status.guard=0
@@ -4616,6 +4618,10 @@ func load_case(path=SAVE_PATH)->bool:
 
 		if b.has("adversary") and not b.adversary is bool:return false
 		if b.has("convergence_signatures") and (not b.convergence_signatures is bool or not b.convergence_signatures or b.kind!="wild" or not b.has("conditions")):return false
+		if b.has("convergence_signature_revision"):
+			var revision=b.convergence_signature_revision
+			if not (revision is int or revision is float) or revision!=2 or not b.get("convergence_signatures",false) or b.kind!="wild":return false
+			b.convergence_signature_revision=2
 		if b.has("field_until"):
 			var until=b.field_until
 			if not b.has("initiative") or not (until is int or until is float) or until!=int(until) or until<0 or until>int(b.turn)+3:return false
@@ -5102,7 +5108,7 @@ func ordinary_hours_action(id:String,action_id:String,path=SAVE_PATH)->Dictionar
 			c.phase="closed";c.reassigned=true;c.rewarded=true;g.credits+=15
 			pages=[ordinary_page("DISPLACED EMPLOYEE","","So I have a desk that exists now? I was starting to feel like the mistake.",{"music_cue":"ordinary_returned"}),ordinary_page("PERSONNEL CLERK","","A temporary assignment. Your earlier transfer stays attached as disputed evidence. You are not a clerical error."),ordinary_page("VALE","vale","The result is useful. It does not explain the original discrepancy. Both independent copies stay."),ordinary_page("MERCER","officer","The corridor is safe. Go home, on paid time. No obligation to give another interview."),ordinary_page("FIELD RECORD","","Ordinary Hours filed. +15 CR. A naturalist at Alder Basin has requested a visit; Rhea is waiting to go.")]
 		"rao":
-			return {"ok":true,"kind":"dialogue","pages":[ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Let me guess. Somebody told that employee to report to an office nobody can find. I had a technician who was told her own experience was a bad reading. I won't do that to somebody else.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"ordinary_independent","illustration":"meridian-rao"}),ordinary_page("VALE","vale","We can show what happened to the room. We still can't tell her where it went."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then give her that answer. And send me the anonymous readings. If my directors want this written off as a Directorate fault, I want the original test in front of them.")],"message":"Independent review scheduled."}
+			return {"ok":true,"kind":"dialogue","pages":[ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Let me guess. Somebody told that employee to report to an office nobody can find. I had a technician who was told her own experience was a bad reading. I won't do that to somebody else.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"ordinary_independent","illustration":"meridian-rao"}),ordinary_page("VALE","vale","We can show what happened to the room. We still can't tell her where it went."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","A measurement is not consent. If our instruments cannot tell the difference, the instruments are inadequate."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then give her that answer. And send me the anonymous readings. If my directors want this written off as a Directorate fault, I want the original test in front of them.")],"message":"Independent review scheduled."}
 	if not save_case(path):g=before;last_message=msg_before;return {"ok":false,"message":"The change was not saved. The original state remains intact."}
 	if action_id=="battle":return {"ok":true,"kind":"battle"}
 	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}

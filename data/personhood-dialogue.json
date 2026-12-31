@@ -288,6 +288,13 @@
           "pose": "talk",
           "expression": "neutral",
           "music_cue": "vestigia_mercer"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "expression": "concern",
+          "pose": "talk",
+          "text": "You came back. That matters more than a clean report. Next time, identify your exit before you touch anything."
         }
       ]
     },
@@ -1147,6 +1154,13 @@
           "text": "It means our instruments aren't the whole story. Which is exciting, and I wish I could be excited under different circumstances.",
           "pose": "talk",
           "expression": "concern"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "expression": "focused",
+          "pose": "talk",
+          "text": "That is a useful result. Not a satisfying one, perhaps, but useful. Record what happened before you decide what it means."
         },
         {
           "speaker": "INSTRUCTOR VALE",

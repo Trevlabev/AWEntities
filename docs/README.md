@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.127 Alpha / FIELD COUNTERPOINT
+
+Three authored signature techniques now use real tactical effects; original June absence reprise and source dialogue moments.
+
 # AWEntities: IRREGULAR — 0.126 Alpha / REPRISE
 
 Character-informed scoring and all 32 RESONANCE V runtime recordings; Vale’s preferred primary theme and Mercer’s personal reprises.

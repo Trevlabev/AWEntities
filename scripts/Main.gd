@@ -5627,6 +5627,7 @@ func move_effect_text(d:Dictionary)->String:
 			for key in ["colonize","symbiosis","drowse","fracture"]:effects[key]="Condition system begins with the next encounter"
 
 		effects.bonus_charge="CHARGING · +50% damage" if b.charging else "Normal damage; charge grants +50%"
+		effects.bonus_guarded="WARD ACTIVE · +50% before ward resistance" if State.Rules.timer(b,"enemy_guard")>0 else "Normal damage; +50% against a guarded target"
 		effects.interrupt_charge="INTERRUPT AVAILABLE" if b.charging or state.enemy_intent().get("kind","")=="charge" else "Interrupts a charge or charged surge"
 		effects.guard_break="WARD ACTIVE · bypass it" if State.Rules.timer(b,"enemy_guard")>0 else "Bypasses and removes a target ward"
 		var announced=str(state.enemy_intent().get("move",""))

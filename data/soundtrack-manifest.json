@@ -8637,5 +8637,27 @@
     },
     "originalPreserved": true,
     "auditionStatus": "Original user audio; measured duration/loudness/peak; exact compositional notation and human audition pending."
+  },
+  {
+    "key": "leitmotif_june_absence",
+    "title": "AWEntities - Someone Was Here (first absence reprise)",
+    "asset": "leitmotif_june_absence.ogg",
+    "status": "RUNTIME_PREPARED",
+    "loop": {
+      "enabled": false
+    },
+    "runtimeDuration": 30.0,
+    "runtimeLUFS": -19.7,
+    "runtimeTruePeak": -2.0,
+    "runtimeBytes": 546189,
+    "sha256": "3a0553fb9a91e41bd09cf2a4622cde7a48d0f5fbb3fd024d96d6bc5126c8662d",
+    "source": {
+      "driveFileId": "1cRTxCZA5GzQukIcXi3TEndBJoGJTgzmT",
+      "sha256": "9b1d3f40a16412368e91d0ede076c1c39577f39ba92696d2374c28b87aa8365b",
+      "excerptStartSec": 23,
+      "excerptDurationSec": 30
+    },
+    "auditionStatus": "Signal and playback verification; human musical audition and fidelity to original notated prompt pending.",
+    "originalPreserved": true
   }
 ]
