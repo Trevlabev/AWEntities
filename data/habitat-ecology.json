@@ -456,6 +456,28 @@
           "phenomenon_ready": true,
           "status": "eligible",
           "level": 11
+        },
+        {
+          "species": "AWE-099",
+          "weight": 35,
+          "requires_ready_asset": true,
+          "name": "Antennit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 13,
+          "requires_relay_closed": true
+        },
+        {
+          "species": "AWE-100",
+          "weight": 6,
+          "requires_ready_asset": true,
+          "name": "Relaygon",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 16,
+          "requires_relay_closed": true
         }
       ]
     }

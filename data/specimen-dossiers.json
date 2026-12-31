@@ -3959,35 +3959,37 @@
       ],
       "family": "FAM-040",
       "stage": 0,
-      "classification": "TBD",
+      "classification": "Selective acoustic filtration",
       "passages": [
         {
           "heading": "Preliminary summary",
-          "text": "Antennit is indexed under Memetic research. The current registry identifies the associated phenomenon as signal filtration. A formal classification has not yet been assigned.",
+          "text": "A small Memetic organism appears near the ridge after the independent warning is established. Its translucent membranes flex in response to overlapping voices.",
           "unlock": "recovered",
-          "provenance": "registry paraphrase"
+          "provenance": "Native Relay 06 ecology and FAM-040 research/progression"
         },
         {
           "heading": "Research proposal",
-          "text": "Proposed controlled investigation: Can the specimen reject one signal while passing another of equal strength? Record a baseline before introducing the specimen. Preserve independent measurements; do not substitute a witness account for an instrument reading.",
+          "text": "Present two phrases at comparable distance. Does the softer phrase survive the filter, or does the specimen only respond to unfamiliar sounds?",
           "unlock": "recovered",
-          "provenance": "proposed lore / unperformed experiment"
+          "provenance": "Native Relay 06 ecology and FAM-040 research/progression"
         },
         {
           "heading": "Restricted field assessment",
-          "text": "No specimen-specific binding procedure is established in this registry. Observe before proposing a handling protocol.",
+          "text": "In the Interstice, present two different phrases and record this individual’s filtering response. Mimetic Pulse marks a target; Borrowed Syllable exploits the mark.",
           "unlock": "registered",
-          "provenance": "registry hint"
+          "provenance": "Native Relay 06 ecology and FAM-040 research/progression"
         },
         {
           "heading": "Related specimens",
-          "text": "Related registry specimens: Relaygon",
+          "text": "Manifestation into Relaygon requires level 16 and the individual signal-filter study.",
           "unlock": "registered",
-          "provenance": "registry family membership; not evolution guarantee"
+          "provenance": "Native Relay 06 ecology and FAM-040 research/progression"
         }
       ],
-      "art_path": null,
-      "actual_candidate_maps": []
+      "art_path": "res://assets/sprites/AWE-099-front.png",
+      "actual_candidate_maps": [
+        "broadcast_ridge"
+      ]
     },
     "AWE-100": {
       "id": "AWE-100",
@@ -3998,35 +4000,37 @@
       ],
       "family": "FAM-040",
       "stage": 1,
-      "classification": "TBD",
+      "classification": "Independent signal separation",
       "passages": [
         {
           "heading": "Preliminary summary",
-          "text": "Relaygon is indexed under Memetic, Patterned research. The current registry identifies the associated phenomenon as signal filtration. A formal classification has not yet been assigned.",
+          "text": "A rare, mature filtration organism occupies the ridge following the Relay 06 intervention. Its symmetrical membrane fans separate returns with remarkable precision.",
           "unlock": "recovered",
-          "provenance": "registry paraphrase"
+          "provenance": "Native Relay 06 ecology and FAM-040 research/progression"
         },
         {
           "heading": "Research proposal",
-          "text": "Proposed controlled investigation: Does a filtered signal preserve information lost at the transmitter? Record a baseline before introducing the specimen. Preserve independent measurements; do not substitute a witness account for an instrument reading.",
+          "text": "Compare two independent signals and note whether the inner and outer fans respond at different intervals.",
           "unlock": "recovered",
-          "provenance": "proposed lore / unperformed experiment"
+          "provenance": "Native Relay 06 ecology and FAM-040 research/progression"
         },
         {
           "heading": "Restricted field assessment",
-          "text": "No specimen-specific binding procedure is established in this registry. Observe before proposing a handling protocol.",
+          "text": "In the Interstice, compare two return signals. Harmonic Shelter protects the active partner; Dissonant Resolution strips positive stat changes and breaks a ward.",
           "unlock": "registered",
-          "provenance": "registry hint"
+          "provenance": "Native Relay 06 ecology and FAM-040 research/progression"
         },
         {
           "heading": "Related specimens",
-          "text": "Related registry specimens: Antennit",
+          "text": "Relaygon is the mature form of Antennit. An independently encountered Relaygon can be bound without repeating its earlier life history.",
           "unlock": "registered",
-          "provenance": "registry family membership; not evolution guarantee"
+          "provenance": "Native Relay 06 ecology and FAM-040 research/progression"
         }
       ],
-      "art_path": null,
-      "actual_candidate_maps": []
+      "art_path": "res://assets/sprites/AWE-100-front.png",
+      "actual_candidate_maps": [
+        "broadcast_ridge"
+      ]
     },
     "AWE-101": {
       "id": "AWE-101",
@@ -6417,6 +6421,19 @@
       ],
       "source_anchor": "wild125",
       "provenance": "candidate derived from actual reachable base map tiles; runtime qualification pending"
+    },
+    {
+      "id": "research-packet-broadcast-fam-040",
+      "map": "broadcast_ridge",
+      "x": 18,
+      "y": 19,
+      "specimens": [
+        "AWE-099",
+        "AWE-100"
+      ],
+      "source_anchor": "relay06-follow-up",
+      "provenance": "post-Relay field folio",
+      "requires_relay_closed": true
     }
   ]
 }

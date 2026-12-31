@@ -4776,6 +4776,716 @@
           ]
         }
       }
+    },
+    "AWE-099": {
+      "name": "Antennit",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "frames": 12,
+              "fps": 10,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "4cc655174f66ccdd34bfcec4fcc234b9cbd98914dc21a0beacb6f5d69e5374ba",
+              "bytes": 377708,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-idle.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "anticipation": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "1c7989c8c7cd5b830630f6f970fa0640fa3c6abfa96f3d14bca87dea99a758f0",
+              "bytes": 357422,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-anticipation.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "attack": {
+              "frames": 12,
+              "fps": 15,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "0b131a80ca1e61054c217fa01013c6d6c0586eba68b6505f2e509abfbcd6affe",
+              "bytes": 535992,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-attack.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "hit": {
+              "frames": 12,
+              "fps": 18,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "b420190754c4efd36b3b1f8baba70dccb32e2b223d97fa20cf32e395310eac56",
+              "bytes": 380296,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-hit.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "charge": {
+              "frames": 12,
+              "fps": 12,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "db7c719c23d483dd52f89613bbffa7942733de646398d7e46ae928d284d85cff",
+              "bytes": 521358,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-charge.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "guard": {
+              "frames": 12,
+              "fps": 12,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "f5f0942575d00e9d5344309f88de8863de4977b3ef9cbd61a49bcaa29b4afb14",
+              "bytes": 328038,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-guard.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "bind_reaction": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "b80192a50e4808af6628d87742172a6c7087fc8afb89a59b5bcd6448bf5a726a",
+              "bytes": 430942,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-bind_reaction.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "victory": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "b6064e1e3d7a8c9fcbb5e6b296427298f3aea60d8c196921c982f70934f871c8",
+              "bytes": 402400,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-victory.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "collapse": {
+              "frames": 12,
+              "fps": 10,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "775e1542bf2e44d0cab6c79ee1318615742ec9f6dd57ce11b89878ffbfbf9d65",
+              "bytes": 558740,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-collapse.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "recovery": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "9cf054e759f566c843b11095950e8822cf626e06932422d83eb1c9bed670b0fc",
+              "bytes": 414414,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-recovery.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "manifestation": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+              "runtime_sha256": "5ae34d2ed9544ee6b48c30613d65e8a11655344f9c99e9c0c6f1caa36cd9b788",
+              "bytes": 558462,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-front-manifestation.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            }
+          },
+          "crop": [
+            51,
+            17,
+            220,
+            276
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "frames": 12,
+              "fps": 10,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "fa184623995b1436744dc9d8c79e874c862f9e2371f6fdb59da22369e4ccd5cb",
+              "bytes": 364752,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-idle.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "anticipation": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "085d9884dbb048b2fa2bf67ad57577e5a8bd9f0dd68a11079ff148688da534da",
+              "bytes": 336222,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-anticipation.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "attack": {
+              "frames": 12,
+              "fps": 15,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "caf2af077ff4d80f1f26176c1c30bddbc31a8c12d9e658e8a3405f871ba1e578",
+              "bytes": 518364,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-attack.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "hit": {
+              "frames": 12,
+              "fps": 18,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "052b079a72eb81112c65fe077e854a8391c364c41e396171f9c8a8919ff2f9f9",
+              "bytes": 369266,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-hit.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "charge": {
+              "frames": 12,
+              "fps": 12,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "ef0305a21c5721a153a386d2b8226311fd4bd4d8dcd75b7d0a2ef012de7a6bb9",
+              "bytes": 504942,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-charge.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "guard": {
+              "frames": 12,
+              "fps": 12,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "9cd645232e60ee2be3493e6457f7249045ca430b3427daa0badb3882abe08c7e",
+              "bytes": 300258,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-guard.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "bind_reaction": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "0eac83dca8f66d410fce6a78bcc5c8aec9453fd6e10f0a7eb1fe5720eaa04f98",
+              "bytes": 415562,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-bind_reaction.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "victory": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "e205926e66ebf55f826ca5ec664041c94711373fe064f0b1a574ac4aee47f749",
+              "bytes": 389402,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-victory.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "collapse": {
+              "frames": 12,
+              "fps": 10,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "99b432d6b044f2c6323d0b56a99a45829287965a2413d8d45cfbb23331cae9c9",
+              "bytes": 546716,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-collapse.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "recovery": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "7fabc53cf3dfb8cb8919d27c68e7313f5e25774c481868862b16d7a72138226e",
+              "bytes": 402512,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-recovery.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "manifestation": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+              "runtime_sha256": "20edab6608ff9132699225462f0f5158da04a1a63eb59e9f4333aea9aef857d3",
+              "bytes": 546298,
+              "path": "res://assets/kinesis_iii/anima/AWE-099-back-manifestation.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            }
+          },
+          "crop": [
+            41,
+            18,
+            233,
+            275
+          ]
+        }
+      }
+    },
+    "AWE-100": {
+      "name": "Relaygon",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "frames": 12,
+              "fps": 10,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "9beb30674e13b4ee97fbbc9da6845a4b73bc9df8f55a2c64e69ec0dc70cef9e3",
+              "bytes": 496118,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-idle.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "anticipation": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "bc231625af5ccb4afd42f966aa26d165141485117add16594db26ef50763437d",
+              "bytes": 412370,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-anticipation.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "attack": {
+              "frames": 12,
+              "fps": 15,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "a717e7a8ae8e76a6874f6ea80dd494300277561085a8d43ad9167940ce05b102",
+              "bytes": 662850,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-attack.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "hit": {
+              "frames": 12,
+              "fps": 18,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "1072ccce726cee225c1de2335c3546d326cf9cb6d47e2efedaad21fb17d59173",
+              "bytes": 444524,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-hit.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "charge": {
+              "frames": 12,
+              "fps": 12,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "e22ea8369780f453d7b84a537d0ab0df1329933367e24d8bdee5f6ba98cfa3ba",
+              "bytes": 659522,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-charge.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "guard": {
+              "frames": 12,
+              "fps": 12,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "f82e1281c7abcbaef49d2364bbea309c741f58b550638fac13e11373eef151b0",
+              "bytes": 400294,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-guard.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "bind_reaction": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "7b1c8d36df31db2f7613c6761bfc4d0c3b33a2410d1b4368fa2c4e9c034fb5d5",
+              "bytes": 563030,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-bind_reaction.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "victory": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "f4954a2fa777f16ab7fbd3c67c8a79c33441cef46c826651e25fba0dc51c57b0",
+              "bytes": 522198,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-victory.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "collapse": {
+              "frames": 12,
+              "fps": 10,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "feaae915367d635fbbecf529643d5c54ed44adaeeab1ac57e118981c25909a39",
+              "bytes": 649326,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-collapse.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "recovery": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "59a3ad32e4829786bf971ecf9aa32927bad9958536f75407fe40436124cb3d9a",
+              "bytes": 535514,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-recovery.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "manifestation": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+              "runtime_sha256": "10e6f1706647bbf1b8a443a3478f47080ce5b28a21a4da4275479423bededb17",
+              "bytes": 645952,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-front-manifestation.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            }
+          },
+          "crop": [
+            21,
+            25,
+            283,
+            262
+          ]
+        },
+        "back": {
+          "actions": {
+            "idle": {
+              "frames": 12,
+              "fps": 10,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "353986e786dc03eadd5cd31f720949ed3d6db1d0335ad662a412998c80654366",
+              "bytes": 463490,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-idle.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "anticipation": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "d25ba5cdcead754adb25a1b14d4b833093b87b21d783121151247a285b8a9557",
+              "bytes": 414044,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-anticipation.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "attack": {
+              "frames": 12,
+              "fps": 15,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "577d153b59916d2a0387150d8a945c946ba1a830e95362370e583181a7c248cc",
+              "bytes": 640844,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-attack.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "hit": {
+              "frames": 12,
+              "fps": 18,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "833acb067bd1783ac2eaffffd5c5e6aa59061e87291f6f2dd1d55831641c12bd",
+              "bytes": 435984,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-hit.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "charge": {
+              "frames": 12,
+              "fps": 12,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "ee27f75007a4501dd5165d988b40242d12e2a1a4e348a565276472c4a10dcf75",
+              "bytes": 629242,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-charge.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "guard": {
+              "frames": 12,
+              "fps": 12,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "404cf4d735cf876478be4bbd64ebc0d4b2e3284bb9d3f05c0fe2024d22b7a2b1",
+              "bytes": 387564,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-guard.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "bind_reaction": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "72469fda72853d047f0f04edc58a1aefc9a76ffd41fe418f67ac586010b331c5",
+              "bytes": 528950,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-bind_reaction.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "victory": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "e9ea5bbb233ec89be472d823fbc3d14482a6815a2204304937e57a368c140e16",
+              "bytes": 492118,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-victory.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "collapse": {
+              "frames": 12,
+              "fps": 10,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "db9ebba84f99dd3b9e7fe1f37e64f994d9176c660332e619031cfc4fb725d7d8",
+              "bytes": 633566,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-collapse.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "recovery": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "046e758c2a1ef2fdf8911ebdd9e60783b2fbc6eed7a6d18d96f199c173a4667b",
+              "bytes": 510758,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-recovery.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            },
+            "manifestation": {
+              "frames": 12,
+              "fps": 14,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+              "runtime_sha256": "64bd4deb70fe9702c6fc5e039ab0bd55737eaffabbd7b8eea7786e4bd2c68125",
+              "bytes": 631760,
+              "path": "res://assets/kinesis_iii/anima/AWE-100-back-manifestation.webp",
+              "source_pack": "VOX_MEMETICA_FAM040_NATIVE"
+            }
+          },
+          "crop": [
+            16,
+            24,
+            282,
+            263
+          ]
+        }
+      }
     }
   }
 }

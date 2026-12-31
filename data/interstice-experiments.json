@@ -488,6 +488,22 @@
       "response": "Reverloom lowers its chamber between two root limbs. You recognize a place you never visited, but its edges remain incomplete. The image disappears when you decide not to follow it.",
       "gain": 6,
       "motion": "hover"
+    },
+    "AWE-099": {
+      "id": "signal-filter-study",
+      "zone": "autonomous",
+      "action": "PRESENT TWO DIFFERENT PHRASES",
+      "response": "Antennit folds the louder phrase into its membrane and answers only the quiet one. The receiver records the difference without a second speaker.",
+      "gain": 4,
+      "motion": "pulse"
+    },
+    "AWE-100": {
+      "id": "signal-relation-study",
+      "zone": "autonomous",
+      "action": "COMPARE TWO RETURN SIGNALS",
+      "response": "Relaygon opens its inner membranes in turn, isolating one syllable from each. The replies arrive independently.",
+      "gain": 4,
+      "motion": "signal"
     }
   }
 }

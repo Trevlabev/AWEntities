@@ -250,5 +250,19 @@
     "reading": "The second echo arrives before the first is complete; a steady reference changes its response.",
     "prep": "observe",
     "hint": "Disrupt repeated signal and attend to delayed attacks."
+  },
+  "AWE-099": {
+    "visual": "signal",
+    "behavior": "Antennit follows a soft voice, its membranes folding whenever the transmitter grows louder.",
+    "reading": "Two distinct signals pass through the same body; only the quieter one emerges intact.",
+    "prep": "observe",
+    "hint": "Watch the response to a new signal. Its marks make subsequent pulses more dangerous."
+  },
+  "AWE-100": {
+    "visual": "signal",
+    "behavior": "Relaygon pauses beside a disused receiver and alternates between separate vibrations. Its membranes open like a fan.",
+    "reading": "Independent return signals separate rather than blend, as if the creature can reject an unwanted copy.",
+    "prep": "observe",
+    "hint": "Wait for the membranes to relax. Its shelter can prolong the fight."
   }
 }

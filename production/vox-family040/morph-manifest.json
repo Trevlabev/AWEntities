@@ -1,0 +1,12 @@
+{
+  "from": "AWE-099",
+  "to": "AWE-100",
+  "path": "assets/sprites/manifestation/AWE-099-to-100.png",
+  "frames": 20,
+  "columns": 5,
+  "frameSize": 256,
+  "source_sha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+  "target_sha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+  "runtime_sha256": "c4170d67515ff92dc64d9e3f739085e4b6e6871f71abfb8084d750a983df0c31",
+  "method": "hand-registered 21-landmark optical mesh, continuous silhouette, acoustic bands; exact LANCZOS endpoints"
+}

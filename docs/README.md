@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.128 Alpha / SIGNAL FILTRATION
+
+Antennit and Relaygon are collectible after Relay 06, with individualized research, native evolution, original motion, and four tactical techniques.
+
 # AWEntities: IRREGULAR — 0.127 Alpha / FIELD COUNTERPOINT
 
 Three authored signature techniques now use real tactical effects; original June absence reprise and source dialogue moments.

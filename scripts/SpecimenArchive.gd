@@ -29,13 +29,14 @@ static func packet_presentation(map_id:String)->Dictionary:
  if map_id.begins_with("astral") or map_id=="interstice":region="astral"
  elif map_id.begins_with("dark_"):region="dark"
  elif map_id in ["motel","hall","office","service","archive","annex","thirteen"] or map_id.begins_with("guest"):region="motel"
- elif map_id in ["road","clearing","relay","reservoir","listening_gorge","listening_vault"]:region="road"
+ elif map_id in ["road","clearing","relay","reservoir","listening_gorge","listening_vault","broadcast_ridge","switchback_village"]:region="road"
  return {"asset":"archive-folio-"+region,"label":{"directorate":"RESEARCH DOSSIER","road":"FIELD FOLIO","motel":"CASE FOLIO","astral":"ARCHIVE SLATE","dark":"STATION FOLIO"}[region]}
 static func points(state,d:Dictionary)->Array:
  var result=[]
  var map=state.map_data()
  for packet in d.get("packets",[]):
   if packet.map!=state.g.map or packet.specimens.all(func(id):return id in state.g.dossierRecovered):continue
+  if packet.get("requires_relay_closed",false) and state.g.deadAirChapter.relay.phase!="closed":continue
   var pos=Vector2i(int(packet.x),int(packet.y))
   if not state.valid_cell(pos,map) or not state.door_at(pos).is_empty():continue
   if map.points.any(func(p):return Vector2i(p.x,p.y)==pos):continue

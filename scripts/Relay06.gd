@@ -75,7 +75,7 @@ static func offer(g:Dictionary,id:String)->Dictionary:
    speaker="LENA ORTIZ";role="lena"
    text="People here tie red thread above the waterline. When the quarry calls, they move the livestock and check the lower crossing. They don't always have time to check a radio."
    if not r.consent:options=[["ASK ABOUT THE LOCAL WARNING","relay_consent"]]
-   elif r.phase=="closed":text="People know which crossing is safe now. Nobody needed to put their address in the report."
+   elif r.phase=="closed":text="People know which crossing is safe now. Nobody needed to put their address in the report. Did you see those little translucent creatures up on the broadcast ridge? They were hiding whenever the loudspeaker came on; now they follow quiet voices. Vale left a field folio by the south trail if you want to look for them."
   "flood_log":text="Three floods are marked on separate dates. In every case the quarry call came first. The red marks show a warning, not a command."
   "rain_gauge":text="The mechanical float is stationary. The bell has sounded twice. Nothing in the gauge says the water has risen yet."
   "retained_phrase":text="The stone repeats the local phrase even with the receiver battery removed. It keeps changing the time, not the place."

@@ -117,6 +117,10 @@ func _init():
 	# Translate proposed techniques to the existing small-number balance model.
 	# Existing named moves are left untouched; no replacing canonical effects.
 	var tactical_moves={
+		"Mimetic Pulse":{"type":"Memetic","kind":"special","power":9,"pp":8,"effect":"mark"},
+		"Borrowed Syllable":{"type":"Memetic","kind":"special","power":12,"pp":7,"effect":"consume_mark"},
+		"Harmonic Shelter":{"type":"Patterned","kind":"support","power":0,"pp":6,"effect":"guard"},
+		"Dissonant Resolution":{"type":"Patterned","kind":"special","power":14,"pp":5,"effect":"guard_break","stage_effect":"clear_boosts"},
 		"Index Target":{"type":"Patterned","kind":"support","power":0,"pp":8,"effect":"mark"},
 		"Recursive Strike":{"type":"Patterned","kind":"special","power":12,"pp":8,"effect":"consume_mark"},
 		"Exposure":{"type":"Light","kind":"support","power":0,"pp":8,"effect":"mark"},
@@ -458,6 +462,7 @@ func active_habitat_profile(map_id:String)->Dictionary:
 	var eligible=[]
 	var recovery=[]
 	for e in profile.entries:
+		if e.get("requires_relay_closed",false) and g.deadAirChapter.relay.phase!="closed":continue
 		var case_id=str(e.get("recovery_case",""))
 		if case_id.is_empty():eligible.append(e);continue
 		if quest_status(case_id)=="active" and g.fieldPopulation.resolved.has(str(e.get("lost_site",""))):recovery.append(e)
@@ -4301,6 +4306,13 @@ func commit_portable_record(staged:Dictionary,path=SAVE_PATH)->bool:
 	note("Portable record restored.");return true
 func valid_ecology_record(c:Dictionary)->bool:
 	if not Ecology.valid(c.ecology,habitats,data.maps) or not Population.valid(c.get("fieldPopulation"),data.maps,c.visited):return false
+	# Relay follow-up species must not leak into old/pre-closure records.
+	if str(c.get("deadAirChapter",{}).get("relay",{}).get("phase","idle"))!="closed":
+		for region in c.ecology.regions.values():
+			if region.observed.any(func(id):return id in ["AWE-099","AWE-100"]):return false
+			if region.spawn is Dictionary and str(region.spawn.species) in ["AWE-099","AWE-100"]:return false
+		if c.get("battle") is Dictionary and c.battle.get("habitat_spawn") is Dictionary and str(c.battle.habitat_spawn.species) in ["AWE-099","AWE-100"]:return false
+		if c.get("dossierRecovered",[]).any(func(id):return id in ["AWE-099","AWE-100"]):return false
 	if c.battle is Dictionary and c.battle.has("field_origin"):
 		var k=c.battle.field_origin
 		if not k is String or not k.begins_with(str(c.map)+":") or c.fieldPopulation.resolved.has(k):return false

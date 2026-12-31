@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.128 Alpha / SIGNAL FILTRATION
+
+After Relay 06 is filed, the broadcast ridge supports Antennit and rare Relaygon roaming encounters, independent research folios and actual binding, Interstice study, and a level-16 individual evolution. Four new tactical techniques, 44 front/rear motion sheets and a 20-frame transformation retain the established 151-specimen registry.
+
 # AWEntities: IRREGULAR — 0.127 Alpha / FIELD COUNTERPOINT
 
 Three previously generic combat signatures gain their authored tactical effects, plus missing-June music and three character-driven source dialogue moments.

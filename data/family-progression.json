@@ -978,6 +978,49 @@
       ],
       "specimen_requirements": {},
       "requirement_text": {}
+    },
+    "FAM-040": {
+      "forms": [
+        "AWE-099",
+        "AWE-100"
+      ],
+      "levels": [
+        16
+      ],
+      "evidence": [
+        "signal_filter"
+      ],
+      "role": "signal filtering / pattern disruption",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 2,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Mimetic Pulse",
+          "Borrowed Syllable"
+        ],
+        [
+          "Mimetic Pulse",
+          "Borrowed Syllable",
+          "Harmonic Shelter",
+          "Dissonant Resolution"
+        ]
+      ],
+      "requirement_text": {
+        "signal_filter": "At level 16, present two different phrases to this individual in the Interstice and record its response."
+      },
+      "specimen_requirements": {
+        "signal_filter": {
+          "species": "AWE-099",
+          "discovery": "signal-filter-study"
+        }
+      }
     }
   }
 }

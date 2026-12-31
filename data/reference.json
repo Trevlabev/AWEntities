@@ -50240,7 +50240,7 @@
       "family": "FAM-040",
       "affinity_draft": "Memetic",
       "concept": "Signal filtration",
-      "classification": "TBD",
+      "classification": "Selective acoustic filtration",
       "demo": false,
       "affinities": [
         "Memetic"
@@ -50253,7 +50253,7 @@
       "spd": 10,
       "stage": 0,
       "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "hint": "Study the same individual in the Interstice after binding. A quiet signal can survive where a louder one is absorbed.",
       "proposedStats": null
     },
     "AWE-100": {
@@ -50263,7 +50263,7 @@
       "family": "FAM-040",
       "affinity_draft": "Memetic/Patterned",
       "concept": "Signal filtration",
-      "classification": "TBD",
+      "classification": "Independent signal separation",
       "demo": false,
       "affinities": [
         "Memetic",
@@ -50277,7 +50277,7 @@
       "spd": 12,
       "stage": 1,
       "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "hint": "Separate independent returns and preserve the individual observation. Relaygon can remove an opposing ward or accumulated boosts.",
       "proposedStats": null
     },
     "AWE-101": {
@@ -54580,14 +54580,14 @@
       "effect": "first"
     },
     "AWE-099": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
+      "name": "Quiet Aperture",
+      "description": "Its membrane cushions the first incoming attack.",
       "effect": "first"
     },
     "AWE-100": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Independent Returns",
+      "description": "Super-effective incoming damage is reduced.",
+      "effect": "resist"
     },
     "AWE-101": {
       "name": "Fixed Intention",

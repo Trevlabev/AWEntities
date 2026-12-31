@@ -47,6 +47,6 @@ func run():
     ck(result.unit.specimen_id==owned.specimen_id and result.unit.xp==owned.xp and result.unit.ics==owned.ics and result.unit.level==owned.level and result.unit.pp==owned.pp,"identity, XP, evidence, PP preserved "+id)
     ck(result.unit.hp==maxi(1,roundi(float(owned.hp)*result.unit.maxHp/owned.maxHp)),"proportional health "+id)
    edges+=1
- ck(edges==37,"all 37 canonical progression edges verified")
+ ck(edges==39,"all 39 canonical progression edges verified")
  print("DYNAMICS METAMORPH II ",checks," checks / ",fails," failures")
  quit(1 if fails else 0)
