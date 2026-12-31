@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.133 Alpha / PAINTED RECRUIT
+
+The default recruit now uses an illustrated four-direction gait and synchronized action layers. Existing appearance options and legacy saves remain supported.
+
 # AWEntities: IRREGULAR — 0.132 Alpha / FIELD WITNESSES
 
 Existing Dialgeist and Portallax field encounters now offer optional evidence-led direct rituals or ordinary partner combat. Native receipt, blackout, recovery and population authority retained.

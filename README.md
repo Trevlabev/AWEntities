@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.133 Alpha / PAINTED RECRUIT
+
+The original default recruit appearance now uses directional painted full-body artwork matching the newer character designs, with distinct gait, reach, brace, recoil and projection key poses. Existing customization, canonical portrait, other seven looks and save profiles are retained. Legacy direct-exposure records that predate the creator now correctly use the same default painted appearance as the overworld.
+
 # AWEntities: IRREGULAR — 0.132 Alpha / FIELD WITNESSES
 
 Two existing living field encounters now offer a genuine alternative: observe Dialgeist in the Twelve Pines office or Portallax in the Astral Gallery, then compare independent readings in a direct ritual or use ordinary partner combat. The recruit bears exposure, tests an invariant, establishes relational facts and seals the result. Incorrect interpretations, blackout, withdrawal and retry remain consequential; all old receipt modes and native encounter levels remain intact. Successful binding registers one specimen and removes the actual individual, including a roaming position.

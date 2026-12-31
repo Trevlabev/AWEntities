@@ -23,43 +23,43 @@
           "path": "res://assets/kinesis_iii/vitalis/0-base-walk.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "d2cdc296dbfa0f2b36de4c2c33d5dda5cff62eb6fceef7164ab169bf5d93e041"
+          "sha256": "7ebbea6695a6ce882711c4ca4a5428fce7ca2ed178aab153210969c48b9040b8"
         },
         "run": {
           "path": "res://assets/kinesis_iii/vitalis/0-base-run.webp",
           "fps": 16,
           "loop": true,
-          "sha256": "3279dd3d3609e6c7cf0967fffaead29fc7bcca3260c98ccc99d88edbf11b3285"
+          "sha256": "0fe973ed6a28747f7a45052fc402a5ab32c5afb05ed4f05e395819db13e6699e"
         },
         "idle": {
           "path": "res://assets/kinesis_iii/vitalis/0-base-idle.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "ec4e0af9be343aab60357f0df555678d7f3788434641ebadb412903812d45023"
+          "sha256": "519348effc63a565a711bae65c1a0f58f9a99f90646f1bc7e09098ea6ba68bcb"
         },
         "interact": {
           "path": "res://assets/kinesis_iii/vitalis/0-base-interact.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "8f065c6b14152619b243edeef9d9669aaf003b7460de8701994bb2b8f11eefae"
+          "sha256": "c45b9bf81da6e47b1e04176ed875f277a3fd8c01bf8098fccdd060bdfce24a10"
         },
         "brace": {
           "path": "res://assets/kinesis_iii/vitalis/0-base-brace.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "7a0594a9c91a0ba2fcf1a6a4e445f86e7ad25626353aeb60531c03ccb6d6535b"
+          "sha256": "90d8f848340b022809d37def72e67216899ad1c687c582101617514fe880c0ae"
         },
         "stagger": {
           "path": "res://assets/kinesis_iii/vitalis/0-base-stagger.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "38882a56b12e316a8c89e2a2b11e6e6191f20de5303362217f92936deb90fb67"
+          "sha256": "f66d5399d70605a59884d9bc3839e0e5ecfa1e04c384cf3fe6b94f63c0461225"
         },
         "project": {
           "path": "res://assets/kinesis_iii/vitalis/0-base-project.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "35a2aafe7dc0c0f822f97bc6475ae31e95ac86ee7ec5a8d29dc981bc84365dbe"
+          "sha256": "fdbddaf92eb2217fe63f4eb68d15440e942d2dd72e71b129a602f63614e89d38"
         }
       },
       "mask": {
@@ -67,43 +67,43 @@
           "path": "res://assets/kinesis_iii/vitalis/0-mask-walk.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "2e239d5e5ecedf00ca5f478c36f40073edb0055cbbafc3c15c1801c5d4e410f8"
+          "sha256": "ca4d60575813aba6838e02adacc86fd936bacd6cb9a730b1f5e78677c3b19e5c"
         },
         "run": {
           "path": "res://assets/kinesis_iii/vitalis/0-mask-run.webp",
           "fps": 16,
           "loop": true,
-          "sha256": "385cacbd7af662dcb5e45a206b421804be154abd6c8e2b544666ea93ceec742c"
+          "sha256": "60381b2be387873e940fd363433a11b04a23e055a8928027ff01ae121c50a954"
         },
         "idle": {
           "path": "res://assets/kinesis_iii/vitalis/0-mask-idle.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "176540f6cc301e3c7a08a70cbada9667e80b67a9878c6df802381af3cd961a56"
+          "sha256": "75d89221b12996919a6b0b1408a18cf497e25cfaa5bdb482a0c84f97710b716a"
         },
         "interact": {
           "path": "res://assets/kinesis_iii/vitalis/0-mask-interact.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "4c3706b2978f21d4694f9c6c9ec059f70113cc2f17b34d2a489977493720b2db"
+          "sha256": "3231ef4d6d852eebd2146471c9162122885d201a2e946e8c2f0feb7c11357bd6"
         },
         "brace": {
           "path": "res://assets/kinesis_iii/vitalis/0-mask-brace.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "10370f2f4722559a409e52f1dfcf5d736d4076b82f7c78dc0cfcb88c373822f9"
+          "sha256": "02f4c89ba48b0be56b082ac062e10bb35330811038818fd730a394b8be6459ad"
         },
         "stagger": {
           "path": "res://assets/kinesis_iii/vitalis/0-mask-stagger.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "2498ddf95685fa9de82e2e5aad93492324a11c890278eff8e33f8aaf2b9fc0f5"
+          "sha256": "1173736a12df812a3237dba10fbe5bec7c790b001dd4a54675e6604f9ba798b9"
         },
         "project": {
           "path": "res://assets/kinesis_iii/vitalis/0-mask-project.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "2bfb10ad6c5a5dd3353a30457349784698b12ede239cf6fb035cf59eb865ce5f"
+          "sha256": "d716e03be6a47b4bf7ccc23903058369b8f82b865cdca7418b2bc6f815448c4c"
         }
       },
       "details": {
@@ -111,43 +111,43 @@
           "path": "res://assets/kinesis_iii/vitalis/0-details-walk.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "e51c3cf4fd6a4e7ae98a9ea417706e31afaa525b8b4661b9b7156330baa6772b"
+          "sha256": "50283ee494c3a65d6283b13f9123dd2d99c3dcb1a091f57cdb40815a21d5cf4c"
         },
         "run": {
           "path": "res://assets/kinesis_iii/vitalis/0-details-run.webp",
           "fps": 16,
           "loop": true,
-          "sha256": "95648d592cc313a442aa4e8879755fc910703451538f4be63104db20171288d9"
+          "sha256": "b9a75549c0b86ac804879785859c4bacb315b3513f0845fbbcda0123af546f97"
         },
         "idle": {
           "path": "res://assets/kinesis_iii/vitalis/0-details-idle.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "d1c85a8cb8bb0d5a40cc282704dc1d53ad7b14c4d6f79f32314a7ef1a89a762b"
+          "sha256": "1ed0b6e951b8a70d9024ed62a92c1720ef24f827a8ef7f585f53215f2dda9e2c"
         },
         "interact": {
           "path": "res://assets/kinesis_iii/vitalis/0-details-interact.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "cbc19de9a44727695929761866749fb1072607f325d00ec460d3c13c5f3100f5"
+          "sha256": "1309051c0421c7f9951a4f4f991637338d5ec4246e2c8437a555a466bd28fd54"
         },
         "brace": {
           "path": "res://assets/kinesis_iii/vitalis/0-details-brace.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "86f29a10ae6a23c6e71d979fb7b2f603c4e7e658562d34a9aabcaa6ac6c885ae"
+          "sha256": "49fbfa5003823e24ae54f4453aa86551bcad4ffac735aa76b40350763c509d43"
         },
         "stagger": {
           "path": "res://assets/kinesis_iii/vitalis/0-details-stagger.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "7fa76af60dbec848163003b7aaa8744613974dfe8a94aea987cd94e043c91dfc"
+          "sha256": "52f0626cf85b59aab3ef3298f4c68abac5ff99194e5d649781e5e8a8f6056302"
         },
         "project": {
           "path": "res://assets/kinesis_iii/vitalis/0-details-project.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "7428326300072d91151f631e902cad0493ad38001f00e67aae415fbd78bcf8b7"
+          "sha256": "0baa74478cc2f2b7ce8cac6a66595fc9ceb4f3637dfde7bd5c2164521653c2d1"
         }
       },
       "accessory-1": {
@@ -155,43 +155,43 @@
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-walk.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "852fd3247bdb2c557e2a1cf3ac865f232ee8b61e36fac420e5d6355f47ddd177"
+          "sha256": "5baa25b14fbdcdb271a22332d9776cbc110d36816290f4ebe570cc77c2c3e401"
         },
         "run": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-run.webp",
           "fps": 16,
           "loop": true,
-          "sha256": "42657ca6688532a3b54d2b17d8a2546d44df749ec5d1dbd05996517079934998"
+          "sha256": "fd5f140ba0419241d94aeb52f82529c9a02fd8d1bc2379a56330615c49f65737"
         },
         "idle": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-idle.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "0a021b873adce147044794fe6596ecfa80142797261866dd99ad50eb7d2ca58c"
+          "sha256": "263256238c0f842e32c488e9e23c0844d48921c3301a0a3c676348d8512856bc"
         },
         "interact": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-interact.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "18d918668ee1c58aa0f0d70d83ade7145a9412b9163cccf095d602f65a28f469"
+          "sha256": "6eeb4393a194f29883dbcc2f1d3551d4496c9e5e7d5d28487cc4e8c90da055c2"
         },
         "brace": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-brace.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "854305477b6bc1c0f799b97a965ecfae6625ad7d3ee7ac04fd2ea66e4006506b"
+          "sha256": "826f3e27144698101f675503ae5420aaa25c9d59222034488b0fa9434e05d5db"
         },
         "stagger": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-stagger.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "fa8247a698a12b121685409500afa9cf21506cad11e93679c09047cb9dacfdae"
+          "sha256": "d5db2b097d86412e241b1539aee01632d6a41fb50ad99eab957a71efe014cf33"
         },
         "project": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-1-project.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "02191fe16ec289e19ed7e577eb132f4178b6ecda9c3b149bfe86e9551a7a8980"
+          "sha256": "0b0a7e8904c105b6925d6d21613937f0befc6f54dd94d39454683d79b05878af"
         }
       },
       "accessory-2": {
@@ -199,43 +199,43 @@
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-walk.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "d04f4d594ea6da9044040f0ff6cff48802a4a9fc75f0d009a701c7f30023c81b"
+          "sha256": "f701a6abbd544c05fda71565d48a0a2a89e23c0a92aac5b8ea5782e483603e09"
         },
         "run": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-run.webp",
           "fps": 16,
           "loop": true,
-          "sha256": "9823518bd0897d0cdd07752e13491e555bc124a46854e8eb7ac992a9c2a7723e"
+          "sha256": "fb7d4f1363e92657006d133bdc08585130ead8b46d07ae168da0d31b9af9adaa"
         },
         "idle": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-idle.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "d032377696ba43b7e0f5ecf7bcd8d8cfe97f4ae874be5cab83b2a3a35d870f53"
+          "sha256": "926b22b85c58710abc3558b09563f6d8bdaea3aaee3bad15e87a03b7b6ccedec"
         },
         "interact": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-interact.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "12792f98c8236e8ede9b8652f6353420e00f241952728bac775d146583f7745f"
+          "sha256": "18670e1f4ff52b68a3187cc35e9455223ad7e1f805c629847aab1b314a0c694b"
         },
         "brace": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-brace.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "045fe18c70a8effee9e5c06a7d0983e1d8f075e90f6ba7d0d571a9609cacdedc"
+          "sha256": "71edd5fee1c5d135f0a6948fc0939acd929d84226183c61e661c0f0487832c17"
         },
         "stagger": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-stagger.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "c926d462b7be6f306cfc63e27cb53d97d0094e6e1522fce8a451828e81c842b4"
+          "sha256": "d2cf88115cd7710038fe21b83f005bec80eed4aff6d6a3d1345ebe3040015d37"
         },
         "project": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-2-project.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "58efb131f1b71e0adbfefb5319bab558c3fb5e237c5172f0427de32db7f58c1f"
+          "sha256": "2d27ce6779c62eba43de8782747aba6a41dc9262dab7b64b45a2026be852ca41"
         }
       },
       "accessory-3": {
@@ -243,43 +243,43 @@
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-walk.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "f748e5d789a360798ed66f42ba69032121287845a7f9f023cf0379f3e493fba9"
+          "sha256": "9d2f74a101ffed29ef2c66d527e62368d9438bbd8b94aafc8294fadfce74f36a"
         },
         "run": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-run.webp",
           "fps": 16,
           "loop": true,
-          "sha256": "8f4014e35818974a80c7bc9e06bc5431d2f3a0bfed39e1adb672f46e127218ed"
+          "sha256": "a62d4b8578f2ffdfd3ab9b857c0ae66f38e600aec872993fe3b1f3daaf511b2b"
         },
         "idle": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-idle.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "7a1244371f28f7c5ea47013c8e67fd531dc55033f2cdb44287bdc85611659162"
+          "sha256": "6ab26872f9fdd45b1c563ea57ede4879f5a6e8017249ee03933bac80897587a7"
         },
         "interact": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-interact.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "9d5f182b3687b7ce32f8e0311d129d685d1264459e34f7feed9c0423942d5782"
+          "sha256": "8322acfa2707cb782fa4de708ee3fe83dac09c75865b99ea0fb563df18fdff56"
         },
         "brace": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-brace.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "e5d7940401da78c3213363c3ec654c43111c4000ecbcd9ce0fe0ad70dc2bb110"
+          "sha256": "655f6c4de655a6f85f7a9bddf1fa61cf839d3e4abadbb082af855c3aca60490a"
         },
         "stagger": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-stagger.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "5e0f08718a51d1ff88d0ea4adcf3c3fc7fcd5fdd520241dbaa24df38733f11eb"
+          "sha256": "a0d66c9d0c4d23597def64555c6bcebe566adc0521dc9b08e4ded92719e426b4"
         },
         "project": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-3-project.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "cc263eff30b4690e92d7653b44cfc2b993ac52f0efd49e8c94fb9377b4fe62a4"
+          "sha256": "b289bd904e96bb843479b34f3eb748a46f80a54af1e7aeef6f292d22d93dd248"
         }
       },
       "accessory-4": {
@@ -287,43 +287,43 @@
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-walk.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "b800e6875d3c43182f1350c13c91ec07c915137491dc329d6844f21fcc620015"
+          "sha256": "f0c701e7e126d94fb93d0d35be4515196bd15889afedb61cbf535b55ad4a72db"
         },
         "run": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-run.webp",
           "fps": 16,
           "loop": true,
-          "sha256": "62eb4b485135f86392bb5c8519f2023d30da40e1656950f2963f9d1c110c136a"
+          "sha256": "6e192c39ac015cf1a3372430808e625ccafe897dd03fc57f286200cd308b2222"
         },
         "idle": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-idle.webp",
           "fps": 12,
           "loop": true,
-          "sha256": "701d63f7677308bc2168e9116aaa256b9185fcdc95e2207bc8e630824f4a4608"
+          "sha256": "08435c133a19da79f790e0dfa6939dcd216363823ad1fcd9ff64698e5e2f6e1b"
         },
         "interact": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-interact.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "f83091da1001cb0c25be64962e8dc1e786850fd11fab954aa7442b41826e4b6a"
+          "sha256": "8d6beed38407d1c278da49e89e70538c99eeae47410d57375e03da9e9685163f"
         },
         "brace": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-brace.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "df00a83a5d7782580213e5294e1023fc94204c64663e4193f890a6c7fc251899"
+          "sha256": "e1cd3ae24823bb5648b9b2effd99e86df2ec6d803254b1363a25089e3f6a4624"
         },
         "stagger": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-stagger.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "7c32bbb71373bca1c7c3c09d7a59f3b619f9ee37f1bfefef5e92ac4dadfc42cb"
+          "sha256": "9f5797cddead3bef44d3c753f3e34cfc12981f1a65eb2b867b0d757e67d2878e"
         },
         "project": {
           "path": "res://assets/kinesis_iii/vitalis/0-accessory-4-project.webp",
           "fps": 12,
           "loop": false,
-          "sha256": "15b9f416d0564ebd816b330d5f44fea34c1be72bcef38d011590bae6fa0485f9"
+          "sha256": "052324e2c385b718432a34e26a239ddded4b26dac158dcba4a82d248037eca0c"
         }
       }
     },

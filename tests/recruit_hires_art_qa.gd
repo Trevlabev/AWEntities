@@ -18,7 +18,7 @@ func run():
     frames.append(im.get_data())
     if i==0:
      var original=load("res://assets/sprites/agent-walk-"+dir+"-"+str(frame)+".png").get_image()
-     ck(im.get_data()==original.get_data(),"unchanged original frame "+dir+"/"+str(frame))
+     ck(im.get_data()!=original.get_data(),"painted default deliberately supersedes preserved legacy frame "+dir+"/"+str(frame))
    ck(frames[0]!=frames[1] and frames[1]!=frames[2],"distinct animation frames "+str(i)+"/"+dir)
   for suffix in ["-mask.png","-details.png","-accessory-1.png","-accessory-2.png","-accessory-3.png","-accessory-4.png"]:
    ck(Art.art_texture(Art.art_path(p,false)+suffix).get_size()==Vector2(512,768),"full-resolution customization layer "+str(i)+suffix)

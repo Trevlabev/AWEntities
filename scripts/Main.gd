@@ -5347,7 +5347,7 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 		var shadow=Polygon2D.new();shadow.position=stand[0];var contour=PackedVector2Array()
 		for j in range(33):contour.append(Vector2(cos(float(j)*TAU/32)*stand[1].x,sin(float(j)*TAU/32)*stand[1].y))
 		shadow.polygon=contour;shadow.color=Color("#08141a85");layer.add_child(shadow)
-	var profile=state.g.get("recruitAppearance")
+	var profile=state.recruit_appearance()
 	var rear:Texture2D=texture("agent-walk-up-0")
 	var animated_rear=false
 	if RecruitAppearance.valid(profile):
