@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.141 Alpha / HABITAT RHYTHMS
+
+Regional manifestations now have different movement habits based on their existing field behavior: rooted colonies pause between locomotion pulses, cautious shades and silence-sensitive creatures prefer retreat, signal-bearing specimens approach intermittently, and relational geometry moves laterally. A recorded nearby resident stays available for deliberate contact. Native pathing, encounter admission, ecology settings, individual identity, observation rewards and saved cases remain authoritative. No original creature art or encounters were removed.
+
 # AWEntities: IRREGULAR — 0.140 Alpha / THE LIVING RECORD
 
 The Directorate Research Archive now separates recovered dossiers from the player's own Research Log. Registered specimens display actual field observations, controlled Interstice studies and direct-ritual receipts independently of document recovery. Research methods are shown only for presently held forms or previously filed experiments; results unlock from committed native evidence, never registration alone. The original dossier redactions remain intact. Recorded observations identify the actual individual specimen, including its current evolved form, and the recovered dossier cites its physical collection source. A Study filter opens filed evidence directly. No new research authority, reward, entity identity or save schema was introduced.

@@ -35,7 +35,7 @@ static func step(prior:Dictionary,map_id:String,h:Dictionary,candidates:Array,pl
  out.serial+=1;r.spawn={"species":str(entry.species),"x":int(pos.x),"y":int(pos.y),"serial":out.serial,"read":false}
  r.steps=0;return out
 # One deterministic adjacent grid step. Player contact is committed by State.
-static func roam(prior:Dictionary,map_id:String,m:Dictionary,blocked:Array,player:Vector2i)->Dictionary:
+static func roam(prior:Dictionary,map_id:String,m:Dictionary,blocked:Array,player:Vector2i,visual:String="")->Dictionary:
  var out=prior.duplicate(true)
  if not out.enabled or not out.regions.has(map_id):return out
  var spawn=out.regions[map_id].spawn
@@ -45,10 +45,38 @@ static func roam(prior:Dictionary,map_id:String,m:Dictionary,blocked:Array,playe
   var q=at+direction
   if q.x>=0 and q.y>=0 and q.x<int(m.width) and q.y<int(m.height) and m.walk[q.y*int(m.width)+q.x] and not blocked.has(q):choices.append(q)
  if choices.is_empty():return out
+ # Observed residents remain available for an adjacent choice. A reading does
+ # not create consent, remove the wild encounter, or end the encounter.
+ var distance=absi(at.x-player.x)+absi(at.y-player.y)
+ if not visual.is_empty() and bool(spawn.read) and distance<=1:return out
  out.seed=roll(int(out.seed))
- # A wild creature senses a nearby recruit but doesn't relentlessly pursue.
- var dest:Vector2i=choices[int(out.seed)%choices.size()]
- if abs(at.x-player.x)+abs(at.y-player.y)<=3 and int(out.seed)%3==0:
+ var pulse=int(out.seed)
+ # Regional residents use the same authored behavior vocabulary as placed
+ # individuals. All movement still uses native legal cells and existing RNG.
+ # Rooted colonies move in pulses; dream blooms and signal-bearing specimens
+ # pause after their approach. Shy specimens make room rather than pursue.
+ if visual in ["roots","dream_bloom"] and pulse%3!=0:return out
+ var dest:Vector2i=choices[pulse%choices.size()]
+ if visual in ["shade","silence","inverse_flame"] and distance<=3:
+  var retreat=choices.filter(func(q):return absi(q.x-player.x)+absi(q.y-player.y)>distance)
+  if retreat.is_empty():return out
+  var farthest=distance
+  for q in retreat:farthest=maxi(farthest,absi(q.x-player.x)+absi(q.y-player.y))
+  retreat=retreat.filter(func(q):return absi(q.x-player.x)+absi(q.y-player.y)==farthest)
+  dest=retreat[pulse%retreat.size()]
+ elif visual=="signal" and distance<=3:
+  if pulse%3==1:return out
+  if pulse%3==0:
+   var near=choices.filter(func(q):return absi(q.x-player.x)+absi(q.y-player.y)<distance)
+   if not near.is_empty():dest=near[pulse%near.size()]
+ elif visual in ["orbit","aperture"] and distance<=4:
+  # At close range alternate an oblique orbit with a still observation.
+  # The shared grid makes a diagonal step two tiles: never perform one.
+  if pulse%3==0:return out
+  var lateral=choices.filter(func(q):return (q.x-at.x)*(player.x-at.x)+(q.y-at.y)*(player.y-at.y)==0)
+  if not lateral.is_empty():dest=lateral[pulse%lateral.size()]
+ elif visual not in ["roots","dream_bloom","shade","silence","inverse_flame"] and distance<=3 and pulse%3==0:
+  # Preserve the established unspecialized encounter policy.
   choices.sort_custom(func(a,b):return a.distance_squared_to(player)<b.distance_squared_to(player));dest=choices[0]
  spawn.x=dest.x;spawn.y=dest.y;return out
 static func consume(prior:Dictionary,map_id:String,h:Dictionary)->Dictionary:

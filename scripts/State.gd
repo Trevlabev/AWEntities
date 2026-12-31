@@ -511,7 +511,7 @@ func patrol_idle(tick:int)->bool:
 				if not p.get("habitat",false):blocked.append(Vector2i(p.x,p.y))
 			for p in native_map.points:blocked.append(Vector2i(p.x,p.y))
 			for d in native_map.doors:blocked.append(Vector2i(d.x,d.y))
-			g.ecology=Ecology.roam(g.ecology,str(g.map),native_map,blocked,pos)
+			g.ecology=Ecology.roam(g.ecology,str(g.map),native_map,blocked,pos,str(field_phenomena.get(spawn.entity,{}).get("visual","")))
 	return g.fieldPopulation!=prior_positions or g.ecology!=prior_ecology
 func advance_ecology():
 	if not g.ecology.enabled or not habitats.has(g.map) or not flag("deployed") or conscious_field_partner()<0:return
@@ -526,7 +526,7 @@ func advance_ecology():
 		for p in map_data().points:
 			blocked.append(Vector2i(p.x,p.y))
 		for d in map_data().doors:blocked.append(Vector2i(d.x,d.y))
-		g.ecology=Ecology.roam(g.ecology,str(g.map),map_data(),blocked,position())
+		g.ecology=Ecology.roam(g.ecology,str(g.map),map_data(),blocked,position(),str(field_phenomena.get(spawn.entity,{}).get("visual","")))
 		var moved=habitat_point()
 		if not moved.is_empty() and Vector2i(moved.x,moved.y)==position():interact(str(moved.id))
 func point_at(pos: Vector2i) -> Dictionary:
