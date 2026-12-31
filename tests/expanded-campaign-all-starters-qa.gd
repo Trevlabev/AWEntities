@@ -28,6 +28,7 @@ func door(s,target:String)->bool:
 func action(s,id:String,a:String,path:String)->bool:
  if not go(s,id):ck(false,"reach "+id+" at "+str(s.g.map));return false
  var r=s.alder_action(id,a,path);ck(r.get("ok",false),"native "+id+" / "+a+" "+str(r.get("message","")))
+ if not str(r.get("manifestation","")).is_empty():ck(s.interference_acknowledge(str(r.manifestation),path),"acknowledge actual witness before proceeding")
  return r.get("ok",false)
 func prepare(s,path:String,order:Array)->bool:
  if not action(s,"alder-assignment","accept",path):return false

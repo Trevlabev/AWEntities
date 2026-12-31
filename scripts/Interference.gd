@@ -83,7 +83,7 @@ static func acknowledge(old:Dictionary,id:String)->Dictionary:
  var next=old.duplicate(true);next.pending.erase(id);return next
 static func pages(state,event:Dictionary)->Array:
  if not state.g.interference.committed.has(event.id):return []
- var rows=event.first if event.id=="INT-10" or state.g.interference.committed[event.id].first else event.later
+ var rows=event.first if event.id in ["INT-10","INT-13"] or state.g.interference.committed[event.id].first else event.later
  var output=[]
  for line in rows:
   var who=str(line.speaker);var role=who.to_lower()
@@ -96,7 +96,13 @@ static func pages(state,event:Dictionary)->Array:
   var expression="concern" if str(line.portrait) in ["startled","alert"] else "focused" if str(line.portrait) in ["analytical","focused","resolved"] else "neutral"
   var beats={"vale":{"delighted":"delight","animated":"speculation","startled":"realization","focused":"command","analytical":"speculation","concern":"concern"},"rao":{"analytical":"skepticism","focused":"conviction","resolved":"conviction"},"rhea":{"startled":"concern","alert":"preparation","focused":"resolve","concern":"concern","resolved":"resolve"},"officer":{"alert":"vigilance","focused":"protection","resolved":"reassurance","concern":"protection"}}
   var beat=str(line.get("vitalityBeat",beats.get(role,{}).get(str(line.portrait),"")))
-  output.append({"speaker":speaker,"role":role,"expression":expression,"vitalityBeat":beat,"manifestationBeat":str(line.get("manifestationBeat","")),"pose":"talk","text":str(line.text),"humanityScene":"INTERFERENCE_"+event.id})
+  var text=str(line.text)
+  if event.id=="INT-13":
+   if who=="Mercer" and text.begins_with("Wait."):
+    text="You disconnected Relay 06 and sent the people a separate advisory. This bank was intact when you left. So why is the same receiver standing in our Operations room?" if state.g.deadAirChapter.relay.route=="quiet" else "We kept the upper warning circuit under observation. This bank was intact when you left; nothing was connected to it. The receiver has followed you back into the building."
+   if who=="Rao" and state.g.observations.has("vestigia-meridian-alder-pause"):
+    text="We honored your pause request in Alder Basin. Our independent clock recorded the containment alarm anyway. I'm not shutting that clock down. The original observation belongs to more than one institution."
+  output.append({"speaker":speaker,"role":role,"expression":expression,"vitalityBeat":beat,"manifestationBeat":str(line.get("manifestationBeat","")),"pose":"talk","text":text,"humanityScene":"INTERFERENCE_"+event.id})
  return output
 static func inspect_event(state)->Dictionary:
  var best:Dictionary={};var minimum=99

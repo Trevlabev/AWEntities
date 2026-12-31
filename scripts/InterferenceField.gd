@@ -14,7 +14,8 @@ const MATERIALIS_RECIPES={
  "INT-08":[["orchard_damp_patch",Vector2(-15,-12),Vector2(57,41),.78,-.05],["orchard_fracture_patch",Vector2(17,-12),Vector2(55,39),.74,.05]],
  "INT-10":[["directorate_fracture_patch",Vector2(-14,-13),Vector2(86,53),.94,-.06],["station_damp_patch",Vector2(17,-9),Vector2(78,49),.90,.04],["astral_fracture_patch",Vector2(0,-13),Vector2(61,38),.83,0.0],["basalt_1",Vector2(-33,-6),Vector2(12,8),.88,-.1],["brass_0",Vector2(29,-4),Vector2(9,6),.84,.2]],
  "INT-11":[["orchard_damp_patch",Vector2(-9,-11),Vector2(69,40),.80,0.0],["station_damp_patch",Vector2(13,-9),Vector2(55,35),.79,.10]],
- "INT-12":[["station_fracture_patch",Vector2(5,-10),Vector2(70,43),.87,0.0],["basalt_0",Vector2(-23,-5),Vector2(11,7),.84,-.1],["basalt_1",Vector2(25,2),Vector2(9,6),.76,.17]]
+ "INT-12":[["station_fracture_patch",Vector2(5,-10),Vector2(70,43),.87,0.0],["basalt_0",Vector2(-23,-5),Vector2(11,7),.84,-.1],["basalt_1",Vector2(25,2),Vector2(9,6),.76,.17]],
+ "INT-13":[["station_fracture_patch",Vector2(0,9),Vector2(54,28),.72,0.0],["brass_0",Vector2(-16,10),Vector2(8,6),.78,0.0]]
 }
 static func materialis_layers(world:Node,e:Dictionary)->Array:
  var result:Array=[]

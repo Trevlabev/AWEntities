@@ -66,7 +66,8 @@ static func objective(g:Dictionary)->String:
   "verified":return "Enter Relay 06. Find the actual voice sustaining the warning."
   "resolved":return "Choose how to preserve the village's safety." if r.route.is_empty() else "Use the return microphone to deliver the warning and file the report."
   "closed":
-   if str(g.get("map","")) in ["operations","reception","orientation","lab"]:return "Relay 06 resolved; warning delivered. Review the case or revisit the village."
+   if str(g.get("map",""))=="operations" and g.interference.committed.has("INT-13"):return "Containment warning filed. The next investigation is pending."
+   if str(g.get("map","")) in ["operations","reception","orientation","lab"]:return "Relay 06 resolved; warning delivered. Return to Operations to review the alarm."
    return "Relay 06 resolved; warning delivered. Revisit the village or return to the Directorate."
  return "Dead Air filed. Mercer has a follow-up concerning the village."
 static func offer(g:Dictionary,id:String)->Dictionary:
@@ -88,7 +89,7 @@ static func offer(g:Dictionary,id:String)->Dictionary:
    elif r.records.size()!=3:text="We need the flood marks, independent gauge and the retained phrase. Don't guess."
    else:text="The warning can change what happens. Follow it to Relay 06."
   "recorder":text="The unplugged reel turns a fraction before each breath. Its microphone faces the stone, not the doorway."
-  "rest":text="Recover here. The emergency route remains open.";options=[["RECOVER PARTY","relay_rest"]]
+  "rest":text="Rhea left a field kit on this stable slab. Your partners can recover here. The observed spatial relationships remain intact." if g.map=="relay_assembly" else "Recover here. The emergency route remains open.";options=[["RECOVER PARTY","relay_rest"]]
   "morrowcall":
    speaker="VALE / COMMS";role="vale";text="That is a vowel with formants and no speaker! Wait. It is breathing before you do. I can stay on the line. Change your approach whenever it starts to anticipate you."
    options=[["APPROACH THE MANIFESTATION","relay_battle"]]
@@ -98,7 +99,7 @@ static func offer(g:Dictionary,id:String)->Dictionary:
    elif r.route=="preserve":text="Monitored upper circuit active. Lower crossing remains open for retreat."
    else:text="Relay disconnected. The advisory remains available separately."
   "return":
-   speaker="MERCER / COMMS";role="officer";text="Send the warning before the report. Custody of Lena's original testimony stays exactly as she chose."
+   speaker="MERCER / COMMS";role="officer";text="The village has its advisory. The original testimony is secure. Come back to Operations; we have to compare the warning." if r.delivered else "Send the warning before the report. Custody of Lena's original testimony stays exactly as she chose."
    options=[["DELIVER WARNING AND FILE REPORT","relay_finish"]] if not r.delivered else [["RETURN TO DIRECTORATE","relay_return"]]
  if k in RECORDS:
   if not r.records.has(k):options=[["RECORD INDEPENDENT OBSERVATION","relay_record"]]

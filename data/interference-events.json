@@ -814,5 +814,92 @@
     "ecology": "No collision or passage unlocked.",
     "audio": "subtle bass pulse",
     "qualification": "native local persistent candidate"
+  },
+  {
+    "id": "INT-13",
+    "map": "operations",
+    "cell": [
+      12,
+      8
+    ],
+    "radius_cells": 2,
+    "domain": "convergence",
+    "phenomenon": "cross-domain conditional containment warning",
+    "title": "The Signal Followed You",
+    "gate": [
+      "flags.resolved",
+      "flags.darkReunited",
+      "liminalChapter.debrief",
+      "returnSpine.future",
+      "returnSpine.dark_exit",
+      "deadAirChapter.relay.delivered"
+    ],
+    "anchor": "southern monitoring bank beside the open operations aisle; no service blocked",
+    "seconds": 3.0,
+    "collision_policy": "unchanged",
+    "asset_key": "astral",
+    "visual": [
+      "The receiver now occupies the footprint of the previously intact Operations terminal.",
+      "The stone-retained warning has become a physical object in a different domain."
+    ],
+    "residue": "A bronze relay receiver remains in the monitoring terminal’s footprint. Separate instruments continue to operate.",
+    "first": [
+      {
+        "speaker": "Mercer",
+        "text": "Wait. Nobody touched that bank. We logged it intact when you left. The warning has followed you back into the building.",
+        "portrait": "alert",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Vale",
+        "text": "That is the receiver from Relay 06. Not a picture of it. Oh, the bronze housing is casting a shadow! The station, the quarry and this room are sharing a physical state.",
+        "portrait": "delighted",
+        "gesture": "witness",
+        "vitalityBeat": "realization"
+      },
+      {
+        "speaker": "June",
+        "text": "It’s repeating tomorrow’s containment alarm. I recognize that tone. I don't want to hear it again here. Not with the specimens still inside.",
+        "portrait": "concern",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Rhea",
+        "text": "It changed when we contradicted the warning at the gorge. It isn’t telling us what has to happen. We still have a chance to keep the cells safe.",
+        "portrait": "focused",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Rao",
+        "text": "We received the same warning on our independent clock. No, we are not turning our instruments off. The Directorate does not get to be the only witness to this.",
+        "portrait": "focused",
+        "gesture": "witness",
+        "vitalityBeat": "conviction"
+      },
+      {
+        "speaker": "Mercer",
+        "text": "Independent observation is one thing. Creating another experiment in a populated building is another. Do not run it again. Vale, check on the contained specimens. Recruit, keep your partner with you.",
+        "portrait": "focused",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Vale",
+        "text": "Right. If a relationship can make two places share an event, then the cells might not be independent just because the walls are intact. We need to find out before tomorrow.",
+        "portrait": "concern",
+        "gesture": "witness"
+      }
+    ],
+    "later": [
+      {
+        "speaker": "Mercer",
+        "text": "The original alarm and the physical receiver remain documented. Treat the warning as a condition, not a certainty.",
+        "portrait": "focused",
+        "gesture": "witness"
+      }
+    ],
+    "record": "After the Relay 06 warning was delivered, an independent Operations monitoring bank took on physical receiver form. The alarm identifies Interstice containment. Preserve original timestamps and independently examine the cells; the event is still conditional.",
+    "ecology": "No collision, service or passage unlocked. Do not resolve the later containment incident here.",
+    "audio": "original Relay 06 conditional alarm and established emergency cue; no new score",
+    "qualification": "LOCUS II authored conditional containment warning and chapter 03 foreshadowing; actual matched prop transition"
   }
 ]

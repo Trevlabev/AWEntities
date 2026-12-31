@@ -5320,7 +5320,8 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 		"depart":
 			var first=c.phase=="accepted"
 			if first:c.phase="investigating"
-			visit("alder_square" if first else "alder_town");g.x=3;g.y=11 if first else 10;g.dir="right"
+			var enter_square=first or (c.phase=="investigating" and not g.observations.has("alder_square_commit"))
+			visit("alder_square" if enter_square else "alder_town");g.x=3;g.y=11 if enter_square else 10;g.dir="right"
 			if before.alderBasin.phase=="accepted":
 				pages=[ordinary_page("RHEA","rhea","People are still coming home from work. Look at that empty lot. There’s a light on at an address with no house."),ordinary_page("THEO BELL","theo","Morning. The council's road crew has been sent to two different locations with the same address. Residents can't tell where they’re supposed to wait. Elsie saw the first one. Come on.")]
 			else:text="Returned to Alder Basin. The case evidence is unchanged."
@@ -5542,7 +5543,7 @@ func memetic_domain_action(id:String,action:String,path:String)->Dictionary:
 
 func relay06_action(id:String,action:String,path:String)->Dictionary:
 	var before=g.duplicate(true);var old_message=last_message;var r=g.deadAirChapter.relay
-	var text="";var pages=[]
+	var text="";var pages=[];var manifestation=""
 	match action:
 		"relay_accept":
 			r.phase="accepted";pages=[ordinary_page("MERCER","officer","Do not take away a warning unless you can offer something better.",{"leitmotif_cue":"leitmotif_mercer"}),ordinary_page("RHEA","rhea","We thought we were making the ridge safe. We didn't ask what they do when it rains. Let's go back.")]
@@ -5567,11 +5568,15 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 			pages=[ordinary_page("MERCER / COMMS","officer","The advisory has reached the village. Lena's original remains protected."),ordinary_page("VALE / COMMS","vale","Oh! The address on the recorder is inside the Interstice. It is assigning a destination to a place where you cannot physically arrive. That is a completely new problem. Wait. The date is tomorrow again. Let's not let anyone follow it alone.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization"}),ordinary_page("RHEA","rhea","We have already proved it can get tomorrow wrong. Let's go home first.")]
 		"relay_return":
 			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned safely. Warning and original testimony preserved."
+			var event=Interference.by_id("INT-13")
+			if not event.is_empty() and Interference.gate(g,event) and g.interference.pending.is_empty() and not g.interference.committed.has(event.id):
+				var committed=Interference.commit(g.interference,event)
+				if not committed.is_empty():g.interference=committed;manifestation=event.id
 		_:return {"ok":false,"message":"Unsupported response."}
 	if not save_case(path):g=before;last_message=old_message;return {"ok":false,"message":"The previous record is intact."}
 	if action=="relay_battle":return {"ok":true,"kind":"battle"}
 	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
-	note(text);return {"ok":true,"kind":"chapter2Result","id":id,"message":text}
+	note(text);return {"ok":true,"kind":"chapter2Result","id":id,"message":text,"manifestation":manifestation}
 
 
 func next_chapter_available(which:String)->bool:
@@ -5596,8 +5601,8 @@ func start_next_chapter(which:String,path=SAVE_PATH)->Dictionary:
 	match which:
 		"ordinary":g.ordinaryHours.phase="collecting";pages=ordinary_opening()
 		"alder":
-			g.alderBasin.phase="investigating";visit("alder_town");g.x=3;g.y=10;g.dir="right"
-			pages=[ordinary_page("RHEA","rhea","Let's get out of the building. I think the next test should be somewhere people actually live."),ordinary_page("THEO BELL","theo","Thanks for coming. Elsie's been very patient with the people who keep asking her to explain why a kettle won't stay where she leaves it."),ordinary_page("VALE / COMMS","vale","Same relationship, different object. If these are connected to that office, someone is going to need a very large notebook. Ask Elsie what happened before we measure anything.",{"leitmotif_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"delight"})]
+			g.alderBasin.phase="investigating";visit("alder_square");g.x=3;g.y=11;g.dir="right"
+			pages=[ordinary_page("RHEA","rhea","Let's get out of the building. That empty lot across the square has been reported as someone else's address. People still have to get home."),ordinary_page("THEO BELL","theo","Thanks for coming. Two dispatch maps came in this morning. They can't both be right; the work crew says they've seen both streets. Come to the post office and see them yourself."),ordinary_page("VALE / COMMS","vale","Two maps, one printer, incompatible parcels. That is not the same as an office that moves when you present a badge. Ask Theo for the originals, then speak to the resident before we measure anything.",{"leitmotif_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"speculation"})]
 		"dead_air":
 			g.deadAirChapter.phase="collecting";visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
 			pages=[ordinary_page("RHEA","rhea","The warning Lena recorded is dated tomorrow. Just like your return slip. I don't like that those things agree.",{"manifestationBeat":"worried"}),ordinary_page("VALE / COMMS","vale","Two independently recorded future dates! Do you have any idea how difficult it is to distinguish a prediction from a retained event? Well—actually, you do. We need Lena's original, and we need permission.",{"leitmotif_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"speculation"}),ordinary_page("LENA ORTIZ","lena","You made it. Come and listen before you turn anything on.")]

@@ -7287,7 +7287,13 @@ func commit_alder_case(id:String,action_id:String):
 	close_panel()
 	if not str(result.get("manifestation","")).is_empty():
 		var event=State.Interference.by_id(str(result.manifestation))
-		if not event.is_empty():refresh_hud();begin_interference(event,true);return
+		if not event.is_empty():
+			if previous!=state.g.map:
+				music_context="";music_context_done=false;music_one_shot=""
+				# The destination map projects all earlier residues, but this newly
+				# committed manifestation must unfold from its intact source prop.
+				interference_active_id=event.id;load_map();interference_active_id="";refresh_music()
+			refresh_hud();begin_interference(event,true);return
 	if previous!=state.g.map:
 		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
 	else:refresh_field_objects()
@@ -7322,12 +7328,12 @@ func begin_interference(e:Dictionary,animate:bool):
 		play_action_effect("acoustica-crisis-onset" if e.id=="INT-10" else "acoustica-crisis-incursion",e.id!="INT-10")
 		# Preserve the original Dark Place cue for Dark Place; use the
 		# newly recovered incident-specific recordings for cross-domain witnesses.
-		var cue={"INT-10":"rv_emergency","INT-11":"rv_truths","INT-12":"rv_master_clock"}.get(e.id,{"astral":"rv_foreign_geometry","dark":"rv_uninvited","pattern":"rv_pattern","threshold":"rv_two_places","displaced":"rv_wasnt_here","convergence":"rv_uninvited"}.get(e.domain,""))
+		var cue={"INT-10":"rv_emergency","INT-11":"rv_truths","INT-12":"rv_master_clock","INT-13":"rv_emergency"}.get(e.id,{"astral":"rv_foreign_geometry","dark":"rv_uninvited","pattern":"rv_pattern","threshold":"rv_two_places","displaced":"rv_wasnt_here","convergence":"rv_uninvited"}.get(e.domain,""))
 		if not str(cue).is_empty() and available_music.has(cue):request_narrative_music(str(cue))
 		elif e.domain=="convergence" and available_music.has("rv_uninvited"):request_narrative_music("rv_uninvited")
 		elif available_music.has("rv_borrowed_threshold") and e.domain in ["threshold","displaced"]:request_narrative_music("rv_borrowed_threshold")
 	if not animate or reduced_scene_motion or DisplayServer.get_name()=="headless":
-		if e.id=="INT-10" and is_instance_valid(camera):camera.position=field_camera_target(InterferenceField.anchor(e)+Vector2(0,4))
+		if e.id in ["INT-10","INT-13"] and is_instance_valid(camera):camera.position=field_camera_target(InterferenceField.anchor(e)+Vector2(0,4))
 		interference_dialogue(e);return
 	new_layer();layer.name="InterferenceManifestation"
 	rect(layer,Vector2(0,233),Vector2(480,55),Color("#101419e8"))
@@ -7338,7 +7344,7 @@ func begin_interference(e:Dictionary,animate:bool):
 	InterferenceField.unfold(world,e,interference_tween)
 	preload("res://scripts/CrisisPhysicalProps.gd").unfold(world,state,str(e.id),interference_tween)
 	preload("res://scripts/AlderBoundaryField.gd").unfold(world,str(e.id),interference_tween)
-	if e.id=="INT-10" and is_instance_valid(camera):
+	if e.id in ["INT-10","INT-13"] and is_instance_valid(camera):
 		interference_tween.parallel().tween_property(camera,"position",field_camera_target(InterferenceField.anchor(e)+Vector2(0,4)),.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if e.id=="INT-04":MaterialisDamage.unfold(world,state,interference_tween)
 	if e.id=="INT-09":MaterialisDamage.unfold_terminal(world,state,interference_tween)

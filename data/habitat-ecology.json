@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "Right of Return habitat baseline; Inverse Flame adds original Unlit/Blackwick and Underpass ecology with qualified level profiles.; Optional case recovery adds new individuals only after a previous authored specimen is defeated/contained and the accepted case still lacks evidence. Four affinity ecology: original Pebblift, Bristlet, Loopling and Misfit.",
+  "source": "Right of Return habitat baseline; Inverse Flame adds original Unlit/Blackwick and Underpass ecology with qualified level profiles.; Optional case recovery adds new individuals only after a previous authored specimen is defeated/contained and the accepted case still lacks evidence. Four affinity ecology: original Pebblift, Bristlet, Loopling and Misfit.; Chapter I survey-trail and four distinct Dead Air habitat zones use already-authored original species and native roaming behavior. Preserve post-Relay Antennit/Relaygon admission and leave the narrow bridge and boss locus free of random spawns.",
   "habitats": {
     "road": {
       "min_steps": 8,
@@ -471,6 +471,223 @@
         {
           "species": "AWE-100",
           "weight": 6,
+          "requires_ready_asset": true,
+          "name": "Relaygon",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 16,
+          "requires_relay_closed": true
+        }
+      ]
+    },
+    "alder_trail": {
+      "min_steps": 9,
+      "cooldown_steps": 20,
+      "base_percent": 7,
+      "increment_percent": 3,
+      "max_percent": 28,
+      "entries": [
+        {
+          "species": "AWE-013",
+          "weight": 50,
+          "requires_ready_asset": true,
+          "name": "Sporelet",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 10
+        },
+        {
+          "species": "AWE-022",
+          "weight": 35,
+          "requires_ready_asset": true,
+          "name": "Knocket",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 11
+        },
+        {
+          "species": "AWE-034",
+          "weight": 15,
+          "requires_ready_asset": true,
+          "name": "Drowseed",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 11
+        }
+      ]
+    },
+    "relay_approach": {
+      "min_steps": 10,
+      "cooldown_steps": 20,
+      "base_percent": 7,
+      "increment_percent": 3,
+      "max_percent": 28,
+      "entries": [
+        {
+          "species": "AWE-081",
+          "weight": 50,
+          "requires_ready_asset": true,
+          "name": "Echolet",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 11
+        },
+        {
+          "species": "AWE-037",
+          "weight": 30,
+          "requires_ready_asset": true,
+          "name": "Staticub",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 11
+        },
+        {
+          "species": "AWE-019",
+          "weight": 20,
+          "requires_ready_asset": true,
+          "name": "Hushkit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 12
+        }
+      ]
+    },
+    "relay_woods": {
+      "min_steps": 11,
+      "cooldown_steps": 20,
+      "base_percent": 7,
+      "increment_percent": 3,
+      "max_percent": 28,
+      "entries": [
+        {
+          "species": "AWE-081",
+          "weight": 45,
+          "requires_ready_asset": true,
+          "name": "Echolet",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 12
+        },
+        {
+          "species": "AWE-019",
+          "weight": 30,
+          "requires_ready_asset": true,
+          "name": "Hushkit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 12
+        },
+        {
+          "species": "AWE-049",
+          "weight": 25,
+          "requires_ready_asset": true,
+          "name": "Loopling",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 13
+        }
+      ]
+    },
+    "relay_archive": {
+      "min_steps": 12,
+      "cooldown_steps": 20,
+      "base_percent": 7,
+      "increment_percent": 3,
+      "max_percent": 28,
+      "entries": [
+        {
+          "species": "AWE-063",
+          "weight": 35,
+          "requires_ready_asset": true,
+          "name": "Channelit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 13
+        },
+        {
+          "species": "AWE-081",
+          "weight": 40,
+          "requires_ready_asset": true,
+          "name": "Echolet",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 12
+        },
+        {
+          "species": "AWE-049",
+          "weight": 25,
+          "requires_ready_asset": true,
+          "name": "Loopling",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 14
+        },
+        {
+          "species": "AWE-099",
+          "weight": 20,
+          "requires_ready_asset": true,
+          "name": "Antennit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 13,
+          "requires_relay_closed": true
+        }
+      ]
+    },
+    "relay_assembly": {
+      "min_steps": 12,
+      "cooldown_steps": 20,
+      "base_percent": 7,
+      "increment_percent": 3,
+      "max_percent": 28,
+      "entries": [
+        {
+          "species": "AWE-063",
+          "weight": 35,
+          "requires_ready_asset": true,
+          "name": "Channelit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 14
+        },
+        {
+          "species": "AWE-038",
+          "weight": 30,
+          "requires_ready_asset": true,
+          "name": "Interferret",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 14
+        },
+        {
+          "species": "AWE-081",
+          "weight": 35,
+          "requires_ready_asset": true,
+          "name": "Echolet",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 13
+        },
+        {
+          "species": "AWE-100",
+          "weight": 10,
           "requires_ready_asset": true,
           "name": "Relaygon",
           "asset_ready": true,

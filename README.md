@@ -1,4 +1,9 @@
-# AWEntities: IRREGULAR — 0.144 Alpha / THE WORLD ANSWERS
+# AWEntities: IRREGULAR — 0.145 Alpha / CONDITIONAL WARNING
+
+## 0.145 — Conditional Warning
+
+The actual story-continuation path from Ordinary Hours now enters Alder Basin's new village center rather than skipping it. Leaving before the survey is resolved returns to the village instead of bypassing the investigation. Native habitats now animate and roam in Alder's woodland trail and four Dead Air regions, with authored encounter levels and an optional recovery kit in the Assembly; the critical bridge and boss approach remain free of random spawns. The Relay 06 return physically manifests a receiver in the Directorate's fourth Operations terminal footprint, reveals the conditional Interstice containment alarm, and acknowledges the chosen warning disposition and Meridian's earlier survey pause. This is the next incident's inciting evidence, not a prematurely completed Chapter Three.
+
 
 The continuation beyond June's genuine rescue now witnesses a larger physical Directorate rupture, with separate terminal banks and files retaining actual transformed states and broader independent county reports. Alder Basin opens into an inhabited village center and original survey trail; two required investigations produce visible physical boundary changes while preserving Elsie's consent, the guardian and alternate outcomes. Dead Air adds eight connected areas that transform from ordinary woodland and relay equipment into a distinctive vocal-organic Memetic Interior, culminating at the existing Morrowcall signal locus. Two independent observations, conditional intervention, physically unfolding passage and persistence share the existing native state authority. Legacy boss saves remain usable. Ten additional native maps and existing locations are rebuilt; the original VOCAL source and MATERIALIS transformation assets are deliberately integrated, and new modular illustrated architecture supports the established 2.5D world.
 

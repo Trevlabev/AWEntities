@@ -57603,6 +57603,16 @@
           "label": "TEST / AN AUDIENCE WITHOUT A SPEAKER",
           "width": 42,
           "height": 42
+        },
+        {
+          "id": "chapter2-relay-rest",
+          "x": 10,
+          "y": 13,
+          "label": "RHEA'S FIELD KIT",
+          "kind": "story",
+          "asset": "alder-recovery-bag",
+          "width": 17,
+          "height": 15
         }
       ],
       "doors": [

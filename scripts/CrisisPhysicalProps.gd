@@ -8,6 +8,7 @@ const BINDINGS={
   {"node":"Obstacle_0","family":"terminals","size":Vector2(80,48),"states":[["INT-10","astral"]]},
   {"node":"Obstacle_2","family":"terminals","size":Vector2(55,37),"states":[["INT-10","damp"]]},
   {"node":"Obstacle_1","family":"terminals","size":Vector2(80,48),"states":[["INT-10","broken"]]},
+  {"node":"Obstacle_3","family":"terminals","size":Vector2(48,56),"preserve_base":true,"states":[["INT-13","memetic"]]},
   {"node":"CrisisEvidenceShelf","family":"files","size":Vector2(51,66),"at":Vector2(8*24+12,3*24+5),"states":[["INT-02","damp"],["INT-10","astral"]]}],
  "hall":[
   {"node":"CrisisSideFrame","family":"jamb","size":Vector2(41,52),"at":Vector2(8*24+12,2*24+10),"states":[["INT-03","astral"]]},
@@ -15,6 +16,8 @@ const BINDINGS={
  "motel":[{"node":"CrisisLobbyWindow","family":"window","size":Vector2(59,44),"at":Vector2(12*24+12,2*24+12),"states":[["INT-04","damp"]]}]
 }
 static func tex(family:String,state:String,motion:bool=false)->Texture2D:
+ if family=="terminals" and state=="memetic":
+  return null if motion else load("res://assets/world/dressing/vox-receiver-rack.png") as Texture2D
  var path=ROOT+family+"-"+state+("-motion" if motion else "")+".webp"
  if not ResourceLoader.exists(path):return null
  return load(path)
@@ -32,6 +35,9 @@ static func node_for(world:Node,b:Dictionary)->Sprite2D:
    # Nonfunctional exhibit: clearly distinguish it from actual doors.
    var label_n=Label.new();label_n.name="InertFrameNotice";label_n.text="SEALED FRAME";label_n.position=Vector2(-24,3);label_n.size=Vector2(48,8);label_n.add_theme_color_override("font_color",Color("#d9c999"));label_n.add_theme_font_size_override("font_size",6);label_n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;n.add_child(label_n)
  if n and not n.has_meta("crisis_prop"):
+  if b.get("preserve_base",false) and n.texture!=null:
+   n.set_meta("crisis_base_texture",n.texture);n.set_meta("crisis_base_scale",n.scale);n.set_meta("crisis_base_offset",n.offset)
+   n.set_meta("crisis_prop",true);n.set_meta("crisis_prop_state","base");return n
   var t=tex(b.family,"base")
   if t==null:return null
   n.texture=t;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -43,7 +49,17 @@ static func settle(n:Sprite2D,b:Dictionary,target:String):
  if n==null:return
  var t=tex(b.family,target)
  if t==null:return
- n.hframes=1;n.vframes=1;n.frame=0;n.texture=t;n.modulate.a=1.0;n.set_meta("crisis_prop_state",target)
+ var old_echo=n.get_node_or_null("CrisisMemeticProjection")
+ if old_echo!=null:n.remove_child(old_echo);old_echo.queue_free()
+ n.self_modulate.a=1.0
+ n.hframes=1;n.vframes=1;n.frame=0
+ if target=="base" and n.has_meta("crisis_base_texture"):
+  n.texture=n.get_meta("crisis_base_texture");n.scale=n.get_meta("crisis_base_scale");n.offset=n.get_meta("crisis_base_offset")
+ else:
+  n.texture=t
+  if target=="memetic":
+   n.scale=Vector2.ONE*minf(float(b.size.x)/t.get_width(),float(b.size.y)/t.get_height());n.offset=Vector2(0,-t.get_height()*.5);n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+ n.modulate.a=1.0;n.set_meta("crisis_prop_state",target)
 static func restore(world:Node,state,active_id:String=""):
  for b in BINDINGS.get(str(state.g.map),[]):
   var n=node_for(world,b)
@@ -61,7 +77,21 @@ static func unfold(world:Node,state,event_id:String,tween:Tween):
   var target=state_for(state,b);var prior=str(n.get_meta("crisis_prop_state","base"))
   if target==prior:continue
   var t=tex(b.family,target,true);var delay=.22*idx
-  if t and prior=="base":
+  if target=="memetic" and prior=="base":
+   # The retained signal acquires the receiver's physical form at the
+   # original bank's foot anchor. Child motion is transient and is
+   # removed by settle(), including when the witness is skipped.
+   var art=tex(b.family,target)
+   var echo=Sprite2D.new();echo.name="CrisisMemeticProjection";echo.texture=art;echo.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+   echo.offset=Vector2(0,-art.get_height()*.5)
+   var fit=Vector2.ONE*minf(float(b.size.x)/art.get_width(),float(b.size.y)/art.get_height())/n.scale
+   echo.scale=fit*Vector2(.52,.83);echo.position=Vector2(0,-9)/n.scale;echo.modulate.a=0.0;n.add_child(echo)
+   tween.parallel().tween_property(n,"self_modulate:a",0.0,.8).set_delay(.25)
+   tween.parallel().tween_property(echo,"modulate:a",1.0,.9).set_delay(.34)
+   tween.parallel().tween_property(echo,"scale",fit,1.3).set_delay(.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+   tween.parallel().tween_property(echo,"position",Vector2.ZERO,1.3).set_delay(.2)
+   tween.parallel().tween_callback(func():settle(n,b,target)).set_delay(1.55)
+  elif t and prior=="base":
    n.texture=t;n.hframes=6;n.vframes=4;n.frame=0
    tween.parallel().tween_method(func(tick:float):
     if is_instance_valid(n):n.frame=mini(23,int(tick*24))
