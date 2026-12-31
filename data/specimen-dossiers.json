@@ -5150,31 +5150,33 @@
       "passages": [
         {
           "heading": "Preliminary summary",
-          "text": "Room Thirteen is indexed under Threshold, Paradox research. The current registry identifies the associated phenomenon as conditional architecture. A formal classification has not yet been assigned.",
+          "text": "Mara’s register records twelve rentable rooms. The additional doorway exists in the corridor only under conditions that remain under examination. Treat the interior as inhabited space, not a misplaced guest room.",
           "unlock": "recovered",
-          "provenance": "registry paraphrase"
+          "provenance": "Twelve Pines observed motel register and threshold"
         },
         {
-          "heading": "Research proposal",
-          "text": "Proposed controlled investigation: Can the room's accessibility be correlated with independently recovered motel records? Record a baseline before introducing the specimen. Preserve independent measurements; do not substitute a witness account for an instrument reading.",
+          "heading": "Field procedure",
+          "text": "Compare the register, the broadcast and the corridor evidence independently. Ask the people inside what the room does for them. Do not confuse the carrier disturbance with the space sheltering its occupants.",
           "unlock": "recovered",
-          "provenance": "proposed lore / unperformed experiment"
+          "provenance": "canonical Twelve Pines investigation"
         },
         {
-          "heading": "Restricted field assessment",
-          "text": "Field guidance in the current registry: Collect the three motel records; the room is not the enemy.",
+          "heading": "Filed assessment",
+          "text": "The carrier disturbance and the refuge are separate phenomena. The selected disposition is recorded in the case report. This conditional architecture is not an entity available for ordinary party containment.",
           "unlock": "registered",
-          "provenance": "registry hint"
+          "provenance": "canonical Chapter Zero resolved disposition"
         },
         {
-          "heading": "Related specimens",
-          "text": "Related registry specimens: No other specimen shares this family identifier.",
+          "heading": "Follow-up",
+          "text": "A future threshold may share an address without sharing a purpose. Keep human testimony distinct from spatial measurements; a doorway that opens is not proof of a safe destination.",
           "unlock": "registered",
-          "provenance": "registry family membership; not evolution guarantee"
+          "provenance": "field guidance grounded in Return Spine"
         }
       ],
       "art_path": "assets/sprites/AWE-129-front.png",
-      "actual_candidate_maps": []
+      "actual_candidate_maps": [
+        "office"
+      ]
     },
     "AWE-130": {
       "id": "AWE-130",
@@ -6448,6 +6450,18 @@
         "AWE-081",
         "AWE-082"
       ]
+    },
+    {
+      "id": "research-packet-office-room-thirteen",
+      "map": "office",
+      "x": 8,
+      "y": 5,
+      "specimens": [
+        "AWE-129"
+      ],
+      "source_anchor": "key-staff-ledger",
+      "requires_room_access": true,
+      "provenance": "back-office staff ledger; optional file only after doorway discovery"
     }
   ]
 }

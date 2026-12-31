@@ -2292,6 +2292,7 @@ func _process(delta):
 			set_creature_phase(n,float(row.phase) if reduced_scene_motion else world_time+float(row.phase))
 	for specimen in field_specimens:
 		if is_instance_valid(specimen) and specimen.visible:
+			if cull and not visible_world.has_point(specimen.global_position):continue
 			var species=str(specimen.get_meta("specimen"))
 			var phase=float(specimen.get_meta("idle_phase")) if reduced_scene_motion else world_time+float(specimen.get_meta("idle_phase"))
 			var base_y=float(specimen.get_meta("idle_y"))
@@ -2308,16 +2309,17 @@ func _process(delta):
 					specimen.position.y=base_y+sin(phase*.95)*9.0;specimen.position.x=sin(phase*.85)*4.0;specimen.modulate.a=.68+.32*absf(sin(phase*1.3))
 			set_creature_phase(specimen,phase)
 	if not interstice_occupants.is_empty():
-		synthesis_ethology.apply_occupants(interstice_occupants,world_time,player.position if is_instance_valid(player) else Vector2(-10000,-10000),reduced_scene_motion or modal)
+		synthesis_ethology.apply_occupants(interstice_occupants,world_time,player.position if is_instance_valid(player) else Vector2(-10000,-10000),reduced_scene_motion or modal,visible_world if cull else Rect2())
 	for row in interstice_occupants:
 		if not is_instance_valid(row.node):continue
 		var n:Sprite2D=row.node;var phase=world_time+float(row.phase)
-		set_creature_phase(n,0.0 if reduced_scene_motion or modal else phase)
 		var near_now=is_instance_valid(player) and n.position.distance_to(player.position)<=84
 		if near_now:
 			if bool(row.get("resting",false)) and int(row.get("bond",0))>0 and not modal:FieldPerformance.cue(n,str(n.get_meta("species","")),"recognize",world_time)
 			row.last_near=world_time;row.resting=false
 		elif world_time-float(row.get("last_near",world_time))>=12.0:row.resting=true
+		if cull and not visible_world.has_point(n.global_position):continue
+		set_creature_phase(n,0.0 if reduced_scene_motion or modal else phase)
 		FieldPerformance.tick(n,str(n.get_meta("species","")),"rest" if row.get("resting",false) else "idle",world_time,33.0,30.0,reduced_scene_motion or modal or audio_suspended,kinesis_motion)
 	if is_instance_valid(partner) and partner.visible:
 		var partner_id=str(partner.get_meta("CreatureArtId",""))
@@ -7311,7 +7313,10 @@ func render_archive_document(panel:Control,id:String,view:String="file"):
 		archive_paper_line(study_info," / ".join(d.affinities)+" · "+("REGISTERED" if d.registered else "RESTRICTED"),11 if full else 10,stamp,false,285 if full else 177)
 		if not d.art.is_empty():
 			var study_art=TextureRect.new();study_art.texture=texture(id+"-front");study_art.custom_minimum_size=Vector2(105,65) if full else Vector2(46,37);study_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;study_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;study_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;study_head.add_child(study_art)
-		if not d.registered:
+		if d.get("classification_only",false):
+			archive_paper_line(body,"SITE CLASSIFICATION / NOT A PARTY ENTITY",14,stamp,true)
+			archive_paper_line(body,"The actual case disposition files this architecture. There is no individual containment or evolution record.",12,ink)
+		elif not d.registered:
 			archive_paper_line(body,"RESEARCH LOG RESTRICTED",14,stamp,true)
 			archive_paper_line(body,"Register this specimen before opening its individual research log.",12,ink)
 		elif d.study.is_empty():
@@ -7329,6 +7334,7 @@ func render_archive_document(panel:Control,id:String,view:String="file"):
 		var classified=Label.new();classified.text=str(affinity);classified.add_theme_font_size_override("font_size",11);classified.add_theme_color_override("font_color",ink);ar.add_child(classified)
 	archive_paper_line(info,"DECLASSIFIED" if d.recovered and d.registered else "RESTRICTED" if d.recovered else "FILE NOT RECOVERED",12,Color("#326548") if d.recovered and d.registered else stamp,true,145)
 	if d.classification!="TBD":archive_paper_line(info,str(d.classification),10,ink,false,145)
+	if d.get("classification_only",false):archive_paper_line(info,"CASE SITE · NOT BINDABLE",10,stamp,true,145)
 	if d.study.get("filed",false):archive_paper_line(info,"EVIDENCE FILED",11,Color("#326548"),true,145)
 	if not d.art.is_empty():
 		var portrait=TextureRect.new();portrait.name="RegisteredSpecimenIllustration";portrait.texture=texture(id+"-front");portrait.custom_minimum_size=Vector2(120,100) if full else Vector2(82,76);portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;heading.add_child(portrait)
@@ -7339,7 +7345,13 @@ func render_archive_document(panel:Control,id:String,view:String="file"):
 		archive_paper_line(withheld,"WITHHELD",10,stamp,true,82)
 	var rule=ColorRect.new();rule.color=Color("#9F998D");rule.custom_minimum_size=Vector2(int(body.get_meta("paper_width",235)),1);body.add_child(rule)
 	if not d.recovered:
-		archive_paper_line(body,"This specimen is registered. Recover its research document in the field to open the complete file. Your own observations are available in the Research Log.",12,ink);return
+		archive_paper_line(body,"This classification is registered. Recover its research document in the field to open the complete file. Your own observations are available in the Research Log.",12,ink)
+		var lead:Dictionary=d.get("recovery_lead",{})
+		if not lead.is_empty():
+			archive_paper_line(body,"KNOWN RECOVERY LEAD",11,stamp,true)
+			archive_paper_line(body,str(lead.kind)+" / "+str(lead.map),12,ink)
+			if not str(lead.context).is_empty():archive_paper_line(body,str(lead.context),11,ink)
+		return
 	if not str(d.file_source).is_empty():archive_paper_line(body,"Recovered from: "+str(d.file_source),10,ink)
 	for passage in d.passages:
 		archive_paper_line(body,str(passage.heading).to_upper(),12,stamp,true)

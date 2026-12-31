@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.157 Alpha / EVIDENCE IN MOTION
+
+Room Thirteen now has a recoverable optional physical dossier on the back-office ledger after the doorway is known. Its real case disposition, including secure, declassifies its architecture without inventing a party specimen. The research archive suggests known, previously visited recovery locations without revealing future records. The Memetic archive recorder now visibly articulates two spools from its original painted art following native evidence commitment and stops after attestation. Interstice presentation caches stable social links and skips expensive distant actor updates without changing gameplay or poses.
+
 # AWEntities: IRREGULAR — 0.156 Alpha / THE INDIVIDUAL WITNESS
 
 Physical CONTACT and AFTERVOICE interaction sounds now respond to committed player input without disclosing correct solutions. Phone, clock and key each display a distinct accepted-relation receipt. Twenty short source-derived specimen recognition and attack cues use the existing independent voice player, preserving the prior VOX cues and score. Partner profiles now provide an individual research receipt identifying actual controlled studies, ritual provenance, the next supported experiment and development requirements. No additional persistent state or duplicate gameplay authority.

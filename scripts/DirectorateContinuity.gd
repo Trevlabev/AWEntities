@@ -17,6 +17,7 @@ const SURFACES={
  "vestigia-packet-site-survey":["Point_registerClue",Vector2(-11,-9)],
  "vestigia-packet-carrier":["Point_return-radio",Vector2(10,-8)],
  "vestigia-packet-key-record":["Point_story-keyrack",Vector2(9,-12)],
+ "research-packet-office-room-thirteen":["Point_key-staff-ledger",Vector2(15,-9)],
  "research-packet-archive-fam-008":["Obstacle_1",Vector2(0,-14)],
  "vestigia-packet-station-survey":["Point_dark-board",Vector2(14,-10)],
  "vestigia-packet-appointment-envelope":["Point_dark-lost-bag",Vector2(9,-8)]

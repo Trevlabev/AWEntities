@@ -1,3 +1,7 @@
+# AWEntities — 0.157 Alpha / EVIDENCE IN MOTION
+
+Room Thirteen optional dossier, known archive recovery leads, authentic moving reel hardware and cached Interstice actor presentation.
+
  # AWEntities — 0.156 Alpha / THE INDIVIDUAL WITNESS
 
 Original tactile puzzle audio, source-derived specimen vocal cues, native artifact receipts and individual study evidence.

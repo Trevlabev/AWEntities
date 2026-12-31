@@ -2,8 +2,13 @@ extends RefCounted
 # Stateless presentation. IDs are stable, poses derived from current occupants;
 # no timers, relationships, rewards or discoveries written to State or save.
 var data:Dictionary={}
+# Presentation-only layout cache: social links depend on stable identities,
+# home positions and zones, not time or visitor movement.
+var cached_rows:Array=[]
+var cached_links:Dictionary={}
+var layout_rebuilds:int=0
 func configure(profiles:Dictionary):
- data=profiles
+ data=profiles;cached_rows=[];cached_links={};layout_rebuilds=0
 static func seed_for(id:String)->float:
  return float(abs(id.hash())%997)*0.013
 func social_motif(a:String,b:String)->String:
@@ -90,19 +95,24 @@ func snapshot(rows:Array,t:float,visitor:Vector2,reduced:bool)->Dictionary:
  var poses={}
  for row in rows:poses[row.sid]=pose(row,t,visitor,reduced,links.get(row.sid,{}))
  return poses
-func apply_occupants(occupants:Array,t:float,visitor:Vector2,reduced:bool):
+func apply_occupants(occupants:Array,t:float,visitor:Vector2,reduced:bool,visible_world:Rect2=Rect2()):
  var rows:Array=[]
  for row in occupants:
   if not is_instance_valid(row.node):continue
   var n:Sprite2D=row.node
   rows.append({"sid":str(n.get_meta("specimen_id","")),"species":str(n.get_meta("species","")),"home":row.home,"zone":str(row.zone)})
- var poses=snapshot(rows,t,visitor,reduced)
+ if rows!=cached_rows:
+  cached_rows=rows.duplicate(true)
+  cached_links=social_links(cached_rows);layout_rebuilds+=1
+ var index=0
  for row in occupants:
   if not is_instance_valid(row.node):continue
   var n:Sprite2D=row.node
-  var sid=str(n.get_meta("specimen_id",""))
-  if not poses.has(sid):continue
-  var p=poses[sid]
+  var source=rows[index];index+=1
+  # Social topology still includes offscreen partners; only drawing work
+  # is culled. Home bounds include the caller's conservative safety margin.
+  if visible_world.has_area() and not visible_world.has_point(row.home):continue
+  var p=pose(source,t,visitor,reduced,cached_links.get(source.sid,{}))
   n.position=row.home+p.offset
   n.rotation=p.rotation
   n.modulate=Color(1,1,1,p.alpha)

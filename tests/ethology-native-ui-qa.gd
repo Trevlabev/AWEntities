@@ -16,12 +16,17 @@ func run():
  await process_frame;await process_frame
  ck(app.state.g.map=="lab","native lab shown")
  var visible=0
+ var expected=0
  for n in app.field_specimens:
+  var id=str(n.get_meta("specimen"))
+  var admitted=not bool(app.state.g.research.get(id,{}).get("bound",false)) and not app.colleague_pod_claimed(id)
+  if admitted:expected+=1
+  ck(n.visible==admitted,"canonical pod visibility "+id)
   if not n.visible:continue
   visible+=1
   var overlay=n.get_node_or_null("FieldPerformance")
   ck(overlay!=null and overlay.visible and overlay.texture!=null,"unbound pod displays atlas "+str(n.get_meta("specimen")))
- ck(visible>=2,"bound pod remains hidden")
+ ck(visible==expected,"bound and colleague-claimed pods remain hidden")
  ck(app.partner.get_node_or_null("FieldPerformance")!=null and app.partner.self_modulate.a==0.0,"native partner uses original canonical performance")
  var prior=app.partner.position
  app.partner_action();await process_frame

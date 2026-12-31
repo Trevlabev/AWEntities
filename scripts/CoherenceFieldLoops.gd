@@ -15,6 +15,13 @@ func configure(world:Node2D,s,low:bool):
   "dark_street":fixture(world,"puddle","Objects/Point_dark-loop-marker",Vector2(5,7),41,.62)
   "dark_station":fixture(world,"station_glass","Objects/Point_dark-ticket-window",Vector2(0,-26),30,.42)
   "relay":fixture(world,"relay_meter","Objects/Point_relay-calibration",Vector2(0,-19),24,.82)
+  "relay_archive":
+   var recorder=world.get_node_or_null("Objects/Point_chapter2-voice-archive-a") as Sprite2D
+   if recorder!=null:
+    var reels=preload("res://scripts/CanonicalReelMotion.gd").new()
+    reels.name="CanonicalReels"
+    if reels.configure(recorder,reduced):recorder.add_child(reels);spots["canonical_reels"]=reels
+    else:reels.free()
   "relay_chamber":
    fixture(world,"twin_voices","Objects/Point_chapter2-voice-chamber-a",Vector2(0,-24),32,.78)
   "motel":
@@ -41,10 +48,15 @@ func add_loop(key:String,at:Vector2,extent:float,alpha:float,suffix:String=""):
 func refresh():
  for k in spots:
   var n=spots[k]
+  if not is_instance_valid(n):continue
   match k:
    "relay_meter":n.visible=bool(state.g.relayArray.get("solved",false))
    "twin_voices":n.visible=state.g.observations.has("memetic_trial_chamber_0")
+   "canonical_reels":
+    var domain=preload("res://scripts/MemeticDomain.gd")
+    n.visible=state.g.observations.has("memetic_trial_archive_0") and not domain.completed(state.g,domain.spec_for_map(map_id))
    "reverse_puddle":n.visible=state.g.interference.committed.has("INT-04")
 func set_reduced(value:bool):
  reduced=value
- for n in spots.values():n.set_reduced(value)
+ for n in spots.values():
+  if is_instance_valid(n):n.set_reduced(value)

@@ -20,6 +20,9 @@ static func valid_history(value,d:Dictionary)->bool:
   seen[id]=true
  return true
 static func registered(state,id:String)->bool:
+ # Room Thirteen is documented by the actual case disposition, never
+ # represented as a bound party entity. Existing saves need no migration.
+ if id=="AWE-129":return state.flag("resolved") and state.g.get("decision",null) in ["protect","monitor","secure"]
  # Existing saved research marks committed by actual starter/binding/evolution.
  return bool(state.g.research.get(id,{}).get("bound",false))
 # These are physical collection surfaces, not specimen identities or unlock rules.
@@ -37,6 +40,7 @@ static func points(state,d:Dictionary)->Array:
  for packet in d.get("packets",[]):
   if packet.map!=state.g.map or packet.specimens.all(func(id):return id in state.g.dossierRecovered):continue
   if packet.get("requires_relay_closed",false) and state.g.deadAirChapter.relay.phase!="closed":continue
+  if packet.get("requires_room_access",false) and not state.flag("roomAccess"):continue
   var pos=Vector2i(int(packet.x),int(packet.y))
   if not state.valid_cell(pos,map) or not state.door_at(pos).is_empty():continue
   if map.points.any(func(p):return Vector2i(p.x,p.y)==pos):continue
@@ -132,6 +136,23 @@ static func recovered_source(state,d:Dictionary,id:String)->String:
  for packet in d.get("packets",[]):
   if id in packet.specimens:return str(state.data.maps.get(packet.map,{}).get("name",""))
  return ""
+# Offer an honest recovery lead only for a registered identity in an area
+# already visited. This is not a hidden-file reveal or automatic recovery.
+static func recovery_lead(state,d:Dictionary,id:String)->Dictionary:
+ if id in state.g.dossierRecovered or not registered(state,id):return {}
+ for packet in d.get("packets",[]):
+  if not id in packet.specimens or not packet.map in state.g.visited:continue
+  if packet.get("requires_relay_closed",false) and state.g.deadAirChapter.relay.phase!="closed":continue
+  if packet.get("requires_room_access",false) and not state.flag("roomAccess"):continue
+  var map:Dictionary=state.data.maps.get(str(packet.map),{})
+  if map.is_empty():continue
+  var label=packet_presentation(str(packet.map)).label.capitalize()
+  var anchor=map.get("points",[]).filter(func(p):return p.id==str(packet.get("source_anchor","")))
+  var context=""
+  if str(packet.id)=="research-packet-office-room-thirteen":context="Check the office staff ledger."
+  elif not anchor.is_empty() and anchor[0].kind not in ["wild","boss"]:context="Look near "+str(anchor[0].get("label","the recorded fixture"))+"."
+  return {"map":str(map.name),"kind":label,"context":context}
+ return {}
 static func projected(state,d:Dictionary,id:String)->Dictionary:
  var all=d.get("records",{})
  if not all.has(id):return {}
@@ -144,7 +165,7 @@ static func projected(state,d:Dictionary,id:String)->Dictionary:
    var visible=p.unlock=="recovered" or (p.unlock=="registered" and bound)
    # Do not pass hidden text, hidden accessibility names, or search indexes to UI.
    passages.append({"heading":str(p.heading) if visible else "RESTRICTED PASSAGE","text":str(p.text) if visible else "████████████████  ████████████\n████████████████████████\nRegistration required for declassification.","redacted":not visible})
- return {"id":id,"name":str(record.name),"affinities":record.affinities.duplicate(),"recovered":found,"registered":bound,"classification":str(record.classification) if found or bound else "Withheld","art":str(record.art_path) if bound and record.art_path!=null else "","passages":passages,"file_source":recovered_source(state,d,id),"study":study_addendum(state,id) if bound else {}}
+ return {"id":id,"classification_only":id=="AWE-129","name":str(record.name),"affinities":record.affinities.duplicate(),"recovered":found,"registered":bound,"classification":str(record.classification) if found or bound else "Withheld","art":str(record.art_path) if bound and record.art_path!=null else "","passages":passages,"file_source":recovered_source(state,d,id),"recovery_lead":recovery_lead(state,d,id),"study":study_addendum(state,id) if bound else {}}
 static func rows(state,d:Dictionary,filter:String="recovered",query:String="",affinity:String="")->Array:
  var out=[];var q=query.strip_edges().to_lower()
  for id in d.get("records",{}):
