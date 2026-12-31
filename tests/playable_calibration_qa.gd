@@ -7,7 +7,7 @@ func ck(ok:bool,msg:String):
 func _initialize():call_deferred("run")
 func setup(starter:String,mode:String)->State:
  var s=State.new();s.choose(starter);s.set_difficulty(mode);s.visit("lab");s.g.x=10;s.g.y=8
- ck(s.interact("training").kind=="battle","actual lab training")
+ var lesson=s.interact("training");ck(lesson.kind=="battle" and lesson.pages.size()==3 and lesson.pages[0].role=="vale" and s.g.battle.enemy.id==s.g.valePartner,"actual Vale lesson against assigned partner, with pre-battle dialogue")
  return s
 func run():
  for starter in ["AWE-001","AWE-004","AWE-007"]:
@@ -25,8 +25,8 @@ func run():
    s.action("move","Guard")
    ck(s.training_details().ready and s.g.battle.enemy.hp==health and s.g.battle.guard,"Guard opens nonviolent ending")
    var r=s.action("calibrate","complete")
-   ck(r.get("training_calibrated",false) and s.g.battle==null and s.flag("training") and s.flag("trainingCalibrated"),"actual lesson unlocks next evaluation without harming Scribbit")
-   ck(s.g.party.size()==1 and not s.g.research["AWE-010"].bound and s.g.credits==credits+10 and s.g.party[0].xp>=xp,"same award, no unearned bind")
+   ck(r.get("training_calibrated",false) and s.g.battle==null and s.flag("training") and s.flag("trainingCalibrated"),"actual lesson unlocks next evaluation without harming Vale’s partner")
+   ck(s.g.party.size()==1 and not s.g.research[s.g.valePartner].bound and s.g.credits==credits+10 and s.g.party[0].xp>=xp,"same award, no unearned bind")
    ck(not s.action("calibrate","complete").get("ok",false),"no duplicate completion")
  var q=setup("AWE-004","Standard");q.action("move","Guard");ck(q.training_details().stage==0,"out-of-order procedure isn't counted")
  q.action("move","Observe");q.action("move","Reconcile")

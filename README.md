@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.150 Alpha / THREE COMPATIBILITIES
+
+## 0.150 — Three Compatibilities
+
+After the recruit forms a partnership, Rhea and Vale walk through actual laboratory cells to their individually assigned pods. Their own partners emerge and follow them back to their stations; interrupted or existing saves reconstruct the settled scene from the original assignment without another save authority. Vale introduces the calibration in her own expressive voice and instructs the recruit against her chosen partner rather than a generic Scribbit; Observe, Reconcile and Guard still permit a harmless finish. The founder-provided Wave VI **Vale’s Calculus** accompanies every Vale encounter, while her conversational leitmotif and Rhea’s battle scoring remain separate. Interstice access is now explicitly named in both field and party menus; before clearance or at an unsafe anchor it explains the precise prerequisite rather than disappearing. The Interstice itself and its original progression, reserve, experiments and physical return are unchanged.
+
 # AWEntities: IRREGULAR — 0.149 Alpha / WITNESS CONTINUITY
 
 ## 0.149 — Witness Continuity

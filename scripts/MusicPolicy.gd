@@ -3,6 +3,7 @@ extends RefCounted
 const FINITE_CONTEXT=["vestigia_crisis", "vestigia_meridian", "vestigia_method", "vestigia_tomorrow", "vestigia_memorial", "vestigia_missing", "vestigia_staff", "vestigia_vale", "vestigia_mercer", "vestigia_june","ordinary_returned","rv_cup_of_tea","rv_hypothesis","rv_borrowed_threshold","rv_wasnt_here","rv_measurement","rv_disobedience","rv_home","rv_foreign_geometry","rv_uninvited","rv_pattern","rv_two_places","rv_master_clock","rv_reconciliation","rv_frequency","rv_truths","rv_emergency","leitmotif_vale","leitmotif_mercer","leitmotif_june","leitmotif_june_absence","leitmotif_rhea","leitmotif_rao"]
 const ONE_SHOTS=["victory","acquire","manifestation","ending","return","channel_zero_reveal","phantaxis_reveal","broadcastor_reveal"]
 const FALLBACK={
+	"vale_calculus":"rv_practice",
 	"morrowcall_soloist":"rv_dead_air","morrowcall_ensemble":"morrowcall_soloist","morrowcall_consensus":"morrowcall_ensemble",
 	"rv_ordinary_hours":"hq","rv_occupational_hazards":"hq","rv_administrative":"research",
 	"rv_alder":"alder_basin","rv_leave_behind":"alder_basin","rv_underbrush":"alder_basin","rv_object_affection":"alder_basin",
@@ -63,14 +64,15 @@ static func region(map_id:String,flags:Dictionary,has_partner:bool)->String:
 		_:return "restricted"
 static func resolve(running:bool,map_id:String,flags:Dictionary,has_partner:bool,battle,context:String="",prelude:bool=false)->String:
 	if not running:return "title"
-	if prelude and context=="rival_theme":return context
+	if prelude and context in ["rival_theme","rv_hypothesis"]:return context
 	if battle!=null:
 		if battle.kind=="morrowcall":return ["morrowcall_soloist","morrowcall_ensemble","morrowcall_consensus"][clampi(int(battle.phase)-1,0,2)]
 		if battle.get("dead_air_chapter",false):return "rv_dead_air"
 		if map_id in ["broadcast_ridge","broadcast_station"] and battle.kind=="wild":return "rv_carrier"
 		if battle.get("alder_guardian",false):return "rv_right_remain"
 		if map_id in ["alder_town","alder_habitat"]:return "rv_local_phenomena"
-		if battle.has("trainer_trial"):return "rv_practice" if str(battle.trainer_trial).begins_with("vale") else "agent"
+		if battle.kind=="training":return "vale_calculus"
+		if battle.has("trainer_trial"):return "vale_calculus" if str(battle.trainer_trial).begins_with("vale") else "agent"
 		if battle.kind=="rival" and map_id=="lab" and not prelude:return "rv_practice"
 		if map_id=="listening_gorge" and battle.kind=="wild" and not battle.trainer:return "rv_carrier"
 		if battle.enemy.id=="AWE-064" and battle.kind=="boss":return "channel_zero_battle"

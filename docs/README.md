@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.150 Alpha / THREE COMPATIBILITIES
+
+Rhea and Vale establish their original partners in a staged sequence and Vale’s instructional and optional matches use the dedicated founder-supplied battle theme.
+
 # AWEntities: IRREGULAR — 0.149 Alpha / WITNESS CONTINUITY
 
 Alder and Dead Air witness continuity, field aftermath, practical surveying apparatus and natural evidence presentation.

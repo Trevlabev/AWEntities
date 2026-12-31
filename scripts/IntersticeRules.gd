@@ -29,6 +29,14 @@ static func available(c:Dictionary,data:Dictionary,trav:Dictionary)->bool:
  # A placed postcard is a still-active physical experiment. Projection may not complete it.
  if c.get("attachmentTrial")=="placed" or c.get("recordingTrial",{}).get("stage")=="armed" or c.get("elevatorEvent",{}).get("stage")=="transit" or c.get("labIntro")=="pending":return false
  return origin_valid(c,{"map":c.map,"x":c.x,"y":c.y,"dir":c.dir},data,trav)
+static func unavailable_reason(c:Dictionary,data:Dictionary,trav:Dictionary)->String:
+ if c.get("party",[]).is_empty():return "Choose a compatibility partner first."
+ if not c.get("flags",{}).get("training",false):return "Complete Vale’s supervised lesson to prepare for projection."
+ if not c.get("flags",{}).get("deployed",false):return "Obtain field deployment clearance from Mercer in Field Operations. Then the Interstice is available from safe positions in the field."
+ if c.get("battle")!=null or c.get("directExposure",{}).get("active")!=null:return "Finish the active encounter or withdraw from the ritual before projecting."
+ if c.get("attachmentTrial")=="placed" or c.get("recordingTrial",{}).get("stage")=="armed" or c.get("elevatorEvent",{}).get("stage")=="transit" or c.get("labIntro")=="pending":return "Complete or safely leave the active field experiment before projecting."
+ if not origin_valid(c,{"map":c.map,"x":c.x,"y":c.y,"dir":c.dir},data,trav):return "Step onto an open, safe floor tile away from a doorway or occupied interaction point, then try again."
+ return "Projection is unavailable from the current relation. Your physical anchor and record are unchanged."
 static func experiment(data:Dictionary,species:String)->Dictionary:
  return data.get("interstice_experiments",{}).get(species,{})
 static func zone(data:Dictionary,species:String)->String:

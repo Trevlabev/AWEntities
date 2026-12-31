@@ -105,7 +105,7 @@ func run():
 		staff(s,"personnel-staff-one","timesheet")
 		recover_extra(s,"vestigia-packet-appointments","vestigia-vst-r01");staff(s,"personnel-staff-two","unfinished identity review")
 		look(s,"story-punchclock");look(s,"story-quality-misdirected-mail");door(s,"orientation");ck(s.complete_elevator(),"elevator");look(s,"briefing");look(s,"call");ck(s.choose_orientation_response("ground").ok,"choose grounding");look(s,"story-notice");look(s,"briefing");ck(s.resolve_orientation_debrief("witness").ok,"file June search");door(s,"lab");ck(s.complete_lab_intro(),"lab reveal")
-		look(s,entry[1]);ck(s.choose(entry[0]),"voluntary partner "+entry[0]);look(s,"training")
+		look(s,entry[1]);ck(s.save_case("user://150-before-binding-"+entry[0]+".json"),"earned lab at actual chosen pod");ck(s.choose(entry[0]),"voluntary partner "+entry[0]);look(s,"training")
 		for move in ["Observe","Reconcile","Guard"]:ck(s.action("move",move).ok,"actual practice "+move)
 		ck(s.action("calibrate","complete").get("training_calibrated",false),"nonviolent lesson")
 		test_topic(s,"training","fabula_vale_ontology",true);test_topic(s,"training","fabula_vale_care",false);test_topic(s,"training","fabula_vale_relation",false);test_topic(s,"training","fabula_vale_continuity",false)

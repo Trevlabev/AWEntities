@@ -69,3 +69,30 @@ static func roster_for(g:Dictionary,data:Dictionary,row:Dictionary)->Array:
 static func owner(b:Dictionary)->String:
  var row=profile(str(b.get("trainer_trial","")))
  return "Vale" if row.get("role","")=="vale" else "Rhea"
+
+static func claim_plan(state,role:String)->Dictionary:
+ if state.g.map!="lab" or role not in ["vale","rhea"]:return {}
+ var a=assignment(state.g,state.data)
+ if a.is_empty():return {}
+ var station="training" if role=="vale" else "rival"
+ var origin=Vector2i(-1,-1);var pod=Vector2i(-1,-1)
+ for p in state.map_data().points:
+  if p.id==station:origin=Vector2i(p.x,p.y)
+  if p.get("entity","")==a[role] and p.kind=="pod":pod=Vector2i(p.x,p.y)
+ if pod.x<0 or origin.x<0:return {}
+ var blocked=state.navigation_point_index()
+ for delta in [Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP]:
+  var target=pod+delta
+  if target==state.position() or blocked.has(target) or not state.valid_cell(target,state.map_data()) or not state.door_at(target).is_empty():continue
+  var route=state.DirectorateContinuity.walk_route(state,origin,target)
+  var back=state.DirectorateContinuity.walk_route(state,target,origin)
+  if not route.is_empty() and not back.is_empty():return {"role":role,"point":station,"species":a[role],"origin":origin,"pod":pod,"target":target,"path":route,"back":back}
+ return {}
+static func visible_partner(g:Dictionary,data:Dictionary,role:String)->String:
+ var a=assignment(g,data)
+ if a.is_empty() or role not in ["vale","rhea"]:return ""
+ var stage=0
+ for row in TRIALS:
+  if row.role==role and gate(g,row.id):stage=maxi(stage,int(row.stage))
+ var family=preload("res://scripts/EntityProgression.gd").family(data,str(a[role]))
+ return str(family.forms[mini(stage,family.forms.size()-1)]) if not family.is_empty() else str(a[role])

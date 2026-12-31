@@ -8893,5 +8893,40 @@
     },
     "auditionStatus": "Signal and playback verification; human musical audition and fidelity to original notated prompt pending.",
     "originalPreserved": true
-  }
+  },
+{
+  "key": "vale_calculus",
+  "title": "Vale's Calculus",
+  "asset": "vale_calculus.ogg",
+  "status": "RUNTIME_PREPARED",
+  "loop": {
+    "enabled": true,
+    "startSample": 24000,
+    "endSample": 8575200,
+    "startSec": 0.5,
+    "endSec": 178.65,
+    "crossfadeSamples": 24000,
+    "decodedSeamDelta": 0.002130560576915741,
+    "local99thAdjacentDelta": 0.004814099986106157,
+    "signalContinuityVerified": true,
+    "loopVerified": false,
+    "scope": "decoded seam measured; musical audition pending"
+  },
+  "runtimeDuration": 178.65,
+  "runtimeLUFS": -18.2,
+  "runtimeTruePeak": -2.7,
+  "runtimeBytes": 3915072,
+  "sha256": "5dc82714f7baf44cba970976da7c6da54b7539e997257b577d38ab04bccb52d6",
+  "source": {
+    "name": "vale-calculus.wav",
+    "driveId": "1x9AOhs7GwsKWtdV8cuggzpSSuEJg01oU",
+    "sha256": "0566c3ec6da53a4cade553248c954fc2c9956f4d114ce233cd69b8df0593a98e",
+    "bytes": 35734076,
+    "gainDb": -4.2
+  },
+  "auditionStatus": "digital signal continuity measured; human musical audition pending",
+  "originalPreserved": true,
+  "credit": "RESONANCE — GreenKappa Labs; founder-supplied Wave VI master",
+  "distribution": "Founder-authorized public AWEntities runtime inclusion only"
+}
 ]

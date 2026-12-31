@@ -2653,8 +2653,14 @@ func interact(id: String) -> Dictionary:
 			if g.party.is_empty():return note("Select a compatibility partner first.")
 			if flag("training"):
 				var lesson=witness_pages("INSTRUCTOR VALE","vale",["You noticed what changed, adjusted, and stopped when it was safe. That matters much more to me than how hard you can hit.", "Rhea is waiting at the evaluation station. Open your partner profile to see what it can do, then try a real match. If something feels wrong, tell me."]);lesson.pages[0].leitmotif_cue="rv_hypothesis";lesson.pages[0].vitalityBeat="delight";return lesson
-			if not begin_battle("AWE-010","training","Harmonic Chamber",true):return note("Recover your partner before practicing.")
-			g.battle.calibration_step=0;return {"kind":"battle"}
+			var assignment=TrainerCircuit.assignment(g,data)
+			if assignment.is_empty():return note("Select a compatibility partner first.")
+			g.starterPartner=assignment.player;g.rivalPartner=assignment.rhea;g.valePartner=assignment.vale
+			if not begin_battle(g.valePartner,"training","Harmonic Chamber",true):return note("Recover your partner before practicing.")
+			g.battle.calibration_step=0
+			var lesson=witness_pages("INSTRUCTOR VALE","vale",["Oh! You’re already listening to each other. Look, this is "+data.entities[g.valePartner].name+". I had a whole plan for choosing a partner, and then it looked right at me and I completely forgot the plan.","Now, I have a very small, entirely testable hypothesis. What if you can understand a partner’s response without having to hurt it? We’ll try it together. My partner and I will demonstrate.","Observe first. Then Reconcile. Guard if we send a response your way. You can finish the calibration without dealing any damage. Ready?"])
+			lesson.pages[0].vitalityBeat="delight";lesson.pages[0].leitmotif_cue="rv_hypothesis";lesson.pages[1].vitalityBeat="speculation";lesson.pages[2].expression="focused"
+			lesson.kind="battle";lesson.music_cue="rv_hypothesis";return lesson
 		"rival":
 			if not flag("training"):return note("RHEA: Training first.")
 			if flag("rival"):
@@ -2676,7 +2682,7 @@ func interact(id: String) -> Dictionary:
 			if g.observations.has(Reception.TOLD):opening="Remember the clock? Pressing harder would never have told us what was wrong. Try bringing that same curiosity into our match."
 			var challenge="Vale says you read the drawing and stopped without breaking it. Good. Let's see what your partner can do when I'm not holding still." if flag("trainingCalibrated") else "Let's try something different. Don't just tell your partner to win. Find out what it can do."
 			var lesson=evaluation_guidance()
-			var r=witness_pages("AGENT RHEA","rhea",[opening,"I chose "+data.entities[g.rivalPartner].name+". Vale took "+data.entities[g.valePartner].name+"; they’ve barely been apart since the compatibility test.",challenge,"Read the intent strip. A 2× affinity hit is stronger; ½× is resisted. Techniques spend PP; Guard is always available.",lesson])
+			var r=witness_pages("AGENT RHEA","rhea",[opening,"My "+data.entities[g.rivalPartner].name+" has been waiting for this. Vale took "+data.entities[g.valePartner].name+"; she’s barely stopped asking it questions.",challenge,"Read the intent strip. A 2× affinity hit is stronger; ½× is resisted. Techniques spend PP; Guard is always available.",lesson])
 			r.pages[2].manifestationBeat="competitive";r.kind="battle";r.music_cue="rival_theme";return r
 		"deploy":
 			var first=not flag("deployed")
@@ -4784,7 +4790,7 @@ func load_case(path=SAVE_PATH)->bool:
 		if b.kind=="dark_guardian" and DarkTopology.active(c) and (c.map!="dark_platform" or not DarkTopology.ready(c) or not c.darkTopology.intervention.is_empty() or b.enemy.id!="AWE-039" or not b.get("trainer",false) or c.flags.get("darkFiled",false)):return false
 		if b.has("calibration_step"):
 			var stage=b.calibration_step
-			if b.kind!="training" or c.map!="lab" or not b.get("trainer",false) or b.enemy.id!="AWE-010" or c.flags.get("training",false):return false
+			if b.kind!="training" or c.map!="lab" or not b.get("trainer",false) or b.enemy.id not in ["AWE-010",str(c.get("valePartner",""))] or c.flags.get("training",false):return false
 			if not (stage is int or stage is float) or stage!=int(stage) or stage<0 or stage>3 or int(b.get("turn",0))<int(stage):return false
 			if (stage>=1 and not b.get("observed",false)) or (stage>=2 and not b.get("synced",false)) or (stage>=3 and not b.get("guard",false)):return false
 			b.calibration_step=int(stage)

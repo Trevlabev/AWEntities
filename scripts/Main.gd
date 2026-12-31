@@ -212,6 +212,8 @@ var stick=Vector2i.ZERO
 var buffered_step=Vector2i.ZERO
 var field_transitioning=false
 var field_focus_actor:Node2D=null
+var claiming_colleagues=false
+var claimed_colleague_species:Array=[]
 var muted=false
 var battle_animating=false
 var bond_animating=false
@@ -1048,20 +1050,20 @@ func load_map():
 	for n in objects.find_children("*","Sprite2D",true,false):
 		if n.has_meta("specimen"):
 			var bound=bool(state.g.research.get(n.get_meta("specimen"),{}).get("bound",false))
-			var assigned=state.flag("rival") and str(n.get_meta("specimen")) in [str(state.g.get("rivalPartner","")),str(state.g.get("valePartner",""))]
+			var assigned=colleague_pod_claimed(str(n.get_meta("specimen")))
 			n.visible=not bound and not assigned
 			field_specimens.append(n)
 			configure_creature_pose(n,str(n.get_meta("specimen")))
 	for n in objects.find_children("*","Polygon2D",true,false):
 		if n.has_meta("pod_sensor"):
-			var assigned=state.flag("rival") and str(n.get_meta("pod_sensor")) in [str(state.g.get("rivalPartner","")),str(state.g.get("valePartner",""))]
+			var assigned=colleague_pod_claimed(str(n.get_meta("pod_sensor")))
 			n.color=Color("#748486") if assigned or state.g.research.get(n.get_meta("pod_sensor"),{}).get("bound",false) else Color("#a0e7ad")
 	for n in world.get_node("FloorDetails").find_children("*","Label",true,false):
 		if n.has_meta("specimen_status"):
 			var bound=bool(state.g.research.get(n.get_meta("specimen_status"),{}).get("bound",false))
 			var specimen=str(n.get_meta("specimen_status"))
 			var contact="RHEA / BOUND" if specimen==str(state.g.get("rivalPartner","")) else "VALE / BOUND" if specimen==str(state.g.get("valePartner","")) else ""
-			n.text=contact if state.flag("rival") and not contact.is_empty() else "RELEASED" if bound else str(n.get_meta("specimen_name"))
+			n.text=contact if colleague_pod_claimed(specimen) and not contact.is_empty() else "RELEASED" if bound else str(n.get_meta("specimen_name"))
 			n.add_theme_color_override("font_color",Color("#a8e7b0") if bound else GOLD)
 	# A real Camera2D follows committed world coordinates, with bounds.
 	var m=state.map_data();camera.limit_left=0;camera.limit_top=0;camera.limit_right=int(m.width)*24;camera.limit_bottom=int(m.height)*24
@@ -1499,20 +1501,21 @@ func refresh_field_objects():
 		if not reduced_scene_motion:animate_interstice_props(world)
 	refresh_key_environment(objects)
 	if state.g.map=="lab":
-		if state.flag("rival"):
+		if state.flag("starter"):
 			var assigned={str(state.g.get("rivalPartner","")):"RHEA / BOUND",str(state.g.get("valePartner","")):"VALE / BOUND"}
 			for specimen in objects.find_children("*","Sprite2D",true,false):
-				if specimen.has_meta("specimen") and assigned.has(str(specimen.get_meta("specimen"))):specimen.hide()
+				if specimen.has_meta("specimen") and colleague_pod_claimed(str(specimen.get_meta("specimen"))):specimen.hide()
 			for sensor in objects.find_children("*","Polygon2D",true,false):
-				if sensor.has_meta("pod_sensor") and assigned.has(str(sensor.get_meta("pod_sensor"))):sensor.color=Color("#748486")
+				if sensor.has_meta("pod_sensor") and colleague_pod_claimed(str(sensor.get_meta("pod_sensor"))):sensor.color=Color("#748486")
 			for nameplate in world.get_node("FloorDetails").find_children("*","Label",true,false):
-				if nameplate.has_meta("specimen_status") and assigned.has(str(nameplate.get_meta("specimen_status"))):
+				if nameplate.has_meta("specimen_status") and colleague_pod_claimed(str(nameplate.get_meta("specimen_status"))) and assigned.has(str(nameplate.get_meta("specimen_status"))):
 					nameplate.text=assigned[str(nameplate.get_meta("specimen_status"))];nameplate.add_theme_color_override("font_color",Color("#a8e7b0"))
+		project_colleague_partners(objects)
 		var bays=world.get_node_or_null("FloorDetails/CompatibilityArchitecture")
 		if bays:
 			var vale_sign=bays.get_node_or_null("Zone_training") as Label
 			var rhea_sign=bays.get_node_or_null("Zone_rival") as Label
-			if vale_sign:vale_sign.text="VALE / PRACTICE" if not state.TrainerCircuit.latest(state.g,"vale").is_empty() or not state.flag("training") else "VALE / RESEARCH"
+			if vale_sign:vale_sign.text="VALE / LESSON" if not state.flag("training") else "VALE / PRACTICE" if not state.TrainerCircuit.latest(state.g,"vale").is_empty() else "VALE / RESEARCH"
 			if rhea_sign:rhea_sign.text="EVALUATION" if state.flag("rival") else "RHEA / MATCH"
 	if state.g.map=="reception":
 		var actor=objects.get_node_or_null("Point_rhea-reception") as Sprite2D
@@ -2406,9 +2409,11 @@ func play_directorate_handoff(cast:Array,leaving:bool=true,focus_actor:bool=fals
 		for cell in row.path:
 			if world!=owner or not is_instance_valid(actor):break
 			var start=actor.position;var end=foot(cell);var distance=start.distance_to(end)
+			var companion=row.get("companion",null) as Sprite2D
 			var walk=actor.create_tween();walk.tween_method(func(t:float):
 				if is_instance_valid(actor):
 					actor.position=start.lerp(end,t);PoseLibrary.set_world_walk(actor,str(row.role),end-start,dist+t*distance,36.0,false)
+					if is_instance_valid(companion):companion.position=actor.position+Vector2(-14,3)
 				,0.0,1.0,maxf(.085,distance/130.0))
 			await walk.finished
 			dist+=distance
@@ -2895,7 +2900,7 @@ func use_near():
 func handle(r:Dictionary):
 	if r.is_empty():return
 	state.save_case()
-	music_context=str(r.get("music_cue",""));music_context_done=false;music_prelude=r.kind=="battle" and music_context=="rival_theme"
+	music_context=str(r.get("music_cue",""));music_context_done=false;music_prelude=r.kind=="battle" and music_context in ["rival_theme","rv_hypothesis"]
 	if music_context=="ending":play_one_shot("ending")
 	elif not music_context.is_empty():
 		# Any actual new narrative cue may interrupt a brief return transition.
@@ -3635,18 +3640,71 @@ func commit_initial_partner(id:String):
 		state.g=snapshot;state.last_message=previous;state.starter_trial=trial
 		show_panel("RECORD NOT SAVED","Your partner was not registered. Please retry.",[["RETURN",func():show_starter_contact(id)]])
 		return
-	close_panel();load_map();present_initial_bond(id)
+	close_panel();claiming_colleagues=not reduced_scene_motion and DisplayServer.get_name()!="headless";claimed_colleague_species.clear();load_map();present_initial_bond(id)
+# Both remaining compatibility assignments were committed in State.choose.
+# On an interrupted/reloaded binding scene the settled projection is restored;
+# only the first transient performance moves the human and creature sprites.
+func colleague_pod_claimed(species:String)->bool:
+	return state.flag("starter") and species in [str(state.g.get("rivalPartner","")),str(state.g.get("valePartner",""))] and (not claiming_colleagues or claimed_colleague_species.has(species))
+func colleague_sprite(objects:Node2D,role:String,species:String,at:Vector2)->Sprite2D:
+	var n=objects.get_node_or_null("ColleaguePartner_"+role) as Sprite2D
+	if n==null:
+		n=Sprite2D.new();n.name="ColleaguePartner_"+role;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;objects.add_child(n)
+	if n.get_meta("CreatureArtId","")!=species:
+		n.texture=texture(species+"-front");PoseLibrary.fit_static_world(n,27.0);configure_creature_pose(n,species)
+	n.position=at;n.visible=true;return n
+func project_colleague_partners(objects:Node2D):
+	if state.g.map!="lab":return
+	for role in ["vale","rhea"]:
+		var station="training" if role=="vale" else "rival"
+		var root=str(state.g.get("valePartner" if role=="vale" else "rivalPartner",""))
+		var actor=objects.get_node_or_null("Point_"+station) as Sprite2D
+		var existing=objects.get_node_or_null("ColleaguePartner_"+role) as Sprite2D
+		var admitted=actor!=null and actor.visible and colleague_pod_claimed(root) and (role!="rhea" or not State.DirectorateContinuity.rematch_terminal(state))
+		if not admitted:
+			if existing!=null:existing.hide()
+			continue
+		var species=state.TrainerCircuit.visible_partner(state.g,state.data,role)
+		if not species.is_empty():colleague_sprite(objects,role,species,actor.position+Vector2(-14,3))
+func present_colleague_claims():
+	if not is_instance_valid(world) or state.g.map!="lab":return
+	var owner=world;var objects=world.get_node("Objects") as Node2D
+	modal=false;busy=true
+	for role in ["rhea","vale"]:
+		if not is_instance_valid(owner) or world!=owner:break
+		var claim=state.TrainerCircuit.claim_plan(state,role)
+		if claim.is_empty():continue
+		await play_directorate_handoff([claim],false,true)
+		if not is_instance_valid(owner) or world!=owner:break
+		busy=true
+		var actor=objects.get_node_or_null("Point_"+str(claim.point)) as Sprite2D
+		if not is_instance_valid(actor):continue
+		var species=str(claim.species);claimed_colleague_species.append(species)
+		for pod_sprite in objects.find_children("*","Sprite2D",true,false):
+			if pod_sprite.get_meta("specimen","")==species:pod_sprite.hide()
+		var creature=colleague_sprite(objects,role,species,foot(claim.pod)+Vector2(0,-12))
+		var field=BondField.new();field.configure(str(state.data.entities[species].affinities[0]));field.position=creature.position+Vector2(0,-12);world.add_child(field)
+		var banner=Control.new();banner.name="ColleagueClaim_"+role;banner.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(banner);banner.size=Vector2(480,288)
+		rect(banner,Vector2(94,43),Vector2(292,36),Color("#102128ec"));banner.add_child(label(role.to_upper()+" / "+data_name(species).to_upper(),Vector2(103,53),Vector2(273,20),12,GOLD))
+		field_focus_actor=actor
+		var join=creature.create_tween().tween_property(creature,"position",actor.position+Vector2(-14,3),.55).set_trans(Tween.TRANS_SINE)
+		await join.finished
+		clear(field);clear(banner)
+		var back={"role":role,"point":claim.point,"origin":claim.target,"path":claim.back,"companion":creature}
+		await play_directorate_handoff([back],false,true);busy=true
+	field_focus_actor=null;busy=false;modal=true
+
 func present_initial_bond(id:String):
 	if not is_instance_valid(world) or not is_instance_valid(partner):return
 	var films={"AWE-001":"hybrid_whisplet","AWE-004":"hybrid_motif","AWE-007":"hybrid_facet"}
 	if films.has(id) and not state.g.party.is_empty() and str(state.g.party[0].id)==id:
 		bond_animating=true;modal=true
 		await play_story_film_wait(str(films[id]))
-		if not is_instance_valid(world) or not is_instance_valid(partner):bond_animating=false;modal=false;return
+		if not is_instance_valid(world) or not is_instance_valid(partner):claiming_colleagues=false;bond_animating=false;modal=false;return
 	var pod:Dictionary={}
 	for point in state.map_data().points:
 		if point.get("entity","")==id and str(point.kind)=="pod":pod=point;break
-	if pod.is_empty():bond_animating=false;modal=false;return
+	if pod.is_empty():claiming_colleagues=false;bond_animating=false;modal=false;return
 	bond_animating=true;modal=true;queue.clear();wanted_point={}
 	var start=foot(Vector2i(pod.x,pod.y));var target=player.position+Vector2(-12,3);partner.position=start
 	var field=BondField.new();field.configure(str(state.data.entities[id].affinities[0]));field.position=start+Vector2(0,-18);world.add_child(field)
@@ -3661,6 +3719,9 @@ func present_initial_bond(id:String):
 	await relation_motion.finished
 	if is_instance_valid(partner):set_creature_drive(partner,0.0,1.0)
 	clear(field);clear(banner)
+	if claiming_colleagues:
+		await present_colleague_claims()
+	claiming_colleagues=false;claimed_colleague_species.clear();refresh_field_objects()
 	if state.g.labIntro=="seen":
 		var end_card=Control.new();end_card.name="EpisodeTitleReveal";end_card.size=Vector2(480,288);end_card.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(end_card)
 		rect(end_card,Vector2.ZERO,Vector2(480,288),Color("#10191edb"))
@@ -4209,7 +4270,7 @@ func show_menu():
 		["INVESTIGATION", [["CASE FILE","dossier",show_journal],["RESEARCH","dossier",show_research_archive],["LOCAL MAP","dossier",show_local_map],["FIELD MANUAL","dossier",show_field_manual]]],
 		["FIELD PERSONNEL", [["PARTY","party",show_party],["FIELD KIT","bind",show_kit],["ALTERED ITEMS","protocol",show_artifacts],["EDIT RECRUIT / APPEARANCE","party",func():show_recruit_creator(false)]]],
 		["CASE MANAGEMENT", [["SAVE","dossier",save_from_terminal],["LOCAL SAVES","dossier",show_save_shelf],["TITLE","withdraw",return_to_title]]]]
-	if state.g.map==State.Interstice.MAP or state.projection_available():groups[2][1].append(["RETURN TO BODY" if state.g.map==State.Interstice.MAP else "ASTRAL PROJECTION","party",request_projection])
+	groups[2][1].append(["RETURN TO BODY" if state.g.map==State.Interstice.MAP else "INTERSTICE","party",request_projection])
 	for section in range(groups.size()):
 		var y=53+section*62;layer.add_child(label(groups[section][0],Vector2(263,y),Vector2(195,12),9,GOLD))
 		var commands=groups[section][1]
@@ -4221,6 +4282,7 @@ func show_menu():
 			decorate_command(c,"",Color("#b7cdb6"));c.set_meta("preferred_focus",section==0 and i==0)
 			if caption=="EDIT RECRUIT / APPEARANCE":c.name="EditRecruit"
 			if caption=="RESEARCH":c.name="TerminalResearchArchive";c.accessibility_name="Research Archive"
+			if caption=="INTERSTICE":c.name="TerminalInterstice";c.tooltip_text="Project to the Interstice" if state.projection_available() else State.Interstice.unavailable_reason(state.g,state.data,state.traversal_definitions)
 			layer.add_child(c)
 	layer.add_child(button("RETURN TO FIELD",Vector2(23,244),Vector2(435,23),close_panel))
 # The transport never reassigns music_key, director context, or gameplay state.
@@ -4647,7 +4709,10 @@ func request_projection():
 	if modal and (not is_instance_valid(layer) or str(layer.name) not in ["FieldTerminal","PartyRoster","ReserveRoster","Dialogue"]):return
 	var returning=state.g.map==State.Interstice.MAP
 	var first_view=not returning and not state.g.vestibule.first_visit
-	if not returning and not state.projection_available():return
+	if not returning and not state.projection_available():
+		var back=show_party if is_instance_valid(layer) and layer.name=="PartyRoster" else show_menu if is_instance_valid(layer) and layer.name=="FieldTerminal" else close_panel
+		show_panel("INTERSTICE / PROJECTION",State.Interstice.unavailable_reason(state.g,state.data,state.traversal_definitions),[["RETURN",back]])
+		return
 	var target=state.g.vestibule.projection.map if returning else State.Interstice.MAP
 	var scene_path="res://scenes/Map_"+str(target)+".tscn"
 	if not ResourceLoader.exists(scene_path):
@@ -4803,9 +4868,10 @@ func show_interstice_specimen(zone:String,sid:String,feedback:String=""):
 func show_party():
 	if not running or battle_animating or state.g.battle!=null:return
 	modal=true;new_layer();layer.name="PartyRoster";bureau_surface(layer,Vector2(12,10),Vector2(456,268),BureauTheme.AMBER,33)
-	layer.add_child(label("PERSONNEL / FIELD RELATIONS",Vector2(23,17),Vector2(207 if state.projection_available() or state.g.map==State.Interstice.MAP else 295,23),14,GOLD))
-	if state.projection_available() or state.g.map==State.Interstice.MAP:
-		var projection=button("RETURN BODY" if state.g.map==State.Interstice.MAP else "INTERSTICE",Vector2(235,20),Vector2(95,22),request_projection);projection.name="PartyProjection";layer.add_child(projection)
+	layer.add_child(label("PERSONNEL / FIELD RELATIONS",Vector2(23,17),Vector2(207,23),14,GOLD))
+	var projection=button("RETURN BODY" if state.g.map==State.Interstice.MAP else "INTERSTICE",Vector2(235,20),Vector2(95,22),request_projection);projection.name="PartyProjection"
+	projection.tooltip_text="Project to the Interstice" if state.projection_available() or state.g.map==State.Interstice.MAP else State.Interstice.unavailable_reason(state.g,state.data,state.traversal_definitions)
+	layer.add_child(projection)
 	layer.add_child(button("RESERVE  "+str(state.g.reserve.size()),Vector2(337,20),Vector2(121,22),show_reserve))
 	var party=state.g.party
 	# The assigned companion is the focal artifact, not just another row.
@@ -5892,7 +5958,7 @@ func build_battle():
 	if b.kind=="morrowcall":enemy_view.set_meta("MorrowPhase",int(b.phase))
 	battle_art(battle_layer,"incident-header",Vector2.ZERO,Vector2(480,24))
 	var header="FIELD ENCOUNTER  /  "+str(b.field).to_upper()
-	if b.kind=="training":header="SUPERVISED PRACTICE / CALIBRATION"
+	if b.kind=="training":header="VALE / SUPERVISED CALIBRATION"
 	elif b.kind=="rival":header="RHEA / PARTNER EVALUATION"
 	elif b.has("trainer_trial"):header=state.TrainerCircuit.owner(b).to_upper()+" / FIELD PRACTICE · "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
 	elif b.kind=="last_call":header="THE LAST CALL  /  CARRIER FEEDBACK"
