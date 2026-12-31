@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.149 Alpha / WITNESS CONTINUITY
+
+Alder and Dead Air witness continuity, field aftermath, practical surveying apparatus and natural evidence presentation.
+
 # AWEntities: IRREGULAR — 0.148 Alpha / INDEPENDENT PARTNERS
 
 Distinct three-way starter assignments and five authored milestone trainer battles with Rhea and Vale.

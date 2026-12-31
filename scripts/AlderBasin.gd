@@ -51,7 +51,8 @@ static func available(state,id:String)->bool:
  if not admitted(state.g):return false
  if id in Region.POINTS:return Region.available(state.g,id)
  if id=="alder-meridian-case":return state.g.map=="alder_town" and c.phase in ["investigating","surveying","resolved","closed"]
- if id in ["alder-resident","alder-theo","alder-receipt","alder-old-address","alder-current-address","alder-rhea","alder-rest"]:return true
+ if id=="alder-rhea":return c.phase in ["surveying","resolved"]
+ if id in ["alder-resident","alder-theo","alder-receipt","alder-old-address","alder-current-address","alder-rest"]:return true
  if id=="alder-marker":return c.phase in ["surveying","resolved","closed"]
  if id=="alder-guardian":return c.phase=="surveying"
  if id=="alder-habitat-log":return c.phase in ["surveying","resolved","closed"]

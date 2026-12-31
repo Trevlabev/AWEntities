@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.149 Alpha / WITNESS CONTINUITY
+
+## 0.149 — Witness Continuity
+
+Alder Basin and Broadcast Ridge respond to completed investigations. The local survey uses real woodland surveying equipment and physically marked reference stakes. The now-quiet address loses its displaced post while the unresolved foundation remains visible as evidence of the wider crisis. Lena moves between her initial contact and the ridge junction on an actual walkable route; she no longer jumps back after the comparison. Completed evidence remains readable without stale objective markers, and new contextual responses respect the actual intervention and custody outcome. Meridian’s intervention now has concrete regional stakes, without inventing a cause or overriding legitimate player choices. Six additional optional research packets attach to authored surfaces instead of floating as loose clutter. Existing native facts and save schemas are unchanged.
+
 # AWEntities: IRREGULAR — 0.148 Alpha / INDEPENDENT PARTNERS
 
 ## 0.148 — Independent Partners

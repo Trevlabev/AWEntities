@@ -5275,17 +5275,17 @@ func meridian_case_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
 		g.observations.append(record_id)
 		pages=[{"speaker":"FIELD RECORD","role":"","record_id":record_id,"text":VESTIGIA_RECORDS[record_id].text}]
 		if alder:
-			pages.append_array([ordinary_page("THEO BELL","theo","Meridian was here before you. They asked to test the old threshold. I told them Elsie hadn't agreed. They left this recorder on the verge instead.",{"expression":"concern"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","You refused a joint trial. I said we would find our own way. The case is on public land; we're measuring, not extracting anything.",{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),ordinary_page("RHEA","rhea","It's still someone's neighborhood. Theo, we should at least ask them to stop while we work. I don't want two teams changing things at once." if g.alderBasin.phase in ["investigating","surveying"] else "We finished our survey. That doesn't give Meridian permission to start testing Elsie's property. Let's keep this label with the case.",{"vitalityBeat":"concern"})])
+			pages.append_array([ordinary_page("THEO BELL","theo","Meridian was here before you. They asked to test the old threshold. I told them Elsie hadn't agreed. They left this recorder on the verge instead.",{"expression":"concern"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Your office rejected our joint trial. I said we would find our own way. The county accepted our survey proposal. You have until we file the measurements to show why the old boundary must remain untouched. I am not leaving this investigation to the Directorate alone.",{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),ordinary_page("RHEA","rhea","They’re going to submit measurements that could put someone’s house back on the wrong parcel. Theo, ask them to pause while we record the independent boundary. I don’t want Elsie waking up to a demolition notice." if g.alderBasin.phase in ["investigating","surveying"] else "We finished our survey. That doesn't give Meridian permission to start testing Elsie's property. Let's keep this label with the case.",{"vitalityBeat":"concern"})])
 		else:
 			var opening="A second Meridian kit. They really did start their own survey." if g.observations.has("vestigia-meridian-alder-label") else "That logo again. Meridian has a kit beside the old station."
 			pages.append(ordinary_page("RHEA","rhea",opening,{"vitalityBeat":"concern"}))
-			var response="The Alder unit is still paused. This is a separate receiver, on the ridge. We want the signal and its time, not names." if g.observations.has("vestigia-meridian-alder-pause") else "This receiver is independent of your station. We want the timing of the warning and a comparison of the signal. You don't have an exclusive claim to it."
+			var response="The Alder unit is still paused, as agreed. This receiver is separate. The county is asking us to restore its warning service, and tomorrow’s recording gives me very little time. I need the original signal timing, not people's names." if g.observations.has("vestigia-meridian-alder-pause") else "The county needs a functioning warning system. We're offering one. If the Directorate cannot explain this recording before tomorrow, the council will ask us to certify a replacement receiver. I need the raw timing data before that meeting."
 			pages.append_array([ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao",response,{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),ordinary_page("RHEA","rhea","Lena has the original. They can ask her before copying anything. We don't need another researcher deciding for her.")])
 	elif action=="meridian_pause" and alder and g.alderBasin.phase in ["investigating","surveying"]:
 		var pause_id="vestigia-meridian-alder-pause"
 		if g.observations.has(pause_id) or not vestigia_gate(VESTIGIA_RECORDS[pause_id],g):return {"ok":false,"message":"The monitoring request is unavailable."}
 		g.observations.append(pause_id)
-		pages=[ordinary_page("THEO BELL","theo","Anika, we need to know what changes when we move the boundary. I can't guarantee that if another instrument is recording from this close."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Very well. I'm suspending acquisition on AB-04 until your survey is complete. Don't mistake a pause for permission to shut our whole programme down.",{"vitalityBeat":"disagreement","music_cue":"vestigia_meridian"}),ordinary_page("THEO BELL","theo","The lamp's gone dark. Good. We can finish what Elsie actually asked us to do."),{"speaker":"FIELD RECORD","role":"","record_id":pause_id,"text":VESTIGIA_RECORDS[pause_id].text}]
+		pages=[ordinary_page("THEO BELL","theo","Anika, we need to know what changes when we move the boundary. I can't guarantee that if another instrument is recording from this close."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Very well. Acquisition on AB-04 is suspended until the survey is complete. I expect the original observations, not a summary with the inconvenient readings removed. If you withhold those, we will apply for a separate authorization.",{"vitalityBeat":"disagreement","music_cue":"vestigia_meridian"}),ordinary_page("THEO BELL","theo","The lamp's gone dark. Good. We can finish what Elsie actually asked us to do."),{"speaker":"FIELD RECORD","role":"","record_id":pause_id,"text":VESTIGIA_RECORDS[pause_id].text}]
 	else:return {"ok":false,"message":"Unsupported Meridian request."}
 	if not save_case(path):g=before;return {"ok":false,"message":"The previous case remains intact. The record was not filed."}
 	return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
@@ -5314,10 +5314,10 @@ func alder_offer(id:String)->Dictionary:
 			body="A handwritten household transfer receipt. Elsie gave the kettle to her sister when she moved from Orchard Lane. That is ownership evidence, not proof of where it appeared."
 			if not c.records.has("receipt"):options=[["PRESERVE THE TRANSFER RECORD","record"]]
 		"alder-old-address":
-			body="The old house has been dismantled. Its weathered front step and stone threshold remain. The same scratches appear on the kettle recovered here."
+			body="The old house has been dismantled. Its weathered front step and stone threshold remain. The same scratches appear on the kettle recovered here." if c.phase not in ["resolved","closed"] else "The front step is empty. One displaced edge of the foundation remains visible in the soil. The old address is not calling the resident’s property back, but the wider discrepancy has not vanished."
 			if not c.records.has("old_address"):options=[["RECORD THE OLD LOCATION","record"]]
 		"alder-current-address":
-			body="This address is currently occupied by Elsie. Neither the kettle's gift receipt nor the old step gives its new owner a reason to return it there."
+			body="This address is currently occupied by Elsie. Neither the kettle's gift receipt nor the old step gives its new owner a reason to return it there." if c.phase not in ["resolved","closed"] else "Elsie’s mail is arriving at the occupied house again. The local anomaly has settled; the two original survey maps remain in Theo’s records."
 			if not c.records.has("current_address"):options=[["RECORD THE CURRENT ADDRESS","record"]]
 		"alder-theo":
 			speaker="THEO BELL";role="theo"
@@ -5340,6 +5340,9 @@ func alder_offer(id:String)->Dictionary:
 		"alder-rhea":
 			speaker="AGENT RHEA";role="rhea"
 			body="The first thing I thought was that if we take it away, the kettle will stop moving. But the marker gave it something else to respond to. What if the guidance is wrong?"
+			if c.phase in ["resolved","closed"]:
+				body="It’s settled by the stake. We didn’t have to take it away to do our job." if c.disposition=="relocated" else "The immediate manifestation has been stabilized. We’ll keep monitoring this boundary even though the encounter is over."
+				if c.phase=="closed":body+=" Mercer should know why the old guidance was insufficient."
 			if c.response and not c.rhea:options=[["COMPARE PROCEDURE WITH THE EVIDENCE","challenge"]]
 		"alder-rest":
 			body="Theo's supervised field recovery kit. No new records are required. Recover your partners before approaching the orchard again."
@@ -5407,7 +5410,7 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 			if g.credits>99999980:return {"ok":false,"message":"The case cannot be filed right now."}
 			c.phase="closed";c.returned=true;c.rewarded=true;g.credits+=20
 			var outcome="The guardian remains at the verified orchard boundary." if c.disposition=="relocated" else "The guardian was stabilized during the supervised encounter; Theo will monitor the original habitat."
-			pages=[ordinary_page("ELSIE HUDSON","elsie","My sister said I ought to throw it away. But it was the first thing I bought when I got my own place. It can just be a kettle again, can't it?",{"music_cue":"alder_home"}),ordinary_page("RHEA","rhea","Yeah. I think it can.",{"expression":"relieved","vitalityBeat":"admiration"}),ordinary_page("THEO BELL","theo",outcome),ordinary_page("MERCER / FIELD RADIO","officer","Good work. Don't make a rule for every case from one kettle. Preserve the sample provenance for Venn. And let Elsie get on with her day."),ordinary_page("FIELD RECORD","","ORDINARY THINGS / FILED. Household property remains with the resident. Case reward: 20 CR. Lena has sent an independent recording with tomorrow’s date.")]
+			pages=[ordinary_page("ELSIE HUDSON","elsie","My sister said I ought to throw it away. But it was the first thing I bought when I got my own place. It can just be a kettle again, can't it?",{"music_cue":"alder_home"}),ordinary_page("RHEA","rhea","Yeah. I think it can.",{"expression":"relieved","vitalityBeat":"admiration"}),ordinary_page("THEO BELL","theo",outcome),ordinary_page("THEO BELL","theo","The old foundation still has two edges. Your mail came to the right house today, Elsie, but I’m not going to report that the whole world has corrected itself."),ordinary_page("RHEA","rhea","We can help people without pretending we know what caused this.",{"expression":"focused"}),ordinary_page("MERCER / FIELD RADIO","officer","Good work. Don't make a rule for every case from one kettle. Preserve the sample provenance for Venn. And let Elsie get on with her day."),ordinary_page("FIELD RECORD","","ORDINARY THINGS / FILED. Household property remains with the resident. Case reward: 20 CR. Lena has sent an independent recording with tomorrow’s date.")]
 		"contact":c.contact=true;text="Theo's independent technical contact is retained. No resident identifiers are included."
 	var manifestation=""
 	var witness_id="INT-07" if action_id=="record" and id=="alder-old-address" else "INT-08" if action_id=="marker" else ""
@@ -5470,7 +5473,7 @@ func chapter2_offer(id:String)->Dictionary:
 			speaker="LENA ORTIZ";role="lena"
 			body="You came. I've kept the original copy alone. The voice says tomorrow's date. There is no work scheduled."
 			if not c.consent:options=[["ASK ABOUT THE RECORDING","consent"]]
-			elif c.phase=="closed":body="I haven’t changed the original. "+("The anonymized copy is separate from it." if c.custody=="anonymized" else "The protected witness copy is safe.")+" Thanks for coming back."
+			else:body="I’ll meet you by the junction when you’ve checked all three. The paper schedule is in the kit, and the portable recording is separate from the receiver. Please don’t plug either of them in."
 		"chapter2-programme","chapter2-maintenance","chapter2-copy":
 			if not c.consent:return {"kind":"chapter2Case","id":id,"speaker":speaker,"role":role,"message":"Ask Lena for the context before touching the receiver or original recordings.","options":[]}
 			var key=id.trim_prefix("chapter2-")
@@ -5485,15 +5488,20 @@ Original evidence preserved."
 			if c.phase=="collecting" and c.consent and c.records.size()==3:
 				for o in content.comparison.options:options.append([o.label,o.id])
 			elif not c.consent or c.records.size()!=3:body="We still need the paper schedule, receiver and the independent copy."
-			else:body="A real signal. Not an inevitable future. Test the station safely."
+			elif c.phase=="verified":body="The warning may be conditional. The county has agreed to keep the old relay shut; check the independent battery near the mast before going inside."
+			elif c.phase=="manifested":body="I heard it stop halfway through the sentence. That wasn’t on either recording. I’ll keep the original safe while you work with the reference tone."
+			elif c.phase=="resolved":body="There’s no callout on the schedule now. I’m going to the custody desk to check what can be kept without exposing the worker."
+			elif c.phase=="closed":
+				body="I haven’t changed the original. "+("The anonymized copy is separate from it." if c.custody=="anonymized" else "The protected witness copy is safe.")+" The village still needs a warning system. Tell Mercer that silence isn’t the same as safety."
+				if c.relay.phase=="closed":body="The village has its own independent warnings again. I’ll compare their records with the county’s, but nobody will have to take our word for it."
 		"chapter2-marker":
-			body="Independent battery and receiver. The station's main switch supplies neither. Confirm this reference before energizing any instrument."
+			body="Independent battery and receiver. The station's main switch supplies neither. Confirm this reference before energizing any instrument." if not c.marker else "The reference remains on its own battery. The old station is not supplying it; the station path is open."
 			if not c.marker and c.phase=="verified":options=[["VERIFY INDEPENDENT POWER","marker"]]
 		"chapter2-isolate":
 			body="The old relay cutout is disconnected. No one needs to recreate its predicted failure."
 			if c.phase=="verified" and c.marker and not c.isolated:options=[["ISOLATE RELAY POWER","isolate"]]
 		"chapter2-check":
-			body="The isolated monitor can receive a new observation without energizing the old relay."
+			body="The isolated monitor can receive a new observation without energizing the old relay." if not c.independent else "The independent trace is filed. The relay remains isolated; the original recordings are unchanged."
 			if c.phase=="verified" and c.isolated and not c.independent:options=[["COMPARE LIVE RECEIVER","check"]]
 		"chapter2-receiver":
 			body="Both recordings remain preserved. The receiver is physically independent of the old relay."

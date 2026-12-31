@@ -13,7 +13,13 @@ const SURFACES={
  "vestigia-packet-return-instruments":["CrossDomainMonitoringConsole",Vector2(8,-15)],
  "vestigia-packet-qualification":["CrisisEvidenceShelf",Vector2(7,-24)],
  "vestigia-packet-regional-circular":["Point_story-quality-retired-records",Vector2(0,-15)],
- "vestigia-packet-return-record":["Point_story-caseboard",Vector2(-13,-21)]
+ "vestigia-packet-return-record":["Point_story-caseboard",Vector2(-13,-21)],
+ "vestigia-packet-site-survey":["Point_registerClue",Vector2(-11,-9)],
+ "vestigia-packet-carrier":["Point_return-radio",Vector2(10,-8)],
+ "vestigia-packet-key-record":["Point_story-keyrack",Vector2(9,-12)],
+ "research-packet-archive-fam-008":["Obstacle_1",Vector2(0,-14)],
+ "vestigia-packet-station-survey":["Point_dark-board",Vector2(14,-10)],
+ "vestigia-packet-appointment-envelope":["Point_dark-lost-bag",Vector2(9,-8)]
 }
 const RETIRED_DECOR={
  "reception":["Dressing_02","Dressing_03"], # lamp/mail duplicate active desk and shelf

@@ -55,8 +55,8 @@ static func available(state,id:String)->bool:
  if c.phase in ["idle","accepted"]:return false
  if id=="chapter2-meridian-case":return state.g.map=="broadcast_ridge" and c.consent
  match id:
-  "chapter2-lena":return not (c.phase=="collecting" and c.consent and c.records.size()==3)
-  "chapter2-compare":return c.phase=="collecting" and c.consent and c.records.size()==3
+  "chapter2-lena":return c.phase=="collecting" and not (c.consent and c.records.size()==3)
+  "chapter2-compare":return c.consent and c.records.size()==3
   "chapter2-marker":return c.phase in ["verified","manifested","resolved","closed"]
   "chapter2-isolate","chapter2-check":return c.marker
   "chapter2-tone","chapter2-refrain":return c.phase=="manifested"

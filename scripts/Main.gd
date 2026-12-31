@@ -211,6 +211,7 @@ var held=Vector2i.ZERO
 var stick=Vector2i.ZERO
 var buffered_step=Vector2i.ZERO
 var field_transitioning=false
+var field_focus_actor:Node2D=null
 var muted=false
 var battle_animating=false
 var bond_animating=false
@@ -1371,9 +1372,11 @@ func project_directorate_materials(objects:Node2D):
 				var monitor=directorate_prop(objects,"CrossDomainMonitoringConsole","cross-domain-monitor",table.position,Vector2(48,44))
 				if monitor!=null:table.hide()
 
-func project_directorate_continuity(objects:Node2D):
+func project_directorate_continuity(objects:Node2D,points:Array):
+	if state.g.map not in State.DirectorateContinuity.MAPS:
+		project_document_surfaces(objects,points)
+		return
 	var flow=State.DirectorateContinuity
-	if state.g.map not in flow.MAPS:return
 	var decor=world.get_node_or_null("FloorDetails/ArtDirection")
 	if decor!=null:
 		for id in flow.RETIRED_DECOR.get(state.g.map,[]):
@@ -1396,7 +1399,10 @@ func project_directorate_continuity(objects:Node2D):
 			if id=="certify" and (not state.flag("resolved") or state.flag("certification")):mark.hide()
 			if id=="return-june" and state.flag("darkReunited"):mark.hide()
 			if id=="return-switch" and state.g.returnSpine.dark_exit:mark.hide()
-	for p in state.field_points():
+	project_document_surfaces(objects,points)
+
+func project_document_surfaces(objects:Node2D,points:Array):
+	for p in points:
 		if not p.get("research_packet",false) or not p.has("surface"):continue
 		var sheet=objects.get_node_or_null("Point_"+p.id) as Sprite2D
 		if sheet==null:continue
@@ -1468,7 +1474,7 @@ func refresh_field_objects():
 	MaterialisDamage.restore(world,state,interference_active_id)
 	preload("res://scripts/CrisisPhysicalProps.gd").restore(world,state,interference_active_id)
 	preload("res://scripts/AlderBoundaryField.gd").restore(world,state,interference_active_id)
-	project_directorate_continuity(objects)
+	project_directorate_continuity(objects,points)
 	if not world.has_node("VitalityField") and state.g.map in ["reception","lab","alder_habitat"]:
 		var vitality=preload("res://scripts/VitalityField.gd").new()
 		world.add_child(vitality);world.move_child(vitality,objects.get_index());vitality.configure(self,world,str(state.g.map),reduced_scene_motion)
@@ -2302,7 +2308,8 @@ func _process(delta):
 	if not running or modal or battle_animating or state.g.battle!=null:return
 	if not is_instance_valid(player):return
 	var m=state.map_data()
-	camera.position=camera.position.lerp(field_camera_target(player.position),1.0 if reduced_scene_motion else minf(1,delta*10))
+	var camera_subject=field_focus_actor.position if is_instance_valid(field_focus_actor) else player.position
+	camera.position=camera.position.lerp(field_camera_target(camera_subject),1.0 if reduced_scene_motion else minf(1,delta*10))
 	if busy:return
 	if walk_active:
 		walk_idle_time+=delta
@@ -2379,7 +2386,7 @@ func analog_direction(x:float,y:float)->Vector2i:
 	if maxf(absf(x),absf(y))<.35:return Vector2i.ZERO
 	return Vector2i(signi(int(signf(x))),0) if absf(x)>=absf(y) else Vector2i(0,signi(int(signf(y))))
 
-func play_directorate_handoff(cast:Array,leaving:bool=true):
+func play_directorate_handoff(cast:Array,leaving:bool=true,focus_actor:bool=false):
 	if not is_instance_valid(world):return
 	var owner=world
 	var objects=world.get_node("Objects")
@@ -2391,6 +2398,10 @@ func play_directorate_handoff(cast:Array,leaving:bool=true):
 		var actor=objects.get_node_or_null("Point_"+str(row.point)) as Sprite2D
 		if actor==null or not actor.visible:continue
 		if not leaving and row.has("origin"):actor.position=foot(row.origin)
+		var arrival_marker=objects.get_node_or_null("Marker_"+str(row.point)) if focus_actor else null
+		if focus_actor:
+			field_focus_actor=actor
+			if arrival_marker!=null:arrival_marker.hide()
 		var dist=0.0
 		for cell in row.path:
 			if world!=owner or not is_instance_valid(actor):break
@@ -2404,6 +2415,8 @@ func play_directorate_handoff(cast:Array,leaving:bool=true):
 		if is_instance_valid(actor):
 			if leaving:actor.hide();PoseLibrary.stop_world_motion(actor)
 			else:PoseLibrary.set_world_pose(actor,str(row.role),"idle",36.0,reduced_scene_motion)
+		if is_instance_valid(arrival_marker):arrival_marker.show()
+	field_focus_actor=null
 	busy=false
 func do_step(d:Vector2i):
 	if not running or busy or modal or battle_animating:return
@@ -7426,6 +7439,9 @@ func project_alder_basin(objects:Node2D,projected:Variant=null):
 			if p.id in ["alder-theo","alder-resident"]:
 				n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 				n.scale=Vector2.ONE*minf(float(p.get("width",24))/n.texture.get_width(),float(p.get("height",34))/n.texture.get_height());n.offset=Vector2(0,-n.texture.get_height()*.5)
+			if p.id=="alder-trail-test" and not n.has_meta("ordinary_survey_equipment"):
+				var survey_art=texture("routework-survey")
+				n.texture=survey_art;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;n.scale=Vector2.ONE*minf(36.0/survey_art.get_width(),34.0/survey_art.get_height());n.offset=Vector2(0,-survey_art.get_height()*.5);n.set_meta("ordinary_survey_equipment",true)
 			if p.id=="alder-old-address":
 				var step_texture=texture("alder-empty-step" if state.g.alderBasin.phase in ["resolved","closed"] else "alder-kettle-step")
 				n.texture=step_texture;n.scale=Vector2.ONE*minf(30.0/step_texture.get_width(),20.0/step_texture.get_height());n.offset=Vector2(0,-step_texture.get_height()*.5);n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -7438,7 +7454,10 @@ func project_alder_basin(objects:Node2D,projected:Variant=null):
 						returned.position=n.position+Vector2(-22,-17);objects.add_child(returned)
 					returned.visible=true
 				elif returned!=null:returned.visible=false
-		if mark!=null:mark.visible=p.id in ids
+		if mark!=null:
+			var c=state.g.alderBasin
+			var archived={"alder-receipt":c.records.has("receipt"),"alder-old-address":c.records.has("old_address"),"alder-current-address":c.records.has("current_address"),"alder-square-report":state.g.observations.has("alder_square_report"),"alder-square-theo":state.g.observations.has("alder_square_commit"),"alder-trail-a":state.g.observations.has("alder_trail_a"),"alder-trail-b":state.g.observations.has("alder_trail_b"),"alder-trail-test":state.g.observations.has("alder_trail_commit"),"alder-marker":c.marker,"alder-rhea":c.rhea,"alder-resident":c.phase=="closed"}
+			mark.visible=p.id in ids and not archived.get(p.id,false)
 	var settled=objects.get_node_or_null("AlderSettledGuardian") as Sprite2D
 	if state.g.map=="alder_habitat" and state.g.alderBasin.disposition=="relocated":
 		if settled==null:
@@ -7486,6 +7505,7 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 func commit_alder_case(id:String,action_id:String):
 	var previous=str(state.g.map)
 	var chapter2=id.begins_with("chapter2-")
+	var lena_before=previous=="broadcast_ridge" and state.point_available("chapter2-lena")
 	var result=state.chapter2_action(id,action_id) if chapter2 else state.alder_action(id,action_id)
 	if not result.get("ok",false):show_alder_case(state.chapter2_offer(id) if chapter2 else state.alder_offer(id),str(result.get("message","Conditions changed.")));return
 	close_panel()
@@ -7501,6 +7521,12 @@ func commit_alder_case(id:String,action_id:String):
 	if previous!=state.g.map:
 		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
 	else:refresh_field_objects()
+	# The witness moves once the last independent record has actually been
+	# filed. Her destination is derived from the same native case on reload.
+	if lena_before and state.g.map=="broadcast_ridge" and not state.point_available("chapter2-lena") and state.point_available("chapter2-compare") and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		var from=Vector2i(7,17);var to=Vector2i(20,16)
+		var route=State.DirectorateContinuity.walk_route(state,from,to)
+		if not route.is_empty():await play_directorate_handoff([{"point":"chapter2-compare","role":"lena","origin":from,"path":route}],false,true)
 	refresh_hud()
 	if action_id=="memetic_read":play_action_effect("acoustica-vox-broadcast",true)
 	if action_id in ["memetic_speak_dark","memetic_verify_transcript","memetic_seal_tape","memetic_isolate_receiver"]:
@@ -7667,6 +7693,8 @@ func project_chapter2(objects:Node2D,projected:Variant=null):
 				var mic=texture("vox-microphone")
 				n.texture=mic;n.scale=Vector2.ONE*minf(float(p.get("width",42))/mic.get_width(),float(p.get("height",42))/mic.get_height());n.offset=Vector2(0,-mic.get_height()*.5)
 			n.visible=p.id in ids
+			if p.id in ["chapter2-lena","chapter2-compare"] and n!=field_focus_actor:
+				n.position=foot(Vector2i(p.x,p.y))
 			if p.id=="chapter2-meridian-case" and n.visible:project_meridian_field_case(n,false)
 			if p.id in ["chapter2-isolate","chapter2-check","chapter2-tone","chapter2-receiver","chapter2-custody","chapter2-rest"]:
 				n.modulate.a=.49 if Vector2i(p.x,p.y)==Vector2i(state.g.x,state.g.y) else 1.0
@@ -7684,7 +7712,10 @@ func project_chapter2(objects:Node2D,projected:Variant=null):
 							if is_instance_valid(n) and n.visible and not audio_suspended and not reduced_scene_motion:
 								n.texture=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front","idle",t,false)
 						,0.0,.999,1.0)
-		if mark!=null:mark.visible=p.id in ids
+		if mark!=null:
+			var c=state.g.deadAirChapter
+			var archived={"chapter2-lena":c.consent,"chapter2-programme":c.records.has("programme"),"chapter2-maintenance":c.records.has("maintenance"),"chapter2-copy":c.records.has("copy"),"chapter2-compare":c.phase!="collecting","chapter2-marker":c.marker,"chapter2-isolate":c.isolated,"chapter2-check":c.independent,"chapter2-tone":c.tone,"chapter2-custody":c.phase=="closed"}
+			mark.visible=p.id in ids and not archived.get(p.id,false)
 
 func next_chapter_scene(which:String):
 	if not state.next_chapter_available(which):close_panel();return

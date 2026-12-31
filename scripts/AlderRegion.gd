@@ -29,10 +29,15 @@ static func offer(g:Dictionary,id:String)->Dictionary:
    speaker="THEO BELL";role="theo"
    if not o.has("alder_square_report"):text="Look at the two dispatch maps on the board first. I can show you the actual road; I don’t know what the printer thinks it is."
    elif not o.has("alder_square_commit"):text="I've been surveying here for years. I know which lot that address belongs to. Both work orders came from the same county office. They're not just sending people to the wrong street. Some people are seeing the houses that the maps describe.";options=[["ASK WHERE THIS FIRST HAPPENED","region_commit"]]
+   elif g.alderBasin.phase=="closed":text="Elsie has her property and her mail again. The crews know which road to use. I’ve kept both dispatch orders, though; the second parcel edge is still in the ground."
    else:text="Elsie was the first person to report it. Orchard Lane is east of here. She'll tell you what changed before we arrived."
   "alder-square-lena":
    speaker="LENA ORTIZ";role="lena";text="I keep copies for residents when addresses and reports disagree. I've also got a recording from the county relay that shouldn't exist. I don't have enough to show you yet, but I will call if it happens again."
-   options=[["ASK WHAT THE COUNTY IS DOING","region_talk"]]
+   if g.deadAirChapter.phase=="closed":
+    text="The old relay is quiet now. I keep the original with the county records and the separate copy in my own custody. Everyone in Switchback deserves an independent warning if the gorge floods."
+    if g.deadAirChapter.relay.phase=="closed":text="The people in Switchback have their own observations of the flood warning now. I still keep both recordings; what happened to the relay matters even when the valley is quiet."
+   elif g.deadAirChapter.phase not in ["idle","accepted"]:text="I left the original at the ridge. Meet me there when you’re ready; I'm not asking the council to explain it before we've listened ourselves."
+   else:options=[["ASK WHAT THE COUNTY IS DOING","region_talk"]]
   "alder-square-rest":
    text="A sheltered public bench. Recover here without disturbing the active investigation.";options=[["RECOVER PARTY","region_rest"]]
   "alder-trail-a":
@@ -42,9 +47,9 @@ static func offer(g:Dictionary,id:String)->Dictionary:
    text="A second concrete edge sits in the undergrowth; roots emerge from a straight seam where none were planted. It agrees with the duplicated parcel map, not the old stake."
    if not o.has("alder_trail_b"):options=[["RECORD DISPLACED EDGE","region_record"]]
   "alder-trail-test":
-   if o.has("alder_trail_commit"):text="Original marker held. The displaced edge remains physical. The independently verified path to the habitat is open."
+   if o.has("alder_trail_commit"):text="Original marker held. The old orange-ribbon survey stakes identify the verified approach to the orchard. The displaced edge remains physical."
    elif o.has("alder_trail_a") and o.has("alder_trail_b"):
-    text="The old survey marker and new edge identify incompatible positions. Which should guide the field team toward the orchard?"
+    text="Theo’s survey instrument gives two incompatible positions. The old ribbon-marked stakes agree with bedrock; the new edge agrees with the duplicated parcel map. Which reference should guide the team?"
     options=[["FOLLOW THE NEW CONCRETE EDGE","region_wrong"],["USE THE ORIGINAL SURVEY STAKE","region_commit"]]
    else:text="Compare the original stake and displaced edge before choosing the route."
  return {"kind":"alderCase","id":id,"speaker":speaker,"role":role,"message":text,"options":options}
