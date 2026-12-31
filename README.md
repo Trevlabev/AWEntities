@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.155 Alpha / THE SIGNAL FOLLOWED YOU
+
+The remaining four Memetic Domain comparisons now have distinct physical instruments: register the doubled mileposts, separate the chorus and independent witness using an actual fader and optional existing vocal samples, attach the probe to a separate measurement rather than the municipal feed, and physically choose the unpredicted passage through the responding membrane. The same authoritative receipts, actual environment transformations and independent route rules remain intact. Pointer, keyboard and controller access precede separate confirmation, with no mutation on wrong or abandoned drafts.
+
+The actual post-DEAD AIR return sequence now includes a new original painterly optical witness of the unplugged receiver inside Operations, intruding Relay architecture and a distant unclassified articulated outline. Localized finite rain, illumination, material realignment and camera framing are reduced-motion safe and skip-safe; it does not alter the already committed incident or the player's custody outcome. Both the original reaction and the subsequent character stakes remain.
+
 # AWEntities: IRREGULAR — 0.154 Alpha / INDEPENDENT BEARINGS
 
 Alder Basin's naturalist now asks the recruit to physically reconstruct ownership, manifestation site and current residence using the collected object records. The woodland survey then requires plotting both real bearings on the local plan and selecting an independent reference before attesting the route. Native receipts and physical stakes remain authoritative; no wrong or abandoned puzzle changes durable state. Focus, pointer and controller access use a separate confirmation.

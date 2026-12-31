@@ -32,7 +32,7 @@ func run():
  ck(s.valid_cell(Vector2i(12,8),s.map_data()) and s.door_at(Vector2i(12,8)).is_empty(),"physical event has valid aisle anchor")
  var event=S.Interference.by_id("INT-13")
  var pages=S.Interference.pages(s,event)
- ck(pages.size()==7 and pages.any(func(p):return p.role=="rao") and pages.any(func(p):return p.role=="june"),"Meridian disagreement and June reaction shown in actual incident pages")
+ ck(pages.size()==9 and pages.any(func(p):return p.get("crisis_sequence","")=="relay_return") and pages.any(func(p):return p.role=="rao") and pages.any(func(p):return p.role=="june"),"Meridian disagreement and June reaction shown in actual incident pages")
  ck(s.save_case("user://relay13-warning-pending.json"),"earned pending witness fixture")
  app.finish_interference(event)
  await process_frame

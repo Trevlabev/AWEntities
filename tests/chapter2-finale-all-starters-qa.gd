@@ -115,6 +115,6 @@ func run():
   var result=act(s,"chapter2-relay-return","relay_return",path)
   ck(result.get("manifestation","")=="INT-13" and s.g.map=="operations","actual crisis return for "+family)
   var pages=S.Interference.pages(s,S.Interference.by_id("INT-13"))
-  ck(pages.size()==7 and (pages[0].text.contains("disconnected") if decision=="relay_quiet" else pages[0].text.contains("upper warning")),"dialogue acknowledges disposition "+family)
+  ck(pages.size()==9 and pages.any(func(p):return p.get("crisis_sequence","")=="relay_return") and (pages[0].text.contains("disconnected") if decision=="relay_quiet" else pages[0].text.contains("upper warning")),"dialogue acknowledges disposition "+family)
   ck(s.interference_acknowledge("INT-13",path),"actual post-return acknowledgment")
  print("CHAPTER II FINALE ",checks-fails,"/",checks);quit(int(fails>0))

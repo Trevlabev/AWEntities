@@ -103,6 +103,9 @@ static func pages(state,event:Dictionary)->Array:
    if who=="Rao" and state.g.observations.has("vestigia-meridian-alder-pause"):
     text="We honored your pause request in Alder Basin. Our independent clock recorded the containment alarm anyway. I'm not shutting that clock down. The original observation belongs to more than one institution."
   output.append({"speaker":speaker,"role":role,"expression":expression,"vitalityBeat":beat,"manifestationBeat":str(line.get("manifestationBeat","")),"pose":"talk","text":text,"humanityScene":"INTERFERENCE_"+event.id})
+  if event.id=="INT-13" and who=="Vale" and text.begins_with("That is the receiver"):
+   output.append({"speaker":"FIELD RECORD","role":"","text":"The receiver stands unplugged in the Operations hall. Beyond the glass, a plated outline resolves inside the rain.","crisis_sequence":"relay_return","music_cue":"vestigia_crisis"})
+   output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"There! That outline again. In the first recording it was on the other side of the window. Now the whole station is standing behind our desks. Mercer, we've got to stop assuming a closed door keeps us safe."})
   if event.id=="INT-10" and who=="June":
    output.append({"speaker":"FIELD RECORD","role":"","text":"The emergency optical relay briefly captures an immense articulated form inside the overlapping geometry.","crisis_sequence":"primordial_hint","music_cue":"vestigia_crisis"})
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"That wasn't part of the building. Did you see the plates turn? Freeze the frame. I need the separate camera recording, not the one from the terminal."})

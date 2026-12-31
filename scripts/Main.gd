@@ -7606,6 +7606,24 @@ func show_memetic_workbench(offer:Dictionary,mode:String):
 func focus_memetic_workbench(tool:Control):
 	if is_instance_valid(tool) and is_instance_valid(layer) and layer.is_ancestor_of(tool):tool.grab_focus()
 
+func show_memetic_intervention(offer:Dictionary,mode:String,feedback:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="MemeticInterventionCase"
+	var id=str(offer.id);var row=State.DeadAirChapter.Domain.spec_for_point(id)
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("DEAD AIR / "+str(row.title).to_upper(),Vector2(19,17),Vector2(440,18),13,GOLD))
+	var assets={ "approach":["decor-survey-sign","decor-survey-sign"], "assembly":["vox-microphone","awe-platform-bench"], "threshold":["vox-copper-terminal","vox-receiver-rack"], "interior":["vox-fold-dormant","vox-fold-open"] }[mode]
+	var sources:Array[Texture2D]=[texture(assets[0]),texture(assets[1])]
+	var tool=preload("res://scripts/MemeticInterventionDesk.gd").new();tool.name="MemeticInterventionDesk";tool.configure(mode,sources);tool.position=Vector2(19,48);tool.size=Vector2(442,164);layer.add_child(tool)
+	var instruction={"approach":"Register the two plates, then choose the original measured route.","assembly":"Lower the chorus fader and retain the separate testimony without erasing the other.","threshold":"Keep the municipal feed disconnected. Attach the probe to a separate source.","interior":"Trace a passage through the membrane that responds to the independent record."}[mode]
+	var hint=label(feedback if not feedback.is_empty() else instruction,Vector2(21,218),Vector2(440,27),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(121 if mode=="assembly" else 141,23),close_panel))
+	if mode=="assembly":
+		tool.configure_audio(effects_volume_db,audio_suspended)
+		var listen=button("LISTEN",Vector2(149,249),Vector2(114,23),tool.audition);listen.name="AuditionMemeticChannels";listen.tooltip_text="Play the two independent nonverbal vocal samples with the current fader level.";listen.disabled=effects_volume_db<=-60;layer.add_child(listen);listen.focus_neighbor_top=tool.get_path();tool.request_audition_focus.connect(func():if not listen.disabled:listen.grab_focus())
+	var apply=button("CONFIRM RELATION",Vector2(270 if mode=="assembly" else 184,249),Vector2(187 if mode=="assembly" else 273,23),tool.confirm);apply.name="MemeticInterventionConfirm";apply.disabled=true;layer.add_child(apply)
+	tool.ready_changed.connect(func(ready):apply.disabled=not ready);tool.request_attestation_focus.connect(apply.grab_focus)
+	tool.operated.connect(func(action):commit_alder_case(id,action))
+	call_deferred("focus_memetic_workbench",tool)
 func show_alder_evidence(offer:Dictionary):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlderEvidenceCase"
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
@@ -7642,6 +7660,10 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 	if str(offer.id)=="alder-trail-test" and offer.get("options",[]).any(func(o):return str(o[1])=="region_commit"):
 		show_alder_survey(offer,feedback);return
 	var chapter2=str(offer.id).begins_with("chapter2-")
+	if chapter2 and offer.get("options",[]).any(func(o):return str(o[1])=="memetic_commit"):
+		var row=State.DeadAirChapter.Domain.spec_for_point(str(offer.id))
+		if str(row.get("id","")) in ["approach","assembly","threshold","interior"]:
+			show_memetic_intervention(offer,str(row.id),feedback);return
 	var memetic_mode=preload("res://scripts/MemeticWorkbench.gd").mode_for(offer.get("options",[]),str(offer.id)) if chapter2 else ""
 	if not memetic_mode.is_empty() and feedback.is_empty():
 		show_memetic_workbench(offer,memetic_mode);return

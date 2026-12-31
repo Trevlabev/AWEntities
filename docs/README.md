@@ -1,3 +1,7 @@
+# AWEntities — 0.155 Alpha / THE SIGNAL FOLLOWED YOU
+
+Four physical Memetic interventions, independent vocal fader and earned optical return witness.
+
 # AWEntities — 0.154 Alpha / INDEPENDENT BEARINGS
 
 Interactive Alder evidence table, woodland survey, mandatory characterization scene.

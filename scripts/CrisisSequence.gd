@@ -5,6 +5,7 @@ extends Control
 const ThemeRef=preload("res://scripts/BureauTheme.gd")
 const WindowEffect=preload("res://scripts/CrisisWindow.gdshader")
 const OfficeEffect=preload("res://scripts/OfficeReveal.gdshader")
+const RelayReturnEffect=preload("res://scripts/RelayReturnWitness.gdshader")
 const Trace=preload("res://scripts/ManifestationPerformance.gd")
 const PLATE="res://assets/cinematic/illustrations/cross-domain-divergence.webp"
 const MONITOR="res://assets/world/dressing/cross-domain-monitor.png"
@@ -159,6 +160,19 @@ func configure(which:String,subject:String,reduced:bool):
    block(Vector2(9,197),Vector2(462,19),Color("#10171be2"))
    status_text=text_box("Compare the foundation with fixed survey coordinates…",Vector2(14,199),Vector2(450,17),12,PAPER)
    result_note=card(Vector2(13,219),Vector2(454,34),"FIELD OBSERVATION","The guardian responds to a stable boundary.",GOLD)
+  "relay_return":
+   # The receiver has already physically replaced a terminal in Operations.
+   # This original close view is an optical witness, not an additional event.
+   bridge=art("res://assets/cinematic/illustrations/crisis-relay-return.webp",Vector2.ZERO,Vector2(480,270))
+   bridge.name="RelayReturnOpticalPlate"
+   shader_material=ShaderMaterial.new();shader_material.shader=RelayReturnEffect;shader_material.set_shader_parameter("reduced",reduced);bridge.material=shader_material
+   block(Vector2.ZERO,Vector2(480,19),Color("#101719d9"))
+   text_box("DIRECTORATE / OPERATIONS OPTICAL RELAY",Vector2(10,4),Vector2(458,14),10,GOLD)
+   left_note=card(Vector2(10,215),Vector2(216,37),"PHYSICAL RECEIVER","NO CABLE CONNECTED",GOLD)
+   right_note=card(Vector2(254,215),Vector2(216,37),"DISTANT STRUCTURE","SAME OPTICAL OUTLINE?",COOL)
+   result_note=Control.new();result_note.position=Vector2(10,196);result_note.size=Vector2(460,17);result_note.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(result_note)
+   block(Vector2.ZERO,Vector2(460,16),Color("#101719e6"),result_note)
+   text_box("ORIGINAL MATERIAL AND INDEPENDENT FIELD RECORD BOTH PRESENT",Vector2(5,2),Vector2(450,13),9,PAPER,result_note)
   "time":
    var backdrop=art("res://assets/cinematic/illustrations/crisis-record-printer.webp",Vector2(0,0),Vector2(480,270));backdrop.modulate=Color(.58,.58,.60,1)
    block(Vector2.ZERO,Vector2(480,24),Color("#101719f4"))
@@ -179,17 +193,20 @@ func configure(which:String,subject:String,reduced:bool):
  else:
   set_phase(0.0)
   movement=create_tween()
-  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 6.2 if stage in ["primordial","primordial_hint"] else 4.6).set_trans(Tween.TRANS_LINEAR)
+  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 6.2 if stage in ["primordial","primordial_hint","relay_return"] else 4.6).set_trans(Tween.TRANS_LINEAR)
   movement.tween_callback(finish_now)
 
 func set_phase(v:float):
  phase=clampf(v,0.0,1.0)
  if shader_material!=null:shader_material.set_shader_parameter("progress",phase)
+ if stage=="relay_return" and is_instance_valid(bridge):
+  var scale_now=1.0 if reduction else lerpf(1.065,1.0,smoothstep(0.0,1.0,phase))
+  bridge.scale=Vector2.ONE*scale_now;bridge.position=Vector2(480,270)*(1.0-scale_now)*Vector2(.72,.36)
  if is_instance_valid(primordial_reveal):
   primordial_reveal.modulate.a=smoothstep(.11,.42,phase) if stage=="primordial_hint" else smoothstep(.14,.62,phase)
- if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage in ["independent","retained","primordial","primordial_hint"] else smoothstep(.0,.19,phase)
- if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage in ["independent","retained","primordial","primordial_hint"] else smoothstep(.45,.69,phase)
- if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage in ["independent","retained","primordial","primordial_hint"] else smoothstep(.71,.92,phase)
+ if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage in ["independent","retained","primordial","primordial_hint","relay_return"] else smoothstep(.0,.19,phase)
+ if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage in ["independent","retained","primordial","primordial_hint","relay_return"] else smoothstep(.45,.69,phase)
+ if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage in ["independent","retained","primordial","primordial_hint","relay_return"] else smoothstep(.71,.92,phase)
  if is_instance_valid(status_text):
   if phase>.68:status_text.text="Original record preserved. Do not correct the date." if stage=="time" else "Boundary stable. Observe before acting." if stage=="office" else "Both readings retained. Do not discard the disagreement."
   elif phase>.29:status_text.text="Compared with present date…" if stage=="time" else "Second reading persists. Rechecking…"
