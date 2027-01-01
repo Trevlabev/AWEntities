@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.162 Alpha / INDEPENDENT READINGS
+
+Eight one-time animated cast introductions using canonical artwork, an actual Meridian introduction, interactive independent crisis photographs, a named and physically staged Ordinary Hours witness, removal of completed field paperwork, and bounded Morrowcall animation resources. [Production qualification](production/0.162-INDEPENDENT-READINGS.md).
+
 # AWEntities: IRREGULAR — 0.161 Alpha / COHERENT WITNESSES
 
 A connected post-June narrative through Ordinary Hours, Alder Basin and DEAD AIR; chapter arrivals with Rhea physically present, consequential plotted survey, six field traits, stronger Morrowcall reward, contextual dialogue performance, and safe byte-identical pack compaction. Actual native qualification and the remaining human/device acceptance gates are documented in [0.161 production qualification](production/0.161-COHERENT-WITNESSES.md).

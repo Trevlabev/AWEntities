@@ -21,6 +21,12 @@ func has_motion(id:String,side:String,action:String)->bool:
  var a=action_record(id,side,action)
  return not a.is_empty() and ResourceLoader.exists(str(a.path))
 func cached_sheets()->int:return sheets.size()
+# Cinematic gesture phases are normalized independently of their duration.
+# Convert to real atlas time, not "one second" for every authored action.
+func progress_seconds(id:String,side:String,action:String,progress:float)->float:
+ var a=action_record(id,side,action)
+ if a.is_empty():return clampf(progress,0.0,.9999)
+ return clampf(progress,0.0,.9999)*float(a.frames)/maxf(.001,float(a.fps))
 func frame_index(id:String,side:String,action:String,elapsed:float,reduced=false)->int:
  return frame_index_for_record(action_record(id,side,action),elapsed,reduced)
 static func frame_index_for_record(a:Dictionary,elapsed:float,reduced=false)->int:

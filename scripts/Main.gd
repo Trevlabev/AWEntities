@@ -411,6 +411,8 @@ func image(parent:Control,im:Texture2D,p:Vector2,s:Vector2,cover=false)->Texture
 	node.texture=im;parent.add_child(node);node.position=p;node.size=s
 	return node
 func show_title():
+	cancel_cast_intro()
+	morrow_visual.reset()
 	stop_soundtrack_preview()
 	if state.conduit!=null:state.conduit.pause()
 	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
@@ -739,6 +741,7 @@ func cancel_opening():
 	if is_instance_valid(field_signal):clear(field_signal);field_signal=null
 	if is_instance_valid(opening_clock):opening_clock.modulate=Color.WHITE;opening_clock=null
 func begin_opening():
+	cast_intro_seen_session.clear()
 	if not media_ready or opening_index>=0:return
 	clear(title_layer);title_layer=null;running=false;state.new_case();state.set_difficulty(new_case_mode)
 	opening_shots=JSON.parse_string(FileAccess.get_file_as_string("res://data/opening.json"))
@@ -860,6 +863,7 @@ func opening_next():
 	advance_opening()
 func render_field_stage():
 	if field_stage<0:return
+	if field_stage==0 and try_cast_intro("officer",render_field_stage,false):return
 	opening_epoch+=1
 	if opening_motion and opening_motion.is_valid():opening_motion.kill()
 	if field_text_motion and field_text_motion.is_valid():field_text_motion.kill()
@@ -949,6 +953,9 @@ var interference_active_id=""
 var interference_duck=false
 var interference_tween:Tween
 func start_case():
+	cast_intro_seen_session.clear()
+	ordinary_employee_arrival_seen=false
+	morrow_visual.reset()
 	if not media_ready:return
 	if is_instance_valid(entity_voice):entity_voice.stop()
 	interference_active_id="";interference_duck=false;interference_tween=null
@@ -2485,6 +2492,9 @@ func do_step(d:Vector2i):
 			var curtain=ColorRect.new();curtain.name="SectorTransition";curtain.color=Color("#10191e");curtain.size=Vector2(480,288);curtain.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(curtain)
 			var fade=curtain.create_tween();fade.tween_property(curtain,"modulate:a",0.0,.18).from(1.0);await fade.finished;curtain.queue_free()
 			busy=false;field_transitioning=false
+		if prev_map=="orientation" and state.g.map=="reception" and state.g.ordinaryHours.phase=="resolved" and not ordinary_employee_arrival_seen:
+			ordinary_employee_arrival_seen=true
+			if not reduced_scene_motion and DisplayServer.get_name()!="headless":await play_ordinary_employee_arrival()
 		if first_directorate_arrival and not reduced_scene_motion and DisplayServer.get_name()!="headless":
 			var arrival=State.DirectorateContinuity.arrival(state,str(prev_map))
 			if not arrival.is_empty():await play_directorate_handoff(arrival,false)
@@ -2558,6 +2568,11 @@ func trace_node_at(pos:Vector2)->String:
 		if Rect2(Vector2.ZERO,item.size).has_point(local):return str(item.get_meta("trace_node"))
 	return ""
 func _input(event:InputEvent):
+	if is_instance_valid(cast_intro_layer):
+		if (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_SPACE,KEY_ENTER,KEY_E]) or (event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]):
+			get_viewport().set_input_as_handled();finish_cast_intro();return
+		if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			get_viewport().set_input_as_handled();return
 	if chapter2_reveal_finish.is_valid() and is_instance_valid(layer) and layer.name=="RefrainWitness":
 		if (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_SPACE,KEY_ENTER]) or (event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]):
 			get_viewport().set_input_as_handled();chapter2_reveal_finish.call();return
@@ -3407,6 +3422,7 @@ func finish_elevator(skip:bool=false):
 	if state.complete_elevator():state.save_case()
 	elevator_animating=false;close_panel();refresh_hud()
 func show_registration():
+	if try_cast_intro("officer",show_registration):return
 	show_recruit_creator(true)
 func show_recruit_creator(registering:bool=false):
 	if state.g.battle!=null or state.elevator_in_transit() or not running:return
@@ -4031,6 +4047,7 @@ func dialogue_role(page:Dictionary,fallback:String="")->String:
 	if speaker=="NOOR" or role=="noor":return "occupant"
 	return role
 func dialogue_profile(role:String)->Dictionary:
+	if role=="maren":return State.OrdinaryHours.EMPLOYEE_PROFILE
 	if DirectorateStaff.is_staff(role):return DirectorateStaff.profile(role)
 	if role=="recruit":return state.recruit_appearance()
 	return {}
@@ -4314,15 +4331,93 @@ func set_recorded_training_hold(hold:bool):
 	if not is_instance_valid(world):return
 	var field=world.get_node_or_null("Objects/AttendanceCaseField")
 	if is_instance_valid(field):field.set_pre_record(hold)
+# Native equivalents of the Rhea evaluation graphic: shared institutional
+# typography, a sweeping diagonal panel and full canonical character portrait.
+# The player's next line is retained verbatim and never consumed by the card.
+var cast_intro_layer:Control
+var cast_intro_motion:Tween
+var cast_intro_done:Callable
+var cast_intro_role:String=""
+var cast_intro_persist:bool=true
+var cast_intro_previous_modal:bool=false
+var cast_intro_seen_session:Array=[]
+func cancel_cast_intro():
+	if cast_intro_motion and cast_intro_motion.is_valid():cast_intro_motion.kill()
+	if is_instance_valid(cast_intro_layer):clear(cast_intro_layer)
+	cast_intro_layer=null;cast_intro_role="";cast_intro_done=Callable()
+func try_cast_intro(role:String,done:Callable,persist:bool=true)->bool:
+	# Headless native qualification does not interrupt dialogue for cinematic
+	# playback, just as the existing Rhea film does. Rendered web/desktop do.
+	if DisplayServer.get_name()=="headless" or not state.cast_intro_available(role) or role in cast_intro_seen_session:return false
+	return show_cast_intro(role,done,persist)
+func show_cast_intro(role:String,done:Callable,persist:bool=true)->bool:
+	if not state.cast_intro_available(role) or is_instance_valid(cast_intro_layer):return false
+	var card=State.CastIntroductions.profile(role)
+	var face=speaker_portrait(role)
+	if role=="vale":
+		var delighted="res://assets/vitality/expressions/vale-delight.webp"
+		if ResourceLoader.exists(delighted):face=load(delighted)
+	if card.is_empty() or face==null:return false
+	cast_intro_previous_modal=modal;modal=true;queue.clear();wanted_point={};held=Vector2i.ZERO;stick=Vector2i.ZERO
+	cast_intro_role=role;cast_intro_done=done;cast_intro_persist=persist
+	request_character_reprise(str(card.get("cue","")))
+	cast_intro_layer=Control.new();cast_intro_layer.name="CastIntroduction";cast_intro_layer.size=Vector2(480,288);cast_intro_layer.clip_contents=true;cast_intro_layer.mouse_filter=Control.MOUSE_FILTER_STOP
+	screen.add_child(cast_intro_layer);cast_intro_layer.z_index=70
+	var accent=Color(str(card.accent));var shell=cast_intro_layer
+	rect(shell,Vector2.ZERO,Vector2(480,288),Color("#09151b"))
+	var bg_path="res://assets/cinematic/"+str(card.background)
+	if ResourceLoader.exists(bg_path):
+		var scene=image(shell,load(bg_path),Vector2.ZERO,Vector2(480,288),true);scene.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;scene.modulate=Color("#536266")
+	rect(shell,Vector2.ZERO,Vector2(480,288),Color("#07131c87"))
+	var swipe=Polygon2D.new();swipe.name="CastDiagonal";swipe.polygon=PackedVector2Array([Vector2(178,0),Vector2(480,0),Vector2(480,288),Vector2(248,288)]);swipe.color=accent;shell.add_child(swipe)
+	var edge=Line2D.new();edge.points=PackedVector2Array([Vector2(178,0),Vector2(248,288)]);edge.width=1.4;edge.default_color=GOLD;swipe.add_child(edge)
+	# One thin radial tick ring recalls the original animated Rhea motif.
+	var ring=Line2D.new();ring.width=.65;ring.default_color=Color(GOLD,.48)
+	var pts=PackedVector2Array()
+	for n in range(49):pts.append(Vector2(270,141)+Vector2.from_angle(float(n)*TAU/48.0)*112.0)
+	ring.points=pts;swipe.add_child(ring)
+	var portrait=image(shell,face,Vector2(221,0),Vector2(259,288),true);portrait.name="CastPortrait";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;portrait.clip_contents=true
+	var slate=Control.new();slate.name="CastIdentityBlock";slate.size=Vector2(305,288);slate.mouse_filter=Control.MOUSE_FILTER_IGNORE;shell.add_child(slate)
+	rect(slate,Vector2(0,62),Vector2(250,188),Color("#08141cf1"))
+	rect(slate,Vector2(0,62),Vector2(250,2),accent)
+	var title=label(str(card.title),Vector2(15,72),Vector2(236,20),10,GOLD);slate.add_child(title)
+	var name=label(str(card.name),Vector2(14,91),Vector2(237,48),31,PAPER);name.name="CastName";slate.add_child(name)
+	rect(slate,Vector2(16,140),Vector2(204,1),Color(accent,.9))
+	var description=label(str(card.description),Vector2(16,146),Vector2(219,48),10,PAPER);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;description.name="CastDescription";slate.add_child(description)
+	var quote=label("“"+str(card.quote)+"”",Vector2(16,198),Vector2(221,45),12,Color("#e3cca0"));quote.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;quote.name="CastQuote";slate.add_child(quote)
+	var classification="EXTERNAL CONTACT / MERIDIAN" if role in ["rao","soren"] else "FIELD CONTACT / STILLWATER" if role in ["mara","theo","lena"] else "DIRECTORATE / PERSONNEL FILE"
+	var ident=label(classification,Vector2(16,15),Vector2(245,16),9,Color("#d0c8ad"));shell.add_child(ident)
+	var proceed=button("CONTINUE",Vector2(16,260),Vector2(167,22),finish_cast_intro);proceed.name="ContinueCastIntro";shell.add_child(proceed);proceed.call_deferred("grab_focus")
+	if not reduced_scene_motion:
+		cast_intro_motion=create_tween().set_parallel(true)
+		cast_intro_motion.tween_property(swipe,"position",Vector2.ZERO,.48).from(Vector2(305,0)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		cast_intro_motion.tween_property(portrait,"position",Vector2(221,0),.54).from(Vector2(482,0)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		cast_intro_motion.tween_property(slate,"position",Vector2.ZERO,.37).from(Vector2(-256,0)).set_delay(.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		cast_intro_motion.tween_property(description,"modulate:a",1.0,.22).from(0.0).set_delay(.59)
+		cast_intro_motion.tween_property(quote,"modulate:a",1.0,.24).from(0.0).set_delay(.73)
+	return true
+func finish_cast_intro():
+	if not is_instance_valid(cast_intro_layer):return
+	var who=cast_intro_role;var done=cast_intro_done;var persist=cast_intro_persist
+	var prior_modal=cast_intro_previous_modal
+	cast_intro_seen_session.append(who);cancel_cast_intro()
+	state.acknowledge_cast_intro(who,persist)
+	modal=prior_modal
+	if done.is_valid():done.call()
+
 func advance_page():
 	if page_queue.is_empty():
 		if panel_done.is_valid():panel_done.call()
 		else:close_panel()
 		return
 	var p=page_queue.pop_front()
-	set_recorded_training_hold(bool(p.get("pre_breach",false)))
+	var role=dialogue_role(p)
 	request_narrative_music(str(p.get("music_cue","")))
 	if not p.has("music_cue"):request_character_reprise(str(p.get("leitmotif_cue","")))
+	if not p.has("crisis_sequence") and try_cast_intro(role,func():present_dialogue_page(p)):return
+	present_dialogue_page(p)
+func present_dialogue_page(p:Dictionary):
+	set_recorded_training_hold(bool(p.get("pre_breach",false)))
 	if p.has("crisis_sequence"):
 		show_crisis_page(p);return
 	if p.has("record_id") and not state.institutional_record(str(p.record_id)).is_empty():
@@ -5809,6 +5904,8 @@ func kinesis_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:
 	var action=String({"strike":"attack","recoil":"hit","focus":"charge","guard":"guard","bind_reaction":"bind_reaction","victory":"victory","collapse":"collapse"}.get(kind,""))
 	if action.is_empty() or not set_kinesis_frame(view,action,0.0):return false
 	var home=view.position
+	var actor_id=str(view.get_meta("CreatureArtId",""))
+	var side="front" if view==enemy_view else "back"
 	var duration=.82 if kind=="strike" else .54 if kind=="recoil" else .52 if kind in ["focus","guard"] else .86
 	var t=create_tween()
 	t.tween_method(func(progress:float):
@@ -5821,7 +5918,8 @@ func kinesis_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:
 		elif kind=="recoil":
 			if progress>.60:stage_action="recovery";phase=(progress-.60)/.40
 			else:phase=progress/.60
-		if not set_kinesis_frame(view,stage_action,minf(.999,phase)):set_kinesis_frame(view,action,minf(.999,progress))
+		if not set_kinesis_frame(view,stage_action,kinesis_motion.progress_seconds(actor_id,side,stage_action,phase)):
+			set_kinesis_frame(view,action,kinesis_motion.progress_seconds(actor_id,side,action,progress))
 		var reach=0.0
 		if kind=="strike":reach=sin(progress*PI)*direction*18.0
 		elif kind=="recoil":reach=sin(progress*PI)*direction*8.0
@@ -6176,6 +6274,7 @@ func build_battle():
 	battle_controls=null
 	var b=state.g.battle
 	if b==null:finish_battle();return
+	if b.kind!="morrowcall":morrow_visual.reset()
 	var p=state.g.party[int(state.g.active)];var e=b.enemy
 	var location_art=str(art_profiles.get(state.g.map,{}).get("battle",""))
 	var arena_path="res://assets/encounter/arenas/battle-"+location_art+".webp"
@@ -6993,14 +7092,14 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		if r.get("won",false) and not r.get("bound",false):play_entity_voice(str(p.id),"victory")
 		elif r.get("lost",false):play_entity_voice(str(p.id),"defeat")
 		if not reduced_scene_motion and r.get("won",false) and not r.get("bound",false):
-			if kinesis_motion.has_motion(str(enemy_view.get_meta("CreatureArtId","")),"front","collapse"):await actor_gesture(enemy_view,"collapse",1.0)
+			if str(b.kind)=="morrowcall" or kinesis_motion.has_motion(str(enemy_view.get_meta("CreatureArtId","")),"front","collapse"):await actor_gesture(enemy_view,"collapse",1.0)
 			if kinesis_motion.has_motion(str(ally_view.get_meta("CreatureArtId","")),"back","victory"):await actor_gesture(ally_view,"victory",1.0)
 		elif not reduced_scene_motion and r.get("lost",false) and kinesis_motion.has_motion(str(ally_view.get_meta("CreatureArtId","")),"back","collapse"):await actor_gesture(ally_view,"collapse",-1.0)
 		finish_battle(r,enemy_id,kind)
 		if r.get("won",false) and not r.get("bound",false):play_one_shot("victory")
 	else:build_battle()
 func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
-	clear(battle_layer);battle_layer=null;battle_controls=null;kinesis_motion.reset();modal=false;if shown_map!=state.g.map:load_map()
+	clear(battle_layer);battle_layer=null;battle_controls=null;kinesis_motion.reset();morrow_visual.reset();modal=false;if shown_map!=state.g.map:load_map()
 	# Show the committed field outcome immediately, even behind the result sheet.
 	if is_instance_valid(world):
 		var objects=world.get_node("Objects")
@@ -7205,7 +7304,9 @@ func interact_world(point:String):
 		if vitality:vitality.cue_paper()
 	if point.begins_with("interference:"):
 		var e=Interference.inspect_event(state)
-		if not e.is_empty() and point=="interference:"+e.id:show_panel(e.title.to_upper(),e.record+"\n\n"+e.ecology,[["RETURN",close_panel]])
+		if not e.is_empty() and point=="interference:"+e.id:
+			if e.id=="INT-10" and not state.crisis_comparison_offer().is_empty():show_crisis_comparison(close_panel)
+			else:show_panel(e.title.to_upper(),e.record+"\n\n"+e.ecology,[["RETURN",close_panel]])
 		return
 	if field_study_offer(point):
 		show_field_reading(point);return
@@ -7367,6 +7468,7 @@ func show_episode_pages():
 	var pages=EpisodeConclusion.pages(state)
 	if pages.is_empty():close_panel();return
 	show_pages(pages,play_episode_coda)
+var ordinary_employee_arrival_seen=false
 var after_return_bleed=false
 var episode_conclusion_presenting=false
 func play_episode_coda():
@@ -7679,6 +7781,37 @@ func refresh_research_packets(objects:Node,projected:Variant=null):
 
 
 # INTERSTITIUM: physical, state-projected interaction anchors; no map replacement.
+func set_ordinary_employee_pose(actor:Sprite2D,direction:String="down",action:String="idle",elapsed:float=0.0):
+	var profile=State.OrdinaryHours.EMPLOYEE_PROFILE
+	var frame=KinesisActors.recruit_frame(int(profile.base),direction,action,KinesisActors.recruit_index(int(profile.base),action,elapsed,reduced_scene_motion))
+	if frame==null:
+		actor.texture=RecruitAppearance.sprite_texture(profile,direction,0)
+		actor.material=RecruitAppearance.material(profile,false);PoseLibrary.fit_static_world(actor,36.0);return
+	actor.texture=frame
+	if actor.get_meta("maren_action","")!=action:
+		actor.material=RecruitAppearance.motion_material(profile,action);actor.set_meta("maren_action",action)
+	actor.scale=Vector2.ONE*(36.0/164.0);actor.offset=Vector2(0,104-188)
+func play_ordinary_employee_arrival():
+	var actor=world.get_node_or_null("Objects/Point_ordinary-employee") as Sprite2D
+	if not is_instance_valid(actor):return
+	var pt=actor.get_meta("point");var destination=Vector2i(pt.x,pt.y)
+	var doors=state.map_data().doors.filter(func(d):return d.to=="orientation")
+	if doors.is_empty():return
+	var origin=Vector2i(doors[0].x,doors[0].y)
+	var route=State.DirectorateContinuity.walk_route(state,origin,destination)
+	if route.is_empty():return
+	busy=true;actor.position=foot(origin)
+	var elapsed=0.0
+	for cell in route:
+		if not is_instance_valid(actor):break
+		var a=actor.position;var b=foot(cell);var delta=b-a
+		var direction="down" if delta.y>0 else "up" if delta.y<0 else "right" if delta.x>0 else "left"
+		var motion=actor.create_tween();motion.tween_method(func(t:float):
+			if is_instance_valid(actor):actor.position=a.lerp(b,t);set_ordinary_employee_pose(actor,direction,"walk",elapsed+t*.20)
+		,0.0,1.0,.20)
+		await motion.finished;elapsed+=.20
+	if is_instance_valid(actor):set_ordinary_employee_pose(actor)
+	busy=false
 func project_ordinary_hours(objects:Node2D,projected:Variant=null):
 	var seen={}
 	for p in (state.field_points() if projected==null else projected):
@@ -7690,6 +7823,7 @@ func project_ordinary_hours(objects:Node2D,projected:Variant=null):
 			if sprite.texture==null:continue
 			sprite.position=foot(Vector2i(p.x,p.y));sprite.scale=Vector2.ONE*minf(float(p.width)/sprite.texture.get_width(),float(p.height)/sprite.texture.get_height())
 			sprite.offset=Vector2(0,-sprite.texture.get_height()*.5);sprite.set_meta("point",p);sprite.set_meta("ordinary_hours",true);objects.add_child(sprite)
+			if id=="ordinary-employee":set_ordinary_employee_pose(sprite)
 			if id=="ordinary-manifestation":
 				configure_creature_pose(sprite,State.OrdinaryHours.SPECIES)
 				if not reduced_scene_motion:
@@ -7711,6 +7845,8 @@ func show_ordinary_hours_panel(offer:Dictionary,feedback:String=""):
 			var draw=image(layer,texture("ordinary-doc-00"+str(3+i)),Vector2(20+i*73,50),Vector2(71,116));draw.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	elif id in ["ordinary-transfer","ordinary-access"]:
 		var draw=image(layer,texture("ordinary-doc-001" if id=="ordinary-transfer" else "ordinary-doc-002"),Vector2(20,49),Vector2(148,126));draw.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	elif id=="ordinary-employee":
+		var art=image(layer,speaker_portrait("maren"),Vector2(20,49),Vector2(148,126));art.material=RecruitAppearance.material(State.OrdinaryHours.EMPLOYEE_PROFILE,true);art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	elif not pt.is_empty():
 		var art=image(layer,texture(str(pt[0].asset)),Vector2(20,49),Vector2(148,126));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var sc=ScrollContainer.new();sc.position=Vector2(177,46);sc.size=Vector2(272,135);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
@@ -8050,6 +8186,35 @@ func begin_interference(e:Dictionary,animate:bool):
 			clear(layer);layer=null
 			if start_story_film(film,func():interference_dialogue(e)):return
 		interference_dialogue(e))
+func show_crisis_comparison(done:Callable,post_return:bool=false):
+	var offer=state.crisis_comparison_offer()
+	if offer.is_empty():done.call();return
+	if offer.recorded:show_institutional_record(State.CRISIS_COMPARISON_ID,done,"CONTINUE" if post_return else "RETURN TO FIELD");return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="CrisisComparison"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("OPERATIONS / INDEPENDENT PHOTOGRAPHS",Vector2(19,16),Vector2(442,18),13,GOLD))
+	var art=[]
+	var physical=preload("res://scripts/CrisisPhysicalProps.gd")
+	for station in offer.stations:
+		var n=world.get_node_or_null("Objects/"+str(station.node)) as Sprite2D if is_instance_valid(world) else null
+		art.append(n.texture if is_instance_valid(n) and n.get_meta("crisis_prop_state","")==station.variant else physical.tex("terminals",station.variant))
+	var tool=preload("res://scripts/CrisisComparisonWorkbench.gd").new();tool.name="CrisisComparisonWorkbench";tool.configure(offer,art)
+	tool.position=Vector2(19,38);tool.size=Vector2(442,163);layer.add_child(tool)
+	var hint=label("Move each reading to its original photograph. The three banks shared one circuit.",Vector2(20,206),Vector2(438,36),10,PAPER)
+	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	layer.add_child(button("CONTINUE STORY" if post_return else "LEAVE",Vector2(21,249),Vector2(151,23),done))
+	var apply=button("FILE COMPARISON",Vector2(184,249),Vector2(273,23),tool.submit);apply.name="AttestCrisisComparison";apply.disabled=true;layer.add_child(apply)
+	tool.selection_changed.connect(func(ready):
+		apply.disabled=not ready
+		hint.text="All three readings placed. Check the photographs, then file." if ready else "Move each reading to its original photograph. The three banks shared one circuit.")
+	tool.request_submit_focus.connect(apply.grab_focus)
+	tool.attested.connect(func(readings):
+		var result=state.file_crisis_comparison(readings)
+		if not result.get("ok",false):hint.text=result.message;tool.grab_focus();return
+		play_coherence_sound("alignment","field-scan")
+		show_pages(result.pages,done))
+	call_deferred("focus_memetic_workbench",tool)
+
 func interference_dialogue(e:Dictionary):
 	if interference_active_id!=e.id:return
 	if interference_tween and interference_tween.is_valid():interference_tween.kill()
@@ -8070,7 +8235,9 @@ func finish_interference(e:Dictionary):
 	if is_instance_valid(music):music.volume_db=field_music_gain()
 	interference_active_id="";close_panel()
 	if after_return_bleed:
-		after_return_bleed=false;begin_postcredits()
+		after_return_bleed=false
+		if e.id=="INT-10" and not state.crisis_comparison_offer().get("recorded",false):show_crisis_comparison(begin_postcredits,true)
+		else:begin_postcredits()
 
 # Authored physical reveal: after actual independent receipt, presentation only.
 func show_refrain_witness(result:Dictionary):

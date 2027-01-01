@@ -5,6 +5,8 @@ const PHASES=["idle","collecting","ready","controlled","manifested","resolved","
 const RECORDS=["transfer","plan","access"]
 const CLASSIFICATION={"transfer":"authorization","plan":"geometry","access":"acceptance"}
 const SPECIES="AWE-022"
+# An individual borrowed from the existing painted recruit customization bank.
+const EMPLOYEE_PROFILE={"base":6,"skin":10,"hair":11,"eyes":2,"jacket":6,"shirt":9,"accessory":2}
 const STATIONS=[
  {"id":"ordinary-start","map":"operations","x":6,"y":4,"kind":"story","asset":"archive-folio-directorate","label":"ORDINARY HOURS / NEW ASSIGNMENT","width":27,"height":23},
  {"id":"ordinary-personnel","map":"reception","x":9,"y":5,"kind":"story","asset":"map-counter","label":"PERSONNEL / TRANSFER","width":39,"height":32},
@@ -14,7 +16,7 @@ const STATIONS=[
  {"id":"ordinary-lab","map":"lab","x":8,"y":8,"kind":"story","asset":"cross-domain-monitor","label":"VALE / CONTROL MEASUREMENTS","width":42,"height":31},
  {"id":"ordinary-marker","map":"orientation","x":13,"y":9,"kind":"story","asset":"dark-underpass-lamp-painterly","label":"INDEPENDENT RETURN MARKER","width":29,"height":35},
  {"id":"ordinary-panel","map":"orientation","x":14,"y":7,"kind":"story","asset":"ordinary-designation-panel","label":"PORTABLE DESIGNATION PANEL","width":40,"height":40},
- {"id":"ordinary-employee","map":"orientation","x":15,"y":5,"kind":"npc","asset":"map-agent","label":"DISPLACED EMPLOYEE","width":28,"height":36},
+ {"id":"ordinary-employee","map":"orientation","x":15,"y":5,"kind":"npc","asset":"map-agent","label":"MAREN ELLIS","width":28,"height":36},
  {"id":"ordinary-manifestation","map":"orientation","x":14,"y":8,"kind":"story","asset":"AWE-022-front","label":"BORROWED THRESHOLD","width":38,"height":38}
 ]
 static func fresh()->Dictionary:
@@ -56,18 +58,24 @@ static func valid(g:Dictionary)->bool:
 static func available(state,id:String)->bool:
  if not gate(state.g):return false
  var c=state.g.ordinaryHours
- if id=="ordinary-start":return state.g.map=="operations"
+ if id=="ordinary-start":return state.g.map=="operations" and c.phase=="idle"
  if c.phase=="idle":return false
+ if id in ["ordinary-transfer","ordinary-plan","ordinary-access"]:return not c.classified.has(id.trim_prefix("ordinary-"))
+ if id=="ordinary-personnel":return c.phase!="closed"
+ if id=="ordinary-lab" and c.phase=="closed" and state.g.alderBasin.phase!="idle":return false
  if id=="ordinary-manifestation":return c.phase=="manifested"
  if id=="ordinary-panel" or id=="ordinary-marker":return c.phase in ["ready","controlled","manifested"]
- if id=="ordinary-employee":return c.phase in ["ready","controlled","manifested","resolved"]
+ if id=="ordinary-employee":return (c.phase=="resolved" and state.g.map=="reception") or (c.phase in ["ready","controlled","manifested"] and state.g.map=="orientation")
  return true
 static func points(state,occupied:Array)->Array:
  var result=[]
  if not gate(state.g):return result
  for raw in STATIONS:
-  if raw.map!=state.g.map or not available(state,raw.id):continue
-  var p=raw.duplicate(true);var pos=Vector2i(p.x,p.y)
+  var p=raw.duplicate(true)
+  if p.id=="ordinary-employee" and state.g.ordinaryHours.phase=="resolved":
+   p.map="reception";p.x=11;p.y=5
+  if p.map!=state.g.map or not available(state,p.id):continue
+  var pos=Vector2i(p.x,p.y)
   if not state.valid_cell(pos,state.map_data()) or not state.door_at(pos).is_empty():continue
   if occupied.any(func(q):return Vector2i(q.x,q.y)==pos):continue
   p.ordinary_hours=true
