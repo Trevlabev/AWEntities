@@ -16,6 +16,7 @@ const CinematicRain=preload("res://scripts/CinematicRain.gd")
 const SceneDirector=preload("res://scripts/SceneEventDirector.gd")
 const ObjectiveSignal=preload("res://scripts/FieldObjectiveSignal.gd")
 const SignatureTechnique=preload("res://scripts/SignatureTechniqueField.gd")
+const TacticalTechniqueVisual=preload("res://scripts/TacticalTechniqueVisual.gd")
 const ManifestationTransition=preload("res://scripts/ManifestationTransition.gdshader")
 const TelephoneSignal=preload("res://scripts/TelephoneSignal.gd")
 const BindingField=preload("res://scripts/BindingField.gd")
@@ -6538,7 +6539,9 @@ func move_hint(d:Dictionary)->String:
 		if not trait_caption.is_empty():
 			return "%s · %s PWR · %s%s\n%s · %s%s"%[trait_caption,d.power,f.caption,hit_tip,pp,move_effect_text(d)+initiative_tip,(" · "+status) if not status.is_empty() else ""]
 		return "%s / %s · %s PWR · %s%s\n%s · %s%s"%[d.type,category,d.power,f.caption,hit_tip,pp,move_effect_text(d)+initiative_tip,(" · "+status) if not status.is_empty() else ""]
-	return "%s · %s · %s%s"%[category,pp,move_effect_text(d),(" · "+status) if not status.is_empty() else ""]
+	var target=support_target(str(d.get("effect","")),false)
+	var recipient="Shared field" if target==null else "Partner" if target==ally_view else "Opponent"
+	return "%s · %s\n%s · %s%s"%[category,recipient,pp,move_effect_text(d),(" · "+status) if not status.is_empty() else ""]
 func configure_orc_move(c:Button,d:Dictionary,quick:bool=false,show_forecast:bool=true):
 	var f=battle_affinity_forecast(d)
 	c.set_meta("move_id",d.name);c.set_meta("affinity_forecast",f);c.set_meta("affinity_id",d.type)
@@ -6811,6 +6814,36 @@ func affinity_charge_cue(at:Vector2,affinity:String):
 	tween.tween_method(cue.seek,0.0,.65,.22 if not reduced_scene_motion else .08)
 	await tween.finished
 	if is_instance_valid(cue):cue.queue_free()
+# Visual recipient of a committed relationship. It is purely a view
+# lookup; native State and encounter-specific Rules remain authoritative.
+func support_target(effect:String,enemy_side:bool)->TextureRect:
+	if effect in ["field","field_stabilization","sync"]:return null
+	if effect in ["guard","projection","chronal_shelter","cleanse","symbiosis","drain","lucid_restore"]:return enemy_view if enemy_side else ally_view
+	return ally_view if enemy_side else enemy_view
+func support_center(effect:String,enemy_side:bool)->Vector2:
+	var actor=support_target(effect,enemy_side)
+	return actor.position+actor.size*.5 if is_instance_valid(actor) else Vector2(240,123)
+func begin_tactical_effect(move:String,effect:String,affinity:String,enemy_side:bool)->Node2D:
+	if not is_instance_valid(battle_effects):return null
+	var actor=support_target(effect,enemy_side)
+	var target="field" if actor==null else "partner" if actor==ally_view else "opponent"
+	var fx=TacticalTechniqueVisual.new()
+	fx.configure(move,effect,target,affinity_tint(affinity),reduced_scene_motion)
+	fx.position=support_center(effect,enemy_side);battle_effects.add_child(fx)
+	# Keep the actual supplied affinity atlas present behind native semantic
+	# telemetry; do not substitute unrelated placeholders or duplicate assets.
+	var material_cue=coherence_presentation.effect(affinity,"impact",Vector2.ZERO,87.0,reduced_scene_motion)
+	if material_cue!=null:
+		material_cue.modulate.a=.36;material_cue.z_index=-1;fx.add_child(material_cue)
+	return fx
+func present_tactical_move(move:String,effect:String,affinity:String,enemy_side:bool,feedback:String):
+	var acting=enemy_view if enemy_side else ally_view
+	play_coherence_sound(affinity+":charge","field-scan")
+	var fx=begin_tactical_effect(move,effect,affinity,enemy_side)
+	await actor_gesture(acting,"guard" if effect in ["guard","projection","chronal_shelter"] else "focus",-1.0 if enemy_side else 1.0)
+	if is_instance_valid(fx):await finish_signature(fx)
+	await battle_pulse(support_center(effect,enemy_side),affinity_tint(affinity),feedback if not feedback.is_empty() else move.to_upper(),affinity,true)
+
 func begin_signature(move:String,origin:Vector2,target:Vector2,tint:Color)->Node2D:
 	if not SignatureTechnique.TECHNIQUES.has(move):return null
 	var fx=SignatureTechnique.new();fx.configure(move,origin,target,tint,reduced_scene_motion);battle_effects.add_child(fx)
@@ -6912,7 +6945,9 @@ func present_initiative_first(r:Dictionary,p:Dictionary,ally_before:int):
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#c7c8c4"),"MISSED","Neutral")
 	if r.get("enemy_action","")=="drowsing":
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b6a7e3"),"DROWSING · ACTION SKIPPED","Dream")
-	if r.get("enemy_action","") in ["attack","defer"] and not str(r.get("enemy_tactical_feedback","")).is_empty():
+	if r.get("enemy_action","")=="defer":
+		await present_tactical_move(str(r.get("enemy_move","")),"deferred_hit",str(r.get("enemy_type","Temporal")),true,str(r.get("enemy_tactical_feedback","")))
+	elif r.get("enemy_action","")=="attack" and not str(r.get("enemy_tactical_feedback","")).is_empty():
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
 	if not str(r.get("enemy_stage_feedback","")).is_empty():
 		var stage_actor=enemy_view if r.get("enemy_stage_target","")=="enemy" else ally_view
@@ -6922,7 +6957,8 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	var b=state.g.battle;var e=b.enemy;var p=state.g.party[int(state.g.active)]
 	if kind=="switch" and int(arg)>=0 and int(arg)<state.g.party.size():p=state.g.party[int(arg)]
 	var enemy_before=int(e.hp);var ally_before=int(p.hp);var enemy_id=str(e.id)
-	var committed_forecast=battle_affinity_forecast(state.move_details(arg)) if kind=="move" and state.data.moves.has(arg) else {}
+	var committed_detail=state.move_details(arg) if kind=="move" and state.data.moves.has(arg) else {}
+	var committed_forecast=battle_affinity_forecast(committed_detail) if not committed_detail.is_empty() else {}
 	# Lock before the single mechanical resolution; animations never roll or
 	# spend anything. Capture the committed result for its presentation.
 	battle_animating=true
@@ -6965,7 +7001,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		var accepted=bool(r.get("bound",false))
 		if not reduced_scene_motion:
 			var side="front";var art_id=str(enemy_view.get_meta("CreatureArtId",""))
-			if kinesis_motion.has_motion(art_id,side,"bind_reaction"):await actor_gesture(enemy_view,"bind_reaction",-1.0)
+			if kinesis_motion.has_motion(art_id,side,"bind_reaction") and (accepted or art_id not in ["AWE-061","AWE-062","AWE-024","AWE-101"]):await actor_gesture(enemy_view,"bind_reaction",-1.0)
 		phase_label.text="RELATIONSHIP ESTABLISHED" if accepted else "FIELD UNSTABLE";seal.resolve_success(accepted)
 		play_binding_feedback("bind-accepted" if accepted else "bind-rejected")
 		play_entity_voice(enemy_id,"bind_success" if accepted else "bind_reject")
@@ -6995,7 +7031,8 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			play_entity_voice(str(p.id),voice_technique_event(arg))
 			play_coherence_sound(player_type+":charge","technique-"+({"Memetic":"memetic","Patterned":"patterned","Astral":"astral"}.get(player_type,"neutral")))
 			await affinity_charge_cue(ally_view.position+ally_view.size*.5,player_type)
-			var signature=begin_signature(arg,ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,tint)
+			var deferred=str(committed_detail.get("effect",""))=="deferred_hit"
+			var signature=begin_tactical_effect(arg,"deferred_hit",player_type,false) if deferred else begin_signature(arg,ally_view.position+ally_view.size*.5,enemy_view.position+enemy_view.size*.5,tint)
 			await actor_gesture(ally_view,"strike",1.0)
 			if signature!=null:await finish_signature(signature)
 			else:
@@ -7006,13 +7043,11 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 				enemy_view.modulate=Color("#ffc7a8");await actor_gesture(enemy_view,"recoil",1.0);await battle_pulse(enemy_view.position+enemy_view.size*.5,tint,"-"+str(enemy_before-committed_enemy)+" HP"+(" · "+str(committed_forecast.short) if committed_forecast.get("status","") in ["effective","resisted"] else ""),str(visual.get("type","Neutral")),committed_forecast.get("status","")=="resisted");enemy_view.modulate=Color.WHITE
 				await animate_health(battle_enemy_hp,battle_enemy_health,committed_enemy,e.maxHp,198)
 		else:
-			play_action_effect("field-scan")
-			var effect_art={"observe":"Memetic","sync":"Resonance","field":"Broadcast","guard":"Altered"}.get(str(visual.get("effect","")),"Neutral")
+			var property=str(committed_detail.get("effect",visual.get("effect","")))
+			var effect_art=str(committed_detail.get("type","Neutral"))
+			if effect_art=="Procedure":effect_art={"observe":"Memetic","sync":"Resonance","field":"Broadcast","guard":"Altered"}.get(property,"Neutral")
 			play_entity_voice(str(p.id),voice_technique_event(arg))
-			await actor_gesture(ally_view,"guard" if str(visual.get("effect",""))=="guard" or arg=="Guard" else "focus",1.0)
-			if str(visual.get("effect",""))=="mark":
-				await battle_pulse(enemy_view.position+enemy_view.size*.5,affinity_tint(str(visual.type)),"MARK ESTABLISHED",str(visual.type))
-			else:await battle_pulse(ally_view.position+ally_view.size*.5,Color("#9cdcc0"),arg.to_upper(),effect_art)
+			await present_tactical_move(arg,property,effect_art,false,str(r.get("tactical_feedback","MARK ESTABLISHED" if property=="mark" else "")))
 	elif kind=="last_call":
 		await actor_gesture(ally_view,"focus",1.0);await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#b5e7da"),"VOICE RELEASED","Broadcast")
 	elif kind=="calibrate":
@@ -7054,9 +7089,8 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	if int(r.get("enemy_recoil",0))>0:
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.enemy_recoil)+" HP","Neutral")
 		await animate_health(battle_enemy_hp,battle_enemy_health,maxi(0,committed_enemy-int(r.enemy_recoil)),e.maxHp,198)
-	if not str(r.get("tactical_feedback","")).is_empty():
-		var tactical_actor=ally_view if state.data.moves.get(arg,{}).get("effect","") in ["cleanse","projection","symbiosis","chronal_shelter","field_stabilization"] else enemy_view
-		await battle_pulse(tactical_actor.position+tactical_actor.size*.5,Color("#e6c98d"),str(r.tactical_feedback),str(state.data.moves.get(arg,{}).get("type","Neutral")))
+	if not str(r.get("tactical_feedback","")).is_empty() and (kind!="move" or int(committed_detail.get("power",0))>0):
+		await battle_pulse(support_center(str(committed_detail.get("effect","")),false),Color("#e6c98d"),str(r.tactical_feedback),str(committed_detail.get("type","Neutral")))
 	if not str(r.get("stage_feedback","")).is_empty():
 		var stage_actor=ally_view if r.get("stage_target","")=="ally" else enemy_view
 		await battle_pulse(stage_actor.position+stage_actor.size*.5,Color("#d5c2a1"),str(r.stage_feedback),str(state.data.moves.get(arg,{}).get("type","Neutral")))
@@ -7066,10 +7100,15 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 	if r.get("enemy_action","")=="interrupted":
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#e6c98d"),str(r.get("enemy_tactical_feedback","CHARGE INTERRUPTED")),"Memetic" if r.has("enemy_tactical_feedback") else "Telekinetic")
 	if r.get("enemy_action","")=="support":
-		play_entity_voice(enemy_id,voice_technique_event(str(r.get("enemy_move",""))))
-		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.get("enemy_tactical_feedback","MARKED"))+" · "+str(r.get("enemy_move","")).to_upper(),str(r.get("enemy_type","Neutral")))
-	if not r.get("enemy_first",false) and r.get("enemy_action","") in ["attack","defer"] and not str(r.get("enemy_tactical_feedback","")).is_empty():
-		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
+		var enemy_technique=str(r.get("enemy_move",""))
+		var enemy_property=State.Rules.technique_effect(b,enemy_technique,state.data.moves.get(enemy_technique,{}))
+		play_entity_voice(enemy_id,voice_technique_event(enemy_technique))
+		await present_tactical_move(enemy_technique,enemy_property,str(r.get("enemy_type","Neutral")),true,str(r.get("enemy_tactical_feedback",""))+" · "+enemy_technique.to_upper())
+	if not r.get("enemy_first",false):
+		if r.get("enemy_action","")=="defer":
+			await present_tactical_move(str(r.get("enemy_move","")),"deferred_hit",str(r.get("enemy_type","Temporal")),true,str(r.get("enemy_tactical_feedback","")))
+		elif r.get("enemy_action","")=="attack" and not str(r.get("enemy_tactical_feedback","")).is_empty():
+			await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
 	if not r.get("enemy_first",false) and r.get("enemy_missed",false):
 		play_entity_voice(enemy_id,voice_technique_event(str(r.get("enemy_move",""))))
 		await actor_gesture(enemy_view,"strike",-1.0)

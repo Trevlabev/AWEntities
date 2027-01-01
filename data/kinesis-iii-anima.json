@@ -5486,6 +5486,778 @@
           ]
         }
       }
+    },
+    "AWE-062": {
+      "name": "Dialgeist",
+      "views": {
+        "front": {
+          "crop": [
+            0,
+            24,
+            365,
+            293
+          ],
+          "actions": {
+            "idle": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "443a51eb8d133fa6cbc8ec3d2fb08d58185226ebb178d9eeb0148ed854361a1b",
+              "runtime_sha256": "1759d9e3a8d93c9b034504b63668dbf60ddd975fd686e8138f1a6e717d9d5319",
+              "path": "res://assets/sprites/ritual-motion/AWE-062-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1106982,
+              "frames": 6,
+              "fps": 4.0,
+              "loop": true,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                3,
+                1,
+                0
+              ]
+            },
+            "charge": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "443a51eb8d133fa6cbc8ec3d2fb08d58185226ebb178d9eeb0148ed854361a1b",
+              "runtime_sha256": "1759d9e3a8d93c9b034504b63668dbf60ddd975fd686e8138f1a6e717d9d5319",
+              "path": "res://assets/sprites/ritual-motion/AWE-062-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1106982,
+              "frames": 6,
+              "fps": 8.0,
+              "loop": true,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                2,
+                3,
+                0
+              ]
+            },
+            "attack": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "443a51eb8d133fa6cbc8ec3d2fb08d58185226ebb178d9eeb0148ed854361a1b",
+              "runtime_sha256": "1759d9e3a8d93c9b034504b63668dbf60ddd975fd686e8138f1a6e717d9d5319",
+              "path": "res://assets/sprites/ritual-motion/AWE-062-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1106982,
+              "frames": 6,
+              "fps": 9.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                4,
+                5,
+                6,
+                7,
+                0
+              ]
+            },
+            "anticipation": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "443a51eb8d133fa6cbc8ec3d2fb08d58185226ebb178d9eeb0148ed854361a1b",
+              "runtime_sha256": "1759d9e3a8d93c9b034504b63668dbf60ddd975fd686e8138f1a6e717d9d5319",
+              "path": "res://assets/sprites/ritual-motion/AWE-062-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1106982,
+              "frames": 3,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                4,
+                5
+              ]
+            },
+            "recovery": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "443a51eb8d133fa6cbc8ec3d2fb08d58185226ebb178d9eeb0148ed854361a1b",
+              "runtime_sha256": "1759d9e3a8d93c9b034504b63668dbf60ddd975fd686e8138f1a6e717d9d5319",
+              "path": "res://assets/sprites/ritual-motion/AWE-062-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1106982,
+              "frames": 4,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                7,
+                0,
+                1,
+                0
+              ]
+            },
+            "hit": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "443a51eb8d133fa6cbc8ec3d2fb08d58185226ebb178d9eeb0148ed854361a1b",
+              "runtime_sha256": "1759d9e3a8d93c9b034504b63668dbf60ddd975fd686e8138f1a6e717d9d5319",
+              "path": "res://assets/sprites/ritual-motion/AWE-062-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1106982,
+              "frames": 5,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                3,
+                2,
+                1,
+                0
+              ]
+            },
+            "guard": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "443a51eb8d133fa6cbc8ec3d2fb08d58185226ebb178d9eeb0148ed854361a1b",
+              "runtime_sha256": "1759d9e3a8d93c9b034504b63668dbf60ddd975fd686e8138f1a6e717d9d5319",
+              "path": "res://assets/sprites/ritual-motion/AWE-062-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1106982,
+              "frames": 6,
+              "fps": 8.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                2,
+                3,
+                0
+              ]
+            },
+            "bind_reaction": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "443a51eb8d133fa6cbc8ec3d2fb08d58185226ebb178d9eeb0148ed854361a1b",
+              "runtime_sha256": "1759d9e3a8d93c9b034504b63668dbf60ddd975fd686e8138f1a6e717d9d5319",
+              "path": "res://assets/sprites/ritual-motion/AWE-062-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1106982,
+              "frames": 6,
+              "fps": 7.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                8,
+                9,
+                10,
+                11,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "AWE-024": {
+      "name": "Portallax",
+      "views": {
+        "front": {
+          "crop": [
+            20,
+            13,
+            323,
+            304
+          ],
+          "actions": {
+            "idle": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "ca0e5adac3104cc8937f3d385387de1cf062bbf698413ff3bd7e775b1ac6370d",
+              "runtime_sha256": "558e20176a0a3f0e59da4591c012a2508777d8327707d7e468e70b2dbb951544",
+              "path": "res://assets/sprites/ritual-motion/AWE-024-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1198466,
+              "frames": 6,
+              "fps": 4.0,
+              "loop": true,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                3,
+                1,
+                0
+              ]
+            },
+            "charge": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "ca0e5adac3104cc8937f3d385387de1cf062bbf698413ff3bd7e775b1ac6370d",
+              "runtime_sha256": "558e20176a0a3f0e59da4591c012a2508777d8327707d7e468e70b2dbb951544",
+              "path": "res://assets/sprites/ritual-motion/AWE-024-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1198466,
+              "frames": 6,
+              "fps": 8.0,
+              "loop": true,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                2,
+                3,
+                0
+              ]
+            },
+            "attack": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "ca0e5adac3104cc8937f3d385387de1cf062bbf698413ff3bd7e775b1ac6370d",
+              "runtime_sha256": "558e20176a0a3f0e59da4591c012a2508777d8327707d7e468e70b2dbb951544",
+              "path": "res://assets/sprites/ritual-motion/AWE-024-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1198466,
+              "frames": 6,
+              "fps": 9.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                4,
+                5,
+                6,
+                7,
+                0
+              ]
+            },
+            "anticipation": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "ca0e5adac3104cc8937f3d385387de1cf062bbf698413ff3bd7e775b1ac6370d",
+              "runtime_sha256": "558e20176a0a3f0e59da4591c012a2508777d8327707d7e468e70b2dbb951544",
+              "path": "res://assets/sprites/ritual-motion/AWE-024-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1198466,
+              "frames": 3,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                4,
+                5
+              ]
+            },
+            "recovery": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "ca0e5adac3104cc8937f3d385387de1cf062bbf698413ff3bd7e775b1ac6370d",
+              "runtime_sha256": "558e20176a0a3f0e59da4591c012a2508777d8327707d7e468e70b2dbb951544",
+              "path": "res://assets/sprites/ritual-motion/AWE-024-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1198466,
+              "frames": 4,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                7,
+                0,
+                1,
+                0
+              ]
+            },
+            "hit": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "ca0e5adac3104cc8937f3d385387de1cf062bbf698413ff3bd7e775b1ac6370d",
+              "runtime_sha256": "558e20176a0a3f0e59da4591c012a2508777d8327707d7e468e70b2dbb951544",
+              "path": "res://assets/sprites/ritual-motion/AWE-024-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1198466,
+              "frames": 5,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                3,
+                2,
+                1,
+                0
+              ]
+            },
+            "guard": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "ca0e5adac3104cc8937f3d385387de1cf062bbf698413ff3bd7e775b1ac6370d",
+              "runtime_sha256": "558e20176a0a3f0e59da4591c012a2508777d8327707d7e468e70b2dbb951544",
+              "path": "res://assets/sprites/ritual-motion/AWE-024-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1198466,
+              "frames": 6,
+              "fps": 8.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                2,
+                3,
+                0
+              ]
+            },
+            "bind_reaction": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "ca0e5adac3104cc8937f3d385387de1cf062bbf698413ff3bd7e775b1ac6370d",
+              "runtime_sha256": "558e20176a0a3f0e59da4591c012a2508777d8327707d7e468e70b2dbb951544",
+              "path": "res://assets/sprites/ritual-motion/AWE-024-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 1198466,
+              "frames": 6,
+              "fps": 7.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                8,
+                9,
+                10,
+                11,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "AWE-061": {
+      "name": "Ringring",
+      "views": {
+        "front": {
+          "crop": [
+            28,
+            44,
+            312,
+            273
+          ],
+          "actions": {
+            "idle": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "93995203468a21068d7ea195cc53a2c72b4414688bb203ca51fb517dccbf5209",
+              "runtime_sha256": "f64ae08bc37a5c64b19c58c39fb753fdb221d0d857ada8bff5e6807ba90dfc47",
+              "path": "res://assets/sprites/ritual-motion/AWE-061-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 929088,
+              "frames": 6,
+              "fps": 4.0,
+              "loop": true,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                3,
+                1,
+                0
+              ]
+            },
+            "charge": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "93995203468a21068d7ea195cc53a2c72b4414688bb203ca51fb517dccbf5209",
+              "runtime_sha256": "f64ae08bc37a5c64b19c58c39fb753fdb221d0d857ada8bff5e6807ba90dfc47",
+              "path": "res://assets/sprites/ritual-motion/AWE-061-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 929088,
+              "frames": 6,
+              "fps": 8.0,
+              "loop": true,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                2,
+                3,
+                0
+              ]
+            },
+            "attack": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "93995203468a21068d7ea195cc53a2c72b4414688bb203ca51fb517dccbf5209",
+              "runtime_sha256": "f64ae08bc37a5c64b19c58c39fb753fdb221d0d857ada8bff5e6807ba90dfc47",
+              "path": "res://assets/sprites/ritual-motion/AWE-061-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 929088,
+              "frames": 6,
+              "fps": 9.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                4,
+                5,
+                6,
+                7,
+                0
+              ]
+            },
+            "anticipation": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "93995203468a21068d7ea195cc53a2c72b4414688bb203ca51fb517dccbf5209",
+              "runtime_sha256": "f64ae08bc37a5c64b19c58c39fb753fdb221d0d857ada8bff5e6807ba90dfc47",
+              "path": "res://assets/sprites/ritual-motion/AWE-061-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 929088,
+              "frames": 3,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                4,
+                5
+              ]
+            },
+            "recovery": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "93995203468a21068d7ea195cc53a2c72b4414688bb203ca51fb517dccbf5209",
+              "runtime_sha256": "f64ae08bc37a5c64b19c58c39fb753fdb221d0d857ada8bff5e6807ba90dfc47",
+              "path": "res://assets/sprites/ritual-motion/AWE-061-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 929088,
+              "frames": 4,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                7,
+                0,
+                1,
+                0
+              ]
+            },
+            "hit": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "93995203468a21068d7ea195cc53a2c72b4414688bb203ca51fb517dccbf5209",
+              "runtime_sha256": "f64ae08bc37a5c64b19c58c39fb753fdb221d0d857ada8bff5e6807ba90dfc47",
+              "path": "res://assets/sprites/ritual-motion/AWE-061-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 929088,
+              "frames": 5,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                3,
+                2,
+                1,
+                0
+              ]
+            },
+            "guard": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "93995203468a21068d7ea195cc53a2c72b4414688bb203ca51fb517dccbf5209",
+              "runtime_sha256": "f64ae08bc37a5c64b19c58c39fb753fdb221d0d857ada8bff5e6807ba90dfc47",
+              "path": "res://assets/sprites/ritual-motion/AWE-061-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 929088,
+              "frames": 6,
+              "fps": 8.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                2,
+                3,
+                0
+              ]
+            },
+            "bind_reaction": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "93995203468a21068d7ea195cc53a2c72b4414688bb203ca51fb517dccbf5209",
+              "runtime_sha256": "f64ae08bc37a5c64b19c58c39fb753fdb221d0d857ada8bff5e6807ba90dfc47",
+              "path": "res://assets/sprites/ritual-motion/AWE-061-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 929088,
+              "frames": 6,
+              "fps": 7.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                8,
+                9,
+                10,
+                11,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "AWE-101": {
+      "name": "Hingelet",
+      "views": {
+        "front": {
+          "crop": [
+            27,
+            6,
+            305,
+            311
+          ],
+          "actions": {
+            "idle": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "f903f5eb8edfcebe6091e730107d673707e73a780b73f829f73305704b6b8c45",
+              "runtime_sha256": "4d4cfaed2f16666a3f6f213c5d76b8d97134132885c256fb6d95d655ab1e54d4",
+              "path": "res://assets/sprites/ritual-motion/AWE-101-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 968050,
+              "frames": 6,
+              "fps": 4.0,
+              "loop": true,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                3,
+                1,
+                0
+              ]
+            },
+            "charge": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "f903f5eb8edfcebe6091e730107d673707e73a780b73f829f73305704b6b8c45",
+              "runtime_sha256": "4d4cfaed2f16666a3f6f213c5d76b8d97134132885c256fb6d95d655ab1e54d4",
+              "path": "res://assets/sprites/ritual-motion/AWE-101-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 968050,
+              "frames": 6,
+              "fps": 8.0,
+              "loop": true,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                2,
+                3,
+                0
+              ]
+            },
+            "attack": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "f903f5eb8edfcebe6091e730107d673707e73a780b73f829f73305704b6b8c45",
+              "runtime_sha256": "4d4cfaed2f16666a3f6f213c5d76b8d97134132885c256fb6d95d655ab1e54d4",
+              "path": "res://assets/sprites/ritual-motion/AWE-101-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 968050,
+              "frames": 6,
+              "fps": 9.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                4,
+                5,
+                6,
+                7,
+                0
+              ]
+            },
+            "anticipation": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "f903f5eb8edfcebe6091e730107d673707e73a780b73f829f73305704b6b8c45",
+              "runtime_sha256": "4d4cfaed2f16666a3f6f213c5d76b8d97134132885c256fb6d95d655ab1e54d4",
+              "path": "res://assets/sprites/ritual-motion/AWE-101-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 968050,
+              "frames": 3,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                4,
+                5
+              ]
+            },
+            "recovery": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "f903f5eb8edfcebe6091e730107d673707e73a780b73f829f73305704b6b8c45",
+              "runtime_sha256": "4d4cfaed2f16666a3f6f213c5d76b8d97134132885c256fb6d95d655ab1e54d4",
+              "path": "res://assets/sprites/ritual-motion/AWE-101-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 968050,
+              "frames": 4,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                7,
+                0,
+                1,
+                0
+              ]
+            },
+            "hit": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "f903f5eb8edfcebe6091e730107d673707e73a780b73f829f73305704b6b8c45",
+              "runtime_sha256": "4d4cfaed2f16666a3f6f213c5d76b8d97134132885c256fb6d95d655ab1e54d4",
+              "path": "res://assets/sprites/ritual-motion/AWE-101-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 968050,
+              "frames": 5,
+              "fps": 9,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                3,
+                2,
+                1,
+                0
+              ]
+            },
+            "guard": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "f903f5eb8edfcebe6091e730107d673707e73a780b73f829f73305704b6b8c45",
+              "runtime_sha256": "4d4cfaed2f16666a3f6f213c5d76b8d97134132885c256fb6d95d655ab1e54d4",
+              "path": "res://assets/sprites/ritual-motion/AWE-101-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 968050,
+              "frames": 6,
+              "fps": 8.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                1,
+                2,
+                2,
+                3,
+                0
+              ]
+            },
+            "bind_reaction": {
+              "cell": [
+                384,
+                320
+              ],
+              "columns": 4,
+              "source_sha256": "f903f5eb8edfcebe6091e730107d673707e73a780b73f829f73305704b6b8c45",
+              "runtime_sha256": "4d4cfaed2f16666a3f6f213c5d76b8d97134132885c256fb6d95d655ab1e54d4",
+              "path": "res://assets/sprites/ritual-motion/AWE-101-front.webp",
+              "source_pack": "Direct Witness / Living Rituals (reuse existing canonical front sheet)",
+              "bytes": 968050,
+              "frames": 6,
+              "fps": 7.0,
+              "loop": false,
+              "frame_sequence": [
+                0,
+                8,
+                9,
+                10,
+                11,
+                0
+              ]
+            }
+          }
+        }
+      }
     }
   }
 }

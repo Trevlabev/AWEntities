@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.164 Alpha / LIVING TECHNIQUES
+
+Four canonical artifact-creature front animation banks and target-aware technique presentation. [Production qualification](production/0.164-LIVING-TECHNIQUES.md).
+
 # AWEntities: IRREGULAR — 0.163 Alpha / MATERIAL WITNESSES
 
 Four physical witness-comparison rituals, close-up examinations of persistent material changes, reliable title focus on controller hot-plug, and uninterrupted background audio/cinematics for streaming. [Production qualification](production/0.163-MATERIAL-WITNESSES.md).

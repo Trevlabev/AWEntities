@@ -54,6 +54,13 @@ func frame(id:String,side:String,action:String,elapsed:float,reduced=false)->Atl
  var t=sheet(str(a.path))
  if t==null:return null
  var i=frame_index_for_record(a,elapsed,reduced)
+ # Reuse explicitly ordered canonical poses from composite sheets. The
+ # logical action clock remains independent of the physical atlas cell.
+ if a.has("frame_sequence"):
+  var sequence=a.frame_sequence
+  if not sequence is Array or i<0 or i>=sequence.size():return null
+  i=int(sequence[i])
+  if i<0:return null
  var crop=profiles[id].views[side].crop
  var size=Vector2i(int(a.cell[0]),int(a.cell[1]))
  var origin=Vector2i(i%int(a.columns),i/int(a.columns))*size
