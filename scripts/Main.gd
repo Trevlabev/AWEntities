@@ -7228,6 +7228,10 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 	if is_instance_valid(world):
 		var objects=world.get_node("Objects")
 		refresh_habitat(objects);refresh_authored_population(objects)
+		if state.g.map in State.DeadAirChapter.MAPS:
+			project_chapter2(objects)
+			var loops=world.get_node_or_null("CoherenceFieldLoops")
+			if loops:loops.refresh()
 	set_partner();refresh_music();refresh_ambience()
 	var title="THE CONSENSUS BROKEN" if enemy_id==State.Morrow.ID and result.get("won",false) else "ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "FIELD PRACTICE COMPLETE" if not str(result.get("trainer_trial_completed","")).is_empty() else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
 	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)
@@ -8166,6 +8170,13 @@ func project_alder_basin(objects:Node2D,projected:Variant=null):
 		if mark!=null:
 			var c=state.g.alderBasin
 			var archived={"alder-receipt":c.records.has("receipt"),"alder-old-address":c.records.has("old_address"),"alder-current-address":c.records.has("current_address"),"alder-square-report":state.g.observations.has("alder_square_report"),"alder-square-theo":state.g.observations.has("alder_square_commit"),"alder-trail-a":state.g.observations.has("alder_trail_a"),"alder-trail-b":state.g.observations.has("alder_trail_b"),"alder-trail-test":state.g.observations.has("alder_trail_commit"),"alder-marker":c.marker,"alder-rhea":c.rhea,"alder-resident":c.phase=="closed"}
+			var relay=c.relay
+			for key in ["flood_log","rain_gauge","retained_phrase"]:archived["chapter2-relay-"+key]=relay.records.has(key)
+			archived["chapter2-relay-lena"]=relay.consent
+			archived["chapter2-relay-compare"]=relay.phase!="collecting"
+			archived["chapter2-relay-recorder"]=relay.phase in ["resolved","closed"]
+			archived["chapter2-relay-route"]=not str(relay.route).is_empty()
+			archived["chapter2-relay-return"]=state.g.interference.committed.has("INT-13")
 			mark.visible=p.id in ids and not archived.get(p.id,false)
 	var settled=objects.get_node_or_null("AlderSettledGuardian") as Sprite2D
 	if state.g.map=="alder_habitat" and state.g.alderBasin.disposition=="relocated":
@@ -8245,8 +8256,19 @@ func show_alder_survey(offer:Dictionary,feedback:String=""):
 	tool.request_attestation_focus.connect(apply.grab_focus)
 	tool.operated.connect(func(action):commit_alder_case(str(offer.id),action))
 	call_deferred("focus_memetic_workbench",tool)
+func show_relay_warning_workbench(offer:Dictionary):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="RelayWarningWorkbench"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#80b6a4"),37)
+	layer.add_child(label("RELAY 06  /  WARNING CIRCUIT",Vector2(20,14),Vector2(440,22),15,GOLD))
+	layer.add_child(label("The voice has stopped. Decide how the village will receive its next warning.",Vector2(20,47),Vector2(440,18),11,PAPER))
+	var workbench=preload("res://scripts/RelayWarningWorkbench.gd").new()
+	workbench.configure(self,layer,func(action):commit_alder_case(str(offer.id),action))
+	layer.add_child(workbench)
+	layer.add_child(button("LEAVE",Vector2(20,249),Vector2(116,23),close_panel))
 func show_alder_case(offer:Dictionary,feedback:String=""):
 	if offer.is_empty():close_panel();return
+	if str(offer.id)=="chapter2-relay-route" and offer.get("options",[]).any(func(o):return str(o[1])=="relay_preserve"):
+		show_relay_warning_workbench(offer);return
 	if str(offer.id)=="alder-theo" and offer.get("options",[]).any(func(o):return str(o[1])=="compare"):
 		show_alder_evidence(offer);return
 	if str(offer.id)=="alder-trail-test" and offer.get("options",[]).any(func(o):return str(o[1])=="region_commit"):

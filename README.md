@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.166 Alpha / AFTER THE VOICE
+
+Morrowcall’s resolution now exposes a physical warning-circuit choice, with distinct equipment states and local testimony. [Production qualification](production/0.166-AFTER-THE-VOICE.md).
+
 # AWEntities: IRREGULAR — 0.165 Alpha / EARNED GROWTH
 
 Committed, specimen-specific battle reward reports, family progression and milestone signatures, with new ordinary-field tactical conditions. [Production qualification](production/0.165-EARNED-GROWTH.md).

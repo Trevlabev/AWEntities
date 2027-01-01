@@ -79,16 +79,27 @@ static func offer(g:Dictionary,id:String)->Dictionary:
    speaker="LENA ORTIZ";role="lena"
    text="People here tie red thread above the waterline. When the quarry calls, they move the livestock and check the lower crossing. They don't always have time to check a radio."
    if not r.consent:options=[["ASK ABOUT THE LOCAL WARNING","relay_consent"]]
-   elif r.phase=="closed":text="People know which crossing is safe now. Nobody needed to put their address in the report. Did you see those little translucent creatures up on the broadcast ridge? They were hiding whenever the loudspeaker came on; now they follow quiet voices. Vale left a field folio by the south trail if you want to look for them."
-  "flood_log":text="Three floods are marked on separate dates. In every case the quarry call came first. The red marks show a warning, not a command."
-  "rain_gauge":text="The mechanical float is stationary. The bell has sounded twice. Nothing in the gauge says the water has risen yet."
+   elif r.phase=="closed":
+    text="The upper warning is back, but there's a person at the other end this time. I listened while my neighbor tested the bell. Nobody had to put their address in the report." if r.route=="preserve" else "The relay is finally quiet. My neighbor walked the lower crossing with me this morning. We've told the uphill households to take that route. Nobody had to put their address in the report."
+    text+="\n\nThose little translucent creatures up on the broadcast ridge used to hide when the loudspeaker came on. Now they follow quiet voices. Vale left a field folio by the south trail."
+  "flood_log":
+   text="Three floods are marked on separate dates. In every case the quarry call came first. The red marks show a warning, not a command."
+   if r.delivered:text+="\n\nA new entry records the monitored upper warning and the lower retreat path." if r.route=="preserve" else "\n\nA new entry directs households to the verified lower crossing. The upper passage is closed."
+  "rain_gauge":
+   text="The mechanical float is stationary. No rise recorded. The gauge is independent of the relay."
+   if not r.delivered:text+=" The bell has sounded twice, but the water hasn't risen."
+   elif r.route=="preserve":text+=" The next warning will be checked against this reading."
+   else:text+=" The village bell is now independent of the disconnected relay."
   "retained_phrase":text="The stone repeats the local phrase even with the receiver battery removed. It keeps changing the time, not the place."
   "compare":
    speaker="LENA ORTIZ";role="lena";text="If the voice predicts a flood, does that mean the flood has already been decided?"
    if r.phase=="collecting" and r.records.size()==3:options=[["THE EVENT IS INEVITABLE","relay_inevitable"],["A WARNING CAN CHANGE THE OUTCOME","relay_conditional"],["THE GAUGE PROVES NOTHING IS WRONG","relay_fault"]]
    elif r.records.size()!=3:text="We need the flood marks, independent gauge and the retained phrase. Don't guess."
+   elif r.phase=="closed":text="You were right. We heard the warning and chose what to do with it. We can keep each other safe without obeying the voice."
+   elif r.phase=="resolved":text="The voice has stopped. We still need to give the village a dependable warning."
    else:text="The warning can change what happens. Follow it to Relay 06."
-  "recorder":text="The unplugged reel turns a fraction before each breath. Its microphone faces the stone, not the doorway."
+  "recorder":
+   text="The unplugged reel turns a fraction before each breath. Its microphone faces the stone, not the doorway." if r.phase=="verified" else "The reels are still. The captured voice stopped when its prediction failed. The original tape stays protected."
   "rest":text="Rhea left a field kit on this stable slab. Your partners can recover here. The observed spatial relationships remain intact." if g.map=="relay_assembly" else "Recover here. The emergency route remains open.";options=[["RECOVER PARTY","relay_rest"]]
   "morrowcall":
    speaker="VALE / COMMS";role="vale";text="That is a vowel with formants and no speaker! Wait. It is breathing before you do. I can stay on the line. Change your approach whenever it starts to anticipate you."
@@ -96,8 +107,8 @@ static func offer(g:Dictionary,id:String)->Dictionary:
   "route":
    text="The uncontrolled signal has fallen silent. The upper circuit can deliver a monitored warning without recording household voices. Or disconnect it and send a safe crossing advisory separately."
    if r.phase=="resolved" and r.route.is_empty():options=[["RETAIN THE MONITORED UPPER WARNING","relay_preserve"],["KEEP THE RELAY QUIET","relay_quiet"]]
-   elif r.route=="preserve":text="Monitored upper circuit active. Lower crossing remains open for retreat."
-   else:text="Relay disconnected. The advisory remains available separately."
+   elif r.route=="preserve":text="The amber receiver meter holds a steady reading. The upper warning is monitored; lower crossing remains open for retreat."
+   else:text="The receiver is disconnected. The folded stone blocks the upper passage. The lower crossing advisory is independent."
   "return":
    speaker="MERCER / COMMS";role="officer";text="The village has its advisory. The original testimony is secure. Come back to Operations; we have to compare the warning." if r.delivered else "Send the warning before the report. Custody of Lena's original testimony stays exactly as she chose."
    options=[["DELIVER WARNING AND FILE REPORT","relay_finish"]] if not r.delivered else [["RETURN TO DIRECTORATE","relay_return"]]

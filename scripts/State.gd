@@ -5739,13 +5739,15 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 			if not begin_battle(Morrow.ID,"morrowcall","Relay 06 / Resonant Interior",false,17):return {"ok":false,"message":"Recover your partners before entering."}
 		"relay_rest":recover();text="Partners recovered."
 		"relay_preserve":
-			r.route="preserve";text="Monitored upper warning preserved. No personal testimony recorded."
+			r.route="preserve";text="The receiver meter settles. A monitored upper warning is ready; the lower crossing remains available. No household voice was recorded."
 		"relay_quiet":
-			r.route="quiet";text="Relay disconnected; a separate crossing advisory stands ready."
+			r.route="quiet";text="The cabinet falls quiet and stone folds across the upper passage. A separate lower-crossing advisory stands ready."
 		"relay_finish":
 			if r.delivered:return {"ok":false,"message":"Already filed."}
 			r.delivered=true;r.phase="closed"
-			pages=[ordinary_page("MERCER / COMMS","officer","The advisory has reached the village. Lena's original remains protected."),ordinary_page("VALE / COMMS","vale","Oh! The address on that recorder is the Interstice. The same kind of mistaken destination as the employee's credential, but it's predicting an event there now. And the date is tomorrow. Mercer, there are living specimens in those cells. We have to treat it as a warning, not a route.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization"}),ordinary_page("RHEA","rhea","Then we go back with the warning and not the prediction. June has already spent too long being told where she was supposed to be. No one follows that address just because a receiver said so.")]
+			var warning="Lena has the monitored upper warning. The lower crossing is still open. Nobody's testimony leaves this file." if r.route=="preserve" else "Lena has the lower-crossing advisory. No one is being sent through the disconnected relay. Nobody's testimony leaves this file."
+			var witness="The bell worked. No voices, just one measured warning. I'll make sure someone's here to check the gauge." if r.route=="preserve" else "I've told the households to use the lower crossing. It feels strange, hearing the gorge quiet. But quiet isn't the same thing as being left alone."
+			pages=[ordinary_page("MERCER / COMMS","officer",warning),ordinary_page("LENA / COMMS","lena",witness),ordinary_page("VALE / COMMS","vale","Oh! The address on that recorder is the Interstice. The same kind of mistaken destination as the employee's credential, but it's predicting an event there now. And the date is tomorrow. Mercer, there are living specimens in those cells. We have to treat it as a warning, not a route.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization"}),ordinary_page("RHEA","rhea","Then we go back with the warning and not the prediction. June has already spent too long being told where she was supposed to be. No one follows that address just because a receiver said so.")]
 		"relay_return":
 			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned safely. Warning and original testimony preserved."
 			var event=Interference.by_id("INT-13")

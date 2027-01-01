@@ -36,6 +36,19 @@ func configure(world:Node2D,s,low:bool):
     reels.name="CanonicalReels"
     if reels.configure(recorder,reduced):recorder.add_child(reels);spots["canonical_reels"]=reels
     else:reels.free()
+  "relay_gorge":
+   var rec=world.get_node_or_null("Objects/Point_chapter2-relay-recorder") as Sprite2D
+   if rec!=null:
+    var reels=preload("res://scripts/CanonicalReelMotion.gd").new()
+    reels.name="CanonicalReels"
+    if reels.configure(rec,reduced):rec.add_child(reels);spots["relay_core_reels"]=reels
+    else:reels.free()
+   var terminal=world.get_node_or_null("Objects/Point_chapter2-relay-route") as Sprite2D
+   if terminal!=null:
+    var art=load("res://assets/world/dressing/vox-receiver-rack.png") as Texture2D
+    if art!=null:
+     var meter=preload("res://scripts/RelayWarningMeter.gd").new()
+     terminal.add_child(meter);meter.configure(art,reduced);spots["relay_warning_meter"]=meter
   "relay_chamber":
    fixture(world,"twin_voices","Objects/Point_chapter2-voice-chamber-a",Vector2(0,-24),32,.78)
   "motel":
@@ -74,6 +87,8 @@ func refresh():
    "canonical_reels":
     var domain=preload("res://scripts/MemeticDomain.gd")
     n.visible=state.g.observations.has("memetic_trial_archive_0") and not domain.completed(state.g,domain.spec_for_map(map_id))
+   "relay_core_reels":n.visible=state.g.deadAirChapter.relay.phase=="verified"
+   "relay_warning_meter":n.visible=state.g.deadAirChapter.relay.route=="preserve"
    "reverse_puddle":n.visible=state.g.interference.committed.has("INT-04")
 func set_reduced(value:bool):
  reduced=value
