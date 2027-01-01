@@ -33,6 +33,7 @@ const Interference=preload("res://scripts/Interference.gd")
 const DeadAirChapter=preload("res://scripts/DeadAirChapter.gd")
 const Relay06=preload("res://scripts/Relay06.gd")
 const Morrow=preload("res://scripts/Morrowcall.gd")
+const Occupant=preload("res://scripts/Occupant.gd")
 const ReceiverTrace=preload("res://scripts/ReceiverTrace.gd")
 const StarterExperiment=preload("res://scripts/StarterExperiment.gd")
 const StarterContact=preload("res://scripts/StarterContact.gd")
@@ -116,6 +117,8 @@ func _init():
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
 	for name in Morrow.MOVES:
 		assert(not data.moves.has(name));data.moves[name]=Morrow.MOVES[name].duplicate(true)
+	for name in Occupant.MOVES:
+		assert(not data.moves.has(name));data.moves[name]=Occupant.MOVES[name].duplicate(true)
 	# ARSENAL last-resort action: never learned, equipped or stored in PP.
 	data.moves["Strain"]={"type":"Neutral","kind":"physical","power":7,"pp":0,"effect":"strain"}
 	# Translate proposed techniques to the existing small-number balance model.
@@ -367,6 +370,7 @@ func motel_noor_point()->Dictionary:
 const DirectorateContinuity=preload("res://scripts/DirectorateContinuity.gd")
 func directorate_handoff(door:Dictionary)->Array:return DirectorateContinuity.handoff(self,door)
 func point_available(id:String)->bool:
+	if g.map=="alder_habitat" and id in ["wild-alder-sporelet","wild-alder-knocket"]:return false
 	if g.map in DirectorateContinuity.MAPS and id in ["register","briefing","rival","rhea-closing"]:return DirectorateContinuity.admitted(self,id)
 	if id.begins_with("chapter2-"):return DeadAirChapter.available(self,id)
 	if id.begins_with("alder-"):return AlderBasin.available(self,id)
@@ -418,11 +422,12 @@ func point_available(id:String)->bool:
 func habitat_point()->Dictionary:
 	if not g.ecology.enabled or not habitats.has(g.map) or not flag("deployed"):return {}
 	var spawn=g.ecology.regions.get(g.map,{}).get("spawn")
-	if spawn==null:return {}
+	if spawn==null or not Ecology.eligible(habitats[g.map],str(spawn.species)):return {}
 	return {"id":"wild-habitat-"+str(spawn.serial),"x":spawn.x,"y":spawn.y,"kind":"wild","entity":spawn.species,"asset":spawn.species+"-front","label":data.entities[spawn.species].name+" · WILD","habitat":true}
 func field_points()->Array:
 	var points=[]
 	for p in map_data().points:
+		if p.get("alder_legacy",false):continue
 		if str(p.id).begins_with("chapter2-") and not DeadAirChapter.available(self,str(p.id)):continue
 		if str(p.id).begins_with("alder-") and not AlderBasin.available(self,str(p.id)):continue
 		if p.id=="occupant" and g.map=="thirteen" and motel_noor_at_tea():continue
@@ -1010,6 +1015,7 @@ func field_encounter_level(point:Dictionary)->int:
 	return clampi(base+int(data.entities[id].stage)*int(policy.get("stage_bonus",0)),1,Progression.MAX_LEVEL)
 func unit(id: String,level=5) -> Dictionary:
 	if id==Morrow.ID:return Morrow.unit()
+	if id==Occupant.ID:return Occupant.unit()
 	var u=data.units[id].duplicate(true);u.level=level
 	# Newly encountered/bound units use the same +2 HP growth as earned levels.
 	# Existing saved maxHp is never recomputed; chapter boss HP remains authored.
@@ -1019,7 +1025,7 @@ func unit(id: String,level=5) -> Dictionary:
 # Owned-unit construction is only for an actual starter/capture commit.
 # Enemy and preview construction uses unit() and never consumes an identity.
 func owned_unit(id:String,level=5)->Dictionary:
-	if id==Morrow.ID:return {}
+	if Morrow.unique(id):return {}
 	var u=unit(id,level)
 	if not Specimens.assign(g,u):return {}
 	Progression.reconcile_equipped(data,u)
@@ -1100,7 +1106,7 @@ func apply_recommended_loadout(index:int,in_reserve:bool,path=SAVE_PATH)->Dictio
 	return {"ok":true,"equipped":suggestion.duplicate()}
 
 func registry_details(id:String)->Dictionary:
-	if id==Morrow.ID and g.get("battle") is Dictionary and g.battle.kind=="morrowcall":
+	if Morrow.unique(id) and g.get("battle") is Dictionary and g.battle.enemy.id==id:
 		var e=Morrow.definition(data,id);return {"id":id,"known":true,"bound":false,"level":0,"name":e.name,"concept":e.concept,"affinities":e.affinities,"protocol":e.protocol,"hint":e.hint,"proof":{}}
 	if not data.entities.has(id):return {}
 	var rec=g.research.get(id,{})
@@ -1121,11 +1127,11 @@ func registry_entries(filter:String="observed",query:String="")->Array:
 		results.append(d)
 	return results
 func learn(id: String,amount=0,bound=false):
-	if id==Morrow.ID:return
+	if Morrow.unique(id):return
 	var r=g.research.get(id,{"seen":true,"bound":false,"level":0,"proof":{}})
 	r.seen=true;r.bound=r.bound or bound;r.level=clampi(int(r.level)+amount,0,5);g.research[id]=r
 func record_battle_proof(id:String,proof:String)->void:
-	if id==Morrow.ID:return
+	if Morrow.unique(id):return
 	learn(id)
 	var record=g.research[id]
 	record.proof[proof]=true
@@ -3404,6 +3410,8 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_l
 	if g.map==Interstice.MAP:return false
 	if id==Morrow.ID and (kind!="morrowcall" or trainer or g.map!="relay_gorge" or g.deadAirChapter.relay.phase!="verified"):return false
 	if kind=="morrowcall" and id!=Morrow.ID:return false
+	if id==Occupant.ID and (kind!=Occupant.KIND or trainer or g.map!="alder_habitat" or g.alderBasin.phase!="surveying" or not g.alderBasin.rhea):return false
+	if kind==Occupant.KIND and id!=Occupant.ID:return false
 	if direct_exposure_active() or g.battle!=null:return false
 	var active=-1
 	for i in range(g.party.size()):
@@ -3437,6 +3445,8 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_l
 	if kind=="rival":g.battle.modern=true
 	if kind=="morrowcall":
 		g.battle.phase_cap=3;g.battle.modern=true;g.battle.morrowcall=Morrow.fresh()
+	if kind==Occupant.KIND:
+		g.battle.phase_cap=3;g.battle.modern=true;g.battle.occupant=Occupant.fresh();g.battle.alder_guardian=true
 	note("Encounter: "+Morrow.definition(data,id).name)
 	return true
 func begin_rival_rematch()->bool:
@@ -3634,7 +3644,7 @@ func commit_enemy_effect(b:Dictionary,name:String,amount:int)->int:
 	return 0
 func protocol_ready()->bool:
 	var b=g.battle
-	if b.kind=="morrowcall":return false
+	if b.kind in ["morrowcall",Occupant.KIND]:return false
 	if not Phenomena.id(b).is_empty():return Phenomena.ready(b)
 	if b.get("episteme",false) and Morrow.definition(data,str(b.enemy.id)).protocol!="Narrative":
 		return int(b.enemy.hp)*2<=int(b.enemy.maxHp) or Rules.timer(b,"suppression")>0 or Rules.timer(b,"fear")>0
@@ -3649,7 +3659,7 @@ func protocol_ready()->bool:
 		_:return b.enemy.hp*2<=b.enemy.maxHp
 func bind_chance(anchor:String)->float:
 	var b=g.battle
-	if b==null or b.trainer or b.kind=="morrowcall" or not ANCHOR_AFFINITY.has(anchor):return 0.0
+	if b==null or b.trainer or b.kind in ["morrowcall",Occupant.KIND] or not ANCHOR_AFFINITY.has(anchor):return 0.0
 	var e=Morrow.definition(data,str(b.enemy.id));var ready=protocol_ready()
 	if ["Suppression","Narrative"].has(e.protocol) and not ready and (not b.get("episteme",false) or not Phenomena.id(b).is_empty() or e.protocol=="Narrative"):return 0.0
 	if Phenomena.guaranteed_anchor(b)==anchor:return 1.0
@@ -3706,6 +3716,7 @@ func move_details(name:String)->Dictionary:
 	if b.kind=="morrowcall" and amount>0:
 		var preview=Morrow.commit(b.morrowcall.duplicate(true),"move:"+name,str(m.get("type","")),int(b.phase),str(enemy_intent().get("prediction","")),true)
 		amount=maxi(1,roundi(amount*float(preview.repeat_multiplier)*float(preview.exposure)))
+	if b.kind==Occupant.KIND and amount>0:amount=maxi(1,roundi(amount*Occupant.damage_factor(b)))
 	var accuracy=Rules.attack_accuracy(m,condition_get(b,p,false)) if b.has("accuracy_seed") else 100
 	var technique_effect=Rules.technique_effect(b,name,m)
 	if name in ["Interval Fracture","Unfinished Sentence"] and technique_effect=="deferred_hit" and not deferred_get(b,b.enemy,true).is_empty():allowed=false;reason="Target already carries a deferred impact"
@@ -3785,6 +3796,7 @@ func morrowcall_shift(b:Dictionary)->Dictionary:
 	note("The voice breaks apart and reassembles. "+Morrow.PHASE_NAMES[int(b.phase)-1])
 	return {"ok":true,"phase_shift":true,"reborn":true,"enemy_action":"phase_shift","phase":b.phase,"phase_label":Morrow.PHASE_NAMES[int(b.phase)-1],"phase_affinity":"Memetic","phase_hp":b.enemy.hp,"phase_max_hp":b.enemy.maxHp}
 func enemy_intent()->Dictionary:
+	if g.battle is Dictionary and g.battle.kind==Occupant.KIND:return Occupant.intent(g.battle)
 	if g.battle is Dictionary and g.battle.kind=="morrowcall":return morrowcall_plan(g.battle)
 	var plan=_authored_enemy_intent()
 	if g.battle==null or not g.battle.get("adversary",false):return plan
@@ -3896,6 +3908,7 @@ func victory(bound=false)->Dictionary:
 	# The unique three-phase Relay 06 encounter closes its native boss gate.
 	# Reward the longer earned climax once, through the ordinary growth owner.
 	if b.kind=="morrowcall":experience+=12;credit_reward+=15
+	if b.kind==Occupant.KIND:experience+=10;credit_reward+=12
 	if b.get("escalation",false) and int(b.phase)==2 and int(b.enemy.level)==int(Bosses.profile(b).get("reborn_level",-1)):experience+=7;credit_reward+=8
 	var growth=Progression.award(data,p,experience);p.merge(growth.unit,true)
 	var team_awards=[]
@@ -3918,14 +3931,14 @@ func victory(bound=false)->Dictionary:
 	if b.kind=="dark_guardian" and not flag("darkFiled"):
 		g.flags.darkFiled=true;g.realmChoices.dark="confront";credit_reward+=35
 	g.credits+=credit_reward;g.battle=null
-	if not bound and b.kind!="morrowcall" and not b.has("trainer_trial"):Conduit.mark_victory(g,str(b.enemy.id))
-	note(TrainerCircuit.owner(b)+" recalls the team. The supervised challenge is complete." if b.has("trainer_trial") else "The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The chorus falls silent. The original warning remains intact. Decide how the village will receive its warning." if b.kind=="morrowcall" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "The anomaly withdraws. The field is quiet again.")
+	if not bound and not Morrow.unique(str(b.enemy.id)) and not b.has("trainer_trial"):Conduit.mark_victory(g,str(b.enemy.id))
+	note(TrainerCircuit.owner(b)+" recalls the team. The supervised challenge is complete." if b.has("trainer_trial") else "The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The chorus falls silent. The original warning remains intact. Decide how the village will receive its warning." if b.kind=="morrowcall" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "The impossible rooms separate; the old foundation is still intact." if b.kind==Occupant.KIND else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "The anomaly withdraws. The field is quiet again.")
 	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","trainer_trial_completed":str(b.get("trainer_trial","")),"bound":bound,"xp":experience,"team_xp":team_awards,"growth_records":growth_records,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p,g).ready}
 func mark_battle_participant(b:Dictionary,index:int):
 	var sid=str(g.party[index].specimen_id)
 	if b.get("xp_members",[]).has(sid) and not b.xp_participants.has(sid):b.xp_participants.append(sid)
 func restore_habitat_after_escape(b:Dictionary):
-	if not b.has("habitat_spawn") or not habitats.has(g.map):return
+	if not b.has("habitat_spawn") or not habitats.has(g.map) or not Ecology.eligible(habitats[g.map],str(b.habitat_spawn.species)):return
 	var record=g.ecology.regions.get(g.map,{})
 	if record.is_empty() or record.spawn!=null:return
 	# Recovery-only manifestations may leave after the requested evidence is
@@ -3985,6 +3998,9 @@ func finish_round(b:Dictionary,round_id:int,initial_phase:int,p:Dictionary,e:Dic
 	if int(g.party[int(g.active)].hp)==0:
 		result=resolve_active_faint(b,result)
 		if result.get("lost",false):return result
+	if b.kind==Occupant.KIND and int(b.phase)<3 and int(b.enemy.hp)<=Occupant.floor_hp(int(b.phase)):
+		var floor=Occupant.floor_hp(int(b.phase));b.occupant.credit=mini(9999,int(b.occupant.credit)+maxi(0,floor-int(b.enemy.hp)));b.enemy.hp=floor
+		result.merge(occupant_shift(b),true);return result
 	if b.kind=="morrowcall" and int(b.phase)<3 and int(b.enemy.hp)<=ceili(float(b.enemy.maxHp)*float(Morrow.FLOOR_PERCENT[int(b.phase)-1])/100.0):
 		var floor_hp=ceili(float(b.enemy.maxHp)*float(Morrow.FLOOR_PERCENT[int(b.phase)-1])/100.0)
 		b.morrowcall.credit=int(b.morrowcall.credit)+maxi(0,floor_hp-int(b.enemy.hp));b.enemy.hp=floor_hp
@@ -3998,8 +4014,16 @@ func finish_round(b:Dictionary,round_id:int,initial_phase:int,p:Dictionary,e:Dic
 	return result
 func boss_counter_read(b:Dictionary,plan:Dictionary)->bool:
 	return b.get("boss_tactics",false) and plan.get("opening",false) and not str(plan.get("counter","")).is_empty() and b.last==str(plan.counter)
+func occupant_shift(b:Dictionary)->Dictionary:
+	b.phase=int(b.phase)+1;b.turn+=1;b.charging=false;b.occupant.open_until=0
+	clear_enemy_condition(b,b.enemy)
+	for k in ["enemy_guard","suppression","fear","mark"]:b.status[k]=0
+	b.last="";b.recent_repeat=false;b.enemy_last_move=""
+	note("The impossible house changes form. "+Occupant.PHASE_NAMES[int(b.phase)-1])
+	return {"ok":true,"phase_shift":true,"reborn":true,"enemy_action":"phase_shift","phase":b.phase,"phase_label":Occupant.PHASE_NAMES[int(b.phase)-1],"phase_affinity":"Threshold","phase_hp":b.enemy.hp,"phase_max_hp":b.enemy.maxHp}
 func boss_guidance()->String:
 	var b=g.battle
+	if b!=null and b.kind==Occupant.KIND:return ["Scan the sealed shelter; strike when it opens.","Rooms assemble. Guard or Disrupt the collapse.","Scan Field exposes the living heart for two rounds."][int(b.phase)-1]
 	if b!=null and b.kind=="morrowcall":
 		return ["Change attacking affinity; familiar calls resist.","Read the pending echo before your next choice.","Contradict the printed prediction to expose the voice."][int(b.phase)-1]
 	if b==null or not b.get("boss_tactics",false):return ""
@@ -4058,7 +4082,7 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 		return {"ok":true,"enemy_action":"ward_blocked" if blocked else "ward","boss_opening":opening}
 	if intent in ["reframe","reconnect"]:
 		var counter="Observe" if intent=="reframe" else "Scan Field"
-		var blocked=Rules.timer(b,"suppression")>0 or b.last==counter
+		var blocked=Rules.timer(b,"suppression")>0 or b.last==str(plan.get("counter",counter))
 		var opening=boss_counter_read(b,plan)
 		if opening:b.boss_opening=true
 		if not blocked:
@@ -4317,7 +4341,7 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		p.pp[arg]=int(p.pp.get(arg,m.pp))
 		if p.pp[arg]<=0:note("Technique exhausted.");return {"ok":false}
 		p.pp[arg]-=1
-	var planned_amount=int(move_details(arg).damage) if b.kind=="morrowcall" else -1
+	var planned_amount=int(move_details(arg).damage) if b.kind in ["morrowcall",Occupant.KIND] else -1
 	morrowcall_commit(b,"move:"+arg,str(m.get("type","")) if int(m.get("power",0))>0 else "",announced)
 	if not Rules.attack_hits(b,m,condition_get(b,p,false),false):
 		prepare_turn(b);break_technique_chain(b)
@@ -4330,7 +4354,7 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 	elif ef=="bonus_charge" and b.charging:tactical_feedback="CHARGE EXPLOITED · +50%"
 	elif ef=="bonus_guarded" and Rules.timer(b,"enemy_guard")>0:tactical_feedback="FALSE PREMISE · +50% AGAINST WARD"
 	var selected_detail=move_details(arg)
-	var amount=planned_amount if b.kind=="morrowcall" else int(selected_detail.damage)
+	var amount=planned_amount if b.kind in ["morrowcall",Occupant.KIND] else int(selected_detail.damage)
 	var trait_caption=str(selected_detail.get("trait_caption",""))
 	if Phenomena.id(b) in ["AWE-034","AWE-028","AWE-125","AWE-085","AWE-093","AWE-043","AWE-031"] and int(m.get("power",0))>0:
 		b.guard=false;b.status.guard=0
@@ -4343,7 +4367,9 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		"sync":b.synced=true
 		"suppress":b.suppressed=true;b.status.suppression=2
 		"guard":b.guard=true;b.status.guard=1
-		"field":b.scanned=true;learn(e.id,0 if b.get("episteme",false) else 1)
+		"field":
+			b.scanned=true;learn(e.id,0 if b.get("episteme",false) else 1)
+			if b.kind==Occupant.KIND and int(b.phase)==3:b.occupant.open_until=int(b.turn)+3
 		"mark":b.marked=true;b.status.mark=1
 		"fear":b.feared=true;b.status.fear=2
 		"repeat":b.repeat=true
@@ -4372,6 +4398,8 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 			var echo=defer_impact(b,p,false,clampi(roundi(float(before-b.enemy.hp)*.35),1,8),int(b.turn))
 			if not echo.is_empty():tactical_feedback="VOX ECHO · "+str(echo.hp)+" HP NEXT ROUND"
 		if announced.get("morrowcall_contradicted",false):tactical_feedback="PREDICTION BROKEN · +50% DAMAGE"
+	elif b.kind==Occupant.KIND:
+		var occupied=Occupant.limit_hit(b.occupant,before,amount,int(b.phase),true);b.enemy.hp=occupied.hp;shifted=occupied.shift
 	else:b.enemy.hp=maxi(0,before-amount)
 	var healed=0
 	if ef=="drain":
@@ -4405,7 +4433,7 @@ func player_action(kind:String,arg:String,roll:float,announced:Dictionary,pre:Di
 		# healing for the exhausted partner, even on a simultaneous KO.
 		g.active=backup;mark_battle_participant(b,backup);b.status.guard=0;b.guard=false;b.observed=false;break_technique_chain(b)
 		if b.has("calibration_step"):b.calibration_step=0
-	if shifted:response=morrowcall_shift(b)
+	if shifted:response=occupant_shift(b) if b.kind==Occupant.KIND else morrowcall_shift(b)
 	elif int(b.get("phase",1))==1 and b.get("escalation",false) and not Bosses.profile(b).is_empty() and (b.enemy.hp==0 or carrier_phase_threshold(b)):
 		response=shift_boss_phase(b,true)
 	elif b.enemy.hp==0:learn(e.id,0 if b.get("episteme",false) else 1);response=advance_opponent(b)
@@ -4474,7 +4502,7 @@ func valid_ecology_record(c:Dictionary)->bool:
 		if not Ecology.valid(staged,habitats,data.maps):return false
 	if c.battle is Dictionary and str(c.battle.get("field_site","")).contains(":habitat-"):
 		var b=c.battle;var region=c.ecology.regions.get(c.map,{})
-		if not c.ecology.enabled or not habitats.has(c.map) or not Ecology.eligible(habitats[c.map],b.enemy.id) or region.get("spawn")!=null or int(region.get("cooldown",-1))!=int(habitats[c.map].cooldown_steps):return false
+		if not c.ecology.enabled or not habitats.has(c.map) or not Ecology.recordable(habitats[c.map],b.enemy.id) or region.get("spawn")!=null or int(region.get("cooldown",-1))!=int(habitats[c.map].cooldown_steps):return false
 	return true
 func valid_dead_air_record(c:Dictionary)->bool:
 	if not c.get("observations") is Array or not c.get("flags") is Dictionary or not c.get("visited") is Array:return false
@@ -4628,6 +4656,11 @@ func load_case(path=SAVE_PATH)->bool:
 	# Migration is additive, with a stable seed for old records and no inferred observations.
 	if not c.has("ecology"):c.ecology=Ecology.fresh(1+posmod(str(c.get("name","Recruit")).hash()+str(c.get("steps",0)).hash(),Ecology.MOD-1))
 	var ecology=Ecology.normalized(c.ecology,habitats,data.maps)
+	if not ecology.is_empty():
+		for region in ecology.regions:
+			var sight=ecology.regions[region].spawn
+			if sight is Dictionary and not Ecology.eligible(habitats[region],str(sight.species)):
+				ecology.regions[region].spawn=null;ecology.regions[region].steps=0;ecology.regions[region].cooldown=0
 	if ecology.is_empty():return false
 	c.ecology=ecology
 	if not c.has("fieldPopulation"):c.fieldPopulation=Population.fresh()
@@ -4772,8 +4805,8 @@ func load_case(path=SAVE_PATH)->bool:
 	c.progressionSchema=2
 	if c.battle!=null:
 		var b=c.battle
-		if not b is Dictionary or not b.get("enemy") is Dictionary or not (data.entities.has(b.enemy.get("id")) or b.enemy.get("id")==Morrow.ID):return false
-		if not Morrow.encounter_valid(b):return false
+		if not b is Dictionary or not b.get("enemy") is Dictionary or not (data.entities.has(b.enemy.get("id")) or Morrow.unique(str(b.enemy.get("id","")))):return false
+		if not Morrow.encounter_valid(b) or not Occupant.valid(b):return false
 		if b.has("arsenal") and not b.arsenal is bool:return false
 		if b.has("episteme") and not b.episteme is bool:return false
 		if b.has("tactical_switch") and (not b.tactical_switch is bool or not b.tactical_switch or b.kind!="rival_rematch"):return false
@@ -4885,7 +4918,7 @@ func load_case(path=SAVE_PATH)->bool:
 		if b.has("escalation") and (not b.escalation is bool or not b.escalation or Bosses.profile(b).is_empty()):return false
 		if b.has("boss_tactics") and (not b.boss_tactics is bool or not b.boss_tactics or not b.get("escalation",false) or not b.get("boss_opening") is bool):return false
 		if b.has("boss_opening") and not b.get("boss_tactics",false):return false
-		var expected_cap=3 if b.kind=="morrowcall" else 2 if b.kind=="boss" or b.get("escalation",false) else 1
+		var expected_cap=3 if b.kind in ["morrowcall",Occupant.KIND] else 2 if b.kind=="boss" or b.get("escalation",false) else 1
 		if int(b.phase)<1 or int(b.phase)>int(b.phase_cap) or int(b.phase_cap)!=expected_cap:return false
 		b.phase=int(b.phase);b.phase_cap=int(b.phase_cap)
 		# Modern supervised evaluations were admitted with native initiative
@@ -4893,7 +4926,7 @@ func load_case(path=SAVE_PATH)->bool:
 		# already re-saved by the earlier normalizer that dropped the flag.
 		# Historical pre-initiative rival records retain their original mode.
 		var modern_evaluation=b.kind=="rival" and (b.get("modern",false)==true or b.get("initiative",false)==true)
-		b.modern=modern_evaluation or b.kind in ["rival_rematch","morrowcall"] or (b.kind=="boss" and b.phase==2) or (b.get("escalation",false) and b.kind!="boss")
+		b.modern=modern_evaluation or b.kind in ["rival_rematch","morrowcall",Occupant.KIND] or (b.kind=="boss" and b.phase==2) or (b.get("escalation",false) and b.kind!="boss")
 	c.battleSchema=1;c.encounterSchema=1
 	if not c.has("rituals"):c.rituals={}
 	if not c.rituals is Dictionary:return false
@@ -5400,9 +5433,9 @@ func alder_offer(id:String)->Dictionary:
 		"alder-habitat-log":
 			body="Theo has counted three small regular manifestations returning to a single old boundary. No evidence of aggression before it was disturbed. A local habitat can matter even when nobody lives there."
 		"alder-guardian":
-			body="A Latchling circles the old boundary. Its tendrils repeatedly turn toward the survey marker, then retract. It is alert, not attacking."
+			body="Something vast crouches under the apple trees. Its overlapping walls do not agree with one another. The warm windows dim whenever the survey marker is moved."
 			if c.marker and not c.response:options=[["OBSERVE WITHOUT TOUCHING","observe"]]
-			if c.rhea:options=[["RELOCATE THE BOUNDARY / NONCOMBAT","relocate"],["SUPERVISED STABILIZATION ENCOUNTER","battle"]]
+			if c.rhea:options=[["GUIDE IT TO THE EMPTY FOUNDATION","relocate"],["SEPARATE THE IMPOSSIBLE ROOMS","battle"]]
 		"alder-rhea":
 			speaker="AGENT RHEA";role="rhea"
 			body="The first thing I thought was that if we take it away, the kettle will stop moving. But the marker gave it something else to respond to. What if the guidance is wrong?"
@@ -5482,19 +5515,19 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 		"marker":c.marker=true;text="The marker remains at the same measured position after the kettle is moved away. Independent reference recorded."
 		"observe":
 			c.response=true;text="As the independent marker holds, the distorted roots settle. The guardian turns from the old stone to the stable boundary. No hostile response. Speak with Rhea before choosing an intervention."
-			pages=[ordinary_page("FIELD RECORD","","The physical edge of the orchard splits into two incompatible positions. The Latchling turns to the independently verified marker, not the displaced object.",{"crisis_sequence":"alder","music_cue":"vestigia_method"}),ordinary_page("THEO BELL","theo","It isn't following the kettle. It's following the boundary. Did you see it turn?"),ordinary_page("RHEA","rhea","I saw it. That is not what I expected.",{"expression":"concern"})]
+			pages=[ordinary_page("FIELD RECORD","","The physical edge of the orchard splits into two incompatible positions. The Occupant unfolds from the old foundation. Its living rooms are drawn toward the independently verified marker, not the displaced object.",{"crisis_sequence":"alder","music_cue":"vestigia_method"}),ordinary_page("THEO BELL","theo","It isn't following the kettle. It's following the boundary. Did you see it turn?"),ordinary_page("VALE / COMMS","vale","Oh! Look at that upstairs window. We can see the same room from two separate walls! It’s not copying the house, it’s trying to find somewhere those rooms can fit.",{"vitalityBeat":"delight","expression":"excited","leitmotif_cue":"rv_hypothesis"}),ordinary_page("RHEA","rhea","Vale, if Elsie’s house is one of the places it needs, that room is going to end up with Elsie still in it.",{"expression":"concern"}),ordinary_page("VALE / COMMS","vale","Right. We keep her house out of this. Theo, tell me which foundation was empty before the survey.",{"expression":"focused","vitalityBeat":"command"})]
 		"challenge":
 			c.rhea=true
-			pages=[ordinary_page("RHEA","rhea","The guidance says remove the source from the area. What if the source is the relationship to the area?",{"music_cue":"alder_conscience","vitalityBeat":"resolve"}),ordinary_page("THEO BELL","theo","Moving the creature might break the effect, or displace the habitat. We can start with the reference it already recognizes."),ordinary_page("RHEA","rhea","I had that instruction memorized. Remove the source, secure the boundary. It's wrong here. If a person stays put while their world moves, we ought to be able to help them without taking their world away."),ordinary_page("THEO BELL","theo","Either we establish that stable boundary and leave the Latchling here, or stabilize it under supervision if you think there's a remaining danger. Neither erases the evidence.")]
-		"relocate":c.phase="resolved";c.disposition="relocated";learn(AlderBasin.GUARDIAN,1);text="The Latchling settles at the stable boundary. The old return signal falls quiet. Its habitat remains intact."
+			pages=[ordinary_page("RHEA","rhea","The guidance says remove the source from the area. What if the source is the relationship to the area?",{"music_cue":"alder_conscience","vitalityBeat":"resolve"}),ordinary_page("THEO BELL","theo","Moving the creature might break the effect, or displace the habitat. We can start with the reference it already recognizes."),ordinary_page("RHEA","rhea","I had that instruction memorized. Remove the source, secure the boundary. It's wrong here. If a person stays put while their world moves, we ought to be able to help them without taking their world away."),ordinary_page("THEO BELL","theo","Either guide the Occupant to the verified boundary without forcing it into a home, or separate those overlapping rooms under supervision. Neither erases the evidence.")]
+		"relocate":c.phase="resolved";c.disposition="relocated";text="The Occupant folds its borrowed rooms away. The old foundation remains independent of Elsie’s home."
 		"battle":
-			if not begin_battle(AlderBasin.GUARDIAN,"wild","Alder Basin / Orchard Boundary",false,12):return {"ok":false,"message":"Recover your partners before approaching the guardian."}
+			if not begin_battle(Occupant.ID,Occupant.KIND,"Alder Basin / Orchard Boundary",false,14):return {"ok":false,"message":"Recover your partners before approaching the guardian."}
 			g.battle.alder_guardian=true
 		"rest":recover();text="Your party has recovered. The investigation and independent evidence remain intact."
 		"return":
 			if g.credits>99999980:return {"ok":false,"message":"The case cannot be filed right now."}
 			c.phase="closed";c.returned=true;c.rewarded=true;g.credits+=20
-			var outcome="The guardian remains at the verified orchard boundary." if c.disposition=="relocated" else "The guardian was stabilized during the supervised encounter; Theo will monitor the original habitat."
+			var outcome="The manifestation withdrew from the verified boundary." if c.disposition=="relocated" else "The guardian was stabilized during the supervised encounter; Theo will monitor the original habitat."
 			pages=[ordinary_page("ELSIE HUDSON","elsie","My sister said I ought to throw it away. But it was the first thing I bought when I got my own place. It can just be a kettle again, can't it?",{"music_cue":"alder_home"}),ordinary_page("RHEA","rhea","Yeah. I think it can.",{"expression":"relieved","vitalityBeat":"admiration"}),ordinary_page("THEO BELL","theo",outcome),ordinary_page("THEO BELL","theo","The old foundation still has two edges. Your mail came to the right house today, Elsie, but I’m not going to report that the whole world has corrected itself."),ordinary_page("RHEA","rhea","I'm glad it didn't bring back the old house. Elsie, you didn't have to give up the life you've built just because a machine found the other one.",{"expression":"focused"}),ordinary_page("MERCER / FIELD RADIO","officer","Theo, give the county the stable marker. Keep both original maps. The engineer can wait for an independent survey. We are not turning a family's home into a test site.",{"leitmotif_cue":"leitmotif_mercer"}),ordinary_page("LENA ORTIZ / COMMS","lena","Theo passed on your contact. I've got a recording of a repair call dated tomorrow. The repair isn't on any schedule. I need someone to hear it before the county acts on it."),ordinary_page("FIELD RECORD","","ORDINARY THINGS / FILED. Household property remains with the resident. Case reward: 20 CR. An independent future-dated recording awaits at Broadcast Ridge.")]
 		"contact":c.contact=true;text="Theo's independent technical contact is retained. No resident identifiers are included."
 	var manifestation=""

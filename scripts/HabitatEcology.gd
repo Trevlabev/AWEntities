@@ -87,6 +87,7 @@ static func consume(prior:Dictionary,map_id:String,h:Dictionary)->Dictionary:
 
 static func whole(n:Variant)->bool:return (n is int or n is float) and int(n)==n
 static func eligible(h:Dictionary,id:String)->bool:return h.get("entries",[]).any(func(x):return x.get("species")==id and x.get("status")=="eligible")
+static func recordable(h:Dictionary,id:String)->bool:return h.get("entries",[]).any(func(x):return x.get("species")==id and x.get("status") in ["eligible","legacy"])
 static func read(prior:Dictionary,map_id:String)->Dictionary:
  var out=prior.duplicate(true)
  if not out.enabled or not out.regions.has(map_id):return {"state":out,"first":false,"ok":false}
@@ -104,11 +105,11 @@ static func valid(v:Variant,habitats:Dictionary,maps:Dictionary)->bool:
   if not r is Dictionary or r.size()!=4 or not whole(r.get("steps")) or r.steps<0 or r.steps>120 or not whole(r.get("cooldown")) or r.cooldown<0 or r.cooldown>h.cooldown_steps or not r.get("observed") is Array or not r.has("spawn"):return false
   var seen=[]
   for id in r.observed:
-   if not id is String or not eligible(h,id) or seen.has(id):return false
+   if not id is String or not recordable(h,id) or seen.has(id):return false
    seen.append(id)
   var p=r.spawn
   if p==null:continue
-  if not p is Dictionary or p.size()!=5 or not p.get("species") is String or not eligible(h,p.species) or not whole(p.get("x")) or not whole(p.get("y")) or not whole(p.get("serial")) or p.serial<1 or p.serial>v.serial or serials.has(p.serial) or not p.get("read") is bool or r.cooldown!=0 or r.steps!=0:return false
+  if not p is Dictionary or p.size()!=5 or not p.get("species") is String or not recordable(h,p.species) or not whole(p.get("x")) or not whole(p.get("y")) or not whole(p.get("serial")) or p.serial<1 or p.serial>v.serial or serials.has(p.serial) or not p.get("read") is bool or r.cooldown!=0 or r.steps!=0:return false
   if p.read and not seen.has(p.species):return false
   serials.append(p.serial)
   if p.x<0 or p.y<0 or p.x>=m.width or p.y>=m.height:return false

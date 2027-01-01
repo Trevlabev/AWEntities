@@ -40958,10 +40958,12 @@
           "x": 22,
           "y": 10,
           "id": "alder-guardian",
-          "label": "LATCHLING / ORCHARD BOUNDARY",
-          "asset": "AWE-023-front",
+          "label": "THE OCCUPANT / IMPOSSIBLE HOME",
+          "asset": "occupant/phase-1",
           "kind": "story",
-          "entity": "AWE-023"
+          "entity": "AWE-023",
+          "width": 72,
+          "height": 58
         },
         {
           "x": 15,
@@ -40978,7 +40980,8 @@
           "label": "ORCHARD COLONY",
           "asset": "AWE-013-front",
           "kind": "wild",
-          "entity": "AWE-013"
+          "entity": "AWE-013",
+          "alder_legacy": true
         },
         {
           "x": 26,
@@ -40987,7 +40990,32 @@
           "label": "OLD FENCE THRESHOLD",
           "asset": "AWE-022-front",
           "kind": "wild",
-          "entity": "AWE-022"
+          "entity": "AWE-022",
+          "alder_legacy": true
+        },
+        {
+          "id": "wild-alder-umbrellit",
+          "kind": "wild",
+          "entity": "AWE-067",
+          "asset": "AWE-067-front",
+          "x": 10,
+          "y": 9,
+          "label": "UMBRELLIT",
+          "width": 30,
+          "height": 30,
+          "created_with": "alder-native"
+        },
+        {
+          "id": "wild-alder-keyling",
+          "kind": "wild",
+          "entity": "AWE-069",
+          "asset": "AWE-069-front",
+          "x": 25,
+          "y": 15,
+          "label": "KEYLING",
+          "width": 30,
+          "height": 30,
+          "created_with": "alder-native"
         }
       ],
       "doors": [
@@ -66204,12 +66232,12 @@
       "affinities": [
         "Altered"
       ],
-      "hp": 35,
-      "atk": 11,
-      "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "hp": 36,
+      "atk": 9,
+      "def": 13,
+      "sp": 16,
+      "res": 16,
+      "spd": 11,
       "stage": 0,
       "protocol": "Attrition",
       "hint": "Observe its behavior.",
@@ -66228,12 +66256,12 @@
         "Altered",
         "Threshold"
       ],
-      "hp": 42,
-      "atk": 14,
-      "def": 14,
-      "sp": 15,
-      "res": 14,
-      "spd": 12,
+      "hp": 48,
+      "atk": 12,
+      "def": 18,
+      "sp": 20,
+      "res": 21,
+      "spd": 13,
       "stage": 1,
       "protocol": "Attrition",
       "hint": "Observe its behavior.",
@@ -66251,12 +66279,12 @@
       "affinities": [
         "Threshold"
       ],
-      "hp": 35,
-      "atk": 11,
-      "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "hp": 38,
+      "atk": 15,
+      "def": 15,
+      "sp": 11,
+      "res": 10,
+      "spd": 14,
       "stage": 0,
       "protocol": "Attrition",
       "hint": "Observe its behavior.",
@@ -66275,12 +66303,12 @@
         "Threshold",
         "Altered"
       ],
-      "hp": 42,
-      "atk": 14,
-      "def": 14,
-      "sp": 15,
-      "res": 14,
-      "spd": 12,
+      "hp": 51,
+      "atk": 20,
+      "def": 20,
+      "sp": 14,
+      "res": 15,
+      "spd": 13,
       "stage": 1,
       "protocol": "Attrition",
       "hint": "Observe its behavior.",
@@ -68664,6 +68692,37 @@
       "pp": 6,
       "effect": "deferred_hit",
       "accuracy": 95
+    },
+    "Rain Pocket": {
+      "type": "Altered",
+      "kind": "support",
+      "power": 0,
+      "pp": 8,
+      "effect": "guard"
+    },
+    "Rain Boundary": {
+      "type": "Threshold",
+      "kind": "special",
+      "power": 14,
+      "pp": 7,
+      "accuracy": 95,
+      "effect": "anchor"
+    },
+    "Permission Cut": {
+      "type": "Threshold",
+      "kind": "physical",
+      "power": 11,
+      "pp": 9,
+      "accuracy": 100,
+      "effect": "guard_break"
+    },
+    "Lock the Relation": {
+      "type": "Altered",
+      "kind": "physical",
+      "power": 15,
+      "pp": 6,
+      "accuracy": 95,
+      "effect": "anchor"
     }
   },
   "starters": [
@@ -69611,56 +69670,60 @@
     "AWE-067": {
       "id": "AWE-067",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 36,
+      "maxHp": 36,
       "xp": 0,
       "moves": [
         "Ring Back",
         "Strike",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Rain Pocket"
       ],
       "pp": {}
     },
     "AWE-068": {
       "id": "AWE-068",
       "level": 5,
-      "hp": 42,
-      "maxHp": 42,
+      "hp": 48,
+      "maxHp": 48,
       "xp": 0,
       "moves": [
         "Ring Back",
         "Strike",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Rain Boundary"
       ],
       "pp": {}
     },
     "AWE-069": {
       "id": "AWE-069",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 38,
+      "maxHp": 38,
       "xp": 0,
       "moves": [
         "Hinge Snap",
         "Strike",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Permission Cut"
       ],
       "pp": {}
     },
     "AWE-070": {
       "id": "AWE-070",
       "level": 5,
-      "hp": 42,
-      "maxHp": 42,
+      "hp": 51,
+      "maxHp": 51,
       "xp": 0,
       "moves": [
         "Hinge Snap",
         "Strike",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Lock the Relation"
       ],
       "pp": {}
     },
@@ -71299,24 +71362,24 @@
       "effect": "first"
     },
     "AWE-067": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
+      "name": "Rain Pocket",
+      "description": "The first incoming attack is cushioned by retained weather.",
       "effect": "first"
     },
     "AWE-068": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Shelter",
+      "description": "Guard is more effective beneath the weather canopy.",
+      "effect": "guard"
     },
     "AWE-069": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Permission Sense",
+      "description": "Threshold attacks gain force in a Threshold Intersection.",
+      "effect": "threshold"
     },
     "AWE-070": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Conceptual Lock",
+      "description": "Reduces damage from effective incoming affinities.",
+      "effect": "resist"
     },
     "AWE-071": {
       "name": "Adaptation",

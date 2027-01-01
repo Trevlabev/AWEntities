@@ -32,7 +32,7 @@ static func packet_presentation(map_id:String)->Dictionary:
  if map_id.begins_with("astral") or map_id=="interstice":region="astral"
  elif map_id.begins_with("dark_"):region="dark"
  elif map_id in ["motel","hall","office","service","archive","annex","thirteen"] or map_id.begins_with("guest"):region="motel"
- elif map_id in ["road","clearing","relay","reservoir","listening_gorge","listening_vault","broadcast_ridge","switchback_village"]:region="road"
+ elif map_id in ["road","clearing","relay","reservoir","listening_gorge","listening_vault","broadcast_ridge","switchback_village","alder_square","alder_town","alder_trail","alder_habitat"]:region="road"
  return {"asset":"archive-folio-"+region,"label":{"directorate":"RESEARCH DOSSIER","road":"FIELD FOLIO","motel":"CASE FOLIO","astral":"ARCHIVE SLATE","dark":"STATION FOLIO"}[region]}
 static func points(state,d:Dictionary)->Array:
  var result=[]

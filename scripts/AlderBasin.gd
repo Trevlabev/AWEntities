@@ -4,7 +4,8 @@ extends RefCounted
 const Region=preload("res://scripts/AlderRegion.gd")
 const MAPS=["alder_town","alder_habitat"]+Region.MAPS
 const PHASES=["idle","accepted","investigating","surveying","resolved","closed"]
-const GUARDIAN="AWE-023"
+const GUARDIAN="unique-occupant"
+const LEGACY_GUARDIAN="AWE-023"
 const RECORDS=["receipt","old_address","current_address"]
 const DISPOSITIONS=["relocated","stabilized","contained"]
 const START={"id":"alder-assignment","map":"operations","x":13,"y":7,"kind":"story","asset":"archive-folio-road","label":"ORDINARY THINGS / ALDER BASIN","width":27,"height":23}
@@ -42,7 +43,7 @@ static func valid(g:Dictionary)->bool:
  if n==5 and not (c.returned and c.rewarded):return false
  var b=g.get("battle")
  if b is Dictionary and b.get("alder_guardian",false):
-  if n!=3 or not c.rhea or g.get("map")!="alder_habitat" or b.get("enemy",{}).get("id")!=GUARDIAN or b.get("kind")!="wild":return false
+  if n!=3 or not c.rhea or g.get("map")!="alder_habitat" or not ((b.get("enemy",{}).get("id")==GUARDIAN and b.get("kind")=="occupant") or (b.get("enemy",{}).get("id")==LEGACY_GUARDIAN and b.get("kind")=="wild")):return false
  return true
 static func available(state,id:String)->bool:
  if not gate(state.g):return false

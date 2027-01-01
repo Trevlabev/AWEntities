@@ -2718,6 +2718,12 @@
           "provenance": "registry paraphrase"
         },
         {
+          "heading": "Alder Basin field observations",
+          "text": "A pocket of weather remains sheltered beneath the membrane even when the surrounding sky is dry. Watch the edge of the canopy from outside its path.",
+          "unlock": "recovered",
+          "provenance": "Alder Basin native field study"
+        },
+        {
           "heading": "Research proposal",
           "text": "Proposed controlled investigation: Does contained rain have a measurable source of water? Record a baseline before introducing the specimen. Preserve independent measurements; do not substitute a witness account for an instrument reading.",
           "unlock": "recovered",
@@ -2736,7 +2742,7 @@
           "provenance": "registry family membership; not evolution guarantee"
         }
       ],
-      "art_path": null,
+      "art_path": "res://assets/sprites/AWE-067-front.png",
       "actual_candidate_maps": []
     },
     "AWE-068": {
@@ -2757,6 +2763,12 @@
           "provenance": "registry paraphrase"
         },
         {
+          "heading": "Alder Basin field observations",
+          "text": "Rain moves toward the membrane irrespective of ordinary airflow. It preserves a relation between the storm and its shelter.",
+          "unlock": "recovered",
+          "provenance": "Alder Basin native field study"
+        },
+        {
           "heading": "Research proposal",
           "text": "Proposed controlled investigation: Can the boundary of a weather system move independently of its container? Record a baseline before introducing the specimen. Preserve independent measurements; do not substitute a witness account for an instrument reading.",
           "unlock": "recovered",
@@ -2775,7 +2787,7 @@
           "provenance": "registry family membership; not evolution guarantee"
         }
       ],
-      "art_path": null,
+      "art_path": "res://assets/sprites/AWE-068-front.png",
       "actual_candidate_maps": []
     },
     "AWE-069": {
@@ -2793,6 +2805,12 @@
           "text": "Keyling is indexed under Threshold research. The current registry identifies the associated phenomenon as conceptual locks. A formal classification has not yet been assigned.",
           "unlock": "recovered",
           "provenance": "registry paraphrase"
+        },
+        {
+          "heading": "Alder Basin field observations",
+          "text": "The tail does not match every latch. It responds to a permission associated with a place; a borrowed key is not equivalent.",
+          "unlock": "recovered",
+          "provenance": "Alder Basin native field study"
         },
         {
           "heading": "Research proposal",
@@ -2813,7 +2831,7 @@
           "provenance": "registry family membership; not evolution guarantee"
         }
       ],
-      "art_path": null,
+      "art_path": "res://assets/sprites/AWE-069-front.png",
       "actual_candidate_maps": []
     },
     "AWE-070": {
@@ -2834,6 +2852,12 @@
           "provenance": "registry paraphrase"
         },
         {
+          "heading": "Alder Basin field observations",
+          "text": "The interlocking plates appear to maintain permission when the location itself is displaced. Retain the original address when observing a gate.",
+          "unlock": "recovered",
+          "provenance": "Alder Basin native field study"
+        },
+        {
           "heading": "Research proposal",
           "text": "Proposed controlled investigation: Does changing access authorization alter the lock without touching it? Record a baseline before introducing the specimen. Preserve independent measurements; do not substitute a witness account for an instrument reading.",
           "unlock": "recovered",
@@ -2852,7 +2876,7 @@
           "provenance": "registry family membership; not evolution guarantee"
         }
       ],
-      "art_path": null,
+      "art_path": "res://assets/sprites/AWE-070-front.png",
       "actual_candidate_maps": []
     },
     "AWE-071": {
@@ -6462,6 +6486,30 @@
       "source_anchor": "key-staff-ledger",
       "requires_room_access": true,
       "provenance": "back-office staff ledger; optional file only after doorway discovery"
+    },
+    {
+      "id": "research-packet-alder-square-fam-025",
+      "map": "alder_square",
+      "x": 9,
+      "y": 7,
+      "specimens": [
+        "AWE-069",
+        "AWE-070"
+      ],
+      "source_anchor": "alder-square-report",
+      "provenance": "County post office survey desk"
+    },
+    {
+      "id": "research-packet-alder-habitat-fam-024",
+      "map": "alder_habitat",
+      "x": 9,
+      "y": 13,
+      "specimens": [
+        "AWE-067",
+        "AWE-068"
+      ],
+      "source_anchor": "alder-habitat-log",
+      "provenance": "Old orchard field ledger"
     }
   ]
 }

@@ -7,7 +7,7 @@ const Difficulty=preload("res://scripts/DifficultyRules.gd")
 const Phenomena=preload("res://scripts/EncounterPhenomena.gd")
 const Growth=preload("res://scripts/EntityProgression.gd")
 const STATUSES={"guard":0,"suppression":0,"fear":0,"mark":0,"player_suppression":0,"player_fear":0,"player_mark":0,"enemy_guard":0}
-static func effect(data:Dictionary,p:Dictionary)->String:return "" if p.id==Morrow.ID else data.abilities[p.id].effect
+static func effect(data:Dictionary,p:Dictionary)->String:return "" if Morrow.unique(str(p.id)) else data.abilities[p.id].effect
 static func effectiveness(data:Dictionary,ty:String,ids:Array)->float:
 	var i=data.affinity.types.find(ty);var r=1.0
 	if i<0:return r

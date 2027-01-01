@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.171 Alpha / THE OCCUPANT
+
+Alder Basin receives its own two native entity families and three-form unique Threshold/Altered boss, with actual authored arena transformations, original art and research records. [Production qualification](production/0.171-THE-OCCUPANT.md).
+
 # AWEntities: IRREGULAR — 0.170 Alpha / BORROWED OFFICE
 
 Ordinary Hours now uses a physically interactive designation reader and a visible, persistent borrowed-office aperture using the original painterly art. [Production qualification](production/0.170-BORROWED-OFFICE.md).

@@ -55,7 +55,7 @@ const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
 	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
 	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32],
-	"AWE-022":[9,.58],"AWE-023":[9,.62],"AWE-024":[9,.64],
+	"AWE-022":[9,.58],"AWE-023":[9,.62],"AWE-024":[9,.64],"AWE-067":[4,.42],"AWE-068":[4,.37],"AWE-069":[9,.58],"AWE-070":[9,.56],"unique-occupant":[9,.54],
 	"AWE-031":[5,.4],"AWE-032":[5,.42],"AWE-033":[5,.42],"AWE-043":[6,.65],"AWE-044":[6,.64],"AWE-045":[6,.64],"AWE-049":[7,.50],"AWE-050":[7,.50],"AWE-051":[7,.50],"AWE-055":[8,.52],"AWE-056":[8,.52],"AWE-057":[8,.52],"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
 }
 var boss_reveal:Control
@@ -1311,7 +1311,7 @@ func refresh_authored_population(objects:Node,projected:Variant=null):
 	for p in (state.field_points() if projected==null else projected):
 		if p.kind=="wild" and not p.get("habitat",false):
 			available[p.id]=p
-			if p.get("created_with","")=="realm-restoration" and not objects.has_node("Point_"+p.id):
+			if p.get("created_with","") in ["realm-restoration","alder-native"] and not objects.has_node("Point_"+p.id):
 				var sprite=Sprite2D.new();sprite.name="Point_"+p.id;sprite.texture=texture(p.asset);sprite.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 				sprite.position=foot(Vector2i(p.x,p.y));sprite.scale=Vector2.ONE*37.0/sprite.texture.get_height();sprite.offset=Vector2(0,-sprite.texture.get_height()*.5)
 				sprite.set_meta("point",p);objects.add_child(sprite);configure_creature_pose(sprite,str(p.entity))
@@ -5875,6 +5875,7 @@ func carrier_texture(pose:String)->Texture2D:
 var morrow_visual=preload("res://scripts/MorrowcallVisual.gd").new()
 func boss_phase_texture(b:Dictionary)->Texture2D:
 	if b.kind=="morrowcall":return morrow_visual.pose(int(b.phase))
+	if b.kind=="occupant":return battle_actor_texture("occupant/phase-"+str(int(b.phase)))
 	var id=str(b.enemy.id)
 	if b.kind=="boss" and id=="AWE-064":return carrier_texture("inversion" if int(b.phase)==2 else "alert" if b.charging else "manifest")
 	if int(b.get("phase",1))==2 and b.get("escalation",false):
@@ -6279,11 +6280,40 @@ func play_story_film_wait(key:String):
 	if start_story_film(key,func():story_film_finished.emit()):await story_film_finished
 # Only the actual newly committed battle path calls this entry point. Resume
 # calls show_battle directly: cinematics never alter combat or replay on restore.
+func show_occupant_reveal():
+	clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true
+	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+	boss_reveal=Control.new();boss_reveal.name="OccupantReveal";boss_reveal.size=Vector2(480,288);boss_reveal.clip_contents=true;boss_reveal.mouse_filter=Control.MOUSE_FILTER_STOP;screen.add_child(boss_reveal)
+	var backdrop=image(boss_reveal,load("res://assets/cinematic/illustrations/alder-orchard.webp"),Vector2(-16,-9),Vector2(512,306),true);backdrop.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var displaced=image(boss_reveal,texture("alder-house"),Vector2(190,69),Vector2(161,138));displaced.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;displaced.modulate.a=0.0
+	var creature=image(boss_reveal,texture("occupant/phase-1"),Vector2(146,85),Vector2(205,165));creature.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;creature.modulate.a=0.0;creature.pivot_offset=Vector2(creature.size.x*.5,creature.size.y-8)
+	var matte=rect(boss_reveal,Vector2(0,0),Vector2(480,20),Color("#091014"))
+	rect(boss_reveal,Vector2(0,248),Vector2(480,40),Color("#091014f0"))
+	var title=label("THE OCCUPANT",Vector2(14,251),Vector2(346,22),17,GOLD);boss_reveal.add_child(title);title.modulate.a=0.0
+	var caption=label("UNIQUE MANIFESTATION / THRESHOLD · ALTERED",Vector2(14,272),Vector2(350,12),9,PAPER);boss_reveal.add_child(caption);caption.modulate.a=0.0
+	var skip=button("SKIP  ·  ESC",Vector2(379,258),Vector2(93,23),finish_boss_reveal);boss_reveal.add_child(skip);skip.grab_focus()
+	refresh_music()
+	play_action_effect("acoustica-crisis-incursion",true)
+	var camera_move=boss_reveal.create_tween();camera_move.tween_property(backdrop,"position",Vector2(-25,-12),4.2).set_trans(Tween.TRANS_SINE)
+	var assembly=boss_reveal.create_tween()
+	assembly.tween_property(displaced,"modulate:a",.88,.85).set_trans(Tween.TRANS_SINE)
+	assembly.tween_property(displaced,"position",Vector2(222,51),.7).set_trans(Tween.TRANS_CUBIC)
+	assembly.tween_callback(func():play_action_effect("field-impact"))
+	assembly.tween_property(displaced,"modulate:a",0.0,.52)
+	creature.scale=Vector2(.65,.48)
+	assembly.parallel().tween_property(creature,"modulate:a",1.0,.74)
+	assembly.parallel().tween_property(creature,"scale",Vector2.ONE,.83).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	assembly.parallel().tween_property(creature,"position",Vector2(135,62),.83).set_trans(Tween.TRANS_CUBIC)
+	assembly.tween_property(title,"modulate:a",1.0,.38)
+	assembly.parallel().tween_property(caption,"modulate:a",1.0,.47)
+	boss_reveal_timer=Timer.new();boss_reveal_timer.one_shot=true;boss_reveal_timer.wait_time=4.8;boss_reveal.add_child(boss_reveal_timer);boss_reveal_timer.timeout.connect(finish_boss_reveal);boss_reveal_timer.start();boss_reveal_timer.paused=audio_suspended
 func show_committed_battle():
 	var b=state.g.battle
 	if b==null or is_instance_valid(boss_reveal):return
 	incarnation_spawn_pending=int(b.turn)==0
 	if int(b.turn)==0:play_entity_voice(str(b.enemy.id),"encounter")
+	if b.kind=="occupant" and int(b.turn)==0 and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		show_occupant_reveal();return
 	if b.kind=="morrowcall" and int(b.turn)==0:
 		clear(layer);layer=null;page_queue.clear();panel_done=Callable();modal=true
 		for key in ["morrowcall_soloist","morrowcall_ensemble","morrowcall_consensus"]:music_positions.erase(key)
@@ -6368,6 +6398,8 @@ func build_battle():
 	var location_art=str(art_profiles.get(state.g.map,{}).get("battle",""))
 	var arena_path="res://assets/encounter/arenas/battle-"+location_art+".webp"
 	var arena=load(arena_path) if not location_art.is_empty() and ResourceLoader.exists(arena_path) else texture("battle-"+state.map_data().theme)
+	if b.kind=="occupant":
+		arena=load("res://assets/cinematic/illustrations/alder-orchard.webp") if int(b.phase)!=2 else texture("occupant/arena-extension")
 	var field_art=image(battle_layer,arena,Vector2.ZERO,Vector2(480,288),true);field_art.name="LocationBattlefield";field_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	if b.kind=="morrowcall" and int(b.phase)==3:
 		var aperture=preload("res://scripts/MorrowcallField.gd").new();aperture.configure(reduced_scene_motion);battle_layer.add_child(aperture)
@@ -6387,7 +6419,7 @@ func build_battle():
 		var field_visual=load("res://scripts/EncounterFieldVisual.gd").new();field_visual.configure(b,reduced_scene_motion);battle_layer.add_child(field_visual)
 	if b.kind=="astral_guardian" and state.g.map=="astral_tribunal" and state.enemy_intent().get("kind")=="charge":
 		var echo=image(battle_layer,battle_actor_texture(e.id+"-front"),Vector2(236,57),Vector2(198,94));echo.name="FarReflection";echo.modulate=Color(.55,.8,.87,.27)
-	var named_boss=not State.Bosses.profile(b).is_empty() or b.kind=="morrowcall"
+	var named_boss=not State.Bosses.profile(b).is_empty() or b.kind in ["morrowcall","occupant"]
 	enemy_view=image(battle_layer,boss_phase_texture(b),Vector2(242,68) if named_boss else Vector2(260,66),Vector2(236,105) if named_boss else Vector2(214,102))
 	if b.kind=="boss" and e.id=="AWE-064":enemy_view.set_meta("CarrierVariant",true)
 	enemy_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -6402,7 +6434,8 @@ func build_battle():
 	elif b.kind=="rival":header="RHEA / PARTNER EVALUATION"
 	elif b.has("trainer_trial"):header=state.TrainerCircuit.owner(b).to_upper()+" / FIELD PRACTICE · "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
 	elif b.kind=="last_call":header="THE LAST CALL  /  CARRIER FEEDBACK"
-	if b.kind=="morrowcall":header="MORROWCALL / "+str(b.phase)+"/3 · "+State.Morrow.PHASE_NAMES[int(b.phase)-1]
+	if b.kind=="occupant":header="THE OCCUPANT / "+str(b.phase)+"/3 · "+State.Occupant.PHASE_NAMES[int(b.phase)-1]
+	elif b.kind=="morrowcall":header="MORROWCALL / "+str(b.phase)+"/3 · "+State.Morrow.PHASE_NAMES[int(b.phase)-1]
 	elif int(b.get("phase_cap",1))>1:header=State.Bosses.header(b)
 	elif int(b.get("opponent_count",1))>1 and not b.has("trainer_trial"):header="RHEA / FOLLOW-UP · "+str(int(b.opponent_index)+1)+"/"+str(b.opponent_count)
 	var encounter_header=label(header,Vector2(12,4),Vector2(362,15),10,GOLD);encounter_header.name="EncounterHeader";battle_layer.add_child(encounter_header)
@@ -6661,7 +6694,7 @@ func render_battle_controls(mode:String="commands"):
 		for i in range(choices.size()):
 			var c=battle_button(choices[i][0],Vector2(310+(i%2)*83,204+floor(i/2.0)*20),Vector2(80,19),choices[i][2]);decorate_command(c,choices[i][1],Color("#dfc080") if choices[i][0]=="BIND" else Color("#9fcab5"));c.add_theme_font_size_override("font_size",9)
 			if choices[i][0] in ["BIND","WITHDRAW"]:
-				c.disabled=b.trainer or (b.kind=="morrowcall" and choices[i][0]=="BIND");c.tooltip_text="Unique manifestation; normal anchors cannot bind it." if b.kind=="morrowcall" and choices[i][0]=="BIND" else "Unavailable during a supervised or formal encounter." if c.disabled else c.text
+				c.disabled=b.trainer or (b.kind in ["morrowcall","occupant"] and choices[i][0]=="BIND");c.tooltip_text="Unique manifestation; normal anchors cannot bind it." if b.kind in ["morrowcall","occupant"] and choices[i][0]=="BIND" else "Unavailable during a supervised or formal encounter." if c.disabled else c.text
 			if choices[i][0]=="PARTY":c.disabled=state.g.party.size()<2;c.tooltip_text="No other partner in the party." if c.disabled else c.text
 			if choices[i][0]=="FINISH LESSON":c.name="CalibrationComplete";c.disabled=not calibration.ready;c.set_meta("preferred_focus",calibration.ready);c.tooltip_text=calibration.prompt
 			if choices[i][0]=="RELEASE SIGNAL":c.name="LastCallRelease";c.disabled=not signal_case.ready;c.tooltip_text=signal_case.hint
@@ -7190,6 +7223,16 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			play_coherence_sound(affinity+":charge","field-impact",false)
 			if committed.kind=="morrowcall":
 				coherence_cue(battle_effects,["listener","choir","reply"][clampi(int(committed.phase)-1,0,2)],enemy_view.position+enemy_view.size*.5,1.1,115.0,.7)
+			if committed.kind=="occupant":
+				var field_view=battle_layer.get_node_or_null("LocationBattlefield") as TextureRect
+				if is_instance_valid(field_view):
+					var next_art=texture("occupant/arena-extension") if int(committed.phase)==2 else load("res://assets/cinematic/illustrations/alder-orchard.webp")
+					if reduced_scene_motion:field_view.texture=next_art
+					else:
+						var after=field_view.duplicate() as TextureRect;after.name="OccupantArenaTransition";after.texture=next_art;after.modulate.a=0.0;battle_layer.add_child(after);battle_layer.move_child(after,1)
+						var dissolve=after.create_tween();dissolve.tween_property(after,"modulate:a",1.0,.75)
+						await dissolve.finished
+						field_view.texture=next_art;after.queue_free()
 			await PhasePerformance.perform(battle_layer,enemy_view,boss_phase_texture(committed),str(committed.kind),reduced_scene_motion)
 			configure_creature_pose(enemy_view,str(committed.enemy.id))
 			if committed.kind=="morrowcall":
@@ -7199,7 +7242,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 			var carrier=battle_layer.get_node_or_null("CarrierPreservationField")
 			if is_instance_valid(carrier):carrier.phase=int(committed.phase);carrier.queue_redraw()
 			var heading=battle_layer.get_node_or_null("EncounterHeader") as Label
-			if is_instance_valid(heading):heading.text="MORROWCALL / "+str(committed.phase)+"/3 · "+State.Morrow.PHASE_NAMES[int(committed.phase)-1] if committed.kind=="morrowcall" else State.Bosses.header(committed)
+			if is_instance_valid(heading):heading.text="MORROWCALL / "+str(committed.phase)+"/3 · "+State.Morrow.PHASE_NAMES[int(committed.phase)-1] if committed.kind=="morrowcall" else "THE OCCUPANT / "+str(committed.phase)+"/3 · "+State.Occupant.PHASE_NAMES[int(committed.phase)-1] if committed.kind=="occupant" else State.Bosses.header(committed)
 			var enemy_heading=battle_layer.get_node_or_null("EnemyHeading") as Label
 			if is_instance_valid(enemy_heading):enemy_heading.text=data_name(committed.enemy.id).to_upper()+" · LV "+str(int(committed.enemy.level))
 			if is_instance_valid(music) and music_key==key_before:
@@ -7280,7 +7323,7 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 	if enemy_id=="AWE-110" and state.g.liminalChapter.guardian!=null and state.g.map=="astral_tribunal":
 		await present_phantaxis_withdrawal()
 	set_partner();refresh_music();refresh_ambience()
-	var title="THE CONSENSUS BROKEN" if enemy_id==State.Morrow.ID and result.get("won",false) else "ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "FIELD PRACTICE COMPLETE" if not str(result.get("trainer_trial_completed","")).is_empty() else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
+	var title="THE HOME RELEASED" if enemy_id==State.Occupant.ID and result.get("won",false) else "THE CONSENSUS BROKEN" if enemy_id==State.Morrow.ID and result.get("won",false) else "ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "FIELD PRACTICE COMPLETE" if not str(result.get("trainer_trial_completed","")).is_empty() else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
 	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)
 	else:
 		var report=state.last_message
@@ -8273,6 +8316,12 @@ func project_alder_basin(objects:Node2D,projected:Variant=null):
 	elif dynamic!=null:dynamic.visible=false
 	if state.g.map not in State.AlderBasin.MAPS:return
 	for p in state.map_data().points:
+		if p.get("alder_legacy",false):
+			var old=objects.get_node_or_null("Point_"+p.id)
+			if old!=null:old.visible=false
+			var marker=objects.get_node_or_null("Marker_"+p.id)
+			if marker!=null:marker.visible=false
+			continue
 		if not str(p.id).begins_with("alder-"):continue
 		var n=objects.get_node_or_null("Point_"+p.id) as Sprite2D
 		if p.id=="alder-meridian-case" and p.id in ids:n=ensure_meridian_field_case(objects,p)
@@ -8281,7 +8330,9 @@ func project_alder_basin(objects:Node2D,projected:Variant=null):
 			n.visible=p.id in ids
 			if p.id=="alder-meridian-case" and n.visible:project_meridian_field_case(n,state.g.observations.has("vestigia-meridian-alder-pause"))
 			if p.id=="alder-guardian" and n.visible and not n.has_meta("alder_pose"):
-				configure_creature_pose(n,State.AlderBasin.GUARDIAN);n.set_meta("alder_pose",true)
+				n.texture=battle_actor_texture("occupant/phase-1");n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+				n.scale=Vector2.ONE*minf(72.0/n.texture.get_width(),68.0/n.texture.get_height());n.offset=Vector2(0,-n.texture.get_height()*.5);n.set_meta("point",p)
+				configure_creature_pose(n,State.Occupant.ID);n.set_meta("alder_pose",true)
 			if p.id in ["alder-theo","alder-resident"]:
 				n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 				n.scale=Vector2.ONE*minf(float(p.get("width",24))/n.texture.get_width(),float(p.get("height",34))/n.texture.get_height());n.offset=Vector2(0,-n.texture.get_height()*.5)
@@ -8303,7 +8354,7 @@ func project_alder_basin(objects:Node2D,projected:Variant=null):
 		if mark!=null:
 			var c=state.g.alderBasin
 			var archived={"alder-receipt":c.records.has("receipt"),"alder-old-address":c.records.has("old_address"),"alder-current-address":c.records.has("current_address"),"alder-square-report":state.g.observations.has("alder_square_report"),"alder-square-theo":state.g.observations.has("alder_square_commit"),"alder-trail-a":state.g.observations.has("alder_trail_a"),"alder-trail-b":state.g.observations.has("alder_trail_b"),"alder-trail-test":state.g.observations.has("alder_trail_commit"),"alder-marker":c.marker,"alder-rhea":c.rhea,"alder-resident":c.phase=="closed"}
-			var relay=c.relay
+			var relay=state.g.deadAirChapter.relay
 			for key in ["flood_log","rain_gauge","retained_phrase"]:archived["chapter2-relay-"+key]=relay.records.has(key)
 			archived["chapter2-relay-lena"]=relay.consent
 			archived["chapter2-relay-compare"]=relay.phase!="collecting"
@@ -8311,12 +8362,12 @@ func project_alder_basin(objects:Node2D,projected:Variant=null):
 			archived["chapter2-relay-route"]=not str(relay.route).is_empty()
 			archived["chapter2-relay-return"]=state.g.interference.committed.has("INT-13")
 			mark.visible=p.id in ids and not archived.get(p.id,false)
+			if p.id=="alder-guardian" and n!=null and n.texture!=null:mark.position=n.position-Vector2(0,n.texture.get_height()*n.scale.y+7)
+	# The unique manifestation withdraws entirely after either resolution.
+	# A completed historical Latchling receipt remains valid in the save but
+	# never projects a recycled species into the redesigned orchard.
 	var settled=objects.get_node_or_null("AlderSettledGuardian") as Sprite2D
-	if state.g.map=="alder_habitat" and state.g.alderBasin.disposition=="relocated":
-		if settled==null:
-			settled=Sprite2D.new();settled.name="AlderSettledGuardian";settled.texture=texture(State.AlderBasin.GUARDIAN+"-front");settled.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;settled.position=foot(Vector2i(18,10));settled.scale=Vector2.ONE*32.0/settled.texture.get_height();settled.offset=Vector2(0,-settled.texture.get_height()*.5);objects.add_child(settled);configure_creature_pose(settled,State.AlderBasin.GUARDIAN)
-		settled.visible=true
-	elif settled!=null:settled.visible=false
+	if settled!=null:settled.visible=false
 
 # Physical manipulation is a presentation path to the same chapter actions.
 # Leaving before submission never records anything.
@@ -8717,6 +8768,7 @@ func project_chapter2(objects:Node2D,projected:Variant=null):
 			var c=state.g.deadAirChapter
 			var archived={"chapter2-lena":c.consent,"chapter2-programme":c.records.has("programme"),"chapter2-maintenance":c.records.has("maintenance"),"chapter2-copy":c.records.has("copy"),"chapter2-compare":c.phase!="collecting","chapter2-marker":c.marker,"chapter2-isolate":c.isolated,"chapter2-check":c.independent,"chapter2-tone":c.tone,"chapter2-custody":c.phase=="closed"}
 			mark.visible=p.id in ids and not archived.get(p.id,false)
+			if p.id=="alder-guardian" and n!=null and n.texture!=null:mark.position=n.position-Vector2(0,n.texture.get_height()*n.scale.y+7)
 
 func next_chapter_scene(which:String):
 	if not state.next_chapter_available(which):close_panel();return

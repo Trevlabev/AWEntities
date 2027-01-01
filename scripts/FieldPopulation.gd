@@ -53,7 +53,7 @@ static func patrol(record:Dictionary,map_id:String,m:Dictionary,step:int,player:
  for cell in extra_blocked:
   if cell is Vector2i:blocked[cell]=true
  for p in m.points:
-  if not mobile(map_id,p):continue
+  if not mobile(map_id,p) or p.get("alder_legacy",false):continue
   var key=site(map_id,p)
   if out.resolved.has(key):continue
   var origin=Vector2i(p.x,p.y);var at=position_for(out,map_id,p)

@@ -2,6 +2,8 @@ extends RefCounted
 # Native State.gd owns the encounter; this policy operates only on its nested
 # committed battle record. Morrowcall is not an owned/registered species.
 const ID="unique-morrowcall"
+const Occupant=preload("res://scripts/Occupant.gd")
+static func unique(id:String)->bool:return id in [ID,Occupant.ID]
 const PHASE_NAMES=["THE SOLOIST","THE ENSEMBLE","THE CONSENSUS"]
 const FLOOR_PERCENT=[65,30,0]
 const AFFINITIES=["Memetic","Temporal"]
@@ -58,6 +60,7 @@ static func shift(r:Dictionary)->void:
 # The runtime profile is not a roster entry and cannot be owned, researched
 # as a specimen or included in the 151-specimen registry.
 static func definition(data:Dictionary,id:String)->Dictionary:
+ if id==Occupant.ID:return Occupant.definition()
  if id!=ID:return data.entities[id]
  return {"id":ID,"name":"Morrowcall","index":0,"family":"","stage":0,"affinities":AFFINITIES.duplicate(),"concept":"Conditional future warnings","protocol":"Narrative","hint":"A unique manifestation. Alter the predicted response; ordinary anchors cannot bind it.","atk":15,"def":21,"sp":23,"res":19,"spd":16}
 const MOVES={"First Utterance":{"type":"Memetic","kind":"special","power":15,"pp":16,"accuracy":100},"Counterpoint":{"type":"Temporal","kind":"special","power":14,"pp":16,"accuracy":100},"As Foretold":{"type":"Memetic","kind":"special","power":22,"pp":16,"accuracy":100}}

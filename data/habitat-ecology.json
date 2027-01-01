@@ -495,7 +495,7 @@
           "name": "Sporelet",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 10
         },
         {
@@ -505,7 +505,7 @@
           "name": "Knocket",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 11
         },
         {
@@ -515,8 +515,48 @@
           "name": "Drowseed",
           "asset_ready": true,
           "phenomenon_ready": true,
+          "status": "legacy",
+          "level": 11
+        },
+        {
+          "species": "AWE-067",
+          "weight": 40,
+          "requires_ready_asset": true,
+          "name": "Umbrellit",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 10
+        },
+        {
+          "species": "AWE-069",
+          "weight": 36,
+          "requires_ready_asset": true,
+          "name": "Keyling",
+          "asset_ready": true,
+          "phenomenon_ready": true,
           "status": "eligible",
           "level": 11
+        },
+        {
+          "species": "AWE-068",
+          "weight": 13,
+          "requires_ready_asset": true,
+          "name": "Rainward",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 13
+        },
+        {
+          "species": "AWE-070",
+          "weight": 11,
+          "requires_ready_asset": true,
+          "name": "Locksmith",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 14
         }
       ]
     },

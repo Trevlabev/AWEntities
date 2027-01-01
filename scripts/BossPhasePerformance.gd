@@ -6,8 +6,8 @@ static func fit_rect(view:TextureRect,tex:Texture2D)->Rect2:
  var actual=source*minf(view.size.x/source.x,view.size.y/source.y)
  return Rect2(view.position+(view.size-actual)*.5,actual)
 static func fragment_regions(tex:Texture2D,kind:String)->Array:
- var cols=1 if kind=="boss" else 3 if kind=="morrowcall" else 4 if kind=="astral_guardian" else 7
- var rows=8 if kind=="boss" else 3 if kind in ["astral_guardian","morrowcall"] else 1
+ var cols=1 if kind=="boss" else 3 if kind in ["morrowcall","occupant"] else 4 if kind=="astral_guardian" else 7
+ var rows=8 if kind=="boss" else 4 if kind=="occupant" else 3 if kind in ["astral_guardian","morrowcall"] else 1
  var source=Rect2(Vector2.ZERO,tex.get_size())
  if tex is AtlasTexture:source=tex.region
  var list=[]
@@ -37,6 +37,8 @@ static func pieces(root:Control,view:TextureRect,tex:Texture2D,kind:String)->Arr
    "morrowcall":
     var ray=(piece.position+piece.size*.5-box.get_center()).normalized()
     offset=ray*(15.0+float((i*7)%17));angle=(-1 if i%2==0 else 1)*.14
+   "occupant":
+    offset=Vector2(float(row.x-1)*(12.0+float(row.y)*4.0),float(row.y-2)*13.0);angle=float(row.x-1)*.14
    "dark_guardian":
     offset=Vector2(float(i-3)*3.0,(-1 if i%2==0 else 1)*(15.0+float(i%3)*10.0));angle=0.03*(i-3)
   list.append({"node":piece,"at":piece.position,"offset":offset,"angle":angle,"delay":float(i%5)*.055})

@@ -1053,6 +1053,72 @@
           "spd": 9
         }
       }
+    },
+    "FAM-024": {
+      "forms": [
+        "AWE-067",
+        "AWE-068"
+      ],
+      "levels": [
+        13
+      ],
+      "evidence": [
+        ""
+      ],
+      "role": "contained weather / defense",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 2,
+        "sp": 2,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Rain Pocket"
+        ],
+        [
+          "Rain Pocket",
+          "Rain Boundary"
+        ]
+      ],
+      "requirement_text": {},
+      "specimen_requirements": {}
+    },
+    "FAM-025": {
+      "forms": [
+        "AWE-069",
+        "AWE-070"
+      ],
+      "levels": [
+        13
+      ],
+      "evidence": [
+        ""
+      ],
+      "role": "conceptual permission / guard-breaking",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 2,
+        "def": 2,
+        "sp": 1,
+        "res": 1,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Permission Cut"
+        ],
+        [
+          "Permission Cut",
+          "Lock the Relation"
+        ]
+      ],
+      "requirement_text": {},
+      "specimen_requirements": {}
     }
   }
 }

@@ -264,5 +264,33 @@
     "reading": "Independent return signals separate rather than blend, as if the creature can reject an unwanted copy.",
     "prep": "observe",
     "hint": "Wait for the membranes to relax. Its shelter can prolong the fight."
+  },
+  "AWE-067": {
+    "visual": "signal",
+    "behavior": "Umbrellit hesitates beneath a porch. Rain collects above its shell, never striking the dry path.",
+    "reading": "The pocket of weather follows the canopy rather than the sky.",
+    "prep": "observe",
+    "hint": "Read the sheltered pocket; approach without crossing the wet edge."
+  },
+  "AWE-068": {
+    "visual": "signal",
+    "behavior": "Rainward steps along the orchard border. Its suspended rain falls inward against the wind.",
+    "reading": "The canopy retains weather from another place, not simply another time.",
+    "prep": "observe",
+    "hint": "Observe the two different directions of rain; then establish a stable relation."
+  },
+  "AWE-069": {
+    "visual": "shade",
+    "behavior": "Keyling touches its tail to a fence. The latch turns without a physical key, then the creature withdraws.",
+    "reading": "The lock is responding to permission, not the shape of an object.",
+    "prep": "observe",
+    "hint": "Give it room. Observe the latch before approaching."
+  },
+  "AWE-070": {
+    "visual": "shade",
+    "behavior": "Locksmith listens beside an old property line; a gate opens toward a place that is not visible.",
+    "reading": "The gate responds only to a relation with the address, not ownership.",
+    "prep": "observe",
+    "hint": "Observe the interlocking patterns; use a Dimensional or Material anchor."
   }
 }

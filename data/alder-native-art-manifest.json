@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "source_revision": "3b15aea20d63be56bd0d62b45ce47e34e4514a2c",
+  "masters": [
+    {
+      "file": "occupant-3-forms.png",
+      "sha256": "a2d118b54209a01d3bdaeb2cb218f20e77d061355d15a2e3155a85c636da98de"
+    },
+    {
+      "file": "umbrellit-and-rainward.png",
+      "sha256": "3d9acb7e9e2f7726364fd18814cfa4c13a5fe1a1e03a3d3788a411af1793fd85"
+    },
+    {
+      "file": "keyling-and-locksmith.png",
+      "sha256": "c46d0d5326875fd3edc7098a8527203f95e281f22202fa6ec52443f1f0105da4"
+    },
+    {
+      "file": "occupant-arena-extension.png",
+      "sha256": "ac58589ec1ca020300e1f1532cf6da1d163f924941e20adfa8d1a3c5626e2aac"
+    }
+  ],
+  "derivatives": [
+    {
+      "file": "assets/sprites/occupant/phase-1.png",
+      "master": "occupant-3-forms.png",
+      "source_rect": [
+        0,
+        0,
+        515,
+        724
+      ],
+      "dimensions": [
+        680,
+        560
+      ],
+      "sha256": "d73fedd26e55626a68e75c314832f5ad3b6a539360c60245b33a5fb9b7102107"
+    },
+    {
+      "file": "assets/sprites/occupant/phase-2.png",
+      "master": "occupant-3-forms.png",
+      "source_rect": [
+        515,
+        0,
+        1280,
+        724
+      ],
+      "dimensions": [
+        680,
+        560
+      ],
+      "sha256": "b2d9bf224c645fd80e9a94f64bfeba5cc4be063676ebb94de547fffb3eb6e33e"
+    },
+    {
+      "file": "assets/sprites/occupant/phase-3.png",
+      "master": "occupant-3-forms.png",
+      "source_rect": [
+        1280,
+        0,
+        2172,
+        724
+      ],
+      "dimensions": [
+        680,
+        560
+      ],
+      "sha256": "2deebfbbdd77d03c5c739fa4892b49240077ba3082fc44ef61eb08fead28e4fc"
+    },
+    {
+      "file": "assets/sprites/AWE-069-front.png",
+      "master": "keyling-and-locksmith.png",
+      "source_rect": [
+        0,
+        0,
+        656,
+        520
+      ],
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "73bc43784233af18b1df654fa35bf62de507a39cd931cacf8d2d4e335d14fbd9"
+    },
+    {
+      "file": "assets/sprites/AWE-069-back.png",
+      "master": "keyling-and-locksmith.png",
+      "source_rect": [
+        656,
+        0,
+        1312,
+        520
+      ],
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "4d798da239b8108821e6cf465df6356c30d39e2a1b7611eaa05ec6ff4e14d60a"
+    },
+    {
+      "file": "assets/sprites/AWE-070-front.png",
+      "master": "keyling-and-locksmith.png",
+      "source_rect": [
+        0,
+        520,
+        656,
+        1199
+      ],
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "6ffee7fd7452c09c6288b78539979e0c67775f9ebd933f921c8c15dc23dfc803"
+    },
+    {
+      "file": "assets/sprites/AWE-070-back.png",
+      "master": "keyling-and-locksmith.png",
+      "source_rect": [
+        656,
+        520,
+        1312,
+        1199
+      ],
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "92e6741604fcf4d421ace94a92b1aad512608d579aea5199c18548e1289ca7bf"
+    },
+    {
+      "file": "assets/sprites/AWE-067-front.png",
+      "master": "umbrellit-and-rainward.png",
+      "source_rect": [
+        0,
+        0,
+        656,
+        448
+      ],
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "2be4d572cf0977f4049b06a42a3490f97dfa5a9e9477af491cf1f02d2ddb27e5"
+    },
+    {
+      "file": "assets/sprites/AWE-067-back.png",
+      "master": "umbrellit-and-rainward.png",
+      "source_rect": [
+        656,
+        0,
+        1312,
+        448
+      ],
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "9cfbca9dbdd70f8f3545fa34701c3af2f82ccadd2c252e8b8025517e964aa43f"
+    },
+    {
+      "file": "assets/sprites/AWE-068-front.png",
+      "master": "umbrellit-and-rainward.png",
+      "source_rect": [
+        0,
+        448,
+        656,
+        1199
+      ],
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "ce4d7781c0e9f561dea27d5f2fb323205d1102d901f9a1cb1885b72364039608"
+    },
+    {
+      "file": "assets/sprites/AWE-068-back.png",
+      "master": "umbrellit-and-rainward.png",
+      "source_rect": [
+        656,
+        448,
+        1312,
+        1199
+      ],
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "f2d45a0697081855d1f16adaaeaeda55aa78a34906d1331b3a1fc43497f30245"
+    },
+    {
+      "file": "assets/sprites/occupant/arena-extension.png",
+      "master": "occupant-arena-extension.png",
+      "source_rect": [
+        0,
+        0,
+        1619,
+        971
+      ],
+      "dimensions": [
+        1280,
+        768
+      ],
+      "sha256": "22931537b558d6aad1409a58a0017ea9fcb44c8265fbef8cdd7736822923009d"
+    }
+  ]
+}
