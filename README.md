@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.180 Alpha / THE CARRIER QUIETS
+
+Physically return Inez’s postcard, separate Cal’s recorded echo from his live voice, and silence the carrier without closing the refuge. The complete noncombat Channel Zero intervention now uses interactive 3D witnesses instead of answer buttons. Existing consent, native encounter receipts, alternative combat and saves are preserved.
+
 # AWEntities: IRREGULAR — 0.179 Alpha / RELATIONAL INSTRUMENTS
 
 Physically examine, seat and verify the Return Switch; rotate the real Astral Fold stones; isolate the Dark Place announcement while preserving the separately powered exit. Native decisions and save state remain authoritative.

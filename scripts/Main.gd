@@ -3242,19 +3242,19 @@ func transition_return_scene(title_text:String,r:Dictionary,curtain_color:Color,
 func show_carrier_field(feedback:String=""):
 	var d=state.carrier_field_details()
 	if d.is_empty():close_panel();return
-	var choices=[]
-	for choice in d.choices:
-		var key=str(choice[0]);choices.append([str(choice[1]),func():commit_carrier_field(key)])
-	choices.append(["LEAVE",close_panel])
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="CarrierField"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,35)
-	layer.add_child(label("CHANNEL ZERO / SEPARATE THE CARRIER",Vector2(19,15),Vector2(440,18),13,GOLD))
-	var art=image(layer,carrier_texture("manifest" if d.stage==0 else "alert" if d.stage==1 else "inversion"),Vector2(20,48),Vector2(142,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var sc=ScrollContainer.new();sc.position=Vector2(181,45);sc.size=Vector2(278,114);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
-	var cue=Label.new();cue.name="CarrierFindingText";cue.text=str(d.cue)+"\n\n"+feedback;cue.custom_minimum_size.x=266;cue.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cue.add_theme_font_size_override("font_size",12);cue.add_theme_color_override("font_color",PAPER);sc.add_child(cue)
-	layer.add_child(label("INDEPENDENT FINDINGS   "+str(d.stage)+"/3",Vector2(23,164),Vector2(430,18),11,GOLD))
-	for i in range(choices.size()):
-		var b=button(choices[i][0],Vector2(18,189+i*27),Vector2(444,23),choices[i][1]);b.name="CarrierFieldChoice"+str(i);layer.add_child(b)
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	layer.add_child(label("CHANNEL ZERO / SEPARATE THE CARRIER  ·  "+str(int(d.stage)+1)+"/3",Vector2(14,10),Vector2(452,20),13,GOLD))
+	var bench=preload("res://scripts/LiveCarrierWorkbench.gd").new()
+	bench.name="PhysicalCarrier";bench.position=Vector2(9,33);bench.size=Vector2(462,191);bench.configure(int(d.stage),reduced_scene_motion);layer.add_child(bench)
+	var clue=label(bench.INSTRUCTIONS[int(d.stage)],Vector2(14,225),Vector2(452,24),9,PAPER)
+	clue.name="CarrierEvidence";clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	var line=label(feedback if not feedback.is_empty() else "Observe the objects. Make a physical intervention.",Vector2(14,251),Vector2(345,27),8,GOLD)
+	line.name="CarrierFindingText";line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(line)
+	bench.operated.connect(func(choice):
+		if is_instance_valid(layer) and layer.get_node_or_null("PhysicalCarrier")==bench:commit_carrier_field(choice))
+	bench.exit_requested.connect(close_panel)
+	var leave=button("STEP BACK",Vector2(367,253),Vector2(99,22),close_panel);leave.name="PhysicalCarrierExit";layer.add_child(leave)
 func commit_carrier_field(choice:String):
 	var snapshot=state.g.duplicate(true);var r=state.carrier_field_action(choice)
 	if not r.get("ok",false):show_carrier_field(str(r.get("message","The field reading is not available.")));return
