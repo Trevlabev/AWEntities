@@ -4997,7 +4997,11 @@ func show_live_artifact(id:String,phase:int,draft:Array,d:Dictionary,feedback:St
 		evidence="\n".join(d.clues)
 	else:evidence=str(d.steps[phase].prompt)
 	var clue=label(evidence,Vector2(13,214),Vector2(452,37),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
-	var readout=label(feedback if not feedback.is_empty() else str(d.get("prompt","Drag the actual key into the enamel dish." if phase==0 else "Visit the staff latch in the guest corridor.")),Vector2(13,252),Vector2(349,27),8,GOLD)
+	var instructions=str(d.get("prompt","Drag the key into Mara’s enamel dish." if phase==0 else "Visit the staff latch in the guest corridor."))
+	if id=="phone":instructions="Slide PAUSE 1–3 to match the three recorded silences. Press TEST."
+	elif id=="clock":instructions="Slide the two cards until BELL and KNOCK match. Set INTERVAL; press TEST."
+	elif id=="key" and phase==2:instructions="Drag ORIGIN and RETURN tokens to the witnessed boundaries. Press the key."
+	var readout=label(feedback if not feedback.is_empty() else instructions,Vector2(13,252),Vector2(349,27),9,GOLD)
 	readout.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(readout)
 	var leave=button("STEP BACK",Vector2(366,253),Vector2(100,22),close_panel);leave.name="PhysicalArtifactExit";layer.add_child(leave)
 	model.exit_requested.connect(close_panel)
@@ -6086,28 +6090,74 @@ func begin_direct_exposure(site:String):
 	play_coherence_sound("anomaly_near","field-scan",true);show_direct_exposure()
 const RitualEntityMotion=preload("res://scripts/RitualEntityMotion.gd")
 # The authored Return Switch is now a live 3D object, not a selection of ritual actions.
+func ritual_meters(d:Dictionary,artifact:bool):
+	for i in range(3):
+		var k=["physical","psychic","focus"][i];var x=(14 if artifact else 13)+i*155
+		var meter=label(k.to_upper()+"   "+str(d[k])+"/100",Vector2(x,31 if artifact else 29),Vector2(142,13),9,PAPER)
+		meter.name="RitualMeter_"+k;layer.add_child(meter)
+		rect(layer,Vector2(x,44 if artifact else 43),Vector2(142,3),Color("#39424a"))
+		var fill=rect(layer,Vector2(x,44 if artifact else 43),Vector2(142*float(d[k])/100.0,3),[Color("#d3aa8e"),Color("#a99bcf"),Color("#8cbca9")][i])
+		fill.name="RitualFill_"+k
+func ritual_clue_text(d:Dictionary)->String:
+	var text=str(d.clue)
+	# The onscreen field notes are short, complete observations, not clipped
+	# excerpts. Original case clues and native resolution remain unchanged.
+	if bool(d.get("evidence",false)):
+		if text.begins_with("A /"):
+			match str(d.site):
+				"thirteen:wild125":return "A: empty chair, outline holds. B: occupied, shifts to empty floor. C: chair removed, same empty space."
+				"office:wild62":return "A: woman / office. B: man / hall. C: child / stairwell. All three: two clicks, pause, one click."
+				"astral_gallery:gallery-wild24":return "A: office / brass. B: station / iron. C: arch / stone. Every floor mark reads 06."
+		if str(d.site)=="astral_archive:wild101" and text.begins_with("The terrace"):
+			return "The view follows memory, but the terrace stays fixed. The survey identifies the Archive as its address."
+	return text
+func ritual_status_text(d:Dictionary,warning:String)->String:
+	return warning if not warning.is_empty() else str(d.feedback) if int(d.turn)>0 else "Short or cancelled drags cost no exposure. Step back to withdraw."
+func refresh_ritual_receipt(d:Dictionary,warning:String,entity_motion:String)->bool:
+	if not is_instance_valid(layer) or layer.name!="DirectExposure":return false
+	var artifact=bool(d.get("artifact",false))
+	var surface=layer.get_node_or_null("LiveReturnSwitch" if artifact else "LiveEntityRitual")
+	if not is_instance_valid(surface) or not surface.ready_model or str(surface.details.get("site",""))!=str(d.site):return false
+	surface.refresh_receipt(d)
+	for k in ["physical","psychic","focus"]:
+		var meter=layer.get_node_or_null("RitualMeter_"+k)
+		var fill=layer.get_node_or_null("RitualFill_"+k)
+		if is_instance_valid(meter):meter.text=k.to_upper()+"   "+str(d[k])+"/100"
+		if is_instance_valid(fill):fill.size.x=142*float(d[k])/100.0
+	var progress=layer.get_node_or_null("RitualProgress")
+	if is_instance_valid(progress):progress.text=str(d.relations.size())+"/"+str(d.total)+" RELATIONS"
+	layer.get_node("RitualInstruction").text=surface.instruction()
+	if artifact:
+		layer.get_node("LiveRitualReadout").text=warning if not warning.is_empty() else str(d.clue) if int(d.turn)==0 else str(d.feedback)
+	else:
+		layer.get_node("LiveRitualClue").text=ritual_clue_text(d)
+		layer.get_node("LiveRitualReadout").text=ritual_status_text(d,warning)
+		# Only the small authored creature pose changes, never the 3D apparatus.
+		var old=layer.get_node_or_null("RitualEntity")
+		if is_instance_valid(old):layer.remove_child(old);old.queue_free()
+		var anomaly=image(layer,battle_actor_texture(str(d.species)+"-front"),Vector2(367,65),Vector2(104,127))
+		anomaly.name="RitualEntity";anomaly.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		RitualEntityMotion.attach(anomaly,str(d.species),entity_motion,reduced_scene_motion)
+	refresh_music()
+	return true
 func show_live_return_switch(d:Dictionary,warning:String=""):
 	modal=true;queue.clear();wanted_point={};panel_done=Callable();page_queue.clear()
 	if is_instance_valid(layer):layer.get_parent().remove_child(layer);layer.queue_free();layer=null
 	new_layer();layer.name="DirectExposure"
 	bureau_surface(layer,Vector2(4,4),Vector2(472,280),Color("#a88c59"),31)
 	layer.add_child(label("AI-0004 / RETURN SWITCH",Vector2(14,10),Vector2(342,20),14,GOLD))
-	layer.add_child(label("DIRECT EXAMINATION",Vector2(353,13),Vector2(111,18),8,PAPER))
-	# The three native exposure pools remain visible while handling the apparatus.
-	for i in range(3):
-		var k=["physical","psychic","focus"][i];var x=14+i*155
-		layer.add_child(label(k.to_upper()+"  "+str(d[k])+"/100",Vector2(x,31),Vector2(142,12),9,PAPER))
-		rect(layer,Vector2(x,44),Vector2(142,3),Color("#39424a"))
-		rect(layer,Vector2(x,44),Vector2(142*float(d[k])/100.0,3),[Color("#d3aa8e"),Color("#a99bcf"),Color("#8cbca9")][i])
+	var progress=label(str(d.relations.size())+"/"+str(d.total)+" RELATIONS",Vector2(353,13),Vector2(111,18),8,PAPER);progress.name="RitualProgress";layer.add_child(progress)
+	ritual_meters(d,true)
 	var surface=preload("res://scripts/LiveReturnSwitch.gd").new()
-	surface.name="LiveReturnSwitch";surface.position=Vector2(10,51);surface.size=Vector2(460,196);surface.configure(d,reduced_scene_motion);layer.add_child(surface)
+	surface.name="LiveReturnSwitch";surface.position=Vector2(10,51);surface.size=Vector2(460,164);surface.configure(d,reduced_scene_motion);layer.add_child(surface)
 	surface.operated.connect(func(command):
 		if is_instance_valid(layer) and layer.get_node_or_null("LiveReturnSwitch")==surface:commit_direct_exposure(command))
 	surface.exit_requested.connect(func():commit_direct_exposure("withdraw"))
+	var guide=label(surface.instruction(),Vector2(13,218),Vector2(449,15),10,GOLD);guide.name="RitualInstruction";guide.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(guide)
 	var text=str(d.clue) if int(d.turn)==0 else str(d.feedback)
 	if not warning.is_empty():text=warning
-	var readout=label(text,Vector2(13,251),Vector2(345,29),8,PAPER);readout.name="LiveRitualReadout";readout.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(readout)
-	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),func():commit_direct_exposure("withdraw"));leave.name="LiveRitualExit";layer.add_child(leave)
+	var readout=label(text,Vector2(13,237),Vector2(345,43),10,PAPER);readout.name="LiveRitualReadout";readout.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(readout)
+	var leave=button("STEP BACK",Vector2(366,259),Vector2(100,20),func():commit_direct_exposure("withdraw"));leave.name="LiveRitualExit";layer.add_child(leave)
 	refresh_music()
 func show_direct_exposure(warning:String="",_motion_action:String="idle",_address_selecting:bool=false,entity_motion:String="idle"):
 	var d=state.direct_exposure_details()
@@ -6116,6 +6166,7 @@ func show_direct_exposure(warning:String="",_motion_action:String="idle",_addres
 	# without modifying the saved native actions or migrating the case.
 	if not State.DirectExposure.uses_relation(str(d.get("mode",""))):
 		d.relations=State.DirectExposure.SITES[str(d.site)].sequence.slice(0,int(d.step))
+	if refresh_ritual_receipt(d,warning,entity_motion):return
 	if bool(d.get("artifact",false)):
 		show_live_return_switch(d,warning)
 		return
@@ -6124,14 +6175,10 @@ func show_direct_exposure(warning:String="",_motion_action:String="idle",_addres
 	new_layer();layer.name="DirectExposure"
 	bureau_surface(layer,Vector2(4,4),Vector2(472,280),Color("#a88c59"),31)
 	layer.add_child(label(str(d.name),Vector2(12,9),Vector2(415,18),12,GOLD))
-	layer.add_child(label("EXPOSURE "+str(int(d.turn)+1),Vector2(393,13),Vector2(75,13),8,PAPER))
-	for i in range(3):
-		var k=["physical","psychic","focus"][i];var x=13+i*155
-		layer.add_child(label(k.to_upper()+"   "+str(d[k])+"/100",Vector2(x,29),Vector2(142,13),9,PAPER))
-		rect(layer,Vector2(x,43),Vector2(142,3),Color("#39424a"))
-		rect(layer,Vector2(x,43),Vector2(142*float(d[k])/100.0,3),[Color("#d3aa8e"),Color("#a99bcf"),Color("#8cbca9")][i])
+	var progress=label(str(d.relations.size())+"/"+str(d.total)+" RELATIONS",Vector2(376,13),Vector2(91,13),8,PAPER);progress.name="RitualProgress";layer.add_child(progress)
+	ritual_meters(d,false)
 	var surface=preload("res://scripts/LiveEntityRitual.gd").new()
-	surface.name="LiveEntityRitual";surface.position=Vector2(9,50);surface.size=Vector2(357,181);surface.configure(d,reduced_scene_motion);layer.add_child(surface)
+	surface.name="LiveEntityRitual";surface.position=Vector2(9,50);surface.size=Vector2(357,156);surface.configure(d,reduced_scene_motion);layer.add_child(surface)
 	surface.operated.connect(func(command):
 		if is_instance_valid(layer) and layer.get_node_or_null("LiveEntityRitual")==surface:commit_direct_exposure(command))
 	surface.exit_requested.connect(func():commit_direct_exposure("withdraw"))
@@ -6139,14 +6186,13 @@ func show_direct_exposure(warning:String="",_motion_action:String="idle",_addres
 	var anomaly=image(layer,battle_actor_texture(str(d.species)+"-front"),Vector2(367,65),Vector2(104,127))
 	anomaly.name="RitualEntity";anomaly.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	RitualEntityMotion.attach(anomaly,str(d.species),entity_motion,reduced_scene_motion)
-	var clue_text=str(d.clue)
-	if str(d.site)=="thirteen:wild125" and bool(d.get("evidence",false)) and clue_text.begins_with("A /"):
-		clue_text="A: empty chair, outline holds. B: occupied, outline shifts to empty floor. C: chair removed, same empty space."
-	var readout=label(clue_text,Vector2(13,233),Vector2(451,20),8,PAPER)
+	var clue_text=ritual_clue_text(d)
+	var guide=label(surface.instruction(),Vector2(13,209),Vector2(451,20),9,GOLD);guide.name="RitualInstruction";guide.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(guide)
+	var readout=label(clue_text,Vector2(13,230),Vector2(451,29),9,PAPER)
 	readout.name="LiveRitualClue";readout.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(readout)
-	var result=warning if not warning.is_empty() else str(d.feedback) if int(d.turn)>0 else "Manipulate the physical object. Exposure affects you, not your partner; incomplete movements cost nothing."
-	var status=label(result,Vector2(13,254),Vector2(345,26),8,Color("#b8c2cc"));status.name="LiveRitualReadout";status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(status)
-	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),func():commit_direct_exposure("withdraw"));leave.name="LiveRitualExit";layer.add_child(leave)
+	var result=ritual_status_text(d,warning)
+	var status=label(result,Vector2(13,259),Vector2(345,25),9,Color("#b8c2cc"));status.name="LiveRitualReadout";status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(status)
+	var leave=button("STEP BACK",Vector2(366,259),Vector2(100,20),func():commit_direct_exposure("withdraw"));leave.name="LiveRitualExit";layer.add_child(leave)
 	refresh_music()
 func commit_direct_exposure(command:String):
 	var details=state.direct_exposure_details()

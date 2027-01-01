@@ -1,3 +1,13 @@
+# AWEntities: IRREGULAR — 0.191 Alpha / INTENTIONAL CONTACT
+
+This update concentrates on the existing binding, first-contact and altered-item interfaces rather than adding more puzzles.
+
+- Actual rendered instruments use their true screen aspect, local high-resolution sampling and linear filtering. Physical props sit on subdued inspection surfaces; canonical creature illustrations and original model identities remain intact.
+- Binding guidance identifies the next physical operation, visible destination marks, matching evidence and the result of incomplete motion. Touchable parts use the projected real mesh footprint, and movement follows the actual pickup point. Incorrect witness interpretations remain genuine choices.
+- Direct-exposure encounters retain their actual 3D rig and camera while native receipts update meters, guidance and physical results. Short drags and cancellation do not mutate the saved case.
+- The Return Switch retains both dials, physical ticket, socket, toggle and independent lamp test; the telephone, clock and Key XIII display clearly marked measurement values and evidence boundaries.
+- Starter and specimen instruments have clearer physical cues, regions and controller A/B handling; canonical native State rules, save schema, existing outcomes and reward logic remain unchanged.
+
 # AWEntities: IRREGULAR — 0.190 Alpha / PHYSICAL WITNESSES
 
 ## 0.190 — PHYSICAL WITNESSES

@@ -1,4 +1,5 @@
 extends Control
+const PhysicalUI=preload("res://scripts/RitualPhysicalUI.gd")
 ## Actual modeled Compatibility Lab apparatus. State.StarterExperiment owns
 ## every receipt; this surface only translates physical operations to the
 ## existing transient input contract. No party/research or save writes here.
@@ -40,6 +41,7 @@ var keyboard=false
 var pressed_node=""
 var last_trace=""
 var last_angle=0.0
+var angle_ready=false
 var rotation_accum=0.0
 var input_clock=0.0
 var active_feedback=""
@@ -59,7 +61,7 @@ func _ready():
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  rig=preload("res://scripts/LiveObjectMaterials.gd").load_model("res://assets/ritual-live/starter-"+family+"-live.glb")
  if rig==null:_fault("The physical compatibility apparatus could not be opened.");return
- vp.add_child(rig);preload("res://scripts/LiveObjectMaterials.gd").apply(rig)
+ vp.add_child(rig);preload("res://scripts/LiveObjectMaterials.gd").apply(rig);PhysicalUI.place_stage(rig,vp)
  for key in NODES[family]:
   var n=rig.find_child(key,true,false) as Node3D
   if n==null:_fault("A required instrument component is unavailable: "+key);return
@@ -69,8 +71,9 @@ func _ready():
  for spec in [[Vector3(-54,-32,0),1.02,Color("#ffe3b8")],[Vector3(-28,130,0),.52,Color("#b3d9df")],[Vector3(-21,46,0),.33,Color("#e5c28b")]]:
   var light=DirectionalLight3D.new();vp.add_child(light);light.rotation_degrees=spec[0];light.light_energy=spec[1];light.light_color=spec[2]
  surface=TextureRect.new();surface.texture=vp.get_texture();surface.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;surface.stretch_mode=TextureRect.STRETCH_SCALE;surface.mouse_filter=Control.MOUSE_FILTER_IGNORE;surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(surface)
+ PhysicalUI.install_surface(surface,self,vp)
  marker=Control.new();marker.mouse_filter=Control.MOUSE_FILTER_IGNORE;marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(marker);marker.draw.connect(_draw_marker)
- caption=Label.new();caption.position=Vector2(6,4);caption.add_theme_font_size_override("font_size",9);caption.add_theme_color_override("font_color",Color("#e9d4a7"));caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(caption)
+ caption=Label.new();caption.position=Vector2(6,4);caption.add_theme_font_size_override("font_size",10);caption.add_theme_color_override("font_color",Color("#e9d4a7"));caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(caption)
  available=_available();ready_model=true
  for key in nodes:
   if key.begins_with("ST_Indicator") or key.begins_with("ST_Node") or key in ["ST_PadL","ST_PadR"]:
@@ -112,7 +115,22 @@ func _draw_marker():
  if not has_focus() and active.is_empty():return
  var k=str(available[clampi(selected,0,available.size()-1)])
  var p=part_point(k);var radius=18.0 if k in ["ST_Reflect","ST_Carriage"] else 12.0
- marker.draw_arc(p,radius,-PI*.94,PI*.94,32,Color("#d2b476"),1.0,true)
+ marker.draw_arc(p,radius,0,TAU,32,Color("#f3d59a"),1.5,true)
+ if mode=="trace":
+  for j in range(5):
+   var q=part_point("ST_Node"+str(j))
+   PhysicalUI.tag(marker,q+Vector2(0,10),str(j+1),Color("#a5e0c1"))
+ elif mode=="angle":
+  for j in range(3):
+   var q=rail_point(j)
+   marker.draw_arc(q,6,0,TAU,24,Color("#a5e0c1"),1.5,true)
+ elif mode=="reflect":
+  var q=reflector_center()
+  marker.draw_arc(q,26,-PI*.8,PI*.8,40,Color("#a5e0c1"),1.3,true)
+  PhysicalUI.arrow(marker,q+Vector2(13,-23),q+Vector2(27,-7),Color("#a5e0c1"))
+ elif mode=="echo":
+  PhysicalUI.tag(marker,part_point("ST_PadL")+Vector2(0,15),"LEFT",Color("#a5e0c1"))
+  PhysicalUI.tag(marker,part_point("ST_PadR")+Vector2(0,15),"RIGHT",Color("#a5e0c1"))
 func _caption():
  if not is_instance_valid(caption):return
  caption.text="OBSERVE WITHOUT DISTURBING THE INSTRUMENT" if available.is_empty() else str(DESC.get(available[clampi(selected,0,available.size()-1)],"Physical component")).to_upper()
@@ -121,8 +139,8 @@ func _nearest(p:Vector2)->String:
  var best="";var dist=INF
  for k in available:
   var radius=42.0 if k=="ST_Reflect" else 28.0 if k=="ST_Carriage" else 24.0 if k in ["ST_PadL","ST_PadR"] else 15.0
-  var d=p.distance_to(part_point(str(k)))
-  if d<dist and d<=radius:best=str(k);dist=d
+  var d=minf(PhysicalUI.hit_score(nodes[k],camera,vp,size,p,part_point(str(k))),p.distance_to(part_point(str(k))) if p.distance_to(part_point(str(k)))<=radius else INF)
+  if d<dist:best=str(k);dist=d
  return best
 func _cache_light(key:String):
  var rows=[]
@@ -190,12 +208,13 @@ func _activate(key:String):
   "reflect","angle":
    if key=="ST_Record":operated.emit("align" if mode=="reflect" else "inspect")
 func _start_move(k:String,p:Vector2,key_input:bool):
- active=k;keyboard=key_input;rotation_accum=0;last_angle=(p-reflector_center()).angle() if k=="ST_Reflect" else 0
+ active=k;keyboard=key_input;rotation_accum=0;angle_ready=p.distance_to(reflector_center())>10 if k=="ST_Reflect" else false;last_angle=(p-reflector_center()).angle() if k=="ST_Reflect" else 0
  _caption()
 func _move(p:Vector2):
  if active=="ST_Reflect":
   var angle=(p-reflector_center()).angle()
   if p.distance_to(reflector_center())<=10:return
+  if not angle_ready:last_angle=angle;angle_ready=true;return
   rotation_accum+=wrapf(angle-last_angle,-PI,PI);last_angle=angle
   var step=PI/4.0
   # Native state remains the authority for every physical detent.
@@ -241,7 +260,7 @@ func _drag(p:Vector2):
   if not k.is_empty():selected=available.find(k);_caption()
 func _gui_input(e:InputEvent):
  if not ready_model or completed:return
- if e.is_action_pressed("ui_cancel"):
+ if e.is_action_pressed("ui_cancel") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_B):
   if not active.is_empty():
    if active=="trace" and not last_trace.is_empty():_press_pose(last_trace,false)
    active="";last_trace="";keyboard=false;_caption()
@@ -258,7 +277,7 @@ func _gui_input(e:InputEvent):
   else:_end(e.position)
   accept_event();return
  if e is InputEventScreenDrag:_drag(e.position);accept_event();return
- if e.is_action_pressed("ui_accept"):
+ if e.is_action_pressed("ui_accept") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_A):
   var k=str(available[selected])
   if active in ["ST_Reflect","ST_Carriage"]:active="";keyboard=false;_caption()
   elif mode=="reflect" and k=="ST_Reflect" or mode=="angle" and k=="ST_Carriage":_start_move(k,part_point(k),true)

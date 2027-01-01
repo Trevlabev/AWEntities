@@ -55,17 +55,27 @@ func world_for(p:int)->Vector3:
  if p==BODY:return switch_body.global_position+Vector3(0,.33,0)
  if p==LAMP:return lamp_control.global_position+Vector3(0,.06,0)
  return super.world_for(p)
-func _nearest(pointer:Vector2)->int:
- var best=-1;var dist=26.0
+func _draw_witness():
+ if not ready_model or parts.size()<11:return
+ var c=Color("#f3d59a")
  for p in allowed:
-  var d=pointer.distance_to(point_for(p))
+  if _is_done(p):continue
+  var at=point_for(p)
+  witness.draw_arc(at,12,0,TAU,35,c,1.5,true)
+  if p in [0,4,BODY]:
+   PhysicalUI.arrow(witness,at,_target(p,at),Color("#a5e0c1"))
+  else:PhysicalUI.tag(witness,at+Vector2(0,10),"PRESS",Color("#a5e0c1"))
+func _nearest(pointer:Vector2)->int:
+ var best=-1;var dist=INF
+ for p in allowed:
+  var d=PhysicalUI.hit_score(parts[p],cam,vp,size,pointer,point_for(p))
   if d<dist:dist=d;best=p
  return best
-func drag_target(p:int)->Vector2:
+func _target(p:int,origin:Vector2)->Vector2:
  if p==BODY:
   var parent=switch_body.get_parent() as Node3D
   return screen_from_world(parent.to_global(seat_pose.origin)+Vector3(0,.33,0))
- return super.drag_target(p)
+ return super._target(p,origin)
 func _is_done(p:int)->bool:
  return (p==4 and toggle_tested) or (p==0 and ticket_seated) or (p==BODY and switch_seated) or (p==5 and optical_tested)
 func _pose(p:int,v:float):
@@ -75,9 +85,9 @@ func _pose(p:int,v:float):
  if p==LAMP:
   lamp_control.transform=base[LAMP];lamp_control.translate(Vector3(0,-.055*v,0));_redraw();return
  super._pose(p,v)
-func _begin(p:int,keyboard:bool=false):
+func _begin(p:int,keyboard:bool=false,pointer:Vector2=Vector2.INF):
  if not p in allowed or _is_done(p):return
- super._begin(p,keyboard)
+ super._begin(p,keyboard,pointer)
 func _move(pointer:Vector2):
  if active==BODY:
   var direction=end_pos-start_pos
@@ -90,7 +100,7 @@ func _finish(pointer:Vector2,keyboard:bool=false):
  if active<0:return
  var p=active
  if p in [0,4,BODY]:
-  if drag_value<.85:_cancel();return
+  if drag_value<.72:_cancel();return
   _pose(p,1);_clear_draft()
   if stage=="test" and p==4:
    toggle_tested=true
@@ -106,7 +116,7 @@ func _finish(pointer:Vector2,keyboard:bool=false):
    if ticket_seated and switch_seated:_commit("socket")
    else:_note("Address recorded; seat the recovered switch." if ticket_seated else "Switch seated; place June’s 11:17 ticket in the reader.")
   return
- if not keyboard and pointer.distance_to(point_for(p))>24:_cancel();return
+ if not keyboard and pointer.distance_to(start_pos)>18:_cancel();return
  if stage=="prepare" and p==5:
   optical_tested=true;_pose(p,1);_clear_draft();_note("Return reflection verified. Press the separate lamp control to test the tether.");return
  if p==LAMP:

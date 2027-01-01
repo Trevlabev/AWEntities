@@ -34,6 +34,7 @@ static func apply(rig:Node3D):
    var k=src.get_instance_id()
    if not finished.has(k):
     var mat=src.duplicate() as StandardMaterial3D
+    mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
     if not textures.has(finish):
      var path=ROOT+finish+".webp"
      if FileAccess.file_exists(path):
@@ -49,9 +50,9 @@ static func apply(rig:Node3D):
      mat.uv1_scale=Vector3.ONE*(.8 if finish=="wood" else 1.8 if finish=="fabric" else 1.2)
      mat.uv1_triplanar_sharpness=3.0
     if finish=="bakelite":
-     mat.albedo_color=mat.albedo_color.lerp(Color("#946626"),.37);mat.roughness=.73;mat.metallic=.04;mat.metallic_specular=.23
+     mat.albedo_color=mat.albedo_color.lerp(Color("#262827"),.80);mat.roughness=.64;mat.metallic=.04;mat.metallic_specular=.31
     elif finish=="wood":
-     mat.roughness=.89;mat.metallic=.0;mat.metallic_specular=.16
+     mat.albedo_color=mat.albedo_color.lerp(Color("#51443a"),.28);mat.roughness=.76;mat.metallic=.0;mat.metallic_specular=.23
     elif finish=="metal":mat.roughness=.58;mat.metallic_specular=.34
     elif finish=="basalt":mat.roughness=.72;mat.metallic_specular=.23
     finished[k]=mat

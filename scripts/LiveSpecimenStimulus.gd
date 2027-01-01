@@ -1,4 +1,5 @@
 extends Control
+const PhysicalUI=preload("res://scripts/RitualPhysicalUI.gd")
 ## Physical observations for every authored Interstice profile. This surface
 ## owns only temporary gesture, geometry and timing. State alone owns species,
 ## specimen identity, the one-time discovery, bond, XP and save transaction.
@@ -79,7 +80,7 @@ func _ready():
  var prefix="starter-" if LEGACY_MODELS.has(family) else "specimen-"
  rig=MATERIALS.load_model("res://assets/ritual-live/"+prefix+family+"-live.glb")
  if rig==null:_fault("The physical observation apparatus could not be opened.");return
- vp.add_child(rig);MATERIALS.apply(rig)
+ vp.add_child(rig);MATERIALS.apply(rig);PhysicalUI.place_stage(rig,vp)
  for step in steps:
   var k=str(step.part)
   if controls.has(k):continue
@@ -102,8 +103,9 @@ func _ready():
  if family=="light" and nodes.has("SP_Lamp"):
   light_source=SpotLight3D.new();nodes.SP_Lamp.add_child(light_source);light_source.position=Vector3(0,.04,.67);light_source.rotation=Vector3(-.72,PI,0);light_source.light_color=Color("#ffdda2");light_source.light_energy=.65 if str(config.action)=="RESTORE THE LAMP" else 3.0;light_source.spot_range=3.5;light_source.spot_angle=36
  face=TextureRect.new();face.texture=vp.get_texture();face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;face.stretch_mode=TextureRect.STRETCH_SCALE;face.mouse_filter=Control.MOUSE_FILTER_IGNORE;face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(face)
+ PhysicalUI.install_surface(face,self,vp)
  marker=Control.new();marker.mouse_filter=Control.MOUSE_FILTER_IGNORE;marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(marker);marker.draw.connect(_draw_marker)
- caption=Label.new();caption.position=Vector2(6,4);caption.add_theme_font_size_override("font_size",9);caption.add_theme_color_override("font_color",Color("#e4d8ad"));caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;caption.size=Vector2(size.x-12,18);add_child(caption)
+ caption=Label.new();caption.position=Vector2(6,4);caption.add_theme_font_size_override("font_size",10);caption.add_theme_color_override("font_color",Color("#e4d8ad"));caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;caption.size=Vector2(size.x-12,18);add_child(caption)
  selected=controls.find(str(steps[0].part));ready_model=true;_caption();call_deferred("grab_focus");set_process(false)
 func _fault(t:String):
  var l=Label.new();l.text=t;l.position=Vector2(8,25);l.size=Vector2(size.x-16,45);l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;add_child(l)
@@ -130,20 +132,22 @@ func _caption():
  if waiting:caption.text="OBSERVING THE ACTUAL RESPONSE"
  if is_instance_valid(marker):marker.queue_redraw()
 func _draw_marker():
- if not ready_model or finished or waiting:return
- var k=active if not active.is_empty() else str(controls[clampi(selected,0,controls.size()-1)])
- if not has_focus() and active.is_empty():return
- var p=part_point(k);marker.draw_arc(p,14 if k.begins_with("ST_Node") or k.begins_with("SP_Trace") else 20,-PI*.94,PI*.94,32,Color("#d2b476"),1.0,true)
- if not active.is_empty() and progress<steps.size() and str(steps[progress].kind)=="drag" and pointer_start.distance_to(pointer_end)>2:
-  marker.draw_dashed_line(pointer_start,pointer_end,Color("#cab78290"),1.0,5.0,true)
+ if not ready_model or finished or waiting or progress>=steps.size():return
+ var k=str(steps[progress].part)
+ var p=part_point(k)
+ marker.draw_arc(p,14 if k.begins_with("ST_Node") or k.begins_with("SP_Trace") else 20,0,TAU,32,Color("#f3d59a"),1.6,true)
+ var kind=str(steps[progress].kind)
+ if kind=="drag":
+  var dest=pointer_end if not active.is_empty() else target_point(k)
+  PhysicalUI.arrow(marker,p,dest,Color("#a5e0c1"))
+  PhysicalUI.tag(marker,dest+Vector2(0,11),"MOVE HERE",Color("#a5e0c1"))
+ else:PhysicalUI.tag(marker,p+Vector2(0,14),"TRACE" if kind=="trace" else "PRESS & OBSERVE" if kind=="hold" else "PRESS",Color("#a5e0c1"))
 func _nearest(p:Vector2)->String:
  var best="";var dist=INF
  for k in controls:
-  var d=p.distance_to(part_point(k));var radius=28.0
-  if k.begins_with("ST_Node") or k.begins_with("SP_Trace") or k.begins_with("SP_Print") or k.begins_with("SP_Branch"):radius=15.0
-  elif k in ["SP_Witness","ST_Record","ST_Observe"]:radius=17.0
-  elif k in ["SP_FrameA","SP_FrameB","SP_Lamp","SP_Reflect","SP_PaperA","SP_PaperB","SP_Soil"]:radius=34.0
-  if d<dist and d<radius:dist=d;best=k
+  var d=PhysicalUI.hit_score(nodes[k],camera,vp,size,p,part_point(k))
+  if _expected(k) and d<INF:d*=.75
+  if d<dist:dist=d;best=k
  return best
 func _expected(k:String)->bool:return not finished and not waiting and progress<steps.size() and str(steps[progress].part)==k
 func _press(k:String,pose:String,on:bool):
@@ -194,7 +198,7 @@ func _begin(k:String,p:Vector2,with_key:bool):
  pose_step=steps[progress]
  if str(pose_step.kind)=="trace":
   tracing=true;_trace(k);contact.emit("trace");_advance();return
- active=k;keyboard=with_key;baseline=nodes[k].transform;value=0.0;pointer_start=part_point(k);pointer_end=target_point(k)
+ active=k;keyboard=with_key;baseline=nodes[k].transform;value=0.0;pointer_start=part_point(k) if with_key else p;pointer_end=target_point(k)+(pointer_start-part_point(k))
  if str(pose_step.kind) in ["tap","hold"]:_press(k,str(pose_step.get("pose","press")),true)
  _caption()
 func _move(p:Vector2):
@@ -209,7 +213,7 @@ func _finish(p:Vector2,with_key:bool):
  if active.is_empty() or waiting or finished:return
  var k=active;var action=str(pose_step.kind)
  if action=="drag":
-  if value<.78:nodes[k].transform=baseline;active="";keyboard=false;cue_changed.emit("Move the physical part farther along its travel. "+current_text());_caption();return
+  if value<.70:nodes[k].transform=baseline;active="";keyboard=false;cue_changed.emit("Move the physical part farther along its travel. "+current_text());_caption();return
   _apply(pose_step,1.0);contact.emit("drag");_advance();return
  if not with_key and p.distance_to(part_point(k))>33:
   nodes[k].transform=baseline;active="";keyboard=false;_caption();return
@@ -253,9 +257,9 @@ func _gui_input(e:InputEvent):
   else:_move(e.position);_finish(e.position,false)
   accept_event();return
  if e is InputEventScreenDrag:_move(e.position);accept_event();return
- if e.is_action_pressed("ui_cancel"):_cancel();accept_event();return
+ if e.is_action_pressed("ui_cancel") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_B):_cancel();accept_event();return
  if waiting:accept_event();return
- if e.is_action_pressed("ui_accept"):
+ if e.is_action_pressed("ui_accept") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_A):
   if active.is_empty():
    var k=str(controls[selected]);_begin(k,part_point(k),true)
    if str(pose_step.get("kind",""))=="trace":tracing=false

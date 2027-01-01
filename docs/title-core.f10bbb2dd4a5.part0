@@ -1,0 +1,1175 @@
+ector3(1.2,5.3,6.65)
+ cam.look_at(Vector3(0,.38 if kind=="call" else .61,0),Vector3.UP);cam.current=true
+ for i in range(3):
+  var l=DirectionalLight3D.new();l.rotation_degrees=[Vector3(-52,-34,0),Vector3(-32,135,0),Vector3(-18,44,0)][i];l.light_color=[Color("#ffe3b1"),Color("#a4c6dd"),Color("#e1c8a5")][i];l.light_energy=[.84,.39,.28][i];l.shadow_enabled=i==0;vp.add_child(l)
+ for i in range(NAMES.size()):
+  var part=rig.find_child(NAMES[i],true,false) as Node3D
+  if part==null:_fault("A model component is missing.");return
+  parts.append(part);base.append(part.transform)
+  enabled.append(i<7 or i-7<choices.size())
+  if i>=7 and choices.is_empty():part.hide()
+ var record_slot=rig.find_child("RIT_RecordSlot",true,false) as Node3D
+ if record_slot==null:_fault("Record holder unavailable.");return
+ slot=record_slot
+ if kind=="call":
+  receiver_dial=rig.find_child("RIT_Dial",true,false) as Node3D
+  if receiver_dial!=null:receiver_dial_base=receiver_dial.transform
+ if choices.is_empty():slot.hide()
+ var view=TextureRect.new();view.name="LiveEntityRender";view.texture=vp.get_texture();view.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;view.stretch_mode=TextureRect.STRETCH_SCALE;view.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(view);view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ PhysicalUI.install_surface(view,self,vp)
+ witness=Control.new();witness.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(witness);witness.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);witness.draw.connect(_draw_witness)
+ caption=Label.new();caption.name="PhysicalComponentCaption";caption.position=Vector2(7,3);caption.add_theme_font_size_override("font_size",10);caption.add_theme_color_override("font_color",Color("#ead5a9"));caption.add_theme_color_override("font_shadow_color",Color("#0a1217"));caption.add_theme_constant_override("shadow_offset_y",1);caption.add_theme_constant_override("shadow_offset_x",1);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(caption)
+ ready_model=true
+ _restore()
+ if not suggested.is_empty():selected=suggested[0]
+ _caption();call_deferred("grab_focus")
+# Reconcile the original rig directly from the durable State receipt. A new
+# exposure does not import another model and SubViewport after each gesture.
+func refresh_receipt(d:Dictionary):
+ details=d.duplicate(true)
+ locked=false;active=-1;hovered=-1;via_keys=false;value=0.;dial=0.;old_dial=0.;local_hint=""
+ for j in range(parts.size()):parts[j].transform=base[j]
+ if is_instance_valid(receiver_dial):receiver_dial.transform=receiver_dial_base
+ suggested.clear();_suggest();_restore()
+ if not suggested.is_empty():selected=suggested[0]
+ vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+ _caption();grab_focus()
+func _restore():
+ var facts:Array=details.get("relations",[])
+ if details.get("evidence",false) and (kind!="call" or not facts.has("anchor")):_pose(0,1)
+ for i in range(1,7):
+  if COMMANDS[i] in facts:_pose(i,1.0)
+ if facts.has("attune"):dial=1.0
+ if facts.has("inscribe"):
+  var correct=2 if kind=="vacancy" or details.site=="astral_gallery:gallery-wild24" else 0 if kind=="threshold" else 1
+  if not choices.is_empty():_pose(7+correct,1)
+ # For older legacy receipts, step information remains owned by the native system.
+func point_world(p:Vector3)->Vector2:return cam.unproject_position(p)/Vector2(vp.size)*size
+func point_for(i:int)->Vector2:
+ return point_world(parts[i].global_position+Vector3(0,.065,0))
+func _suggest():
+ var facts:Array=details.get("relations",[])
+ var relation=str(details.get("mode","")).begins_with("relation:")
+ if relation and not details.get("evidence",false):
+  if details.site=="motel:wild61" and not facts.has("ground"):suggested=[1]
+  else:suggested=[0]
+  return
+ var rules=preload("res://scripts/DirectExposure.gd")
+ for command in rules.SITES[str(details.site)].sequence:
+  if command in facts:continue
+  if command=="inscribe":
+   for i in range(choices.size()):suggested.append(7+i)
+  else:suggested.append(COMMANDS.find(command))
+  return
+func _nearest(p:Vector2)->int:
+ var best=-1;var dist=INF
+ for i in range(parts.size()):
+  if not enabled[i]:continue
+  var d=PhysicalUI.hit_score(parts[i],cam,vp,size,p,point_for(i))
+  if i in suggested and d<INF:d*=.8
+  if d<dist:best=i;dist=d
+ return best
+func instruction()->String:
+ if suggested.is_empty():return "Keep the field steady; finish the relation."
+ if suggested.size()>1:return "Compare the observations. Drag the matching witness to the holder."
+ var p=suggested[0]
+ return labels[p]+("  ·  PRESS" if p in [1,6] else "  ·  DRAG TO MARK")
+func _caption():
+ if not ready_model:return
+ var p=active if active>=0 else hovered if hovered>=0 else selected
+ mouse_default_cursor_shape=Control.CURSOR_DRAG if active>=0 else Control.CURSOR_POINTING_HAND if hovered>=0 else Control.CURSOR_ARROW
+ caption.text=local_hint if not local_hint.is_empty() else ("RELEASE AT MARK  /  "+str(roundi(value*100.0))+"%" if active>=0 and not active in [1,6] else "Inspect the three readings; choose the matching record." if suggested.size()>1 and hovered<0 and not via_keys else labels[p])
+ witness.queue_redraw()
+func _draw_witness():
+ if not ready_model:return
+ var color=Color("#f3d59a")
+ var p=active if active>=0 else hovered if hovered>=0 else selected
+ for i in suggested:
+  if i<0 or i>=parts.size():continue
+  var at=point_for(i)
+  witness.draw_arc(at,12,0,TAU,40,color,1.7,true)
+  if i>=7 and i==p and (hovered>=0 or active>=0 or via_keys):
+   PhysicalUI.tag(witness,at+Vector2(0,-26),str(choices[i-7][1]),color)
+ if p>=0:
+  var at=point_for(p)
+  witness.draw_arc(at,10,0,TAU,40,Color("#f6e8c8"),1.4,true)
+  if not p in [1,6] and (suggested.size()<=1 or hovered>=0 or active>=0 or via_keys):
+   var dest=destination if active>=0 else _target(p,at)
+   PhysicalUI.arrow(witness,start if active>=0 else at,dest,Color("#a8dfca"))
+   if p>=7:PhysicalUI.tag(witness,dest+Vector2(0,9),"HOLDER",Color("#a8dfca"))
+   elif p==4:PhysicalUI.tag(witness,dest+Vector2(0,9),"ALIGN",Color("#a8dfca"))
+func _pose(i:int,v:float):
+ var p=parts[i];p.transform=base[i]
+ match i:
+  0:
+   if kind=="call":p.translate(Vector3(.27*v,.37*v,-.13*v));p.rotate_z(-.24*v)
+   elif kind=="threshold":p.rotate_y(PI*.8*v)
+   else:p.translate(Vector3(.60*v,0,-.18*v));p.rotate_y(-.22*v)
+  1,6:p.translate(Vector3(0,-.045*v,0))
+  2:
+   if kind=="vacancy":p.rotate_y(PI*.46*v);p.translate(Vector3(.19*v,0,0))
+   else:p.translate(Vector3(.38*v,0,0))
+  3:p.translate(Vector3(.38*v,0,0))
+  4:
+   p.rotate_y(-PI*v)
+   if kind=="call" and receiver_dial!=null:
+    receiver_dial.transform=receiver_dial_base;receiver_dial.rotate_y(-PI*v)
+   elif kind=="threshold":
+    parts[0].transform=base[0];parts[0].rotate_y(PI*.8*(1.0-v))
+   elif kind=="vacancy" and details.get("evidence",false):
+    parts[0].transform=base[0];parts[0].translate(Vector3(.60,0,-.18));parts[0].rotate_y(-.22-.24*v)
+  5:p.translate(Vector3(.36*v,0,0))
+  _:
+   var at=p.global_position
+   p.global_position=at.lerp(slot.global_position+Vector3(0,.085,0),v)
+ vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+func _target(i:int,origin:Vector2)->Vector2:
+ if i>=7:return point_world(slot.global_position+Vector3(0,.085,0))
+ if i==4:return dial_target()
+ if i in [1,6]:return origin
+ var part=parts[i]
+ var saved:Array[Transform3D]=[]
+ for n in parts:saved.append(n.transform)
+ var old_receiver=receiver_dial.transform if is_instance_valid(receiver_dial) else Transform3D.IDENTITY
+ _pose(i,1.0)
+ var end=point_for(i)
+ for j in range(parts.size()):parts[j].transform=saved[j]
+ if is_instance_valid(receiver_dial):receiver_dial.transform=old_receiver
+ if end.distance_to(origin)<20:
+  end=origin+Vector2(34,-10) if i==0 and kind=="threshold" else origin+Vector2(30,0)
+ return end
+func drag_target(i:int)->Vector2:
+ return _target(i,point_for(i))
+func dial_target()->Vector2:
+ var p=parts[4].global_position
+ return point_world(p+Vector3(-.38,.08,0))
+func _move(pointer:Vector2):
+ if active<0 or active in [1,6]:return
+ var axis=destination-start
+ value=clampf((pointer-start).dot(axis)/maxf(.01,axis.length_squared()),0,1)
+ if pointer.distance_to(destination)<11:value=1.0
+ if active==4:dial=value
+ _pose(active,value);_caption()
+func _begin(i:int,k:bool,pointer:Vector2=Vector2.INF):
+ if i<0 or not enabled[i] or locked:return
+ local_hint="";active=i;selected=i;via_keys=k;old_dial=dial;value=0.0
+ initial_center=point_for(i)
+ start=initial_center if k or pointer==Vector2.INF else pointer
+ destination=_target(i,initial_center)
+ if i<7 and i!=4:destination+=start-initial_center
+ _caption()
+func _cancel():
+ if active<0:return
+ var i=active
+ if i==4:dial=old_dial;_pose(i,dial)
+ elif i==0:_pose(i,1.0 if details.get("evidence",false) and (kind!="call" or not details.get("relations",[]).has("anchor")) else 0.0)
+ elif i<7:_pose(i,1.0 if COMMANDS[i] in details.get("relations",[]) else 0.0)
+ else:_pose(i,0)
+ local_hint="Not seated yet. No exposure spent.";active=-1;via_keys=false;_caption()
+func _emit(action:String):
+ if locked:return
+ locked=true;active=-1;via_keys=false;operated.emit(action)
+func _finish(p:Vector2,keys:bool):
+ if active<0:return
+ var i=active
+ if i in [1,6]:
+  if keys or p.distance_to(start)<18:
+   _pose(i,1.0)
+   if low:_emit(COMMANDS[i])
+   else:
+    var t=create_tween();t.tween_interval(.12);t.tween_callback(func():_emit(COMMANDS[i]))
+   return
+ elif i==4:
+  if value>=.75:
+   _pose(i,1);_emit("attune");return
+  _cancel();return
+ elif value>=.72:
+  _pose(i,1)
+  if i>=7:
+   var action=str(choices[i-7][0])
+   if details.get("mode","") not in ["relation:v3","relation:v4"]:action="inscribe"
+   _emit(action)
+  else:
+   # Legacy sequence saves cannot observe, preserve their native rules.
+   if i==0 and not str(details.get("mode","")).begins_with("relation:"):
+    _pose(0,0);active=-1;via_keys=false;return
+   _emit(COMMANDS[i])
+  return
+ _cancel()
+func _gui_input(e:InputEvent):
+ if not ready_model or locked:return
+ if e is InputEventMouseMotion:
+  hovered=_nearest(e.position)
+  if active>=0 and not via_keys:_move(e.position)
+  _caption();accept_event();return
+ if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+  if e.pressed:grab_focus();_begin(_nearest(e.position),false,e.position)
+  elif active>=0:_move(e.position);_finish(e.position,false)
+  accept_event();return
+ if e is InputEventScreenTouch:
+  if e.pressed:_begin(_nearest(e.position),false,e.position)
+  elif active>=0:_move(e.position);_finish(e.position,false)
+  accept_event();return
+ if e is InputEventScreenDrag and active>=0:_move(e.position);accept_event();return
+ if e.is_action_pressed("ui_cancel") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_B):
+  if active>=0:_cancel()
+  else:exit_requested.emit()
+  accept_event();return
+ if e.is_action_pressed("ui_accept") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_A):
+  if active<0:_begin(selected,true)
+  else:_finish(point_for(active),true)
+  accept_event();return
+ if e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right") or e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down"):
+  var step=1 if e.is_action_pressed("ui_right") or e.is_action_pressed("ui_up") else -1
+  if active<0:
+   selected=posmod(selected+step,parts.size())
+   while not enabled[selected]:selected=posmod(selected+step,parts.size())
+  elif via_keys:
+   value=clampf(value+step*.25,0.0,1.0)
+   if active==4:dial=value
+   _pose(active,value)
+  _caption();accept_event()
+   extends Control
+const PhysicalUI=preload("res://scripts/RitualPhysicalUI.gd")
+## Physical observations for every authored Interstice profile. This surface
+## owns only temporary gesture, geometry and timing. State alone owns species,
+## specimen identity, the one-time discovery, bond, XP and save transaction.
+signal completed
+signal exit_requested
+signal cue_changed(text:String)
+signal contact(kind:String)
+const MAP="res://data/interstice-physical-stimuli.json"
+const MATERIALS=preload("res://scripts/LiveObjectMaterials.gd")
+const LEGACY_MODELS=["memetic","patterned","astral"]
+const POINT_OFFSETS={
+ "ST_PadL":Vector3(0,.075,0),"ST_PadR":Vector3(0,.075,0),"ST_Quiet":Vector3(0,.18,0),"ST_Observe":Vector3(0,.18,0),"ST_Reflect":Vector3(0,.24,0),"ST_Carriage":Vector3(0,.18,0),"ST_Record":Vector3(0,.15,0),
+ "SP_FrameA":Vector3(0,.63,0),"SP_FrameB":Vector3(0,.63,0),"SP_Chair":Vector3(0,.35,0),"SP_MarkA":Vector3(0,.13,0),"SP_MarkB":Vector3(0,.13,0),
+ "SP_Lamp":Vector3(0,.11,.50),"SP_Dimmer":Vector3(0,.14,0),"SP_Reflect":Vector3(0,.52,0),"SP_Witness":Vector3(0,.12,0),
+ "SP_Soil":Vector3(0,.15,0),"SP_Leaf":Vector3(0,.04,-.28),"SP_BranchA":Vector3(0,.04,0),"SP_BranchB":Vector3(0,.04,0),"SP_PrintA":Vector3(0,.02,0),"SP_PrintB":Vector3(0,.02,0),"SP_Bud":Vector3(0,.48,0),"SP_TrackBar":Vector3(0,.06,0),
+ "SP_WeightA":Vector3(0,.15,0),"SP_WeightB":Vector3(0,.15,0),"SP_Counter":Vector3(0,.12,0),"SP_Anchor":Vector3(0,.16,0),"SP_PaperA":Vector3(0,.04,0),"SP_PaperB":Vector3(0,.04,0),"SP_PaperTop":Vector3(0,.03,.17),"SP_Trace0":Vector3(0,.025,0),"SP_Trace1":Vector3(0,.025,0),"SP_Trace2":Vector3(0,.025,0)
+}
+var config:Dictionary={}
+var steps:Array=[]
+var family=""
+var low_motion=false
+var vp:SubViewport
+var rig:Node3D
+var camera:Camera3D
+var face:TextureRect
+var marker:Control
+var caption:Label
+var nodes:Dictionary={}
+var origins:Dictionary={}
+var controls:Array=[]
+var ready_model=false
+var finished=false
+var selected=0
+var progress=0
+var active=""
+var keyboard=false
+var tracing=false
+var pointer_start=Vector2.ZERO
+var pointer_end=Vector2.ZERO
+var baseline:Transform3D
+var value=0.0
+var elapsed=0.0
+var wait_duration=0.0
+var waiting=false
+var wait_node=""
+var pose_step:Dictionary={}
+var last_render=-1
+var beam:Node3D
+var beam_origin:Transform3D
+var pen:Node3D
+var pen_origin:Transform3D
+var plot_previous:Vector3
+var plot_valid=false
+var light_source:SpotLight3D
+var dimmed=false
+var seated:Array=[]
+static func all_profiles()->Dictionary:
+ var data=JSON.parse_string(FileAccess.get_file_as_string(MAP))
+ return data.get("specimens",{}) if data is Dictionary else {}
+func configure(spec:String,profile:Dictionary,reduce:bool=false):
+ config=all_profiles().get(spec,{}).duplicate(true)
+ if config.get("profile","")!=profile.get("id",""):config={}
+ steps=config.get("steps",[]);family=str(config.get("model",""));low_motion=reduce
+## Field surveys use the same physical apparatus and gesture engine, but the
+## host's native survey admission and filing transaction remain independent.
+func configure_survey(capability:String,reduce:bool=false):
+ var data=JSON.parse_string(FileAccess.get_file_as_string("res://data/field-survey-physical-instruments.json"))
+ config=data.get("capabilities",{}).get(capability,{}).duplicate(true) if data is Dictionary else {}
+ steps=config.get("steps",[]);family=str(config.get("model",""));low_motion=reduce
+func _ready():
+ mouse_filter=MOUSE_FILTER_STOP;focus_mode=Control.FOCUS_ALL
+ accessibility_name="Physical specimen observation / "+family
+ accessibility_description="Use the actual apparatus. Arrow keys select parts; Enter grips or presses. While holding, arrows move the part; Enter releases. Escape cancels or returns."
+ if config.is_empty() or steps.is_empty():_fault("No physical stimulus has been assigned.");return
+ vp=SubViewport.new();vp.name="LiveSpecimenViewport";vp.size=Vector2i(maxi(420,roundi(size.x*2.2)),maxi(280,roundi(size.y*2.2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#141e1d");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b1c5bb");env.ambient_light_energy=.59
+ var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
+ var prefix="starter-" if LEGACY_MODELS.has(family) else "specimen-"
+ rig=MATERIALS.load_model("res://assets/ritual-live/"+prefix+family+"-live.glb")
+ if rig==null:_fault("The physical observation apparatus could not be opened.");return
+ vp.add_child(rig);MATERIALS.apply(rig);PhysicalUI.place_stage(rig,vp)
+ for step in steps:
+  var k=str(step.part)
+  if controls.has(k):continue
+  var n=rig.find_child(k,true,false) as Node3D
+  if n==null:_fault("A required physical component is unavailable: "+k);return
+  controls.append(k);nodes[k]=n;origins[k]=n.transform
+ for k in ["ST_Timer","SP_Beam","SP_Pen","SP_Lamp","SP_Dimmer","SP_WeightA","SP_WeightB","SP_Counter"]:
+  if nodes.has(k):continue
+  var n=rig.find_child(k,true,false) as Node3D
+  if n!=null:nodes[k]=n;origins[k]=n.transform
+ camera=Camera3D.new();vp.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=3.60 if family in ["frame","weights","light"] else 3.32
+ camera.position=Vector3(.22,7.2,6.3);camera.look_at(Vector3(0,.40,0),Vector3.UP);camera.current=true
+ for spec in [[Vector3(-53,-32,0),1.02,Color("#ffe5bf")],[Vector3(-30,133,0),.50,Color("#b3d7d7")],[Vector3(-20,46,0),.30,Color("#d8bc95")]]:
+  var l=DirectionalLight3D.new();vp.add_child(l);l.rotation_degrees=spec[0];l.light_energy=spec[1];l.light_color=spec[2]
+ if family=="weights" and nodes.has("SP_Beam"):
+  beam=nodes.SP_Beam;beam_origin=beam.transform
+  if str(config.get("action",""))=="ALIGN THE COUNTERWEIGHT":beam.rotation.z=.14
+ if family=="paper" and nodes.has("SP_Pen"):
+  pen=nodes.SP_Pen;pen_origin=pen.transform
+ if family=="light" and nodes.has("SP_Lamp"):
+  light_source=SpotLight3D.new();nodes.SP_Lamp.add_child(light_source);light_source.position=Vector3(0,.04,.67);light_source.rotation=Vector3(-.72,PI,0);light_source.light_color=Color("#ffdda2");light_source.light_energy=.65 if str(config.action)=="RESTORE THE LAMP" else 3.0;light_source.spot_range=3.5;light_source.spot_angle=36
+ face=TextureRect.new();face.texture=vp.get_texture();face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;face.stretch_mode=TextureRect.STRETCH_SCALE;face.mouse_filter=Control.MOUSE_FILTER_IGNORE;face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(face)
+ PhysicalUI.install_surface(face,self,vp)
+ marker=Control.new();marker.mouse_filter=Control.MOUSE_FILTER_IGNORE;marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(marker);marker.draw.connect(_draw_marker)
+ caption=Label.new();caption.position=Vector2(6,4);caption.add_theme_font_size_override("font_size",10);caption.add_theme_color_override("font_color",Color("#e4d8ad"));caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;caption.size=Vector2(size.x-12,18);add_child(caption)
+ selected=controls.find(str(steps[0].part));ready_model=true;_caption();call_deferred("grab_focus");set_process(false)
+func _fault(t:String):
+ var l=Label.new();l.text=t;l.position=Vector2(8,25);l.size=Vector2(size.x-16,45);l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;add_child(l)
+func _vec(v:Variant)->Vector3:
+ return Vector3(float(v[0]),float(v[1]),float(v[2])) if v is Array and v.size()==3 else Vector3.ZERO
+func _screen(p:Vector3)->Vector2:return camera.unproject_position(p)/Vector2(vp.size)*size
+func _point_world(k:String)->Vector3:
+ var n:Node3D=nodes[k];var offset:Vector3=POINT_OFFSETS.get(k,Vector3(0,.075,0));return n.to_global(offset)
+func part_point(k:String)->Vector2:return _screen(_point_world(k)) if nodes.has(k) else Vector2.ZERO
+func target_point(k:String)->Vector2:
+ if progress>=steps.size() or str(steps[progress].part)!=k:return part_point(k)
+ return _screen(_point_world(k)+_vec(steps[progress].get("direction",[])))
+func current_text()->String:
+ if finished:return "Observation recorded."
+ if waiting:return str(pose_step.text)+"  "+str(roundi(100.0*elapsed/maxf(wait_duration,.01)))+"%"
+ return str(steps[progress].text) if progress<steps.size() else ""
+func _redraw():
+ if is_instance_valid(vp):vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+ if is_instance_valid(marker):marker.queue_redraw()
+func _caption():
+ if not is_instance_valid(caption):return
+ var k=active if not active.is_empty() else str(controls[clampi(selected,0,controls.size()-1)])
+ caption.text=str(config.action)+" / "+str(mini(progress+1,steps.size()))+" OF "+str(steps.size())
+ if waiting:caption.text="OBSERVING THE ACTUAL RESPONSE"
+ if is_instance_valid(marker):marker.queue_redraw()
+func _draw_marker():
+ if not ready_model or finished or waiting or progress>=steps.size():return
+ var k=str(steps[progress].part)
+ var p=part_point(k)
+ marker.draw_arc(p,14 if k.begins_with("ST_Node") or k.begins_with("SP_Trace") else 20,0,TAU,32,Color("#f3d59a"),1.6,true)
+ var kind=str(steps[progress].kind)
+ if kind=="drag":
+  var dest=pointer_end if not active.is_empty() else target_point(k)
+  PhysicalUI.arrow(marker,p,dest,Color("#a5e0c1"))
+  PhysicalUI.tag(marker,dest+Vector2(0,11),"MOVE HERE",Color("#a5e0c1"))
+ else:PhysicalUI.tag(marker,p+Vector2(0,14),"TRACE" if kind=="trace" else "PRESS & OBSERVE" if kind=="hold" else "PRESS",Color("#a5e0c1"))
+func _nearest(p:Vector2)->String:
+ var best="";var dist=INF
+ for k in controls:
+  var d=PhysicalUI.hit_score(nodes[k],camera,vp,size,p,part_point(k))
+  if _expected(k) and d<INF:d*=.75
+  if d<dist:dist=d;best=k
+ return best
+func _expected(k:String)->bool:return not finished and not waiting and progress<steps.size() and str(steps[progress].part)==k
+func _press(k:String,pose:String,on:bool):
+ var n:Node3D=nodes[k];n.transform=baseline
+ if on:
+  if pose=="press":n.position.y-=.045
+  elif pose=="toggle":n.rotate_x(.55)
+ _redraw()
+func _apply(step:Dictionary,v:float):
+ value=clampf(v,0,1);var n:Node3D=nodes[str(step.part)];n.transform=baseline
+ if step.has("rotation_axis"):
+  var a=float(step.angle)*value
+  match str(step.rotation_axis):
+   "x":n.rotate_x(a)
+   "y":n.rotate_y(a)
+   "z":n.rotate_z(a)
+ else:n.position+=_vec(step.get("delta",[]))*value
+ if family=="light" and str(step.part)=="SP_Dimmer" and is_instance_valid(light_source):
+  light_source.light_energy=lerpf(.65,3.0,value) if str(config.action)=="RESTORE THE LAMP" else lerpf(3.0,.65,value)
+ _redraw()
+func _trace(k:String):
+ var pos=_point_world(k)
+ if family=="paper" and is_instance_valid(pen):
+  pen.global_position=pos+Vector3(0,.015,0)
+  if plot_valid and plot_previous.distance_to(pos)>.01:
+   var mesh=CylinderMesh.new();mesh.top_radius=.008;mesh.bottom_radius=.008;mesh.height=plot_previous.distance_to(pos);mesh.radial_segments=6
+   var ink=StandardMaterial3D.new();ink.albedo_color=Color("#252b2c");ink.roughness=.9;mesh.material=ink
+   var line=MeshInstance3D.new();line.mesh=mesh;rig.add_child(line);line.global_position=(plot_previous+pos)*.5+Vector3(0,.012,0)
+   var dir=(pos-plot_previous).normalized();line.basis=Basis.looking_at(dir,Vector3.UP)*Basis(Vector3.RIGHT,PI*.5)
+  plot_previous=pos;plot_valid=true
+ _redraw()
+func _completed_part(k:String):
+ if family!="weights" or not is_instance_valid(beam):return
+ if k in ["SP_WeightA","SP_WeightB"] and not seated.has(k):seated.append(k)
+ beam.transform=beam_origin
+ if seated.size()==1:beam.rotate_z(.13 if seated[0]=="SP_WeightA" else -.13)
+ if k=="SP_Counter":beam.transform=beam_origin
+func _advance():
+ if progress>=steps.size() or finished:return
+ _completed_part(str(steps[progress].part));progress+=1;waiting=false;active="";keyboard=false;value=0.0;set_process(false)
+ if progress>=steps.size():
+  finished=true;_redraw();completed.emit();return
+ selected=controls.find(str(steps[progress].part));cue_changed.emit(current_text());_caption()
+func _begin(k:String,p:Vector2,with_key:bool):
+ if waiting or finished or k.is_empty():return
+ selected=controls.find(k)
+ if not _expected(k):cue_changed.emit("Observe the indicated physical component first. "+current_text());_caption();return
+ pose_step=steps[progress]
+ if str(pose_step.kind)=="trace":
+  tracing=true;_trace(k);contact.emit("trace");_advance();return
+ active=k;keyboard=with_key;baseline=nodes[k].transform;value=0.0;pointer_start=part_point(k) if with_key else p;pointer_end=target_point(k)+(pointer_start-part_point(k))
+ if str(pose_step.kind) in ["tap","hold"]:_press(k,str(pose_step.get("pose","press")),true)
+ _caption()
+func _move(p:Vector2):
+ if tracing and not waiting and not finished and progress<steps.size() and str(steps[progress].kind)=="trace":
+  var k=_nearest(p)
+  if _expected(k):_trace(k);contact.emit("trace");_advance()
+  return
+ if active.is_empty() or waiting or str(pose_step.get("kind",""))!="drag":return
+ var delta=pointer_end-pointer_start;_apply(pose_step,(p-pointer_start).dot(delta)/maxf(.01,delta.length_squared()))
+func _finish(p:Vector2,with_key:bool):
+ tracing=false
+ if active.is_empty() or waiting or finished:return
+ var k=active;var action=str(pose_step.kind)
+ if action=="drag":
+  if value<.70:nodes[k].transform=baseline;active="";keyboard=false;cue_changed.emit("Move the physical part farther along its travel. "+current_text());_caption();return
+  _apply(pose_step,1.0);contact.emit("drag");_advance();return
+ if not with_key and p.distance_to(part_point(k))>33:
+  nodes[k].transform=baseline;active="";keyboard=false;_caption();return
+ if action=="hold":
+  contact.emit("hold");wait_node=k;waiting=true;wait_duration=float(pose_step.get("duration",1.8));elapsed=0.0;last_render=-1;active="";keyboard=false;set_process(true);cue_changed.emit(current_text());_caption();return
+ if str(pose_step.get("pose","press"))!="toggle":nodes[k].transform=baseline
+ contact.emit("tap:"+k);_advance()
+func _process(delta:float):
+ if not waiting:return
+ elapsed=minf(wait_duration,elapsed+delta)
+ var tick=roundi(10*elapsed)
+ if tick!=last_render:
+  last_render=tick
+  if nodes.has("ST_Timer") and not low_motion:
+   var timer:Node3D=nodes.ST_Timer;timer.transform=origins.ST_Timer;timer.rotate_y(-TAU*.70*elapsed/maxf(.01,wait_duration));_redraw()
+  cue_changed.emit(current_text())
+ if elapsed>=wait_duration:
+  if nodes.has(wait_node) and str(pose_step.get("pose","press"))!="toggle":nodes[wait_node].transform=baseline
+  _advance()
+func _cancel():
+ if waiting:
+  if nodes.has(wait_node):nodes[wait_node].transform=baseline
+  if nodes.has("ST_Timer"):nodes.ST_Timer.transform=origins.ST_Timer
+  waiting=false;elapsed=0;wait_node="";set_process(false);cue_changed.emit(current_text());_caption();return
+ if not active.is_empty():nodes[active].transform=baseline;active="";keyboard=false;value=0;_caption();return
+ if tracing:tracing=false;return
+ exit_requested.emit()
+func _gui_input(e:InputEvent):
+ if not ready_model or finished:return
+ if e is InputEventMouseMotion:
+  if not keyboard:_move(e.position)
+  var k=_nearest(e.position)
+  if not k.is_empty() and active.is_empty() and not waiting:selected=controls.find(k);_caption()
+  accept_event();return
+ if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+  if e.pressed:grab_focus();_begin(_nearest(e.position),e.position,false)
+  else:_move(e.position);_finish(e.position,false)
+  accept_event();return
+ if e is InputEventScreenTouch:
+  if e.pressed:_begin(_nearest(e.position),e.position,false)
+  else:_move(e.position);_finish(e.position,false)
+  accept_event();return
+ if e is InputEventScreenDrag:_move(e.position);accept_event();return
+ if e.is_action_pressed("ui_cancel") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_B):_cancel();accept_event();return
+ if waiting:accept_event();return
+ if e.is_action_pressed("ui_accept") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_A):
+  if active.is_empty():
+   var k=str(controls[selected]);_begin(k,part_point(k),true)
+   if str(pose_step.get("kind",""))=="trace":tracing=false
+  else:_finish(part_point(active),true)
+  accept_event();return
+ if e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right") or e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down"):
+  var dir=1 if e.is_action_pressed("ui_right") or e.is_action_pressed("ui_up") else -1
+  if active.is_empty():selected=posmod(selected+dir,controls.size())
+  elif keyboard and str(pose_step.get("kind",""))=="drag":_apply(pose_step,value+dir*.25)
+  _caption();accept_event()
+           extends Node2D
+const AffinityImpact=preload("res://scripts/AffinityImpactAtlas.gd")
+const ORC=preload("res://scripts/AffinityPresentation.gd")
+const ArchiveVisual=preload("res://scripts/ArchivePresentation.gd")
+const PlaceNarrative=preload("res://scripts/NarrativeEnvironment.gd")
+const DimensionArt=preload("res://scripts/DimensionalArchitecture.gd")
+const AstralInstruments=preload("res://scripts/AstralInstruments.gd")
+const OpeningArt=preload("res://scripts/OpeningPerformance.gd")
+const PhasePerformance=preload("res://scripts/BossPhasePerformance.gd")
+const ArenaPresence=preload("res://scripts/BossArenaField.gd")
+const BondField=preload("res://scripts/PartnerBondField.gd")
+const PoseLibrary=preload("res://scripts/ActorPoseLibrary.gd")
+const THRESHOLD_POSE_FAMILY=["AWE-022","AWE-023","AWE-024"]
+const REDESIGNED_SPECIES=["AWE-019","AWE-020","AWE-021","AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057"]
+const CinematicRain=preload("res://scripts/CinematicRain.gd")
+const SceneDirector=preload("res://scripts/SceneEventDirector.gd")
+const ObjectiveSignal=preload("res://scripts/FieldObjectiveSignal.gd")
+const SignatureTechnique=preload("res://scripts/SignatureTechniqueField.gd")
+const TacticalTechniqueVisual=preload("res://scripts/TacticalTechniqueVisual.gd")
+const ManifestationTransition=preload("res://scripts/ManifestationTransition.gdshader")
+const TelephoneSignal=preload("res://scripts/TelephoneSignal.gd")
+const BindingField=preload("res://scripts/BindingField.gd")
+const BureauTheme=preload("res://scripts/BureauTheme.gd")
+const BureauFrame=preload("res://scripts/BureauFrame.gd")
+const State=preload("res://scripts/State.gd")
+const RecruitAppearance=preload("res://scripts/RecruitAppearance.gd")
+const ManifestationBackdrop=preload("res://scripts/ManifestationBackdrop.gd")
+const ManifestationSeal=preload("res://scripts/ManifestationSeal.gd")
+const MusicPolicy=preload("res://scripts/MusicPolicy.gd")
+const LivingAtmosphere=preload("res://scripts/LivingAtmosphere.gd")
+const SpatialComposition=preload("res://scripts/WorldComposition.gd")
+const EnvironmentFinish=preload("res://scripts/EnvironmentFinish.gd")
+const FieldWayfinding=preload("res://scripts/FieldWayfinding.gd")
+const ReceiverTraceField=preload("res://scripts/ReceiverTraceField.gd")
+const FieldPhenomena=preload("res://scripts/FieldPhenomena.gd")
+const InputBindings=preload("res://scripts/InputBindings.gd")
+const OutdoorWeather=preload("res://scripts/OutdoorWeather.gd")
+const AstralArchitecture=preload("res://scripts/AstralArchitecture.gd")
+const CreatureMotionShader=preload("res://scripts/CreatureMotion.gdshader")
+const SynthesisPersonaMotion=preload("res://scripts/synthesis/PersonaMotion.gd")
+const SynthesisSpeakerMotion=preload("res://scripts/synthesis/SpeakerMotion.gd")
+const SynthesisPersonaCues=preload("res://scripts/synthesis/PersonaCues.gd")
+const SynthesisLightfield=preload("res://scripts/synthesis/Lightfield.gd")
+const SynthesisEvidence=preload("res://scripts/synthesis/EvidenceWorkbench.gd")
+const SynthesisEthology=preload("res://scripts/synthesis/ReserveEthology.gd")
+const KinesisBank=preload("res://scripts/KinesisMotionBank.gd")
+const KinesisActors=preload("res://scripts/KinesisActorBank.gd")
+const KinesisOverlay=preload("res://scripts/KinesisOverlay.gd")
+var kinesis_motion=KinesisBank.new()
+var incarnation_spawn_pending=false
+const CoherencePresentation=preload("res://scripts/CoherencePresentation.gd")
+var coherence_presentation=CoherencePresentation.new()
+# Individual semantic appendage-start coordinates in each alpha-bounded source.
+const ENTITY_MOTION_PROFILES={
+	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
+	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
+	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32],
+	"AWE-022":[9,.58],"AWE-023":[9,.62],"AWE-024":[9,.64],"AWE-067":[4,.42],"AWE-068":[4,.37],"AWE-069":[9,.58],"AWE-070":[9,.56],"AWE-091":[9,.50],"AWE-092":[9,.58],"unique-occupant":[9,.54],
+	"AWE-031":[5,.4],"AWE-032":[5,.42],"AWE-033":[5,.42],"AWE-043":[6,.65],"AWE-044":[6,.64],"AWE-045":[6,.64],"AWE-049":[7,.50],"AWE-050":[7,.50],"AWE-051":[7,.50],"AWE-055":[8,.52],"AWE-056":[8,.52],"AWE-057":[8,.52],"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
+}
+var boss_reveal:Control
+var boss_video:VideoStreamPlayer
+var boss_reveal_timer:Timer
+# Shared video surface with the boss reveals, but chapter scenes remain
+# presentation-only and never own the state transition.
+signal story_film_finished
+var story_film_done:Callable
+var current_story_film:String=""
+var scored_story_film=false
+
+var state=State.new()
+var new_case_mode="Standard"
+var title_mode_button:Button
+var world:Node2D
+var scene_director:Node2D
+var wayfinding:Node2D
+var player:Sprite2D
+var partner:Sprite2D
+var camera:Camera2D
+var ui:CanvasLayer
+var screen:Control
+var hud:Control
+var layer:Control
+const LocalSaveShelf=preload("res://scripts/LocalSaveShelf.gd")
+var shelf_page=0
+var shelf_import_slot=0
+var shelf_batch_files
+var shelf_batch_current=0
+var shelf_batch_count=0
+var shelf_batch_good=0
+var shelf_batch_bad=0
+var shelf_batch_reader
+var shelf_batch_callback
+var shelf_batch_input_callback
+var shelf_batch_generation=0
+var portable_input
+var portable_reader
+var portable_input_callback
+var portable_read_callback
+var title_layer:Control
+var opening_layer:Control
+var opening_index=-1
+var opening_epoch=0
+var opening_motion:Tween
+var field_stage=-1
+var field_actor:Sprite2D
+var opening_clock:Sprite2D
+var field_signal:Node2D
+var field_lines:Array=[]
+var field_text:Label
+var field_next:Button
+var field_text_motion:Tween
+var opening_shots:Array
+var battle_layer:Control
+var battle_controls:Control
+var battle_menu_mode="commands"
+var selected_anchor="Standard"
+var kit_target=0
+var reserve_selected=-1
+var battle_detail:Label
+var battle_enemy_hp:ColorRect
+var battle_ally_hp:ColorRect
+var battle_enemy_health:Label
+var battle_ally_health:Label
+var battle_effects:Node2D
+var music:AudioStreamPlayer
+var spare_music:AudioStreamPlayer
+var binding_audio:AudioStreamPlayer
+var action_audio:AudioStreamPlayer
+var entity_voice:AudioStreamPlayer
+var ambience:AudioStreamPlayer
+var ambience_key=""
+var last_step_audio=0.0
+var effects_volume_db=-11.0
+var music_fade:Tween
+var music_context=""
+var music_prelude=false
+var music_one_shot=""
+var manifestation_tween:Tween
+var available_music:Array=[]
+var music_volume_db=-9.0
+var master_volume_db=0.0
+var audio_suspended=false
+var pause_when_unfocused=false
+var application_focused=true
+var music_context_done=false
+const AUDIO_SETTINGS="user://audio-settings.cfg"
+var manifest:Array
+var music_key=""
+var music_positions={}
+var soundtrack_menu:Control
+var music_loop_end=0.0
+var music_loop_start=0.0
+var motion:Tween
+var busy=false
+var shown_map=""
+var field_specimens:Array[Sprite2D]=[]
+var world_time=0.0
+var art_profiles:Dictionary={}
+var idle_field:Array=[]
+var field_sprite_bounds:Dictionary={}
+# Only retain a working set of battle textures. Long-running investigations
+# should not pin every defeated entity and action pose in GPU memory.
+const BATTLE_ART_LIMIT=24
+var battle_sprite_views:Dictionary={}
+var battle_sprite_recent:Array[String]=[]
+# Cropping metadata is tiny and independent of the actual GPU textures.
+var battle_sprite_regions:Dictionary={}
+var running=false
+var modal=false
+var next_step=0.0
+var queue:Array=[]
+var wanted_point:Dictionary={}
+var coherence_button:Button
+var page_queue:Array=[]
+var panel_done:Callable
+var current_panel:Control
+var correlation_selected=""
+var hint:Label
+var field_header:ColorRect
+var field_header_rule:ColorRect
+var field_controls_tip:Label
+var loc:Label
+var log_line:Label
+var action_button:Button
+var observation_button:Button
+var projection_button:Button
+# A dialogue Continue button can disappear beneath a stationary pointer.
+# Rearm only that HUD projection control on deliberate pointer movement.
+var projection_pointer_guard=false
+var interstice_occupants:Array=[]
+var synthesis_persona_cues:Dictionary={}
+var synthesis_evidence_data:Dictionary={}
+var synthesis_ethology=SynthesisEthology.new()
+var interstice_roster_signature=""
+var projection_tween:Tween
+var projection_skip=false
+var guide_button:Button
+var guide_active=true
+var attachment_carry=false # transient, original item is never removed from the case ledger
+var recording_silence_timer:Timer
+var party_button:Button
+var movement_dirty=false
+var movement_idle=0.0
+var idle_patrol_clock=0.0
+var idle_patrol_tick=0
+var staff_patrol_clock=0.0
+var staff_patrol_tick=0
+var idle_patrol_save_age=0.0
+var idle_patrol_unsaved=false
+var idle_patrol_presentation=false
+var movement_unwritten=0
+var walk_frame=0
+var walk_idle_time=0.0
+var walk_active=false
+var held=Vector2i.ZERO
+var stick=Vector2i.ZERO
+var buffered_step=Vector2i.ZERO
+var field_transitioning=false
+var field_focus_actor:Node2D=null
+var claiming_colleagues=false
+var claimed_colleague_species:Array=[]
+var muted=false
+var battle_animating=false
+var bond_animating=false
+var elevator_animating=false
+var elevator_motion:Tween
+var dialogue_text:Label
+var dialogue_reveal:Tween
+var text_speed="Normal"
+var reduced_scene_motion=false
+# Transient alternative controls for the direct exposure workbench.
+var controller_mode:String="Automatic"
+var controller_profile:String="Standard"
+var deck_fullscreen:bool=true
+var render_profile:String="Automatic"
+var render_scale:float=1.0
+var deck_trigger_held:Dictionary={}
+const PRESENTATION_SETTINGS="user://presentation-settings.cfg"
+const TEXT_RATES={"Instant":0.0,"Fast":160.0,"Normal":105.0,"Slow":55.0}
+# Browser package admission is presentation-only. Native monolithic builds are immediately ready.
+var media_required=false
+var media_ready=true
+var media_poll_elapsed=0.0
+var media_phase="ready"
+var media_downloaded=0.0
+var media_total=0.0
+var media_status:Label
+var media_detail:Label
+var media_retry:Button
+var media_new_button:Button
+var media_resume_button:Button
+var media_has_record=false
+var enemy_view:TextureRect
+var ally_view:TextureRect
+const INK=BureauTheme.INK
+const PAPER=BureauTheme.WHITE
+const GOLD=BureauTheme.AMBER
+const RED=BureauTheme.RED
+func _ready():
+	if not OS.has_feature("web"):state.conduit=State.Conduit.new()
+	InputBindings.install("Standard")
+	get_viewport().canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	camera=Camera2D.new();camera.name="FieldCamera";add_child(camera);camera.enabled=true;camera.zoom=Vector2(2,2)*render_scale
+	ui=CanvasLayer.new();ui.name="Interface";add_child(ui)
+	screen=Control.new();screen.size=Vector2(480,288);screen.scale=Vector2(2,2);screen.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;screen.theme=BureauTheme.build();screen.mouse_filter=Control.MOUSE_FILTER_IGNORE;ui.add_child(screen)
+	music=AudioStreamPlayer.new();music.name="MusicDirector";add_child(music)
+	spare_music=AudioStreamPlayer.new();spare_music.name="MusicTransition";add_child(spare_music)
+	binding_audio=AudioStreamPlayer.new();binding_audio.name="BindingFeedback";add_child(binding_audio)
+	action_audio=AudioStreamPlayer.new();action_audio.name="ActionEffects";add_child(action_audio)
+	entity_voice=AudioStreamPlayer.new();entity_voice.name="EntityVocalFeedback";add_child(entity_voice)
+	ambience=AudioStreamPlayer.new();ambience.name="FieldAmbience";add_child(ambience)
+	var initial=music;var alternate=spare_music
+	initial.finished.connect(func():music_finished(initial))
+	alternate.finished.connect(func():music_finished(alternate))
+	load_audio_preferences()
+	load_presentation_preferences()
+	controller_profile=InputBindings.install(controller_mode)
+	apply_render_profile()
+	Input.joy_connection_changed.connect(controller_connection_changed)
+	if controller_profile=="Steam Deck" and deck_fullscreen:apply_deck_display()
+	# Cues are optional: install the reviewed JSON only after art/cue acceptance.
+	synthesis_persona_cues=SynthesisPersonaCues.read("res://data/synthesis/persona-cues.json")
+	synthesis_evidence_data=SynthesisPersonaCues.read("res://data/synthesis/archivist-records.json")
+	synthesis_ethology.configure(SynthesisPersonaCues.read("res://data/synthesis/ethology-profiles.json"))
+	manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/soundtrack-manifest.json"))
+	refresh_available_music()
+	if OS.has_feature("web"):
+		var js=JavaScriptBridge.get_interface("window")
+		if js!=null and js.awProgressiveMedia==true:
+			media_required=true;media_ready=false;media_phase="downloading"
+	art_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/world-art-direction.json"))
+	show_title()
+func refresh_available_music():
+	available_music.clear()
+	for row in manifest:
+		var key=str(row.get("key",""))
+		if not key.is_empty() and ResourceLoader.exists("res://assets/music/"+key+".ogg"):available_music.append(key)
+func media_controls_update():
+	if is_instance_valid(media_new_button):media_new_button.disabled=not media_ready
+	if is_instance_valid(media_resume_button):media_resume_button.disabled=not media_ready or not media_has_record
+	if is_instance_valid(layer):
+		for b in layer.find_children("*","Button",true,false):
+			if b.text=="IMPORT RECORD":b.disabled=not media_ready
+	if not is_instance_valid(media_status):return
+	if media_ready:
+		media_status.text="FIELD CONTENT READY";media_detail.text="All game media available";media_retry.hide()
+	elif media_phase=="failed":
+		media_status.text="DOWNLOAD INTERRUPTED";media_detail.text="Your saved cases are safe";media_retry.show()
+	elif media_phase=="staged":
+		media_status.text="VERIFYING FIELD CONTENT";media_detail.text="Preparing the field archive";media_retry.hide()
+	else:
+		media_status.text="PREPARING FIELD CONTENT"
+		media_detail.text="%d / %d MB" % [int(media_downloaded/1048576.0),int(media_total/1048576.0)] if media_total>0 else "Connecting to game archive"
+		media_retry.hide()
+func accept_staged_media(path:String)->bool:
+	if media_ready:return true
+	if not ProjectSettings.load_resource_pack(path,false):
+		media_phase="failed";media_controls_update();return false
+	refresh_available_music()
+	media_ready=true;media_phase="ready";media_controls_update()
+	return true
+func poll_media_admission(delta:float):
+	if not media_required or media_ready or not OS.has_feature("web"):return
+	media_poll_elapsed+=delta
+	if media_poll_elapsed<.35:return
+	media_poll_elapsed=0.0
+	var js=JavaScriptBridge.get_interface("window")
+	if js==null:return
+	media_phase=str(js.awMediaPhase)
+	media_downloaded=float(js.awMediaLoaded)
+	media_total=float(js.awMediaTotal)
+	if media_phase=="staged":
+		if accept_staged_media("/game-media.pck"):
+			js.awMediaPhase="ready"
+		else:js.awMediaPhase="failed"
+	media_controls_update()
+func retry_media_admission():
+	if media_ready or not OS.has_feature("web"):return
+	var js=JavaScriptBridge.get_interface("window")
+	if js==null:return
+	media_phase="downloading";media_downloaded=0.0;media_controls_update()
+	js.awRetryMedia()
+func clear(node):
+	if is_instance_valid(node):
+		node.queue_free()
+const EvidenceProps=preload("res://scripts/EvidenceProps.gd")
+const LabInstruments=preload("res://scripts/LabInstruments.gd")
+const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
+const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
+var clean_vox_microphone:AtlasTexture
+func texture(key:String)->Texture2D:
+	# The supplied sheet includes the edge of another prop at x=351.
+	# Crop the authored microphone instance, preserving its original master.
+	if key=="vox-microphone":
+		if clean_vox_microphone==null:
+			var original=load("res://assets/world/dressing/vox-microphone.png") as Texture2D
+			if original.get_width()!=387 or original.get_height()!=408:return original
+			clean_vox_microphone=AtlasTexture.new();clean_vox_microphone.atlas=original;clean_vox_microphone.region=Rect2(0,0,280,408);clean_vox_microphone.filter_clip=true
+		return clean_vox_microphone
+	var existing_evidence="res://assets/ui/evidence/"+key+".png"
+	if ResourceLoader.exists(existing_evidence):return load(existing_evidence)
+	var physical=EvidenceProps.art(key)
+	if physical!=null:return physical
+	var instrument=AstralInstruments.alias(key)
+	if instrument!=null:return instrument
+	# The original semantic keys remain stable for save and narrative records.
+	var station_alias={"realm-platform-speaker":"station-speaker-silent" if state.flag("darkFiled") else "station-speaker-active","realm-departures":"station-departures-cancelled" if state.flag("darkFiled") else "station-departures","realm-dark-ticket":"station-ticket-booth","lost-property-shelves":"station-lost-shelves"}
+	if station_alias.has(key):
+		var station_path="res://assets/world/dressing/"+station_alias[key]+".png"
+		if ResourceLoader.exists(station_path):return load(station_path)
+	for path in ["res://assets/ui/evidence/"+key+".png","res://assets/world/dressing/"+key+".svg","res://assets/world/dressing/"+key+".png","res://assets/world/"+key+".png","res://assets/sprites/"+key+".png","res://assets/sprites/"+key+".webp"]:
+		if ResourceLoader.exists(path):return load(path)
+	return load("res://assets/sprites/map-console.png")
+# Configure minimum-size-affecting properties before assigning authored
+# rectangles. Godot never shrinks a Control just because its minimum shrinks.
+func style(bg:Color,border:Color=Color("#506463"),radius=0)->StyleBoxFlat:
+	var st=StyleBoxFlat.new();st.bg_color=bg;st.border_color=border;st.set_border_width_all(1);st.set_corner_radius_all(radius)
+	st.content_margin_left=4;st.content_margin_right=4;st.content_margin_top=1;st.content_margin_bottom=1
+	return st
+func label(text:String,pos:Vector2,size_in:Vector2,font_size=12,color=PAPER)->Label:
+	var l=Label.new()
+	l.add_theme_font_override("font",BureauTheme.font_for(font_size,text))
+	l.add_theme_font_size_override("font_size",mini(font_size,maxi(8,floori(size_in.y*.72))));l.add_theme_color_override("font_color",color)
+	l.clip_text=true;l.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	l.text=text;l.position=pos;l.size=size_in
+	l.ready.connect(func():if not l.get_parent() is Container:l.set_deferred("size",size_in))
+	return l
+func button(text:String,pos:Vector2,size_in:Vector2,cb:Callable)->Button:
+	var b=Button.new()
+	b.add_theme_font_override("font",BureauTheme.HEAD)
+	b.add_theme_font_size_override("font_size",mini(11,maxi(9,floori((size_in.y-2)*.70))))
+	b.add_theme_color_override("font_color",PAPER);b.add_theme_color_override("font_hover_color",PAPER);b.add_theme_color_override("font_pressed_color",PAPER);b.add_theme_color_override("font_disabled_color",Color("#87928f"))
+	b.add_theme_stylebox_override("normal",style(BureauTheme.CHARCOAL,BureauTheme.DIVIDER))
+	b.add_theme_stylebox_override("hover",style(Color("#3e4549"),BureauTheme.STEEL));b.add_theme_stylebox_override("pressed",style(RED,GOLD));b.add_theme_stylebox_override("disabled",style(Color("#1a1c1e"),BureauTheme.DIVIDER))
+	var focus=style(Color.TRANSPARENT,GOLD);focus.draw_center=false;b.add_theme_stylebox_override("focus",focus)
+	b.clip_text=true;b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.text=text;b.tooltip_text=text;b.disabled=false
+	# A retiring modal can remain in the scene tree until the frame ends.
+	# Do not let a queued pointer/controller signal replay its old action.
+	b.pressed.connect(func():
+		if not is_instance_valid(b) or b.disabled or not b.is_inside_tree() or not cb.is_valid():return
+		var owner:Node=b
+		while is_instance_valid(owner):
+			if owner.is_queued_for_deletion():return
+			owner=owner.get_parent()
+		cb.call())
+	b.position=pos;b.size=size_in
+	# Theme minimum sizes settle once the widget enters the tree. Reapply the
+	# intended rect then; Containers still own their children’s layout.
+	b.ready.connect(func():if not b.get_parent() is Container:b.set_deferred("size",size_in))
+	return b
+func bureau_surface(parent:Control,p:Vector2=Vector2(12,10),size_in:Vector2=Vector2(456,268),accent:Color=Color("#b45142"),header:float=35.0)->Control:
+	var frame=BureauFrame.new();frame.configure(accent,header);frame.position=p;frame.size=size_in;parent.add_child(frame);return frame
+func rect(parent:Control,p:Vector2,s:Vector2,color:Color)->ColorRect:
+	var c=ColorRect.new();c.color=color;c.mouse_filter=Control.MOUSE_FILTER_IGNORE;parent.add_child(c);c.position=p;c.size=s;return c
+func image(parent:Control,im:Texture2D,p:Vector2,s:Vector2,cover=false)->TextureRect:
+	var node=TextureRect.new()
+	node.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	node.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	node.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;node.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	node.texture=im;parent.add_child(node);node.position=p;node.size=s
+	return node
+func show_title():
+	cancel_cast_intro()
+	morrow_visual.reset()
+	stop_soundtrack_preview()
+	if state.conduit!=null:state.conduit.pause()
+	state.cancel_starter_experiment()
+	if is_instance_valid(ambience):ambience.stop();ambience_key=""
+	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;running=false;modal=false;clear(world);clear(hud);clear(layer);clear(battle_layer);clear(title_layer)
+	world=null;hud=null;layer=null;battle_layer=null;title_layer=null;loc=null;hint=null;log_line=null;action_button=null;party_button=null
+	title_layer=Control.new();title_layer.name="TitleScreen";title_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(title_layer)
+	rect(title_layer,Vector2.ZERO,Vector2(480,288),Color("#100f1c"))
+	var title_art=image(title_layer,load("res://assets/title.png"),Vector2.ZERO,Vector2(480,288))
+	title_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	rect(title_layer,Vector2(13,142),Vector2(181,132),Color("#101b24e8"))
+	title_layer.add_child(label("EPISODE ZERO + CHAPTERS I–II",Vector2(23,148),Vector2(165,14),10,GOLD))
+	media_new_button=button("NEW INVESTIGATION",Vector2(23,165),Vector2(161,23),confirm_new_investigation);title_layer.add_child(media_new_button)
+	media_resume_button=button("CONTINUE CASE",Vector2(23,194),Vector2(161,23),resume_title_case)
+	var existing=State.new();media_has_record=existing.load_case(state.SAVE_PATH);title_layer.add_child(media_resume_button)
+	title_layer.add_child(button("LOAD RECORD",Vector2(23,223),Vector2(161,23),show_save_shelf))
+	title_layer.add_child(label(str(ProjectSettings.get_setting("application/config/version","0.86.0-alpha")).to_upper()+"  /  FIELD BUILD",Vector2(23,251),Vector2(165,17),9,Color("#bfc1b2")))
+	if media_required:
+		rect(title_layer,Vector2(305,142),Vector2(162,47),Color("#101b24e8"))
+		media_status=label("",Vector2(313,145),Vector2(147,15),11,GOLD);title_layer.add_child(media_status)
+		media_detail=label("",Vector2(313,160),Vector2(147,13),10,PAPER);title_layer.add_child(media_detail)
+		media_retry=button("RETRY DOWNLOAD",Vector2(312,172),Vector2(148,16),retry_media_admission);title_layer.add_child(media_retry)
+	media_controls_update()
+	title_mode_button=button("FIELD MODE / "+new_case_mode.to_upper(),Vector2(306,251),Vector2(161,23),func():show_difficulty_options(true));title_layer.add_child(title_mode_button)
+	title_layer.add_child(button("SETTINGS",Vector2(306,194),Vector2(161,23),show_title_settings))
+	title_layer.add_child(button("CREDITS",Vector2(306,223),Vector2(161,23),func():show_panel("GREENKAPPA LABS","AWEntities: IRREGULAR • GreenKappa Worlds. Original RESONANCE soundtrack, GreenKappa Labs. Powered by Godot 4.8. Barlow Condensed, DM Sans and DM Mono are distributed under their open font licenses.",[["RETURN",close_panel]])))
+	if not OS.has_feature("web"):title_layer.add_child(button("EXIT",Vector2(306,165),Vector2(161,23),func():get_tree().quit()))
+	play_music("title")
+	if controller_profile=="Steam Deck" or not Input.get_connected_joypads().is_empty():call_deferred("focus_title_controller")
+func focus_title_controller():
+	if running or modal or not is_instance_valid(title_layer):return
+	if is_instance_valid(media_resume_button) and not media_resume_button.disabled:media_resume_button.grab_focus()
+	elif is_instance_valid(media_new_button) and not media_new_button.disabled:media_new_button.grab_focus()
+func resume_title_case():
+	if not media_ready:return
+	if state.load_case():start_case()
+func confirm_new_investigation():
+	if not media_ready:return
+	var existing=State.new()
+	if not existing.load_case(state.SAVE_PATH):begin_opening();return
+	show_panel("NEW INVESTIGATION","A local record exists for "+str(existing.g.name)+". Archive it in an empty local checkpoint before starting a new investigation.",[["KEEP RECORD",close_panel],["LOCAL SAVES",show_save_shelf],["ARCHIVE & BEGIN NEW",archive_and_begin_new]])
+func show_title_settings():
+	modal=true;new_layer();layer.name="TitleSettings"
+	bureau_surface(layer,Vector2(18,14),Vector2(444,260),BureauTheme.RED,33)
+	layer.add_child(label("PERSONNEL / PRESENTATION",Vector2(28,22),Vector2(420,24),17,PAPER))
+	layer.add_child(label("MASTER VOLUME",Vector2(28,48),Vector2(420,17),12,GOLD))
+	var slider=HSlider.new();slider.min_value=-36;slider.max_value=0;slider.step=1;slider.value=master_volume_db;slider.position=Vector2(28,65);slider.size=Vector2(420,18);slider.value_changed.connect(set_master_volume);layer.add_child(slider)
+	layer.add_child(button("MUSIC MUTED" if muted else "MUSIC ENABLED",Vector2(28,87),Vector2(205,23),func():toggle_music();show_title_settings()))
+	var background=button("BACKGROUND: PAUSE" if pause_when_unfocused else "BACKGROUND: PLAY",Vector2(243,87),Vector2(205,23),func():set_pause_when_unfocused(not pause_when_unfocused);show_title_settings())
+	background.name="BackgroundPlayback";background.tooltip_text="Play audio and cinematics when this window is inactive; useful for streaming.";layer.add_child(background)
+	layer.add_child(label("DIALOGUE SPEED",Vector2(28,116),Vector2(420,17),12,GOLD))
+	var i=0
+	for mode in TEXT_RATES:
+		var key=str(mode);layer.add_child(button(key.to_upper()+(" / ACTIVE" if text_speed==key else ""),Vector2(28+i*105,132),Vector2(101,23),func():text_speed=key;save_presentation_preferences();show_title_settings()));i+=1
+	layer.add_child(button("SCENE MOTION: "+("REDUCED" if reduced_scene_motion else "STANDARD"),Vector2(28,160),Vector2(205,23),func():reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences();show_title_settings()))
+	var graphics=button(render_profile_label(),Vector2(243,160),Vector2(205,23),func():cycle_render_profile(true));graphics.name="GraphicsProfile";graphics.tooltip_text="Full uses display resolution. Balanced: 960×576. Performance: 720×432 with unchanged field of view. Automatic selects Balanced for Steam Deck.";layer.add_child(graphics)
+	layer.add_child(button("CONTROLS / "+controller_profile.to_upper(),Vector2(28,187),Vector2(420,23),func():show_controller_settings(true)))
+	if state.conduit!=null:
+		layer.add_child(button("KAPPALINK / LOCAL GAME SHARING",Vector2(28,214),Vector2(420,23),show_conduit_settings))
+		layer.add_child(button("RETURN",Vector2(28,241),Vector2(420,25),close_panel))
+	else:layer.add_child(button("RETURN",Vector2(28,239),Vector2(420,25),close_panel))
+func show_conduit_settings(message:String=""):
+	if state.conduit==null:return
+	modal=true;new_layer();layer.name="ConduitSettings"
+	bureau_surface(layer,Vector2(18,14),Vector2(444,260),BureauTheme.RED,33)
+	layer.add_child(label("KAPPALINK / LOCAL GAME SHARING",Vector2(28,22),Vector2(420,24),17,PAPER))
+	var detail=label("Share your committed partner roster, current location and new gameplay event indicators with KappaDex on this computer. No save files, recruit name, private narrative, account credentials or network service. KappaDex controls any stream output separately.",Vector2(28,56),Vector2(420,91),12,PAPER)
+	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(detail)
+	var status=label(message if not message.is_empty() else state.conduit.status,Vector2(28,150),Vector2(420,36),12,GOLD)
+	status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(status)
+	var toggle=button("DISCONNECT / STOP LOCAL SHARING" if state.conduit.enabled else "ENABLE LOCAL GAME SHARING",Vector2(28,188),Vector2(420,32),func():
+		var requested=not state.conduit.enabled
+		if not state.conduit.set_enabled(requested):
+			show_conduit_settings("Could not enable sharing. No change made." if requested else "Sharing stopped for this session, but the preference could not be saved.");return
+		if requested and running and not state.save_case():show_conduit_settings("Enabled. Waiting for the next successful save.");return
+		show_conduit_settings())
+	toggle.name="ConduitConsent";layer.add_child(toggle)
+	layer.add_child(button("RETURN",Vector2(28,235),Vector2(420,28),show_presentation_settings if running else show_title_settings))
+# Personal local checkpoint shelf, separate from the live autosave. All loads
+# use State's existing validated portable-record transaction.
+func shelf_current_record()->State:
+	if running:return state
+	var saved=State.new()
+	return saved if saved.load_case(state.SAVE_PATH) else null
+func archive_and_begin_new():
+	var record=shelf_current_record()
+	if record==null:close_panel();begin_opening();return
+	var slot=LocalSaveShelf.first_empty()
+	if slot==0:show_panel("LOCAL SHELF FULL","All checkpoint slots are occupied. Use Local Saves to deliberately replace one or export the current record before starting again.",[["LOCAL SAVES",show_save_shelf],["CANCEL",close_panel]]);return
+	var result=LocalSaveShelf.store(record,slot,record.portable_record(),str(record.g.name)+" / Before new investigation")
+	if not result.ok:show_panel("ARCHIVE FAILED",result.reason,[["RETURN",show_save_shelf]]);return
+	close_panel();begin_opening()
+func shelf_location(info:Dictionary)->String:
+	var key=str(info.get("map",""));return str(state.data.maps.get(key,{}).get("name",key)).left(47)
+func show_save_shelf(page:int=-1,notice:String=""):
+	if not media_ready:return
+	shelf_import_slot=0
+	if page>=0:shelf_page=clampi(page,0,3)
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LocalSaveShelf"
+	bureau_surface(layer,Vector2(11,8),Vector2(458,272),BureauTheme.RED,36)
+	layer.add_child(label("PERSONNEL / LOCAL CHECKPOINTS",Vector2(23,16),Vector2(434,22),17,PAPER))
+	var active=shelf_current_record()
+	var status="AUTOSAVE / "+str(active.g.name)+" · "+str(active.map_data().name) if active!=null else "AUTOSAVE / NO ACTIVE RECORD"
+	layer.add_child(label(status.left(67),Vector2(23,44),Vector2(434,14),10,GOLD))
+	layer.add_child(label(notice.left(84) if not notice.is_empty() else "Save slots are snapshots. Continuing play changes the autosave, not these records.",Vector2(23,59),Vector2(434,16),9,PAPER))
+	for i in range(4):
+		var slot=shelf_page*4+i+1;var info=LocalSaveShelf.summary(slot);var y=77+i*39
+		rect(layer,Vector2(23,y),Vector2(434,36),Color("#20282f"))
+		var label_text="SLOT %02d   /   EMPTY"%slot
+		var secondary="Create a checkpoint or import a testing record."
+		if info.status=="stored":
+			label_text="%02d   /   "%slot+str(info.label);secondary=shelf_location(info)+" · "+str(info.partner_count)+" partner(s)"
+		elif info.status=="damaged" or info.status=="recoverable":
+			label_text="SLOT %02d   /   RECOVERY REQUIRED"%slot;secondary="Previous snapshot may still be available."
+		layer.add_child(label(label_text.left(53),Vector2(31,y+3),Vector2(323,15),11,PAPER))
+		layer.add_child(label(secondary.left(60),Vector2(31,y+19),Vector2(327,12),9,Color("#a7b2b9")))
+		var btn=button("OPEN",Vector2(374,y+5),Vector2(75,25),func():show_shelf_slot(slot));btn.name="ShelfOpen_%02d"%slot;btn.set_meta("preferred_focus",i==0);layer.add_child(btn)
+	var prev=button("PREV",Vector2(23,239),Vector2(53,18),func():show_save_shelf(shelf_page-1));prev.disabled=shelf_page==0;layer.add_child(prev)
+	layer.add_child(label("PAGE %d / 4"%(shelf_page+1),Vector2(80,241),Vector2(59,14),9,GOLD))
+	var next=button("NEXT",Vector2(141,239),Vector2(54,18),func():show_save_shelf(shelf_page+1));next.disabled=shelf_page==3;layer.add_child(next)
+	layer.add_child(button("IMPORT RECORD",Vector2(199,239),Vector2(94,18),choose_portable_record))
+	layer.add_child(button("BATCH IMPORT",Vector2(297,239),Vector2(86,18),choose_shelf_batch))
+	layer.add_child(button("TRANSFER",Vector2(387,239),Vector2(70,18),show_portable_records))
+	layer.add_child(button("RETURN",Vector2(23,260),Vector2(434,17),show_menu if running else close_panel))
+func show_shelf_slot(slot:int):
+	var info=LocalSaveShelf.summary(slot);var active=shelf_current_record()
+	var text="No saved checkpoint. Save the active case here or import a portable record without replacing the active autosave."
+	var actions:Array=[]
+	if info.status=="stored":
+		text=str(info.label)+"
+"+shelf_location(info)+"
+"+str(info.recruit)+" · "+str(info.partner_count)+" partner(s)
+Saved "+str(info.saved_at)+" · Build "+str(info.build)
+		actions.append(["LOAD CHECKPOINT",func():confirm_shelf_load(slot,false)])
+		actions.append(["EXPORT CHECKPOINT",func():export_shelf_slot(slot)])
+	if active!=null:actions.append(["SAVE ACTIVE HERE",func():name_shelf_snapshot(slot)])
+	actions.append(["IMPORT INTO THIS SLOT",func():choose_shelf_import(slot)])
+	if info.get("previous",false) or info.status=="recoverable":actions.append(["RECOVER PRIOR SNAPSHOT",func():confirm_shelf_load(slot,true)])
+	actions.append(["BACK",show_save_shelf])
+	modal=true;new_layer();layer.name="ShelfSlotDetail";bureau_surface(layer,Vector2(16,12),Vector2(448,264),GOLD,36)
+	layer.add_child(label("PERSONNEL / LOCAL SLOT %02d"%slot,Vector2(30,22),Vector2(420,25),16,PAPER))
+	var detail=label(text,Vector2(30,58),Vector2(420,85),12,PAPER);detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(detail)
+	for i in range(actions.size()):
+		var btn=button(actions[i][0],Vector2(30+212*(i%2),153+35*int(i/2)),Vector2(204,29),actions[i][1]);btn.name="ShelfSlotAction_%d"%i;btn.set_meta("preferred_focus",i==0);layer.add_child(btn)
+func name_shelf_snapshot(slot:int):
+	var active=shelf_current_record()
+	if active==null:show_save_shelf(shelf_page,"No active case can be saved.");return
+	var info=LocalSaveShelf.summary(slot)
+	modal=true;new_layer();layer.name="ShelfName"
+	bureau_surface(layer,Vector2(25,40),Vector2(430,205),GOLD,33)
+	layer.add_child(label("SAVE ACTIVE CASE TO SLOT %02d"%slot,Vector2(39,52),Vector2(402,25),15,PAPER))
+	layer.add_child(label("Snapshot of the current autosave. "+("The existing slot will be backed up before replacement." if info.status!="empty" else "This slot is empty."),Vector2(39,83),Vector2(402,20),10,GOLD))
+	var name_edit=LineEdit.new();name_edit.position=Vector2(39,120);name_edit.size=Vector2(402,30);name_edit.max_length=48;name_edit.placeholder_text="Checkpoint name";name_edit.text=str(active.g.name)+" / "+str(active.map_data().name).get_slice("/",1).strip_edges();layer.add_child(name_edit)
+	layer.add_child(button("SAVE CHECKPOINT",Vector2(39,173),Vector2(195,27),func():
+		if running and not state.save_case():show_save_shelf(shelf_page,"Active autosave failed; checkpoint was not replaced.");return
+		var result=LocalSaveShelf.store(active,slot,active.portable_record(),name_edit.text,true)
+		show_save_shelf(shelf_page,("Saved slot %02d"%slot) if result.ok else str(result.reason))))
+	layer.add_child(button("CANCEL",Vector2(244,173),Vector2(197,27),func():show_shelf_slot(slot)))
+	if Input.get_connected_joypads().is_empty():name_edit.call_deferred("grab_focus")
+func choose_shelf_batch():
+	if not media_ready:return
+	if LocalSaveShelf.first_empty()==0:show_save_shelf(shelf_page,"No empty checkpoint slots. Nothing was overwritten.");return
+	shelf_import_slot=0
+	if OS.has_feature("web"):
+		clear_portable_overlay();shelf_batch_generation+=1
+		show_panel("IMPORT MULTIPLE CHECKPOINTS","Select multiple JSON records. Valid records fill empty slots only; your active autosave is never replaced.",[["CANCEL",func():clear_portable_overlay();show_save_shelf()]])
+		var document=JavaScriptBridge.get_interface("document")
+		portable_input=document.createElement("input");portable_input.type="file";portable_input.accept=".json,application/json";portable_input.multiple=true
+		portable_input.setAttribute("aria-label","Select multiple AWEntities case records")
+		portable_input.style.cssText="position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);z-index:10000;max-width:90vw;padding:12px;color:#f4f3ee;background:#25292d;border:2px solid #b3262d;font:16px sans-serif;"
+		shelf_batch_input_callback=JavaScriptBridge.create_callback(shelf_batch_selected);portable_input.onchange=shelf_batch_input_callback;document.body.appendChild(portable_input);portable_input.focus()
+	else:
+		var dialog=FileDialog.new();dialog.title="Import multiple checkpoint records";dialog.access=FileDialog.ACCESS_FILESYSTEM;dialog.file_mode=FileDialog.FILE_MODE_OPEN_FILES;dialog.filters=PackedStringArray(["*.json ; Case record"]);add_child(dialog)
+		dialog.files_selected.connect(func(paths:PackedStringArray):
+			var good=0;var bad=0
+			for file in paths:
+				if LocalSaveShelf.first_empty()==0:break
+				var bytes=LocalSaveShelf.read_bytes(file)
+				if shelf_batch_store(bytes,file.get_file().get_basename()):good+=1
+				else:bad+=1
+			dialog.queue_free();show_save_shelf(0,"Imported %d · Rejected %d · remaining not overwritten"%[good,bad]))
+		dialog.canceled.connect(dialog.queue_free);dialog.popup_centered_ratio(.7)
+func shelf_batch_store(bytes:PackedByteArray,caption:String)->bool:
+	var slot=LocalSaveShelf.first_empty()
+	return slot>0 and LocalSaveShelf.store(state,slot,bytes,caption).get("ok",false)
+func shelf_batch_selected(_args:Array):
+	if portable_input==null:return
+	shelf_batch_files=portable_input.files;shelf_batch_current=0;shelf_batch_count=mini(int(shelf_batch_files.length),64);shelf_batch_good=0;shelf_batch_bad=0
+	portable_input.remove();portable_input=null
+	shelf_batch_next(shelf_batch_generation)
+func shelf_batch_next(generation:int):
+	if generation!=shelf_batch_generation:return
+	if shelf_batch_current>=shelf_batch_count or LocalSaveShelf.first_empty()==0:
+		shelf_batch_files=null;shelf_batch_reader=null
+		show_save_shelf(0,"Imported %d · Rejected %d · remaining not overwritten"%[shelf_batch_good,shelf_batch_bad]);return
+	var file=shelf_batch_files[shelf_batch_current]
+	if file.size>LocalSaveShelf.MAX_BYTES:
+		shelf_batch_current+=1;shelf_batch_bad+=1;call_deferred("shelf_batch_next",generation);return
+	var caption=str(file.name).get_basename()
+	shelf_batch_reader=JavaScriptBridge.create_object("FileReader")
+	shelf_batch_callback=JavaScriptBridge.create_callback(func(_args:Array):
+		if generation!=shelf_batch_generation:return
+		var bytes=JavaScriptBridge.js_buffer_to_packed_byte_array(shelf_batch_reader.result)
+		if shelf_batch_store(bytes,caption):shelf_batch_good+=1
+		else:shelf_batch_bad+=1
+		shelf_batch_current+=1;shelf_batch_reader=null;call_deferred("shelf_batch_next",generation))
+	shelf_batch_reader.onload=shelf_batch_callback;shelf_batch_reader.readAsArrayBuffer(file)
+func choose_shelf_import(slot:int):
+	shelf_import_slot=slot;choose_portable_record()
+func review_shelf_import(slot:int,bytes:PackedByteArray):
+	var staged=state.stage_portable_record(bytes)
+	if not staged.get("ok",false):show_save_shelf(shelf_page,str(staged.reason));return
+	var info=LocalSaveShelf.summary(slot)
+	show_panel("IMPORT INTO SLOT %02d"%slot,str(staged.summary)+"
+The active autosave is unchanged."+(" The previous slot is preserved as a backup." if info.status!="empty" else ""),[["CANCEL",show_save_shelf],["STORE CHECKPOINT",func():
+		var result=LocalSaveShelf.store(state,slot,bytes,str(staged.summary).left(48),true)
+		show_save_shelf(shelf_page,("Imported slot %02d"%slot) if result.ok else str(result.reason))]])
+func confirm_shelf_load(slot:int,previous:bool):
+	var staged=LocalSaveShelf.validated(state,slot,previous)
+	if not staged.get("ok",false):show_save_shelf(shelf_page,str(staged.reason));return
+	show_panel("LOAD LOCAL CHECKPOINT",str(staged.summary)+"
+The current autosave is backed up before replacement. The checkpoint itself remains unchanged.",[["CANCEL",show_save_shelf],["LOAD",func():
+		if running and not state.save_case():show_save_shelf(shelf_page,"Current autosave could not be protected.");return
+		if state.commit_portable_record(staged):clear_portable_overlay();start_case()
+		else:show_save_shelf(shelf_page,"Could not load; the previous active record remains intact.")]])
+func export_shelf_slot(slot:int):
+	var bytes=LocalSaveShelf.read_bytes(LocalSaveShelf.path(slot))
+	if bytes.is_empty():return
+	var filename="AWEntities-checkpoint-%02d.json"%slot
+	if OS.has_feature("web"):JavaScriptBridge.download_buffer(bytes,filename,"application/json")
+	else:
+		var dialog=FileDialog.new();dialog.title="Export local checkpoint";dialog.access=FileDialog.ACCESS_FILESYSTEM;dialog.file_mode=FileDialog.FILE_MODE_SAVE_FILE;dialog.filters=PackedStringArray(["*.json ; Case record"]);dialog.current_file=filename;add_child(dialog)
+		dialog.file_selected.connect(func(file:String):
+			var f=FileAccess.open(file,FileAccess.WRITE)
+			if f!=null:f.store_buffer(bytes);f.close()
+			dialog.queue_free())
+		dialog.canceled.connect(dialog.queue_free);dialog.popup_centered_ratio(.7)
+
+func show_portable_records():
+	shelf_import_slot=0
+	var existing=State.new()
+	var has_record=running or existing.load_case(state.SAVE_PATH)
+	var actions:Array=[["EXPORT RECORD",export_portable_record],["IMPORT RECORD",choose_portable_record],["LOCAL SAVES",show_save_shelf]]
+	if FileAccess.file_exists(state.SAVE_PATH+".previous"):actions.append(["RECOVER LAST AUTOSAVE",show_previous_autosave])
+	actions.append(["RETURN",show_menu if running else close_panel])
+	show_panel("PERSONNEL / RECORD TRANSFER","Export a portable case record to retain your progress a
