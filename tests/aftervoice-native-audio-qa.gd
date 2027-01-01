@@ -25,18 +25,25 @@ func choose(app,id:String,action:String):
  ck(reach(app.state,id),"actual world reach "+id)
  app.load_map();await process_frame
  app.interact_world(id);await process_frame
- var workbench=app.layer.get_node_or_null("MemeticWorkbench")
- if action in ["memetic_repeat_prediction","memetic_speak_dark","memetic_seal_tape","memetic_isolate_receiver"] or (action=="memetic_commit" and id.contains("voice-woods-test")):
+ var workbench=app.layer.get_node_or_null("LiveDeadAirWorkbench")
+ if action in ["memetic_repeat_prediction","memetic_speak_dark","memetic_seal_tape","memetic_isolate_receiver"] or (action in ["memetic_commit","memetic_verify_transcript"] and workbench!=null):
   ck(workbench!=null,"actual physical workbench "+action)
   if workbench==null:return
   var acoustic=app.action_audio.get_meta("last_neutral_sample","")
   var reel_index=int(workbench.stage_index)
   match action:
-   "memetic_repeat_prediction":await drag(workbench,Vector2(120,53),Vector2(357,72))
-   "memetic_speak_dark":await drag(workbench,Vector2(120,105),Vector2(357,72))
-   "memetic_seal_tape":await drag(workbench,Vector2(90,77),Vector2(330,74))
-   "memetic_isolate_receiver":await drag(workbench,Vector2(238,77),Vector2(367,74))
+   "memetic_repeat_prediction":await drag(workbench,workbench.part_point("MA_Phrase0"),workbench.drop_point())
+   "memetic_speak_dark":await drag(workbench,workbench.part_point("MA_Phrase1"),workbench.drop_point())
+   "memetic_seal_tape":await drag(workbench,workbench.part_point("MA_Reel"),workbench.drop_point())
+   "memetic_isolate_receiver":await drag(workbench,workbench.part_point("MA_Plug"),workbench.drop_point())
+   "memetic_verify_transcript":
+    ck(workbench.phase=="verify","independent original and changed transcript physical witness")
+    await drag(workbench,workbench.part_point("MA_Record"),workbench.part_point("MA_Record"))
    "memetic_commit":
+    if workbench.kind!="woods":
+     ck(workbench.phase=="attest","final independent physical attestation")
+     await drag(workbench,workbench.part_point("MA_Record"),workbench.part_point("MA_Record"))
+     await process_frame;await process_frame;return
     var before=app.state.g.duplicate(true)
     var voice=workbench.get_node_or_null("AftervoiceAudition")
     ck(voice!=null and voice.last_key=="echo012","filed call audition begins on actual woods instrument")
@@ -44,13 +51,13 @@ func choose(app,id:String,action:String):
     await create_timer(1.02).timeout
     ck(voice.last_key=="echo021","independent starting echo follows filed reference")
     var count=voice.events
-    await drag(workbench,Vector2(216,114),Vector2(216,114))
+    await drag(workbench,workbench.drop_point(1),workbench.drop_point(1))
     ck(voice.events==count,"no-op pointer swap silent")
     for pair in [[0,1,"echo201"],[1,2,"echo210"],[0,1,"echo120"],[1,2,"echo102"],[0,1,"echo012"]]:
-     await drag(workbench,Vector2(88+128*int(pair[0]),114),Vector2(88+128*int(pair[1]),114))
+     await drag(workbench,workbench.drop_point(int(pair[0])),workbench.drop_point(int(pair[1])))
      ck(voice.last_key==str(pair[2]),"actual waveform permutation auditions "+str(pair[2]))
     ck(workbench.order==[0,1,2] and app.state.g==before,"six distinct physical previews preserve native state")
-    app.layer.get_node("MemeticWorkbenchConfirm").pressed.emit()
+    await drag(workbench,workbench.part_point("MA_Compare"),workbench.part_point("MA_Compare"))
   await process_frame;await process_frame
   if action in ["memetic_repeat_prediction","memetic_speak_dark"]:ck(str(app.action_audio.get_meta("last_neutral_sample","")).ends_with("slip.wav"),"both statement choices use identical neutral slip")
   elif action=="memetic_seal_tape":ck(str(app.action_audio.get_meta("last_neutral_sample","")).ends_with("reel"+str(reel_index)+".wav"),"actual independent reel slot selected "+str(reel_index))
@@ -67,10 +74,10 @@ func run():
  var grove=Domain.spec_for_map(app.state.g.map)
  ck(reach(app.state,grove.points[2]),"reach actual woods for cancellation")
  app.load_map();await process_frame;app.interact_world(grove.points[2]);await process_frame
- var w=app.layer.get_node("MemeticWorkbench");var audio=w.get_node("AftervoiceAudition")
+ var w=app.layer.get_node("LiveDeadAirWorkbench");var audio=w.get_node("AftervoiceAudition")
  var count=audio.events;var before=app.state.g.duplicate(true)
  app.effects_volume_db=-60
- await drag(w,Vector2(216,114),Vector2(344,114))
+ await drag(w,w.drop_point(1),w.drop_point(2))
  ck(audio.events==count,"muted changed draft triggers no sound")
  app.effects_volume_db=-11
  app.close_panel();await process_frame;await process_frame

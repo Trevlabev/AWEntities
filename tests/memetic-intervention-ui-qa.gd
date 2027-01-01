@@ -15,13 +15,15 @@ func drag(n:Control,a:Vector2,b:Vector2):
  e=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.pressed=false;e.position=tx*b;root.push_input(e,true);await process_frame
 func operate(t:Control,mode:String,want:bool):
  if mode=="assembly":
-  await drag(t,Vector2(390,77),Vector2(216 if want else 402,77))
+  var a=t.part_point("MA_Fader");var b=t.fader_point(0) if want else a.lerp(t.fader_point(0),.11)
+  await drag(t,a,b)
  elif mode=="approach":
-  await drag(t,t.RIGHT.get_center(),t.LEFT.get_center())
+  await drag(t,t.part_point("MA_Overlay"),t.overlay_point())
   ck(t.aligned and not t.can_confirm(),"copied plate physically registered before route choice")
-  await drag(t,t.TOKEN.get_center(),t.LEFT.get_center() if want else t.RIGHT.get_center())
+  await drag(t,t.part_point("MA_Pin"),t.drop_point(0 if want else 1))
  else:
-  await drag(t,t.TOKEN.get_center(),t.RIGHT.get_center() if want else t.LEFT.get_center())
+  var name="MA_Probe" if mode=="threshold" else "MA_Pin"
+  await drag(t,t.part_point(name),t.drop_point(1 if want else 0))
 func run():
  var app=load("res://scenes/Main.tscn").instantiate();root.add_child(app);await process_frame
  for mode in ["approach","assembly","threshold","interior"]:
@@ -30,7 +32,7 @@ func run():
   var row=D.spec_for_map(app.state.g.map)
   if row.get("id")!=mode:quit(1);return
   app.interact_world(row.points[2]);await process_frame
-  var t=app.layer.get_node_or_null("MemeticInterventionDesk")
+  var t=app.layer.get_node_or_null("LiveMemeticIntervention")
   ck(t!=null and t.mode==mode,"actual physical console "+mode)
   if t==null:quit(1);return
   var before=app.state.g.duplicate(true)
@@ -39,19 +41,21 @@ func run():
    ck(t.chorus_player!=null and t.witness_player!=null,"existing vocal sample channels use independent audio players")
    default_gain=t.chorus_player.volume_db
 
-  ck(app.layer.get_node("MemeticInterventionConfirm").disabled,"can't submit unprepared intervention")
+  ck(not app.layer.has_node("MemeticInterventionConfirm") and not t.can_confirm(),"no generic menu or unprepared intervention")
+  await drag(t,t.part_point("MA_Record"),t.part_point("MA_Record"))
+  ck(app.state.g==before and not t.can_confirm(),"premature physical record contact rejected")
   await operate(t,mode,false)
-  ck(t.can_confirm() and not app.layer.get_node("MemeticInterventionConfirm").disabled,"wrong relation can be deliberately tested")
-  app.layer.get_node("MemeticInterventionConfirm").pressed.emit();await process_frame;await process_frame
+  ck(t.can_confirm(),"wrong relation can be deliberately tested")
+  await drag(t,t.part_point("MA_Record"),t.part_point("MA_Record"));await process_frame;await process_frame
   ck(app.state.g==before,"wrong action never mutates native case "+mode)
-  t=app.layer.get_node_or_null("MemeticInterventionDesk")
+  t=app.layer.get_node_or_null("LiveMemeticIntervention")
   ck(t!=null and not t.can_confirm(),"local instrument permits a new attempt")
   if t==null:quit(1);return
   await operate(t,mode,true)
   if mode=="assembly":
    ck(t.chorus_player.volume_db<default_gain-12.0 and is_equal_approx(t.witness_player.volume_db,t.base_gain-13.0),"actual fader attenuates the chorus, not independent witness")
   ck(t.can_confirm() and app.state.g==before,"draft physical manipulation does not commit")
-  app.layer.get_node("MemeticInterventionConfirm").pressed.emit();await process_frame;await process_frame
+  await drag(t,t.part_point("MA_Record"),t.part_point("MA_Record"));await process_frame;await process_frame
   ck(D.completed(app.state.g,row),"actual attestation settles "+mode)
   var domain=app.world.get_node("Objects/MemeticDomainField")
   ck(domain.settled,"visual native environmental transformation "+mode)

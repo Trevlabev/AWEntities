@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.186 Alpha / THE TANGIBLE SIGNAL
+
+All eight connected DEAD AIR Memetic Domain investigations now use live, rendered 3D physical apparatus. Align corroded mileage plates and place a route pin, reorder echo carriers, contradict the predicted phrase, verify a physical transcript, seat original reels, adjust the actual chorus fader, isolate a receiver plug, test independent source power, and move a transit marker through a responsive mineral membrane. No generic Confirm Focused Object or Confirm Relation menu remains for these workbenches. Existing native wrong outcomes, evidence, audio responses, environmental transformations and save continuity are preserved.
+
 # AWEntities: IRREGULAR — 0.185 Alpha / LIVING OBSERVATIONS
 
 All 63 authored Interstice specimen research profiles now use physical three-dimensional stimulus interactions instead of one-button experiments. Eight distinct apparatus families include acoustic diaphragms, patterned contacts, optical rails, dimmable lamps, articulated frames, botanical trays, scale balances, and open sketch folios. Original per-specimen discoveries, bond, research, experience, evolution, reactions, reserve exchanges and saves remain native and unchanged.

@@ -16,20 +16,22 @@ func run():
   app.reduced_scene_motion=true;app.start_case();await process_frame
   var row=D.spec_for_map(app.state.g.map)
   app.interact_world(row.points[2]);await process_frame
-  var t=app.layer.get_node_or_null("MemeticInterventionDesk")
+  var t=app.layer.get_node_or_null("LiveMemeticIntervention")
   if t==null:ck(false,"actual console");quit(1);return
   t.grab_focus()
   var before=app.state.g.duplicate(true)
   if mode=="approach":
-   await key(t,KEY_ENTER);await key(t,KEY_ENTER)
+   await key(t,KEY_ENTER);await key(t,KEY_LEFT);await key(t,KEY_ENTER)
+   await key(t,KEY_ENTER);await key(t,KEY_LEFT);await key(t,KEY_ENTER)
   elif mode=="assembly":
-   for i in range(4):await key(t,KEY_LEFT)
+   await key(t,KEY_ENTER)
+   for i in range(5):await key(t,KEY_LEFT)
+   await key(t,KEY_ENTER)
   else:
-   await key(t,KEY_RIGHT);await key(t,KEY_ENTER)
-  ck(t.can_confirm() and app.state.g==before,"accessible focus prepares relationship without commitment "+mode)
-  await key(t,KEY_ENTER)
-  ck(root.gui_get_focus_owner()==app.layer.get_node("MemeticInterventionConfirm"),"focus explicit confirmation "+mode)
-  app.layer.get_node("MemeticInterventionConfirm").pressed.emit();await process_frame;await process_frame
+   await key(t,KEY_ENTER);await key(t,KEY_RIGHT);await key(t,KEY_ENTER)
+  ck(t.can_confirm() and app.state.g==before,"accessible physical manipulation prepares relationship without commitment "+mode)
+  ck(t.controls[t.focus]=="MA_Record" and not app.layer.has_node("MemeticInterventionConfirm"),"focus is actual record component "+mode)
+  await key(t,KEY_ENTER);await key(t,KEY_ENTER);await process_frame;await process_frame
   ck(D.completed(app.state.g,row),"native confirmation "+mode)
   app.close_panel()
  print("MEMETIC INTERVENTION CONTROLLER ",checks-fails,"/",checks);quit(int(fails>0))

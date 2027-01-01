@@ -1,0 +1,267 @@
+extends Control
+## Four native relation experiments realized as articulated physical objects.
+## State owns receipts, progression and scene transformations; the local
+## apparatus can be reset/canceled without modifying the saved case.
+signal operated(action:String)
+signal cue_changed(text:String)
+signal exit_requested
+signal ready_changed(ready:bool)
+const MATERIALS=preload("res://scripts/LiveObjectMaterials.gd")
+var mode=""
+var low_motion=false
+var vp:SubViewport
+var rig:Node3D
+var camera:Camera3D
+var face:TextureRect
+var marker:Control
+var nodes:Dictionary={}
+var origins:Dictionary={}
+var controls:Array[String]=[]
+var ready_model=false
+var locked=false
+var aligned=false
+var selected=-1
+var gain=1.0
+var reference_ready=false
+var active=""
+var keyboard=false
+var focus=0
+var destination=0
+var start_world=Vector3.ZERO
+var start=Vector2.ZERO
+var dragged=false
+var initial_gain=1.0
+var cable_segments:Array[MeshInstance3D]=[]
+var chorus_player:AudioStreamPlayer
+var witness_player:AudioStreamPlayer
+var base_gain=-80.0
+var suspended=false
+var chorus_scale=Vector3.ONE
+var mask_origin=Vector3.ZERO
+func configure(kind:String,reduce:bool=false):
+ mode=kind;low_motion=reduce
+func _ready():
+ focus_mode=FOCUS_ALL;mouse_filter=MOUSE_FILTER_STOP
+ accessibility_name="DEAD AIR / "+mode+" direct physical experiment"
+ accessibility_description="Use arrow keys to select a physical object; Enter grips or presses. Move with arrows, Enter places. Escape cancels or leaves."
+ vp=SubViewport.new();vp.name="MemeticPhysicalViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(300,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#17201f");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b5c6ba");env.ambient_light_energy=.55
+ var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
+ rig=MATERIALS.load_model("res://assets/ritual-live/dead-air-"+mode+"-live.glb")
+ if rig==null:_fault("This physical apparatus could not be opened.");return
+ vp.add_child(rig);MATERIALS.apply(rig)
+ var names:Array=[]
+ match mode:
+  "approach":names=["MA_Overlay","MA_Plate0","MA_Plate1","MA_Pin","MA_Dest0","MA_Dest1","MA_Record"];controls.assign(["MA_Overlay","MA_Pin","MA_Record"])
+  "assembly":names=["MA_Fader","MA_FaderL","MA_FaderR","MA_Play","MA_Record","MA_Chorus","MA_Witness","MA_Mask"];controls.assign(["MA_Fader","MA_Play","MA_Record"])
+  "threshold":names=["MA_Probe","MA_Dest0","MA_Dest1","MA_LeadAnchor","MA_Record"];controls.assign(["MA_Probe","MA_Record"])
+  "interior":names=["MA_Pin","MA_Dest0","MA_Dest1","MA_Membrane0","MA_Membrane1","MA_Record"];controls.assign(["MA_Pin","MA_Record"])
+ for name in names:
+  var node=rig.find_child(name,true,false) as Node3D
+  if node==null:_fault("Missing physical component: "+name);return
+  nodes[name]=node;origins[name]=node.transform
+ camera=Camera3D.new();vp.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=2.94 if mode!="interior" else 3.15;camera.position=Vector3(.2,7.4,6.4);camera.look_at(Vector3(0,.39,0),Vector3.UP);camera.current=true
+ for s in [[Vector3(-52,-32,0),1.04,Color("#ffe2b7")],[Vector3(-32,132,0),.49,Color("#b0d5d7")],[Vector3(-20,45,0),.26,Color("#ccb58e")]]:
+  var l=DirectionalLight3D.new();vp.add_child(l);l.rotation_degrees=s[0];l.light_energy=s[1];l.light_color=s[2]
+ face=TextureRect.new();face.texture=vp.get_texture();face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;face.stretch_mode=TextureRect.STRETCH_SCALE;face.mouse_filter=Control.MOUSE_FILTER_IGNORE;face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(face)
+ marker=Control.new();marker.mouse_filter=Control.MOUSE_FILTER_IGNORE;marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(marker);marker.draw.connect(_draw_marker)
+ if mode=="assembly":
+  chorus_scale=nodes.MA_Chorus.scale;mask_origin=nodes.MA_Mask.global_position
+ if mode=="threshold":
+  for i in range(5):
+   var m=CylinderMesh.new();m.top_radius=.045;m.bottom_radius=.045;m.radial_segments=12
+   var mat=StandardMaterial3D.new();mat.albedo_color=Color("#a7814f");mat.roughness=.8;m.material=mat
+   var segment=MeshInstance3D.new();segment.mesh=m;rig.add_child(segment);cable_segments.append(segment)
+  _cable()
+ focus_entered.connect(_redraw_marker);focus_exited.connect(_redraw_marker)
+ ready_model=true;_redraw();call_deferred("grab_focus")
+func configure_audio(effects_db:float,paused:bool):
+ if mode!="assembly":return
+ base_gain=effects_db-6.0 if effects_db>-60 else -80.0;suspended=paused
+ chorus_player=AudioStreamPlayer.new();chorus_player.name="CollectiveVocalSample";chorus_player.stream=load("res://assets/sfx/morrowcall-polyphonic-swell.wav")
+ witness_player=AudioStreamPlayer.new();witness_player.name="IndependentVocalSample";witness_player.stream=load("res://assets/sfx/acoustica-vox-replication.wav")
+ add_child(chorus_player);add_child(witness_player);sync_audio()
+func sync_audio():
+ if not is_instance_valid(chorus_player) or not is_instance_valid(witness_player):return
+ chorus_player.volume_db=maxf(-80.,base_gain+linear_to_db(maxf(.001,gain)))
+ witness_player.volume_db=maxf(-80.,base_gain-13.)
+func audition():
+ if base_gain<=-80 or locked or suspended:return
+ if is_instance_valid(chorus_player) and is_instance_valid(witness_player):
+  sync_audio();chorus_player.play();witness_player.play()
+func _notification(what:int):
+ if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_FOCUS_IN:
+  suspended=what==NOTIFICATION_APPLICATION_FOCUS_OUT
+  if is_instance_valid(chorus_player):chorus_player.stream_paused=suspended
+  if is_instance_valid(witness_player):witness_player.stream_paused=suspended
+func _fault(t:String):
+ var l=Label.new();l.text=t;l.position=Vector2(9,25);l.size=Vector2(size.x-18,45);l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;add_child(l)
+func _screen(p:Vector3)->Vector2:return camera.unproject_position(p)/Vector2(vp.size)*size
+func _world(name:String)->Vector3:
+ var node:Node3D=nodes[name]
+ return node.to_global(Vector3(0,.09,0))
+func part_point(name:String)->Vector2:return _screen(_world(name)) if nodes.has(name) else Vector2.ZERO
+func drop_world(index:int=0)->Vector3:
+ if active=="MA_Overlay":return nodes.MA_Plate0.global_position+Vector3(0,.16,0)
+ if mode=="assembly":return nodes["MA_FaderL" if index==0 else "MA_FaderR"].global_position
+ var n:Node3D=nodes["MA_Dest"+str(clampi(index,0,1))]
+ if mode=="threshold":return n.global_position+Vector3(0,.18,0)
+ return n.global_position
+func drop_point(index:int=0)->Vector2:return _screen(drop_world(index)+Vector3(0,.09,0))
+func overlay_point()->Vector2:return _screen(nodes.MA_Plate0.global_position+Vector3(0,.25,0))
+func fader_point(index:int)->Vector2:return _screen(nodes["MA_FaderL" if index==0 else "MA_FaderR"].global_position+Vector3(0,.09,0))
+
+func can_confirm()->bool:
+ return reference_ready if mode=="assembly" else selected>=0 and (aligned or mode!="approach")
+func _available(n:String)->bool:
+ if mode=="approach":
+  if n=="MA_Overlay":return not aligned
+  if n=="MA_Pin":return aligned
+ return true
+func _nearest(p:Vector2)->String:
+ var best="";var dist=INF
+ for n in controls:
+  if not _available(n):continue
+  var d=p.distance_to(part_point(n));var radius=46.0 if n=="MA_Overlay" else 25.0 if n in ["MA_Record","MA_Play"] else 34.0
+  if d<dist and d<radius:dist=d;best=n
+ return best
+func _nearest_dest(p:Vector2)->int:
+ var a=p.distance_to(drop_point(0));var b=p.distance_to(drop_point(1))
+ return 0 if a<b and a<54.0 else 1 if b<54.0 else -1
+func _draw_marker():
+ if not ready_model or locked or not has_focus():return
+ var key=active if not active.is_empty() else controls[focus]
+ var at=part_point(key);marker.draw_arc(at,16 if key in ["MA_Record","MA_Play"] else 20,-PI*.96,PI*.96,32,Color("#e0bf83"),1.0,true)
+ if not active.is_empty() and not key in ["MA_Record","MA_Play"]:
+  var to=drop_point(destination);marker.draw_arc(to,23,-PI,PI,32,Color("#82bfa0"),1.0,true);marker.draw_dashed_line(at,to,Color("#b7c3a095"),1.0,5.0,true)
+func _redraw_marker():
+ if is_instance_valid(marker):marker.queue_redraw()
+func _redraw():
+ if is_instance_valid(vp):vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+ _redraw_marker()
+func _hint(t:String):
+ cue_changed.emit(t);_redraw_marker()
+func _cable():
+ if cable_segments.is_empty():return
+ var a:Vector3=nodes.MA_LeadAnchor.global_position;var b:Vector3=nodes.MA_Probe.global_position+Vector3(0,.16,0)
+ var pts:Array[Vector3]=[a]
+ for i in range(1,5):
+  var t=float(i)/5.;var v=a.lerp(b,t);v.z+=.35*sin(t*PI);v.y=maxf(v.y,.35);pts.append(v)
+ pts.append(b)
+ for i in range(5):
+  var seg=cable_segments[i];var d=pts[i+1]-pts[i];seg.mesh.height=maxf(.001,d.length());seg.global_position=(pts[i+1]+pts[i])*.5
+  if d.length()>.001:seg.global_basis=Basis.looking_at(d.normalized(),Vector3.UP if absf(d.normalized().dot(Vector3.UP))<.97 else Vector3.RIGHT)*Basis(Vector3.RIGHT,PI*.5)
+func _set_gain(v:float):
+ gain=clampf(v,0.,1.)
+ nodes.MA_Fader.global_position=nodes.MA_FaderL.global_position.lerp(nodes.MA_FaderR.global_position,gain)
+ var sc=chorus_scale;sc.z=maxf(.06,chorus_scale.z*gain);nodes.MA_Chorus.scale=sc
+ nodes.MA_Mask.global_position=mask_origin+Vector3(0,-.34*(1.0-gain),0)
+ sync_audio();_redraw()
+func _membrane_response(index:int):
+ if mode!="interior":return
+ for i in range(2):
+  var n:Node3D=nodes["MA_Membrane"+str(i)];n.transform=origins["MA_Membrane"+str(i)]
+  if i==index:
+   n.scale.x*=.70 if i==0 else 1.16;n.scale.z*=.78 if i==0 else 1.14
+ _redraw()
+func _begin(n:String,p:Vector2,by_key:bool):
+ if n.is_empty() or locked or not _available(n):return
+ focus=controls.find(n)
+ if n=="MA_Record" and not can_confirm():_hint("First complete the physical experiment, then operate its record contact.");return
+ active=n;keyboard=by_key;start=p;start_world=nodes[n].global_position;dragged=false;destination=maxi(0,selected);initial_gain=gain
+ if n in ["MA_Record","MA_Play"]:nodes[n].position.y-=.05
+ _redraw()
+func _move(p:Vector2):
+ if active.is_empty() or active in ["MA_Record","MA_Play"]:return
+ if p.distance_to(start)>7.:dragged=true
+ if active=="MA_Fader":
+  var a=drop_point(0);var b=drop_point(1);var d=b-a
+  _set_gain((p-a).dot(d)/maxf(.01,d.length_squared()));return
+ if active!="MA_Overlay":
+  var idx=_nearest_dest(p)
+  if idx>=0:destination=idx
+ var ray=camera.project_ray_origin(p/size*Vector2(vp.size));var dir=camera.project_ray_normal(p/size*Vector2(vp.size))
+ var y=start_world.y+.19;var t=(y-ray.y)/dir.y if absf(dir.y)>.001 else 0.
+ nodes[active].global_position=ray+dir*t
+ if mode=="threshold":_cable()
+ _redraw()
+func _cancel():
+ if not active.is_empty():
+  nodes[active].global_position=start_world
+  if active=="MA_Fader":_set_gain(initial_gain)
+  if mode=="threshold":_cable()
+ active="";keyboard=false;dragged=false;_redraw()
+func _commit():
+ if not can_confirm() or locked:return
+ locked=true;active="";_redraw()
+ var valid=gain<=.25 if mode=="assembly" else selected==0 if mode=="approach" else selected==1
+ var action="memetic_commit" if valid else "memetic_wrong"
+ if low_motion:operated.emit(action)
+ else:
+  var tw=create_tween();tw.tween_interval(.38);tw.tween_callback(func():operated.emit(action))
+func _release(p:Vector2,by_key:bool):
+ if active.is_empty():return
+ var n=active
+ if n in ["MA_Record","MA_Play"]:
+  nodes[n].global_position=start_world;active="";keyboard=false;_redraw()
+  if by_key or p.distance_to(start)<27:
+   if n=="MA_Record":_commit()
+   else:audition();_hint("Listen to the independent and collective signals.")
+  return
+ if not dragged:_cancel();return
+ if n=="MA_Fader":
+  reference_ready=true;active="";keyboard=false;focus=controls.find("MA_Record");ready_changed.emit(true);_hint("Separate witness is audible. Operate the physical record contact." if gain<=.25 else "The chorus masks the separate witness. Adjust the gain or test the record.");_redraw();return
+ if n=="MA_Overlay":
+  if not by_key and p.distance_to(drop_point(0))>67:_cancel();return
+  nodes[n].global_position=drop_world(0);aligned=true;active="";keyboard=false;focus=controls.find("MA_Pin");_hint("The corrosion marks align. Place the route pin on the valid reference.");_redraw();return
+ var idx=destination if by_key else _nearest_dest(p)
+ if idx<0:_cancel();return
+ nodes[n].global_position=drop_world(idx);selected=idx;active="";keyboard=false;focus=controls.find("MA_Record");ready_changed.emit(can_confirm())
+ if mode=="threshold":_cable()
+ _membrane_response(idx)
+ _hint("The physical relationship is ready to record. Press the witness contact.");_redraw()
+func _keyboard_move(delta:int):
+ if active in ["MA_Record","MA_Play"]:return
+ dragged=true
+ if active=="MA_Fader":_set_gain(gain+float(delta)*.2);return
+ if active=="MA_Overlay":nodes[active].global_position=drop_world(0)+Vector3(0,.2,0)
+ else:
+  destination=0 if delta<0 else 1;nodes[active].global_position=drop_world(destination)+Vector3(0,.2,0)
+ if mode=="threshold":_cable()
+ _redraw()
+func _gui_input(e:InputEvent):
+ if not ready_model or locked:return
+ if e is InputEventMouseMotion:
+  if not keyboard:_move(e.position)
+  if active.is_empty():
+   var n=_nearest(e.position)
+   if not n.is_empty() and controls.find(n)!=focus:focus=controls.find(n);_redraw_marker()
+  accept_event();return
+ if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+  if e.pressed:grab_focus();_begin(_nearest(e.position),e.position,false)
+  elif not active.is_empty() and not keyboard:_move(e.position);_release(e.position,false)
+  accept_event();return
+ if e is InputEventScreenTouch:
+  if e.pressed:_begin(_nearest(e.position),e.position,false)
+  elif not active.is_empty() and not keyboard:_move(e.position);_release(e.position,false)
+  accept_event();return
+ if e is InputEventScreenDrag and not active.is_empty() and not keyboard:_move(e.position);accept_event();return
+ if e.is_action_pressed("ui_cancel"):
+  if not active.is_empty():_cancel()
+  else:exit_requested.emit()
+  accept_event();return
+ if e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right") or e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down"):
+  var d=-1 if e.is_action_pressed("ui_left") or e.is_action_pressed("ui_up") else 1
+  if keyboard and not active.is_empty():_keyboard_move(d)
+  elif active.is_empty():
+   for i in range(controls.size()):
+    focus=posmod(focus+d,controls.size())
+    if _available(controls[focus]):break
+   _redraw_marker()
+  accept_event();return
+ if e.is_action_pressed("ui_accept"):
+  if active.is_empty():_begin(controls[focus],part_point(controls[focus]),true)
+  elif keyboard:
+   if not active in ["MA_Record","MA_Play"] and not dragged:_cancel()
+   else:_release(drop_point(destination),true)
+  accept_event()
