@@ -1,6 +1,6 @@
-# AWEntities: IRREGULAR — 0.169 Alpha / SINGLE INTENT
+# AWEntities: IRREGULAR — 0.170 Alpha / BORROWED OFFICE
 
-Retiring dialogue and menu controls now reject stale or disabled actions; each scene completion hands ownership to the next interaction exactly once. [Production qualification](production/0.169-SINGLE-INTENT.md).
+Ordinary Hours now uses a physically interactive designation reader and a visible, persistent borrowed-office aperture using the original painterly art. [Production qualification](production/0.170-BORROWED-OFFICE.md).
 
 # AWEntities: IRREGULAR — 0.166 Alpha / AFTER THE VOICE
 

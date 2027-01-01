@@ -8112,9 +8112,95 @@ func project_ordinary_hours(objects:Node2D,projected:Variant=null):
 	for child in objects.get_children():
 		if child.has_meta("ordinary_hours") and not seen.has(str(child.name).trim_prefix("Point_")):
 			objects.remove_child(child);child.queue_free()
+	project_ordinary_office(objects)
+
+# The disputed office is an architectural aperture, not a new traversable
+# room. Its shape is cropped from the canonical painted scene, including the
+# original cracked masonry, desk, luggage and nested window. State remains
+# the sole authority for the reader, consent, passage and case outcomes.
+func project_ordinary_office(objects:Node2D):
+	if state.g.map!="orientation":return
+	var phase=str(state.g.ordinaryHours.phase)
+	var opened=phase=="manifested"
+	var group=objects.get_node_or_null("OrdinaryOfficeThreshold") as Node2D
+	if not is_instance_valid(group):
+		if phase not in ["ready","controlled","manifested"]:return
+		var art=load("res://assets/cinematic/illustrations/ordinary-office-reveal.webp") as Texture2D
+		if art==null:return
+		group=Node2D.new();group.name="OrdinaryOfficeThreshold"
+		# Anchor against the east masonry above the real lab doorway. The full
+		# opening stays below the HUD and clear of June’s workstation.
+		group.position=Vector2(18.6*24.0,4.9*24.0)
+		var aperture=Polygon2D.new();aperture.name="OfficeAperture";aperture.texture=art;aperture.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;aperture.antialiased=true
+		var source=PackedVector2Array([Vector2(1140,0),Vector2(850,104),Vector2(796,171),Vector2(753,276),Vector2(730,363),Vector2(716,452),Vector2(697,545),Vector2(1046,649),Vector2(1063,564),Vector2(1079,453),Vector2(1096,349),Vector2(1111,235),Vector2(1128,117)])
+		var cut=PackedVector2Array()
+		for v in source:cut.append(Vector2((v.x-918.0)*.142,(v.y-649.0)*.107))
+		aperture.polygon=cut;aperture.uv=source;group.add_child(aperture)
+		# Warm reflected light belongs to the aperture and vanishes with it.
+		var grad=Gradient.new();grad.colors=PackedColorArray([Color(.97,.73,.36,.17),Color(.97,.73,.36,.0)])
+		var splash=GradientTexture2D.new();splash.gradient=grad;splash.fill=GradientTexture2D.FILL_RADIAL;splash.fill_from=Vector2(.5,.5);splash.fill_to=Vector2(1,.5);splash.width=96;splash.height=64
+		var lamp=Sprite2D.new();lamp.name="OfficeLightSpill";lamp.texture=splash;lamp.position=Vector2(0,5);lamp.scale=Vector2(.75,.38);lamp.z_index=-1;group.add_child(lamp)
+		objects.add_child(group);group.visible=opened;group.set_meta("office_open",opened);group.set_meta("office_art",true)
+		return
+	var was_open=bool(group.get_meta("office_open",false))
+	if reduced_scene_motion:
+		var active_tween=group.get_meta("office_tween") if group.has_meta("office_tween") else null
+		if active_tween is Tween and active_tween.is_valid():active_tween.kill()
+		group.visible=opened;group.scale=Vector2.ONE;group.modulate.a=1.0;group.set_meta("office_open",opened);return
+	if opened==was_open:return
+	group.set_meta("office_open",opened)
+	var old=group.get_meta("office_tween") if group.has_meta("office_tween") else null
+	if old is Tween and old.is_valid():old.kill()
+	group.show()
+	if opened:group.scale.x=.04;group.modulate.a=.2
+	var transition=group.create_tween().set_parallel(true)
+	group.set_meta("office_tween",transition)
+	transition.tween_property(group,"scale:x",1.0 if opened else .04,.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	transition.tween_property(group,"modulate:a",1.0 if opened else .0,.48)
+	transition.chain().tween_callback(func():
+		if is_instance_valid(group) and not bool(group.get_meta("office_open",false)):group.hide())
+
+# The player touches the actual rendered reader's power control. Both the
+# accessibility action and the ordinary mouse target use the existing native
+# commit function. No alternate state owner or fake success path.
+func show_ordinary_designation_instrument(offer:Dictionary,feedback:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrdinaryDesignationInstrument"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	var c=state.g.ordinaryHours
+	var active=c.phase=="manifested"
+	var can_test=c.phase=="controlled" and c.control and c.consent and c.return_verified
+	var action_id="retreat" if active else "test"
+	var enabled=active or can_test
+	layer.add_child(label("ORDINARY HOURS / PORTABLE DESIGNATION READER",Vector2(19,17),Vector2(440,18),13,GOLD))
+	var art=image(layer,texture("ordinary-designation-panel"),Vector2(13,43),Vector2(234,214));art.name="DesignationDevice";art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var tip="Disconnect reader and close the borrowed threshold" if active else "Energize disputed designation after verified consent and return"
+	var control=button("",Vector2(83,117),Vector2(29,29),func():commit_ordinary_hours("ordinary-panel",action_id))
+	control.name="OrdinaryAction_"+action_id;control.tooltip_text=tip;control.accessibility_name=tip;control.disabled=not enabled;control.set_meta("preferred_focus",enabled)
+	var normal=StyleBoxFlat.new();normal.bg_color=Color(0.05,.10,.10,.05);normal.border_color=Color("#d4b479") if enabled else Color("#74776e");normal.set_border_width_all(1);normal.set_corner_radius_all(14)
+	var hover=normal.duplicate() as StyleBoxFlat;hover.bg_color=Color(.92,.72,.38,.15);hover.border_color=GOLD;hover.set_border_width_all(2)
+	var disabled=normal.duplicate() as StyleBoxFlat;disabled.border_color=Color("#888777")
+	var focused=normal.duplicate() as StyleBoxFlat;focused.border_color=GOLD;focused.set_border_width_all(2);focused.draw_center=false
+	control.add_theme_stylebox_override("normal",normal);control.add_theme_stylebox_override("hover",hover);control.add_theme_stylebox_override("pressed",hover);control.add_theme_stylebox_override("disabled",disabled);control.add_theme_stylebox_override("focus",focused);layer.add_child(control)
+	var prompt_text="POWER CONTROL · DISCONNECT" if active else "POWER CONTROL · ENERGIZE" if can_test else "POWER CONTROL · LOCKED"
+	layer.add_child(label(prompt_text,Vector2(19,253),Vector2(226,17),10,GOLD if enabled else Color("#9a9e98")))
+	var y=46
+	for row in [["KNOWN ROOM CONTROL",c.control],["VOLUNTARY CONSENT",c.consent],["INDEPENDENT RETURN",c.return_verified]]:
+		var ok=bool(row[1])
+		rect(layer,Vector2(253,y+2),Vector2(5,5),Color("#9bc7a1") if ok else Color("#b76553"))
+		layer.add_child(label(str(row[0]),Vector2(264,y),Vector2(139,14),9,PAPER))
+		layer.add_child(label("VERIFIED" if ok else "PENDING",Vector2(397,y),Vector2(59,14),9,Color("#9bc7a1") if ok else Color("#e1ab85")))
+		y+=17
+	var witness=load("res://assets/cinematic/illustrations/ordinary-office-reveal.webp" if active else "res://assets/cinematic/illustrations/ordinary-office-control.webp") as Texture2D
+	if witness!=null:
+		var capture=image(layer,witness,Vector2(253,102),Vector2(203,113));capture.name="DesignationWitness";capture.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	layer.add_child(label("BORROWED OFFICE / LIVE" if active else "UNDISTURBED CORRIDOR",Vector2(253,215),Vector2(203,13),9,GOLD))
+	var message=feedback if not feedback.is_empty() else ("Use the green control to disconnect." if active else "Activate the marked green control." if can_test else "Obtain consent and verify the return lamp.")
+	var hint=label(message,Vector2(253,227),Vector2(203,25),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hint.tooltip_text=message;layer.add_child(hint)
+	var leave=button("LEAVE",Vector2(253,253),Vector2(204,20),close_panel);leave.name="LeaveDesignation";leave.set_meta("preferred_focus",not enabled);layer.add_child(leave)
 func show_ordinary_hours_panel(offer:Dictionary,feedback:String=""):
 	if offer.is_empty():close_panel();return
 	if offer.get("kind")=="dialogue":handle(offer);return
+	if str(offer.get("id",""))=="ordinary-panel":show_ordinary_designation_instrument(offer,feedback);return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrdinaryHoursCase"
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
 	layer.add_child(label("ORDINARY HOURS / "+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))

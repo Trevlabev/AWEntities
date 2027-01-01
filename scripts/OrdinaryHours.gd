@@ -89,8 +89,15 @@ static func objective(g:Dictionary)->String:
   "idle":return "Ordinary Hours: find the new assignment folder in Field Operations."
   "collecting":return "Compare the signed transfer (Reception), plan (Operations) and access log (Personnel & Training)."
   "ready":return "Ask Vale at the lab monitor to establish a controlled comparison."
-  "controlled":return "At Personnel & Training, obtain the employee's consent and verify the independent return marker; then use the designation panel."
-  "manifested":return "Observe the borrowed threshold at the designated panel. Separate its relation or stabilize it in a supervised encounter."
+  "controlled":
+   if not c.consent and not c.return_verified:return "Obtain Maren's consent and verify the independent return lamp."
+   if not c.consent:return "Ask Maren to consent to the reader test."
+   if not c.return_verified:return "Verify the independent return lamp."
+   return "Use the designation reader's green power control."
+  "manifested":
+   if not c.badge_removed:return "Ask Maren to set her badge down."
+   if not c.response_observed:return "Observe the borrowed threshold after badge removal."
+   return "Isolate the reader or stabilize the manifestation in battle."
   "resolved":return "Return to the Personnel desk in Reception to arrange a temporary assignment and preserve the evidence."
   "closed":return "Ordinary Hours filed. Explore the Directorate or rest."
  return ""
