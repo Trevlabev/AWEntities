@@ -6,9 +6,22 @@ const XP_STEP=14
 # Existing phenomenon-specific encounter techniques are also the learnable
 # identities of bound partners. Starter family thresholds remain separate.
 const SIGNATURES={"AWE-099":"Mimetic Pulse","AWE-100":"Dissonant Resolution","AWE-081":"False Signal","AWE-082":"Unfinished Sentence","AWE-019":"Hush Field","AWE-020":"Echo Sink","AWE-021":"Null Chorus","AWE-034":"Drowsing Pollen","AWE-035":"Reverie Thread","AWE-036":"Lucid Bloom","AWE-050":"Borrowed Second","AWE-051":"Interval Fracture","AWE-056":"False Premise","AWE-057":"Ontic Exception","AWE-033":"Gravitational Collapse","AWE-045":"Future Stampede","AWE-032":"Orbit Break","AWE-044":"Premonition Pounce","AWE-031":"Mass Shift","AWE-043":"Cryptid Rush","AWE-049":"Late Arrival","AWE-055":"Contradict","AWE-001":"Shared Signal","AWE-002":"Feedback Loop","AWE-003":"Feedback Loop","AWE-004":"Pattern Lock","AWE-005":"Resonant Lattice","AWE-006":"Resonant Lattice","AWE-007":"Aperture","AWE-008":"Impossible Angle","AWE-009":"Impossible Angle","AWE-010":"Chromatic Sweep","AWE-016":"Whiteout","AWE-083":"Inverse Flame","AWE-084":"Hollow Mantle","AWE-085":"Prism Ray","AWE-093":"Night Shelter","AWE-013":"Hyphal Touch","AWE-022":"Hinge Lock","AWE-028":"Umbra Bite","AWE-037":"Dead Air","AWE-061":"Object Shift","AWE-063":"Dead Air","AWE-064":"Dead Air","AWE-101":"Hinge Lock","AWE-102":"Doorway Slip","AWE-109":"Aperture","AWE-110":"Impossible Angle","AWE-125":"Quiet Ruin","AWE-129":"Doorway Slip"}
+# These later-form identities already exist in their authored stage
+# learnsets. The designation is not a new grant: the stage gate remains the
+# authority, and existing base repertoire is never removed.
+const MILESTONE_SIGNATURES={"AWE-012":"Palimpsest","AWE-015":"Colony Bloom","AWE-017":"Prism Ray","AWE-018":"Second Before","AWE-024":"Doorway Slip","AWE-029":"Night Shelter","AWE-030":"Lucid Drift","AWE-038":"Shared Signal","AWE-062":"Wrong Number","AWE-086":"Doorway Slip","AWE-094":"Abyssal Collapse"}
 static func signature(data:Dictionary,id:String)->String:
-	var name=str(SIGNATURES.get(id,""))
+	var name=str(SIGNATURES.get(id,MILESTONE_SIGNATURES.get(id,"")))
 	return name if data.moves.has(name) else ""
+# Existing canonical boss/training signatures remain unchanged. New milestone
+# labels only enter ordinary wild opponent intent when the technique is
+# actually learned and the encounter opts into the new rules.
+static func encounter_signature(data:Dictionary,unit:Dictionary,battle:Dictionary)->String:
+	var id=str(unit.id)
+	var name=signature(data,id)
+	if not SIGNATURES.has(id) and MILESTONE_SIGNATURES.has(id):
+		if battle.get("family_signature_revision",0)!=1 or battle.get("kind","")!="wild" or battle.get("trainer",false) or not unit.get("moves",[]).has(name):return ""
+	return name
 static func family(data:Dictionary,id:String)->Dictionary:
 	return {} if id==Morrow.ID else data.get("family_progression",{}).get(data.entities[id].family,{})
 static func stats(data:Dictionary,unit:Dictionary,calibration=false,realized_profile=true)->Dictionary:
@@ -28,12 +41,16 @@ static func unlocked(data:Dictionary,unit:Dictionary)->Array:
 	if f.is_empty() or not f.get("starter",false):
 		# Every preexisting signature stays immediately available; directly
 		# bound advanced forms gain their own role-specific techniques.
-		var name=signature(data,str(unit.id))
-		if not name.is_empty():out.append(name)
+		var name=str(SIGNATURES.get(str(unit.id),""))
+		if data.moves.has(name):out.append(name)
 		var stage=int(e.stage)
-		if not f.is_empty() and stage>=0 and stage<f.stage_moves.size() and (stage==0 or int(unit.level)>=int(f.levels[stage-1])):
-			for move in f.stage_moves[stage]:
-				if not move in out:out.append(move)
+		# A directly acquired advanced form inherits already established
+		# family behavior. Later moves still honor their original milestones.
+		if not f.is_empty() and stage>=0 and stage<f.stage_moves.size():
+			for earlier in range(stage+1):
+				if earlier>0 and int(unit.level)<int(f.levels[earlier-1]):continue
+				for move in f.stage_moves[earlier]:
+					if data.moves.has(move) and not move in out:out.append(move)
 		return out
 	if int(unit.level)>=6:out.append(f.first)
 	if int(unit.level)>=8 and int(e.stage)>=1:out.append(f.second)
@@ -165,12 +182,12 @@ static func reconcile_equipped(data:Dictionary,unit:Dictionary)->void:
 static func prepared(data:Dictionary,unit:Dictionary,legacy=false)->Array:
 	return unit.moves.filter(func(n):return not n in PROCEDURES) if legacy else unit.get("equipped_moves",default_equipped(data,unit)).duplicate()
 static func award(data:Dictionary,unit:Dictionary,experience:int)->Dictionary:
-	var p=unit.duplicate(true);var before=int(p.level);p.xp+=maxi(0,experience)
+	var p=unit.duplicate(true);var before=int(p.level);var old_xp=int(p.xp);p.xp+=maxi(0,experience)
 	while p.xp>=XP_STEP and int(p.level)<MAX_LEVEL:
 		p.xp-=XP_STEP;p.level+=1;p.maxHp+=2;p.hp=mini(int(p.maxHp),int(p.hp)+2)
 	if p.level>=MAX_LEVEL:p.xp=mini(int(p.xp),XP_STEP-1)
 	var added=reconcile(data,p);added.append_array(reconcile_tactics(data,p))
-	return {"unit":p,"level_before":before,"level_after":int(p.level),"learned":added}
+	return {"unit":p,"level_before":before,"level_after":int(p.level),"xp_before":old_xp,"xp_after":int(p.xp),"xp_applied":maxi(0,(int(p.level)-before)*XP_STEP+int(p.xp)-old_xp),"learned":added}
 # All eligibility uses already committed case evidence; no save-only
 # evolution flags and no separate progression owner.
 static func meets_evidence(data:Dictionary,unit:Dictionary,case:Dictionary,key:String)->bool:

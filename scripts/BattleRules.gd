@@ -62,6 +62,13 @@ static func staged_stats(data:Dictionary,u:Dictionary,b:Dictionary,calibration=f
 # rules as ordinary techniques. Authored phenomenon/boss procedures and battles
 # suspended in older builds retain their established effects.
 static func technique_effect(b:Dictionary,name:String,m:Dictionary)->String:
+	# Preserve every earlier active encounter and authored boss/phenomenon
+	# mechanism. Only new ordinary field encounters get these family tactics.
+	if b.get("family_signature_revision",0)==1 and b.kind=="wild" and Phenomena.id(b).is_empty():
+		match name:
+			"Wrong Number":return "disorient"
+			"Colony Bloom":return "colonize"
+			"Palimpsest":return "fracture"
 	# New ordinary encounters only; older suspended encounters retain exact effects.
 	if b.get("convergence_signature_revision",0)==2 and b.kind=="wild" and Phenomena.id(b).is_empty():
 		match name:
@@ -195,7 +202,7 @@ static func intent(data:Dictionary,b:Dictionary)->Dictionary:
 	var tactical=Difficulty.intent(data,b)
 	if not tactical.is_empty():
 		if tactical.kind in ["attack","surge","pounce"]:
-			var specific=Growth.signature(data,str(b.enemy.id))
+			var specific=Growth.encounter_signature(data,b.enemy,b)
 			if (tactical.kind=="surge" or turn%3==0) and data.moves.has(specific) and int(b.enemy.pp.get(specific,data.moves[specific].get("pp",10)))>0:tactical.move=specific
 			if int(b.enemy.pp.get(tactical.move,data.moves[tactical.move].get("pp",99)))<=0:tactical.move="Strike"
 			if tactical.kind in ["attack","surge","pounce","test"]:tactical.caption=tactical.kind.to_upper()+" / "+str(tactical.move).to_upper()
@@ -208,7 +215,7 @@ static func intent(data:Dictionary,b:Dictionary)->Dictionary:
 	var kind="surge" if b.charging else "charge" if cycle==2 else "test" if cycle==1 else "attack"
 	var name="Strike" if kind=="test" else str(data.primary.get(e.affinities[0],"Strike"))
 	if modern(b) and (kind=="surge" or (kind=="attack" and turn%3==0)):
-		var special=Growth.signature(data,str(b.enemy.id))
+		var special=Growth.encounter_signature(data,b.enemy,b)
 		if data.moves.has(special) and int(b.enemy.pp.get(special,data.moves[special].get("pp",10)))>0:name=special
 	if kind!="charge" and modern(b) and int(b.enemy.pp.get(name,data.moves[name].get("pp",99)))<=0:name="Strike"
 	var title={"surge":"CHARGED SURGE · Guard or Disrupt","charge":"GATHER RESONANCE · opening","test":"TESTING STRIKE","attack":"AFFINITY ATTACK"}[kind]

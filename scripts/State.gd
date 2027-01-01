@@ -3428,7 +3428,7 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_l
 	g.battle.arsenal=true
 	g.battle.episteme=true
 	g.battle.adversary=true
-	if kind=="wild":g.battle.convergence_signatures=true;g.battle.convergence_signature_revision=2
+	if kind=="wild":g.battle.convergence_signatures=true;g.battle.convergence_signature_revision=2;g.battle.family_signature_revision=1
 	if kind=="wild" and not trainer:g.battle.field_traits_revision=2
 	g.battle.species_stats_revision=1
 	g.battle.conditions={"major":{},"drowse_until":{}};g.battle.enemy.combat_id="opponent0"
@@ -3869,6 +3869,10 @@ func forecast()->String:
 		if accuracy<100:text+=" · "+str(accuracy)+"% HIT"
 		if Rules.technique_effect(b,name,data.moves[name])=="deferred_hit":text+=" · DELAYED"
 	return text
+# A read-only award receipt references the exact committed specimen. This
+# payload is for presentation, not a second save or progression authority.
+func growth_receipt(member:Dictionary,award:Dictionary,amount:int,role:String)->Dictionary:
+	return {"specimen_id":str(member.specimen_id),"species":str(member.id),"name":str(data.entities[member.id].name),"role":role,"xp":amount,"xp_applied":int(award.xp_applied),"xp_before":int(award.xp_before),"xp_after":int(award.xp_after),"level_before":int(award.level_before),"level_after":int(award.level_after),"xp_step":Progression.XP_STEP,"max_level":Progression.MAX_LEVEL,"learned":award.learned.duplicate(),"manifestation_ready":Progression.manifestation(data,member,g).ready}
 func victory(bound=false)->Dictionary:
 	var b=g.battle;var p=g.party[int(g.active)]
 	if b.get("ordinary_hours",false):
@@ -3895,6 +3899,7 @@ func victory(bound=false)->Dictionary:
 	if b.get("escalation",false) and int(b.phase)==2 and int(b.enemy.level)==int(Bosses.profile(b).get("reborn_level",-1)):experience+=7;credit_reward+=8
 	var growth=Progression.award(data,p,experience);p.merge(growth.unit,true)
 	var team_awards=[]
+	var growth_records=[growth_receipt(p,growth,experience,"finisher")]
 	var conscious=g.party.filter(func(u):return int(u.hp)>0).map(func(u):return str(u.specimen_id))
 	var amounts=Progression.xp_awards(experience,str(p.specimen_id),b.get("xp_members",[]),conscious,b.get("xp_participants",[]),b.get("xp_share",false))
 	for member in g.party:
@@ -3903,6 +3908,7 @@ func victory(bound=false)->Dictionary:
 		if sid==p.specimen_id or amount<=0:continue
 		var award=Progression.award(data,member,amount);member.merge(award.unit,true)
 		team_awards.append({"specimen_id":sid,"name":data.entities[member.id].name,"xp":amount,"level_before":award.level_before,"level_after":award.level_after,"learned":award.learned})
+		growth_records.append(growth_receipt(member,award,amount,"participant" if b.get("xp_participants",[]).has(sid) else "shared"))
 	var level_before=int(growth.level_before)
 	if ["training","rival","boss"].has(b.kind):g.flags[b.kind]=true
 	if b.kind=="rival":g.rheaEvaluation="won"
@@ -3914,7 +3920,7 @@ func victory(bound=false)->Dictionary:
 	g.credits+=credit_reward;g.battle=null
 	if not bound and b.kind!="morrowcall" and not b.has("trainer_trial"):Conduit.mark_victory(g,str(b.enemy.id))
 	note(TrainerCircuit.owner(b)+" recalls the team. The supervised challenge is complete." if b.has("trainer_trial") else "The feedback breaks. The recording remains, but the voice is no longer calling." if b.kind=="last_call" else "The chorus falls silent. The original warning remains intact. Decide how the village will receive its warning." if b.kind=="morrowcall" else "The loudspeaker falls quiet. June points toward the station stairs." if b.kind=="dark_guardian" else "Rhea recalls her partner. The supervised evaluation is complete." if b.kind=="rival" else "Relationship recorded. Containment resolved." if bound else "The anomaly withdraws. The field is quiet again.")
-	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","trainer_trial_completed":str(b.get("trainer_trial","")),"bound":bound,"xp":experience,"team_xp":team_awards,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p,g).ready}
+	return {"ok":true,"won":true,"evaluation_completed":b.kind=="rival","trainer_trial_completed":str(b.get("trainer_trial","")),"bound":bound,"xp":experience,"team_xp":team_awards,"growth_records":growth_records,"credits":credit_reward,"level_before":level_before,"level_after":int(p.level),"learned":growth.learned,"manifestation_ready":Progression.manifestation(data,p,g).ready}
 func mark_battle_participant(b:Dictionary,index:int):
 	var sid=str(g.party[index].specimen_id)
 	if b.get("xp_members",[]).has(sid) and not b.xp_participants.has(sid):b.xp_participants.append(sid)
@@ -4782,6 +4788,10 @@ func load_case(path=SAVE_PATH)->bool:
 			var revision=b.convergence_signature_revision
 			if not (revision is int or revision is float) or revision!=2 or not b.get("convergence_signatures",false) or b.kind!="wild":return false
 			b.convergence_signature_revision=2
+		if b.has("family_signature_revision"):
+			var family_revision=b.family_signature_revision
+			if not (family_revision is int or family_revision is float) or family_revision!=1 or b.kind!="wild" or not b.has("conditions") or not b.get("convergence_signatures",false):return false
+			b.family_signature_revision=1
 		if not Rules.field_traits_valid(b):return false
 		if b.has("field_traits_revision"):b.field_traits_revision=int(b.field_traits_revision)
 		if b.has("species_stats_revision"):

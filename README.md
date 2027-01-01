@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.165 Alpha / EARNED GROWTH
+
+Committed, specimen-specific battle reward reports, family progression and milestone signatures, with new ordinary-field tactical conditions. [Production qualification](production/0.165-EARNED-GROWTH.md).
+
 # AWEntities: IRREGULAR — 0.164 Alpha / LIVING TECHNIQUES
 
 Four canonical artifact-creature front animation banks and target-aware technique presentation. [Production qualification](production/0.164-LIVING-TECHNIQUES.md).

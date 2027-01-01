@@ -2648,6 +2648,7 @@ func _unhandled_input(event:InputEvent):
 			if event.physical_keycode in [KEY_ENTER,KEY_SPACE,KEY_E] and panel_done.is_valid():advance_conversation()
 			elif event.physical_keycode==KEY_E:activate_focused_control()
 			elif event.physical_keycode==KEY_ESCAPE and state.g.battle==null:
+				if complete_growth_report():return
 				if is_instance_valid(layer) and layer.has_node("WitnessReadingTable"):commit_direct_exposure("address_back")
 				else:close_panel()
 			return
@@ -2684,6 +2685,7 @@ func _unhandled_input(event:InputEvent):
 			if event.button_index==JOY_BUTTON_A:
 				if not battle_animating:activate_focused_control()
 			elif event.button_index==JOY_BUTTON_B:
+				if complete_growth_report():return
 				if is_instance_valid(layer) and layer.has_node("WitnessReadingTable"):commit_direct_exposure("address_back");return
 				if state.g.battle!=null:
 					if not battle_animating:
@@ -5251,7 +5253,7 @@ func show_partner_details(index:int,in_reserve:bool):
 		if not move_id.is_empty():
 			var move=state.data.moves[move_id]
 			caption=move_id+"\n"+str(int(u.pp.get(move_id,move.get("pp",99))))+"/"+str(int(move.get("pp",99)))+" PP"
-			tip=move_id+" · "+str(move.get("type","Neutral"))+" · "+str(move.get("effect","Damage"))
+			tip=move_id+" · "+str(move.get("type","Neutral"))+" · Standard field: "+field_technique_caption(move_id,move)
 		var slot=button(caption,Vector2(184+(i%2)*139,tech_y+16+floori(i/2.0)*29),Vector2(135,27),func():show_technique_library(index,in_reserve));slot.name="EquippedSlot_"+str(i);slot.add_theme_font_size_override("font_size",9 if move_id.length()<20 else 8);slot.tooltip_text=tip;slot.accessibility_name="Equipped slot "+str(i+1)+" · "+caption.replace("\n"," · ");layer.add_child(slot)
 	var can_deposit=not in_reserve and state.g.map==State.Interstice.MAP and state.g.party.size()>1
 	layer.add_child(button("BACK",Vector2(22,252),Vector2(214 if in_reserve or can_deposit else 436,22),show_reserve if in_reserve else func():show_party(index)))
@@ -5263,6 +5265,10 @@ func show_partner_details(index:int,in_reserve:bool):
 			if not state.save_case():state.g=prior;show_panel("RECORD NOT SAVED","The transfer was not committed.",[["RETURN",show_party]]);return
 			set_partner();refresh_hud();show_party())
 		transfer.name="DepositSpecimen";layer.add_child(transfer)
+func field_technique_caption(move_id:String,move:Dictionary)->String:
+	var context={"kind":"wild","convergence_signature_revision":2,"convergence_signatures":true,"family_signature_revision":1}
+	var effect=State.Rules.technique_effect(context,move_id,move)
+	return str({"disorient":"Disorients target","colonize":"Colonizes target","fracture":"Fractures target","drowse":"Drowses target","anchor":"Anchors target","mark":"Marks target","bonus_guarded":"Bonus against ward","deferred_hit":"Delayed hit","lucid_restore":"Heal + clear disorientation"}.get(effect,"Damage" if effect.is_empty() and int(move.get("power",0))>0 else effect.capitalize()))
 func show_technique_library(index:int,in_reserve:bool):
 	var roster=state.g.reserve if in_reserve else state.g.party
 	if index<0 or index>=roster.size():return
@@ -5289,7 +5295,7 @@ func show_technique_library(index:int,in_reserve:bool):
 		command.tooltip_text="Already equipped." if active else "Field procedure cannot occupy a technique slot." if procedure else "Equip this learned technique."
 		command.pressed.connect(func():show_equip_technique(index,in_reserve,move_id));lines.add_child(command)
 		var details=ORC.row([str(move.get("type","Procedure"))],14,true);lines.add_child(details)
-		var sub=Label.new();sub.text=" · "+(str(int(move.get("power",0)))+" PWR · "+str(move.get("kind","support")).capitalize() if int(move.get("power",0))>0 else str(move.get("effect","Support")).capitalize());sub.add_theme_font_size_override("font_size",10);sub.add_theme_color_override("font_color",PAPER);details.add_child(sub)
+		var sub=Label.new();sub.text=" · "+(str(int(move.get("power",0)))+" PWR "+("PHY" if move.get("kind","")=="physical" else "SP")+" · " if int(move.get("power",0))>0 else "")+field_technique_caption(move_id,move)+(" · SIGNATURE" if State.Progression.signature(state.data,str(u.id))==move_id else "");sub.add_theme_font_size_override("font_size",9);sub.add_theme_color_override("font_color",PAPER);sub.tooltip_text="Standard field: "+sub.text.trim_prefix(" · ");details.add_child(sub)
 	var back=button("RETURN TO PARTNER",Vector2(22,244),Vector2(436,24),func():show_partner_details(index,in_reserve));back.name="TechniqueLibraryReturn";layer.add_child(back)
 func show_recommended_loadout(index:int,in_reserve:bool):
 	var u=(state.g.reserve if in_reserve else state.g.party)[index]
@@ -5302,7 +5308,7 @@ func show_recommended_loadout(index:int,in_reserve:bool):
 		var n=str(suggested[i]);var m=state.data.moves[n];var y=75+i*37
 		rect(layer,Vector2(22,y),Vector2(436,32),Color("#212b32"))
 		layer.add_child(label(n,Vector2(30,y+3),Vector2(280,15),12,PAPER))
-		layer.add_child(label(str(m.get("type","NEUTRAL"))+" / "+str(m.get("effect","Damage")).capitalize(),Vector2(30,y+18),Vector2(290,12),9,GOLD))
+		layer.add_child(label(str(m.get("type","NEUTRAL"))+" / "+field_technique_caption(n,m),Vector2(30,y+18),Vector2(290,12),9,GOLD))
 		layer.add_child(label(str(int(u.pp.get(n,m.get("pp",0))))+" / "+str(int(m.get("pp",0)))+" PP",Vector2(352,y+7),Vector2(97,15),11,PAPER))
 	layer.add_child(button("BACK",Vector2(22,247),Vector2(211,23),func():show_partner_details(index,in_reserve)))
 	layer.add_child(button("APPLY",Vector2(244,247),Vector2(214,23),func():
@@ -6469,6 +6475,7 @@ func orc_row(parent:Control,affinities:Array,at:Vector2,node_name:String,extent:
 	var row=ORC.row(affinities,extent,with_names);row.name=node_name;row.position=at;parent.add_child(row);return row
 func battle_affinity_forecast(d:Dictionary)->Dictionary:
 	var b=state.g.battle
+	if b==null:return ORC.forecast(state.data,str(d.get("type","Neutral")),[],false,int(d.get("power",0))>0)
 	var known=state.g.difficulty in ["Narrative","Standard"] or int(state.g.research.get(b.enemy.id,{}).get("level",0))>=2
 	return ORC.forecast(state.data,str(d.type),state.registry_details(b.enemy.id).get("affinities",[]),known,int(d.power)>0)
 func move_effect_text(d:Dictionary)->String:
@@ -6549,7 +6556,7 @@ func configure_orc_move(c:Button,d:Dictionary,quick:bool=false,show_forecast:boo
 	decorate_command(c,"protocol" if int(d.power)==0 else "technique" if glyph==null else "",ORC.tint(str(d.type)))
 	if glyph!=null:
 		c.icon=glyph;c.expand_icon=true;c.add_theme_constant_override("icon_max_width",14);c.alignment=HORIZONTAL_ALIGNMENT_LEFT
-	c.disabled=not d.allowed;c.tooltip_text=move_hint(d) if not quick or not d.allowed else ""
+	c.disabled=not d.allowed;c.tooltip_text=move_hint(d) if not d.allowed else ""
 	c.accessibility_name=str(d.name)+" · "+str(d.type)+" · "+str(d.kind)+" · "+str(f.caption)
 	c.accessibility_description=move_hint(d)
 	c.add_theme_font_size_override("font_size",9 if quick else 10);c.alignment=HORIZONTAL_ALIGNMENT_LEFT
@@ -6763,7 +6770,7 @@ func chance_caption(d:Dictionary)->String:
 	if state.g.difficulty in ["Narrative","Standard"] or d.research>=2 or d.ready:return str(roundi(d.chance*100))+"%"
 	return "LOW" if d.chance<.35 else "FAIR" if d.chance<.65 else "HIGH"
 func focus_battle_commands(panel):
-	if not is_instance_valid(panel) or battle_animating:return
+	if not is_instance_valid(panel) or battle_animating or state.g.battle==null or (panel!=battle_controls and panel!=layer):return
 	var buttons=panel.find_children("*","Button",true,false)
 	# Follow the current guided step before falling back to ordinary move focus.
 	for n in buttons:
@@ -6843,6 +6850,14 @@ func present_tactical_move(move:String,effect:String,affinity:String,enemy_side:
 	await actor_gesture(acting,"guard" if effect in ["guard","projection","chronal_shelter"] else "focus",-1.0 if enemy_side else 1.0)
 	if is_instance_valid(fx):await finish_signature(fx)
 	await battle_pulse(support_center(effect,enemy_side),affinity_tint(affinity),feedback if not feedback.is_empty() else move.to_upper(),affinity,true)
+
+func present_confirmed_condition(move:String,effect:String,affinity:String,enemy_side:bool,feedback:String):
+	var accepted=str({"colonize":"COLONIZED","drowse":"DROWSING","fracture":"FRACTURED","dissolve":"DISSOLVING","disorient":"DISORIENTED","anchor":"ANCHORED"}.get(effect,""))
+	if accepted.is_empty() or not feedback.begins_with(accepted):return
+	var fx=begin_tactical_effect(move,effect,affinity,enemy_side)
+	if is_instance_valid(fx):
+		fx.duration=.25 if reduced_scene_motion else .40
+		await finish_signature(fx)
 
 func begin_signature(move:String,origin:Vector2,target:Vector2,tint:Color)->Node2D:
 	if not SignatureTechnique.TECHNIQUES.has(move):return null
@@ -6936,6 +6951,12 @@ func present_incoming_action(r:Dictionary,p:Dictionary,ally_before:int,committed
 			var impact=await battle_fx(enemy_view.position+enemy_view.size*.5,ally_view.position+ally_view.size*.5,affinity_tint(enemy_type),false,enemy_type);clear(impact)
 		play_coherence_sound(enemy_type+":impact","field-impact");play_entity_voice(str(p.id),"impact_heavy" if incoming_damage>=maxi(10,int(p.maxHp*.25)) else "impact_light");ally_view.modulate=Color("#ffbfb4");await actor_gesture(ally_view,"recoil",-1.0);await battle_pulse(ally_view.position+ally_view.size*.5,Color("#f9b3a1"),"FIELD RECOVERY" if r.get("lost",false) else "-"+str(incoming_damage)+" HP",enemy_type);ally_view.modulate=Color.WHITE
 		await animate_health(battle_ally_hp,battle_ally_health,0 if r.get("lost",false) and int(r.get("player_condition_damage",0))==0 and int(r.get("player_deferred_damage",0))==0 else committed_ally if r.get("enemy_first",false) else mini(int(p.maxHp),committed_ally+int(r.get("player_condition_damage",0))+int(r.get("player_deferred_damage",0))),p.maxHp,197)
+func enemy_condition_effect(feedback:String)->String:
+	var conditions={"colonize":"COLONIZED","drowse":"DROWSING","fracture":"FRACTURED","dissolve":"DISSOLVING","disorient":"DISORIENTED","anchor":"ANCHORED"}
+	for ef in conditions:
+		var caption=conditions[ef]
+		if feedback.begins_with(caption):return ef
+	return ""
 func present_initiative_first(r:Dictionary,p:Dictionary,ally_before:int):
 	await battle_pulse(enemy_view.position+enemy_view.size*.5,GOLD,"FASTER RESPONSE","Neutral")
 	await present_incoming_action(r,p,ally_before,int(r.ally_hp_after_enemy))
@@ -6948,6 +6969,7 @@ func present_initiative_first(r:Dictionary,p:Dictionary,ally_before:int):
 	if r.get("enemy_action","")=="defer":
 		await present_tactical_move(str(r.get("enemy_move","")),"deferred_hit",str(r.get("enemy_type","Temporal")),true,str(r.get("enemy_tactical_feedback","")))
 	elif r.get("enemy_action","")=="attack" and not str(r.get("enemy_tactical_feedback","")).is_empty():
+		await present_confirmed_condition(str(r.get("enemy_move","")),enemy_condition_effect(str(r.enemy_tactical_feedback)),str(r.get("enemy_type","Neutral")),true,str(r.enemy_tactical_feedback))
 		await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
 	if not str(r.get("enemy_stage_feedback","")).is_empty():
 		var stage_actor=enemy_view if r.get("enemy_stage_target","")=="enemy" else ally_view
@@ -7090,7 +7112,9 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		await battle_pulse(enemy_view.position+enemy_view.size*.5,Color("#f9b3a1"),"STRAIN · -"+str(r.enemy_recoil)+" HP","Neutral")
 		await animate_health(battle_enemy_hp,battle_enemy_health,maxi(0,committed_enemy-int(r.enemy_recoil)),e.maxHp,198)
 	if not str(r.get("tactical_feedback","")).is_empty() and (kind!="move" or int(committed_detail.get("power",0))>0):
-		await battle_pulse(support_center(str(committed_detail.get("effect","")),false),Color("#e6c98d"),str(r.tactical_feedback),str(committed_detail.get("type","Neutral")))
+		var applied_effect=str(committed_detail.get("effect",""))
+		await present_confirmed_condition(arg,applied_effect,str(committed_detail.get("type","Neutral")),false,str(r.tactical_feedback))
+		await battle_pulse(support_center(applied_effect,false),Color("#e6c98d"),str(r.tactical_feedback),str(committed_detail.get("type","Neutral")))
 	if not str(r.get("stage_feedback","")).is_empty():
 		var stage_actor=ally_view if r.get("stage_target","")=="ally" else enemy_view
 		await battle_pulse(stage_actor.position+stage_actor.size*.5,Color("#d5c2a1"),str(r.stage_feedback),str(state.data.moves.get(arg,{}).get("type","Neutral")))
@@ -7108,6 +7132,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		if r.get("enemy_action","")=="defer":
 			await present_tactical_move(str(r.get("enemy_move","")),"deferred_hit",str(r.get("enemy_type","Temporal")),true,str(r.get("enemy_tactical_feedback","")))
 		elif r.get("enemy_action","")=="attack" and not str(r.get("enemy_tactical_feedback","")).is_empty():
+			await present_confirmed_condition(str(r.get("enemy_move","")),enemy_condition_effect(str(r.enemy_tactical_feedback)),str(r.get("enemy_type","Neutral")),true,str(r.enemy_tactical_feedback))
 			await battle_pulse(ally_view.position+ally_view.size*.5,Color("#e6c98d"),str(r.enemy_tactical_feedback),str(r.get("enemy_type","Neutral")))
 	if not r.get("enemy_first",false) and r.get("enemy_missed",false):
 		play_entity_voice(enemy_id,voice_technique_event(str(r.get("enemy_move",""))))
@@ -7208,7 +7233,7 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)
 	else:
 		var report=state.last_message
-		if result.get("won",false):
+		if result.get("won",false) and result.get("growth_records",[]).is_empty():
 			report+="\n+"+str(result.get("xp",0))+" XP  /  +"+str(result.get("credits",0))+" CR"
 			if result.get("level_after",0)>result.get("level_before",0):report+="  /  LEVEL "+str(result.level_after)
 			if not result.get("learned",[]).is_empty():report+="\nNew technique: "+", ".join(result.learned)
@@ -7235,12 +7260,89 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 			var trial=state.TrainerCircuit.profile(str(result.trainer_trial_completed));var role=str(trial.role)
 			options=[["CONTINUE",func():show_pages([{"speaker":"VALE" if role=="vale" else "RHEA","role":role,"text":"Oh, that's a result! I want to compare our partners' responses after they've rested. Thank you." if role=="vale" else "Good match. You made your own decisions, not just the ones I expected. Let's recover and get back to work.","vitalityBeat":"delight" if role=="vale" else "relief"}],close_panel)]]
 		if result.get("manifestation_ready",false):
-			report+="\nManifestation available. Inspect your developed partner."
-			options.append(["PARTNER PROFILE",func():show_partner_details(int(state.g.active),false)])
-		show_panel(title,report,options)
+			report+="\nManifestation available. Inspect your developed partner after the debrief."
+		if result.get("won",false) and not result.get("growth_records",[]).is_empty():show_battle_growth(title,report,result,options)
+		else:show_panel(title,report,options)
 	# The result already reflects committed State. Keep the still-visible field HUD in sync;
 	# refresh after the modal opens so world interaction controls stay suppressed.
 	refresh_hud()
+# The result page only renders the earned receipt returned by State.victory.
+# No XP, registration, campaign or save mutation occurs on paging.
+func complete_growth_report()->bool:
+	if not is_instance_valid(layer) or layer.name!="BattleGrowthReport":return false
+	var callback:Callable=layer.get_meta("result_primary",Callable())
+	if not callback.is_valid():return false
+	layer.remove_meta("result_primary")
+	callback.call()
+	return true
+func show_battle_growth(title:String,body:String,result:Dictionary,options:Array,page:int=0,note_mode=false,page_focus=""):
+	var receipts:Array=result.get("growth_records",[])
+	if receipts.is_empty():
+		show_panel(title,body,options);return
+	page=clampi(page,0,receipts.size()-1)
+	var row:Dictionary=receipts[page]
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="BattleGrowthReport"
+	layer.set_meta("result_primary",options[0][1])
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#80b6a4"),39)
+	layer.add_child(label("DIRECTORATE  /  FIELD REPORT",Vector2(20,12),Vector2(282,12),8,Color("#cbb78c")))
+	var heading=label(title,Vector2(20,25),Vector2(319,24),15,GOLD);heading.name="RewardTitle";layer.add_child(heading)
+	var cred=label("CREDITS  +"+str(int(result.get("credits",0))),Vector2(338,22),Vector2(118,24),12,Color("#b8e9c8"));cred.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;cred.name="RewardCredits";layer.add_child(cred)
+	# The field note retains the authored outcome and tutorial guidance. A
+	# dedicated expanded view makes long notes accessible without obscuring the card.
+	var note_text=Label.new();note_text.name="RewardFieldNote";note_text.text=body
+	if note_mode:
+		note_text.text+="\n\n"+str(row.name)+" · "+str(int(row.xp))+" XP"
+		if not row.get("learned",[]).is_empty():note_text.text+="\nLearned: "+", ".join(row.learned)
+		if row.get("manifestation_ready",false):note_text.text+="\nManifestation ready. Inspect this partner in Party."
+	note_text.add_theme_font_size_override("font_size",12 if note_mode else 10)
+	note_text.add_theme_color_override("font_color",PAPER);note_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var sc=ScrollContainer.new();sc.position=Vector2(20,55);sc.size=Vector2(438,160) if note_mode else Vector2(349,41);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	note_text.custom_minimum_size.x=sc.size.x-13;sc.add_child(note_text);layer.add_child(sc)
+	var note=button("BACK TO GROWTH" if note_mode else "FIELD NOTE",Vector2(358,55) if not note_mode else Vector2(305,220),Vector2(103,20) if not note_mode else Vector2(150,23),func():show_battle_growth(title,body,result,options,page,not note_mode));note.name="RewardNoteToggle";note.add_theme_font_size_override("font_size",9);layer.add_child(note)
+	if not note_mode:
+		rect(layer,Vector2(17,100),Vector2(446,140),Color("#192d34"))
+		rect(layer,Vector2(17,100),Vector2(446,1),Color("#547a72"))
+		var art=image(layer,texture(str(row.species)+"-front"),Vector2(23,111),Vector2(110,101));art.name="RewardSpecimenArt";art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		orc_row(layer,state.data.entities[str(row.species)].affinities,Vector2(26,216),"RewardAffinity",12,false)
+		var role={"finisher":"ACTIVE PARTNER","participant":"PARTICIPATED","shared":"SHARED EXPERIENCE"}.get(str(row.role),"PARTNER")
+		layer.add_child(label(role,Vector2(139,107),Vector2(207,12),9,Color("#c8b995")))
+		var recipient=label(str(row.name),Vector2(139,121),Vector2(208,25),18,PAPER);recipient.name="RewardRecipient";layer.add_child(recipient)
+		var gain=label("+"+str(int(row.xp))+" XP",Vector2(345,123),Vector2(108,23),15,Color("#b8e9c8"));gain.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;gain.name="RewardAward";layer.add_child(gain)
+		var levels="LV "+str(int(row.level_before))
+		if row.level_after>row.level_before:levels+="  >  LV "+str(int(row.level_after))
+		var level_label=label(levels,Vector2(139,149),Vector2(207,16),11,GOLD if row.level_after>row.level_before else PAPER);level_label.name="RewardLevel";layer.add_child(level_label)
+		if row.level_after>row.level_before:
+			var up=label("LEVEL UP",Vector2(345,149),Vector2(108,16),10,Color("#e7d49b"));up.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;layer.add_child(up)
+		var capped=int(row.level_after)>=int(row.max_level)
+		var fraction=1.0 if capped else clampf(float(row.xp_after)/maxf(1.0,float(row.xp_step)),0,1)
+		rect(layer,Vector2(139,168),Vector2(314,7),Color("#405155"))
+		var fill=rect(layer,Vector2(139,168),Vector2(314*fraction,7),Color("#95c6b2"));fill.name="RewardXpFill";fill.set_meta("final_fraction",fraction)
+		# Brief optional progress motion; immediately actionable buttons and
+		# reduced-motion mode retain the exact final value without a wait.
+		if not reduced_scene_motion and int(row.xp_applied)>0:
+			fill.size.x=314*clampf(float(row.xp_before)/maxf(1.0,float(row.xp_step)),0,1)
+			var motion=fill.create_tween()
+			if row.level_after>row.level_before:
+				motion.tween_property(fill,"size:x",314.0,.18)
+				motion.tween_property(fill,"size:x",0.0,0.0)
+			motion.tween_property(fill,"size:x",314*fraction,.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		var xp_text="MAX LEVEL  /  "+str(int(row.xp_applied))+" XP applied" if capped else str(int(row.xp_after))+" / "+str(int(row.xp_step))+" XP to next level"
+		var tracker=label(xp_text,Vector2(139,177),Vector2(315,15),9,PAPER);tracker.name="RewardXpProgress";layer.add_child(tracker)
+		var learned=Array(row.get("learned",[]))
+		var line="NEW TECHNIQUE  /  "+", ".join(learned) if not learned.is_empty() else "No new technique this encounter."
+		var tech=label(line,Vector2(139,193),Vector2(312,25),10,Color("#e7d49b") if not learned.is_empty() else Color("#98b2b0"));tech.name="RewardLearned";tech.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;tech.tooltip_text=line;layer.add_child(tech)
+		if row.get("manifestation_ready",false):layer.add_child(label("MANIFESTATION READY  /  inspect partner in Party",Vector2(139,220),Vector2(316,15),9,Color("#b8e9c8")))
+		var back=button("<",Vector2(359,103),Vector2(24,18),func():show_battle_growth(title,body,result,options,page-1,false,"previous"));back.name="RewardPagePrevious";back.disabled=page==0;back.accessibility_name="Previous partner";back.set_meta("preferred_focus",page_focus=="previous" and not back.disabled or page_focus=="next" and page+1>=receipts.size());layer.add_child(back)
+		var counter=label("%d / %d"%[page+1,receipts.size()],Vector2(387,105),Vector2(38,13),9,PAPER);counter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(counter)
+		var next=button(">",Vector2(429,103),Vector2(24,18),func():show_battle_growth(title,body,result,options,page+1,false,"next"));next.name="RewardPageNext";next.disabled=page+1>=receipts.size();next.accessibility_name="Next partner";next.set_meta("preferred_focus",page_focus=="next" and not next.disabled or page_focus=="previous" and page==0 and not next.disabled);layer.add_child(next)
+	for i in range(options.size()):
+		var w=440.0/options.size()
+		var action:Callable=complete_growth_report if i==0 else options[i][1]
+		var c=button(str(options[i][0]),Vector2(20+i*w,250),Vector2(w-4,24),action)
+		c.name="RewardContinue" if i==0 else "RewardOption"+str(i)
+		if i==0:c.set_meta("preferred_focus",page_focus.is_empty());decorate_command(c,"dossier",Color("#9dc7b8"),true)
+		layer.add_child(c)
+
 func show_containment_report(id:String,result:Dictionary={}):
 	modal=true;new_layer();rect(layer,Vector2.ZERO,Vector2(480,288),Color("#09141cea"))
 	battle_art(layer,"result-plate",Vector2(13,21),Vector2(454,246))
@@ -7259,7 +7361,11 @@ func show_containment_report(id:String,result:Dictionary={}):
 	var extra_growth: Array=result.get("team_xp",[])
 	if not extra_growth.is_empty():growth_note+="\nShared XP: "+str(extra_growth.size())+" partner(s)"
 	var msg=label(state.last_message+"\n+"+str(result.get("xp",0))+" XP / +"+str(result.get("credits",0))+" CR"+growth_note,Vector2(225,report_y),Vector2(216,214-report_y),10 if not signature.is_empty() else 11,PAPER);msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(msg)
-	var c=button("CONTINUE",Vector2(225,222),Vector2(220,30),close_panel);decorate_command(c,"dossier",Color("#d9d4a0"),true);layer.add_child(c)
+	var has_growth=not result.get("growth_records",[]).is_empty()
+	var c=button("CONTINUE",Vector2(225,222),Vector2(108 if has_growth else 220,30),close_panel);decorate_command(c,"dossier",Color("#d9d4a0"),true);layer.add_child(c)
+	if has_growth:
+		var growth=button("VIEW GROWTH",Vector2(337,222),Vector2(108,30),func():show_battle_growth("RESONANCE ESTABLISHED",state.last_message,result,[["CONTINUE",close_panel],["SPECIMEN RECORD",func():show_containment_report(id,result)]]))
+		growth.name="GrowthReceiptButton";growth.tooltip_text="Experience, levels and techniques for each awarded partner.";layer.add_child(growth)
 
 func finish_dead_air(choice:String):
 	var result=state.choose_dead_air(choice)
