@@ -58,27 +58,26 @@ func run():
  app.state=s;app.reduced_scene_motion=true;app.start_case();await process_frame
  var before=s.g.duplicate(true)
  app.interact_world("alder-trail-test");await process_frame
- var tool=app.layer.get_node_or_null("AlderSurveyWorkbench")
+ var tool=app.layer.get_node_or_null("LiveFieldEvidence")
  ck(tool!=null,"physical survey instrument on native console")
  if tool==null:quit(1);return
- var apply=app.layer.get_node("AttestAlderSurvey")
- ck(apply.disabled,"can't commit unplotted records")
+ ck(not app.layer.has_node("AttestAlderSurvey") and not tool.ready(),"no legacy menu or unplotted record")
  ck(tool.coordinates==[Vector2i(8,10),Vector2i(14,14)],"bearings derived from actual field positions")
- await drag(tool,tool.card(0).get_center(),tool.positions[1])
- ck(not tool.filed[0] and not tool.filed[1] and apply.disabled and s.g==before,"mismatched coordinate is rejected without durable mutation")
- await drag(tool,tool.card(0).get_center(),tool.positions[0])
- ck(tool.filed[0] and not tool.filed[1] and apply.disabled,"first physical record plots separately")
- await drag(tool,tool.card(1).get_center(),tool.positions[1])
- ck(tool.filed.all(func(f):return f) and apply.disabled,"both records without route cannot attest")
- await drag(tool,tool.token().get_center(),tool.positions[1])
- ck(not apply.disabled and tool.reference==1,"new concrete edge may be tested")
- apply.pressed.emit();await process_frame;await process_frame
+ await drag(tool,tool.part_point("FA_BearingPin0"),tool.drop_point(1,"FA_BearingPin0"))
+ ck(not tool.filed[0] and not tool.filed[1] and not tool.ready() and s.g==before,"mismatched coordinate is rejected without durable mutation")
+ await drag(tool,tool.part_point("FA_BearingPin0"),tool.drop_point(0,"FA_BearingPin0"))
+ ck(tool.filed[0] and not tool.filed[1] and not tool.ready(),"first physical record plots separately")
+ await drag(tool,tool.part_point("FA_BearingPin1"),tool.drop_point(1,"FA_BearingPin1"))
+ ck(tool.filed.all(func(f):return f) and not tool.ready(),"both records without route cannot attest")
+ await drag(tool,tool.part_point("FA_Pin"),tool.drop_point(1,"FA_Pin"))
+ ck(tool.ready() and tool.reference==1,"new concrete edge may be tested")
+ await drag(tool,tool.part_point("FA_Record"),tool.part_point("FA_Record"));await process_frame;await process_frame
  ck(s.g==before,"wrong reference cannot mutate native save")
- tool=app.layer.get_node_or_null("AlderSurveyWorkbench")
+ tool=app.layer.get_node_or_null("LiveFieldEvidence")
  ck(tool!=null and not tool.ready(),"failed comparison reopens instrument without false attestation")
- await drag(tool,tool.card(0).get_center(),tool.positions[0]);await drag(tool,tool.card(1).get_center(),tool.positions[1])
- await drag(tool,tool.token().get_center(),tool.positions[0])
- app.layer.get_node("AttestAlderSurvey").pressed.emit();await process_frame;await process_frame
+ await drag(tool,tool.part_point("FA_BearingPin0"),tool.drop_point(0,"FA_BearingPin0"));await drag(tool,tool.part_point("FA_BearingPin1"),tool.drop_point(1,"FA_BearingPin1"))
+ await drag(tool,tool.part_point("FA_Pin"),tool.drop_point(0,"FA_Pin"))
+ await drag(tool,tool.part_point("FA_Record"),tool.part_point("FA_Record"));await process_frame;await process_frame
  ck(s.g.observations.has("alder_trail_commit"),"actual native route is preserved after physical submission")
  var field=app.world.get_node_or_null("Objects/AlderRouteStake_0")
  ck(field!=null and field.get_meta("stable_reference"),"actual orchard stakes settle as visual consequence")

@@ -8414,43 +8414,26 @@ func show_memetic_intervention(offer:Dictionary,mode:String,feedback:String=""):
 	layer.add_child(button("STEP BACK",Vector2(366,254),Vector2(100,22),close_panel))
 	call_deferred("focus_memetic_workbench",tool)
 func show_alder_evidence(offer:Dictionary):
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlderEvidenceCase"
-	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
-	layer.add_child(label("THEO / THREE INDEPENDENT RECORDS",Vector2(19,17),Vector2(442,18),13,GOLD))
-	var tool=preload("res://scripts/AlderEvidenceTable.gd").new()
-	tool.name="AlderEvidenceTable"
-	var sources:Array[Texture2D]=[texture("alder-receipt-crate"),texture("alder-kettle-step"),texture("alder-address-mailbox")]
-	tool.configure(sources);tool.position=Vector2(19,40);tool.size=Vector2(442,179);layer.add_child(tool)
-	var hint=label("Place each object record under the fact it supports. Then compare the independent evidence.",Vector2(21,222),Vector2(440,24),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
-	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),close_panel))
-	var apply=button("COMPARE RECORDS",Vector2(184,249),Vector2(273,23),tool.submit);apply.name="CompareAlderEvidence";apply.disabled=true;layer.add_child(apply)
-	tool.ready_changed.connect(func(ready):apply.disabled=not ready)
-	tool.request_attestation_focus.connect(apply.grab_focus)
-	tool.operated.connect(func(action):commit_alder_case(str(offer.id),action))
-	call_deferred("focus_memetic_workbench",tool)
+	show_live_field_evidence(offer,"evidence")
 func show_alder_survey(offer:Dictionary,feedback:String=""):
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlderSurveyCase"
-	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
-	layer.add_child(label("ALDER BASIN / TWO SURVEYS",Vector2(19,17),Vector2(442,18),13,GOLD))
-	var tool=preload("res://scripts/AlderSurveyWorkbench.gd").new()
-	tool.name="AlderSurveyWorkbench";tool.configure(state.map_data(),texture("forest-survey-stake"),texture("alder-foundation"))
-	tool.position=Vector2(19,40);tool.size=Vector2(442,179);layer.add_child(tool)
-	var hint=label(feedback if not feedback.is_empty() else "Use E/S bearings to plot the field records. Pin the reference supported by the earlier survey.",Vector2(21,222),Vector2(440,24),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
-	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),close_panel))
-	var apply=button("ATTEST ROUTE",Vector2(184,249),Vector2(273,23),tool.submit);apply.name="AttestAlderSurvey";apply.disabled=true;layer.add_child(apply)
-	tool.selection_changed.connect(func(ready):apply.disabled=not ready)
-	tool.request_attestation_focus.connect(apply.grab_focus)
-	tool.operated.connect(func(action):commit_alder_case(str(offer.id),action))
-	call_deferred("focus_memetic_workbench",tool)
+	show_live_field_evidence(offer,"survey",feedback)
 func show_relay_warning_workbench(offer:Dictionary):
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="RelayWarningWorkbench"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#80b6a4"),37)
-	layer.add_child(label("RELAY 06  /  WARNING CIRCUIT",Vector2(20,14),Vector2(440,22),15,GOLD))
-	layer.add_child(label("The voice has stopped. Decide how the village will receive its next warning.",Vector2(20,47),Vector2(440,18),11,PAPER))
-	var workbench=preload("res://scripts/RelayWarningWorkbench.gd").new()
-	workbench.configure(self,layer,func(action):commit_alder_case(str(offer.id),action))
-	layer.add_child(workbench)
-	layer.add_child(button("LEAVE",Vector2(20,249),Vector2(116,23),close_panel))
+	show_live_field_evidence(offer,"warning")
+func show_live_field_evidence(offer:Dictionary,kind:String,feedback:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LiveFieldEvidenceCase"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,30)
+	var titles={"evidence":"THEO / THREE INDEPENDENT RECORDS","survey":"ALDER BASIN / TWO SURVEYS","warning":"RELAY 06 / WARNING CIRCUIT"}
+	layer.add_child(label(titles[kind],Vector2(15,12),Vector2(450,20),13,GOLD))
+	var tool=preload("res://scripts/LiveFieldEvidence.gd").new();tool.name="LiveFieldEvidence"
+	tool.configure(kind,reduced_scene_motion,state.map_data() if kind=="survey" else {})
+	tool.position=Vector2(10,42);tool.size=Vector2(460,185);layer.add_child(tool)
+	var instructions={"evidence":"Place each recovered record under the fact it supports. Press the record contact.","survey":"Place both markers at their measured E/S bearings. Pin the stable reference.","warning":"Connect the upper monitor or the lower advisory. File using the physical contact."}
+	var hint=label(feedback if not feedback.is_empty() else instructions[kind],Vector2(14,229),Vector2(452,23),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	tool.cue_changed.connect(func(t):if is_instance_valid(hint):hint.text=t)
+	tool.operated.connect(func(action):commit_alder_case(str(offer.id),action))
+	tool.exit_requested.connect(close_panel)
+	layer.add_child(button("STEP BACK",Vector2(366,254),Vector2(100,22),close_panel))
+	call_deferred("focus_memetic_workbench",tool)
 func show_alder_case(offer:Dictionary,feedback:String=""):
 	if offer.is_empty():close_panel();return
 	if str(offer.id)=="chapter2-relay-route" and offer.get("options",[]).any(func(o):return str(o[1])=="relay_preserve"):

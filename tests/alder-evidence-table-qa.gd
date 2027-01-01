@@ -51,20 +51,22 @@ func run():
  ck(go(state,"alder-theo"),"walk to naturalist")
  state.save_case(path)
  var app=load("res://scenes/Main.tscn").instantiate();root.add_child(app);await process_frame
- app.state=state;app.start_case();await process_frame
+ app.state=state;app.reduced_scene_motion=true;app.start_case();await process_frame
  var before=state.g.duplicate(true)
  app.interact_world("alder-theo");await process_frame
- var table=app.layer.get_node_or_null("AlderEvidenceTable");ck(table!=null,"actual dialogue uses physical records")
+ var table=app.layer.get_node_or_null("LiveFieldEvidence");ck(table!=null,"actual dialogue uses physical records")
  if table==null:quit(1);return
- var apply=app.layer.get_node("CompareAlderEvidence");ck(apply.disabled,"comparison disabled while evidence not sorted")
- await drag(table,table.card(0).get_center(),table.slot(0).get_center())
- ck(apply.disabled and table.feedback.contains("does not"),"receipt cannot independently establish manifestation location")
+ ck(not app.layer.has_node("CompareAlderEvidence") and not table.ready(),"no legacy comparison menu; physical record unavailable while unsorted")
+ await drag(table,table.part_point("FA_Record"),table.part_point("FA_Record"))
+ ck(state.g==before,"premature physical contact does not commit")
+ await drag(table,table.part_point("FA_Card0"),table.drop_point(0))
+ ck(not table.ready() and table.feedback.contains("does not"),"receipt cannot independently establish manifestation location")
  ck(state.g==before,"draft does not mutate state")
- await drag(table,table.slot(0).get_center(),table.slot(1).get_center())
- await drag(table,table.card(1).get_center(),table.slot(0).get_center())
- await drag(table,table.card(2).get_center(),table.slot(2).get_center())
- ck(table.ready() and not apply.disabled,"three distinct relations correctly physically sorted")
- apply.pressed.emit();await process_frame;await process_frame
+ await drag(table,table.part_point("FA_Card0"),table.drop_point(1))
+ await drag(table,table.part_point("FA_Card1"),table.drop_point(0))
+ await drag(table,table.part_point("FA_Card2"),table.drop_point(2))
+ ck(table.ready(),"three distinct relations correctly physically sorted")
+ await drag(table,table.part_point("FA_Record"),table.part_point("FA_Record"));await process_frame;await process_frame
  ck(state.g.alderBasin.phase=="surveying" and state.flag("alderHabitatOpen"),"actual comparison admits woodland trail")
  ck(app.modal and app.page_queue.any(func(p):return p.get("role","")=="rao"),"actual mandatory Rao conversation staged")
  print("ALDER EVIDENCE TABLE ",checks-failures,"/",checks);quit(int(failures>0))

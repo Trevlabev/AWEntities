@@ -14,15 +14,14 @@ func run():
  ck(app.state.load_case("user://154-evidence-before.json"),"native evidence fixture")
  app.reduced_scene_motion=true;app.start_case();await process_frame
  app.interact_world("alder-theo");await process_frame
- var t=app.layer.get_node_or_null("AlderEvidenceTable")
+ var t=app.layer.get_node_or_null("LiveFieldEvidence")
  ck(t!=null,"actual evidence table")
  if t==null:quit(1);return
  await key(t,KEY_ENTER);await key(t,KEY_RIGHT);await key(t,KEY_ENTER)
- await key(t,KEY_RIGHT);await key(t,KEY_ENTER);await key(t,KEY_LEFT);await key(t,KEY_ENTER)
- await key(t,KEY_RIGHT);await key(t,KEY_ENTER);await key(t,KEY_LEFT);await key(t,KEY_ENTER)
- ck(t.ready() and app.state.g.alderBasin.phase=="investigating","keyboard sorting prepares all three independent relationships")
- await key(t,KEY_ENTER)
- ck(root.gui_get_focus_owner()==app.layer.get_node("CompareAlderEvidence"),"confirmation focus reached without pointer")
- app.layer.get_node("CompareAlderEvidence").pressed.emit();await process_frame
+ await key(t,KEY_ENTER);await key(t,KEY_LEFT);await key(t,KEY_RIGHT);await key(t,KEY_ENTER)
+ await key(t,KEY_ENTER);await key(t,KEY_LEFT);await key(t,KEY_ENTER)
+ ck(t.ready() and app.state.g.alderBasin.phase=="investigating","keyboard physical sorting prepares all three independent relationships")
+ ck(t.controls[t.focus]=="FA_Record" and not app.layer.has_node("CompareAlderEvidence"),"actual physical record contact focused")
+ await key(t,KEY_ENTER);await key(t,KEY_ENTER);await process_frame
  ck(app.state.g.alderBasin.phase=="surveying","explicit confirmation changes native phase")
  print("ALDER EVIDENCE CONTROLLER ",checks-fails,"/",checks);quit(int(fails>0))
