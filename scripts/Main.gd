@@ -3249,6 +3249,12 @@ func show_astral_puzzle(kind:String,feedback:String=""):
 	if d.is_empty():close_panel();return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AstralPuzzle"
 	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,35)
+	if kind=="guardian":
+		var workbench=preload("res://scripts/PhantaxisWitnessWorkbench.gd").new()
+		workbench.configure(self,layer,d,state.g.astralTopology.guardian_steps.size(),feedback,func(choice):commit_astral_puzzle(kind,choice))
+		layer.add_child(workbench)
+		layer.add_child(button("LEAVE",Vector2(20,249),Vector2(126,23),close_panel))
+		return
 	layer.add_child(label(str(d.title),Vector2(19,15),Vector2(440,18),13,GOLD))
 	if kind=="gallery":
 		for i in range(2):
@@ -3273,6 +3279,7 @@ func commit_astral_puzzle(kind:String,choice:String):
 	play_coherence_sound("anomaly_resolve","field-scan");close_panel()
 	if r.get("bridge",false):
 		draw_astral_topology_field(true);busy=true;await get_tree().create_timer(.64 if not reduced_scene_motion else .01).timeout;busy=false
+	if kind=="guardian":await present_phantaxis_withdrawal()
 	refresh_field_objects();refresh_hud();handle(r)
 func show_dark_puzzle(kind:String,feedback:String=""):
 	var d=state.dark_puzzle_details(kind)
@@ -7222,6 +7229,29 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		finish_battle(r,enemy_id,kind)
 		if r.get("won",false) and not r.get("bound",false):play_one_shot("victory")
 	else:build_battle()
+func present_phantaxis_withdrawal():
+	if not is_instance_valid(world) or state.g.map!="astral_tribunal" or state.g.liminalChapter.guardian==null:return
+	var objects=world.get_node("Objects")
+	var original=objects.get_node_or_null("Point_tribunal-guardian") as Sprite2D
+	if original==null:return
+	original.hide()
+	var marker=objects.get_node_or_null("Marker_tribunal-guardian")
+	if marker:marker.hide()
+	# There is no repeatable enemy after the native result. The temporary actor
+	# has no point metadata, collision, interaction or durable authority.
+	if reduced_scene_motion or DisplayServer.get_name()=="headless":return
+	if objects.has_node("PhantaxisWithdrawal"):return
+	var departing=Sprite2D.new()
+	departing.name="PhantaxisWithdrawal"
+	departing.set_script(preload("res://scripts/PhantaxisRig.gd"))
+	departing.texture=original.texture;departing.position=original.position;departing.scale=original.scale;departing.offset=original.offset
+	departing.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	objects.add_child(departing)
+	busy=true;modal=true;queue.clear();wanted_point={}
+	var motion=departing.animate_withdrawal(1.60)
+	await motion.finished
+	if is_instance_valid(departing):departing.queue_free()
+	busy=false;modal=false
 func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 	clear(battle_layer);battle_layer=null;battle_controls=null;kinesis_motion.reset();morrow_visual.reset();modal=false;if shown_map!=state.g.map:load_map()
 	# Show the committed field outcome immediately, even behind the result sheet.
@@ -7232,6 +7262,8 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 			project_chapter2(objects)
 			var loops=world.get_node_or_null("CoherenceFieldLoops")
 			if loops:loops.refresh()
+	if enemy_id=="AWE-110" and state.g.liminalChapter.guardian!=null and state.g.map=="astral_tribunal":
+		await present_phantaxis_withdrawal()
 	set_partner();refresh_music();refresh_ambience()
 	var title="THE CONSENSUS BROKEN" if enemy_id==State.Morrow.ID and result.get("won",false) else "ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "FIELD PRACTICE COMPLETE" if not str(result.get("trainer_trial_completed","")).is_empty() else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
 	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)
@@ -7254,7 +7286,7 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 			options=[["CONTINUE",func():
 				show_pages([{"speaker":"FIELD RECORD","role":"","text":"The radio falls silent. The room remains intact; every doorway stays open."},{"speaker":"NOOR","role":"occupant","pose":"talk","sceneAction":"noor_first","text":"It stopped. I can hear Cal breathing, not the recording."},{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","expression":"relieved","sceneAction":"rhea_anchor","text":"We stopped the carrier, not the room. Speak to the guests at the Room Anchor before we leave."}],close_panel)]]
 		if state.g.map in ["astral","astral_tribunal"] and enemy_id=="AWE-110" and result.get("won",false) and state.g.liminalChapter.guardian!=null:
-			options=[[ "CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","text":"The gate’s holding. The manifestation has withdrawn to a stable angle."},{"speaker":"RHEA / COMMS","role":"rhea","text":"The Heart gate is open. Go north, and find the instrument."}],close_panel)]]
+			options=[[ "CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","expression":"excited","vitalityBeat":"delight","text":"Oh! It withdrew, but both positions are still here! We didn't have to erase either one to keep the route. That means June's destination may still be recorded in the Heart."},{"speaker":"RHEA / COMMS","role":"rhea","expression":"concern","text":"Go north. Whatever you find, bring it home with you. June needs a way out, not another theory."}],close_panel)]]
 		if enemy_id==State.Morrow.ID and result.get("won",false):
 			options=[["CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","expression":"relieved","vitalityBeat":"realization","text":"The voice has stopped. Remember the chamber: it made a prediction, you changed the response, and the corridor changed. We have evidence that tomorrow isn't an order."},{"speaker":"RHEA / COMMS","role":"rhea","expression":"concern","text":"We won, but the people down the hill still need to know when to leave. This is the part we do for them. Let's preserve the warning or give them a safe replacement."}],close_panel)]]
 		if state.g.map=="dark_platform" and state.flag("darkFiled") and result.get("won",false):options=[["CONTINUE",func():handle(state.realm_page("JUNE","june",state.realm_story.dark.confront))]]

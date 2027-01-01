@@ -84,7 +84,7 @@ static func objectives(c:Dictionary)->Dictionary:
   var missing=GALLERY_READINGS.filter(func(id):return not obs.has(id))
   return {"ids":["gallery-alignment"] if missing.is_empty() else missing,"exits":[],"optional":[],"optional_exits":["astral_archive"],"text":"Inspect both near and far lenses; the left and right markers refer to the same image." if not missing.is_empty() else "At Convergence Control, align the two observed edges to reveal the missing span."}
  if m=="astral_tribunal":
-  if c.liminalChapter.guardian!=null:return {"ids":[],"exits":["astral_vault"],"optional":[],"optional_exits":["astral_gallery"],"text":"The guardian withdrew. The Heart is north; recover June’s destination and the instrument."}
+  if c.liminalChapter.guardian!=null:return {"ids":[],"exits":["astral_vault"],"optional":[],"optional_exits":["astral_gallery"],"text":"Phantaxis withdrew. Go north to the Heart; recover June’s destination."}
   if a.tribunal!=null:return {"ids":["tribunal-guardian"],"exits":[],"optional":[],"optional_exits":["astral_gallery"],"text":"Approach Phantaxis. Stabilize its reflection with your prepared evidence, or confront it."}
   if not obs.has("tribunal-voice"):return {"ids":["tribunal-voice"],"exits":[],"optional":[],"optional_exits":["astral_gallery"],"text":"Approach the voice at the entrance to the Tribunal."}
   var missing=TRIBUNAL_READINGS.filter(func(id):return not obs.has(id))

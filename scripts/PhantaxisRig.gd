@@ -4,6 +4,7 @@ extends Sprite2D
 const DIR = "res://assets/sprites/phantaxis-rig/"
 var host: Node
 var clock := 0.0
+var withdrawing := false
 var pieces: Array[Sprite2D] = []
 var pivots := [Vector2(103,96), Vector2(153,96), Vector2(128,128), Vector2(128,72)]
 func _ready() -> void:
@@ -21,6 +22,36 @@ func _ready() -> void:
         pieces.append(part)
     self_modulate = Color(1,1,1,0)
     pose(0.0)
+    visibility_changed.connect(_sync_motion)
+    _sync_motion()
+func _sync_motion() -> void:
+    set_process(is_visible_in_tree() and not withdrawing)
+func animate_withdrawal(duration:float) -> Tween:
+    # Fold the actual independently articulated mineral plates around the
+    # body's axis; the entire manifestation retreats as the halo closes.
+    withdrawing=true
+    set_process(false)
+    pose(0.0)
+    var initial_position=position
+    var initial_scale=scale
+    var motion=create_tween()
+    motion.tween_method(func(t:float):
+        if pieces.size()!=4:return
+        var fold=smoothstep(0.0,0.70,t)
+        var leave=smoothstep(0.28,1.0,t)
+        pieces[0].rotation=1.10*fold
+        pieces[1].rotation=-1.10*fold
+        pieces[0].scale.x=1.0-.52*fold
+        pieces[1].scale.x=1.0-.52*fold
+        pieces[0].position=offset+pivots[0]-Vector2(128,128)+Vector2(18*fold,-12*fold)
+        pieces[1].position=offset+pivots[1]-Vector2(128,128)+Vector2(-18*fold,-12*fold)
+        pieces[3].rotation=-.37*fold
+        pieces[3].scale=Vector2.ONE*(1.0-.66*fold)
+        position=initial_position+Vector2(0,-47*leave)
+        scale=initial_scale*(1.0-.56*leave)
+        modulate.a=1.0-smoothstep(.53,1.0,t)
+    ,0.0,1.0,maxf(.03,duration)).set_trans(Tween.TRANS_SINE)
+    return motion
 func find_motion_host() -> Node:
     var n = get_parent()
     while n != null:

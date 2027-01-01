@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.167 Alpha / TWO PLACES
+
+Phantaxis's prepared intervention now has tangible visual witness comparisons and an articulated withdrawal for both peaceful and combat resolutions. [Production qualification](production/0.167-TWO-PLACES.md).
+
 # AWEntities: IRREGULAR — 0.166 Alpha / AFTER THE VOICE
 
 Morrowcall’s resolution now exposes a physical warning-circuit choice, with distinct equipment states and local testimony. [Production qualification](production/0.166-AFTER-THE-VOICE.md).

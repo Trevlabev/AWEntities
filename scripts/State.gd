@@ -388,7 +388,7 @@ func point_available(id:String)->bool:
 		if not astral_expanded():return false
 		if id=="gallery-echo" or id=="gallery-extra" or id=="gallery-wild24":return g.astralTopology.gallery!=null
 		if id in AstralTopology.TRIBUNAL_READINGS and id!="tribunal-voice":return g.observations.has("tribunal-voice")
-		if id=="tribunal-guardian":return AstralTopology.guardian_open(g)
+		if id=="tribunal-guardian":return AstralTopology.guardian_open(g) and g.liminalChapter.guardian==null
 	if astral_expanded() and g.map=="astral" and id=="astral-terminus":return false
 	if astral_expanded() and g.map=="astral" and id=="wild110":return g.liminalChapter.guardian!=null
 	if id=="return-radio":return causal_return() and flag("resolved") and g.liminalChapter.mara and not g.liminalChapter.hook
@@ -1792,7 +1792,7 @@ func astral_puzzle_action(kind:String,choice:String)->Dictionary:
 			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"The stones are moving. I can see the far side now. The two images finally line up."},{"speaker":"RHEA / COMMS","role":"rhea","text":"I can see it too. One step at a time. I'm not losing both of you."}],"message":"The near and far observations reveal the physical bridge.","bridge":true}
 		"tribunal":
 			g.astralTopology.tribunal=choice
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"Both describe the same departure. If we erase either, we lose the route. Keep both."},{"speaker":"THE UNCOUNTED","role":"","text":"<REFUSAL / RETENTION. THE WITNESS WILL ANSWER.>"},{"speaker":"RHEA / COMMS","role":"rhea","text":"Look north. Something's moved out from behind the pillar. Stay close to your partner."}],"message":"Both positions are preserved. Phantaxis is revealed."}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"RECRUIT","role":"","text":"Both describe the same departure. If we erase either, we lose the route. Keep both."},{"speaker":"THE UNCOUNTED","role":"","text":"<TWO ADDRESSES CANNOT STAND. THE WITNESS WILL DECIDE.>"},{"speaker":"RHEA / COMMS","role":"rhea","text":"Look north. Something just moved between us and the Heart. Stay close to your partner."}],"message":"Both positions are preserved. Phantaxis is revealed."}
 		"guardian":
 			g.astralTopology.guardian_steps.append(choice)
 			if g.astralTopology.guardian_steps.size()==1:
@@ -1800,7 +1800,7 @@ func astral_puzzle_action(kind:String,choice:String)->Dictionary:
 				return {"ok":true,"complete":false,"message":last_message}
 			g.liminalChapter.guardian="stabilize";g.credits+=10;learn("AWE-110",1)
 			var growth=award_field_growth(12)
-			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"FIELD RECORD","role":"","text":"Phantaxis folds into a quiet angle. Its reflection remains without taking the shape away."},{"speaker":"THE UNCOUNTED","role":"","text":"<TWO PLACES / ONE WITNESS. YOU MAY PASS.>"},{"speaker":"VALE / COMMS","role":"vale","text":"It's open! There might be something up there that can take us where June went."},{"speaker":"PARTNER RECORD","role":"","text":growth if not growth.is_empty() else "The Heart is open."}],"message":"Phantaxis withdraws; the Heart opens. "+growth,"music_cue":"intelligence"}
+			return {"ok":true,"complete":true,"kind":"dialogue","pages":[{"speaker":"FIELD RECORD","role":"","text":"Phantaxis folds inward and withdraws. Both position marks remain, and the path north opens."},{"speaker":"THE UNCOUNTED","role":"","text":"<TWO PLACES / ONE WITNESS. YOU MAY PASS.>"},{"speaker":"VALE / COMMS","role":"vale","expression":"excited","vitalityBeat":"delight","text":"Oh! Both positions survived the collapse. We didn't have to erase either one! If June really travelled to the station, her destination could still be recorded in the Heart. Go north, please. I want to see what she left."},{"speaker":"PARTNER RECORD","role":"","text":growth if not growth.is_empty() else "The Heart is open."}],"message":"Phantaxis withdraws; the Heart opens. "+growth,"music_cue":"intelligence"}
 	return {"ok":false}
 func start_tribunal_battle()->Dictionary:
 	if not astral_expanded() or g.map!="astral_tribunal" or not nearby("tribunal-guardian") or not AstralTopology.guardian_open(g) or g.battle!=null or g.liminalChapter.guardian!=null:return {}
