@@ -230,7 +230,6 @@ var dialogue_reveal:Tween
 var text_speed="Normal"
 var reduced_scene_motion=false
 # Transient alternative controls for the direct exposure workbench.
-var ritual_direct_controls=false
 var controller_mode:String="Automatic"
 var controller_profile:String="Standard"
 var deck_fullscreen:bool=true
@@ -2878,7 +2877,7 @@ func show_field_reading(id:String,feedback:String=""):
 		if r.get("ok",false):state.save_case();play_action_effect("field-scan");play_entity_voice(str(d.entity),"observe");show_field_reading(id,r.message))
 	record.name="FieldObserve";record.disabled=d.recorded;layer.add_child(record)
 	if witness_route:
-		var ritual=button("DIRECT RITUAL",Vector2(143,248),Vector2(115,23),func():
+		var ritual=button("EXAMINE OBJECT",Vector2(143,248),Vector2(115,23),func():
 			var reading=state.field_phenomenon_details(id)
 			if not reading.get("direct_ritual",false):return
 			var profile=State.DirectExposure.SITES[str(reading.key)]
@@ -3016,9 +3015,9 @@ func handle(r:Dictionary):
 		"intersticeReturn":request_projection()
 		"intersticeHabitat":show_interstice_habitat(str(r.zone))
 		"directExposureOffer":
-			var profile=State.DirectExposure.SITES[str(r.site)]
-			var artifact=profile.get("artifact",false)
-			show_panel("DIRECT EXPOSURE / "+profile.name,r.message+"\n\nYour partner remains outside. Exposure affects you, not the party.",[["BEGIN RITUAL",func():begin_direct_exposure(str(r.site))],["LEAVE",close_panel]],"return-switch" if artifact else str(profile.species)+"-front")
+			# Interaction with the physical source opens its live close-up directly.
+			# Admission spends no exposure; the player can always step back.
+			begin_direct_exposure(str(r.site))
 		"directExposure":show_direct_exposure()
 		"lastCallRoute":
 			show_panel("THE LAST CALL / CROSSING",r.message,[[("GROUND THE LINE" if r.mode=="ground" else "FOLLOW THE ECHO"),func():
@@ -3121,7 +3120,7 @@ func handle(r:Dictionary):
 					show_panel(r.observation.title,str(r.message),[[found.consult_label,func():consult_artifact(found.id,close_panel)],[ "CONTINUE",close_panel]],r.observation.asset)
 				elif r.observation.get("id","")=="call":show_attendance_phone(r)
 				elif r.has("artifact"):
-					show_panel(r.observation.title,str(r.message),[["OPEN RITUAL",func():show_artifact_ritual(str(r.artifact))],["CONTINUE",close_panel]],r.observation.asset)
+					show_panel(r.observation.title,str(r.message),[["EXAMINE OBJECT",func():show_artifact_ritual(str(r.artifact))],["CONTINUE",close_panel]],r.observation.asset)
 				elif r.get("correlation",false):
 					show_panel(r.observation.title,str(r.message),[["OPEN CASE 00-09",func():correlation_selected="";show_correlation()],["CONTINUE",close_panel]],r.observation.asset)
 					var open=layer.get_children().filter(func(n):return n is Button and n.text=="OPEN CASE 00-09")
@@ -3574,7 +3573,7 @@ func show_attendance_phone(record:Dictionary):
 	var sc=ScrollContainer.new();sc.position=Vector2(12,205);sc.size=Vector2(456,51);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var text=Label.new();text.text=record.message;text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;text.custom_minimum_size.x=445;text.add_theme_color_override("font_color",PAPER);text.add_theme_font_size_override("font_size",12);sc.add_child(text)
 	if record.has("artifact"):
-		layer.add_child(button("OPEN RITUAL",Vector2(12,262),Vector2(224,22),func():show_artifact_ritual(str(record.artifact))))
+		layer.add_child(button("EXAMINE OBJECT",Vector2(12,262),Vector2(224,22),func():show_artifact_ritual(str(record.artifact))))
 		layer.add_child(button("CONTINUE",Vector2(244,262),Vector2(224,22),close_panel))
 	else:layer.add_child(button("CONTINUE",Vector2(12,262),Vector2(456,22),close_panel))
 	if not reduced_scene_motion:
@@ -3973,8 +3972,14 @@ func focus_layer(panel:Control):
 	# Registration keyboard entry takes precedence over decorative appearance controls.
 	# A gamepad still starts at the appearance buttons and can move focus to Name.
 	if panel.name=="DirectExposure":
+		var live=panel.get_node_or_null("LiveReturnSwitch")
+		if live==null:live=panel.get_node_or_null("LiveEntityRitual")
+		if is_instance_valid(live):live.grab_focus();return
 		var witness_table=panel.get_node_or_null("WitnessReadingTable")
 		if is_instance_valid(witness_table):witness_table.grab_focus();return
+	if panel.name=="LiveArtifactEvidence":
+		var physical=panel.get_node_or_null("LiveArtifactObject")
+		if is_instance_valid(physical):physical.grab_focus();return
 	if panel.name=="EvidenceRelationPuzzle":
 		var instrument=panel.get_node_or_null("RelationInstrument")
 		if is_instance_valid(instrument):instrument.grab_focus();return
@@ -4894,7 +4899,7 @@ func show_artifacts(selected:String=""):
 	if not running or battle_animating or state.g.battle!=null:return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlteredItems"
 	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),34)
-	layer.add_child(label("DIRECTORATE / ALTERED ITEM RELATIONS",Vector2(22,18),Vector2(436,22),14,GOLD))
+	layer.add_child(label("DIRECTORATE / ALTERED ITEM RECORDS",Vector2(22,18),Vector2(436,22),14,GOLD))
 	var items=State.Artifacts.ITEMS.keys()
 	if state.causal_return() and state.g.returnSpine.artifact!="none":items.append("return_switch")
 	if not items.has(selected):
@@ -4913,11 +4918,9 @@ func show_artifacts(selected:String=""):
 		layer.add_child(label(item.designation,Vector2(141,81),Vector2(306,15),10,GOLD))
 		layer.add_child(label(str(item.name).to_upper() if record.bound else "UNRESOLVED RELATION",Vector2(141,98),Vector2(305,20),13,PAPER))
 		var t=label(item.description if record.bound else item.requirement,Vector2(141,120),Vector2(304,35),10,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
-		var f=label(item.progress_text if item.id=="key" else item.trace if record.traced else item.field_hint if record.bound else str(record.step)+"/"+str(item.steps.size())+" ritual stages",Vector2(141,157),Vector2(304,44),10,PAPER);f.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(f)
-		var c=button("TRACE FILED" if record.traced else str(item.consult_label) if record.bound else "OPEN RITUAL",Vector2(141,205),Vector2(304,24),func():
-			if record.bound:consult_artifact(item.id,func():show_artifacts(item.id))
-			else:show_artifact_ritual(item.id))
-		c.disabled=record.traced or (not item.can_use if record.bound else not item.can_ritual);layer.add_child(c)
+		var f=label(item.progress_text if item.id=="key" else item.trace if record.traced else item.field_hint if record.bound else str(record.step)+"/"+str(item.steps.size())+" observations",Vector2(141,157),Vector2(304,44),10,PAPER);f.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(f)
+		var note=label("TRACE FILED" if record.traced else "Visit the observed field location to use this relation." if record.bound else "Examine the actual object in the field to establish the relation.",Vector2(141,204),Vector2(304,29),10,GOLD)
+		note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(note)
 	else:
 		var t=label("This item has not been observed. Explore the Directorate and inspect unusual objects; combat Anchors do not establish relations with inanimate anomalies.",Vector2(29,95),Vector2(418,94),13,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
 	layer.add_child(button("FIELD KIT",Vector2(22,244),Vector2(214,24),show_kit));layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
@@ -4927,72 +4930,46 @@ func show_return_artifact_record():
 	var descriptions={"recovered":"Recovered at the Astral Heart. A warm two-position switch and an 11:17 Platform Three ticket.","examined":"The independent lamp stays off. The doorway changes when the switch is operated.","socketed":"Seated in the Compatibility Lab. Address confirmed. Direct relation not yet sealed.","bound":"The relation is established; verify an independent return tether.","ready":"Attuned to Platform Three, 11:17. Use it from Vale’s examination bench in the Compatibility Lab."}
 	show_panel("AI-0004 / RETURN SWITCH  ·  "+stage.to_upper(),descriptions[stage]+"\n\nThis is a unique Altered Item, not a party entity.",[["ALTERED ITEMS",func():show_artifacts("key")],["RETURN TO FIELD",close_panel]],"return-switch")
 func show_key_ritual(feedback:String=""):
-	var d=state.artifact_details("key");var step=int(d.record.step)
-	if d.record.bound:show_artifacts("key");return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="KeyRelation"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#aa8c58"),31)
-	layer.add_child(label("AI-0003  /  KEY XIII",Vector2(18,18),Vector2(442,23),14,GOLD))
-	layer.add_child(label("FIELD RELATION  /  INDEPENDENT OBSERVATION",Vector2(18,40),Vector2(442,17),10,PAPER))
-	rect(layer,Vector2(18,63),Vector2(161,150),Color("#282c2b"))
-	var rack=image(layer,texture("motel-keyrack"),Vector2(31,69),Vector2(134,67));rack.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var dish=image(layer,texture("key-enamel-tray"),Vector2(34,151),Vector2(128,48));dish.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var key=image(layer,texture("key-thirteen"),Vector2(69,166) if step==1 else Vector2(72,101),Vector2(57,29));key.name="KeyObject";key.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	if feedback!="" and step==1 and not reduced_scene_motion:key.create_tween().tween_property(key,"position",Vector2(69,166),.62).from(Vector2(72,101)).set_trans(Tween.TRANS_SINE)
-	for i in range(3):
-		rect(layer,Vector2(24+i*52,204),Vector2(46,3),BureauTheme.STABLE if i<step else GOLD if i==step else BureauTheme.DIVIDER)
-	var headings=["01 / CONTROLLED PLACEMENT","02 / INDEPENDENT READING","03 / RELATION ATTESTATION"]
-	layer.add_child(label(headings[step],Vector2(191,66),Vector2(264,19),11,GOLD))
-	var prompt=label(d.steps[step].prompt,Vector2(191,90),Vector2(262,67),12,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
-	var evidence=label("MARA'S PERMISSION  /  REGISTER 01–12" if step==0 else "DISH PLACEMENT RECORDED" if step==1 else "STAFF LATCH CONTRADICTION RECORDED",Vector2(191,158),Vector2(262,18),9,BureauTheme.STABLE);layer.add_child(evidence)
-	var operate=func():
-		if step==1:close_panel();return
-		if step==2:show_relation_puzzle("key",["lobby","corridor"]);return
-		var r=state.ritual_submit_key("place")
-		if not r.ok:return
-		refresh_hud()
-		if r.get("bound",false):show_panel("KEY XIII / RELATION ESTABLISHED",r.message+"  +10 CR. "+state.artifact_details("key").field_hint,[["RETURN TO FIELD",close_panel],["ALTERED ITEMS",func():show_artifacts("key")]],"key-thirteen")
-		else:show_key_ritual(r.message)
-	var action=button("PLACE KEY IN DISH" if step==0 else "RETURN TO FIELD" if step==1 else "COMPARE RETURN BOUNDARIES",Vector2(191,182),Vector2(260,28),operate)
-	action.disabled=step!=1 and not d.can_ritual;layer.add_child(action)
-	if step==0 and d.can_ritual:
-		var drop=preload("res://scripts/RitualKeyDrag.gd").new();drop.configure(key,dish);drop.name="PhysicalKeyPlacement";drop.position=Vector2(18,63);drop.size=Vector2(161,150);layer.add_child(drop);drop.placed.connect(operate)
-	var reply=label(feedback if feedback!="" else ("Drag the key from the rack into Mara’s dish." if step==0 else "No combat anchor required. The object stays with Mara."),Vector2(20,218),Vector2(440,30),10,GOLD);reply.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(reply)
-	layer.add_child(button("LEAVE RITUAL",Vector2(22,252),Vector2(436,22),close_panel))
+	var d=state.artifact_details("key")
+	if d.is_empty() or d.record.bound:show_artifacts("key");return
+	var step=int(d.record.step)
+	if step==2:
+		show_relation_puzzle("key",["lobby","corridor"],feedback);return
+	if step<0 or step>1 or (step==0 and not d.can_ritual):show_artifacts("key");return
+	show_live_artifact("key",step,[],d,feedback)
 func show_artifact_ritual(id:String,feedback:String=""):
 	if id=="key":show_key_ritual(feedback);return
 	show_relation_puzzle(id,[1,1,1] if id=="phone" else [0,0,1],feedback)
 func show_relation_puzzle(id:String,draft:Array,feedback:String=""):
 	var d=state.relation_puzzle_details(id)
 	if d.is_empty():show_artifacts(id);return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="EvidenceRelationPuzzle"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),31)
-	layer.add_child(label(d.title,Vector2(18,17),Vector2(442,20),13,GOLD))
-	var target=image(layer,texture(d.asset),Vector2(18,47),Vector2(93,80));target.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var prompt=label(d.prompt,Vector2(122,43),Vector2(330,31),10,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
-	for i in range(d.clues.size()):
-		var clue=label(d.clues[i],Vector2(122,79+i*18),Vector2(330,18),9,GOLD)
-		clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
-	# Move the actual waveform, parallel time cards or physical boundary
-	# markers instead of cycling abstract answer buttons.
-	var instrument=preload("res://scripts/RitualInstrument.gd").new()
-	instrument.name="RelationInstrument";instrument.configure(id,draft);instrument.registration_static=reduced_scene_motion
-	instrument.position=Vector2(18,133);instrument.size=Vector2(444,85);layer.add_child(instrument)
-	if is_instance_valid(action_audio):preload("res://scripts/InstrumentContactAudio.gd").new().attach(instrument,self)
-	var result=label(feedback if feedback!="" else "Drag the traces or markers. Arrows adjust; confirm to test.",Vector2(18,220),Vector2(442,28),9,GOLD)
-	result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(result)
-	layer.add_child(button("LEAVE",Vector2(20,251),Vector2(200,23),close_panel))
-	var attest=button("TEST AND ATTEST",Vector2(240,251),Vector2(220,23),func():
-		var r=state.submit_relation_puzzle(id,instrument.draft)
-		if r.get("bound",false):
-			refresh_hud()
-			var receipt=str(r.message)+"  +10 CR."
-			show_panel("RELATION ESTABLISHED",receipt,[["ALTERED ITEMS",func():show_artifacts(id)]],d.asset)
-			# Only a durable native completion earns the authored physical receipt.
-			var receipt_top=288-clampf(72+maxi(1,ceili(float(receipt.length())/46.0))*16,112,208)
-			coherence_cue(layer,id,Vector2(44,receipt_top+59),.72,52.0,.52)
-		else:show_relation_puzzle(id,instrument.draft,str(r.get("message","The relation remains unresolved."))))
-	layer.add_child(attest)
-	instrument.request_attestation_focus.connect(attest.grab_focus)
+	show_live_artifact(id,2 if id=="key" else 0,draft,d,feedback)
+func show_live_artifact(id:String,phase:int,draft:Array,d:Dictionary,feedback:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LiveArtifactEvidence"
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),Color("#a88c58"),31)
+	var title=str(d.get("title","AI-0003 / KEY XIII"))
+	layer.add_child(label(title,Vector2(13,9),Vector2(452,20),13,GOLD))
+	var model=preload("res://scripts/LiveArtifactEvidence.gd").new()
+	model.name="LiveArtifactObject";model.position=Vector2(9,31);model.size=Vector2(462,181);model.configure(id,phase,draft,d,reduced_scene_motion);layer.add_child(model)
+	# Evidence remains available in-world; the object itself is the only way to submit.
+	var evidence=""
+	if d.has("clues"):
+		evidence="\n".join(d.clues)
+	else:evidence=str(d.steps[phase].prompt)
+	var clue=label(evidence,Vector2(13,214),Vector2(452,37),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	var readout=label(feedback if not feedback.is_empty() else str(d.get("prompt","Drag the actual key into the enamel dish." if phase==0 else "Visit the staff latch in the guest corridor.")),Vector2(13,252),Vector2(349,27),8,GOLD)
+	readout.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(readout)
+	var leave=button("STEP BACK",Vector2(366,253),Vector2(100,22),close_panel);leave.name="PhysicalArtifactExit";layer.add_child(leave)
+	model.exit_requested.connect(close_panel)
+	model.key_placed.connect(func():
+		var result=state.ritual_submit_key("place")
+		if result.get("ok",false):refresh_hud();show_key_ritual(str(result.get("message","")))
+		else:show_key_ritual(str(result.get("message","The key was not placed."))))
+	model.submitted.connect(func(value):
+		var result=state.submit_relation_puzzle(id,value)
+		if result.get("bound",false):
+			refresh_hud();show_panel("RELATION ESTABLISHED",str(result.get("message",""))+"  +10 CR.",[["RETURN TO FIELD",close_panel]],str(d.asset))
+		else:show_relation_puzzle(id,value,str(result.get("message","The relation remains unresolved."))))
 
 func projection_pointer_over(pointer:Vector2)->bool:
 	if not is_instance_valid(projection_button):return false
@@ -6034,195 +6011,81 @@ func actor_gesture(view:TextureRect,kind:String,direction:float):
 		view.texture=original_texture;configure_creature_pose(view,original_id);view.remove_meta("AuthoredBattlePose")
 	view.position=home;set_creature_drive(view,0.0,direction)
 func begin_direct_exposure(site:String):
-	ritual_direct_controls=false
 	var snapshot=state.g.duplicate(true)
 	if not state.start_direct_exposure(site).get("ok",false):return
 	if not state.save_case():
 		state.g=snapshot;show_panel("RECORD NOT SAVED","The field record could not be saved. The ritual has not started.",[["RETURN",close_panel]]);return
 	play_coherence_sound("anomaly_near","field-scan",true);show_direct_exposure()
 const RitualEntityMotion=preload("res://scripts/RitualEntityMotion.gd")
-func show_direct_exposure(warning:String="",motion_action:String="idle",address_selecting:bool=false,entity_motion:String="idle"):
+# The authored Return Switch is now a live 3D object, not a selection of ritual actions.
+func show_live_return_switch(d:Dictionary,warning:String=""):
+	modal=true;queue.clear();wanted_point={};panel_done=Callable();page_queue.clear()
+	if is_instance_valid(layer):layer.get_parent().remove_child(layer);layer.queue_free();layer=null
+	new_layer();layer.name="DirectExposure"
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),Color("#a88c59"),31)
+	layer.add_child(label("AI-0004 / RETURN SWITCH",Vector2(14,10),Vector2(342,20),14,GOLD))
+	layer.add_child(label("DIRECT EXAMINATION",Vector2(353,13),Vector2(111,18),8,PAPER))
+	# The three native exposure pools remain visible while handling the apparatus.
+	for i in range(3):
+		var k=["physical","psychic","focus"][i];var x=14+i*155
+		layer.add_child(label(k.to_upper()+"  "+str(d[k])+"/100",Vector2(x,31),Vector2(142,12),9,PAPER))
+		rect(layer,Vector2(x,44),Vector2(142,3),Color("#39424a"))
+		rect(layer,Vector2(x,44),Vector2(142*float(d[k])/100.0,3),[Color("#d3aa8e"),Color("#a99bcf"),Color("#8cbca9")][i])
+	var surface=preload("res://scripts/LiveReturnSwitch.gd").new()
+	surface.name="LiveReturnSwitch";surface.position=Vector2(10,51);surface.size=Vector2(460,196);surface.configure(d,reduced_scene_motion);layer.add_child(surface)
+	surface.operated.connect(func(command):
+		if is_instance_valid(layer) and layer.get_node_or_null("LiveReturnSwitch")==surface:commit_direct_exposure(command))
+	surface.exit_requested.connect(func():commit_direct_exposure("withdraw"))
+	var text=str(d.clue) if int(d.turn)==0 else str(d.feedback)
+	if not warning.is_empty():text=warning
+	var readout=label(text,Vector2(13,251),Vector2(345,29),8,PAPER);readout.name="LiveRitualReadout";readout.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(readout)
+	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),func():commit_direct_exposure("withdraw"));leave.name="LiveRitualExit";layer.add_child(leave)
+	refresh_music()
+func show_direct_exposure(warning:String="",_motion_action:String="idle",_address_selecting:bool=false,entity_motion:String="idle"):
 	var d=state.direct_exposure_details()
 	if d.is_empty():return
-	if address_selecting and not ritual_direct_controls:
-		show_witness_reading_table(d);return
+	# Legacy sequence receipts are rendered from the same canonical profile,
+	# without modifying the saved native actions or migrating the case.
+	if not State.DirectExposure.uses_relation(str(d.get("mode",""))):
+		d.relations=State.DirectExposure.SITES[str(d.site)].sequence.slice(0,int(d.step))
+	if bool(d.get("artifact",false)):
+		show_live_return_switch(d,warning)
+		return
 	modal=true;queue.clear();wanted_point={};panel_done=Callable();page_queue.clear()
 	if is_instance_valid(layer):layer.get_parent().remove_child(layer);layer.queue_free();layer=null
 	new_layer();layer.name="DirectExposure"
-	var location_art=str(art_profiles.get(state.g.map,{}).get("battle",""))
-	var arena_path="res://assets/encounter/arenas/battle-"+location_art+".webp"
-	var arena=load(arena_path) if not location_art.is_empty() and ResourceLoader.exists(arena_path) else texture("battle-"+state.map_data().theme)
-	var a=image(layer,arena,Vector2.ZERO,Vector2(480,288),true);a.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	rect(layer,Vector2.ZERO,Vector2(480,58),Color("#15191fef"))
-	layer.add_child(label("DIRECT EXPOSURE   /   "+str(d.name),Vector2(12,5),Vector2(370,15),11,GOLD))
-	layer.add_child(label("ROUND "+str(int(d.turn)+1),Vector2(395,5),Vector2(78,15),10,PAPER))
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),Color("#a88c59"),31)
+	layer.add_child(label(str(d.name),Vector2(12,9),Vector2(415,18),12,GOLD))
+	layer.add_child(label("EXPOSURE "+str(int(d.turn)+1),Vector2(393,13),Vector2(75,13),8,PAPER))
 	for i in range(3):
-		var k=["physical","psychic","focus"][i];var x=12+i*155
-		layer.add_child(label(k.to_upper()+"   "+str(d[k])+"/100",Vector2(x,23),Vector2(148,14),10,PAPER))
-		rect(layer,Vector2(x,41),Vector2(145,5),Color("#39424a"))
-		rect(layer,Vector2(x,41),Vector2(145*float(d[k])/100.0,5),[Color("#d3aa8e"),Color("#a99bcf"),Color("#8cbca9")][i])
-	# Small contact shadows anchor both authored sprites to the same physical floor.
-	for stand in [[Vector2(107,162),Vector2(25,5)],[Vector2(364,162),Vector2(47,7)]]:
-		var shadow=Polygon2D.new();shadow.position=stand[0];var contour=PackedVector2Array()
-		for j in range(33):contour.append(Vector2(cos(float(j)*TAU/32)*stand[1].x,sin(float(j)*TAU/32)*stand[1].y))
-		shadow.polygon=contour;shadow.color=Color("#08141a85");layer.add_child(shadow)
-	var profile=state.recruit_appearance()
-	var rear:Texture2D=texture("agent-walk-up-0")
-	var animated_rear=false
-	if RecruitAppearance.valid(profile):
-		var frame=KinesisActors.recruit_frame(int(profile.base),"up",motion_action,0)
-		if frame!=null:rear=frame;animated_rear=true
-		else:rear=RecruitAppearance.sprite_texture(profile,"up",0)
-	var recruit=image(layer,rear,Vector2(32,59),Vector2(150,111));recruit.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;recruit.name="RitualRecruitBack"
-	if RecruitAppearance.valid(profile):
-		recruit.material=RecruitAppearance.motion_material(profile,motion_action) if animated_rear else RecruitAppearance.material(profile,false)
-		if animated_rear and not reduced_scene_motion:
-			var animation=recruit.create_tween()
-			animation.tween_method(func(t:float):
-				if not is_instance_valid(recruit):return
-				var f=KinesisActors.recruit_frame(int(profile.base),"up",motion_action,KinesisActors.recruit_index(int(profile.base),motion_action,t))
-				if f!=null:recruit.texture=f
-				,0.0,.8,.8)
-	if d.artifact:
-		var socket=image(layer,texture("return-socket"),Vector2(276,100),Vector2(163,68));socket.name="RitualSocket";socket.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var anomaly=image(layer,texture("return-switch") if d.artifact else battle_actor_texture(d.species+"-front"),Vector2(298,67) if d.artifact else Vector2(275,61),Vector2(112,88) if d.artifact else Vector2(178,108));anomaly.name="RitualEntity";anomaly.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var authored_body=not d.artifact and RitualEntityMotion.attach(anomaly,str(d.species),entity_motion,reduced_scene_motion)
-	# This witness responds to an open place, not a weapon. Reuse the native
-	# void presentation behind its canonical illustration; protection is read
-	# from the actual committed relationship rather than a cinematic clock.
-	var pocket_vacancy=not d.artifact and d.visual=="void"
-	if pocket_vacancy:
-		var protected:bool=d.get("relations",[]).has("shield")
-		var vacancy=load("res://scripts/EncounterFieldVisual.gd").new()
-		vacancy.configure_protected_vacancy(protected,bool(d.get("evidence",false)),reduced_scene_motion)
-		layer.add_child(vacancy);layer.move_child(vacancy,anomaly.get_index())
-		rect(layer,Vector2(279,157),Vector2(173,13),Color("#101419ec"))
-		var status=label("EMPTY PLACE / "+("PROTECTED" if protected else "UNPROTECTED"),Vector2(282,157),Vector2(167,13),9,Color("#a9dcc2") if protected else Color("#f0c67b"));status.name="VacancyStatus";status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(status)
-	if not reduced_scene_motion:
-		if not authored_body:
-			var pulse=anomaly.create_tween().set_loops();pulse.tween_property(anomaly,"modulate",Color("#d2b5dc"),.75);pulse.tween_property(anomaly,"modulate",Color.WHITE,.75)
-		# With articulated art, these cues belong to the signal beat; keep
-		# them behind the creature and away from the telemetry.
-		var signal_beat=not authored_body or entity_motion in ["idle","signal"]
-		if not d.artifact and d.visual=="telephone" and signal_beat:
-			var ring=TelephoneSignal.new()
-			ring.position=Vector2(364,98 if d.species=="AWE-061" else 86) if authored_body else Vector2(354,83)
-			ring.scale=Vector2.ONE*(1.05 if authored_body else 1.6);layer.add_child(ring)
-			if authored_body:layer.move_child(ring,anomaly.get_index())
-		if d.visual=="threshold" and signal_beat:
-			var seam=preload("res://scripts/AffinityImpactAtlas.gd").new()
-			if seam.configure("Threshold",false):
-				seam.position=Vector2(364,117) if authored_body else Vector2(360,110)
-				seam.scale*=.8 if authored_body else 1.6;layer.add_child(seam)
-				if authored_body:
-					seam.modulate=Color(1,1,1,.52);layer.move_child(seam,anomaly.get_index())
-				var motion=seam.create_tween().set_loops();motion.tween_method(seam.set_progress,0.0,1.0,1.8)
-		if int(d.turn)>0:
-			var reaction=recruit.create_tween();reaction.tween_property(recruit,"modulate",Color("#efc9c1") if "psychic" in str(d.feedback) else Color("#e6c4a8"),.09);reaction.tween_property(recruit,"modulate",Color.WHITE,.24)
-	# Spatial instrument lives in the negative space between the actors. Drag
-	# relation lines or touch a witness; focused native actions remain available.
-	var workbench:Control=null
-	var switch_closeup=false
-	if not address_selecting:
-		if ritual_direct_controls:
-			if State.DirectExposure.uses_relation(str(d.get("mode",""))):
-				var field=preload("res://scripts/RitualField.gd").new()
-				field.name="PhysicalRelationField";field.configure(d)
-				field.position=Vector2(171,58);field.size=Vector2(134,114);layer.add_child(field)
-				field.operated.connect(func(command):commit_direct_exposure(command))
-		else:
-			var switch_workbench=preload("res://scripts/ReturnSwitchWorkbench.gd")
-			switch_closeup=bool(d.artifact) and switch_workbench.available()
-			workbench=switch_workbench.new() if switch_closeup else preload("res://scripts/RitualWorkbench.gd").new()
-			workbench.name="PhysicalRitualWorkbench";workbench.configure(d,reduced_scene_motion)
-			if switch_closeup:
-				recruit.hide();anomaly.hide()
-				var previous_socket=layer.get_node_or_null("RitualSocket")
-				if is_instance_valid(previous_socket):previous_socket.hide()
-				workbench.position=Vector2(10,58);workbench.size=Vector2(302,153)
-			else:
-				workbench.position=Vector2(171,58);workbench.size=Vector2(134,114)
-			layer.add_child(workbench)
-			workbench.operated.connect(func(command):
-				if is_instance_valid(layer) and layer.has_node("PhysicalRitualWorkbench"):commit_direct_exposure(command))
-			workbench.return_tools.connect(func():
-				var first=layer.get_node_or_null("RitualTool_observe") if State.DirectExposure.uses_relation(str(d.get("mode",""))) else layer.get_node_or_null("RitualTool_ground")
-				if is_instance_valid(first):first.grab_focus())
-	rect(layer,Vector2(8,212 if switch_closeup else 171),Vector2(464,71 if switch_closeup else 112),Color("#101419fc"))
-	if switch_closeup:rect(layer,Vector2(315,58),Vector2(153,153),Color("#192125ef"))
-	var relationship_mode=State.DirectExposure.uses_relation(str(d.get("mode","")))
-	var address_mode=d.get("mode","")==State.DirectExposure.ADDRESS_MODE
-	var witness_mode=d.get("mode","")==State.DirectExposure.WITNESS_MODE
-	layer.add_child(label("RELATION   "+str(d.step)+"/"+str(d.total)+("   /   EVIDENCE READ" if relationship_mode and d.get("evidence",false) else "" if relationship_mode else "   /   NEXT: "+str(d.next).to_upper()),Vector2(15,215 if switch_closeup else 175),Vector2(238,15),11,GOLD))
-	var threat=label(str(d.hazard).to_upper()+"  "+str(d.damage),Vector2(267,215 if switch_closeup else 175),Vector2(110,15),10,Color("#e6a17f"));threat.name="RitualThreat";layer.add_child(threat)
-	if not address_selecting:
-		var alternate=button("PHYSICAL MODE" if ritual_direct_controls else "DIRECT INPUT",Vector2(377,214 if switch_closeup else 174),Vector2(87,17),func():
-			ritual_direct_controls=not ritual_direct_controls
-			show_direct_exposure(warning,"idle",false,entity_motion))
-		alternate.name="RitualInputMode";alternate.tooltip_text="Switch between physical mechanisms and direct accessible controls. No exposure is spent.";alternate.add_theme_font_size_override("font_size",8);layer.add_child(alternate)
-	var clue=label(str(d.clue),Vector2(322,66) if switch_closeup else Vector2(15,191),Vector2(143,79) if switch_closeup else Vector2(450,30),10 if switch_closeup else 9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;clue.name="RitualClue";layer.add_child(clue)
-	var feedback=label(warning if not warning.is_empty() else ("Choose a tool; drag its handle or use arrows and confirm." if is_instance_valid(workbench) and int(d.turn)==0 else "Drag two field nodes to connect; tap WITNESS to read." if int(d.turn)==0 and relationship_mode else str(d.feedback)),Vector2(322,149) if switch_closeup else Vector2(15,216),Vector2(143,53) if switch_closeup else Vector2(450,13),8,Color("#b8c2cc"));feedback.name="RitualFeedback";feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if switch_closeup else TextServer.AUTOWRAP_OFF;layer.add_child(feedback)
-	var cmds=["inscribe","anchor","attune","seal","shield","ground","stabilize","withdraw"] if d.inscribe else ["ground","attune","anchor","seal","shield","stabilize","withdraw"]
-	if relationship_mode:cmds.insert(0,"observe")
-	if address_mode and address_selecting:cmds=["inscribe:archive","inscribe:directorate","inscribe:platform","address_back"]
-	var witness_labels={}
-	if witness_mode:
-		for choice in State.DirectExposure.witness_choices(str(d.site)):witness_labels[choice[0]]=choice[1]
-		if address_selecting:
-			cmds=witness_labels.keys();cmds.append("address_back")
-	for i in range(cmds.size()):
-		var command=cmds[i];var wide_selection=witness_mode and address_selecting;var columns=4 if wide_selection else 5 if relationship_mode else 4;var spacing=113 if wide_selection or not relationship_mode else 90;var x=15+(i%columns)*spacing;var y=230+floori(i/float(columns))*24
-		var caption={"inscribe:archive":"ARCHIVE","inscribe:directorate":"DIRECTORATE","inscribe:platform":"PLATFORM 3","address_back":"BACK"}.get(command,command.to_upper())
-		if witness_mode:caption=witness_labels.get(command,"INTERPRET" if command=="inscribe" else caption)
-		if pocket_vacancy:caption={"shield":"PROTECT","anchor":"HOLD SPACE","attune":"INVITE","seal":"ACCEPT"}.get(command,caption)
-		var mechanism=workbench!=null and command!="withdraw" and not address_selecting
-		var control=button(caption,Vector2(x,y),Vector2(106 if wide_selection or not relationship_mode else 85,22),func():
-			if mechanism and is_instance_valid(workbench):workbench.select_tool(command)
-			else:commit_direct_exposure(command))
-		control.name=("RitualTool_" if mechanism else "RitualAction_")+command.replace(":","_")
-		control.tooltip_text={"observe":"Read the anomaly at lower exposure; no automatic relationship.","inscribe":"Record the address on the examination socket.","ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding.","inscribe:archive":"Inscribe the Archive as the intended destination.","inscribe:directorate":"Inscribe the familiar Directorate view.","inscribe:platform":"Inscribe the apparition of Platform Three.","address_back":"Return to exposure actions without committing."}.get(command,"")
-		if witness_mode and command=="inscribe":control.tooltip_text="Choose what persists across the observed readings."
-		if witness_mode and witness_labels.has(command):control.tooltip_text="Attest that "+str(witness_labels[command]).to_lower()+" remains consistent across the observations."
-		if pocket_vacancy:
-			control.tooltip_text={"shield":"Protect the empty place without taking it; reduces physical exposure.","anchor":"Hold the protected space open even when the furniture moves.","attune":"Invite the absence after you identify and protect the open place.","seal":"Accept its approach only after all relational facts are supported.","ground":"Ground yourself against psychic exposure; no protective relation is committed."}.get(command,control.tooltip_text)
-		control.set_meta("preferred_focus",i==0 if address_selecting else command=="observe" if relationship_mode else command==("inscribe" if d.inscribe else "ground"));layer.add_child(control)
-	if witness_mode and address_selecting:
-		layer.add_child(label("Attesting to a reading commits one exposure round. Back leaves the record unchanged.",Vector2(15,256),Vector2(440,15),9,Color("#b8c2cc")))
-	refresh_music()
-func show_witness_reading_table(d:Dictionary):
-	modal=true;queue.clear();wanted_point={};panel_done=Callable();page_queue.clear()
-	if is_instance_valid(layer):layer.get_parent().remove_child(layer);layer.queue_free();layer=null
-	new_layer();layer.name="DirectExposure"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#aa8c58"),31)
-	layer.add_child(label("INDEPENDENT READINGS  /  "+str(d.name).split(" / ")[0],Vector2(18,15),Vector2(442,20),14,GOLD))
-	var line="Which property survives all three observations?" if d.mode==State.DirectExposure.WITNESS_MODE else "Which address is supported by the survey rather than borrowed memory?"
-	layer.add_child(label(line,Vector2(18,36),Vector2(442,15),10,PAPER))
-	var table_script=preload("res://scripts/WitnessReadingTable.gd")
-	var table=table_script.new()
-	table.name="WitnessReadingTable"
-	var choices=State.DirectExposure.witness_choices(str(d.site)) if d.mode==State.DirectExposure.WITNESS_MODE else table_script.ADDRESS_CHOICES
-	table.configure(d,choices);table.position=Vector2(18,54);table.size=Vector2(444,188);layer.add_child(table)
-	if not bool(d.get("evidence",false)):
-		layer.add_child(label("No observation yet. Go back and read the witness first.",Vector2(18,242),Vector2(440,12),9,GOLD))
-	var back=button("BACK / NO EXPOSURE",Vector2(18,253),Vector2(211,22),func():commit_direct_exposure("address_back"))
-	back.name="WitnessReadingBack";layer.add_child(back)
-	var attest=button("ATTEST / ONE TURN",Vector2(248,253),Vector2(212,22),func():
-		if table.ready():commit_direct_exposure(table.command()))
-	attest.name="AttestWitnessReading";attest.disabled=true;layer.add_child(attest)
-	table.selection_changed.connect(func(ready):attest.disabled=not ready)
-	table.request_submit_focus.connect(attest.grab_focus)
-	table.request_back.connect(func():commit_direct_exposure("address_back"))
-	table.grab_focus()
+		var k=["physical","psychic","focus"][i];var x=13+i*155
+		layer.add_child(label(k.to_upper()+"   "+str(d[k])+"/100",Vector2(x,29),Vector2(142,13),9,PAPER))
+		rect(layer,Vector2(x,43),Vector2(142,3),Color("#39424a"))
+		rect(layer,Vector2(x,43),Vector2(142*float(d[k])/100.0,3),[Color("#d3aa8e"),Color("#a99bcf"),Color("#8cbca9")][i])
+	var surface=preload("res://scripts/LiveEntityRitual.gd").new()
+	surface.name="LiveEntityRitual";surface.position=Vector2(9,50);surface.size=Vector2(357,181);surface.configure(d,reduced_scene_motion);layer.add_child(surface)
+	surface.operated.connect(func(command):
+		if is_instance_valid(layer) and layer.get_node_or_null("LiveEntityRitual")==surface:commit_direct_exposure(command))
+	surface.exit_requested.connect(func():commit_direct_exposure("withdraw"))
+	# Keep the creature’s canonical illustrated identity and articulated reactions; only the interactable environment is 3D.
+	var anomaly=image(layer,battle_actor_texture(str(d.species)+"-front"),Vector2(367,65),Vector2(104,127))
+	anomaly.name="RitualEntity";anomaly.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	RitualEntityMotion.attach(anomaly,str(d.species),entity_motion,reduced_scene_motion)
+	var clue_text=str(d.clue)
+	if str(d.site)=="thirteen:wild125" and bool(d.get("evidence",false)) and clue_text.begins_with("A /"):
+		clue_text="A: empty chair, outline holds. B: occupied, outline shifts to empty floor. C: chair removed, same empty space."
+	var readout=label(clue_text,Vector2(13,233),Vector2(451,20),8,PAPER)
+	readout.name="LiveRitualClue";readout.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(readout)
+	var result=warning if not warning.is_empty() else str(d.feedback) if int(d.turn)>0 else "Manipulate the physical object. Exposure affects you, not your partner; incomplete movements cost nothing."
+	var status=label(result,Vector2(13,254),Vector2(345,26),8,Color("#b8c2cc"));status.name="LiveRitualReadout";status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(status)
+	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),func():commit_direct_exposure("withdraw"));leave.name="LiveRitualExit";layer.add_child(leave)
 	refresh_music()
 func commit_direct_exposure(command:String):
 	var details=state.direct_exposure_details()
-	if details.get("mode","") in [State.DirectExposure.ADDRESS_MODE,State.DirectExposure.WITNESS_MODE]:
-		if command=="inscribe":
-			show_direct_exposure("Which property remains unchanged in all observations?" if details.mode==State.DirectExposure.WITNESS_MODE else "Choose an address supported by the physical reading.","idle",true);return
-		if command=="address_back":show_direct_exposure();return
 	var snapshot=state.g.duplicate(true);var before=state.last_message
 	var r=state.direct_exposure_action(command)
-	if not r.get("ok",false):return
+	if not r.get("ok",false):
+		show_direct_exposure("The operation was unsupported; no exposure was spent.");return
 	if not state.save_case():
 		state.g=snapshot;state.last_message=before;show_direct_exposure("Could not save. The action was not committed.");return
 	if r.status=="active":
@@ -6232,9 +6095,6 @@ func commit_direct_exposure(command:String):
 		var kind="exposure_physical_impact" if int(new_r.physical)<int(old_r.physical) else "exposure_psychic_impact" if int(new_r.psychic)<int(old_r.psychic) else "exposure_recovery"
 		var specimen_action="accept" if command=="attune" and int(new_r.step)>int(old_r.step) else "press" if kind=="exposure_physical_impact" else "signal" if kind=="exposure_psychic_impact" else "accept" if int(new_r.step)>int(old_r.step) else "idle"
 		show_direct_exposure("","brace" if command=="shield" or command=="ground" else "stagger" if kind!="exposure_recovery" else "interact",false,specimen_action)
-		var ritual_key="recoil" if kind=="exposure_physical_impact" else "psychic" if kind=="exposure_psychic_impact" else "resistance" if int(new_r.step)==int(old_r.step) else ""
-		var ritual_fx=add_kinesis_overlay(layer,"incarnation_ritual",ritual_key,Vector2(110,115),116.0) if not ritual_key.is_empty() else null
-		if ritual_fx==null:add_kinesis_overlay(layer,"exposure",kind,Vector2(110,115),116.0)
 		return
 	refresh_music()
 	clear(layer);layer=null;modal=false;load_map();refresh_hud()

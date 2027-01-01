@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.177 Alpha / MATERIAL CONTACT
+
+Ritual command menus are replaced with actual live 3D physical objects for the Return Switch, telephone, clock, Key XIII, and all five direct-exposure entities. Native exposure receipts, party rewards, investigation conditions and existing saves remain authoritative. Altered-item records are read-only; puzzles are reached at their physical sources.
+
 # AWEntities: IRREGULAR — 0.176 Alpha / THE PEOPLE WHO REMAIN
 
 Eight new outcome-aware optional conversations make Ordinary Hours, Alder Basin and DEAD AIR matter to June, Rhea, Mercer and Vale. Their newest unread callbacks appear first; established conversations and save history stay intact.
