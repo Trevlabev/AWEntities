@@ -1119,6 +1119,39 @@
       ],
       "requirement_text": {},
       "specimen_requirements": {}
+    },
+    "FAM-035": {
+      "forms": [
+        "AWE-089",
+        "AWE-090"
+      ],
+      "levels": [
+        14
+      ],
+      "evidence": [
+        ""
+      ],
+      "role": "Art marks / Memetic memory editing",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 1,
+        "sp": 2,
+        "res": 2,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Caption Trace"
+        ],
+        [
+          "Caption Trace",
+          "Delete the Caption"
+        ]
+      ],
+      "requirement_text": {},
+      "specimen_requirements": {}
     }
   }
 }

@@ -292,5 +292,26 @@
     "reading": "The gate responds only to a relation with the address, not ownership.",
     "prep": "observe",
     "hint": "Observe the interlocking patterns; use a Dimensional or Material anchor."
+  },
+  "AWE-089": {
+    "visual": "signal",
+    "behavior": "Pagelet unfolds a blank membrane. Three remembered figures move across it, then one vanishes as it turns toward you.",
+    "reading": "The memory changes with the orientation of the membrane; the original recording remains intact.",
+    "prep": "observe",
+    "hint": "Look at the sheet from an independent position before approaching."
+  },
+  "AWE-090": {
+    "visual": "silence",
+    "behavior": "Redactor hangs open like a recording booth. It removes syllables from its own call, leaving an audible gap.",
+    "reading": "Missing syllables remain on a disconnected recording. A separate copy resists the editorial effect.",
+    "prep": "observe",
+    "hint": "Preserve the omitted sound instead of repeating the edited version."
+  },
+  "AWE-130": {
+    "visual": "orbit",
+    "behavior": "The cupped organs open in succession. Applause rings out from empty benches, then the creature waits in silence.",
+    "reading": "The response precedes its audience. Silence interrupts the feedback cycle, but does not silence the original witnesses.",
+    "prep": "observe",
+    "hint": "Let the response pass without supplying another one."
   }
 }

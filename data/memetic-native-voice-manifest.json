@@ -1,0 +1,326 @@
+[
+  {
+    "id": "AWE-089",
+    "event": "encounter",
+    "runtime": "res://assets/sfx/vox/AWE-089-encounter.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/encounter.ogg",
+    "sha256": "74fddd2e9a6c6309bc5c0f3f8b0299df4d548f79eb5252f33c25c9d25d3eb7d1",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "physical",
+    "runtime": "res://assets/sfx/vox/AWE-089-physical.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/physical.ogg",
+    "sha256": "2108055909f3f296a3423f180e8561f4de2d83f09e6daddeae3104860c1ef10f",
+    "duration_seconds": 0.48,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "special",
+    "runtime": "res://assets/sfx/vox/AWE-089-special.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/special.ogg",
+    "sha256": "bcb2b944c3a389d72181c4ab7c882d8477d16cbbc690ec0e9576c55fe581d12c",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "signature",
+    "runtime": "res://assets/sfx/vox/AWE-089-signature.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/signature.ogg",
+    "sha256": "ffbb0dc6cc8c1fc631dd4ea98047ac94b621997f3bd40637a34b6d039521c8f0",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "guard",
+    "runtime": "res://assets/sfx/vox/AWE-089-guard.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/guard.ogg",
+    "sha256": "acfcadb8864f5c1b71b0b951baea5c17599825981f0a04dcb7ffc78a4c179c8f",
+    "duration_seconds": 1.149958,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "impact_light",
+    "runtime": "res://assets/sfx/vox/AWE-089-impact_light.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/impact_light.ogg",
+    "sha256": "9834eb488c9ff976bd535ed606fb75fe04af1c0ec5cbac43b5f826b314e0aeb4",
+    "duration_seconds": 0.48,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "impact_heavy",
+    "runtime": "res://assets/sfx/vox/AWE-089-impact_heavy.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/impact_heavy.ogg",
+    "sha256": "57acd1591118c094b5ec758f92059f89bf63d36b2f9e1ab50788570cbe2d3f3a",
+    "duration_seconds": 0.48,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "bind_reject",
+    "runtime": "res://assets/sfx/vox/AWE-089-bind_reject.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/binding_resist.ogg",
+    "sha256": "bfd681e51668b452218b8fe0ca9766f77c7d47ad72df2e20dd920eb3ee472df3",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "bind_success",
+    "runtime": "res://assets/sfx/vox/AWE-089-bind_success.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/binding_success.ogg",
+    "sha256": "ebfe22f99f4098c5e4ed34b6a0585375e608613d50c3202768aabc0d4512e9d2",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "observe",
+    "runtime": "res://assets/sfx/vox/AWE-089-observe.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/curious.ogg",
+    "sha256": "cf87845d1229a0b3b13689da2b058a2d7000355ebf5fd8874c0ba19627f1bc77",
+    "duration_seconds": 1.149958,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "victory",
+    "runtime": "res://assets/sfx/vox/AWE-089-victory.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/victory.ogg",
+    "sha256": "b8b7c2425be251020bc2e517ee01712adbaa21f6a8313819b287244c905bfc2a",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-089",
+    "event": "defeat",
+    "runtime": "res://assets/sfx/vox/AWE-089-defeat.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/phonelle/defeat.ogg",
+    "sha256": "ebb96ddf93e5f742d1bcccef568c0504e2f603f570dda1668dae4d7db344381d",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "encounter",
+    "runtime": "res://assets/sfx/vox/AWE-090-encounter.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/encounter.ogg",
+    "sha256": "65ef450dd99ca2f48f4d3673b1208af1345414ec24092f1c9a1ce5d95de1018a",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "physical",
+    "runtime": "res://assets/sfx/vox/AWE-090-physical.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/physical.ogg",
+    "sha256": "39d1fe46beb9520568c0dc203c1a281a95ea09ea890080c72659adec9d930e41",
+    "duration_seconds": 0.48,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "special",
+    "runtime": "res://assets/sfx/vox/AWE-090-special.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/special.ogg",
+    "sha256": "9f94ffe83fb013360a437434dab90fcfc1eb86c47a49c9a15ee34f69b7438e4e",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "signature",
+    "runtime": "res://assets/sfx/vox/AWE-090-signature.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/signature.ogg",
+    "sha256": "5ea816cfe33d1adac151b92029adb127e669bfd09f0dd3b326a835386b7bd253",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "guard",
+    "runtime": "res://assets/sfx/vox/AWE-090-guard.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/guard.ogg",
+    "sha256": "b02150b5bd78ba2e634a8facd638e114e5de6ba2c7d667b9484083117ca74b8c",
+    "duration_seconds": 1.149958,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "impact_light",
+    "runtime": "res://assets/sfx/vox/AWE-090-impact_light.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/impact_light.ogg",
+    "sha256": "cf2c1c42d9e3f812f789cc28d6cd0c6c540f7c60f5fce48e29ee1d4aea2ee488",
+    "duration_seconds": 0.48,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "impact_heavy",
+    "runtime": "res://assets/sfx/vox/AWE-090-impact_heavy.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/impact_heavy.ogg",
+    "sha256": "7d8438a685fbeae1408edd9dcfbaf06e6ad1cc3aa9bd9307ae4df5829eb75695",
+    "duration_seconds": 0.48,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "bind_reject",
+    "runtime": "res://assets/sfx/vox/AWE-090-bind_reject.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/binding_resist.ogg",
+    "sha256": "1c3fced73e198b3a9fc70eb04bfdf7e51253b25e1372ebf90670ab9b9f352f75",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "bind_success",
+    "runtime": "res://assets/sfx/vox/AWE-090-bind_success.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/binding_success.ogg",
+    "sha256": "f26ccaca2871562fd5eb6e18b65825ec02845ad8beee6ff6434addb4fe9371e2",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "observe",
+    "runtime": "res://assets/sfx/vox/AWE-090-observe.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/curious.ogg",
+    "sha256": "80fb32a2bd747e288fa152059b1e416250925aebf5e0632a5376e89ec5683536",
+    "duration_seconds": 1.149958,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "victory",
+    "runtime": "res://assets/sfx/vox/AWE-090-victory.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/victory.ogg",
+    "sha256": "4b48ceefb8ab1c9b825456a1fe1221542f4397e119df63667d18023d79b676ea",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-090",
+    "event": "defeat",
+    "runtime": "res://assets/sfx/vox/AWE-090-defeat.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/taciturn/defeat.ogg",
+    "sha256": "01e23e7815fd52d139c6b423e7a365458139bd780054df8a0f7de58c344922f5",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "encounter",
+    "runtime": "res://assets/sfx/vox/AWE-130-encounter.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/encounter.ogg",
+    "sha256": "fbfe3da2383ab6051b3ac9642f8d2f82661655ab6a9e980610a19220c7d485dc",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "physical",
+    "runtime": "res://assets/sfx/vox/AWE-130-physical.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/physical.ogg",
+    "sha256": "e3d5c30528e497c7b8b2538a92cb713908ebbf7e8a3d38fdc013df7eb9295508",
+    "duration_seconds": 0.48,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "special",
+    "runtime": "res://assets/sfx/vox/AWE-130-special.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/special.ogg",
+    "sha256": "5932bf0813c04c9a1e9d433132ef12d57f05ff91ddb7e9668961b8c7b81f0dd8",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "signature",
+    "runtime": "res://assets/sfx/vox/AWE-130-signature.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/signature.ogg",
+    "sha256": "2c15e2f682fb79dbb3f4f5b1936191e2338d9dff98e9fd7d91cb06f94686abb6",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "guard",
+    "runtime": "res://assets/sfx/vox/AWE-130-guard.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/guard.ogg",
+    "sha256": "6555d552bfb1c8f1444738962aea0166f82c0f16714b3d931cde9f9ae9baa912",
+    "duration_seconds": 1.149958,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "impact_light",
+    "runtime": "res://assets/sfx/vox/AWE-130-impact_light.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/impact_light.ogg",
+    "sha256": "a6d0cae997fe39e67f830339c63cfd85d5a4d443eefbf66addbabf91cdd124a4",
+    "duration_seconds": 0.48,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "impact_heavy",
+    "runtime": "res://assets/sfx/vox/AWE-130-impact_heavy.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/impact_heavy.ogg",
+    "sha256": "cad3befa93353e4948790375362aab3a83206e94c1ffca3de0a147775047c1d7",
+    "duration_seconds": 0.48,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "bind_reject",
+    "runtime": "res://assets/sfx/vox/AWE-130-bind_reject.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/binding_resist.ogg",
+    "sha256": "f2817562a24ce12485ad4d669863bafd74d955e9e1bf14ef582898f7caad3743",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "bind_success",
+    "runtime": "res://assets/sfx/vox/AWE-130-bind_success.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/binding_success.ogg",
+    "sha256": "f5c191b96e24e6b31833a7580ebaa272ef793fa1abd4ebc8d70e557ed7e7830f",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "observe",
+    "runtime": "res://assets/sfx/vox/AWE-130-observe.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/curious.ogg",
+    "sha256": "c8c9e19e385cb80ca69e13f2e885aa8133a4b58e2ae826549f2363edd1cfdfe8",
+    "duration_seconds": 1.149958,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "victory",
+    "runtime": "res://assets/sfx/vox/AWE-130-victory.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/victory.ogg",
+    "sha256": "5dc1633b9a2b086fde0b86ab01b77055e6f27d6ac1ebb276b97995fadb3e6b3c",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  },
+  {
+    "id": "AWE-130",
+    "event": "defeat",
+    "runtime": "res://assets/sfx/vox/AWE-130-defeat.ogg",
+    "source": "VOX MEMETICA WIP / vox/audio/antiphon/defeat.ogg",
+    "sha256": "417e9b2a2861f0d0fa551bb022c54269650b2ba4ddca0b9d03945d5c218fb5ec",
+    "duration_seconds": 1.6,
+    "provenance": "User-provided original DEAD AIR stem-derived vocal sound effects"
+  }
+]

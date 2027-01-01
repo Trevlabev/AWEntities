@@ -488,6 +488,7 @@ func active_habitat_profile(map_id:String)->Dictionary:
 	var eligible=[]
 	var recovery=[]
 	for e in profile.entries:
+		if e.get("status","")!="eligible":continue
 		if e.get("requires_relay_closed",false) and g.deadAirChapter.relay.phase!="closed":continue
 		var case_id=str(e.get("recovery_case",""))
 		if case_id.is_empty():eligible.append(e);continue
@@ -1010,6 +1011,7 @@ func field_encounter_level(point:Dictionary)->int:
 	if point.get("habitat",false):
 		for entry in habitats.get(g.map,{}).get("entries",[]):
 			if entry.species==id and entry.has("level"):return clampi(int(entry.level),1,Progression.MAX_LEVEL)
+	if point.get("created_with","")=="memetic-native":return 12 if id=="AWE-089" else 15
 	var policy=encounter_profiles.get("wild_levels",{})
 	var base=int(policy.get("region",{}).get(g.map,4))
 	return clampi(base+int(data.entities[id].stage)*int(policy.get("stage_bonus",0)),1,Progression.MAX_LEVEL)

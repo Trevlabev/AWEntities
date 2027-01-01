@@ -1,0 +1,92 @@
+[
+  {
+    "id": "AWE-089",
+    "pose": "front",
+    "runtime": "res://assets/sprites/AWE-089-front.png",
+    "master": "pagelet-redactor.png",
+    "source_sha256": "670454a5a3e0f77914c6a62d99b20d8e5a3af60d008841b6d4762330be158f1c",
+    "runtime_sha256": "79e45bd6b9c477769ba43f762ee60575422d0c4c77047fcad58eabb6866750ce",
+    "source_rect": [
+      0,
+      0,
+      656,
+      415
+    ],
+    "provenance": "Original AWEntities artwork, informed by user-owned VOX MEMETICA concept and existing canonical species identity"
+  },
+  {
+    "id": "AWE-089",
+    "pose": "back",
+    "runtime": "res://assets/sprites/AWE-089-back.png",
+    "master": "pagelet-redactor.png",
+    "source_sha256": "670454a5a3e0f77914c6a62d99b20d8e5a3af60d008841b6d4762330be158f1c",
+    "runtime_sha256": "dbef0e8e7910711852d5a871b2fd3da263eb583b66e907ec5b172e7865bb9df5",
+    "source_rect": [
+      656,
+      0,
+      1312,
+      415
+    ],
+    "provenance": "Original AWEntities artwork, informed by user-owned VOX MEMETICA concept and existing canonical species identity"
+  },
+  {
+    "id": "AWE-090",
+    "pose": "front",
+    "runtime": "res://assets/sprites/AWE-090-front.png",
+    "master": "pagelet-redactor.png",
+    "source_sha256": "670454a5a3e0f77914c6a62d99b20d8e5a3af60d008841b6d4762330be158f1c",
+    "runtime_sha256": "ed9db58fc0f9a9280019a4dec02f58544a1ed8a828641024d75abb2e07cb601c",
+    "source_rect": [
+      0,
+      415,
+      666,
+      1199
+    ],
+    "provenance": "Original AWEntities artwork, informed by user-owned VOX MEMETICA concept and existing canonical species identity"
+  },
+  {
+    "id": "AWE-090",
+    "pose": "back",
+    "runtime": "res://assets/sprites/AWE-090-back.png",
+    "master": "pagelet-redactor.png",
+    "source_sha256": "670454a5a3e0f77914c6a62d99b20d8e5a3af60d008841b6d4762330be158f1c",
+    "runtime_sha256": "a889bc9383efd5914bd2e4aa1618ca51d91a1ae0ee80a6ddc9997e9ef2fbb7f4",
+    "source_rect": [
+      666,
+      415,
+      1312,
+      1199
+    ],
+    "provenance": "Original AWEntities artwork, informed by user-owned VOX MEMETICA concept and existing canonical species identity"
+  },
+  {
+    "id": "AWE-130",
+    "pose": "front",
+    "runtime": "res://assets/sprites/AWE-130-front.png",
+    "master": "applause.png",
+    "source_sha256": "593b0936076b98fa827e388ff79e8c6081d0f34c28ca93ecd87053d83eb083d6",
+    "runtime_sha256": "8b25b99a2da03d823f2786c864196486579556215409f076ec056813d3c87b62",
+    "source_rect": [
+      0,
+      0,
+      887,
+      887
+    ],
+    "provenance": "Original AWEntities artwork, informed by user-owned VOX MEMETICA concept and existing canonical species identity"
+  },
+  {
+    "id": "AWE-130",
+    "pose": "back",
+    "runtime": "res://assets/sprites/AWE-130-back.png",
+    "master": "applause.png",
+    "source_sha256": "593b0936076b98fa827e388ff79e8c6081d0f34c28ca93ecd87053d83eb083d6",
+    "runtime_sha256": "b802c26d0b5419cbc3afee68508519eb494a20a54e275c6e63db694142fe6d18",
+    "source_rect": [
+      887,
+      0,
+      1774,
+      887
+    ],
+    "provenance": "Original AWEntities artwork, informed by user-owned VOX MEMETICA concept and existing canonical species identity"
+  }
+]

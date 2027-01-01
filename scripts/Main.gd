@@ -1311,7 +1311,7 @@ func refresh_authored_population(objects:Node,projected:Variant=null):
 	for p in (state.field_points() if projected==null else projected):
 		if p.kind=="wild" and not p.get("habitat",false):
 			available[p.id]=p
-			if p.get("created_with","") in ["realm-restoration","alder-native"] and not objects.has_node("Point_"+p.id):
+			if p.get("created_with","") in ["realm-restoration","alder-native","memetic-native"] and not objects.has_node("Point_"+p.id):
 				var sprite=Sprite2D.new();sprite.name="Point_"+p.id;sprite.texture=texture(p.asset);sprite.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 				sprite.position=foot(Vector2i(p.x,p.y));sprite.scale=Vector2.ONE*37.0/sprite.texture.get_height();sprite.offset=Vector2(0,-sprite.texture.get_height()*.5)
 				sprite.set_meta("point",p);objects.add_child(sprite);configure_creature_pose(sprite,str(p.entity))
@@ -2064,7 +2064,7 @@ func play_entity_voice(id:String,event:String)->bool:
 	if not is_instance_valid(entity_voice) or effects_volume_db<=-60:return false
 	if event not in ["encounter","physical","special","signature","guard","impact_light","impact_heavy","bind_reject","bind_success","observe","victory","defeat"]:return false
 	var path="res://assets/sfx/vox/"+id+"-"+event+".ogg"
-	var authored_vox=id in ["AWE-082","AWE-099","AWE-100"] and ResourceLoader.exists(path)
+	var authored_vox=id in ["AWE-082","AWE-099","AWE-100","AWE-089","AWE-090","AWE-130"] and ResourceLoader.exists(path)
 	if not authored_vox:
 		# ACOUSTICA source-derived voices; exact specimen identifiers only.
 		var category="recognition" if event in ["encounter","observe"] else "attack" if event in ["physical","special","signature"] else ""
@@ -2079,7 +2079,7 @@ func play_entity_voice(id:String,event:String)->bool:
 	entity_voice.set_meta("specimen",id);entity_voice.set_meta("event",event)
 	return true
 func voice_technique_event(name:String)->String:
-	if name in ["Mimetic Pulse","Borrowed Syllable","Dissonant Resolution","Late Arrival","Unfinished Sentence"]:return "signature"
+	if name in ["Mimetic Pulse","Borrowed Syllable","Dissonant Resolution","Late Arrival","Unfinished Sentence","Caption Trace","Delete the Caption","Standing Ovation"]:return "signature"
 	var move=state.data.moves.get(name,{})
 	if name=="Guard" or move.get("effect","")=="guard" or name=="Harmonic Shelter":return "guard"
 	return "physical" if move.get("kind","")=="physical" else "special" if int(move.get("power",0))>0 else ""

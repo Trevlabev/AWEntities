@@ -429,7 +429,7 @@
       "entries": [
         {
           "species": "AWE-081",
-          "weight": 65,
+          "weight": 55,
           "requires_ready_asset": true,
           "name": "Echolet",
           "asset_ready": true,
@@ -444,7 +444,7 @@
           "name": "Staticub",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 10
         },
         {
@@ -454,7 +454,7 @@
           "name": "Hushkit",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 11
         },
         {
@@ -478,6 +478,16 @@
           "status": "eligible",
           "level": 16,
           "requires_relay_closed": true
+        },
+        {
+          "species": "AWE-089",
+          "name": "Pagelet",
+          "requires_ready_asset": true,
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "weight": 45,
+          "level": 11,
+          "status": "eligible"
         }
       ]
     },
@@ -569,7 +579,7 @@
       "entries": [
         {
           "species": "AWE-081",
-          "weight": 50,
+          "weight": 55,
           "requires_ready_asset": true,
           "name": "Echolet",
           "asset_ready": true,
@@ -584,7 +594,7 @@
           "name": "Staticub",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 11
         },
         {
@@ -594,8 +604,18 @@
           "name": "Hushkit",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 12
+        },
+        {
+          "species": "AWE-089",
+          "name": "Pagelet",
+          "requires_ready_asset": true,
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "weight": 45,
+          "level": 11,
+          "status": "eligible"
         }
       ]
     },
@@ -608,7 +628,7 @@
       "entries": [
         {
           "species": "AWE-081",
-          "weight": 45,
+          "weight": 40,
           "requires_ready_asset": true,
           "name": "Echolet",
           "asset_ready": true,
@@ -623,7 +643,7 @@
           "name": "Hushkit",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 12
         },
         {
@@ -633,8 +653,28 @@
           "name": "Loopling",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 13
+        },
+        {
+          "species": "AWE-089",
+          "name": "Pagelet",
+          "requires_ready_asset": true,
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "weight": 50,
+          "level": 12,
+          "status": "eligible"
+        },
+        {
+          "species": "AWE-090",
+          "name": "Redactor",
+          "requires_ready_asset": true,
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "weight": 10,
+          "level": 14,
+          "status": "eligible"
         }
       ]
     },
@@ -652,12 +692,12 @@
           "name": "Channelit",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 13
         },
         {
           "species": "AWE-081",
-          "weight": 40,
+          "weight": 20,
           "requires_ready_asset": true,
           "name": "Echolet",
           "asset_ready": true,
@@ -672,7 +712,7 @@
           "name": "Loopling",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 14
         },
         {
@@ -685,6 +725,26 @@
           "status": "eligible",
           "level": 13,
           "requires_relay_closed": true
+        },
+        {
+          "species": "AWE-089",
+          "name": "Pagelet",
+          "requires_ready_asset": true,
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "weight": 35,
+          "level": 13,
+          "status": "eligible"
+        },
+        {
+          "species": "AWE-090",
+          "name": "Redactor",
+          "requires_ready_asset": true,
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "weight": 45,
+          "level": 14,
+          "status": "eligible"
         }
       ]
     },
@@ -702,7 +762,7 @@
           "name": "Channelit",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 14
         },
         {
@@ -712,12 +772,12 @@
           "name": "Interferret",
           "asset_ready": true,
           "phenomenon_ready": true,
-          "status": "eligible",
+          "status": "legacy",
           "level": 14
         },
         {
           "species": "AWE-081",
-          "weight": 35,
+          "weight": 30,
           "requires_ready_asset": true,
           "name": "Echolet",
           "asset_ready": true,
@@ -735,6 +795,26 @@
           "status": "eligible",
           "level": 16,
           "requires_relay_closed": true
+        },
+        {
+          "species": "AWE-090",
+          "name": "Redactor",
+          "requires_ready_asset": true,
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "weight": 60,
+          "level": 14,
+          "status": "eligible"
+        },
+        {
+          "species": "AWE-130",
+          "name": "The Applause",
+          "requires_ready_asset": true,
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "weight": 10,
+          "level": 15,
+          "status": "eligible"
         }
       ]
     }

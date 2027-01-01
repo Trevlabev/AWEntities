@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.172 Alpha / MEMETIC WITNESSES
+
+DEAD AIR receives three newly realized canonical species, native chapter-specific ecology, original painterly art, vocal behavior, signature techniques, a new evolution and discoverable dossiers. [Production qualification](production/0.172-MEMETIC-WITNESSES.md).
+
 # AWEntities: IRREGULAR — 0.171 Alpha / THE OCCUPANT
 
 Alder Basin receives its own two native entity families and three-form unique Threshold/Altered boss, with actual authored arena transformations, original art and research records. [Production qualification](production/0.171-THE-OCCUPANT.md).

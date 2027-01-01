@@ -51210,6 +51210,18 @@
           "label": "TEST / THE GROVE THAT REPLIES",
           "width": 42,
           "height": 42
+        },
+        {
+          "id": "wild-memetic-pagelet",
+          "kind": "wild",
+          "entity": "AWE-089",
+          "asset": "AWE-089-front",
+          "x": 16,
+          "y": 6,
+          "label": "PAGELET",
+          "width": 34,
+          "height": 34,
+          "created_with": "memetic-native"
         }
       ],
       "doors": [
@@ -57641,6 +57653,18 @@
           "asset": "alder-recovery-bag",
           "width": 17,
           "height": 15
+        },
+        {
+          "id": "wild-memetic-applause",
+          "kind": "wild",
+          "entity": "AWE-130",
+          "asset": "AWE-130-front",
+          "x": 26,
+          "y": 9,
+          "label": "THE APPLAUSE",
+          "width": 44,
+          "height": 44,
+          "created_with": "memetic-native"
         }
       ],
       "doors": [
@@ -66744,20 +66768,20 @@
       "family": "FAM-035",
       "affinity_draft": "Art",
       "concept": "Memory editing",
-      "classification": "TBD",
+      "classification": "Mnemonic palimpsest / juvenile",
       "demo": false,
       "affinities": [
         "Art"
       ],
-      "hp": 35,
-      "atk": 11,
-      "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "hp": 34,
+      "atk": 12,
+      "def": 10,
+      "sp": 17,
+      "res": 13,
+      "spd": 16,
       "stage": 0,
       "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "hint": "Observe the picture from a different angle. Its memory is not your own.",
       "proposedStats": null
     },
     "AWE-090": {
@@ -66767,21 +66791,21 @@
       "family": "FAM-035",
       "affinity_draft": "Art/Memetic",
       "concept": "Memory editing",
-      "classification": "TBD",
+      "classification": "Mnemonic palimpsest / mature",
       "demo": false,
       "affinities": [
         "Art",
         "Memetic"
       ],
-      "hp": 42,
+      "hp": 47,
       "atk": 14,
-      "def": 14,
-      "sp": 15,
-      "res": 14,
-      "spd": 12,
+      "def": 15,
+      "sp": 23,
+      "res": 20,
+      "spd": 18,
       "stage": 1,
       "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "hint": "Let it expose the frame of the memory before approaching.",
       "proposedStats": null
     },
     "AWE-091": {
@@ -67708,21 +67732,21 @@
       "family": "FAM-056",
       "affinity_draft": "Memetic/Art",
       "concept": "Invisible audience",
-      "classification": "TBD",
+      "classification": "Distributed spectator manifestation",
       "demo": false,
       "affinities": [
         "Memetic",
         "Art"
       ],
-      "hp": 35,
-      "atk": 11,
-      "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "hp": 46,
+      "atk": 13,
+      "def": 16,
+      "sp": 22,
+      "res": 18,
+      "spd": 12,
       "stage": 0,
       "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "hint": "Wait for the echo without providing an audience response.",
       "proposedStats": null
     },
     "AWE-131": {
@@ -68723,6 +68747,29 @@
       "pp": 6,
       "accuracy": 95,
       "effect": "anchor"
+    },
+    "Caption Trace": {
+      "type": "Art",
+      "kind": "special",
+      "power": 9,
+      "pp": 9,
+      "effect": "mark"
+    },
+    "Delete the Caption": {
+      "type": "Memetic",
+      "kind": "special",
+      "power": 13,
+      "pp": 7,
+      "accuracy": 95,
+      "effect": "consume_mark"
+    },
+    "Standing Ovation": {
+      "type": "Memetic",
+      "kind": "special",
+      "power": 14,
+      "pp": 7,
+      "accuracy": 95,
+      "effect": "deferred_hit"
     }
   },
   "starters": [
@@ -69982,28 +70029,31 @@
     "AWE-089": {
       "id": "AWE-089",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 34,
+      "maxHp": 34,
       "xp": 0,
       "moves": [
         "Ink Lash",
         "Strike",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Caption Trace"
       ],
       "pp": {}
     },
     "AWE-090": {
       "id": "AWE-090",
       "level": 5,
-      "hp": 42,
-      "maxHp": 42,
+      "hp": 47,
+      "maxHp": 47,
       "xp": 0,
       "moves": [
         "Ink Lash",
         "Strike",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Delete the Caption",
+        "Caption Trace"
       ],
       "pp": {}
     },
@@ -70556,14 +70606,15 @@
     "AWE-130": {
       "id": "AWE-130",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 46,
+      "maxHp": 46,
       "xp": 0,
       "moves": [
         "Pulse",
         "Strike",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Standing Ovation"
       ],
       "pp": {}
     },
@@ -71492,14 +71543,14 @@
       "effect": "first"
     },
     "AWE-089": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
+      "name": "First Impression",
+      "description": "The first incoming attack is cushioned by the remembered image.",
       "effect": "first"
     },
     "AWE-090": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Editorial Memory",
+      "description": "Repeating an attack increases its damage.",
+      "effect": "repeat"
     },
     "AWE-091": {
       "name": "Adaptation",
@@ -71717,9 +71768,9 @@
       "effect": "resist"
     },
     "AWE-130": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Audience Feedback",
+      "description": "Repeating an attack increases its damage.",
+      "effect": "repeat"
     },
     "AWE-131": {
       "name": "Adaptation",

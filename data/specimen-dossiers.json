@@ -3596,13 +3596,19 @@
       ],
       "family": "FAM-035",
       "stage": 0,
-      "classification": "TBD",
+      "classification": "Mnemonic palimpsest / juvenile",
       "passages": [
         {
           "heading": "Preliminary summary",
-          "text": "Pagelet is indexed under Art research. The current registry identifies the associated phenomenon as memory editing. A formal classification has not yet been assigned.",
+          "text": "Pagelet unfolds a blank membrane. Three remembered figures move across it, then one vanishes as it turns toward you. Directorate provisional field classification: Mnemonic palimpsest / juvenile.",
           "unlock": "recovered",
           "provenance": "registry paraphrase"
+        },
+        {
+          "heading": "Independent field reading",
+          "text": "The memory changes with the orientation of the membrane; the original recording remains intact.",
+          "unlock": "recovered",
+          "provenance": "DEAD AIR chapter field study"
         },
         {
           "heading": "Research proposal",
@@ -3612,7 +3618,7 @@
         },
         {
           "heading": "Restricted field assessment",
-          "text": "No specimen-specific binding procedure is established in this registry. Observe before proposing a handling protocol.",
+          "text": "Caption Trace marks a remembered target. Pagelet develops into Redactor at level 14.",
           "unlock": "registered",
           "provenance": "registry hint"
         },
@@ -3623,7 +3629,7 @@
           "provenance": "registry family membership; not evolution guarantee"
         }
       ],
-      "art_path": null,
+      "art_path": "res://assets/sprites/AWE-089-front.png",
       "actual_candidate_maps": []
     },
     "AWE-090": {
@@ -3635,13 +3641,19 @@
       ],
       "family": "FAM-035",
       "stage": 1,
-      "classification": "TBD",
+      "classification": "Mnemonic palimpsest / mature",
       "passages": [
         {
           "heading": "Preliminary summary",
-          "text": "Redactor is indexed under Art, Memetic research. The current registry identifies the associated phenomenon as memory editing. A formal classification has not yet been assigned.",
+          "text": "Redactor hangs open like a recording booth. It removes syllables from its own call, leaving an audible gap. Directorate provisional field classification: Mnemonic palimpsest / mature.",
           "unlock": "recovered",
           "provenance": "registry paraphrase"
+        },
+        {
+          "heading": "Independent field reading",
+          "text": "Missing syllables remain on a disconnected recording. A separate copy resists the editorial effect.",
+          "unlock": "recovered",
+          "provenance": "DEAD AIR chapter field study"
         },
         {
           "heading": "Research proposal",
@@ -3651,7 +3663,7 @@
         },
         {
           "heading": "Restricted field assessment",
-          "text": "No specimen-specific binding procedure is established in this registry. Observe before proposing a handling protocol.",
+          "text": "Delete the Caption exploits a marked target. Preserve the original specimen identity during the transition.",
           "unlock": "registered",
           "provenance": "registry hint"
         },
@@ -3662,7 +3674,7 @@
           "provenance": "registry family membership; not evolution guarantee"
         }
       ],
-      "art_path": null,
+      "art_path": "res://assets/sprites/AWE-090-front.png",
       "actual_candidate_maps": []
     },
     "AWE-091": {
@@ -5211,13 +5223,19 @@
       ],
       "family": "FAM-056",
       "stage": 0,
-      "classification": "TBD",
+      "classification": "Distributed spectator manifestation",
       "passages": [
         {
           "heading": "Preliminary summary",
-          "text": "The Applause is indexed under Memetic, Art research. The current registry identifies the associated phenomenon as invisible audience. A formal classification has not yet been assigned.",
+          "text": "The cupped organs open in succession. Applause rings out from empty benches, then the creature waits in silence. Directorate provisional field classification: Distributed spectator manifestation.",
           "unlock": "recovered",
           "provenance": "registry paraphrase"
+        },
+        {
+          "heading": "Independent field reading",
+          "text": "The response precedes its audience. Silence interrupts the feedback cycle, but does not silence the original witnesses.",
+          "unlock": "recovered",
+          "provenance": "DEAD AIR chapter field study"
         },
         {
           "heading": "Research proposal",
@@ -5227,7 +5245,7 @@
         },
         {
           "heading": "Restricted field assessment",
-          "text": "No specimen-specific binding procedure is established in this registry. Observe before proposing a handling protocol.",
+          "text": "Standing Ovation sends a delayed response after the initial impact. The isolated audience can be bound through ordinary field containment.",
           "unlock": "registered",
           "provenance": "registry hint"
         },
@@ -5238,7 +5256,7 @@
           "provenance": "registry family membership; not evolution guarantee"
         }
       ],
-      "art_path": null,
+      "art_path": "res://assets/sprites/AWE-130-front.png",
       "actual_candidate_maps": []
     },
     "AWE-131": {
@@ -6510,6 +6528,29 @@
       ],
       "source_anchor": "alder-habitat-log",
       "provenance": "Old orchard field ledger"
+    },
+    {
+      "id": "research-packet-memetic-palimpsest",
+      "map": "relay_archive",
+      "x": 10,
+      "y": 8,
+      "specimens": [
+        "AWE-089",
+        "AWE-090"
+      ],
+      "source_anchor": "chapter2-voice-archive-a",
+      "provenance": "Original reel filing table"
+    },
+    {
+      "id": "research-packet-memetic-audience",
+      "map": "relay_assembly",
+      "x": 16,
+      "y": 6,
+      "specimens": [
+        "AWE-130"
+      ],
+      "source_anchor": "chapter2-voice-assembly-a",
+      "provenance": "Audience witness bench"
     }
   ]
 }
