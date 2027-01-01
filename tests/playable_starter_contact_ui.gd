@@ -4,6 +4,14 @@ func ck(v:bool,m:String):
  if v:print("PASS "+m)
  else:fails+=1;push_error("FAIL "+m)
 func _initialize():call_deferred("run")
+func physical(g,part:String):
+ var w=g.layer.get_node_or_null("PhysicalStarterInstrument")
+ ck(w!=null and w.ready_model and w.available.has(part),"actual spatial component "+part)
+ if w==null:return
+ var at=w.part_point(part)
+ for down in [true,false]:
+  var e=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.pressed=down;e.position=at;w._gui_input(e)
+ await process_frame
 func run():
  var g=load("res://scenes/Main.tscn").instantiate();root.add_child(g);await process_frame;g.start_case()
  g.state.visit("lab");g.state.g.x=10;g.state.g.y=5;g.load_map()
@@ -12,15 +20,12 @@ func run():
  ck(b!=null,"actual first-contact control")
  if b:
   b.pressed.emit();await process_frame
-  var gesture=g.layer.get_node_or_null("StarterGesture_trace") as Button
-  ck(gesture!=null,"distinct Patterned gesture in actual UI")
-  if gesture:
-   gesture.pressed.emit();await process_frame
-   ck(g.layer.name=="StarterExperiment" and not g.state.g.observations.has("starter-contact-AWE-004-trace"),"selecting gesture does not bypass interaction")
-   for i in range(5):
-    var node=g.layer.get_node_or_null("TrialNode_"+str(i)) as Button
-    ck(node!=null,"actual spatial target "+str(i))
-    if node:node.pressed.emit();await process_frame
+  var instrument=g.layer.get_node_or_null("PhysicalStarterInstrument")
+  ck(instrument!=null and instrument.ready_model,"distinct physical Patterned spiral in actual UI")
+  if instrument:
+   await physical(g,"ST_Node0")
+   ck(g.layer.name=="StarterExperiment" and not g.state.g.observations.has("starter-contact-AWE-004-trace"),"touching spiral to choose does not bypass interaction")
+   for i in range(5):await physical(g,"ST_Node"+str(i))
    ck(g.state.g.observations.has("starter-contact-AWE-004-trace") and g.state.g.party.is_empty(),"actual gesture observes, does not bind")
    var back=g.layer.find_children("*","Button",true,false).filter(func(n):return n.text=="BACK TO PARTNER")[0]
    back.pressed.emit();await process_frame

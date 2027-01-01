@@ -426,7 +426,7 @@ func show_title():
 	morrow_visual.reset()
 	stop_soundtrack_preview()
 	if state.conduit!=null:state.conduit.pause()
-	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
+	state.cancel_starter_experiment()
 	if is_instance_valid(ambience):ambience.stop();ambience_key=""
 	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;running=false;modal=false;clear(world);clear(hud);clear(layer);clear(battle_layer);clear(title_layer)
 	world=null;hud=null;layer=null;battle_layer=null;title_layer=null;loc=null;hint=null;log_line=null;action_button=null;party_button=null
@@ -2267,9 +2267,16 @@ func _process(delta):
 		DirectorateStaff.animate(world.get_node("Objects"),state,world_time,reduced_scene_motion)
 	if is_instance_valid(layer) and layer.name=="StarterExperiment" and state.starter_trial.get("choice","") in ["listen","wait"]:
 		var id=str(state.starter_trial.id)
+		var about_to_finish=float(state.starter_trial.elapsed)+minf(delta,.15)>=2.4
+		var before=state.g.duplicate(true) if about_to_finish else {}
+		var message=state.last_message
 		var result=state.starter_experiment_tick(delta)
 		if result.get("complete",false):
-			state.save_case();show_starter_contact(id)
+			if state.save_case():show_starter_contact(id)
+			else:
+				if not before.is_empty():state.g=before
+				state.last_message=message;state.cancel_starter_experiment()
+				show_panel("RECORD NOT SAVED","First contact was not recorded. You may retry without losing a partner or resource.",[["RETURN",func():show_starter_contact(id)]])
 		else:refresh_starter_experiment()
 
 	if running and not modal and not busy and not field_transitioning and state.g.battle==null and interference_active_id.is_empty() and not state.g.interference.pending.is_empty():
@@ -2578,16 +2585,7 @@ func do_step(d:Vector2i):
 			if reroute.is_empty():queue.clear();wanted_point={}
 			else:queue=reroute.steps;wanted_point=reroute.point
 	if int(state.g.annexProgress)!=prev_progress or int(state.g.ecology.serial)!=prev_spawn or movement_unwritten>=8:flush_movement()
-var starter_trace_drag=false
-var starter_trace_last=""
 var chapter2_reveal_finish:Callable
-func trace_node_at(pos:Vector2)->String:
-	if not is_instance_valid(layer) or layer.name!="StarterExperiment":return ""
-	for item in layer.find_children("*","Button",true,false):
-		if not item.has_meta("trace_node"):continue
-		var local=item.get_global_transform_with_canvas().affine_inverse()*pos
-		if Rect2(Vector2.ZERO,item.size).has_point(local):return str(item.get_meta("trace_node"))
-	return ""
 func _input(event:InputEvent):
 	if is_instance_valid(cast_intro_layer):
 		if (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_SPACE,KEY_ENTER,KEY_E]) or (event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]):
@@ -2607,24 +2605,6 @@ func _input(event:InputEvent):
 		# Pointer/touch is reserved for the accessible Skip control.
 		if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
 			get_viewport().set_input_as_handled();return
-	# Pointer tracing and discrete focused node presses share the same procedure.
-	if is_instance_valid(layer) and layer.name=="StarterExperiment" and state.starter_trial.get("choice","")=="trace":
-		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				var id=trace_node_at(event.position)
-				if not id.is_empty():
-					starter_trace_drag=true;starter_trace_last=id
-					get_viewport().set_input_as_handled();starter_experiment_action(id);return
-			elif starter_trace_drag:
-				starter_trace_drag=false;starter_trace_last="";get_viewport().set_input_as_handled();return
-		elif event is InputEventMouseMotion and starter_trace_drag:
-			if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				starter_trace_drag=false;starter_trace_last=""
-			else:
-				var id=trace_node_at(event.position)
-				if not id.is_empty() and id!=starter_trace_last:
-					starter_trace_last=id;starter_experiment_action(id)
-				get_viewport().set_input_as_handled();return
 	if running and not modal and not battle_animating and not field_transitioning and state.g.battle==null:
 		var direction=InputBindings.move_from_event(event)
 		if direction!=Vector2i.ZERO:buffered_step=direction
@@ -3705,87 +3685,95 @@ func show_compatibility_dossier(id:String):
 	var bind=button("BIND WITHOUT MEETING" if first_contact else "BIND PARTNER",Vector2(19,251),Vector2(260,24),func():
 		commit_initial_partner(id));bind.name="DirectBindStarter";bind.set_meta("preferred_focus",not first_contact);layer.add_child(bind)
 	layer.add_child(button("NOT YET",Vector2(289,251),Vector2(172,24),close_panel))
+# The first-contact ritual is a physical lab instrument alongside the
+# canonical partner illustration. Separate voluntary binding remains native.
+func starter_contact_instrument(id:String,choice:String,model:Dictionary)->Control:
+	var instrument=preload("res://scripts/LiveStarterInstrument.gd").new()
+	instrument.name="PhysicalStarterInstrument";instrument.position=Vector2(151,43);instrument.size=Vector2(312,172)
+	instrument.configure(id,choice,model,reduced_scene_motion);layer.add_child(instrument)
+	return instrument
+func starter_exhibit(id:String,hue:Color):
+	rect(layer,Vector2(17,43),Vector2(130,172),Color("#162a2c"))
+	var field=ManifestationBackdrop.new();field.position=Vector2(17,43);field.size=Vector2(130,172);field.clip_contents=true;field.configure(str(state.data.entities[id].affinities[0]),4.0);layer.add_child(field)
+	if reduced_scene_motion:field.settle()
+	var subject=image(layer,texture(id+"-front"),Vector2(19,51),Vector2(126,151))
+	subject.name="TrialSpecimen";subject.pivot_offset=subject.size*.5;subject.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 func show_starter_contact(id:String):
-	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
+	state.cancel_starter_experiment()
 	var contact=state.starter_contact_details(id)
 	if contact.is_empty():show_compatibility_dossier(id);return
 	modal=true;new_layer();layer.name="StarterContact"
-	bureau_surface(layer,Vector2(12,12),Vector2(456,264),affinity_tint(contact.affinity),34)
-	layer.add_child(label("MEET "+data_name(id).to_upper(),Vector2(24,20),Vector2(432,22),18,PAPER))
-	var field=ManifestationBackdrop.new();field.position=Vector2(24,52);field.size=Vector2(192,177);field.clip_contents=true;field.configure(contact.affinity,4.0);layer.add_child(field)
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),affinity_tint(contact.affinity),34)
+	layer.add_child(label("MEET "+data_name(id).to_upper()+"  /  VOLUNTARY FIRST CONTACT",Vector2(19,13),Vector2(440,21),12,PAPER))
+	if contact.choice.is_empty():
+		starter_exhibit(id,affinity_tint(contact.affinity))
+		var instrument=starter_contact_instrument(id,"",{})
+		var prompts={"AWE-001":"Touch either diaphragm to answer; use the quiet lever to let the smaller voice finish.","AWE-004":"Trace the glass spiral, or touch the stillness lever and watch its spindle.","AWE-007":"Grip the rotating reflector or move the observer carriage. Each is an independent way to meet Facet."}
+		var readout=label(str(prompts[id]),Vector2(20,219),Vector2(438,30),10,PAPER)
+		readout.name="StarterInstrumentCue";readout.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(readout)
+		instrument.chosen.connect(func(choice):
+			if not is_instance_valid(layer) or layer.get_node_or_null("PhysicalStarterInstrument")!=instrument:return
+			var result=state.begin_starter_experiment(id,choice)
+			if result.ok:show_starter_experiment(id,choice))
+		instrument.exit_requested.connect(func():show_compatibility_dossier(id))
+		layer.add_child(button("BACK TO PARTNER",Vector2(20,252),Vector2(438,23),func():show_compatibility_dossier(id)))
+		return
+	# Committed contact reads as a relationship, not another experiment menu.
+	var field=ManifestationBackdrop.new();field.position=Vector2(24,48);field.size=Vector2(192,178);field.clip_contents=true;field.configure(contact.affinity,4.0);layer.add_child(field)
 	if reduced_scene_motion:field.settle()
-	if not contact.choice.is_empty():
-		var response=load("res://scripts/StarterContactResponse.gd").new();response.position=Vector2(24,52);response.size=Vector2(192,177);response.configure(contact.choice,affinity_tint(contact.affinity),reduced_scene_motion);layer.add_child(response)
-	var subject=image(layer,texture(id+"-front"),Vector2(30,64),Vector2(180,158));subject.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;subject.pivot_offset=subject.size*.5
-	var description=label(contact.prompt if contact.choice.is_empty() else contact.options[contact.choice].text,Vector2(230,59),Vector2(216,95),13,PAPER);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(description)
-	if contact.choice.is_empty():
-		var idx=0
-		for key in contact.options:
-			var choice=str(key);var b=button(contact.options[key].label,Vector2(230,168+idx*34),Vector2(214,29),func():
-				var r=state.begin_starter_experiment(id,choice)
-				if r.ok:show_starter_experiment(id,choice))
-			b.name="StarterGesture_"+choice;layer.add_child(b);idx+=1
-	else:
-		layer.add_child(label("FIRST CONTACT RECORDED",Vector2(230,190),Vector2(216,24),11,GOLD))
-		if not reduced_scene_motion:
-			var motion=subject.create_tween()
-			match contact.affinity:
-				"Memetic":motion.tween_property(subject,"scale",Vector2(1.05,.95),.24);motion.tween_property(subject,"scale",Vector2(.97,1.04),.23);motion.tween_property(subject,"scale",Vector2.ONE,.3)
-				"Patterned":motion.tween_property(subject,"rotation",.09,.2);motion.tween_property(subject,"rotation",-.09,.38);motion.tween_property(subject,"rotation",0.0,.2)
-				"Astral":motion.tween_property(subject,"position:x",subject.position.x+13,.3);motion.tween_property(subject,"position:x",subject.position.x,.4)
-	if contact.choice.is_empty():
-		layer.add_child(button("BACK TO PARTNER",Vector2(24,241),Vector2(432,23),func():show_compatibility_dossier(id)))
-	else:
-		var bind=button("BIND PARTNER",Vector2(24,241),Vector2(208,23),func():
-			commit_initial_partner(id));bind.name="BindAfterContact";layer.add_child(bind)
-		var back=button("BACK TO PARTNER",Vector2(244,241),Vector2(212,23),func():show_compatibility_dossier(id));back.set_meta("preferred_focus",true);layer.add_child(back)
+	var response=load("res://scripts/StarterContactResponse.gd").new();response.position=Vector2(24,48);response.size=Vector2(192,178);response.configure(contact.choice,affinity_tint(contact.affinity),reduced_scene_motion);layer.add_child(response)
+	var subject=image(layer,texture(id+"-front"),Vector2(31,57),Vector2(177,161));subject.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;subject.pivot_offset=subject.size*.5
+	var description=label(contact.options[contact.choice].text,Vector2(229,58),Vector2(225,116),13,PAPER);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(description)
+	layer.add_child(label("FIRST CONTACT RECORDED",Vector2(229,191),Vector2(222,22),11,GOLD))
+	if not reduced_scene_motion:
+		var motion=subject.create_tween()
+		match contact.affinity:
+			"Memetic":motion.tween_property(subject,"scale",Vector2(1.05,.95),.24);motion.tween_property(subject,"scale",Vector2(.97,1.04),.23);motion.tween_property(subject,"scale",Vector2.ONE,.3)
+			"Patterned":motion.tween_property(subject,"rotation",.09,.2);motion.tween_property(subject,"rotation",-.09,.38);motion.tween_property(subject,"rotation",0.0,.2)
+			"Astral":motion.tween_property(subject,"position:x",subject.position.x+13,.3);motion.tween_property(subject,"position:x",subject.position.x,.4)
+	var bind=button("BIND PARTNER",Vector2(24,244),Vector2(208,24),func():commit_initial_partner(id));bind.name="BindAfterContact";layer.add_child(bind)
+	var back=button("BACK TO PARTNER",Vector2(244,244),Vector2(212,24),func():show_compatibility_dossier(id));back.set_meta("preferred_focus",true);layer.add_child(back)
 func starter_experiment_action(input_id:String):
 	if not is_instance_valid(layer) or layer.name!="StarterExperiment" or state.starter_trial.is_empty():return
-	var id=str(state.starter_trial.id)
+	var id=str(state.starter_trial.id);var before=state.g.duplicate(true);var message=state.last_message
 	var result=state.starter_experiment_input(input_id)
 	if result.get("complete",false):
-		state.save_case();play_action_effect("field-scan");show_starter_contact(id)
+		if not state.save_case():
+			state.g=before;state.last_message=message;state.cancel_starter_experiment()
+			show_panel("RECORD NOT SAVED","First contact was not recorded. You may retry without losing a partner or resource.",[["RETURN",func():show_starter_contact(id)]]);return
+		play_action_effect("field-scan");show_starter_contact(id)
 	elif result.get("ok",false):refresh_starter_experiment()
 func refresh_starter_experiment():
 	if not is_instance_valid(layer) or layer.name!="StarterExperiment" or state.starter_trial.is_empty():return
 	var d=state.starter_trial_details()
-	var field=layer.get_node_or_null("TrialGeometry")
+	var field=layer.get_node_or_null("PhysicalStarterInstrument")
 	if is_instance_valid(field):field.update_model(d)
 	var line=layer.get_node_or_null("TrialFeedback") as Label
 	if is_instance_valid(line):
-		var caption={"trace":"Trace each numbered mark. Click or drag; no time limit.","echo":"Echo the visible pattern: 2 / 1 / 2.","reflect":"Match the marked reflector tip, then align.","angle":"Move until both silhouettes meet, then inspect.","listen":"Stay quiet. Let the smaller voice answer.","wait":"Stay still. Let the shell make its own pattern."}[d.choice]
+		var caption={"trace":"Trace from the first engraved mark along the physical spiral. Touch or drag the brass contacts.","echo":"Observe the returning rhythm: right · left · right. Answer on the two real diaphragms.","reflect":"Grip and turn the actual reflector until its blade meets the fixed teal witness. Press the brass TEST contact.","angle":"Drag the observer carriage along its three detents to the far aperture. Press the brass TEST contact.","listen":"Stay quiet. Let the smaller voice answer in its own rhythm.","wait":"Stay still. Let the spindle make its own pattern."}[d.choice]
 		line.text=str(d.feedback) if not str(d.feedback).is_empty() else caption
 		if d.choice in ["listen","wait"]:line.text=caption+"  "+str(roundi(100.0*float(d.elapsed)/2.4))+"%"
 	var creature=layer.get_node_or_null("TrialSpecimen")
-	if is_instance_valid(creature):
+	if is_instance_valid(creature) and not reduced_scene_motion:
 		match str(d.choice):
 			"echo":creature.scale=Vector2(1.0+.025*int(d.progress),1.0)
-			"trace":creature.rotation=float(d.progress)*.045 if not reduced_scene_motion else 0.0
-			"reflect":creature.rotation=float(d.index)*PI/32.0 if not reduced_scene_motion else 0.0
-			"angle":creature.position.x=25+int(d.index)*7 if not reduced_scene_motion else 25
+			"trace":creature.rotation=float(d.progress)*.045
+			"reflect":creature.rotation=float(d.index)*PI/32.0
+			"angle":creature.position.x=19+int(d.index)*5
 func show_starter_experiment(id:String,choice:String):
 	var contact=state.starter_contact_details(id)
 	if state.starter_trial.is_empty():show_starter_contact(id);return
 	modal=true;new_layer();layer.name="StarterExperiment"
 	var hue=affinity_tint(contact.affinity)
-	bureau_surface(layer,Vector2(12,12),Vector2(456,264),hue,34)
-	layer.add_child(label(data_name(id).to_upper()+" / "+str(contact.options[choice].label),Vector2(24,20),Vector2(432,22),17,PAPER))
-	rect(layer,Vector2(24,54),Vector2(168,168),Color("#1c3037"))
-	var subject=image(layer,texture(id+"-front"),Vector2(25,62),Vector2(165,155));subject.name="TrialSpecimen";subject.pivot_offset=subject.size*.5;subject.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var field=load("res://scripts/StarterExperimentField.gd").new();field.name="TrialGeometry";field.position=Vector2(211,54);field.size=Vector2(232,130);field.configure(state.starter_trial_details(),hue,reduced_scene_motion);layer.add_child(field)
-	var line=label("",Vector2(211,187),Vector2(232,52),11,PAPER);line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;line.name="TrialFeedback";layer.add_child(line)
-	if choice=="trace":
-		for i in range(field.TRACE.size()):
-			var node_id="node_"+str(i);var b=button(str(i+1),field.position+field.TRACE[i]-Vector2(12,12),Vector2(24,24),func():starter_experiment_action(node_id));b.name="TrialNode_"+str(i);b.set_meta("trace_node",node_id);b.set_meta("preferred_focus",i==0);layer.add_child(b)
-	elif choice=="echo":
-		for i in range(2):
-			var code="tap_left" if i==0 else "tap_right";var b=button(str(i+1),field.position+field.WAVE[i]-Vector2(19,15),Vector2(38,30),func():starter_experiment_action(code));b.name="TrialEcho_"+str(i);b.set_meta("preferred_focus",i==1);layer.add_child(b)
-	elif choice in ["reflect","angle"]:
-		var controls=[["TURN LEFT" if choice=="reflect" else "STEP LEFT","rotate_left" if choice=="reflect" else "step_left"],["TURN RIGHT" if choice=="reflect" else "STEP RIGHT","rotate_right" if choice=="reflect" else "step_right"],["ALIGN" if choice=="reflect" else "INSPECT","align" if choice=="reflect" else "inspect"]]
-		for i in range(3):
-			var action_id=str(controls[i][1]);var b=button(str(controls[i][0]),Vector2(210+i*79,213),Vector2(76,24),func():starter_experiment_action(action_id));b.name="TrialAction_"+action_id;b.set_meta("preferred_focus",i==1);layer.add_child(b)
-		line.position.y=184;line.size.y=29
-	layer.add_child(button("RETURN WITHOUT RECORDING",Vector2(24,245),Vector2(432,20),func():show_starter_contact(id)))
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),hue,34)
+	layer.add_child(label(data_name(id).to_upper()+" / "+str(contact.options[choice].label),Vector2(19,13),Vector2(440,21),13,PAPER))
+	starter_exhibit(id,hue)
+	var instrument=starter_contact_instrument(id,choice,state.starter_trial_details())
+	instrument.operated.connect(func(action):
+		if is_instance_valid(layer) and layer.get_node_or_null("PhysicalStarterInstrument")==instrument:starter_experiment_action(action))
+	instrument.exit_requested.connect(func():show_starter_contact(id))
+	var line=label("",Vector2(20,219),Vector2(438,30),10,PAPER);line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;line.name="TrialFeedback";layer.add_child(line)
+	layer.add_child(button("RETURN WITHOUT RECORDING",Vector2(20,252),Vector2(438,23),func():show_starter_contact(id)))
 	refresh_starter_experiment()
 func commit_initial_partner(id:String):
 	if not state.g.party.is_empty() or is_instance_valid(boss_reveal):return
@@ -3996,6 +3984,9 @@ func focus_layer(panel:Control):
 		if is_instance_valid(live):live.grab_focus();return
 		var witness_table=panel.get_node_or_null("WitnessReadingTable")
 		if is_instance_valid(witness_table):witness_table.grab_focus();return
+	if panel.name in ["StarterContact","StarterExperiment"]:
+		var contact=panel.get_node_or_null("PhysicalStarterInstrument")
+		if is_instance_valid(contact):contact.grab_focus();return
 	if panel.name=="LiveRouteInstrument":
 		var route=panel.get_node_or_null("PhysicalRoute")
 		if is_instance_valid(route):route.grab_focus();return
@@ -4527,7 +4518,7 @@ func close_panel():
 	set_recorded_training_hold(false)
 	clear_personhood_guest()
 	if is_instance_valid(recording_silence_timer):recording_silence_timer.stop();recording_silence_timer=null
-	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
+	state.cancel_starter_experiment()
 	clear_portable_overlay()
 	if battle_animating or bond_animating or state.elevator_in_transit():return
 	if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()

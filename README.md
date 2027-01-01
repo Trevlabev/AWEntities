@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.183 Alpha / FIRST CONTACT
+
+First contact with Whisplet, Motif and Facet now uses rendered mechanical Compatibility Lab instruments. All six voluntary paths are physical: echo the diaphragms, observe independent silence, trace the etched glass, watch the stillness spindle, rotate the actual reflector, or slide the optical observer. No numbered on-screen ritual buttons or schematic answer chart. Native first-contact evidence, optional direct binding, identity, accessibility and existing saves are preserved.
+
 # AWEntities: IRREGULAR — 0.182 Alpha / THE TURNED GRAIN
 
 Alder Basin receives Knurl and Möbiform, the canonical Paradox/Threshold family of contradictory interior/exterior boundaries. Their original painterly front and rear portraits, distinct battle performances, field study, native ecology, progression and physical-ledger dossiers are realized together. The Old Orchard has a dedicated resident population; earlier road/motel ecology remains archival only.
