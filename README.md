@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.184 Alpha / INDEPENDENT ANGLES
+
+Phantaxis’s peaceful intervention now uses an articulated physical optical witness and separately seated origin/destination records. Slide the actual lens to see the reflected image move independently; press the record contact only when the stable source is observed. Preserve both position marks in the existing physical Tribunal instrument before the guardian withdraws. Canonical battle alternative, native receipts, rewards and save state are unchanged.
+
 # AWEntities: IRREGULAR — 0.183 Alpha / FIRST CONTACT
 
 First contact with Whisplet, Motif and Facet now uses rendered mechanical Compatibility Lab instruments. All six voluntary paths are physical: echo the diaphragms, observe independent silence, trace the etched glass, watch the stillness spindle, rotate the actual reflector, or slide the optical observer. No numbered on-screen ritual buttons or schematic answer chart. Native first-contact evidence, optional direct binding, identity, accessibility and existing saves are preserved.

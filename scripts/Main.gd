@@ -3268,12 +3268,28 @@ func show_astral_puzzle(kind:String,feedback:String="",draft:Array=[]):
 	if kind in ["archive","gallery","tribunal"]:
 		show_live_route_instrument(kind,d,feedback,draft);return
 	if kind!="guardian":return
+	show_live_phantaxis_puzzle(d,feedback,draft)
+func show_live_phantaxis_puzzle(d:Dictionary,feedback:String="",draft:Array=[]):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AstralPuzzle"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,35)
-	var workbench=preload("res://scripts/PhantaxisWitnessWorkbench.gd").new()
-	workbench.configure(self,layer,d,state.g.astralTopology.guardian_steps.size(),feedback,func(choice):commit_astral_puzzle(kind,choice))
-	layer.add_child(workbench)
-	layer.add_child(button("LEAVE",Vector2(20,249),Vector2(126,23),close_panel))
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	var phase=int(state.g.astralTopology.guardian_steps.size())
+	layer.add_child(label("PHANTAXIS / INDEPENDENT WITNESSES",Vector2(14,10),Vector2(452,20),13,GOLD))
+	if phase==0:
+		var w=preload("res://scripts/LivePhantaxisOptics.gd").new()
+		w.name="LivePhantaxisOptics";w.position=Vector2(9,33);w.size=Vector2(462,201);w.configure(draft,reduced_scene_motion);layer.add_child(w)
+		var cue=label(feedback if not feedback.is_empty() else w.CUE,Vector2(14,238),Vector2(345,40),9,PAPER);cue.name="PhantaxisWitnessReadout";cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(cue)
+		w.reading_changed.connect(func(t):if is_instance_valid(cue):cue.text=t)
+		w.operated.connect(func(choice,local_draft):if is_instance_valid(layer) and layer.get_node_or_null("LivePhantaxisOptics")==w:commit_astral_puzzle("guardian",choice,local_draft))
+		w.exit_requested.connect(close_panel)
+	else:
+		var w=preload("res://scripts/LiveRouteInstrument.gd").new()
+		w.name="PhysicalGuardianRecords";w.position=Vector2(9,33);w.size=Vector2(462,201);w.configure("tribunal",draft,reduced_scene_motion);layer.add_child(w)
+		var cue=label(feedback if not feedback.is_empty() else "Seat both independent position marks. Do not erase either address as the aperture closes. Press the witness lens.",Vector2(14,238),Vector2(345,40),9,PAPER);cue.name="PhantaxisWitnessReadout";cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(cue)
+		w.draft_changed.connect(func(t):if is_instance_valid(cue):cue.text=t)
+		w.operated.connect(func(choice,local_draft):if is_instance_valid(layer) and layer.get_node_or_null("PhysicalGuardianRecords")==w:commit_astral_puzzle("guardian","relation" if choice=="both" else "erase",local_draft))
+		w.exit_requested.connect(close_panel)
+	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),close_panel);leave.name="PhysicalGuardianExit";layer.add_child(leave)
+	refresh_music()
 func commit_astral_puzzle(kind:String,choice:String,draft:Array=[]):
 	var snapshot=state.g.duplicate(true);var r=state.astral_puzzle_action(kind,choice)
 	if not r.get("ok",false):play_coherence_sound("file_reject","",true);show_astral_puzzle(kind,str(r.get("message","The observation is not available.")),draft);return

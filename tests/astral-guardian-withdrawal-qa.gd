@@ -34,6 +34,12 @@ func check_departed(app,tag:String):
  ck(not s.point_available("tribunal-guardian") and s.interact("tribunal-guardian").is_empty(),"resolved guardian cannot be re-engaged "+tag)
  ck(s.point_at(Vector2i(18,6)).is_empty(),"no invisible guardian interaction blocking center "+tag)
  ck(s.g.astralTopology.tribunal=="both","both independent position records retained "+tag)
+func press(w,p:Vector2,down:bool):
+ var e=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.position=p;e.pressed=down;w._gui_input(e)
+func drag(w,i:int,t:Vector2):
+ var p=w.point_for(i);press(w,p,true);var e=InputEventMouseMotion.new();e.position=t;w._gui_input(e);press(w,t,false)
+func tap(w,i:int):
+ var p=w.point_for(i);press(w,p,true);press(w,p,false)
 func _initialize():call_deferred("run")
 func run():
  var app=load("res://scenes/Main.tscn").instantiate();root.add_child(app);await process_frame
@@ -41,25 +47,24 @@ func run():
  for starter in ["AWE-001","AWE-004","AWE-007"]:
   for method in ["peaceful","combat"]:
    ck(s.load_case("user://return-tribunal-guardian-"+starter+".json"),"real earned guardian fixture "+starter+" "+method)
-   app.start_case();await process_frame
+   app.reduced_scene_motion=true;app.start_case();await process_frame
    var obj=app.world.get_node("Objects/Point_tribunal-guardian")
    ck(obj.visible and s.point_available("tribunal-guardian"),"guardian visible when actually admitted")
    if method=="peaceful":
     app.show_astral_puzzle("guardian");await process_frame
-    var pick=app.layer.get_node_or_null("AstralPuzzleChoice1")
-    var confirm=app.layer.get_node_or_null("PhantaxisReadingConfirm")
-    ck(pick!=null and confirm!=null and confirm.disabled,"native visual witness workbench")
-    if pick==null or confirm==null:quit(1);return
-    pick.pressed.emit();await process_frame
-    ck(s.g.astralTopology.guardian_steps.is_empty() and not confirm.disabled,"visual preview preserves native evidence")
-    confirm.pressed.emit();await process_frame
+    var lens=app.layer.get_node_or_null("LivePhantaxisOptics")
+    ck(lens!=null and lens.ready_model and app.layer.get_node_or_null("PhantaxisReadingConfirm")==null,"native optical witness instrument, not legacy cards")
+    if lens==null:quit(1);return
+    drag(lens,0,lens.detent_point(1));await process_frame
+    ck(s.g.astralTopology.guardian_steps.is_empty(),"independent lens movement preserves native evidence")
+    tap(lens,1);await create_timer(.18).timeout
     ck(s.g.astralTopology.guardian_steps==["reflection"] and s.point_available("tribunal-guardian"),"first actual measurement does not resolve encounter")
-    pick=app.layer.get_node_or_null("AstralPuzzleChoice0");confirm=app.layer.get_node_or_null("PhantaxisReadingConfirm")
-    ck(pick!=null and confirm!=null and confirm.disabled,"second visual record comparison")
-    if pick==null or confirm==null:quit(1);return
-    pick.pressed.emit();await process_frame
-    ck(s.g.liminalChapter.guardian==null,"second preview does not commit")
-    confirm.pressed.emit();await process_frame
+    var bench=app.layer.get_node_or_null("PhysicalGuardianRecords")
+    ck(bench!=null and bench.ready_model,"second physical record comparison")
+    if bench==null:quit(1);return
+    drag(bench,0,bench.target_for(0));drag(bench,1,bench.target_for(1));await process_frame
+    ck(s.g.liminalChapter.guardian==null,"second physical preview does not commit")
+    tap(bench,2);await create_timer(.4).timeout
     ck(s.g.liminalChapter.guardian=="stabilize","actual peaceful resolution "+starter)
     app.refresh_field_objects()
    else:
@@ -77,7 +82,7 @@ func run():
    app.close_panel()
    var save="user://167-guardian-"+starter+"-"+method+".json"
    ck(s.save_case(save) and s.load_case(save),"post-guardian earned save reload")
-   app.start_case();await process_frame;check_departed(app,"reloaded "+starter+" "+method)
+   app.reduced_scene_motion=true;app.start_case();await process_frame;check_departed(app,"reloaded "+starter+" "+method)
    ck(go_door(s,"astral_vault"),"native Heart route remains traversable "+starter+" "+method)
  print("ASTRAL WITHDRAWAL ",checks-fail,"/",checks)
  quit(int(fail>0))
