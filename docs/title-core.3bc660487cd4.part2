@@ -1,874 +1,4 @@
- speaker=="RECRUIT" or role in ["recruit","agent"] or (role.is_empty() and not str(state.g.get("name","")).is_empty() and speaker==str(state.g.name).to_upper()):return "recruit"
-	if speaker=="MARA" or role=="clerk":return "mara"
-	if speaker in ["ADRIAN MERCER","MERCER","CASE OFFICER"] or role=="case-officer":return "officer"
-	if speaker=="NOOR" or role=="noor":return "occupant"
-	return role
-func dialogue_profile(role:String)->Dictionary:
-	if DirectorateStaff.is_staff(role):return DirectorateStaff.profile(role)
-	if role=="recruit":return state.recruit_appearance()
-	return {}
-func speaker_portrait(role:String,expression:String="neutral")->Texture2D:
-	var profile=dialogue_profile(role)
-	if RecruitAppearance.valid(profile):return RecruitAppearance.portrait_texture(profile)
-	if (expression in ["concern","relieved","focused","skeptical"] or (role=="soren" and expression=="resolved")) and not (role=="rao" and expression=="relieved"):
-		var expressive="res://assets/cinematic/portraits/expressions/"+role+"-"+expression+".webp"
-		if ResourceLoader.exists(expressive):return load(expressive)
-	var path="res://assets/cinematic/portraits/"+role+".webp"
-	return load(path) if ResourceLoader.exists(path) else null
-# Authored emotion beats choose an existing canonical portrait. For Vale,
-# preserve the deliberately exuberant VITALITY performance instead of
-# overwriting delight/speculation with the subtler manifestation fallback.
-func dialogue_performance_face(p:Dictionary,role:String)->Texture2D:
-	var expression=SynthesisPersonaCues.expression(p,role,synthesis_persona_cues)
-	var face=speaker_portrait(role,expression)
-	var vitality_selected=false
-	var vitality_beat=str(p.get("vitalityBeat",""))
-	var authored_beat=str(p.get("manifestationBeat",""))
-	if authored_beat.is_empty():
-		authored_beat=str({"vale":{"speculation":"curious","delight":"curious","realization":"realization","command":"authority"},"officer":{"vigilance":"command","protection":"protective_concern"},"rhea":{"concern":"worried","admiration":"relieved"},"june":{"tentative":"recognition"}}.get(role,{}).get(vitality_beat,""))
-	if not vitality_beat.is_empty():
-		var performance_path="res://assets/vitality/expressions/"+role+"-"+vitality_beat+".webp"
-		if ResourceLoader.exists(performance_path):
-			face=load(performance_path);vitality_selected=true
-		else:p.erase("vitalityBeat")
-	if not authored_beat.is_empty() and not (role=="vale" and vitality_selected):
-		var authored_path="res://assets/manifestation/expressions/"+role+"-"+authored_beat+".webp"
-		if ResourceLoader.exists(authored_path):
-			face=load(authored_path);p.manifestationBeat=authored_beat
-	return face
-func animate_dialogue_portrait(portrait:TextureRect,role:String,speech:Label,customized:bool=false):
-	SynthesisPersonaMotion.frame_static(portrait)
-	if reduced_scene_motion:return
-	# The authored sheets supply blinking and expressions where available.
-	# Customized portraits retain their original masks and appearance.
-	if not customized and SynthesisPersonaMotion.attach(portrait,role,false,"res://assets/synthesis/persona",speech)!=null:return
-	portrait.pivot_offset=portrait.size*Vector2(.5,.78)
-	var breath=portrait.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	breath.tween_property(portrait,"scale",Vector2(1.012,1.012),1.55)
-	breath.tween_property(portrait,"scale",Vector2.ONE,1.55)
-func animate_speaker(icon:TextureRect,role:String,expression:String="talk"):
-	SynthesisSpeakerMotion.fit_static(icon)
-	if not PoseLibrary.has(role):return
-	var first=KinesisActors.npc_frame(role,expression,0.0,reduced_scene_motion)
-	if first!=null:
-		icon.texture=first;icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		if not reduced_scene_motion:
-			var animated=icon.create_tween().set_loops(2)
-			animated.tween_method(func(phase:float):
-				if is_instance_valid(icon):
-					var tex=KinesisActors.npc_frame(role,expression,phase,false)
-					if tex!=null:icon.texture=tex
-				,0.0,.999,1.0)
-		return
-	if reduced_scene_motion:
-		var still=PoseLibrary.pose(role,expression);if still!=null:icon.texture=still
-		return
-	var frames=[]
-	for key in ([expression,"talk",expression,"idle"] if expression=="concern" else ["talk","idle","talk","idle"]):
-		var frame=PoseLibrary.pose(role,key)
-		if frame!=null:frames.append(frame)
-	if frames.is_empty():return
-	icon.texture=frames[0]
-	var animation=icon.create_tween().set_loops(2)
-	for frame in frames:
-		animation.tween_callback(func():if is_instance_valid(icon):icon.texture=frame)
-		animation.tween_interval(.24)
-func apply_scene_beat(p:Dictionary):
-	if not p.has("sceneAction") or not is_instance_valid(world):return
-	if not is_instance_valid(scene_director):
-		scene_director=SceneDirector.new();world.add_child(scene_director);scene_director.configure(camera,world.get_node("Objects"),reduced_scene_motion)
-	scene_director.play(str(p.sceneAction))
-	if str(p.sceneAction)=="phone_ring" and str(p.role)=="phone":
-		play_binding_feedback("phone-ring")
-		# Only the authored live telephone beat gets a carrier waveform.
-		# Filed evidence and later scene visits never replay a false call.
-		var phone=world.get_node_or_null("Objects/Point_call") as Node2D
-		if is_instance_valid(phone) and not reduced_scene_motion and phone.is_visible_in_tree():
-			coherence_cue(world,"phone",world.to_local(phone.global_position)+Vector2(0,-24),.72,36.0,.42)
-func show_manifestation_reading(key:String):
-	var title_text=""
-	var line1=""
-	var line2=""
-	var stage=str(state.g.returnSpine.artifact)
-	match key:
-		"independent-trace":
-			if not state.g.returnSpine.returned:return
-			title_text="MERIDIAN / INDEPENDENT MEASUREMENT";line1="TWO VALID READINGS";line2="Different destinations. No shared instrument."
-		"switch-examine":
-			if stage not in ["examined","socketed","bound","ready"]:return
-			title_text="RETURN SWITCH / LAMP TEST";line1="LAMP UNCHANGED";line2="The doorway reflection shifts."
-		"switch-socket":
-			if stage not in ["socketed","bound","ready"]:return
-			title_text="RETURN SWITCH / SOCKET";line1="11:17 / ADDRESS ALIGNED";line2="Anchored here. Passage not yet verified."
-		"switch-ready":
-			if stage!="ready":return
-			title_text="RETURN SWITCH / INDEPENDENT RETURN";line1="TETHER VERIFIED";line2="The exit light is independent."
-		_:return
-	rect(layer,Vector2(0,0),Vector2(480,132),Color("#131d22f5"));rect(layer,Vector2(0,0),Vector2(480,21),Color("#0b1318"));rect(layer,Vector2(0,21),Vector2(480,1),GOLD)
-	layer.add_child(label(title_text,Vector2(10,3),Vector2(460,16),11,PAPER))
-	Manifestation.attach(layer,key,Vector2(12,25),Vector2(142,104),reduced_scene_motion)
-	rect(layer,Vector2(163,32),Vector2(1,77),Color("#657269"))
-	layer.add_child(label(line1,Vector2(177,36),Vector2(291,18),14,GOLD))
-	var sub=label(line2,Vector2(177,60),Vector2(291,55),11,PAPER);sub.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(sub)
-	if key=="switch-examine":
-		sub.size.x=186.0
-		Manifestation.portal_card(layer,Vector2(362,26),Vector2(104,101),reduced_scene_motion,1.25)
-# Authored crisis beats are full-frame actual artwork, not a new state owner.
-func show_crisis_page(p:Dictionary):
-	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;new_layer();layer.name="CrisisWitness"
-	var sequence=load("res://scripts/CrisisSequence.gd").new();layer.add_child(sequence)
-	sequence.configure(str(p.crisis_sequence),str(state.g.name),reduced_scene_motion)
-	var next=button("CONTINUE" if sequence.finished else "SKIP ANIMATION",Vector2(12,260),Vector2(456,23),func():
-		if not is_instance_valid(sequence):return
-		if not sequence.finished:sequence.finish_now();return
-		advance_page())
-	next.name="CrisisContinue";next.set_meta("preferred_focus",true);layer.add_child(next)
-	sequence.settled.connect(func():if is_instance_valid(next):next.text="CONTINUE";next.tooltip_text="Continue with the observed evidence")
-# Presentation projection: only the authored independent reading page has
-# this close-up. Reduced motion receives the settled pair immediately.
-func show_independent_meridian_trace(parent:Control):
-	var atlas_path="res://assets/cinematic/illustrations/meridian-traces/meridian-independent-briefing.webp"
-	if not ResourceLoader.exists(atlas_path):return
-	var atlas=AtlasTexture.new();atlas.atlas=load(atlas_path);atlas.filter_clip=true
-	atlas.region=Rect2(5*256,5*183,256,183) if reduced_scene_motion else Rect2(0,0,256,183)
-	rect(parent,Vector2(6,5),Vector2(468,134),Color("#10191ef7"))
-	rect(parent,Vector2(6,5),Vector2(468,1),Color("#b59b6c"))
-	parent.add_child(label("INDEPENDENT OBSERVATIONS",Vector2(18,12),Vector2(427,17),12,GOLD))
-	var observation=image(parent,atlas,Vector2(20,29),Vector2(196,105));observation.name="MeridianIndependentTrace";observation.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	parent.add_child(label("DIRECTORATE",Vector2(227,33),Vector2(220,13),10,Color("#a5dbca")))
-	rect(parent,Vector2(228,49),Vector2(176,1),Color("#a5dbca"))
-	parent.add_child(label("MERIDIAN",Vector2(227,58),Vector2(220,13),10,Color("#eabb7c")))
-	rect(parent,Vector2(228,73),Vector2(176,1),Color("#eabb7c"))
-	parent.add_child(label("BOTH READINGS VALID / NO SHARED FEED",Vector2(227,82),Vector2(239,24),9,PAPER))
-	observation.set_meta("trace_frame",35 if reduced_scene_motion else 0)
-	if not reduced_scene_motion:
-		var playback=observation.create_tween()
-		playback.tween_method(func(v:float):
-			if not is_instance_valid(observation):return
-			var n=clampi(int(v),0,35)
-			atlas.region=Rect2((n%6)*256,int(n/6)*183,256,183)
-			observation.set_meta("trace_frame",n)
-			,0.0,35.999,3.0)
-func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
-	modal=true;queue.clear();wanted_point={};new_layer()
-	layer.name="BureauSpeakerDialogue"
-	if p.get("training_record","") in ["june","rhea"]:OpeningArt.stage(layer,str(p.training_record),reduced_scene_motion)
-	var illustration=str(p.get("illustration",""))
-	if illustration=="dark-shopfront-chalk" and state.g.map=="dark_street" and int(state.g.liminalChapter.loop)>=2:
-		var marked=PhysicalProps.inspection_texture("realm-signal",state)
-		if marked!=null:
-			rect(layer,Vector2(255,8),Vector2(219,124),Color("#14191aee"))
-			rect(layer,Vector2(255,8),Vector2(219,1),Color("#867c62"))
-			var witness=image(layer,marked,Vector2(264,10),Vector2(202,105));witness.name="StreetChalkCloseup";witness.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-			layer.add_child(label("THE CHALK STAYED",Vector2(266,114),Vector2(196,14),10,Color("#d1c7b1")))
-	if illustration=="ward-personnel-photo" and role=="rhea" and state.g.map=="lab":
-		var photograph=load("res://assets/cinematic/illustrations/ward-personnel-photo.webp") as Texture2D
-		if photograph!=null:
-			bureau_surface(layer,Vector2(248,7),Vector2(226,124),BureauTheme.AMBER,12)
-			var memory=image(layer,photograph,Vector2(255,12),Vector2(212,99),true);memory.name="WardPersonnelPhotograph";memory.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;memory.clip_contents=true
-			layer.add_child(label("E. WARD  /  STATUS: MISSING",Vector2(260,113),Vector2(205,15),10,PAPER))
-	if illustration=="lost-property-satchel" and state.g.map=="dark_lost_property":
-		var bag=PhysicalProps.inspection_texture("lost-property-bag",state)
-		if bag!=null:
-			rect(layer,Vector2(255,8),Vector2(219,124),Color("#14191aee"))
-			rect(layer,Vector2(255,8),Vector2(219,1),Color("#867c62"))
-			var closeup=image(layer,bag,Vector2(264,12),Vector2(202,101));closeup.name="LostPropertyCloseup";closeup.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-			layer.add_child(label("JUNE’S BAG",Vector2(266,114),Vector2(196,14),10,Color("#d1c7b1")))
-	if illustration in ["meridian-vale-mercer","meridian-rao","meridian-return-switch"]:
-		var scenario=load("res://assets/cinematic/illustrations/"+illustration+".webp") as Texture2D
-		if scenario!=null:
-			var crop=AtlasTexture.new();crop.atlas=scenario;crop.region=Rect2(0,scenario.get_height()*.22 if illustration=="meridian-return-switch" else 0.0,scenario.get_width(),scenario.get_width()*142.0/480.0)
-			var dramatic_plate=image(layer,crop,Vector2(0,0),Vector2(480,142),true);dramatic_plate.name="MeridianScenePlate";dramatic_plate.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-			dramatic_plate.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED;dramatic_plate.clip_contents=true
-			if not reduced_scene_motion:
-				dramatic_plate.modulate.a=0.0;dramatic_plate.create_tween().tween_property(dramatic_plate,"modulate:a",1.0,.25)
-	if illustration=="cross-domain-divergence":
-		var trace=load("res://assets/cinematic/illustrations/cross-domain-divergence.webp") as Texture2D
-		if trace!=null:
-			var plate=image(layer,trace,Vector2(0,0),Vector2(480,142),true);plate.name="CrossDomainTrace";plate.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-			rect(layer,Vector2(0,0),Vector2(480,19),Color("#101719ed"))
-			layer.add_child(label("RECONSTRUCTED OBSERVATION  /  DESTINATION DIVERGENCE",Vector2(8,2),Vector2(464,14),10,PAPER))
-			if not reduced_scene_motion:
-				plate.modulate.a=0.0;plate.create_tween().tween_property(plate,"modulate:a",1.0,.22);Parallax.divergence(plate,false)
-	if p.has("disposition_visual") and state.flag("resolved") and str(p.disposition_visual)==str(state.g.decision):
-		var art=PlaceNarrative.tray_art(str(state.g.decision))
-		if art!=null:
-			bureau_surface(layer,Vector2(258,7),Vector2(216,121),BureauTheme.AMBER,12)
-			var measure=image(layer,art,Vector2(276,24),Vector2(180,78),true);measure.name="DispositionObjectCloseup";measure.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-			var label_text={"protect":"REFUGE PROTECTED","monitor":"FOLLOW-UP REQUESTED","secure":"SECURITY REVIEW ORDERED"}.get(str(state.g.decision),"")
-			layer.add_child(label(label_text,Vector2(268,104),Vector2(196,15),10,GOLD))
-	if p.has("manifestation"):show_manifestation_reading(str(p.manifestation))
-	if role=="rao" and bool(p.get("meridian_trace",false)):show_independent_meridian_trace(layer)
-	if role in ["rao","soren"]:
-		rect(layer,Vector2(288,111),Vector2(186,28),Color("#172b2bee"))
-		var emblem=image(layer,load("res://assets/ui/meridian/meridian-primary.png"),Vector2(295,113),Vector2(23,23));emblem.name="MeridianCommsEmblem";emblem.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		layer.add_child(label("MERIDIAN / REMOTE COMMS",Vector2(324,117),Vector2(146,15),10,Color("#d9d9c4")))
-	rect(layer,Vector2(6,142),Vector2(468,140),Color("#151719f7"));rect(layer,Vector2(6,142),Vector2(468,2),GOLD)
-	rect(layer,Vector2(16,132),Vector2(125,125),Color("#25292d"))
-	var portrait=image(layer,face,Vector2(16,132),Vector2(125,125),true);portrait.name="ConversationPortrait";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var staff_style=DirectorateStaff.is_staff(role)
-	var custom_profile=dialogue_profile(role)
-	var custom_style=RecruitAppearance.valid(custom_profile)
-	var entity_scene=role=="entity" and state.data.entities.has(str(p.get("entity_id","")))
-	var icon=image(layer,face if entity_scene else RecruitAppearance.sprite_texture(custom_profile) if custom_style else texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite"
-	if entity_scene or role in ["rao","soren"]:icon.hide()
-	if custom_style:
-		portrait.material=RecruitAppearance.material(custom_profile,true);icon.material=RecruitAppearance.material(custom_profile,false)
-	layer.add_child(label(str(p.speaker).to_upper(),Vector2(153,152),Vector2(306,20),14,GOLD))
-	rect(layer,Vector2(153,174),Vector2(302,1),Color("#6b8179"))
-	var sc=ScrollContainer.new();sc.position=Vector2(153,178);sc.size=Vector2(304,74);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
-	var t=Label.new();t.text=str(p.text);t.custom_minimum_size.x=292;t.add_theme_font_size_override("font_size",12);t.add_theme_color_override("font_color",PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(t)
-	var group=str(p.get("humanityScene",""))
-	if group.is_empty():layer.add_child(button("CONTINUE",Vector2(10,262),Vector2(456,22),advance_conversation))
-	else:
-		layer.add_child(button("CONTINUE",Vector2(10,262),Vector2(300,22),advance_conversation))
-		var skip=button("SKIP SCENE",Vector2(318,262),Vector2(148,22),func():skip_humanity_scene(group));skip.name="SkipHumanityScene";layer.add_child(skip)
-	dialogue_text=t
-	var rate=float(TEXT_RATES[text_speed])
-	t.visible_ratio=1.0 if rate<=0.0 else 0.0
-	animate_dialogue_portrait(portrait,role,t,custom_style or not str(p.get("vitalityBeat","")).is_empty() or not str(p.get("manifestationBeat","")).is_empty())
-	var physical_pose=str(p.get("pose","talk"))
-	if role in ["rhea","june","vale","officer","mara"] and str(p.get("expression","")) in ["concern","relieved"] and physical_pose in ["idle","talk","concern","relieved"]:physical_pose=str(p.expression)
-	if not entity_scene and role not in ["rao","soren"]:
-		if role in ["rhea","june","vale","officer","mara"]:animate_speaker(icon,role,physical_pose)
-		elif SynthesisSpeakerMotion.attach(icon,t,"recruit" if custom_style else role,physical_pose,custom_profile,reduced_scene_motion)==null:animate_speaker(icon,role,physical_pose)
-	if rate>0.0:
-		dialogue_reveal=t.create_tween();dialogue_reveal.tween_property(t,"visible_ratio",1.0,clampf(float(t.text.length())/rate,.2,3.5))
-func advance_conversation():
-	if is_instance_valid(dialogue_text) and dialogue_text.visible_ratio<1.0:
-		if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
-		dialogue_text.visible_ratio=1.0;return
-	advance_page()
-func skip_humanity_scene(group:String):
-	if group.is_empty():return
-	if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
-	while not page_queue.is_empty() and str(page_queue[0].get("humanityScene",""))==group:page_queue.pop_front()
-	advance_page()
-func set_recorded_training_hold(hold:bool):
-	if not is_instance_valid(world):return
-	var field=world.get_node_or_null("Objects/AttendanceCaseField")
-	if is_instance_valid(field):field.set_pre_record(hold)
-func advance_page():
-	if page_queue.is_empty():
-		if panel_done.is_valid():panel_done.call()
-		else:close_panel()
-		return
-	var p=page_queue.pop_front()
-	set_recorded_training_hold(bool(p.get("pre_breach",false)))
-	request_narrative_music(str(p.get("music_cue","")))
-	if not p.has("music_cue"):request_character_reprise(str(p.get("leitmotif_cue","")))
-	if p.has("crisis_sequence"):
-		show_crisis_page(p);return
-	if p.has("record_id") and not state.institutional_record(str(p.record_id)).is_empty():
-		show_institutional_record(str(p.record_id),advance_page);return
-	apply_scene_beat(p)
-	var role=dialogue_role(p)
-	if role=="recruit" and str(p.get("speaker","")).to_upper()=="RECRUIT" and not str(state.g.get("name","")).is_empty():p.speaker=state.g.name
-	var portrait="map-"+role
-	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
-	var face=dialogue_performance_face(p,role)
-	if role=="entity" and state.data.entities.has(str(p.get("entity_id",""))):
-		var entity_id=str(p.entity_id)
-		if ResourceLoader.exists("res://assets/sprites/"+entity_id+"-front.png"):face=battle_actor_texture(entity_id+"-front")
-	if face!=null:show_speaker_page(p,role,face)
-	else:
-		var actions=[["CONTINUE",advance_page]]
-		var group=str(p.get("humanityScene",""))
-		if not group.is_empty():actions.append(["SKIP SCENE",func():skip_humanity_scene(group)])
-		show_panel(p.speaker,p.text,actions,str(p.get("asset",portrait)))
-func close_panel():
-	var soundtrack_was_open=is_instance_valid(soundtrack_menu)
-	stop_soundtrack_preview()
-	if state.direct_exposure_active():return
-	set_recorded_training_hold(false)
-	clear_personhood_guest()
-	if is_instance_valid(recording_silence_timer):recording_silence_timer.stop();recording_silence_timer=null
-	state.cancel_starter_experiment();starter_trace_drag=false;starter_trace_last=""
-	clear_portable_overlay()
-	if battle_animating or bond_animating or state.elevator_in_transit():return
-	if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
-	dialogue_text=null;dialogue_reveal=null
-	if state.lab_intro_pending():state.complete_lab_intro();state.save_case()
-	if is_instance_valid(scene_director):scene_director.reset();scene_director=null
-	if not interference_active_id.is_empty():
-		interference_duck=false
-		if is_instance_valid(music):music.volume_db=field_music_gain()
-		interference_active_id=""
-		if interference_tween and interference_tween.is_valid():interference_tween.kill()
-		if is_instance_valid(world):InterferenceField.restore(world,state);MaterialisDamage.restore(world,state)
-	if modal and is_instance_valid(layer):arm_projection_click_guard(get_viewport().get_mouse_position())
-	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable()
-	if not soundtrack_was_open:clear_music_context()
-	episode_conclusion_presenting=false;refresh_hud()
-	if not running and (controller_profile=="Steam Deck" or not Input.get_connected_joypads().is_empty()):call_deferred("focus_title_controller")
-func show_menu():
-	if bond_animating or state.elevator_in_transit() or state.lab_intro_pending():return
-	if not running or battle_animating or state.g.battle!=null:return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldTerminal"
-	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),37)
-	layer.add_child(label("DIRECTORATE   /   OPERATIONS",Vector2(23,15),Vector2(305,13),9,Color("#cbb78c")))
-	layer.add_child(label("FIELD TERMINAL  /  "+state.g.name.to_upper(),Vector2(23,27),Vector2(239,19),14,PAPER))
-	layer.add_child(button("DISPLAY",Vector2(263,20),Vector2(60,23),show_presentation_settings))
-	layer.add_child(button("AUDIO",Vector2(326,20),Vector2(53,23),show_audio_settings))
-	var soundtrack=button("SOUNDTRACK",Vector2(382,20),Vector2(76,23),show_soundtrack_player);soundtrack.add_theme_font_size_override("font_size",10);layer.add_child(soundtrack)
-	var q=state.main_assignment()
-	rect(layer,Vector2(23,56),Vector2(226,183),BureauTheme.ARCHIVE)
-	rect(layer,Vector2(23,56),Vector2(226,3),BureauTheme.RED)
-	layer.add_child(label(str(q.get("status","OPEN FILE  /  ACTIVE CASE")),Vector2(32,65),Vector2(208,14),10,Color("#51575a")))
-	var heading=str(q.title).to_upper()
-	var title=label(heading,Vector2(32,81),Vector2(208,34),19 if heading.length()<=22 else 15,BureauTheme.INK);title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;title.tooltip_text=heading;layer.add_child(title)
-	# The active instruction is never truncated into a different meaning.
-	# Short objectives fit naturally; long authored explanations scroll inside
-	# the case paper instead of clipping under location and progress.
-	var obj_scroll=ScrollContainer.new();obj_scroll.name="CaseObjectiveScroll";obj_scroll.position=Vector2(32,116);obj_scroll.size=Vector2(208,57);obj_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;obj_scroll.focus_mode=Control.FOCUS_ALL;obj_scroll.accessibility_name="Current investigation objective";layer.add_child(obj_scroll)
-	var body=Label.new();body.name="CaseObjectiveText";body.text=str(q.description);body.custom_minimum_size.x=197;body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.clip_text=false;body.mouse_filter=Control.MOUSE_FILTER_IGNORE;body.add_theme_font_override("font",BureauTheme.font_for(11,body.text));body.add_theme_font_size_override("font_size",11);body.add_theme_color_override("font_color",BureauTheme.INK);obj_scroll.tooltip_text=body.text;obj_scroll.add_child(body)
-	rect(layer,Vector2(32,176),Vector2(208,1),Color("#a5adb3"))
-	layer.add_child(label(str(q.location).to_upper(),Vector2(32,180),Vector2(207,14),10,Color("#51575a")))
-	var milestone_count=maxi(0,int(q.total))
-	var segment=minf(18.0,208.0/maxf(1.0,float(milestone_count)))
-	for i in range(milestone_count):
-		rect(layer,Vector2(32+i*segment,197),Vector2(maxf(1.0,segment-3.0),4),BureauTheme.RED if i<int(q.done) else Color("#b9b9b2"))
-	layer.add_child(label(str(q.done)+"/"+str(q.total)+" MILESTONES    /    "+str(int(state.g.credits))+" CR",Vector2(32,204),Vector2(209,13),10,BureauTheme.INK))
-	var mode=button("FIELD MODE / "+str(state.g.difficulty).to_upper(),Vector2(32,218),Vector2(208,19),func():show_difficulty_options(false));layer.add_child(mode)
-	# Operations are grouped by purpose rather than a long undifferentiated menu.
-	var groups=[
-		["INVESTIGATION", [["CASE FILE","dossier",show_journal],["RESEARCH","dossier",show_research_archive],["LOCAL MAP","dossier",show_local_map],["FIELD MANUAL","dossier",show_field_manual]]],
-		["FIELD PERSONNEL", [["PARTY","party",show_party],["FIELD KIT","bind",show_kit],["ALTERED ITEMS","protocol",show_artifacts],["EDIT RECRUIT / APPEARANCE","party",func():show_recruit_creator(false)]]],
-		["CASE MANAGEMENT", [["SAVE","dossier",save_from_terminal],["LOCAL SAVES","dossier",show_save_shelf],["TITLE","withdraw",return_to_title]]]]
-	groups[2][1].append(["RETURN TO BODY" if state.g.map==State.Interstice.MAP else "INTERSTICE","party",request_projection])
-	for section in range(groups.size()):
-		var y=53+section*62;layer.add_child(label(groups[section][0],Vector2(263,y),Vector2(195,12),9,GOLD))
-		var commands=groups[section][1]
-		for i in range(commands.size()):
-			var cmd=commands[i];var caption=str(cmd[0])
-			var shown="EDIT RECRUIT" if caption=="EDIT RECRUIT / APPEARANCE" else "PROJECT" if caption=="ASTRAL PROJECTION" else "RETURN BODY" if caption=="RETURN TO BODY" else caption
-			var c=button(shown,Vector2(263+(i%2)*98,y+14+floori(i/2.0)*22),Vector2(95,21),cmd[2])
-			c.tooltip_text=caption;c.accessibility_name=caption;c.add_theme_font_size_override("font_size",9)
-			decorate_command(c,"",Color("#b7cdb6"));c.set_meta("preferred_focus",section==0 and i==0)
-			if caption=="EDIT RECRUIT / APPEARANCE":c.name="EditRecruit"
-			if caption=="RESEARCH":c.name="TerminalResearchArchive";c.accessibility_name="Research Archive"
-			if caption=="INTERSTICE":c.name="TerminalInterstice";c.tooltip_text="Project to the Interstice" if state.projection_available() else State.Interstice.unavailable_reason(state.g,state.data,state.traversal_definitions)
-			layer.add_child(c)
-	layer.add_child(button("RETURN TO FIELD",Vector2(23,244),Vector2(435,23),close_panel))
-# The transport never reassigns music_key, director context, or gameplay state.
-func show_soundtrack_player():
-	if not running or state.g.battle!=null or scored_story_film:return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="Soundtrack"
-	if music_fade and music_fade.is_valid():music_fade.kill()
-	spare_music.stop();music.volume_db=field_music_gain()
-	music.stream_paused=true;ambience.stream_paused=true
-	soundtrack_menu=preload("res://scripts/SoundtrackPlayer.gd").new()
-	layer.add_child(soundtrack_menu);soundtrack_menu.configure(self)
-func stop_soundtrack_preview():
-	if not is_instance_valid(soundtrack_menu):return
-	soundtrack_menu.stop_preview()
-	soundtrack_menu=null
-	var should_pause=audio_suspended or scored_story_film
-	if is_instance_valid(music):music.stream_paused=should_pause
-	if is_instance_valid(spare_music):spare_music.stream_paused=should_pause
-	if is_instance_valid(ambience):ambience.stream_paused=should_pause
-func show_field_manual():
-	show_field_handbook("field")
-func show_controls_manual():
-	show_field_handbook("controls")
-func show_tactical_manual():
-	show_field_handbook("combat")
-func show_field_handbook(topic:String):
-	var handbook=preload("res://scripts/FieldHandbook.gd")
-	if not handbook.TITLES.has(topic):topic="field"
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldHandbook"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),35)
-	layer.add_child(label("DIRECTORATE / RECRUIT FIELD HANDBOOK",Vector2(18,14),Vector2(441,20),15,PAPER))
-	rect(layer,Vector2(18,47),Vector2(132,196),Color("#182128"))
-	rect(layer,Vector2(157,47),Vector2(298,196),Color("#111b23"))
-	var title=label(str(handbook.TITLES[topic]),Vector2(165,49),Vector2(187,20),13,GOLD);title.name="HandbookTitle";layer.add_child(title)
-	var tabs=handbook.TOPICS
-	for i in range(tabs.size()):
-		var id=str(tabs[i][0]);var selected=id==topic
-		var tab=button(str(tabs[i][1]),Vector2(22,52+i*30),Vector2(124,26),func():show_field_handbook(id))
-		tab.name="Handbook_"+id;tab.set_meta("selected_topic",selected);tab.set_meta("preferred_focus",selected)
-		tab.add_theme_font_size_override("font_size",10);tab.alignment=HORIZONTAL_ALIGNMENT_LEFT
-		decorate_command(tab,"",GOLD if selected else BureauTheme.STEEL,selected)
-		tab.accessibility_name=str(tabs[i][1])+(" · selected" if selected else "")
-		layer.add_child(tab)
-	var content=ScrollContainer.new();content.name="HandbookContent";content.position=Vector2(164,70);content.size=Vector2(288,175);content.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;content.focus_mode=Control.FOCUS_ALL;content.accessibility_name="Handbook article / "+str(handbook.TITLES[topic]);layer.add_child(content)
-	var up=button("UP",Vector2(359,49),Vector2(43,19),func():content.scroll_vertical=maxi(0,content.scroll_vertical-125));up.name="HandbookPageUp";up.accessibility_name="Page up in handbook article";up.tooltip_text=up.accessibility_name;layer.add_child(up)
-	var down=button("DOWN",Vector2(406,49),Vector2(46,19),func():content.scroll_vertical+=125);down.name="HandbookPageDown";down.accessibility_name="Page down in handbook article";down.tooltip_text=down.accessibility_name;layer.add_child(down)
-	var list=VBoxContainer.new();list.custom_minimum_size.x=274;list.size_flags_horizontal=Control.SIZE_EXPAND_FILL;list.add_theme_constant_override("separation",4);content.add_child(list)
-	var partner_name="" if state.g.party.is_empty() else data_name(str(state.g.party[0].id))
-	for section in handbook.sections(topic,current_field_objective(),partner_name,controller_profile):
-		var heading=Label.new();heading.text=str(section[0]);heading.add_theme_font_size_override("font_size",10);heading.add_theme_color_override("font_color",GOLD);list.add_child(heading)
-		var body=Label.new();body.text=str(section[1]);body.custom_minimum_size.x=270;body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);list.add_child(body)
-		var divider=HSeparator.new();list.add_child(divider)
-	var back=button("RETURN TO TERMINAL",Vector2(18,250),Vector2(188,23),show_menu);back.name="HandbookReturn";layer.add_child(back)
-	layer.add_child(button("CASE FILE",Vector2(213,250),Vector2(115,23),show_journal))
-	var party_button=button("PARTY",Vector2(334,250),Vector2(124,23),show_party);party_button.disabled=state.g.party.is_empty();layer.add_child(party_button)
-func show_local_map():
-	if not running or state.g.battle!=null or state.elevator_in_transit() or state.lab_intro_pending():return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldMapTerminal"
-	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.RED,34)
-	layer.add_child(label("DIRECTORATE / LOCAL SURVEY",Vector2(22,17),Vector2(434,22),16,PAPER))
-	var d=state.local_map_details(attachment_carry)
-	layer.add_child(label(d.name.to_upper(),Vector2(22,43),Vector2(430,16),12,GOLD))
-	var map_control=load("res://scripts/LocalFieldMap.gd").new()
-	map_control.position=Vector2(22,62);map_control.size=Vector2(305,174);map_control.configure(d);layer.add_child(map_control)
-	var info=label("CURRENT POSITION",Vector2(339,65),Vector2(118,22),11,BureauTheme.AMBER);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(info)
-	var routes=ScrollContainer.new();routes.position=Vector2(338,88);routes.size=Vector2(121,74);routes.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(routes)
-	var list=VBoxContainer.new();list.custom_minimum_size.x=106;list.add_theme_constant_override("separation",2);routes.add_child(list)
-	for o in d.get("objectives",[]):
-		if o.kind!="point":continue
-		var target:Vector2i=o.target
-		var short_label={"register":"MERCER","story-punchclock":"CLOCK","story-quality-misdirected-mail":"MAIL SHELF","rhea-reception":"RHEA","rhea-field":"RHEA","rhea-form":"FOLDED FORM","mile-receiver":"RECEIVER","story-quality-empty-queue":"EMPTY QUEUE","registerClue":"REGISTER","broadcastClue":"RADIO","rhea-midpoint":"RHEA","rhea-closing":"RHEA","training":"VALE","story-notice":"NOTICE","story-guest-four-card":"POSTCARD","story-guest-four-case":"SUITCASE","story-guest-eight-tape":"CASSETTE","story-guest-eight-screen":"TELEVISION","story-guest-twelve-meal":"THREE PLACES","story-guest-twelve-bird":"PAPER BIRD","guest12-memory":"ALCOVE"}.get(str(o.id),str(o.label))
-		var dest=button(("OPT " if o.optional else "GOAL ")+str(short_label).to_upper(),Vector2.ZERO,Vector2(103,20),func():map_control.select_target(target));dest.custom_minimum_size=Vector2(103,19);dest.tooltip_text=str(o.label);list.add_child(dest)
-	for e in d.exits:
-		var target:Vector2i=e.target;var short=str(e.label).get_slice(" / ",str(e.label).get_slice_count(" / ")-1)
-		var dest=button(short.to_upper(),Vector2.ZERO,Vector2(103,20),func():map_control.select_target(target));dest.custom_minimum_size=Vector2(103,19);dest.disabled=not e.open;dest.tooltip_text=str(e.label);list.add_child(dest)
-	var detail=label("Select a marked destination or tile.",Vector2(339,165),Vector2(119,37),10,PAPER);detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(detail)
-	var marker=button("WALK TO MARK",Vector2(339,206),Vector2(119,29),func():
-		var route=state.map_route(map_control.selected,attachment_carry)
-		if route.is_empty():return
-		close_panel();queue=route.steps;wanted_point={})
-	marker.name="WalkToMapMark";marker.disabled=true;layer.add_child(marker)
-	# Legend remains on the surveyed map itself; exits and route details stay separate.
-	var legend=Control.new();legend.name="MapLegend";legend.position=Vector2(27,222);legend.size=Vector2(292,12);legend.mouse_filter=Control.MOUSE_FILTER_IGNORE;layer.add_child(legend)
-	for item in [[0,"YOU",Color("#b7ffe2")],[48,"EXIT",Color("#d2be8b")],[97,"KNOWN RECORD",Color("#d2be8b")],[197,"GOAL",Color("#abf1d4")]]:
-		var x=float(item[0]);var shape=Polygon2D.new();shape.position=Vector2(x+5,6);shape.color=item[2]
-		if item[1]=="YOU":
-			var points=PackedVector2Array()
-			for j in range(16):points.append(Vector2(cos(j*TAU/16),sin(j*TAU/16))*3.3)
-			shape.polygon=points
-		elif item[1]=="GOAL":
-			var ring=Line2D.new();ring.position=shape.position;ring.default_color=item[2];ring.width=1.2;ring.closed=true
-			for j in range(20):ring.add_point(Vector2(cos(j*TAU/20),sin(j*TAU/20))*3.8)
-			legend.add_child(ring);shape.polygon=PackedVector2Array()
-		elif item[1]=="EXIT":shape.polygon=PackedVector2Array([Vector2(-3,-3),Vector2(3,-3),Vector2(3,3),Vector2(-3,3)])
-		else:shape.polygon=PackedVector2Array([Vector2(0,-4),Vector2(4,0),Vector2(0,4),Vector2(-4,0)])
-		legend.add_child(shape);legend.add_child(label(item[1],Vector2(x+12,0),Vector2(80,12),8,GOLD))
-	map_control.target_selected.connect(func(target:Vector2i):
-		var r=state.map_route(target,attachment_carry);map_control.set_path(r.get("steps",[]));marker.disabled=r.is_empty() or r.steps.is_empty()
-		info.text="MARK "+str(target.x).pad_zeros(2)+":"+str(target.y).pad_zeros(2)
-		detail.text="No confirmed path." if r.is_empty() else str(r.steps.size())+(" walkable step." if r.steps.size()==1 else " walkable steps.")
-		for e in d.exits:
-			if e.target==target:detail.text=e.label+"
-"+("Open" if e.open else "Not cleared")
-		for q in d.points:
-			if q.target==target:detail.text=q.label+"
-Approach in field.")
-	layer.add_child(button("BACK TO TERMINAL",Vector2(22,244),Vector2(214,24),show_menu))
-	layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
-	map_control.grab_focus.call_deferred()
-func show_difficulty_options(from_title:bool=false):
-	if battle_animating or (not from_title and state.g.battle!=null):return
-	modal=true;new_layer();layer.name="FieldDifficulty"
-	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#b45142"),34)
-	layer.add_child(label("PERSONNEL / ENCOUNTER AUTHORIZATION",Vector2(24,18),Vector2(430,22),14,GOLD))
-	var active=new_case_mode if from_title else str(state.g.difficulty)
-	var index=0
-	for name_in in State.Difficulty.MODES:
-		var mode=str(name_in);var y=52+index*44
-		var c=button(mode.to_upper()+("  /  ACTIVE" if mode==active else ""),Vector2(24,y),Vector2(156,32),func():
-			if from_title:
-				new_case_mode=mode
-				if is_instance_valid(title_mode_button):title_mode_button.text="FIELD MODE / "+mode.to_upper()
-				clear(layer);layer=null;modal=false
-			else:
-				var previous=str(state.g.difficulty)
-				if state.set_difficulty(mode):
-					if state.save_case():show_menu()
-					else:state.set_difficulty(previous);show_panel("FIELD TERMINAL","Unable to persist difficulty; previous mode retained.",[["RETURN",show_menu]]))
-		decorate_command(c,"dossier",GOLD,mode==active);layer.add_child(c)
-		var explanation=label(str(State.Difficulty.MODES[mode]),Vector2(193,y+2),Vector2(257,34),11,PAPER);explanation.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(explanation);index+=1
-	layer.add_child(button("RETURN",Vector2(24,244),Vector2(432,23),func():
-		if from_title:clear(layer);layer=null;modal=false
-		else:show_menu()))
-func save_from_terminal():
-	var saved=state.save_case()
-	show_panel("FIELD TERMINAL","Case saved." if saved else "Save failed. Your current case remains open.",[["RETURN",show_menu]])
-func return_to_title():
-	state.save_case();show_title()
-func load_presentation_preferences():
-	var cfg=ConfigFile.new()
-	if cfg.load(PRESENTATION_SETTINGS)==OK:
-		var value=str(cfg.get_value("presentation","text_speed","Normal"))
-		text_speed=value if TEXT_RATES.has(value) else "Normal"
-		reduced_scene_motion=bool(cfg.get_value("presentation","reduce_scene_motion",false))
-		guide_active=bool(cfg.get_value("presentation","guide_active",true))
-		var mode=str(cfg.get_value("presentation","controller_mode","Automatic"));controller_mode=mode if InputBindings.MODES.has(mode) else "Automatic"
-		deck_fullscreen=bool(cfg.get_value("presentation","deck_fullscreen",true))
-		var render=str(cfg.get_value("presentation","render_profile","Automatic"));render_profile=render if render in ["Automatic","Full","Balanced","Performance"] else "Automatic"
-func save_presentation_preferences():
-	var cfg=ConfigFile.new();cfg.set_value("presentation","text_speed",text_speed);cfg.set_value("presentation","reduce_scene_motion",reduced_scene_motion);cfg.set_value("presentation","guide_active",guide_active);cfg.set_value("presentation","controller_mode",controller_mode);cfg.set_value("presentation","deck_fullscreen",deck_fullscreen);cfg.set_value("presentation","render_profile",render_profile);return cfg.save(PRESENTATION_SETTINGS)==OK
-func apply_render_profile():
-	var performance=render_profile=="Performance"
-	var balanced=performance or render_profile=="Balanced" or (render_profile=="Automatic" and controller_profile=="Steam Deck")
-	var previous=render_scale
-	render_scale=.75 if performance else 1.0
-	get_window().content_scale_size=Vector2i(720,432) if performance else Vector2i(960,576)
-	get_window().content_scale_mode=Window.CONTENT_SCALE_MODE_VIEWPORT if balanced else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	if is_instance_valid(screen):screen.scale=Vector2.ONE*2.0*render_scale
-	if is_instance_valid(camera):camera.zoom*=render_scale/previous
-func render_profile_label()->String:
-	return "GRAPHICS: "+render_profile.to_upper()
-func cycle_render_profile(from_title:bool=false):
-	var modes=["Automatic","Full","Balanced","Performance"]
-	render_profile=modes[(modes.find(render_profile)+1)%modes.size()]
-	apply_render_profile();save_presentation_preferences()
-	if from_title:show_title_settings()
-	else:show_presentation_settings()
-func apply_deck_display():
-	if OS.has_feature("web") or DisplayServer.get_name()=="headless" or not OS.has_feature("linux"):return
-	if controller_profile=="Steam Deck":
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if deck_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
-func controller_connection_changed(_device:int,_connected:bool):
-	if controller_mode!="Automatic":return
-	var next=InputBindings.choose_profile("Automatic")
-	if next==controller_profile:return
-	controller_profile=InputBindings.install("Automatic");deck_trigger_held.clear();apply_render_profile()
-	if controller_profile=="Steam Deck" and deck_fullscreen:apply_deck_display()
-	if running:build_hud();refresh_hud()
-	elif not modal:call_deferred("focus_title_controller")
-func set_controller_mode(mode:String,refresh_panel:bool=true):
-	if not InputBindings.MODES.has(mode):return
-	controller_mode=mode;controller_profile=InputBindings.install(mode);deck_trigger_held.clear();apply_render_profile()
-	save_presentation_preferences()
-	if controller_profile=="Steam Deck" and InputBindings.steam_deck_detected():apply_deck_display()
-	if running:build_hud();refresh_hud()
-	if refresh_panel:show_controller_settings(not running)
-func show_controller_settings(from_title:bool):
-	modal=true;new_layer();layer.name="ControllerSettings"
-	bureau_surface(layer,Vector2(18,14),Vector2(444,260),BureauTheme.RED,33)
-	layer.add_child(label("CONTROLS / DEVICE PROFILE",Vector2(28,22),Vector2(420,23),17,PAPER))
-	layer.add_child(label("ACTIVE: "+controller_profile.to_upper(),Vector2(28,50),Vector2(420,17),13,GOLD))
-	var i=0
-	for mode in InputBindings.MODES:
-		var choice=str(mode)
-		var b=button(choice.to_upper()+(" · ON" if controller_mode==choice else ""),Vector2(28+i*141,69),Vector2(137,25),func():set_controller_mode(choice))
-		b.name="Controller"+choice.replace(" ","");b.set_meta("preferred_focus",controller_mode==choice);layer.add_child(b);i+=1
-	var layout_text="LEFT STICK / D-PAD — move and navigate\nA — interact / confirm     B — cancel / terminal\nX — partner ability       Y — field study\nL1 — sprint              R1 — astral projection\nVIEW — case file         MENU — terminal\nL2 — field kit           R2 — active party\nL3 — guide               R3 — local map"
-	if controller_profile!="Steam Deck":layout_text="WASD / ARROWS or LEFT STICK / D-PAD — move\nE / A — interact       Esc / B — cancel\nQ / X — partner        F / Y — field study\nShift / L1 — sprint    V / R1 — projection\nG / L3 — guide         Tab / Menu — terminal\nJ — case file           P — active party\nI — field kit           L — local map"
-	var help=label(layout_text,Vector2(28,103),Vector2(420,106),12,PAPER);help.name="ControllerLayoutGuide";help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(help)
-	if OS.has_feature("linux") and not OS.has_feature("web") and controller_profile=="Steam Deck":layer.add_child(button("DECK DISPLAY / "+("FULLSCREEN" if deck_fullscreen else "WINDOWED"),Vector2(28,211),Vector2(420,23),func():deck_fullscreen=not deck_fullscreen;save_presentation_preferences();apply_deck_display();show_controller_settings(from_title)))
-	else:layer.add_child(label("Keyboard / mouse and independent control mappings are retained.",Vector2(28,212),Vector2(420,15),10,GOLD))
-	layer.add_child(button("RETURN",Vector2(28,239),Vector2(420,25),func():
-		if from_title:show_title_settings()
-		else:show_presentation_settings()))
-func toggle_field_motion():
-	reduced_scene_motion=not reduced_scene_motion;save_presentation_preferences()
-	var phenomena=world.get_node_or_null("FieldPhenomena") if is_instance_valid(world) else null
-	if phenomena:phenomena.reduced=reduced_scene_motion
-	var trace=world.get_node_or_null("ReceiverTraceField") if is_instance_valid(world) else null
-	if trace:trace.reduced=reduced_scene_motion
-	if is_instance_valid(world):
-		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere","OutdoorWeather","LastCallField","SynthesisLightfield","VitalityField","CoherenceFieldLoops"]:
-			var node=world.get_node_or_null(visual)
-			if node:node.set_reduced(reduced_scene_motion)
-		var clock=world.get_node_or_null("Objects/ReceptionClockField")
-		if clock:clock.set_reduced(reduced_scene_motion)
-		var attendance=world.get_node_or_null("Objects/AttendanceCaseField")
-		if attendance:attendance.set_reduced(reduced_scene_motion)
-		var phone=world.get_node_or_null("Objects/AttendancePhoneSignal")
-		if phone:phone.set_reduced(reduced_scene_motion)
-		for sprite in world.find_children("*","Sprite2D",true,false):
-			if sprite.has_meta("KinesisProp"):
-				for child in sprite.get_children():
-					if child is KinesisOverlay:child.reduced=reduced_scene_motion;child.update_frame()
-		if not reduced_scene_motion and state.g.map==State.Interstice.MAP:animate_interstice_props(world)
-		if reduced_scene_motion and running:
-			var objects=world.get_node_or_null("Objects")
-			if objects:
-				refresh_habitat(objects);refresh_authored_population(objects)
-	show_presentation_settings()
-func show_presentation_settings():
-	if not running or battle_animating or state.g.battle!=null:return
-	modal=true;new_layer();layer.name="PresentationSettings"
-	bureau_surface(layer,Vector2(18,14),Vector2(444,260),BureauTheme.RED,33)
-	layer.add_child(label("FIELD PREFERENCES   /   PERSONNEL",Vector2(28,22),Vector2(420,24),17,PAPER))
-	layer.add_child(label("DIALOGUE TEXT SPEED",Vector2(28,55),Vector2(420,18),12,GOLD))
-	var i=0
-	for mode in TEXT_RATES:
-		var value=str(mode);var b=button(value.to_upper()+(" · ACTIVE" if text_speed==value else ""),Vector2(28+i*105,77),Vector2(101,29),func():text_speed=value;save_presentation_preferences();show_presentation_settings());layer.add_child(b);i+=1
-	var help=label("Continue: reveal, then advance. Balanced: faster rendering.",Vector2(28,109),Vector2(420,30),12,PAPER);help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(help)
-	layer.add_child(button("SCENE MOTION: REDUCED" if reduced_scene_motion else "SCENE MOTION: STANDARD",Vector2(28,142),Vector2(205,25),toggle_field_motion))
-	var graphics=button(render_profile_label(),Vector2(243,142),Vector2(205,25),func():cycle_render_profile(false));graphics.name="GraphicsProfile";graphics.tooltip_text="Full uses display resolution. Balanced: 960×576. Performance: 720×432 with unchanged field of view. Automatic selects Balanced for Steam Deck.";layer.add_child(graphics)
-	var ecology=button("ROAMING ENTITIES: "+("ON" if state.g.ecology.enabled else "OFF"),Vector2(28,172),Vector2(420,25),func():
-		var prior:bool=state.g.ecology.enabled
-		if state.set_ecology_enabled(not prior):
-			if not state.save_case():state.set_ecology_enabled(prior)
-			refresh_field_objects();show_presentation_settings())
-	ecology.name="HabitatEcologyToggle";layer.add_child(ecology)
-	if state.conduit!=null:
-		ecology.tooltip_text="Optional wild manifestations appear during exploration. Story encounters are unchanged."
-		layer.add_child(button("KAPPALINK",Vector2(28,201),Vector2(205,23),show_conduit_settings))
-		layer.add_child(button("CONTROLS / "+controller_profile.to_upper(),Vector2(243,201),Vector2(205,23),func():show_controller_settings(false)))
-	else:
-		layer.add_child(button("CONTROLS / "+controller_profile.to_upper(),Vector2(28,201),Vector2(420,23),func():show_controller_settings(false)))
-	layer.add_child(button("BACK TO TERMINAL",Vector2(28,230),Vector2(205,28),show_menu))
-	layer.add_child(button("RETURN TO FIELD",Vector2(243,230),Vector2(205,28),close_panel))
-func show_audio_settings():
-	if not running or battle_animating or state.g.battle!=null:return
-	modal=true;new_layer();layer.name="AudioSettings"
-	bureau_surface(layer,Vector2(18,14),Vector2(444,260),Color("#b2a173"),33)
-	layer.add_child(label("AUDIO  /  RESONANCE",Vector2(28,22),Vector2(420,24),16,GOLD))
-	layer.add_child(label("MASTER LEVEL",Vector2(28,48),Vector2(420,15),12,PAPER))
-	var master=HSlider.new();master.min_value=-36;master.max_value=0;master.step=1;master.value=master_volume_db;master.position=Vector2(28,64);master.size=Vector2(420,17);master.value_changed.connect(set_master_volume);layer.add_child(master)
-	layer.add_child(label("MUSIC LEVEL",Vector2(28,87),Vector2(420,15),12,PAPER))
-	var slider=HSlider.new();slider.min_value=-36;slider.max_value=0;slider.step=1;slider.value=music_volume_db;slider.position=Vector2(28,104);slider.size=Vector2(420,17);slider.value_changed.connect(set_music_volume);layer.add_child(slider)
-	layer.add_child(label("PROCEDURE EFFECTS",Vector2(28,129),Vector2(420,15),12,PAPER))
-	var fx=HSlider.new();fx.name="EffectsVolume";fx.min_value=-60;fx.max_value=0;fx.step=1;fx.value=effects_volume_db;fx.position=Vector2(28,146);fx.size=Vector2(420,17);fx.value_changed.connect(set_effects_volume);layer.add_child(fx)
-	layer.add_child(button("MUSIC MUTED" if muted else "MUSIC ON",Vector2(28,174),Vector2(420,24),func():toggle_music();show_audio_settings()))
-	layer.add_child(label("Current cue: "+music_key.replace("_"," ").capitalize(),Vector2(28,200),Vector2(420,18),11,GOLD))
-	layer.add_child(button("BACK TO TERMINAL",Vector2(28,230),Vector2(205,28),show_menu))
-	layer.add_child(button("RETURN TO FIELD",Vector2(243,230),Vector2(205,28),close_panel))
-func show_kit():
-	if not running or battle_animating or state.g.battle!=null:return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldKit"
-	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),34)
-	layer.add_child(label("FIELD KIT  /  "+str(int(state.g.credits))+" CR",Vector2(22,18),Vector2(212,23),15,GOLD))
-	layer.add_child(button("ANCHORS",Vector2(239,18),Vector2(96,23),show_anchor_inventory))
-	layer.add_child(button("ALTERED ITEMS",Vector2(340,18),Vector2(118,23),show_artifacts))
-	var party_size=state.g.party.size()
-	kit_target=clampi(kit_target,0,maxi(0,party_size-1))
-	var target="No compatibility partner" if party_size==0 else data_name(state.g.party[kit_target].id)+"   "+str(int(state.g.party[kit_target].hp))+"/"+str(int(state.g.party[kit_target].maxHp))+" HP"
-	layer.add_child(label(target,Vector2(22,44),Vector2(340,18),11,PAPER))
-	if party_size>1:layer.add_child(button("NEXT PARTNER",Vector2(349,43),Vector2(109,20),func():kit_target=(kit_target+1)%party_size;show_kit()))
-	var i=0
-	for id in State.SUPPLIES:
-		var d=state.supply_details(id,kit_target);var y=69+i*51
-		rect(layer,Vector2(22,y),Vector2(436,47),Color("#21353b"));image(layer,texture(d.asset),Vector2(27,y+3),Vector2(36,40))
-		layer.add_child(label(d.name+"   ×"+str(d.quantity),Vector2(70,y+3),Vector2(221,18),12,GOLD))
-		layer.add_child(label(d.description,Vector2(70,y+21),Vector2(254,22),10,PAPER))
-		var use=button("USE",Vector2(331,y+4),Vector2(60,36),func():if state.use_supply(id,kit_target).ok:state.save_case();show_kit())
-		use.disabled=not d.usable;use.tooltip_text=d.reason if not d.usable else d.description;use.set_meta("supply_id",id);layer.add_child(use)
-		var buy=button("BUY "+str(d.cost),Vector2(395,y+4),Vector2(59,36),func():if state.requisition(id):state.save_case();show_kit())
-		buy.disabled=not state.can_requisition() or state.g.credits<d.cost or d.quantity>=99;buy.set_meta("requisition_id",id);buy.tooltip_text="Requisition for "+str(d.cost)+" CR at a supply station.";layer.add_child(buy)
-		i+=1
-	layer.add_child(label("Requisition available here." if state.can_requisition() else "Visit a recovery or requisition station to buy supplies.",Vector2(22,224),Vector2(430,15),10,GOLD))
-	layer.add_child(button("BACK TO TERMINAL",Vector2(22,244),Vector2(214,24),show_menu))
-	layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
-func show_anchor_inventory():
-	if not running or battle_animating or state.g.battle!=null:return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldAnchorInventory"
-	bureau_surface(layer,Vector2(12,10),Vector2(456,268),BureauTheme.AMBER,34)
-	layer.add_child(label("CONTAINMENT EQUIPMENT / ANCHOR CASE",Vector2(22,18),Vector2(435,23),14,GOLD))
-	var case_art=encounter_asset("anchor","Case")
-	if case_art!=null:image(layer,case_art,Vector2(19,55),Vector2(149,148))
-	layer.add_child(label("Each anchor commits one procedure.",Vector2(21,206),Vector2(145,32),10,PAPER))
-	var i=0
-	for name in State.ANCHOR_AFFINITY:
-		var y=47+i*38;var art=encounter_asset("anchor",str(name));if art!=null:image(layer,art,Vector2(179,y),Vector2(38,36))
-		layer.add_child(label(str(name).to_upper()+"  ·  "+str(int(state.g.anchors.get(name,0)))+" AVAILABLE",Vector2(220,y+1),Vector2(232,17),11,GOLD))
-		var affinities=State.ANCHOR_AFFINITY[name];layer.add_child(label("Universal baseline" if affinities.is_empty() else "Matches "+" / ".join(affinities),Vector2(220,y+18),Vector2(235,15),10,PAPER));i+=1
-	layer.add_child(button("BACK TO FIELD KIT",Vector2(22,244),Vector2(436,24),show_kit))
-func consult_artifact(id:String,done:Callable):
-	var d=state.artifact_details(id)
-	var result=state.use_artifact(id)
-	if result.ok:
-		state.save_case();refresh_hud();show_panel(str(d.name).to_upper()+" / TRACE FILED",result.message+"  +8 CR.",[["CONTINUE",done]],d.asset)
-func show_artifacts(selected:String=""):
-	if selected=="return_switch":show_return_artifact_record();return
-	if not running or battle_animating or state.g.battle!=null:return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlteredItems"
-	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#ba564b"),34)
-	layer.add_child(label("DIRECTORATE / ALTERED ITEM RELATIONS",Vector2(22,18),Vector2(436,22),14,GOLD))
-	var items=State.Artifacts.ITEMS.keys()
-	if state.causal_return() and state.g.returnSpine.artifact!="none":items.append("return_switch")
-	if not items.has(selected):
-		selected=str(items[0])
-		for key in items:
-			if str(key)=="return_switch" or state.artifact_details(str(key)).discovered:selected=str(key);break
-	for i in range(items.size()):
-		var key=str(items[i]);var d={"name":"RETURN SWITCH","discovered":true} if key=="return_switch" else state.artifact_details(key)
-		var width=436.0/items.size();var tab=button(str(d.name).to_upper() if d.discovered else "UNOBSERVED / "+str(i+1).pad_zeros(2),Vector2(22+i*width,48),Vector2(width-4,22),func():show_artifacts(key))
-		decorate_command(tab,"dossier",GOLD,key==selected);layer.add_child(tab)
-	if selected=="return_switch":show_return_artifact_record();return
-	var item=state.artifact_details(selected);var record=item.record
-	if item.discovered:
-		rect(layer,Vector2(22,76),Vector2(436,159),Color("#21353b"))
-		var visual=image(layer,texture(item.asset),Vector2(27,86),Vector2(104,108));visual.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		layer.add_child(label(item.designation,Vector2(141,81),Vector2(306,15),10,GOLD))
-		layer.add_child(label(str(item.name).to_upper() if record.bound else "UNRESOLVED RELATION",Vector2(141,98),Vector2(305,20),13,PAPER))
-		var t=label(item.description if record.bound else item.requirement,Vector2(141,120),Vector2(304,35),10,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
-		var f=label(item.progress_text if item.id=="key" else item.trace if record.traced else item.field_hint if record.bound else str(record.step)+"/"+str(item.steps.size())+" ritual stages",Vector2(141,157),Vector2(304,44),10,PAPER);f.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(f)
-		var c=button("TRACE FILED" if record.traced else str(item.consult_label) if record.bound else "OPEN RITUAL",Vector2(141,205),Vector2(304,24),func():
-			if record.bound:consult_artifact(item.id,func():show_artifacts(item.id))
-			else:show_artifact_ritual(item.id))
-		c.disabled=record.traced or (not item.can_use if record.bound else not item.can_ritual);layer.add_child(c)
-	else:
-		var t=label("This item has not been observed. Explore the Directorate and inspect unusual objects; combat Anchors do not establish relations with inanimate anomalies.",Vector2(29,95),Vector2(418,94),13,PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
-	layer.add_child(button("FIELD KIT",Vector2(22,244),Vector2(214,24),show_kit));layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
-func show_return_artifact_record():
-	if not running or state.g.battle!=null or not state.causal_return() or state.g.returnSpine.artifact=="none":return
-	var stage=str(state.g.returnSpine.artifact)
-	var descriptions={"recovered":"Recovered at the Astral Heart. A warm two-position switch and an 11:17 Platform Three ticket.","examined":"The independent lamp stays off. The doorway changes when the switch is operated.","socketed":"Seated in the Compatibility Lab. Address confirmed. Direct relation not yet sealed.","bound":"The relation is established; verify an independent return tether.","ready":"Attuned to Platform Three, 11:17. Use it from Vale’s examination bench in the Compatibility Lab."}
-	show_panel("AI-0004 / RETURN SWITCH  ·  "+stage.to_upper(),descriptions[stage]+"\n\nThis is a unique Altered Item, not a party entity.",[["ALTERED ITEMS",func():show_artifacts("key")],["RETURN TO FIELD",close_panel]],"return-switch")
-func show_key_ritual(feedback:String=""):
-	var d=state.artifact_details("key");var step=int(d.record.step)
-	if d.record.bound:show_artifacts("key");return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="KeyRelation"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#aa8c58"),31)
-	layer.add_child(label("AI-0003  /  KEY XIII",Vector2(18,18),Vector2(442,23),14,GOLD))
-	layer.add_child(label("FIELD RELATION  /  INDEPENDENT OBSERVATION",Vector2(18,40),Vector2(442,17),10,PAPER))
-	rect(layer,Vector2(18,63),Vector2(161,150),Color("#282c2b"))
-	var rack=image(layer,texture("motel-keyrack"),Vector2(31,69),Vector2(134,67));rack.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var dish=image(layer,texture("key-enamel-tray"),Vector2(34,151),Vector2(128,48));dish.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var key=image(layer,texture("key-thirteen"),Vector2(69,166) if step==1 else Vector2(72,101),Vector2(57,29));key.name="KeyObject";key.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	if feedback!="" and step==1 and not reduced_scene_motion:key.create_tween().tween_property(key,"position",Vector2(69,166),.62).from(Vector2(72,101)).set_trans(Tween.TRANS_SINE)
-	for i in range(3):
-		rect(layer,Vector2(24+i*52,204),Vector2(46,3),BureauTheme.STABLE if i<step else GOLD if i==step else BureauTheme.DIVIDER)
-	var headings=["01 / CONTROLLED PLACEMENT","02 / INDEPENDENT READING","03 / RELATION ATTESTATION"]
-	layer.add_child(label(headings[step],Vector2(191,66),Vector2(264,19),11,GOLD))
-	var prompt=label(d.steps[step].prompt,Vector2(191,90),Vector2(262,67),12,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
-	var evidence=label("MARA'S PERMISSION  /  REGISTER 01–12" if step==0 else "DISH PLACEMENT RECORDED" if step==1 else "STAFF LATCH CONTRADICTION RECORDED",Vector2(191,158),Vector2(262,18),9,BureauTheme.STABLE);layer.add_child(evidence)
-	var operate=func():
-		if step==1:close_panel();return
-		if step==2:show_relation_puzzle("key",["lobby","corridor"]);return
-		var r=state.ritual_submit_key("place")
-		if not r.ok:return
-		refresh_hud()
-		if r.get("bound",false):show_panel("KEY XIII / RELATION ESTABLISHED",r.message+"  +10 CR. "+state.artifact_details("key").field_hint,[["RETURN TO FIELD",close_panel],["ALTERED ITEMS",func():show_artifacts("key")]],"key-thirteen")
-		else:show_key_ritual(r.message)
-	var action=button("PLACE KEY IN DISH" if step==0 else "RETURN TO FIELD" if step==1 else "COMPARE RETURN BOUNDARIES",Vector2(191,182),Vector2(260,28),operate)
-	action.disabled=step!=1 and not d.can_ritual;layer.add_child(action)
-	if step==0 and d.can_ritual:
-		var drop=preload("res://scripts/RitualKeyDrag.gd").new();drop.configure(key,dish);drop.name="PhysicalKeyPlacement";drop.position=Vector2(18,63);drop.size=Vector2(161,150);layer.add_child(drop);drop.placed.connect(operate)
-	var reply=label(feedback if feedback!="" else ("Drag the key from the rack into Mara’s dish." if step==0 else "No combat anchor required. The object stays with Mara."),Vector2(20,218),Vector2(440,30),10,GOLD);reply.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(reply)
-	layer.add_child(button("LEAVE RITUAL",Vector2(22,252),Vector2(436,22),close_panel))
-func show_artifact_ritual(id:String,feedback:String=""):
-	if id=="key":show_key_ritual(feedback);return
-	show_relation_puzzle(id,[1,1,1] if id=="phone" else [0,0,1],feedback)
-func show_relation_puzzle(id:String,draft:Array,feedback:String=""):
-	var d=state.relation_puzzle_details(id)
-	if d.is_empty():show_artifacts(id);return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="EvidenceRelationPuzzle"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#b45142"),31)
-	layer.add_child(label(d.title,Vector2(18,17),Vector2(442,20),13,GOLD))
-	var target=image(layer,texture(d.asset),Vector2(18,47),Vector2(93,80));target.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var prompt=label(d.prompt,Vector2(122,43),Vector2(330,31),10,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
-	for i in range(d.clues.size()):
-		var clue=label(d.clues[i],Vector2(122,79+i*18),Vector2(330,18),9,GOLD)
-		clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
-	# Move the actual waveform, parallel time cards or physical boundary
-	# markers instead of cycling abstract answer buttons.
-	var instrument=preload("res://scripts/RitualInstrument.gd").new()
-	instrument.name="RelationInstrument";instrument.configure(id,draft);instrument.registration_static=reduced_scene_motion
-	instrument.position=Vector2(18,133);instrument.size=Vector2(444,85);layer.add_child(instrument)
-	if is_instance_valid(action_audio):preload("res://scripts/InstrumentContactAudio.gd").new().attach(instrument,self)
-	var result=label(feedback if feedback!="" else "Drag the traces or markers. Arrows adjust; confirm to test.",Vector2(18,220),Vector2(442,28),9,GOLD)
-	result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(result)
-	layer.add_child(button("LEAVE",Vector2(20,251),Vector2(200,23),close_panel))
-	var attest=button("TEST AND ATTEST",Vector2(240,251),Vector2(220,23),func():
-		var r=state.submit_relation_puzzle(id,instrument.draft)
-		if r.get("bound",false):
-			refresh_hud()
-			var receipt=str(r.message)+"  +10 CR."
-			show_panel("RELATION ESTABLISHED",receipt,[["ALTERED ITEMS",func():show_artifacts(id)]],d.asset)
-			# Only a durable native completion earns the authored physical receipt.
-			var receipt_top=288-clampf(72+maxi(1,ceili(float(receipt.length())/46.0))*16,112,208)
-			coherence_cue(layer,id,Vector2(44,receipt_top+59),.72,52.0,.52)
-		else:show_relation_puzzle(id,instrument.draft,str(r.get("message","The relation remains unresolved."))))
-	layer.add_child(attest)
-	instrument.request_attestation_focus.connect(attest.grab_focus)
-
-func projection_pointer_over(pointer:Vector2)->bool:
-	if not is_instance_valid(projection_button):return false
-	var local=projection_button.get_global_transform_with_canvas().affine_inverse()*pointer
-	return Rect2(Vector2.ZERO,projection_button.size).has_point(local)
-func arm_projection_click_guard(pointer:Vector2):
-	projection_pointer_guard=projection_pointer_over(pointer)
-func projection_hud_pressed():
-	if not projection_pointer_guard:
-		request_projection();return
-	# The cursor was sitting over a newly revealed projection control when
-	# the previous modal closed. One additional click cannot transfer worlds.
-	# Offer explicit choices well above the old Continue coordinates. V/R1,
-	# menu and Party projection retain their direct intentional paths.
-	projection_pointer_guard=false
-	if not running or modal or busy or state.g.battle!=null:return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="ProjectionConfirmation"
-	var returning=state.g.map==State.Interstice.MAP
-	bureau_surface(layer,Vector2(80,80),Vector2(320,148),GOLD,25)
-	layer.add_child(label("RETURN TO BODY?" if returning else "PROJECT TO INTERSTICE?",Vector2(96,95),Vector2(290,22),16,PAPER))
-	layer.add_child(label("This is a separate field action. Choose deliberately." if returning else "Your current field position stays anchored.",Vector2(96,126),Vector2(290,44),12,PAPER))
-	layer.add_child(button("STAY HERE",Vector2(96,187),Vector2(137,25),close_panel))
-	layer.add_child(button("RETURN" if returning else "PROJECT",Vector2(247,187),Vector2(137,25),func():close_panel();projection_pointer_guard=false;request_projection()))
-func request_projection():
-	if not running or busy or field_transitioning or battle_animating or bond_animating or state.direct_exposure_active() or attachment_carry:return
-	if modal and (not is_instance_valid(layer) or str(layer.name) not in ["FieldTerminal","PartyRoster","ReserveRoster","Dialogue"]):return
-	var returning=state.g.map==State.Interstice.MAP
-	var first_view=not returning and not state.g.vestibule.first_visit
-	if not returning and not state.projection_available():
-		var back=show_party if is_instance_valid(layer) and layer.name=="PartyRoster" else show_menu if is_instance_valid(layer) and layer.name=="FieldTerminal" else close_panel
-		show_panel("INTERSTICE / PROJECTION",State.Interstice.unavailable_reason(state.g,state.data,state.traversal_definitions),[["RETURN",back]])
-		return
-	var target=state.g.vestibule.projection.map if returning else State.Interstice.MAP
-	var scene_path="res://scenes/Map_"+str(target)+".tscn"
-	if not ResourceLoader.exists(scene_path):
-		show_panel("RELATION UNAVAILABLE","The destination cannot be loaded. Your position is unchanged.",[["RETURN",close_panel]]);return
-	var packed=load(scene_path)
-	if not packed is PackedScene:return
-	var probe=packed.instantiate()
-	var valid_scene=probe.has_node("Objects") and probe.has_node("FloorDetails")
-	probe.free()
-	if not valid_scene:return
-	# Commit only at the obscured midpoint. Queue cleared, all input locked.
-	var prior=state.g.duplicate(true);var prior_message=state.last_message
-	queue.clear();wanted_point={};held=Vector2i.ZERO;stick=Vector2i.ZERO;buffered_step=Vector2i.ZERO
-	field_transitioning=true;busy=true;modal=true;projection_skip=false
-	if is_instance_valid(layer):layer.queue_free();layer=null
-	var curtain=ColorRect.new();curtain.name="ProjectionCurtain";curtain.color=Color("#080e16");curtain.size=Vector2(480,288);curtain.mouse_filter=Control.MOUSE_FILTER_STOP;curtain.modulate.a=0;screen.add_child(curtain)
-	# The specialist's location-neutral film is purely presentation; the
-	# recruit's actual afterimage and state-owned transfer remain unchanged.
-	if not reduced_scene_motion and DisplayServer.get_name()!="headless":
-		var film_path="res://assets/incarnation/films/"+("return-neutral" if returning else "project-neutral")+".ogv" if first_view or returning else "res://assets/cinematics/kinesis-transition/project.ogv"
-		if not ResourceLoader.exists(film_path):film_path="res://assets/cinematics/kinesis-iii/projection-"+("return" if returning else "arrival")+".ogv"
-		if not ResourceLoader.exists(film_path):film_path="res://assets/cinematics/kinesis-transition/"+("return" if returning else "project")+".ogv"
-		if ResourceLoader.exists(film_path):
-			var clip=load(film_path)
-			if clip is VideoStream:
-				var film=VideoStreamPlayer.new();film.name="KinesisProjectionFilm";film.stream=clip;film.expand=true;film.size=Vector2(480,288);film.mouse_filter=Control.MOUSE_FILTER_IGNORE;curtain.add_child(film);film.play()
-				if not film.is_playing():film.queue_free()
-	if not reduced_scene_motion:
-		var transit=add_kinesis_overlay(curtain,"projection","return_anchor" if returning else "project_out",Vector2(240,144),230.0)
-		if transit!=null:transit.modulate.a=.52
-	var text=label("RETURN RELATION" if returning else "ESTABLISHING PHYSICAL ANCHOR",Vector2(12,18),Vector2(456,29),14,Color("#a8d9cc"));text.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;curtain.add_child(text)
-	if not reduced_scene_motion:
-		var skip=button("SKIP",Vector2(405,255),Vector2(62,24),func():
-			projection_skip=true
-			if is_instance_valid(projection_tween):projection_tween.set_speed_scale(100.0));curtain.add_child(skip)
-	if not reduced_scene_motion and is_instance_valid(player):
-		var ghost=player.duplicate() as Sprite2D;ghost.name="ProjectionAfterimage";player.get_parent().add_child(ghost);ghost.position=player.position;ghost.modulate=Color("#9cdbd0b0");ghost.z_index=9
-		var drift=ghost.create_tween().set_parallel(true);drift.tween_property(ghost,"position",ghost.position+Vector2(0,-30),.95 if first_view else .52);drift.tween_property(ghost,"modulate:a",0.0,.95 if first_view else .52);drift.chain().tween_callback(ghost.queue_free)
-	projection_tween=curtain.create_tween();projection_tween.tween_property(curtain,"modulate:a",1.0,.18 if reduced_scene_motion else 1.05 if first_view else .58);await projection_tween.finished
-	var r=state.return_from_interstice() if returning else state.project_to_interstice()
-	if not r.get("ok",false) or not state.save_case():
-		state.g=prior;state.last_message=prior_message;curtain.queue_free();field_transitioning=false;busy=false;modal=false
-		show_panel("RELATION NOT COMMITTED","Your original position is intact. The transfer could not be saved.",[["RETURN",close_panel]]);return
-	music_context="";music_one_shot="";music_prelude=false;music_context_done=false
-	load_map();screen.move_child(curtain,screen.get_child_count()-1)
-	text.text="PHYSICAL RELATION ANCHORED / INTERSTICE" if not returning else "PHYSICAL RELATION RESTORED"
-	projection_tween=curtain.create_tween()
-	if first_view and not reduced_scene_motion and not projection_skip:projection_tween.tween_interval(.55)
-	projection_tween.tween_property(curtain,"modulate:a",0.0,.18 if reduced_scene_motion or projection_skip else 1.0 if first_view else .56)
-	if projection_skip:projection_tween.set_speed_scale(100.0)
-	await projection_tween.finished
-	curtain.queue_free();field_transitioning=false;busy=false;modal=false;movement_dirty=false;movement_unwritten=0;refresh_hud()
-	if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),"PHYSICAL RELATION RESTORED" if returning else "BODY ANCHORED · V RETURNS")
-func animate_interstice_props(objects:Node):
-	for sprite in objects.find_children("*","Sprite2D",true,false):
-		if sprite.texture==null or sprite.region_enabled or sprite.material!=null or sprite.has_meta("KinesisProp"):continue
-		var key=sprite.texture.resource_path.get_file().get_basename()
-		if not KinesisOverlay.records().get("props",{}).has(key):continue
-		var original_size=sprite.texture.get_size()
-		var overlay=add_kinesis_overlay(sprite,"props",key,sprite.offset,maxf(original_size.x,original_size.y))
-		if overlay==null:continue
-		# Preserve the existing physical footprint exactly, including nonuniform
-		# dimensions. The original is retained as a recoverable static fallback.
-		overlay.scale=original_size/overlay.frame_size
-		sprite.self_modulate.a=0;sprite.set_meta("KinesisProp",true)
-func refresh_interstice_occupants(objects:Node2D):
-	var signature=JSON.stringify(state.g.reserve.map(func(u):return [u.specimen_id,u.id,u.ics.bond]))
-	if signature==interstice_roster_signature and is_instance_valid(objects.get_node_or_null("IntersticeOccupants")):return
-	interstice_roster_signature=signature
+ter_signature=signature
 	var old=objects.get_node_or_null("IntersticeOccupants")
 	if is_instance_valid(old):objects.remove_child(old);old.queue_free()
 	interstice_occupants.clear()
@@ -3481,4 +2611,741 @@ func show_archive_reader(id:String,view:String,filter:String,query:String,affini
 	var panel=Control.new();panel.name="ArchiveDocument";panel.position=Vector2(22,46);panel.size=Vector2(436,192);layer.add_child(panel)
 	render_archive_document(panel,id,view)
 	var up=button("PAGE UP",Vector2(300,50),Vector2(73,21),func():
-		var sc=panel.get_node_or_nu
+		var sc=panel.get_node_or_null("SpecimenDocumentScroll") as ScrollContainer
+		if sc!=null:sc.scroll_vertical=maxi(0,sc.scroll_vertical-120))
+	up.name="ArchivePageUp";layer.add_child(up)
+	var down=button("PAGE DOWN",Vector2(377,50),Vector2(77,21),func():
+		var sc=panel.get_node_or_null("SpecimenDocumentScroll") as ScrollContainer
+		if sc!=null:sc.scroll_vertical+=120)
+	down.name="ArchivePageDown";layer.add_child(down)
+	var back=button("RETURN TO ARCHIVE",Vector2(22,244),Vector2(436,24),func():show_research_archive(filter,query,id,affinity));back.name="ArchiveReaderReturn";back.set_meta("preferred_focus",true);layer.add_child(back)
+func show_research_archive(filter:String="recovered",query:String="",selected:String="",affinity_selected:String=""):
+	if not running or battle_animating or state.g.battle!=null:return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="ResearchArchive"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.RED,34)
+	layer.add_child(label("DIRECTORATE  /  RESEARCH ARCHIVE",Vector2(22,17),Vector2(300,22),15,PAPER))
+	var counts=state.dossier_counts()
+	layer.add_child(label(str(counts.recovered)+"/"+str(counts.total)+" FILED  ·  "+str(counts.declassified)+" OPEN",Vector2(322,19),Vector2(136,18),10,BureauTheme.STEEL))
+	var search=LineEdit.new();search.name="ArchiveSearch";search.placeholder_text="Search known files";search.text=query;search.position=Vector2(22,46);search.size=Vector2(156,23);search.add_theme_font_size_override("font_size",11);layer.add_child(search)
+	var filters=["recovered","awaiting","studied","all"]
+	var filter_names=["FILES","FIND","STUDY","ALL"]
+	var filter_descriptions=["Recovered documents","Registered specimens with documents still to find","Specimens with committed study evidence","All known records"]
+	for i in range(filters.size()):
+		var f=filters[i];var tab=button(filter_names[i],Vector2(22+i*39,73),Vector2(37,20),func():show_research_archive(f,search.text,""));decorate_command(tab,"",BureauTheme.STABLE,f==filter);layer.add_child(tab)
+		tab.tooltip_text=filter_descriptions[i];tab.accessibility_name=filter_descriptions[i]
+	var aff=OptionButton.new();aff.name="ArchiveAffinity";aff.position=Vector2(22,98);aff.size=Vector2(156,22);aff.add_theme_font_size_override("font_size",10);aff.add_item("All affinities")
+	for a in ORC.ids():aff.add_item(a)
+	aff.select(ORC.ids().find(affinity_selected)+1 if affinity_selected in ORC.ids() else 0);aff.fit_to_longest_item=false;aff.accessibility_name="Filter recovered or registered documents by affinity";aff.add_theme_font_override("font",BureauTheme.HEAD);aff.add_theme_color_override("font_color",PAPER);aff.add_theme_stylebox_override("normal",style(BureauTheme.CHARCOAL,BureauTheme.DIVIDER));layer.add_child(aff);aff.set_deferred("size",Vector2(156,22))
+	var list_scroll=ScrollContainer.new();list_scroll.position=Vector2(22,125);list_scroll.size=Vector2(156,113);list_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(list_scroll)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=142;list.add_theme_constant_override("separation",3);list_scroll.add_child(list)
+	var detail=Control.new();detail.name="ArchiveDocument";detail.position=Vector2(187,46);detail.size=Vector2(270,192);layer.add_child(detail)
+	detail.set_meta("expand_archive",func(id:String,view:String):
+		var current_affinity=str(ORC.ids()[aff.selected-1]) if aff.selected>0 else ""
+		show_archive_reader(id,view,filter,search.text,current_affinity))
+	var refresh=func():
+		for old in list.get_children():list.remove_child(old);old.queue_free()
+		var affinity=str(ORC.ids()[aff.selected-1]) if aff.selected>0 else ""
+		var rows=state.dossier_rows(filter,search.text,affinity)
+		for rec in rows:
+			var record_id=str(rec.id);var title=record_id+"  "+str(rec.name)
+			var item=button(str(rec.name)+(" · OPEN" if rec.registered and rec.recovered else " · LOCKED" if rec.recovered else " · FIND"),Vector2.ZERO,Vector2(142,28),func():
+				render_archive_document(detail,record_id,"study" if filter=="studied" else "file")
+				for row_button in list.get_children():
+					if row_button is Button:decorate_command(row_button,"",BureauTheme.STEEL,str(row_button.get_meta("record_id"))==record_id))
+			item.set_meta("record_id",record_id);item.name="ArchiveIndex_"+record_id
+			item.custom_minimum_size=Vector2(142,28);item.add_theme_font_size_override("font_size",10);item.alignment=HORIZONTAL_ALIGNMENT_LEFT
+			var status="Declassified" if rec.recovered and rec.registered else "Restricted" if rec.recovered else "File not recovered"
+			if rec.study.get("filed",false):status+=" / Evidence filed"
+			item.tooltip_text=title+" / "+status;item.accessibility_name=title+" / "+status;item.icon=ORC.icon(str(rec.affinities[0])) if rec.has("affinities") and not rec.affinities.is_empty() else null;item.expand_icon=true;item.add_theme_constant_override("icon_max_width",14);list.add_child(item)
+		var first=selected if rows.any(func(row):return row.id==selected) else str(rows[0].id) if not rows.is_empty() else ""
+		render_archive_document(detail,first,"study" if filter=="studied" else "file")
+		for row_button in list.get_children():
+			if row_button is Button:decorate_command(row_button,"",BureauTheme.STEEL,str(row_button.get_meta("record_id"))==first)
+		if rows.is_empty():archive_paper_line(list,"No matching files.",11,PAPER,false,130)
+	search.text_changed.connect(func(_text):refresh.call());aff.item_selected.connect(func(_index):refresh.call());refresh.call()
+	layer.add_child(button("CASE RECORDS",Vector2(22,244),Vector2(108,24),show_institutional_archive))
+	layer.add_child(button("FIELD DOSSIER",Vector2(132,244),Vector2(108,24),func():show_journal("entities")))
+	layer.add_child(button("ENTITY REGISTRY",Vector2(242,244),Vector2(108,24),show_registry))
+	layer.add_child(button("RETURN",Vector2(352,244),Vector2(106,24),close_panel))
+func show_institutional_archive(query:String="",category:String=""):
+	if not running or battle_animating or state.g.battle!=null:return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="InstitutionalArchiveIndex"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,34)
+	layer.add_child(label("DIRECTORATE  /  CASE RECORDS",Vector2(22,17),Vector2(436,23),15,PAPER))
+	# Project ONLY the existing authoritative recovered records; an unseen
+	# identifier cannot leak through filtering, search results or counts.
+	var records=[]
+	for id in state.g.get("observations",[]):
+		var row=state.institutional_record(str(id))
+		if not row.is_empty():records.append(row)
+	records.sort_custom(func(a,b):return str(a.id)<str(b.id))
+	layer.add_child(label(str(records.size())+" RECOVERED INSTITUTIONAL RECORDS",Vector2(22,43),Vector2(436,18),10,GOLD))
+	var search=LineEdit.new();search.name="InstitutionalSearch";search.placeholder_text="Search recovered titles, text or department";search.text=query;search.position=Vector2(22,65);search.size=Vector2(275,23);search.add_theme_font_size_override("font_size",11);layer.add_child(search)
+	var categories=OptionButton.new();categories.name="InstitutionalCategory";categories.position=Vector2(304,65);categories.size=Vector2(154,23);categories.add_theme_font_size_override("font_size",10);categories.add_item("All recovered records")
+	var codes=[]
+	for row in records:
+		var code=ArchiveVisual.template_code(str(row.id))
+		if not codes.has(code):codes.append(code)
+	codes.sort()
+	for code in codes:categories.add_item(code)
+	categories.select(codes.find(category)+1 if codes.has(category) else 0);categories.fit_to_longest_item=false;categories.accessibility_name="Filter recovered institutional records by document class";layer.add_child(categories)
+	var sc=ScrollContainer.new();sc.name="InstitutionalIndexScroll";sc.position=Vector2(22,96);sc.size=Vector2(436,142);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=420;list.add_theme_constant_override("separation",4);sc.add_child(list)
+	var refresh=func():
+		for old in list.get_children():list.remove_child(old);old.queue_free()
+		var term=search.text.strip_edges().to_lower();var code=codes[categories.selected-1] if categories.selected>0 else ""
+		for row in records:
+			var record_id=str(row.id);var identified=ArchiveVisual.template_code(record_id)
+			if not code.is_empty() and code!=identified:continue
+			if not term.is_empty() and not term in (str(row.title)+" "+str(row.department)+" "+str(row.public_body)+" "+identified).to_lower():continue
+			var b=button(identified+"    /    "+str(row.title).to_upper()+"     ·     "+str(row.department),Vector2.ZERO,Vector2(420,27),func():
+				var last_query=search.text;var last_code=code
+				show_institutional_record(record_id,func():show_institutional_archive(last_query,last_code),"RETURN TO CASE RECORDS"))
+			b.name="Index_"+record_id;b.custom_minimum_size=Vector2(420,27);b.alignment=HORIZONTAL_ALIGNMENT_LEFT;b.accessibility_name=str(row.title)+", "+ArchiveVisual.title(record_id);b.tooltip_text=b.accessibility_name;decorate_command(b,"dossier",ArchiveVisual.accent(record_id).lightened(.35));list.add_child(b)
+		if list.get_child_count()==0:archive_paper_line(list,"No matching recovered records. Inspect optional physical records in the field.",12,PAPER,false,404)
+	search.text_changed.connect(func(_value):refresh.call());categories.item_selected.connect(func(_index):refresh.call());refresh.call()
+	layer.add_child(button("SPECIMEN ARCHIVE",Vector2(22,244),Vector2(142,24),show_research_archive))
+	layer.add_child(button("FIELD DOSSIER",Vector2(170,244),Vector2(142,24),func():show_journal("observations")))
+	layer.add_child(button("RETURN TO FIELD",Vector2(318,244),Vector2(140,24),close_panel))
+
+# Recovery is already durably committed by State. This brief, interruptible
+# world-space presentation never awards a file, changes registration, or owns progress.
+func present_recovered_folio(r:Dictionary):
+	var specimen=str(r.ids[0]);var point=str(r.get("point",""))
+	var source=world.get_node_or_null("Objects/Point_"+point) as Sprite2D if is_instance_valid(world) else null
+	if reduced_scene_motion or not is_instance_valid(source) or source.texture==null:
+		refresh_field_objects();show_research_archive("recovered","",specimen);return
+	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;held=Vector2i.ZERO;stick=Vector2i.ZERO
+	var owner=world;var folio=Sprite2D.new();folio.name="RecoveredFolioVisual";folio.texture=source.texture;folio.texture_filter=source.texture_filter;folio.scale=source.scale;folio.offset=source.offset;folio.position=owner.to_local(source.global_position);folio.z_index=25;owner.add_child(folio)
+	refresh_field_objects();play_action_effect("field-scan",true)
+	var move=folio.create_tween().set_parallel(true);move.tween_property(folio,"position",folio.position+Vector2(0,-11),.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT);move.tween_property(folio,"scale",folio.scale*1.20,.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT);move.tween_property(folio,"modulate:a",0.0,.22).set_delay(.10)
+	await move.finished
+	if is_instance_valid(folio):folio.queue_free()
+	if is_instance_valid(owner) and world==owner and modal and running:show_research_archive("recovered","",specimen)
+
+# The field packet is a real visible optional object, not a hidden coordinate.
+# Region-specific physical folios use original illustrated art; bespoke narrative records retain their own props. The dossier indicator remains discoverable.
+func refresh_research_packets(objects:Node,projected:Variant=null):
+	var live={}
+	for p in (state.field_points() if projected==null else projected):
+		if not p.get("research_packet",false):continue
+		live[p.id]=p
+		var n=objects.get_node_or_null("Point_"+str(p.id))
+		var anchor=foot(Vector2i(p.x,p.y))
+		if not is_instance_valid(n):
+			var art=texture(str(p.asset));var sheet=Sprite2D.new();sheet.name="Point_"+str(p.id);sheet.texture=art;sheet.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;sheet.position=anchor;var folio=str(p.asset).begins_with("archive-folio-");sheet.scale=Vector2.ONE*minf((25.0 if folio else 20.0)/art.get_width(),(19.0 if folio else 16.0)/art.get_height());sheet.offset=Vector2(0,-art.get_height()*.5);sheet.set_meta("point",p);objects.add_child(sheet)
+			var marker=Sprite2D.new();marker.name="Marker_"+str(p.id);marker.texture=load("res://assets/ui/icon-dossier.svg");marker.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;marker.position=anchor-Vector2(0,22 if folio else 19);marker.scale=Vector2.ONE*(8.0 if folio else 10.0)/marker.texture.get_width();marker.modulate=Color("#F1C980");marker.z_index=3;objects.add_child(marker)
+	for node in objects.get_children():
+		var n=str(node.name)
+		if not (n.begins_with("Point_research-packet-") or n.begins_with("Marker_research-packet-") or n.begins_with("Point_vestigia-packet-") or n.begins_with("Marker_vestigia-packet-")):continue
+		var id=n.trim_prefix("Point_").trim_prefix("Marker_")
+		if not live.has(id):objects.remove_child(node);node.queue_free()
+
+
+# INTERSTITIUM: physical, state-projected interaction anchors; no map replacement.
+func project_ordinary_hours(objects:Node2D,projected:Variant=null):
+	var seen={}
+	for p in (state.field_points() if projected==null else projected):
+		if not p.get("ordinary_hours",false):continue
+		var id=str(p.id);seen[id]=true
+		var sprite=objects.get_node_or_null("Point_"+id) as Sprite2D
+		if sprite==null:
+			sprite=Sprite2D.new();sprite.name="Point_"+id;sprite.texture=texture(str(p.asset));sprite.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			if sprite.texture==null:continue
+			sprite.position=foot(Vector2i(p.x,p.y));sprite.scale=Vector2.ONE*minf(float(p.width)/sprite.texture.get_width(),float(p.height)/sprite.texture.get_height())
+			sprite.offset=Vector2(0,-sprite.texture.get_height()*.5);sprite.set_meta("point",p);sprite.set_meta("ordinary_hours",true);objects.add_child(sprite)
+			if id=="ordinary-manifestation":
+				configure_creature_pose(sprite,State.OrdinaryHours.SPECIES)
+				if not reduced_scene_motion:
+					sprite.modulate.a=0.0;sprite.create_tween().tween_property(sprite,"modulate:a",1.0,.8)
+		sprite.visible=true
+	for child in objects.get_children():
+		if child.has_meta("ordinary_hours") and not seen.has(str(child.name).trim_prefix("Point_")):
+			objects.remove_child(child);child.queue_free()
+func show_ordinary_hours_panel(offer:Dictionary,feedback:String=""):
+	if offer.is_empty():close_panel();return
+	if offer.get("kind")=="dialogue":handle(offer);return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrdinaryHoursCase"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("ORDINARY HOURS / "+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))
+	var id=str(offer.id);var pt=state.field_points().filter(func(p):return str(p.id)==id)
+	if id=="ordinary-lab" and state.g.ordinaryHours.phase=="ready" and available_music.has("rv_hypothesis"):request_narrative_music("rv_hypothesis")
+	if id=="ordinary-plan":
+		for i in range(2):
+			var draw=image(layer,texture("ordinary-doc-00"+str(3+i)),Vector2(20+i*73,50),Vector2(71,116));draw.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	elif id in ["ordinary-transfer","ordinary-access"]:
+		var draw=image(layer,texture("ordinary-doc-001" if id=="ordinary-transfer" else "ordinary-doc-002"),Vector2(20,49),Vector2(148,126));draw.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	elif not pt.is_empty():
+		var art=image(layer,texture(str(pt[0].asset)),Vector2(20,49),Vector2(148,126));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var sc=ScrollContainer.new();sc.position=Vector2(177,46);sc.size=Vector2(272,135);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var next_goal=State.OrdinaryHours.objective(state.g)
+	var body=Label.new();body.text=feedback+"\n\nNEXT: "+next_goal if not feedback.is_empty() else str(offer.message);body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
+	var opts=offer.get("options",[]).duplicate(true);opts.append(["CONTINUE" if not feedback.is_empty() and opts.is_empty() else "LEAVE",""])
+	for i in range(opts.size()):
+		var action_id=str(opts[i][1]);var x=20+float(i%2)*222;var y=189+int(i/2)*27
+		var b=button(str(opts[i][0]),Vector2(x,y),Vector2(215,24),func():
+			if action_id.is_empty():close_panel();return
+			commit_ordinary_hours(id,action_id))
+		b.name="OrdinaryAction_"+action_id;b.set_meta("preferred_focus",i==0);layer.add_child(b)
+func commit_ordinary_hours(id:String,action_id:String):
+	if id=="ordinary-start" and action_id=="start" and state.next_chapter_available("ordinary") and not state.g.interference.committed.has("INT-10"):
+		begin_postcredits();return
+	var result=state.ordinary_hours_action(id,action_id)
+	if not result.get("ok",false):show_ordinary_hours_panel(state.ordinary_hours_offer(id),str(result.get("message","Conditions changed.")));return
+	close_panel();refresh_field_objects();refresh_hud()
+	if action_id=="close" and result.kind=="dialogue" and state.next_chapter_available("alder"):
+		show_pages(result.pages,func():next_chapter_scene("alder"));return
+	if result.kind=="ordinaryHoursResult":
+		var next=state.ordinary_hours_offer(id)
+		if next.is_empty():show_panel("ORDINARY HOURS",str(result.message),[["CONTINUE",close_panel]])
+		else:show_ordinary_hours_panel(next,str(result.message))
+	else:handle(result)
+
+# The authored Meridian kit remains a world-visible object. The status lamp
+# projects a native observation receipt instead of a separate animation state.
+func ensure_meridian_field_case(objects:Node2D,p:Dictionary)->Sprite2D:
+	var n=objects.get_node_or_null("Point_"+p.id) as Sprite2D
+	if n==null:
+		n=Sprite2D.new();n.name="Point_"+p.id;n.position=foot(Vector2i(p.x,p.y));n.set_meta("point",p);objects.add_child(n)
+		var marker=Polygon2D.new();marker.name="Marker_"+p.id;marker.position=n.position+Vector2(0,-31);marker.color=GOLD;marker.polygon=PackedVector2Array([Vector2(0,-3),Vector2(3,0),Vector2(0,3),Vector2(-3,0)]);objects.add_child(marker)
+	return n
+
+func project_meridian_field_case(n:Sprite2D,paused:bool):
+	if n==null:return
+	if not n.has_meta("meridian_field_case"):
+		n.texture=texture("meridian-equipment-case");n.region_enabled=false;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		n.scale=Vector2.ONE*minf(34.0/n.texture.get_width(),27.0/n.texture.get_height());n.offset=Vector2(0,-n.texture.get_height()*.5)
+		var seal=Sprite2D.new();seal.name="MeridianSeal";seal.texture=load("res://assets/ui/meridian/meridian-primary.png");seal.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		seal.position=Vector2(3,-80);seal.scale=Vector2.ONE*86.0/seal.texture.get_width();n.add_child(seal)
+		var lamp=Polygon2D.new();lamp.name="MeridianStatusLamp";lamp.position=Vector2(142,-78);lamp.polygon=PackedVector2Array([Vector2(-16,-5),Vector2(16,-5),Vector2(16,5),Vector2(-16,5)]);n.add_child(lamp)
+		n.set_meta("meridian_field_case",true)
+	var status=n.get_node_or_null("MeridianStatusLamp") as Polygon2D
+	if status!=null:status.color=Color("#353b3d") if paused else Color("#82cdbb")
+	n.set_meta("meridian_status","PAUSED" if paused else "PASSIVE MONITORING")
+
+func project_alder_basin(objects:Node2D,projected:Variant=null):
+	var dynamic=objects.get_node_or_null("Point_alder-assignment") as Sprite2D
+	var pts=(state.field_points() if projected==null else projected).filter(func(p):return str(p.id).begins_with("alder-"))
+	var ids=pts.map(func(p):return p.id)
+	if pts.any(func(p):return p.id=="alder-assignment"):
+		var p=pts.filter(func(q):return q.id=="alder-assignment")[0]
+		if dynamic==null:
+			dynamic=Sprite2D.new();dynamic.name="Point_alder-assignment";dynamic.texture=texture(p.asset);dynamic.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;dynamic.position=foot(Vector2i(p.x,p.y));dynamic.scale=Vector2.ONE*minf(27.0/dynamic.texture.get_width(),23.0/dynamic.texture.get_height());dynamic.offset=Vector2(0,-dynamic.texture.get_height()*.5);objects.add_child(dynamic)
+		dynamic.set_meta("point",p);dynamic.visible=true
+	elif dynamic!=null:dynamic.visible=false
+	if state.g.map not in State.AlderBasin.MAPS:return
+	for p in state.map_data().points:
+		if not str(p.id).begins_with("alder-"):continue
+		var n=objects.get_node_or_null("Point_"+p.id) as Sprite2D
+		if p.id=="alder-meridian-case" and p.id in ids:n=ensure_meridian_field_case(objects,p)
+		var mark=objects.get_node_or_null("Marker_"+p.id)
+		if n!=null:
+			n.visible=p.id in ids
+			if p.id=="alder-meridian-case" and n.visible:project_meridian_field_case(n,state.g.observations.has("vestigia-meridian-alder-pause"))
+			if p.id=="alder-guardian" and n.visible and not n.has_meta("alder_pose"):
+				configure_creature_pose(n,State.AlderBasin.GUARDIAN);n.set_meta("alder_pose",true)
+			if p.id in ["alder-theo","alder-resident"]:
+				n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+				n.scale=Vector2.ONE*minf(float(p.get("width",24))/n.texture.get_width(),float(p.get("height",34))/n.texture.get_height());n.offset=Vector2(0,-n.texture.get_height()*.5)
+			if p.id=="alder-trail-test" and not n.has_meta("ordinary_survey_equipment"):
+				var survey_art=texture("routework-survey")
+				n.texture=survey_art;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;n.scale=Vector2.ONE*minf(36.0/survey_art.get_width(),34.0/survey_art.get_height());n.offset=Vector2(0,-survey_art.get_height()*.5);n.set_meta("ordinary_survey_equipment",true)
+			if p.id=="alder-old-address":
+				var step_texture=texture("alder-empty-step" if state.g.alderBasin.phase in ["resolved","closed"] else "alder-kettle-step")
+				n.texture=step_texture;n.scale=Vector2.ONE*minf(30.0/step_texture.get_width(),20.0/step_texture.get_height());n.offset=Vector2(0,-step_texture.get_height()*.5);n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			if p.id=="alder-current-address":
+				var returned=objects.get_node_or_null("AlderReturnedKettle") as Sprite2D
+				if state.g.alderBasin.phase in ["resolved","closed"]:
+					if returned==null:
+						returned=Sprite2D.new();returned.name="AlderReturnedKettle";returned.texture=texture("alder-kettle-step")
+						returned.scale=Vector2.ONE*minf(30.0/returned.texture.get_width(),20.0/returned.texture.get_height());returned.offset=Vector2(0,-returned.texture.get_height()*.5);returned.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+						returned.position=n.position+Vector2(-22,-17);objects.add_child(returned)
+					returned.visible=true
+				elif returned!=null:returned.visible=false
+		if mark!=null:
+			var c=state.g.alderBasin
+			var archived={"alder-receipt":c.records.has("receipt"),"alder-old-address":c.records.has("old_address"),"alder-current-address":c.records.has("current_address"),"alder-square-report":state.g.observations.has("alder_square_report"),"alder-square-theo":state.g.observations.has("alder_square_commit"),"alder-trail-a":state.g.observations.has("alder_trail_a"),"alder-trail-b":state.g.observations.has("alder_trail_b"),"alder-trail-test":state.g.observations.has("alder_trail_commit"),"alder-marker":c.marker,"alder-rhea":c.rhea,"alder-resident":c.phase=="closed"}
+			mark.visible=p.id in ids and not archived.get(p.id,false)
+	var settled=objects.get_node_or_null("AlderSettledGuardian") as Sprite2D
+	if state.g.map=="alder_habitat" and state.g.alderBasin.disposition=="relocated":
+		if settled==null:
+			settled=Sprite2D.new();settled.name="AlderSettledGuardian";settled.texture=texture(State.AlderBasin.GUARDIAN+"-front");settled.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;settled.position=foot(Vector2i(18,10));settled.scale=Vector2.ONE*32.0/settled.texture.get_height();settled.offset=Vector2(0,-settled.texture.get_height()*.5);objects.add_child(settled);configure_creature_pose(settled,State.AlderBasin.GUARDIAN)
+		settled.visible=true
+	elif settled!=null:settled.visible=false
+
+# Physical manipulation is a presentation path to the same chapter actions.
+# Leaving before submission never records anything.
+func show_memetic_workbench(offer:Dictionary,mode:String):
+	var id=str(offer.id);var row=State.DeadAirChapter.Domain.spec_for_point(id)
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="MemeticWorkbenchCase"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("DEAD AIR / "+str(row.title).to_upper(),Vector2(19,17),Vector2(440,18),13,GOLD))
+	var art_key={"studio":"vox-microphone","archive":"vox-reel-recorder","chamber":"vox-receiver-rack"}.get(mode,"")
+	var tool=preload("res://scripts/MemeticWorkbench.gd").new()
+	tool.name="MemeticWorkbench";tool.configure(mode,texture(art_key) if not art_key.is_empty() else null,int(row.points.find(id)));tool.registration_static=reduced_scene_motion
+	tool.position=Vector2(19,48);tool.size=Vector2(442,164);layer.add_child(tool)
+	if mode=="woods" and is_instance_valid(action_audio):preload("res://scripts/AftervoiceAudition.gd").new().attach(tool,self)
+	# Capture the actual operation's neutral sample before the workbench
+	# callback can replace the layer. Existing State still owns the receipt.
+	var sample={"studio":"slip","archive":"reel"+str(tool.stage_index),"chamber":"plug"}.get(mode,"")
+	tool.operated.connect(func(action):commit_alder_case(id,action,str(sample)))
+	var instruction={"woods":"Drag the echo blocks into the original order. Then compare.","studio":"Drag the spoken statement to the microphone.","archive":"Drag the original reel into its evidence sleeve.","chamber":"Unplug the shared clock. Move its plug into the isolated cradle."}[mode]
+	var hint=label(instruction,Vector2(21,218),Vector2(440,21),10,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),close_panel))
+	var apply=button("COMPARE RECORDINGS" if mode=="woods" else "CONFIRM FOCUSED OBJECT",Vector2(184,249),Vector2(273,23),tool.send_action);apply.name="MemeticWorkbenchConfirm";layer.add_child(apply)
+	call_deferred("focus_memetic_workbench",tool)
+func focus_memetic_workbench(tool:Control):
+	if is_instance_valid(tool) and is_instance_valid(layer) and layer.is_ancestor_of(tool):tool.grab_focus()
+
+func show_memetic_intervention(offer:Dictionary,mode:String,feedback:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="MemeticInterventionCase"
+	var id=str(offer.id);var row=State.DeadAirChapter.Domain.spec_for_point(id)
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("DEAD AIR / "+str(row.title).to_upper(),Vector2(19,17),Vector2(440,18),13,GOLD))
+	var assets={ "approach":["decor-survey-sign","decor-survey-sign"], "assembly":["vox-microphone","awe-platform-bench"], "threshold":["vox-copper-terminal","vox-receiver-rack"], "interior":["vox-fold-dormant","vox-fold-open"] }[mode]
+	var sources:Array[Texture2D]=[texture(assets[0]),texture(assets[1])]
+	var tool=preload("res://scripts/MemeticInterventionDesk.gd").new();tool.name="MemeticInterventionDesk";tool.configure(mode,sources);tool.position=Vector2(19,48);tool.size=Vector2(442,164);layer.add_child(tool)
+	var instruction={"approach":"Register the two plates, then choose the original measured route.","assembly":"Lower the chorus fader and retain the separate testimony without erasing the other.","threshold":"Keep the municipal feed disconnected. Attach the probe to a separate source.","interior":"Trace a passage through the membrane that responds to the independent record."}[mode]
+	var hint=label(feedback if not feedback.is_empty() else instruction,Vector2(21,218),Vector2(440,27),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(121 if mode=="assembly" else 141,23),close_panel))
+	if mode=="assembly":
+		tool.configure_audio(effects_volume_db,audio_suspended)
+		var listen=button("LISTEN",Vector2(149,249),Vector2(114,23),tool.audition);listen.name="AuditionMemeticChannels";listen.tooltip_text="Play the two independent nonverbal vocal samples with the current fader level.";listen.disabled=effects_volume_db<=-60;layer.add_child(listen);listen.focus_neighbor_top=tool.get_path();tool.request_audition_focus.connect(func():if not listen.disabled:listen.grab_focus())
+	var apply=button("CONFIRM RELATION",Vector2(270 if mode=="assembly" else 184,249),Vector2(187 if mode=="assembly" else 273,23),tool.confirm);apply.name="MemeticInterventionConfirm";apply.disabled=true;layer.add_child(apply)
+	tool.ready_changed.connect(func(ready):apply.disabled=not ready);tool.request_attestation_focus.connect(apply.grab_focus)
+	tool.operated.connect(func(action):commit_alder_case(id,action))
+	call_deferred("focus_memetic_workbench",tool)
+func show_alder_evidence(offer:Dictionary):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlderEvidenceCase"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("THEO / THREE INDEPENDENT RECORDS",Vector2(19,17),Vector2(442,18),13,GOLD))
+	var tool=preload("res://scripts/AlderEvidenceTable.gd").new()
+	tool.name="AlderEvidenceTable"
+	var sources:Array[Texture2D]=[texture("alder-receipt-crate"),texture("alder-kettle-step"),texture("alder-address-mailbox")]
+	tool.configure(sources);tool.position=Vector2(19,40);tool.size=Vector2(442,179);layer.add_child(tool)
+	var hint=label("Place each object record under the fact it supports. Then compare the independent evidence.",Vector2(21,222),Vector2(440,24),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),close_panel))
+	var apply=button("COMPARE RECORDS",Vector2(184,249),Vector2(273,23),tool.submit);apply.name="CompareAlderEvidence";apply.disabled=true;layer.add_child(apply)
+	tool.ready_changed.connect(func(ready):apply.disabled=not ready)
+	tool.request_attestation_focus.connect(apply.grab_focus)
+	tool.operated.connect(func(action):commit_alder_case(str(offer.id),action))
+	call_deferred("focus_memetic_workbench",tool)
+func show_alder_survey(offer:Dictionary,feedback:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AlderSurveyCase"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("ALDER BASIN / TWO SURVEYS",Vector2(19,17),Vector2(442,18),13,GOLD))
+	var tool=preload("res://scripts/AlderSurveyWorkbench.gd").new()
+	tool.name="AlderSurveyWorkbench";tool.configure(state.map_data(),texture("forest-survey-stake"),texture("alder-foundation"))
+	tool.position=Vector2(19,40);tool.size=Vector2(442,179);layer.add_child(tool)
+	var hint=label(feedback if not feedback.is_empty() else "The old stake was surveyed before the discrepancy. Plot the records; pin your reference.",Vector2(21,222),Vector2(440,24),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),close_panel))
+	var apply=button("ATTEST ROUTE",Vector2(184,249),Vector2(273,23),tool.submit);apply.name="AttestAlderSurvey";apply.disabled=true;layer.add_child(apply)
+	tool.selection_changed.connect(func(ready):apply.disabled=not ready)
+	tool.request_attestation_focus.connect(apply.grab_focus)
+	tool.operated.connect(func(action):commit_alder_case(str(offer.id),action))
+	call_deferred("focus_memetic_workbench",tool)
+func show_alder_case(offer:Dictionary,feedback:String=""):
+	if offer.is_empty():close_panel();return
+	if str(offer.id)=="alder-theo" and offer.get("options",[]).any(func(o):return str(o[1])=="compare"):
+		show_alder_evidence(offer);return
+	if str(offer.id)=="alder-trail-test" and offer.get("options",[]).any(func(o):return str(o[1])=="region_commit"):
+		show_alder_survey(offer,feedback);return
+	var chapter2=str(offer.id).begins_with("chapter2-")
+	if chapter2 and offer.get("options",[]).any(func(o):return str(o[1])=="memetic_commit"):
+		var row=State.DeadAirChapter.Domain.spec_for_point(str(offer.id))
+		if str(row.get("id","")) in ["approach","assembly","threshold","interior"]:
+			show_memetic_intervention(offer,str(row.id),feedback);return
+	var memetic_mode=preload("res://scripts/MemeticWorkbench.gd").mode_for(offer.get("options",[]),str(offer.id)) if chapter2 else ""
+	if not memetic_mode.is_empty() and feedback.is_empty():
+		show_memetic_workbench(offer,memetic_mode);return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="DeadAirChapterCase" if chapter2 else "AlderCase"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label(("DEAD AIR / " if chapter2 else "ORDINARY THINGS / ")+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))
+	var id=str(offer.id)
+	if id in ["alder-receipt","alder-old-address","alder-current-address"] and state.g.alderBasin.phase=="investigating" and available_music.has("rv_object_affection"):
+		if music_context!="rv_object_affection":music_context="rv_object_affection";music_context_done=false;refresh_music()
+	var role=str(offer.role);var pts=state.field_points().filter(func(p):return str(p.id)==id);var art=speaker_portrait(role)
+	if art==null and not pts.is_empty():art=texture(str(pts[0].asset))
+	if offer.has("comparison"):
+		var paper=Panel.new();paper.name="IndependentTranscript";paper.position=Vector2(25,48);paper.size=Vector2(137,132)
+		paper.add_theme_stylebox_override("panel",style(Color("#d7c8a3"),Color("#887b62")));layer.add_child(paper)
+		paper.add_child(label("RELAY 06 / TRANSCRIPT",Vector2(7,7),Vector2(123,15),9,Color("#423a31")))
+		paper.add_child(label("ORIGINAL FORECAST",Vector2(7,28),Vector2(123,13),9,Color("#704441")))
+		paper.add_child(label(str(offer.comparison.prediction),Vector2(7,42),Vector2(123,17),11,Color("#27251f")))
+		var line=ColorRect.new();line.position=Vector2(7,67);line.size=Vector2(123,1);line.color=Color("#9a8b6e");paper.add_child(line)
+		paper.add_child(label("INDEPENDENT RECORD",Vector2(7,75),Vector2(123,13),9,Color("#315b4d")))
+		var independent=label(str(offer.comparison.independent),Vector2(7,90),Vector2(123,32),11,Color("#27251f"))
+		independent.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;paper.add_child(independent)
+	elif art!=null:
+		var view=image(layer,art,Vector2(20,46),Vector2(148,136));view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	if offer.has("meridian_status"):
+		var badge=image(layer,load("res://assets/ui/meridian/meridian-primary.png"),Vector2(22,47),Vector2(27,27));badge.name="MeridianFieldCaseEmblem";badge.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		var status=label(str(offer.meridian_status),Vector2(20,165),Vector2(148,14),10,Color("#b8c2cc") if offer.meridian_status=="PAUSED" else Color("#8ed6ae"));status.name="MeridianFieldCaseStatus";status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(status)
+	var sc=ScrollContainer.new();sc.position=Vector2(177,46);sc.size=Vector2(272,135);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var next_goal=State.DeadAirChapter.objective(state.g) if chapter2 else State.AlderBasin.objective(state.g)
+	var body=Label.new();body.text=feedback+"\n\nNEXT: "+next_goal if not feedback.is_empty() else str(offer.message);body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
+	if not memetic_mode.is_empty() and not feedback.is_empty():
+		layer.add_child(button("TRY THE INSTRUMENT AGAIN",Vector2(20,190),Vector2(440,26),func():show_memetic_workbench(offer,memetic_mode)))
+		layer.add_child(button("LEAVE",Vector2(20,249),Vector2(440,23),close_panel));return
+	var opts=offer.get("options",[]).duplicate(true);opts.append(["CONTINUE" if not feedback.is_empty() and opts.is_empty() else "LEAVE",""])
+	for i in range(opts.size()):
+		var action_id=str(opts[i][1]);var x=20+float(i%2)*222;var y=189+int(i/2)*27
+		var b=button(str(opts[i][0]),Vector2(x,y),Vector2(215,24),func():
+			if action_id.is_empty():close_panel();return
+			commit_alder_case(id,action_id))
+		b.name=("Chapter2Action_" if chapter2 else "AlderAction_")+action_id;b.set_meta("preferred_focus",i==0);layer.add_child(b)
+
+func commit_alder_case(id:String,action_id:String,physical_sample:String=""):
+	var physical_seconds=0.0
+	if not physical_sample.is_empty() and effects_volume_db>-60 and not audio_suspended:
+		var path="res://assets/sfx/aftervoice/"+physical_sample+".wav"
+		if ResourceLoader.exists(path):
+			action_audio.stream=load(path);action_audio.volume_db=effects_volume_db-9.0;action_audio.play();action_audio.set_meta("last_neutral_sample",path)
+			physical_seconds=action_audio.stream.get_length()
+	var previous=str(state.g.map)
+	var chapter2=id.begins_with("chapter2-")
+	var lena_before=previous=="broadcast_ridge" and state.point_available("chapter2-lena")
+	var result=state.chapter2_action(id,action_id) if chapter2 else state.alder_action(id,action_id)
+	if not result.get("ok",false):show_alder_case(state.chapter2_offer(id) if chapter2 else state.alder_offer(id),str(result.get("message","Conditions changed.")));return
+	close_panel()
+	if not str(result.get("manifestation","")).is_empty():
+		var event=State.Interference.by_id(str(result.manifestation))
+		if not event.is_empty():
+			if previous!=state.g.map:
+				music_context="";music_context_done=false;music_one_shot=""
+				# The destination map projects all earlier residues, but this newly
+				# committed manifestation must unfold from its intact source prop.
+				interference_active_id=event.id;load_map();interference_active_id="";refresh_music()
+			refresh_hud();begin_interference(event,true);return
+	if previous!=state.g.map:
+		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
+	else:refresh_field_objects()
+	# The witness moves once the last independent record has actually been
+	# filed. Her destination is derived from the same native case on reload.
+	if lena_before and state.g.map=="broadcast_ridge" and not state.point_available("chapter2-lena") and state.point_available("chapter2-compare") and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		var from=Vector2i(7,17);var to=Vector2i(20,16)
+		var route=State.DirectorateContinuity.walk_route(state,from,to)
+		if not route.is_empty():await play_directorate_handoff([{"point":"chapter2-compare","role":"lena","origin":from,"path":route}],false,true)
+	refresh_hud()
+	if action_id=="memetic_read":play_action_effect("acoustica-vox-broadcast",true)
+	if action_id in ["memetic_speak_dark","memetic_verify_transcript","memetic_seal_tape","memetic_isolate_receiver"]:
+		if physical_seconds>0.0 and DisplayServer.get_name()!="headless":
+			busy=true;await get_tree().create_timer(minf(.6,physical_seconds)).timeout;busy=false
+		# Native committed-world sonic response is sequential, never a
+		# success hint layered over the neutral handling sound.
+		play_action_effect("acoustica-vox-replication" if action_id=="memetic_seal_tape" else "acoustica-vox-intrusion",true)
+		if not reduced_scene_motion and DisplayServer.get_name()!="headless":
+			var row=State.DeadAirChapter.Domain.spec_for_point(id)
+			var instrument=world.get_node_or_null("Objects/Point_"+id) as Node2D
+			if instrument!=null:coherence_cue(world,str(row.get("id","")),instrument.position-Vector2(0,18),.78,48.0,.8)
+			busy=true;await get_tree().create_timer(maxf(.15,.78-physical_seconds)).timeout;busy=false
+	if action_id=="memetic_commit":
+		var domain_row=State.DeadAirChapter.Domain.spec_for_point(id)
+		var source_cue="acoustica-vox-collapse" if str(domain_row.get("id")) in ["threshold","interior"] else "acoustica-vox-replication" if str(domain_row.get("id")) in ["approach","archive","assembly"] else "acoustica-vox-intrusion"
+		play_action_effect(source_cue)
+	if action_id=="memetic_commit" and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		var row=State.DeadAirChapter.Domain.spec_for_point(id)
+		var instrument=world.get_node_or_null("Objects/Point_"+id) as Node2D
+		if instrument!=null:coherence_cue(world,str(row.get("id","")),instrument.position-Vector2(0,20),1.24,60.0,.72)
+		busy=true;await get_tree().create_timer(1.42).timeout;busy=false
+	if result.kind=="dialogue" and not chapter2 and action_id=="return" and state.next_chapter_available("dead_air"):
+		show_pages(result.pages,func():next_chapter_scene("dead_air"));return
+	if result.kind=="dialogue" and chapter2 and action_id in ["sealed","anonymized"] and state.next_chapter_available("relay"):
+		show_pages(result.pages,func():next_chapter_scene("relay"));return
+	if chapter2 and action_id=="check" and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		show_refrain_witness(result);return
+	if result.kind in ["alderResult","chapter2Result"]:
+		var next=state.chapter2_offer(id) if chapter2 else state.alder_offer(id)
+		if next.is_empty():show_panel("DEAD AIR" if chapter2 else "ORDINARY THINGS",str(result.message),[["CONTINUE",close_panel]])
+		else:show_alder_case(next,str(result.message))
+	else:handle(result)
+
+
+# A committed local incident is durable before presentation. Replaying a pending
+# witness on resume only repeats the unread conversation, never the world mutation.
+func begin_interference(e:Dictionary,animate:bool):
+	if not interference_active_id.is_empty():return
+	interference_active_id=e.id;modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;held=Vector2i.ZERO;stick=Vector2i.ZERO
+	InterferenceField.restore(world,state,e.id)
+	if animate:
+		play_action_effect("acoustica-crisis-onset" if e.id=="INT-10" else "acoustica-crisis-incursion",e.id!="INT-10")
+		# Preserve the original Dark Place cue for Dark Place; use the
+		# newly recovered incident-specific recordings for cross-domain witnesses.
+		var cue={"INT-10":"rv_emergency","INT-11":"rv_truths","INT-12":"rv_master_clock","INT-13":"rv_emergency"}.get(e.id,{"astral":"rv_foreign_geometry","dark":"rv_uninvited","pattern":"rv_pattern","threshold":"rv_two_places","displaced":"rv_wasnt_here","convergence":"rv_uninvited"}.get(e.domain,""))
+		if not str(cue).is_empty() and available_music.has(cue):request_narrative_music(str(cue))
+		elif e.domain=="convergence" and available_music.has("rv_uninvited"):request_narrative_music("rv_uninvited")
+		elif available_music.has("rv_borrowed_threshold") and e.domain in ["threshold","displaced"]:request_narrative_music("rv_borrowed_threshold")
+	if not animate or reduced_scene_motion or DisplayServer.get_name()=="headless":
+		if e.id in ["INT-10","INT-13"] and is_instance_valid(camera):camera.position=field_camera_target(InterferenceField.anchor(e)+Vector2(0,4))
+		interference_dialogue(e);return
+	new_layer();layer.name="InterferenceManifestation"
+	rect(layer,Vector2(0,233),Vector2(480,55),Color("#101419e8"))
+	layer.add_child(label("LOCAL INTERFERENCE",Vector2(10,237),Vector2(360,14),10,GOLD))
+	layer.add_child(label(str(e.title),Vector2(10,251),Vector2(360,25),16,PAPER))
+	layer.add_child(button("SKIP",Vector2(390,252),Vector2(82,26),func():interference_dialogue(e)))
+	interference_tween=create_tween()
+	var event_cue={"INT-03":"key","INT-04":"rain","INT-06":"fault","INT-07":"clock","INT-10":"concordance","INT-11":"rain","INT-12":"assembly","INT-13":"concordance"}.get(str(e.id),"")
+	if not str(event_cue).is_empty():
+		coherence_cue(world,str(event_cue),InterferenceField.anchor(e)-Vector2(0,22),.85,72.0,.48)
+	InterferenceField.unfold(world,e,interference_tween)
+	preload("res://scripts/CrisisPhysicalProps.gd").unfold(world,state,str(e.id),interference_tween)
+	preload("res://scripts/AlderBoundaryField.gd").unfold(world,str(e.id),interference_tween)
+	if e.id in ["INT-10","INT-13"] and is_instance_valid(camera):
+		interference_tween.parallel().tween_property(camera,"position",field_camera_target(InterferenceField.anchor(e)+Vector2(0,4)),.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if e.id=="INT-04":MaterialisDamage.unfold(world,state,interference_tween)
+	if e.id=="INT-09":MaterialisDamage.unfold_terminal(world,state,interference_tween)
+	if is_instance_valid(partner) and partner.visible:FieldPerformance.cue(partner,str(partner.get_meta("CreatureArtId","")),"bleed",world_time)
+	var witness:Sprite2D=null;var nearest=72.0
+	for row in idle_field:
+		var n=row.node as Sprite2D
+		if not is_instance_valid(n) or not n.visible:continue
+		var pt=n.get_meta("point",{});var species=str(pt.get("entity",""))
+		if not FieldPerformance.supports(species) or species=="AWE-023":continue
+		var distance=n.position.distance_to(InterferenceField.anchor(e))
+		if distance<nearest:witness=n;nearest=distance
+	if witness:FieldPerformance.cue(witness,str(witness.get_meta("point").entity),"bleed",world_time)
+	interference_tween.finished.connect(func():
+		if interference_active_id!=e.id:return
+		play_action_effect("acoustica-crisis-collapse" if e.id=="INT-10" else "acoustica-crisis-reconcile",true)
+		var film={"INT-01":"interference-angle","INT-04":"interference-weather","INT-07":"interference-address"}.get(e.id,"")
+		if not str(film).is_empty():
+			clear(layer);layer=null
+			if start_story_film(film,func():interference_dialogue(e)):return
+		interference_dialogue(e))
+func interference_dialogue(e:Dictionary):
+	if interference_active_id!=e.id:return
+	if interference_tween and interference_tween.is_valid():interference_tween.kill()
+	InterferenceField.restore(world,state)
+	MaterialisDamage.restore(world,state)
+	preload("res://scripts/CrisisPhysicalProps.gd").restore(world,state)
+	preload("res://scripts/AlderBoundaryField.gd").restore(world,state)
+	interference_duck=true
+	show_pages(Interference.pages(state,e),func():finish_interference(e))
+	if is_instance_valid(music):
+		if music_fade and music_fade.is_valid():music_fade.kill();spare_music.stop()
+		music.volume_db=field_music_gain()
+func finish_interference(e:Dictionary):
+	if not state.interference_acknowledge(e.id):
+		show_panel("WITNESS RECORD NOT SAVED","Your observation is safe. Retry to acknowledge the conversation.",[["RETRY",func():finish_interference(e)]])
+		return
+	interference_duck=false
+	if is_instance_valid(music):music.volume_db=field_music_gain()
+	interference_active_id="";close_panel()
+	if after_return_bleed:
+		after_return_bleed=false;begin_postcredits()
+
+# Authored physical reveal: after actual independent receipt, presentation only.
+func show_refrain_witness(result:Dictionary):
+	var arena=load("res://assets/encounter/arenas/battle-broadcast-station.webp") as Texture2D
+	var first=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front","manifestation",0.0,true)
+	if arena==null or first==null:handle(result);return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="RefrainWitness"
+	var panel=layer
+	image(panel,arena,Vector2.ZERO,Vector2(480,288),true)
+	rect(panel,Vector2.ZERO,Vector2(480,288),Color("#0a12252e"))
+	var echo=image(panel,first,Vector2(225,49),Vector2(158,158));echo.modulate=Color("#94d7db00")
+	var subject=image(panel,first,Vector2(172,66),Vector2(158,158));subject.modulate.a=0.0
+	rect(panel,Vector2(0,233),Vector2(480,55),Color("#101419e8"))
+	panel.add_child(label("INDEPENDENT RECEIVER",Vector2(12,238),Vector2(360,14),10,GOLD))
+	panel.add_child(label("A CONVERSATION THAT HASN'T ENDED",Vector2(12,251),Vector2(365,26),15,PAPER))
+	var timeline=create_tween()
+	chapter2_reveal_finish=func():
+		if not is_instance_valid(panel) or layer!=panel:return
+		if timeline.is_valid():timeline.kill()
+		chapter2_reveal_finish=Callable();handle(result)
+	panel.add_child(button("SKIP",Vector2(392,252),Vector2(80,26),chapter2_reveal_finish))
+	request_narrative_music("rv_frequency")
+	timeline.tween_method(func(t:float):
+		if not is_instance_valid(panel) or layer!=panel:return
+		var action="manifestation" if t<1.0 else "idle"
+		var elapsed=t if t<1.0 else fmod(t-1.0,1.0)
+		subject.texture=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front",action,elapsed,false)
+		echo.texture=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front",action,maxf(0.0,elapsed-.18),false)
+		subject.modulate.a=minf(1.0,t*1.1);echo.modulate.a=.42*sin(clampf(t/2.5,0.0,1.0)*PI)
+		echo.position=Vector2(172+53*maxf(0.0,1.0-t/2.5),66-17*maxf(0.0,1.0-t/2.5))
+		,0.0,2.5,2.5)
+	timeline.tween_callback(func():
+		if chapter2_reveal_finish.is_valid():chapter2_reveal_finish.call())
+
+func project_chapter2(objects:Node2D,projected:Variant=null):
+	var dynamic=objects.get_node_or_null("Point_chapter2-assignment") as Sprite2D
+	var points=(state.field_points() if projected==null else projected).filter(func(p):return str(p.id).begins_with("chapter2-"))
+	var ids=points.map(func(p):return str(p.id))
+	if ids.has("chapter2-assignment"):
+		var p=points.filter(func(q):return q.id=="chapter2-assignment")[0]
+		if dynamic==null:
+			dynamic=Sprite2D.new();dynamic.name="Point_chapter2-assignment";dynamic.texture=texture(p.asset);dynamic.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;dynamic.position=foot(Vector2i(p.x,p.y));dynamic.scale=Vector2.ONE*minf(27.0/dynamic.texture.get_width(),23.0/dynamic.texture.get_height());dynamic.offset=Vector2(0,-dynamic.texture.get_height()*.5);objects.add_child(dynamic)
+		dynamic.set_meta("point",p);dynamic.visible=true
+	elif dynamic!=null:dynamic.visible=false
+	if state.g.map not in State.DeadAirChapter.MAPS:return
+	if state.g.map=="relay_gorge":
+		var cutoff=objects.get_node_or_null("RelayUpperPassageCutoff")
+		if state.flag("deadAirRelayQuiet"):
+			if cutoff==null:
+				cutoff=Node2D.new();cutoff.name="RelayUpperPassageCutoff";objects.add_child(cutoff)
+				for x in [25,27,29]:
+					var stone=Sprite2D.new();stone.texture=texture("vox-fold-dormant");stone.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+					stone.position=foot(Vector2i(x,5));stone.scale=Vector2.ONE*36.0/stone.texture.get_width();stone.offset=Vector2(0,-stone.texture.get_height()*.5);cutoff.add_child(stone)
+			cutoff.visible=true
+		elif cutoff!=null:cutoff.visible=false
+	if state.g.map=="broadcast_station":
+		var receiver=objects.get_node_or_null("Point_chapter2-receiver")
+		var check=objects.get_node_or_null("Point_chapter2-check")
+		if receiver and not objects.has_node("BroadcastRadio"):
+			var radio=preload("res://scripts/BroadcastRadio.gd").new();objects.add_child(radio);radio.configure(self,receiver.position)
+		if check and not objects.has_node("BroadcastField"):
+			var monitor=preload("res://scripts/BroadcastField.gd").new();objects.add_child(monitor);monitor.configure(self,check.position)
+	for p in state.map_data().points:
+		if not str(p.id).begins_with("chapter2-"):continue
+		var n=objects.get_node_or_null("Point_"+p.id) as Sprite2D
+		if p.id=="chapter2-meridian-case" and p.id in ids:n=ensure_meridian_field_case(objects,p)
+		var mark=objects.get_node_or_null("Marker_"+p.id)
+		if n!=null:
+			if p.asset=="vox-microphone" and not n.texture is AtlasTexture:
+				var mic=texture("vox-microphone")
+				n.texture=mic;n.scale=Vector2.ONE*minf(float(p.get("width",42))/mic.get_width(),float(p.get("height",42))/mic.get_height());n.offset=Vector2(0,-mic.get_height()*.5)
+			n.visible=p.id in ids
+			if p.id in ["chapter2-lena","chapter2-compare"] and n!=field_focus_actor:
+				n.position=foot(Vector2i(p.x,p.y))
+			if p.id=="chapter2-meridian-case" and n.visible:project_meridian_field_case(n,false)
+			if p.id in ["chapter2-isolate","chapter2-check","chapter2-tone","chapter2-receiver","chapter2-custody","chapter2-rest"]:
+				n.modulate.a=.49 if Vector2i(p.x,p.y)==Vector2i(state.g.x,state.g.y) else 1.0
+			if p.id=="chapter2-relay-route":
+				var route_art=texture("vox-receiver-rack" if state.g.deadAirChapter.relay.route=="preserve" else "vox-copper-terminal")
+				n.texture=route_art;n.scale=Vector2.ONE*minf(30.0/route_art.get_width(),29.0/route_art.get_height());n.offset=Vector2(0,-route_art.get_height()*.5)
+			if p.id=="chapter2-refrain" and n.visible and not n.has_meta("chapter2_pose"):
+				configure_creature_pose(n,State.DeadAirChapter.SPECIES);n.set_meta("chapter2_pose",true)
+				var tex=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front","idle",0.0,true)
+				if tex:
+					n.texture=tex;n.material=null;n.region_enabled=false;n.scale=Vector2.ONE*42.0/320.0;n.offset=Vector2(0,-104)
+					n.set_meta("chapter2_motion",true)
+					if not reduced_scene_motion:
+						var tw=n.create_tween().set_loops();tw.tween_method(func(t:float):
+							if is_instance_valid(n) and n.visible and not audio_suspended and not reduced_scene_motion:
+								n.texture=kinesis_motion.frame(State.DeadAirChapter.SPECIES,"front","idle",t,false)
+						,0.0,.999,1.0)
+		if mark!=null:
+			var c=state.g.deadAirChapter
+			var archived={"chapter2-lena":c.consent,"chapter2-programme":c.records.has("programme"),"chapter2-maintenance":c.records.has("maintenance"),"chapter2-copy":c.records.has("copy"),"chapter2-compare":c.phase!="collecting","chapter2-marker":c.marker,"chapter2-isolate":c.isolated,"chapter2-check":c.independent,"chapter2-tone":c.tone,"chapter2-custody":c.phase=="closed"}
+			mark.visible=p.id in ids and not archived.get(p.id,false)
+
+func next_chapter_scene(which:String):
+	if not state.next_chapter_available(which):close_panel();return
+	var titles={"alder":"CHAPTER I / ORDINARY THINGS","dead_air":"CHAPTER II / DEAD AIR","relay":"DEAD AIR / THE LAST CALLER"}
+	var lines={"alder":"Rhea suggests a short trip outside the Directorate. A naturalist has called about an object that keeps returning to a demolished house.","dead_air":"Lena calls from the ridge. Her independent recording contains a warning dated tomorrow.","relay":"The station is quiet, but Lena has heard from the people relying on the warning. Follow her into the village."}
+	show_panel(str(titles.get(which,"ORDINARY HOURS")),str(lines.get(which,"Mercer needs help with a disputed office.")),[["CONTINUE STORY",func():start_next_chapter(which)],["NOT YET",close_panel]])
+func start_next_chapter(which:String):
+	episode_conclusion_presenting=false
+	var previous=str(state.g.map);var result=state.start_next_chapter(which)
+	if not result.get("ok",false):close_panel();return
+	close_panel()
+	if previous!=state.g.map:
+		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
+	refresh_field_objects();refresh_hud()
+	show_pages(result.pages,close_panel)
+        extends RefCounted
+const TrainerCircuit=preload("res://scripts/TrainerCircuit.gd")
+const Personhood=preload("res://scripts/Personhood.gd")
+const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
+const SpecimenArchive=preload("res://scripts/SpecimenArchive.gd")
+var dossier_definition:Dictionary={}
+const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
+const OrdinaryHours=preload("res://scripts/OrdinaryHours.gd")
+const AlderBasin=preload("res://scripts/AlderBasin.gd")
+var personhood_definition:Dictionary={}
+const CoherenceLedger=preload("res://coherence/COHERENCE_HANDOFF/runtime/CoherenceLedger.gd")
+var coherence=CoherenceLedger.new()
+const Ecology=preload("res://scripts/HabitatEcology.gd")
+const Population=preload("res://scripts/FieldPopulation.gd")
+const ReturnSpine=preload("res://scripts/ReturnSpine.gd")
+const AstralTopology=preload("res://scripts/AstralTopology.gd")
+const DarkTopology=preload("res://scripts/DarkTopology.gd")
+const Interstice=preload("res://scripts/IntersticeRules.gd")
+const DirectExposure=preload("res://scripts/DirectExposure.gd")
+const Specimens=preload("res://scripts/SpecimenIdentity.gd")
+const Conduit=preload("res://scripts/ConduitTelemetry.gd")
+# Only the actual native Main scene attaches a publisher. Review/test State
+# instances remain silent unless explicitly configured with a disposable feed.
+var conduit:Conduit
+var conduit_save_path:String="user://native-case-v1.json"
+const RecruitAppearance=preload("res://scripts/RecruitAppearance.gd")
+const Liminal=preload("res://scripts/LiminalChapter.gd")
+# Native state authority. All presentation consumes committed state.
+const LastCall=preload("res://scripts/LastCall.gd")
+const Interference=preload("res://scripts/Interference.gd")
+
+const DeadAirChapter=preload("res://scripts/DeadAirChapter.gd")
+const Relay06=preload("res://scripts/Relay06.gd")
+const Morrow=preload("res://scripts/Morrowcall.gd")
+const ReceiverTrace=preload("res://scripts/ReceiverTrace.gd")
+const StarterExperiment=preload("res://scripts/StarterExperiment.gd")
+const StarterContact=preload("res://scripts/StarterContact.gd")
+const Reception=preload("res://scripts/ReceptionClock.gd")
+const Aftercare=preload("res://scripts/TwelvePinesAftercare.gd")
+const ElevatorTransit=preload("res://scripts/ElevatorTransit.gd")
+const RecordingTrial=preload("res://scripts/RecordingTrial.gd")
+const AttachmentTrial=preload("res://scripts/AttachmentTrial.gd")
+const InteractivePrologue=preload("res://scripts/InteractivePrologue.gd")
+const Difficulty=preload("res://scripts/DifficultyRules.gd")
+const Orientation=preload("res://scripts/OrientationRules.gd")
+const Traversal=preload("res://scripts/TraversalRules.gd")
+const Cases=preload("res://scripts/CaseRules.gd")
+const Artifacts=preload("res://scripts/ArtifactRituals.gd")
+const Phenomena=preload("res://scripts/EncounterPhenomena.gd")
+const Rules=preload("res://scripts/BattleRules.gd")
+const Bosses=preload("res://scripts/BossEscalation.gd")
+const Progression=preload("res://scripts/EntityProgression.gd")
+var data: Dictionary
+var case_definitions:Dictionary
+var encounter_profiles:Dictionary
+var traversal_definitions:Dictionary
+var rhea_definition:Dictionary
+var rhea_personal_definition:Dictionary
+var orientation_definition:Dictionary
+var interactive_prologue_definition:Dictionary
+var attachment_definition:Dictionary
+var recording_definition:Dictionary
+var climax_definition:Dictionary
+var antechamber_definition:Dictionary
+var assignment_definition:Dictionary
+var elevator_definition:Dictionary
+var midpoint_definition:Dictionary
+var witness_interviews:Dictionary
+var field_phenomena:Dictionary
+var habitats:Dictionary
+var realm_story:Dictionary
+var aftercare_definition:Dictionary
+var liminal_story:Dictionary
+var humanity_definition:Dictionary={}
+var g: Dictionary
+var starter_trial:Dictionary={}
+# Optional staff positions are runtime field authority, never saved case facts.
+var staff_runtime:Dictionary={}
+var last_message = ""
+const SAVE_PATH = "user://native-case-v1.json"
+const WITNESS_RECORDS=["story-guest-four-card","story-guest-eight-tape","story-guest-twelve-bird"]
+const CORRELATION_TERMINAL="story-quality-retention-box"
+const CORRELATION_SOURCES={
+	"instrument":"story-quality-flooded-equipment",
+	"signal":"story-quality-carrier-memo",
+	"record":"story-drawer"
+}
+const CORRELATION_QUESTIONS={
+	"instrument":"Physical trace inside a sealed object",
+	"signal":"An outgoing signal without a sender",
+	"record":"A surviving reference without its record"
+}
+const CORRELATION_HINTS={
+	"instrument":"Abandoned Pump House",
+	"signal":"Relay Station 6",
+	"record":"Unwritten Archive"
+}
+# Cosmetic assets mirror this finite, state-owned field equipment catalog.
+const SUPPLIES={
+	"salve":{"name":"Stabilizing Salve","cost":8,"description":"Restore up to 12 HP to a conscious partner.","asset":"supply-salve"},
+	"cell":{"name":"Resonance Cell","cost":12,"description":"Restore up to 5 PP to each depleted technique.","asset":"supply-cell"},
+	"buffer":{"name":"Damping Patch","cost":10,"description":"Brace for the next enemy response. Battle only.","asset":"supply-buffer"}
+}
+const INITIAL_SUPPLIES={"salve":2,"cell":1,"buffer":1}
+const ANCHOR_AFFINITY = {"Standard":[],"Harmonic":["Patterned"],"Isolation":["Memetic"],"Dimensional":["Astral","Threshold"],"Material":["Art","Mold","Altered"]}
+const VESTIGIA_RECORDS={"vestigia-vst-r01":{"id":"vestigia-vst-r01","title":"Appointment review","text":"Identity verification is pending manual reconciliation. Appointment remains valid.","map":"reception","gate":"registered","asset":"decor-folded-form","department":"Personnel / intake","public_body":"Identity verification is pending manual reconciliation. Appointment remains valid.\n\nAppointment remains actionable during manual reconciliation of identity fields. Do not substitute a missing field with a best-fit record. Where an identifier agrees but another field does not, retain both versions and note the source of each. A recruit may request the original review and correction of clerical errors. No determination of historical origin is made by this notice."},"vestigia-vst-r02":{"id":"vestigia-vst-r02","title":"Memorial register","text":"Missing, deceased and return-unverified are distinct administrative statuses.","map":"reception","gate":"public","asset":"decor-folded-form","department":"Records / welfare","public_body":"Missing, deceased and return-unverified are distinct administrative statuses.\n\nA missing-person status records an unresolved absence; a deceased status requires independent evidence; return-unverified indicates a report requiring confirmation. These may not be substituted for one another for statistical closure. Preserve prior attendance, assigned storage and contact records pending reconciliation. Ask the person directly upon verified return, where appropriate."},"vestigia-vst-r03":{"id":"vestigia-vst-r03","title":"Regional survey","text":"Stillwater County incidents are assigned by access and civilian risk.","map":"reception","gate":"public","asset":"decor-folded-form","department":"Field Operations / survey","public_body":"Stillwater County incidents are assigned by access and civilian risk.\n\nAssignments in Stillwater County are prioritized by immediate civilian risk, practical access and reliable follow-up. Reports from isolated premises may be incomplete; obtain an independent witness or physical observation where possible. A reported cluster is not a confirmed common source. No out-of-area travel is authorized by this circular."},"vestigia-vst-r04":{"id":"vestigia-vst-r04","title":"Phenomena primer","text":"Entities may sustain their own manifestations; altered items depend on a material substrate in the working model.","map":"lab","gate":"orientation","asset":"decor-folded-form","department":"Research / working classifications","public_body":"Entities may sustain their own manifestations; altered items depend on a material substrate in the working model.\n\nEntity designation describes a manifestation capable of maintaining an identifiable pattern of response under observed conditions. An altered item is a response tied to a material substrate in the current classification. Neither term establishes intelligence, moral standing or safe handling conditions. Some cases remain disputed. Record behavior before assigning a definitive category."},"vestigia-vst-r05":{"id":"vestigia-vst-r05","title":"Binding principles","text":"Binding establishes persistent contact and operational responsibility.","map":"lab","gate":"orientation","asset":"decor-folded-form","department":"Compatibility / supervision","public_body":"Binding establishes persistent contact and operational responsibility.\n\nA stable bond permits continued interaction under known conditions and places responsibility for care with the custodian. Stability, cooperative behavior and consent are not interchangeable. If a response changes, reassess the conditions before making further intervention. A successful containment event does not alone settle the question of long-term welfare."},"vestigia-vst-r06":{"id":"vestigia-vst-r06","title":"Persistent correspondence","text":"Relationships may remain observable after their original physical conditions cease.","map":"lab","gate":"orientation","asset":"decor-folded-form","department":"Research / methods","public_body":"Relationships may remain observable after their original physical conditions cease.\n\nCorrespondence is the working description of a repeatable connection between a thing and a place, name, route or other relation. Persistence after an original condition ceases does not establish the location or identity of an originating subject. Record the observed condition, response and independent comparison. Meaning without a demonstrable effect is insufficient evidence."},"vestigia-vst-r07":{"id":"vestigia-vst-r07","title":"Compatibility review","text":"Multi-affinity responses require repeated observation before classification.","map":"lab","gate":"orientation","asset":"decor-folded-form","department":"Compatibility / review","public_body":"Multi-affinity responses require repeated observation before classification.\n\nAffinity is an operational description of response, not a complete account of a specimen. Similar effects can arise by different mechanisms; repeat the observation under an independently changed condition. Preserve the individual's prior observations through a change in manifestation. Revise a classification rather than discard inconsistent data."},"vestigia-vst-r08":{"id":"vestigia-vst-r08","title":"External correspondence","text":"Meridian seeks supervised access to the threshold apparatus and original technical observations.","map":"lab","gate":"meridian","asset":"decor-folded-form","department":"External correspondence / Meridian","public_body":"Meridian seeks supervised access to the threshold apparatus and original technical observations.\n\nMeridian Applied Systems objects to exclusive Directorate custody of the recovered switch. Its representative requests supervised access to the apparatus and original measurements from the independent trial. The Directorate has authorized technical comparison only. Identifying personnel information, the artifact and unverified routes are excluded. The physical apparatus remains in Directorate custody; further access has not been approved."},"vestigia-vst-r20":{"id":"vestigia-vst-r20","title":"Return Switch","text":"The recovered switch affects a doorway under compatible conditions.","map":"lab","gate":"switch","asset":"decor-folded-form","department":"Artifact observation / Return Switch","public_body":"The recovered switch affects a doorway under compatible conditions.\n\nThe recovered switch affects a doorway under compatible observed conditions. This limited result does not establish a valid address, safe passage or independent return. Record the physical response and preserve the original artifact. Changes to configuration require further observation."},"vestigia-vst-r21":{"id":"vestigia-vst-r21","title":"Independent tether","text":"A return route must be verified separately from an outbound route.","map":"lab","gate":"tether","asset":"decor-folded-form","department":"Threshold safety","public_body":"A return route must be verified separately from an outbound route.\n\nThe verification of a departure condition does not establish the return condition. Both must be observed independently before operational use. Report any disagreement; do not label a passage ready on the basis of the outbound response alone. Preserve the attested receipt for repeat comparison."},"vestigia-vst-r09":{"id":"vestigia-vst-r09","title":"Qualification standards","text":"Field personnel must demonstrate safe intervention and partner care.","map":"operations","gate":"training","asset":"decor-folded-form","department":"Operations / qualification","public_body":"Field personnel must demonstrate safe intervention and partner care.\n\nTraining establishes the recruit's ability to recognize unsafe conditions, monitor partner integrity, communicate evidence and discontinue an unsuccessful approach. Evaluation results must be recorded accurately. A supervised defeat is not equivalent to an unauthorized intervention and need not invalidate orientation. Review actual behavior before recommending independent assignment."},"vestigia-vst-r10":{"id":"vestigia-vst-r10","title":"Incident 00-13","text":"Twelve Pines reports missing guests and contradictory occupancy evidence.","map":"operations","gate":"deployed","asset":"decor-folded-form","department":"Operations / 00-13","public_body":"Twelve Pines reports missing guests and contradictory occupancy evidence.\n\nThree guests are reported absent from Twelve Pines; their ordinary rooms remain associated with their belongings. Key count and room count have been reported inconsistent, and a radio response requires verification. Local staff are the primary witness. Immediate purpose is recovery and hazard assessment; classification is secondary."},"vestigia-vst-r11":{"id":"vestigia-vst-r11","title":"Missing attendance","text":"A recruit is absent following a test; records disagree with observed presence.","map":"operations","gate":"orientation","asset":"decor-folded-form","department":"Welfare / attendance","public_body":"A recruit is absent following a test; records disagree with observed presence.\n\nFollowing a test, the recruit June was reported absent from the apparatus while the instrument retained an occupancy indication. Treat the discrepancy as unresolved. A recording attributed to the missing person is a lead, not independently verified location. Keep the search open until direct return or other reliable evidence is established."},"vestigia-vst-r12":{"id":"vestigia-vst-r12","title":"Regional circular","text":"Several regional observations require follow-up; no shared cause established.","map":"operations","gate":"deployed","asset":"decor-folded-form","department":"Regional monitoring","public_body":"Several regional observations require follow-up; no shared cause established.\n\nMultiple observations from separate locations require follow-up: reported disagreement in access, persistence of signals, and inconsistent record fields. At publication no common cause is established. Retain raw measurements and avoid conflating instruments that share a source. Escalate when disagreement affects safe access or human welfare."},"vestigia-vst-r24":{"id":"vestigia-vst-r24","title":"Return entry","text":"A return entry bears the recruit’s identifier and a future date.","map":"operations","gate":"future","asset":"decor-folded-form","department":"Records / future entry","public_body":"A return entry bears the recruit’s identifier and a future date.\n\nA return entry bearing the recruit's identifier is dated later than the current record. Record the disagreement without normalizing the date. This does not establish that the stated event will occur. Compare with an independently maintained source before drawing any conclusion."},"vestigia-vst-r13":{"id":"vestigia-vst-r13","title":"Previous motel contact","text":"Civilian reports should receive a clear follow-up contact.","map":"motel","gate":"motel","asset":"decor-folded-form","department":"Civilian liaison / prior contact","public_body":"Civilian reports should receive a clear follow-up contact.\n\nReports received from civilian premises should include a named callback contact and an agreed method for updates. A request for fu
