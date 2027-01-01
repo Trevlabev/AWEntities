@@ -1,0 +1,87 @@
+stigia_gate(record,g):return {}
+	return record.duplicate(true)
+func vestigia_eligible(packet:Dictionary,c:Dictionary)->Array:
+	return packet.records.filter(func(id):return not c.get("observations",[]).has(id) and vestigia_gate(VESTIGIA_RECORDS[id],c))
+func vestigia_points()->Array:
+	var result=[]
+	for packet in VESTIGIA_PACKETS:
+		if packet.map!=g.map or vestigia_eligible(packet,g).is_empty():continue
+		var pos=Vector2i(packet.x,packet.y)
+		if not valid_cell(pos,map_data()) or not door_at(pos).is_empty():continue
+		if map_data().points.any(func(p):return Vector2i(p.x,p.y)==pos):continue
+		if DirectorateStaff.points(self).any(func(p):return Vector2i(p.x,p.y)==pos):continue
+		if SpecimenArchive.points(self,dossier_definition).any(func(p):return Vector2i(p.x,p.y)==pos):continue
+		var names={"vestigia-packet-appointments":"APPOINTMENT REVIEW","vestigia-packet-memorial":"MEMORIAL REGISTER","vestigia-packet-region":"REGIONAL SURVEY","vestigia-packet-primer":"FIELD PRIMER","vestigia-packet-correspondence":"WORKING MODELS","vestigia-packet-return-instruments":"RETURN INSTRUMENT RECORDS","vestigia-packet-qualification":"FIELD QUALIFICATION FILE","vestigia-packet-regional-circular":"REGIONAL CIRCULAR","vestigia-packet-return-record":"RETURN ENTRY COPY","vestigia-packet-site-survey":"MOTEL SITE FILE","vestigia-packet-carrier":"SIGNAL OBSERVATION","vestigia-packet-key-record":"KEY XIII RECORD","vestigia-packet-astral-survey":"ASTRAL SURVEY","vestigia-packet-geometry":"RELATION NOTES","vestigia-packet-survey-fragment":"SURVEY FRAGMENT","vestigia-packet-station-survey":"STATION SURVEY","vestigia-packet-appointment-envelope":"MISFILED ENVELOPE"}
+		var ink={"vestigia-packet-return-record":"future-return-slip-world","vestigia-packet-station-survey":"foundry-station-dispatch-record"}
+		result.append(DirectorateContinuity.packet({"id":packet.id,"x":pos.x,"y":pos.y,"kind":"story","label":names.get(packet.id,packet.label),"asset":ink.get(packet.id,SpecimenArchive.packet_presentation(str(packet.map)).asset),"research_packet":true,"vestigia":true}))
+	return result
+func recover_vestigia_packet(id:String,path=SAVE_PATH)->Dictionary:
+	if g.battle!=null or direct_exposure_active():return {}
+	var found=vestigia_points().filter(func(p):return p.id==id)
+	if found.size()!=1 or abs(int(found[0].x)-int(g.x))+abs(int(found[0].y)-int(g.y))>1:return {}
+	var packet=VESTIGIA_PACKETS.filter(func(p):return p.id==id)[0]
+	var ids=vestigia_eligible(packet,g)
+	if ids.is_empty():return {}
+	for record in ids:g.observations.append(record)
+	if not save_case(path):
+		for record in ids:g.observations.erase(record)
+		return note("Archive recovery was not saved. Please inspect the record again.")
+	var pages=[]
+	for record in ids:
+		var content=VESTIGIA_RECORDS[record]
+		pages.append({"speaker":"ARCHIVE / "+content.title.to_upper(),"role":"","text":content.text,"record_id":record,"music_cue":"vestigia_memorial" if record=="vestigia-vst-r02" else ""})
+	return {"kind":"dialogue","pages":pages,"message":"Filed "+str(ids.size())+" institutional record"+("s" if ids.size()>1 else "")+" in Observations."}
+# Noor is an existing canonical witness, not a new character. Rhea's closing
+# account places Noor downstairs for tea. Only a completed voluntary bird
+# return and an unrestricted disposition allow that optional physical visit.
+func motel_noor_at_tea()->bool:
+	return flag("resolved") and flag("certification") and g.closingChoice!=null and g.decision in ["protect","monitor"] and bool(g.liminalChapter.mara) and bool(g.witnessCase.reported) and aftercare_status("noor")==3
+func motel_noor_point()->Dictionary:
+	if g.map!="motel" or not motel_noor_at_tea():return {}
+	var pos=Vector2i(6,5)
+	if not valid_cell(pos,map_data()) or not door_at(pos).is_empty() or map_data().points.any(func(p):return Vector2i(p.x,p.y)==pos):return {}
+	return {"id":"occupant","label":"NOOR","kind":"npc","asset":"map-occupant","x":pos.x,"y":pos.y,"tea_visitor":true}
+const DirectorateContinuity=preload("res://scripts/DirectorateContinuity.gd")
+func directorate_handoff(door:Dictionary)->Array:return DirectorateContinuity.handoff(self,door)
+func point_available(id:String)->bool:
+	if g.map in DirectorateContinuity.MAPS and id in ["register","briefing","rival","rhea-closing"]:return DirectorateContinuity.admitted(self,id)
+	if id.begins_with("chapter2-"):return DeadAirChapter.available(self,id)
+	if id.begins_with("alder-"):return AlderBasin.available(self,id)
+	if id.begins_with("ordinary-"):return OrdinaryHours.available(self,id)
+	if id=="occupant" and motel_noor_at_tea():return g.map=="motel" and not motel_noor_point().is_empty()
+	if id.begins_with("vestigia-witness-"):return EpisodeConclusion.witness_active(self,id)
+	if id.begins_with("vestigia-packet-"):return vestigia_points().any(func(p):return p.id==id)
+	if id.begins_with("research-packet-"):return not SpecimenArchive.packet_at(self,dossier_definition,id).is_empty()
+	if DirectorateStaff.is_staff(id):return DirectorateStaff.available(self,id)
+	if g.map=="expedition" and causal_return() and id in ["realm-astral","realm-dark","realm-return-desk","realm-june-return"]:return false
+	if g.fieldPopulation.resolved.has(str(g.map)+":"+id):return false
+	if id=="wild101" and g.directExposure.resolved.has(str(g.map)+":"+id):return false
+	if DarkTopology.MAPS.has(g.map):
+		if not dark_expanded():return false
+		if id=="underpass-chalk":return g.darkTopology.light!=null
+		if id in DarkTopology.CIRCUIT_READINGS or id=="signal-patchboard":return g.observations.has("signal-june")
+		if flag("darkFiled") and id in ["underpass-june","signal-june"]:return false
+	if AstralTopology.MAPS.has(g.map):
+		if not astral_expanded():return false
+		if id=="gallery-echo" or id=="gallery-extra" or id=="gallery-wild24":return g.astralTopology.gallery!=null
+		if id in AstralTopology.TRIBUNAL_READINGS and id!="tribunal-voice":return g.observations.has("tribunal-voice")
+		if id=="tribunal-guardian":return AstralTopology.guardian_open(g) and g.liminalChapter.guardian==null
+	if astral_expanded() and g.map=="astral" and id=="astral-terminus":return false
+	if astral_expanded() and g.map=="astral" and id=="wild110":return g.liminalChapter.guardian!=null
+	if id=="return-radio":return causal_return() and flag("resolved") and g.liminalChapter.mara and not g.liminalChapter.hook
+	if id=="return-switch":return causal_return() and g.returnSpine.returned
+	if id=="return-june":return causal_return() and g.returnSpine.dark_exit
+	if id in LastCall.POINTS:return LastCall.available(g,id)
+	if id=="field-wagon":return flag("deployed")
+	if id==Reception.CONTACT:return not g.visited.has("orientation")
+	if id in ["inez","cal"]:return flag("roomAccess") and flag("spoke")
+	if id=="key-staff-ledger":return flag("keyPassage")
+	if id=="rhea-closing":return flag("certification")
+	if id=="rhea-thirteen":return flag("boss")
+	if id=="realm-june-return":return flag("darkFiled")
+	if id=="dark-june-platform" and causal_return() and g.returnSpine.ruptured:return not g.returnSpine.dark_exit
+	if id in ["dark-june-platform","dark-june-street","dark-june","astral-guide","astral-june"]:return not flag("darkFiled")
+	if id=="astral-fold-console":return liminal_strict() and flag("astralApproach")
+	if id=="astral-witness-lens":return liminal_strict() and g.traversal.has("astral-fold")
+	if id=="dark-loop-marker":return liminal_strict() and g.liminalChapter.loop in [1,2,3]
+	if id=="dark-side-alley":return liminal_strict() and g.liminalChapt
