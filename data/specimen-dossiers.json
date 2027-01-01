@@ -3685,35 +3685,38 @@
       ],
       "family": "FAM-036",
       "stage": 0,
-      "classification": "TBD",
+      "classification": "Exterior-interior continuity",
       "passages": [
         {
-          "heading": "Preliminary summary",
-          "text": "Knurl is indexed under Paradox research. The current registry identifies the associated phenomenon as identical interior exterior. A formal classification has not yet been assigned.",
+          "heading": "Field report",
+          "text": "The surveyor marked a knot on the outer face of a fallen beam. The same mark was seen on its inside without the beam moving. A small moving burl was later seen making both orientations legible.",
           "unlock": "recovered",
-          "provenance": "registry paraphrase"
+          "provenance": "authored Alder observation; proposed dossier"
         },
         {
-          "heading": "Research proposal",
-          "text": "Proposed controlled investigation: Can an object be turned inside out without crossing a boundary? Record a baseline before introducing the specimen. Preserve independent measurements; do not substitute a witness account for an instrument reading.",
+          "heading": "Independent test",
+          "text": "Apply a removable mark to one side of a sample and observe from two fixed positions. Never change both observation positions at once.",
           "unlock": "recovered",
-          "provenance": "proposed lore / unperformed experiment"
+          "provenance": "original proposed study, not claimed performed"
         },
         {
-          "heading": "Restricted field assessment",
-          "text": "No specimen-specific binding procedure is established in this registry. Observe before proposing a handling protocol.",
+          "heading": "Registered field procedure",
+          "text": "On the survey trail and in the old orchard, observe the orbit without following it. The recruit may contain it normally after an encounter. Inside Out clears a major condition and inverts its own negative stat stages.",
           "unlock": "registered",
-          "provenance": "registry hint"
+          "provenance": "native field and combat profile"
         },
         {
-          "heading": "Related specimens",
-          "text": "Related registry specimens: Möbiform",
+          "heading": "Lineage and manifestation",
+          "text": "Knurl can manifest into Möbiform at level 15 through ordinary progression. No separate ritual or unrecorded research requirement.",
           "unlock": "registered",
-          "provenance": "registry family membership; not evolution guarantee"
+          "provenance": "native family progression"
         }
       ],
-      "art_path": null,
-      "actual_candidate_maps": []
+      "art_path": "assets/sprites/AWE-091-front.png",
+      "actual_candidate_maps": [
+        "alder_trail",
+        "alder_habitat"
+      ]
     },
     "AWE-092": {
       "id": "AWE-092",
@@ -3724,35 +3727,37 @@
       ],
       "family": "FAM-036",
       "stage": 1,
-      "classification": "TBD",
+      "classification": "Continuous boundary anomaly",
       "passages": [
         {
-          "heading": "Preliminary summary",
-          "text": "Möbiform is indexed under Paradox, Threshold research. The current registry identifies the associated phenomenon as identical interior exterior. A formal classification has not yet been assigned.",
+          "heading": "Field report",
+          "text": "The mature organism holds one grain surface through several visible folds. It approaches old boundary posts without crossing their recorded perimeter. No resident has been translated or displaced by this observation.",
           "unlock": "recovered",
-          "provenance": "registry paraphrase"
+          "provenance": "authored Alder observation; proposed dossier"
         },
         {
-          "heading": "Research proposal",
-          "text": "Proposed controlled investigation: Do interior and exterior measurements remain identical after rotation? Record a baseline before introducing the specimen. Preserve independent measurements; do not substitute a witness account for an instrument reading.",
+          "heading": "Independent test",
+          "text": "Keep a survey mark fixed and independently record the same surface through opposite apertures. Avoid assuming an open shape creates permission to traverse it.",
           "unlock": "recovered",
-          "provenance": "proposed lore / unperformed experiment"
+          "provenance": "original proposed study, not claimed performed"
         },
         {
-          "heading": "Restricted field assessment",
-          "text": "No specimen-specific binding procedure is established in this registry. Observe before proposing a handling protocol.",
+          "heading": "Registered field procedure",
+          "text": "Rare orchard resident. No Outside penetrates defense and reverses the opponent’s positive and negative stat stages. The result depends on actual stages, not an automatic status grant.",
           "unlock": "registered",
-          "provenance": "registry hint"
+          "provenance": "native field and combat profile"
         },
         {
-          "heading": "Related specimens",
-          "text": "Related registry specimens: Knurl",
+          "heading": "Lineage and manifestation",
+          "text": "Mature form of Knurl; no further stage currently registered.",
           "unlock": "registered",
-          "provenance": "registry family membership; not evolution guarantee"
+          "provenance": "native family progression"
         }
       ],
-      "art_path": null,
-      "actual_candidate_maps": []
+      "art_path": "assets/sprites/AWE-092-front.png",
+      "actual_candidate_maps": [
+        "alder_habitat"
+      ]
     },
     "AWE-093": {
       "id": "AWE-093",
@@ -6524,10 +6529,12 @@
       "y": 13,
       "specimens": [
         "AWE-067",
-        "AWE-068"
+        "AWE-068",
+        "AWE-091",
+        "AWE-092"
       ],
       "source_anchor": "alder-habitat-log",
-      "provenance": "Old orchard field ledger"
+      "provenance": "Old orchard field ledger, weather and contradictory boundary supplement"
     },
     {
       "id": "research-packet-memetic-palimpsest",

@@ -313,5 +313,19 @@
     "reading": "The response precedes its audience. Silence interrupts the feedback cycle, but does not silence the original witnesses.",
     "prep": "observe",
     "hint": "Let the response pass without supplying another one."
+  },
+  "AWE-091": {
+    "visual": "orbit",
+    "behavior": "A small burl walks around the survey stake without turning its head. A notch on its outer grain reappears on the concave inner face. Neither surface crosses the edge.",
+    "reading": "The same wood grain is continuous on interior and exterior. The knot changes its own orientation, not the stake or your position.",
+    "prep": "observe",
+    "hint": "Stand still to compare the interior mark with the exterior. Its orbit settles after an independent observation."
+  },
+  "AWE-092": {
+    "visual": "orbit",
+    "behavior": "Möbiform loops slowly around a weathered post. Through its open center you can see the post, and a moment later the side that should be hidden by itself. Its feet never cross the old boundary.",
+    "reading": "The opening has one continuous surface; both observations describe the same body. A stable witness does not have to choose between them.",
+    "prep": "observe",
+    "hint": "Watch its orbit before approaching. An ordinary battle and containment remain possible; no mandatory evidence gate."
   }
 }

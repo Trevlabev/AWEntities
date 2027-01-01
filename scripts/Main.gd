@@ -55,7 +55,7 @@ const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
 	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
 	"AWE-007":[3,.36],"AWE-008":[3,.35],"AWE-009":[3,.32],
-	"AWE-022":[9,.58],"AWE-023":[9,.62],"AWE-024":[9,.64],"AWE-067":[4,.42],"AWE-068":[4,.37],"AWE-069":[9,.58],"AWE-070":[9,.56],"unique-occupant":[9,.54],
+	"AWE-022":[9,.58],"AWE-023":[9,.62],"AWE-024":[9,.64],"AWE-067":[4,.42],"AWE-068":[4,.37],"AWE-069":[9,.58],"AWE-070":[9,.56],"AWE-091":[9,.50],"AWE-092":[9,.58],"unique-occupant":[9,.54],
 	"AWE-031":[5,.4],"AWE-032":[5,.42],"AWE-033":[5,.42],"AWE-043":[6,.65],"AWE-044":[6,.64],"AWE-045":[6,.64],"AWE-049":[7,.50],"AWE-050":[7,.50],"AWE-051":[7,.50],"AWE-055":[8,.52],"AWE-056":[8,.52],"AWE-057":[8,.52],"AWE-109":[3,.55],"AWE-110":[3,.43],"AWE-083":[4,.42],"AWE-084":[4,.30]
 }
 var boss_reveal:Control
@@ -5861,7 +5861,7 @@ func inverse_flame_pose(id:String,side:String,pose:String)->Texture2D:
 	var view=AtlasTexture.new();view.atlas=atlas;view.region=region;view.filter_clip=true
 	return retain_battle_art(key,view)
 func battle_actor_texture(key:String)->Texture2D:
-	if key.left(7) in THRESHOLD_POSE_FAMILY or key.left(7) in REDESIGNED_SPECIES or key.left(7) in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"]:
+	if key.left(7) in THRESHOLD_POSE_FAMILY or key.left(7) in REDESIGNED_SPECIES or key.left(7) in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084","AWE-091","AWE-092"]:
 		return inverse_flame_pose(key.left(7),key.get_slice("-",2),"idle")
 	var cached=recent_battle_art(key)
 	if cached!=null:return cached
@@ -5960,7 +5960,7 @@ func select_battle_pose(view:TextureRect,pose:String)->bool:
 		view.set_meta("AuthoredBattlePose",pose);return true
 	var path="res://assets/sprites/action/"+id+"-"+side+"-"+pose+".png"
 	if not ResourceLoader.exists(path):return false
-	if id in THRESHOLD_POSE_FAMILY or id in REDESIGNED_SPECIES or id in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084"]:
+	if id in THRESHOLD_POSE_FAMILY or id in REDESIGNED_SPECIES or id in ["AWE-031","AWE-032","AWE-033","AWE-043","AWE-044","AWE-045","AWE-049","AWE-050","AWE-051","AWE-055","AWE-056","AWE-057","AWE-083","AWE-084","AWE-091","AWE-092"]:
 		view.texture=inverse_flame_pose(id,side,pose)
 	else:
 		var cached=recent_battle_art(path)
@@ -6313,6 +6313,17 @@ func build_battle():
 	enemy_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(7,67),Vector2(218,105))
 	ally_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	# Reserve the real status rows rather than covering the heads of tall
+	# creatures. The bottom contact line stays fixed, and unaffected battles
+	# retain their previously authored framing.
+	var art_pending=state.encounter_deferred();var art_stages=state.encounter_stages()
+	for actor in [[ally_view,"player"],[enemy_view,"enemy"]]:
+		var v:TextureRect=actor[0];var side:String=actor[1]
+		var rows=int(not art_pending.get(side,{}).is_empty())+int(not art_stages.get(side,{}).is_empty())
+		if rows>0:
+			var clear_y=84.0+13.0*(rows-1)
+			var delta=maxf(0.0,clear_y-v.position.y)
+			v.position.y+=delta;v.size.y=maxf(40.0,v.size.y-delta)
 	enemy_view.pivot_offset=enemy_view.size*.5;ally_view.pivot_offset=ally_view.size*.5
 	configure_creature_pose(enemy_view,str(e.id));configure_creature_pose(ally_view,str(p.id))
 	if b.kind=="morrowcall":enemy_view.set_meta("MorrowPhase",int(b.phase))

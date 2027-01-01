@@ -66815,20 +66815,20 @@
       "family": "FAM-036",
       "affinity_draft": "Paradox",
       "concept": "Identical interior exterior",
-      "classification": "TBD",
+      "classification": "Exterior-interior continuity",
       "demo": false,
       "affinities": [
         "Paradox"
       ],
-      "hp": 35,
-      "atk": 11,
-      "def": 11,
-      "sp": 12,
-      "res": 11,
-      "spd": 10,
+      "hp": 38,
+      "atk": 10,
+      "def": 17,
+      "sp": 16,
+      "res": 13,
+      "spd": 8,
       "stage": 0,
       "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "hint": "The grain enters the inner face without crossing a seam. Observe its orbit. Negative stages become positive when it turns itself inside out.",
       "proposedStats": null
     },
     "AWE-092": {
@@ -66838,21 +66838,21 @@
       "family": "FAM-036",
       "affinity_draft": "Paradox/Threshold",
       "concept": "Identical interior exterior",
-      "classification": "TBD",
+      "classification": "Continuous boundary anomaly",
       "demo": false,
       "affinities": [
         "Paradox",
         "Threshold"
       ],
-      "hp": 42,
-      "atk": 14,
-      "def": 14,
-      "sp": 15,
-      "res": 14,
-      "spd": 12,
+      "hp": 51,
+      "atk": 13,
+      "def": 21,
+      "sp": 23,
+      "res": 18,
+      "spd": 10,
       "stage": 1,
       "protocol": "Attrition",
-      "hint": "Observe its behavior.",
+      "hint": "Its inner and outer faces share a single surface. A strengthened opponent risks having its stat stages reversed.",
       "proposedStats": null
     },
     "AWE-093": {
@@ -68770,6 +68770,23 @@
       "pp": 7,
       "accuracy": 95,
       "effect": "deferred_hit"
+    },
+    "Inside Out": {
+      "type": "Paradox",
+      "kind": "support",
+      "power": 0,
+      "pp": 7,
+      "effect": "cleanse",
+      "stage_effect": "invert_negative"
+    },
+    "No Outside": {
+      "type": "Threshold",
+      "kind": "special",
+      "power": 13,
+      "pp": 6,
+      "accuracy": 95,
+      "effect": "pierce",
+      "stage_effect": "reverse"
     }
   },
   "starters": [
@@ -70060,28 +70077,32 @@
     "AWE-091": {
       "id": "AWE-091",
       "level": 5,
-      "hp": 35,
-      "maxHp": 35,
+      "hp": 38,
+      "maxHp": 38,
       "xp": 0,
       "moves": [
-        "Strike",
+        "Contradict",
         "Strike",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Inside Out"
       ],
       "pp": {}
     },
     "AWE-092": {
       "id": "AWE-092",
       "level": 5,
-      "hp": 42,
-      "maxHp": 42,
+      "hp": 51,
+      "maxHp": 51,
       "xp": 0,
       "moves": [
-        "Strike",
+        "Contradict",
+        "Hinge Snap",
         "Strike",
         "Disrupt",
-        "Guard"
+        "Guard",
+        "Inside Out",
+        "No Outside"
       ],
       "pp": {}
     },
@@ -71553,14 +71574,14 @@
       "effect": "repeat"
     },
     "AWE-091": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Reversible Shell",
+      "description": "Guard is more effective while the inner surface faces outward.",
+      "effect": "guard"
     },
     "AWE-092": {
-      "name": "Adaptation",
-      "description": "First incoming attack is cushioned.",
-      "effect": "first"
+      "name": "Single Surface",
+      "description": "Reduces damage from effective incoming affinities.",
+      "effect": "resist"
     },
     "AWE-093": {
       "name": "Shadow Metabolism",

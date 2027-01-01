@@ -1152,6 +1152,39 @@
       ],
       "requirement_text": {},
       "specimen_requirements": {}
+    },
+    "FAM-036": {
+      "forms": [
+        "AWE-091",
+        "AWE-092"
+      ],
+      "levels": [
+        15
+      ],
+      "evidence": [
+        ""
+      ],
+      "role": "Paradox boundary inversion / counter-fortification",
+      "status": "realized",
+      "starter": false,
+      "growth": {
+        "atk": 1,
+        "def": 2,
+        "sp": 2,
+        "res": 1,
+        "spd": 1
+      },
+      "stage_moves": [
+        [
+          "Inside Out"
+        ],
+        [
+          "Inside Out",
+          "No Outside"
+        ]
+      ],
+      "specimen_requirements": {},
+      "requirement_text": {}
     }
   }
 }

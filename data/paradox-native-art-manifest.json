@@ -1,0 +1,229 @@
+{
+  "source": "Original image-generation illustrations for AWEntities, referenced only approved current first-party in-game artwork; original alpha atlas retained.",
+  "registry": [
+    "AWE-091",
+    "AWE-092"
+  ],
+  "masters": [
+    {
+      "name": "knurl-mobiform-master.png",
+      "sha256": "bb27607c982436b0494d409ae7d363ad4cee0db47e9e7cde10402c2dd411b3ab"
+    },
+    {
+      "name": "knurl-mobiform-performance.png",
+      "sha256": "2af0e1adce21dc9fbcc0757d765f09625d9261eb4ae736b98aea4ff63ef14919"
+    }
+  ],
+  "derivatives": [
+    {
+      "path": "assets/sprites/AWE-091-front.png",
+      "source": "knurl-mobiform-master.png",
+      "sourceRect": [
+        0,
+        0,
+        656,
+        460
+      ],
+      "sha256": "a2aa9d6f8c0379ddfdf69aea39d4ba8c464dfadac609385f31c7cc3456a491c6",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        51,
+        168,
+        461,
+        500
+      ]
+    },
+    {
+      "path": "assets/sprites/AWE-091-icon.png",
+      "source": "knurl-mobiform-master.png",
+      "sourceRect": [
+        0,
+        0,
+        656,
+        460
+      ],
+      "sha256": "a0ff5ff8383b4a002c641f5d8d9d4a869fef2079bdd6e035d29921bdecdd8d62",
+      "dimensions": [
+        64,
+        64
+      ],
+      "alpha_bbox": [
+        2,
+        7,
+        62,
+        56
+      ]
+    },
+    {
+      "path": "assets/sprites/AWE-091-back.png",
+      "source": "knurl-mobiform-master.png",
+      "sourceRect": [
+        656,
+        0,
+        1312,
+        460
+      ],
+      "sha256": "2bb257846825b09ebc628e361a6040e59c4af7d9dcc5e1185ae565ae4fc8c51c",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        51,
+        161,
+        461,
+        500
+      ]
+    },
+    {
+      "path": "assets/sprites/AWE-092-front.png",
+      "source": "knurl-mobiform-master.png",
+      "sourceRect": [
+        0,
+        460,
+        656,
+        1199
+      ],
+      "sha256": "bf872f46ef14b76b732a65f07159947c631e7436c3fdb03e780af7889fb7512f",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        23,
+        20,
+        488,
+        500
+      ]
+    },
+    {
+      "path": "assets/sprites/AWE-092-icon.png",
+      "source": "knurl-mobiform-master.png",
+      "sourceRect": [
+        0,
+        460,
+        656,
+        1199
+      ],
+      "sha256": "7733a46955db247ad467324a11096e6961d25b1bcb79d25687a884de7c6763f7",
+      "dimensions": [
+        64,
+        64
+      ],
+      "alpha_bbox": [
+        3,
+        2,
+        61,
+        62
+      ]
+    },
+    {
+      "path": "assets/sprites/AWE-092-back.png",
+      "source": "knurl-mobiform-master.png",
+      "sourceRect": [
+        656,
+        460,
+        1312,
+        1199
+      ],
+      "sha256": "11e4f3b061487f05454953a2d0fd36f38416d9b259efb86a6758414c1d511a09",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        27,
+        20,
+        485,
+        500
+      ]
+    },
+    {
+      "path": "assets/sprites/action/AWE-091-front-alert.png",
+      "source": "knurl-mobiform-performance.png",
+      "sourceRect": [
+        0,
+        0,
+        656,
+        550
+      ],
+      "sha256": "58e38a88112fade7347ba4cc2057076e1720fa6b6adc51e5e3f9e28f6a4861ea",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        57,
+        53,
+        455,
+        500
+      ]
+    },
+    {
+      "path": "assets/sprites/action/AWE-091-back-alert.png",
+      "source": "knurl-mobiform-performance.png",
+      "sourceRect": [
+        656,
+        0,
+        1312,
+        550
+      ],
+      "sha256": "69c713a06806c5f101ae2bcdb9962acd6959790f05ca9914a40b74acbc8026c9",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        77,
+        48,
+        435,
+        500
+      ]
+    },
+    {
+      "path": "assets/sprites/action/AWE-092-front-action.png",
+      "source": "knurl-mobiform-performance.png",
+      "sourceRect": [
+        0,
+        550,
+        656,
+        1199
+      ],
+      "sha256": "9b8fe39de7b60d0724d55435a8c9fc26fb27203fc9cfa1b777ffc50235374851",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        11,
+        62,
+        501,
+        500
+      ]
+    },
+    {
+      "path": "assets/sprites/action/AWE-092-back-action.png",
+      "source": "knurl-mobiform-performance.png",
+      "sourceRect": [
+        656,
+        550,
+        1312,
+        1199
+      ],
+      "sha256": "e3cc700544c3249b8a4a088558d2b179a05e5b69c9c07f122fa7b8abaa820190",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alpha_bbox": [
+        11,
+        87,
+        501,
+        500
+      ]
+    }
+  ]
+}

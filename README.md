@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.182 Alpha / THE TURNED GRAIN
+
+Alder Basin receives Knurl and Möbiform, the canonical Paradox/Threshold family of contradictory interior/exterior boundaries. Their original painterly front and rear portraits, distinct battle performances, field study, native ecology, progression and physical-ledger dossiers are realized together. The Old Orchard has a dedicated resident population; earlier road/motel ecology remains archival only.
+
 # AWEntities: IRREGULAR — 0.181 Alpha / THE INDEPENDENT READER
 
 Reconstruct the Ordinary Hours consent-based badge and optical tests as fully rendered 3D reader components: power interlock, physical card placement, movable optical carriage, record contact and independent isolation connector. Room 08 now uses an unplugged CRT, actual stopwatch and separate dictation microphone, preserving both stimuli and the native ten-second timer.

@@ -530,7 +530,7 @@
         },
         {
           "species": "AWE-067",
-          "weight": 40,
+          "weight": 32,
           "requires_ready_asset": true,
           "name": "Umbrellit",
           "asset_ready": true,
@@ -540,7 +540,7 @@
         },
         {
           "species": "AWE-069",
-          "weight": 36,
+          "weight": 30,
           "requires_ready_asset": true,
           "name": "Keyling",
           "asset_ready": true,
@@ -550,7 +550,7 @@
         },
         {
           "species": "AWE-068",
-          "weight": 13,
+          "weight": 12,
           "requires_ready_asset": true,
           "name": "Rainward",
           "asset_ready": true,
@@ -560,13 +560,23 @@
         },
         {
           "species": "AWE-070",
-          "weight": 11,
+          "weight": 8,
           "requires_ready_asset": true,
           "name": "Locksmith",
           "asset_ready": true,
           "phenomenon_ready": true,
           "status": "eligible",
           "level": 14
+        },
+        {
+          "species": "AWE-091",
+          "weight": 18,
+          "requires_ready_asset": true,
+          "name": "Knurl",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 12
         }
       ]
     },
@@ -815,6 +825,55 @@
           "weight": 10,
           "level": 15,
           "status": "eligible"
+        }
+      ]
+    },
+    "alder_habitat": {
+      "min_steps": 12,
+      "cooldown_steps": 20,
+      "base_percent": 7,
+      "increment_percent": 3,
+      "max_percent": 28,
+      "entries": [
+        {
+          "species": "AWE-091",
+          "weight": 52,
+          "requires_ready_asset": true,
+          "name": "Knurl",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 13
+        },
+        {
+          "species": "AWE-068",
+          "weight": 18,
+          "requires_ready_asset": true,
+          "name": "Rainward",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 14
+        },
+        {
+          "species": "AWE-070",
+          "weight": 18,
+          "requires_ready_asset": true,
+          "name": "Locksmith",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 14
+        },
+        {
+          "species": "AWE-092",
+          "weight": 12,
+          "requires_ready_asset": true,
+          "name": "Möbiform",
+          "asset_ready": true,
+          "phenomenon_ready": true,
+          "status": "eligible",
+          "level": 15
         }
       ]
     }
