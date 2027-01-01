@@ -8224,30 +8224,31 @@ func show_ordinary_badge_observation(offer:Dictionary,feedback:String=""):
 # Only the duplicate annotation is manipulated; actual documents stay intact.
 func show_ordinary_document_desk(offer:Dictionary,feedback:String=""):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrdinaryDocumentDesk"
-	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
-	layer.add_child(label("ORDINARY HOURS / PRESERVED EVIDENCE",Vector2(19,16),Vector2(440,18),13,GOLD))
-	var id=str(offer.id)
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,30)
+	var id=str(offer.id);var read_only=offer.get("options",[]).any(func(o):return str(o[1])=="inspect")
+	layer.add_child(label("ORDINARY HOURS / PRESERVED EVIDENCE",Vector2(14,12),Vector2(452,20),13,GOLD))
 	var source:Array[Texture2D]=[]
 	if id=="ordinary-plan":source=[texture("ordinary-evidence-003"),texture("ordinary-evidence-004")]
 	else:source=[texture("ordinary-evidence-001" if id=="ordinary-transfer" else "ordinary-evidence-002")]
-	var desk=preload("res://scripts/OrdinaryDocumentWorkbench.gd").new();desk.name="OrdinaryDocumentWorkbench";desk.position=Vector2(20,43);desk.size=Vector2(440,191);desk.configure(source);layer.add_child(desk)
-	var message=label(feedback if not feedback.is_empty() else str(offer.message),Vector2(187,52),Vector2(109,94),10,PAPER);message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;message.mouse_filter=Control.MOUSE_FILTER_IGNORE;layer.add_child(message)
-	var choice=[""]
-	var leave=button("LEAVE",Vector2(20,248),Vector2(121,23),close_panel);layer.add_child(leave)
-	var file=button("FILE THE ANNOTATION",Vector2(157,248),Vector2(303,23),func():commit_ordinary_hours(id,str(choice[0])));file.name="OrdinaryFileEvidence";file.disabled=true;layer.add_child(file)
-	desk.selected.connect(func(category:String):
-		choice[0]=category;file.disabled=false)
-	desk.request_commit_focus.connect(func():
-		if not file.disabled:file.grab_focus())
-	desk.focus_neighbor_bottom=file.get_path();file.focus_neighbor_top=desk.get_path()
-	call_deferred("focus_memetic_workbench",desk)
+	var tool=preload("res://scripts/LiveArchiveInstrument.gd").new();tool.name="LiveArchiveInstrument"
+	tool.configure("ordinary",source,read_only,reduced_scene_motion);tool.position=Vector2(10,34);tool.size=Vector2(460,170);layer.add_child(tool)
+	var body_text=str(offer.message);var boundary=body_text.find(". ")
+	if boundary>=0:body_text=body_text.substr(0,boundary+1)+"\n"+body_text.substr(boundary+2)
+	var message=label(body_text,Vector2(14,207),Vector2(452,34),9,PAPER);message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(message)
+	var initial="Examine the mounted original pages, then press the record contact." if read_only else "Drag the category tag to the annotation copy, then press record."
+	var hint=label(feedback if not feedback.is_empty() else initial,Vector2(14,243),Vector2(344,30),9,GOLD);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	tool.cue_changed.connect(func(t):if is_instance_valid(hint):hint.text=t)
+	tool.submitted.connect(func(payload):commit_ordinary_hours(id,str(payload[0])))
+	tool.exit_requested.connect(close_panel)
+	layer.add_child(button("STEP BACK",Vector2(366,253),Vector2(100,22),close_panel))
+	call_deferred("focus_memetic_workbench",tool)
 
 func show_ordinary_hours_panel(offer:Dictionary,feedback:String=""):
 	if offer.is_empty():close_panel();return
 	if offer.get("kind")=="dialogue":handle(offer);return
 	if str(offer.get("id",""))=="ordinary-panel":show_ordinary_designation_instrument(offer,feedback);return
 	var o_id=str(offer.get("id",""));var o_actions=offer.get("options",[])
-	if o_id in ["ordinary-transfer","ordinary-access","ordinary-plan"] and o_actions.any(func(o):return str(o[1])=="authorization"):show_ordinary_document_desk(offer,feedback);return
+	if o_id in ["ordinary-transfer","ordinary-access","ordinary-plan"] and o_actions.any(func(o):return str(o[1]) in ["inspect","authorization"]):show_ordinary_document_desk(offer,feedback);return
 	if o_id=="ordinary-employee" and o_actions.any(func(o):return str(o[1])=="separate_badge"):show_ordinary_badge_experiment(offer,feedback);return
 	if o_id=="ordinary-manifestation" and o_actions.any(func(o):return str(o[1]) in ["observe","separate"]):show_ordinary_badge_observation(offer,feedback);return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrdinaryHoursCase"
@@ -8619,92 +8620,47 @@ func show_crisis_comparison(done:Callable,post_return:bool=false):
 	if offer.is_empty():done.call();return
 	if offer.recorded:show_institutional_record(State.CRISIS_COMPARISON_ID,done,"CONTINUE" if post_return else "RETURN TO FIELD");return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="CrisisComparison"
-	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
-	layer.add_child(label("OPERATIONS / INDEPENDENT PHOTOGRAPHS",Vector2(19,16),Vector2(442,18),13,GOLD))
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,30)
+	layer.add_child(label("OPERATIONS / INDEPENDENT PHOTOGRAPHS",Vector2(14,12),Vector2(452,20),13,GOLD))
 	var art=[]
 	var physical=preload("res://scripts/CrisisPhysicalProps.gd")
 	for station in offer.stations:
 		var n=world.get_node_or_null("Objects/"+str(station.node)) as Sprite2D if is_instance_valid(world) else null
 		art.append(n.texture if is_instance_valid(n) and n.get_meta("crisis_prop_state","")==station.variant else physical.tex("terminals",station.variant))
-	var tool=preload("res://scripts/CrisisComparisonWorkbench.gd").new();tool.name="CrisisComparisonWorkbench";tool.configure(offer,art)
-	tool.position=Vector2(19,38);tool.size=Vector2(442,163);layer.add_child(tool)
-	var hint=label("Move each reading to its original photograph. The three banks shared one circuit.",Vector2(20,206),Vector2(438,36),10,PAPER)
-	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
-	layer.add_child(button("CONTINUE STORY" if post_return else "LEAVE",Vector2(21,249),Vector2(151,23),done))
-	var apply=button("FILE COMPARISON",Vector2(184,249),Vector2(273,23),tool.submit);apply.name="AttestCrisisComparison";apply.disabled=true;layer.add_child(apply)
-	tool.selection_changed.connect(func(ready):
-		apply.disabled=not ready
-		hint.text="All three readings placed. Check the photographs, then file." if ready else "Move each reading to its original photograph. The three banks shared one circuit.")
-	tool.request_submit_focus.connect(apply.grab_focus)
-	tool.attested.connect(func(readings):
+	var tool=preload("res://scripts/LiveArchiveInstrument.gd").new();tool.name="LiveArchiveInstrument"
+	tool.configure("crisis",art,false,reduced_scene_motion);tool.position=Vector2(10,38);tool.size=Vector2(460,185);layer.add_child(tool)
+	var hint=label("Move each reading under its original photograph. The three banks shared one circuit.",Vector2(14,229),Vector2(452,24),10,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	tool.cue_changed.connect(func(t):if is_instance_valid(hint):hint.text=t)
+	tool.submitted.connect(func(readings):
 		var result=state.file_crisis_comparison(readings)
-		if not result.get("ok",false):hint.text=result.message;tool.grab_focus();return
+		if not result.get("ok",false):tool.retry(str(result.message));return
 		play_coherence_sound("alignment","field-scan")
 		show_pages(result.pages,done))
+	tool.exit_requested.connect(done)
+	layer.add_child(button("CONTINUE STORY" if post_return else "STEP BACK",Vector2(306,254),Vector2(160,22),done))
 	call_deferred("focus_memetic_workbench",tool)
 
-# Read the two already-existing records at the manifested receiver. Local
-# read-head movement is intentionally transient until native attestation.
+# The native independent warning evidence is read without energizing it.
 func show_relay_warning_comparison(done:Callable):
 	var offer=state.relay_warning_comparison_offer()
 	if offer.is_empty():done.call();return
 	if offer.recorded:show_institutional_record(State.RELAY_WARNING_ID,done,"RETURN TO FIELD");return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="RelayWarningComparison"
-	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
-	layer.add_child(label("OPERATIONS / INDEPENDENT WARNING",Vector2(19,16),Vector2(442,18),13,GOLD))
-	rect(layer,Vector2(19,45),Vector2(128,148),Color("#202d32"))
-	var receiver=preload("res://scripts/CrisisPhysicalProps.gd").tex("terminals","memetic")
-	if receiver!=null:image(layer,receiver,Vector2(24,49),Vector2(118,118),false)
-	layer.add_child(label("SOURCE POWER / OFF",Vector2(22,174),Vector2(122,15),9,PAPER))
-	rect(layer,Vector2(155,45),Vector2(304,109),Color("#18262b"))
-	var header=label("READ-ONLY HEAD / PARKED",Vector2(164,50),Vector2(286,16),10,GOLD);header.name="WarningReadHead";layer.add_child(header)
-	var body=label("Move the read head across the preserved strip. Both original records must remain readable. This does not energize the receiver.",Vector2(164,71),Vector2(284,71),11,PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.name="WarningReading";layer.add_child(body)
-	var a=label("SOURCE / UNREAD",Vector2(158,159),Vector2(142,15),9,PAPER);a.name="WarningSource";layer.add_child(a)
-	var b=label("LOCAL / UNREAD",Vector2(313,159),Vector2(145,15),9,PAPER);b.name="WarningLocal";layer.add_child(b)
-	var slider=HSlider.new();slider.name="WarningReadHeadSlider";slider.position=Vector2(158,177);slider.size=Vector2(296,20)
-	slider.min_value=0.0;slider.max_value=1.0;slider.step=.05;slider.value=.5;slider.focus_mode=Control.FOCUS_ALL;slider.tooltip_text="Drag or use left/right to read the original source and local alarm. The probe is read-only."
-	# The read head has its own engraved rail and metal carriage, not the
-	# operating-system volume slider. Still a native accessible HSlider.
-	var rail=StyleBoxFlat.new();rail.bg_color=Color("#10191d");rail.border_color=Color("#77674d");rail.set_border_width_all(1);rail.set_corner_radius_all(2)
-	rail.content_margin_top=4;rail.content_margin_bottom=4
-	var etched=rail.duplicate() as StyleBoxFlat;etched.bg_color=Color("#584936")
-	var active_rail=etched.duplicate() as StyleBoxFlat;active_rail.bg_color=Color("#826843")
-	slider.add_theme_stylebox_override("slider",rail);slider.add_theme_stylebox_override("grabber_area",etched);slider.add_theme_stylebox_override("grabber_area_highlight",active_rail)
-	var carriage=Image.create(13,20,false,Image.FORMAT_RGBA8);carriage.fill(Color("#332a21"))
-	carriage.fill_rect(Rect2i(1,1,11,18),Color("#a28552"));carriage.fill_rect(Rect2i(2,2,9,2),Color("#e6d1a1"));carriage.fill_rect(Rect2i(2,16,9,2),Color("#614f36"))
-	carriage.fill_rect(Rect2i(5,4,3,12),Color("#352c24"));carriage.fill_rect(Rect2i(6,5,1,10),Color("#f3ddad"))
-	var head_texture=ImageTexture.create_from_image(carriage);slider.add_theme_icon_override("grabber",head_texture);slider.add_theme_icon_override("grabber_highlight",head_texture);slider.add_theme_icon_override("grabber_disabled",head_texture)
-	var tick=Image.create(1,6,false,Image.FORMAT_RGBA8);tick.fill(Color("#857655"));slider.add_theme_icon_override("tick",ImageTexture.create_from_image(tick));slider.tick_count=11;slider.ticks_on_borders=true
-	layer.add_child(slider)
-	var hint=label("Move the head to both ends; neither reading is a verified route.",Vector2(19,204),Vector2(442,35),10,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
-	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),done))
-	var seen:Array=[]
-	var apply=button("FILE INDEPENDENT COMPARISON",Vector2(184,249),Vector2(273,23),func():
-		var result=state.file_relay_warning_comparison(seen)
-		if not result.get("ok",false):hint.text=str(result.message);return
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,30)
+	layer.add_child(label("OPERATIONS / INDEPENDENT WARNING",Vector2(14,12),Vector2(452,20),13,GOLD))
+	var tool=preload("res://scripts/LiveArchiveInstrument.gd").new();tool.name="LiveArchiveInstrument"
+	tool.configure("return",[],false,reduced_scene_motion);tool.position=Vector2(10,38);tool.size=Vector2(460,178);layer.add_child(tool)
+	var hint=label("Slide the read-only head to both original records. Neither reading energizes the receiver.",Vector2(14,220),Vector2(452,33),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	tool.cue_changed.connect(func(t):if is_instance_valid(hint):hint.text=t)
+	tool.record_read.connect(func(_index):play_action_effect("acoustica-vox-broadcast",true))
+	tool.submitted.connect(func(samples):
+		var result=state.file_relay_warning_comparison(samples)
+		if not result.get("ok",false):tool.retry(str(result.message));return
 		play_coherence_sound("alignment","field-scan")
 		show_pages(result.pages,done))
-	apply.name="FileRelayWarningComparison";apply.disabled=true;layer.add_child(apply)
-	slider.value_changed.connect(func(value:float):
-		var id="source" if value<=.1 else "local" if value>=.9 else ""
-		if id.is_empty():
-			header.text="READ-ONLY HEAD / BETWEEN RECORDS"
-			body.text="The retained strip can be read without replaying it. Continue to either original recording."
-			return
-		if not seen.has(id):
-			seen.append(id);play_action_effect("acoustica-vox-broadcast",true)
-		if id=="source":
-			header.text="RELAY 06 / ORIGINAL"
-			body.text="The source warning preceded the flood response. Lena preserved its original timing. It does not establish an inevitable outcome."
-			a.text="SOURCE / READ";a.modulate=Color("#a3dbc8")
-		else:
-			header.text="OPERATIONS / RETAINED TRACE"
-			body.text="Recorded destination: INTERSTICE CONTAINMENT. Date: TOMORROW. The local bank is physically altered; the predicted event is not observed."
-			b.text="LOCAL / READ";b.modulate=Color("#a3dbc8")
-		apply.disabled=seen.size()!=2
-		if not apply.disabled:hint.text="Both originals read. File the comparison without energizing the receiver.")
-	slider.focus_neighbor_bottom=apply.get_path();apply.focus_neighbor_top=slider.get_path()
-	call_deferred("focus_memetic_workbench",slider)
+	tool.exit_requested.connect(done)
+	layer.add_child(button("STEP BACK",Vector2(366,254),Vector2(100,22),done))
+	call_deferred("focus_memetic_workbench",tool)
 
 func interference_dialogue(e:Dictionary):
 	if interference_active_id!=e.id:return

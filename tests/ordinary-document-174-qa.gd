@@ -54,21 +54,19 @@ func run():
  main.show_ordinary_hours_panel(s.ordinary_hours_offer("ordinary-plan"));await pause(.2)
  ck(is_instance_valid(main.layer) and main.layer.name=="OrdinaryDocumentDesk","actual inspected plan opens physical filing desk")
  if main.layer.name!="OrdinaryDocumentDesk":print("ORDINARY DOCUMENT ",checks-fails,"/",checks);quit(1);return
- var work=main.layer.get_node("OrdinaryDocumentWorkbench") as Control
- var file=main.layer.get_node("OrdinaryFileEvidence") as Button
- ck(work!=null and file!=null and file.disabled,"unclassified document has no preselected category")
- if work==null or file==null:quit(1);return
+ var work=main.layer.get_node("LiveArchiveInstrument") as Control
+ ck(work!=null and work.ready_model and not work.can_file(),"unclassified document has no preselected category")
+ if work==null:quit(1);return
  await snap("01-unfiled")
- mouse(work,Vector2(348,25),true);mouse(work,Vector2(225,130),false)
- ck(not file.disabled and not s.g.ordinaryHours.classified.has("plan"),"physically choosing incorrect stamp is still provisional")
- file.pressed.emit();await pause(.3)
+ mouse(work,work.part_point("AR_Card0"),true);mouse(work,work.drop_point(0),false)
+ ck(work.can_file() and not s.g.ordinaryHours.classified.has("plan"),"physically choosing incorrect stamp is still provisional")
+ mouse(work,work.part_point("AR_Record"),true);mouse(work,work.part_point("AR_Record"),false);await pause(.3)
  ck(not s.g.ordinaryHours.classified.has("plan"),"wrong classification rejected without mutation")
- work=main.layer.get_node("OrdinaryDocumentWorkbench")
- file=main.layer.get_node("OrdinaryFileEvidence")
- mouse(work,Vector2(348,69),true);mouse(work,Vector2(225,130),false)
- ck(not file.disabled and not s.g.ordinaryHours.classified.has("plan"),"physical geometry stamp selected; no auto-commit")
+ work=main.layer.get_node("LiveArchiveInstrument")
+ mouse(work,work.part_point("AR_Card1"),true);mouse(work,work.drop_point(0),false)
+ ck(work.can_file() and not s.g.ordinaryHours.classified.has("plan"),"physical geometry stamp selected; no auto-commit")
  await snap("02-pending-stamp")
- file.pressed.emit();await pause(.3)
+ mouse(work,work.part_point("AR_Record"),true);mouse(work,work.part_point("AR_Record"),false);await pause(.3)
  ck(s.g.ordinaryHours.classified.has("plan"),"correct stamp files actual native plan")
  ck(s.g.ordinaryHours.records.has("plan") and s.g.ordinaryHours.phase=="collecting","independent original preserved, phase not skipped")
  ck(s.save_case("user://ordinary-doc-174.json"),"save real classification")
@@ -80,15 +78,15 @@ func run():
  ck(door(s,"lab") and door(s,"orientation"),"walk to access log")
  if not action(s,"ordinary-access","inspect"):quit(1);return
  main.show_ordinary_hours_panel(s.ordinary_hours_offer("ordinary-access"));await pause(.2)
- work=main.layer.get_node("OrdinaryDocumentWorkbench");file=main.layer.get_node("OrdinaryFileEvidence")
- for keyname in ["ui_right","ui_right","ui_accept"]:
+ work=main.layer.get_node("LiveArchiveInstrument")
+ for keyname in ["ui_right","ui_right","ui_accept","ui_right","ui_accept"]:
   var key=InputEventAction.new();key.action=keyname;key.pressed=true;work._gui_input(key)
- ck(not file.disabled and not s.g.ordinaryHours.classified.has("access"),"controller places third category without claiming evidence")
- file.pressed.emit();await pause(.2);ck(s.g.ordinaryHours.classified.has("access"),"native reader acceptance classified")
+ ck(work.can_file() and not s.g.ordinaryHours.classified.has("access"),"controller places third category without claiming evidence")
+ mouse(work,work.part_point("AR_Record"),true);mouse(work,work.part_point("AR_Record"),false);await pause(.5);ck(s.g.ordinaryHours.classified.has("access"),"native reader acceptance classified")
  main.close_panel();ck(door(s,"reception"),"walk to transfer document")
  if not action(s,"ordinary-transfer","inspect"):quit(1);return
  main.show_ordinary_hours_panel(s.ordinary_hours_offer("ordinary-transfer"));await pause(.2)
- work=main.layer.get_node("OrdinaryDocumentWorkbench");file=main.layer.get_node("OrdinaryFileEvidence")
- mouse(work,Vector2(348,25),true);mouse(work,Vector2(225,130),false);file.pressed.emit();await pause(.2)
+ work=main.layer.get_node("LiveArchiveInstrument")
+ mouse(work,work.part_point("AR_Card0"),true);mouse(work,work.drop_point(0),false);mouse(work,work.part_point("AR_Record"),true);mouse(work,work.part_point("AR_Record"),false);await pause(.5)
  ck(s.g.ordinaryHours.classified.has("transfer") and s.g.ordinaryHours.phase=="ready","all three physical classifications enable existing control test")
  print("ORDINARY DOCUMENT ",checks-fails,"/",checks);quit(int(fails>0))

@@ -16,16 +16,16 @@ func run():
  var e=app.state.interference_postcredits("user://162-controller.json")
  ck(e.get("id")=="INT-10" and app.state.interference_acknowledge("INT-10","user://162-controller.json"),"real incident accepted")
  app.load_map();app.show_crisis_comparison(app.close_panel);await process_frame
- var t=app.layer.get_node_or_null("CrisisComparisonWorkbench")
+ var t=app.layer.get_node_or_null("LiveArchiveInstrument")
  if t==null:quit(1);return
  var prior=app.state.g.duplicate(true)
  await key(t,KEY_ENTER);await key(t,KEY_RIGHT);await key(t,KEY_ENTER)
- ck(t.placed[1]=="water" and app.state.g==prior,"A/Enter selects then places without native commit")
- await key(t,KEY_RIGHT);await key(t,KEY_ENTER);await key(t,KEY_LEFT);await key(t,KEY_ENTER)
- ck(t.placed[2]=="fracture","controller wraps to third bank")
- await key(t,KEY_RIGHT);await key(t,KEY_ENTER);await key(t,KEY_ENTER)
- ck(t.placed==["fold","water","fracture"] and t.ready() and app.state.g==prior,"all three readings manually selected")
- ck(root.gui_get_focus_owner()==app.layer.get_node("AttestCrisisComparison"),"focus moves to explicit filing, no automatic commit")
- app.layer.get_node("AttestCrisisComparison").pressed.emit();await process_frame
+ ck(t.assigned[1]==0 and app.state.g==prior,"A/Enter selects then places without native commit")
+ await key(t,KEY_ENTER);await key(t,KEY_LEFT);await key(t,KEY_ENTER)
+ ck(t.assigned[2]==1,"controller wraps to third bank")
+ await key(t,KEY_ENTER);await key(t,KEY_RIGHT);await key(t,KEY_LEFT);await key(t,KEY_ENTER)
+ ck(t.assigned==[2,0,1] and t.can_file() and app.state.g==prior,"all three readings manually selected")
+ ck(root.gui_get_focus_owner()==t and t.controls[t.focus_idx]=="AR_Record","focus moves to explicit filing, no automatic commit")
+ await key(t,KEY_ENTER);await key(t,KEY_ENTER);await process_frame
  ck(app.state.g.observations.has("crisis-independent-banks"),"explicit filing commits once")
  print("CRISIS CONTROLLER ",count-fails,"/",count);quit(int(fails>0))
