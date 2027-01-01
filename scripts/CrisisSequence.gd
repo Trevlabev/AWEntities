@@ -6,6 +6,7 @@ const ThemeRef=preload("res://scripts/BureauTheme.gd")
 const WindowEffect=preload("res://scripts/CrisisWindow.gdshader")
 const OfficeEffect=preload("res://scripts/OfficeReveal.gdshader")
 const RelayReturnEffect=preload("res://scripts/RelayReturnWitness.gdshader")
+const AlignmentEffect=preload("res://scripts/NuminaAlignment.gdshader")
 const Trace=preload("res://scripts/ManifestationPerformance.gd")
 const PLATE="res://assets/cinematic/illustrations/cross-domain-divergence.webp"
 const MONITOR="res://assets/world/dressing/cross-domain-monitor.png"
@@ -28,6 +29,9 @@ var bridge:TextureRect
 var primordial_reveal:TextureRect
 var independent_film:VideoStreamPlayer
 var retained_film:VideoStreamPlayer
+var registry_trace:TextureRect
+var registry_film:VideoStreamPlayer
+var registry_started=false
 var boundary_origin:TextureRect
 var boundary_echo:TextureRect
 var reduction=false
@@ -120,6 +124,46 @@ func configure(which:String,subject:String,reduced:bool):
    result_note=Control.new();result_note.position=Vector2(10,196);result_note.size=Vector2(460,17);result_note.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(result_note)
    block(Vector2.ZERO,Vector2(460,16),Color("#101719e6"),result_note)
    text_box("NO SPECIMEN IDENTIFICATION  /  PRESERVE BOTH RECORDS",Vector2(5,2),Vector2(450,13),10,PAPER,result_note)
+  "archival_alignment":
+   # A reconstruction of the optical trace, not an extra location or
+   # species identification. Both plates share the fixed human-scale desk.
+   bridge=art("res://assets/cinematic/illustrations/numina-optical/archive-aligned.webp",Vector2.ZERO,Vector2(480,270))
+   bridge.name="ArchivalAlignmentOpticalPlate"
+   shader_material=ShaderMaterial.new();shader_material.shader=AlignmentEffect
+   shader_material.set_shader_parameter("original",load("res://assets/cinematic/illustrations/numina-optical/archive-baseline.webp"))
+   shader_material.set_shader_parameter("reduced",reduced);bridge.material=shader_material
+   # Intercut a second optical reading from an actual articulated 3D render.
+   # Its production identity is not disclosed to the player.
+   registry_trace=art("res://assets/cinematic/illustrations/numina-optical/registry-trace.webp",Vector2.ZERO,Vector2(480,270))
+   registry_trace.name="UnclassifiedRegistryOpticalTrace";registry_trace.modulate.a=0.0
+   var registry_path="res://assets/cinematics/numina/registry-trace.ogv"
+   if not reduced and ResourceLoader.exists(registry_path):
+    var registry_clip=load(registry_path)
+    if registry_clip is VideoStream:
+     registry_film=VideoStreamPlayer.new();registry_film.name="RegistryOpticalFilm";registry_film.stream=registry_clip
+     registry_film.expand=true;registry_film.position=Vector2.ZERO;registry_film.size=Vector2(480,270);registry_film.mouse_filter=Control.MOUSE_FILTER_IGNORE;registry_film.modulate.a=0.0
+     add_child(registry_film)
+   block(Vector2.ZERO,Vector2(480,19),Color("#101719d9"))
+   text_box("EMERGENCY OPTICAL RELAY / DEPTH RECONSTRUCTION",Vector2(10,4),Vector2(458,14),10,GOLD)
+   left_note=card(Vector2(10,215),Vector2(216,37),"REFERENCE MARKER","FOREGROUND STABLE",GOLD)
+   right_note=card(Vector2(254,215),Vector2(216,37),"DISTANT ARCHITECTURE","REGISTERS REALIGN",COOL)
+   result_note=Control.new();result_note.position=Vector2(10,196);result_note.size=Vector2(460,17);result_note.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(result_note)
+   block(Vector2.ZERO,Vector2(460,16),Color("#101719e6"),result_note)
+   text_box("RECONSTRUCTED OPTICAL FIELD / IDENTITY UNCONFIRMED",Vector2(5,2),Vector2(450,13),10,PAPER,result_note)
+  "choral_trace":
+   # Assembly is a production-only asset identity. The player sees an
+   # unclassified comparison image, not a registered specimen or new battle.
+   bridge=art("res://assets/cinematic/illustrations/numina-optical/choral-trace.webp",Vector2.ZERO,Vector2(480,270));bridge.name="ChoralTracePlate"
+   var clip_path="res://assets/cinematics/numina/choral-trace.ogv"
+   if not reduced and ResourceLoader.exists(clip_path):
+    var clip=load(clip_path)
+    if clip is VideoStream:
+     retained_film=VideoStreamPlayer.new();retained_film.name="ChoralTraceFilm";retained_film.stream=clip
+     retained_film.expand=true;retained_film.position=Vector2.ZERO;retained_film.size=Vector2(480,270);retained_film.mouse_filter=Control.MOUSE_FILTER_IGNORE
+     add_child(retained_film);retained_film.play()
+   block(Vector2.ZERO,Vector2(480,19),Color("#101719d9"))
+   text_box("RELAY 06 / OPTICAL RECONSTRUCTION",Vector2(10,4),Vector2(458,14),10,GOLD)
+   result_note=card(Vector2(14,217),Vector2(452,36),"UNCLASSIFIED FIGURE","Multiple articulated impressions. No confirmed identity.",COOL)
   "retained":
    # The already-observed echo in the gallery: one moment, incompatible
    # positions. This presentation cannot establish a new observation or route.
@@ -193,20 +237,27 @@ func configure(which:String,subject:String,reduced:bool):
  else:
   set_phase(0.0)
   movement=create_tween()
-  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 6.2 if stage in ["primordial","primordial_hint","relay_return"] else 4.6).set_trans(Tween.TRANS_LINEAR)
+  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 8.1 if stage=="archival_alignment" else 3.4 if stage=="choral_trace" else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 6.2 if stage in ["primordial","primordial_hint","relay_return","archival_alignment","choral_trace"] else 4.6).set_trans(Tween.TRANS_LINEAR)
   movement.tween_callback(finish_now)
 
 func set_phase(v:float):
  phase=clampf(v,0.0,1.0)
  if shader_material!=null:shader_material.set_shader_parameter("progress",phase)
+ if stage=="archival_alignment" and is_instance_valid(registry_trace):
+  var visibility=smoothstep(.70,.83,phase)
+  registry_trace.modulate.a=visibility
+  if is_instance_valid(registry_film):
+   if phase>=.67 and not registry_started and phase<.99:
+    registry_started=true;registry_film.play()
+   registry_film.modulate.a=visibility
  if stage=="relay_return" and is_instance_valid(bridge):
   var scale_now=1.0 if reduction else lerpf(1.065,1.0,smoothstep(0.0,1.0,phase))
   bridge.scale=Vector2.ONE*scale_now;bridge.position=Vector2(480,270)*(1.0-scale_now)*Vector2(.72,.36)
  if is_instance_valid(primordial_reveal):
   primordial_reveal.modulate.a=smoothstep(.11,.42,phase) if stage=="primordial_hint" else smoothstep(.14,.62,phase)
- if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage in ["independent","retained","primordial","primordial_hint","relay_return"] else smoothstep(.0,.19,phase)
- if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage in ["independent","retained","primordial","primordial_hint","relay_return"] else smoothstep(.45,.69,phase)
- if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage in ["independent","retained","primordial","primordial_hint","relay_return"] else smoothstep(.71,.92,phase)
+ if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage in ["independent","retained","primordial","primordial_hint","relay_return","archival_alignment","choral_trace"] else smoothstep(.0,.19,phase)
+ if is_instance_valid(right_note):right_note.modulate.a=smoothstep(.77,.90,phase) if stage in ["independent","retained","primordial","primordial_hint","relay_return","archival_alignment","choral_trace"] else smoothstep(.45,.69,phase)
+ if is_instance_valid(result_note):result_note.modulate.a=smoothstep(.86,.98,phase) if stage in ["independent","retained","primordial","primordial_hint","relay_return","archival_alignment","choral_trace"] else smoothstep(.71,.92,phase)
  if is_instance_valid(status_text):
   if phase>.68:status_text.text="Original record preserved. Do not correct the date." if stage=="time" else "Boundary stable. Observe before acting." if stage=="office" else "Both readings retained. Do not discard the disagreement."
   elif phase>.29:status_text.text="Compared with present date…" if stage=="time" else "Second reading persists. Rechecking…"
@@ -224,4 +275,5 @@ func finish_now():
  if movement and movement.is_valid():movement.kill()
  if is_instance_valid(independent_film):independent_film.stop();independent_film.hide()
  if is_instance_valid(retained_film):retained_film.stop();retained_film.hide()
+ if is_instance_valid(registry_film):registry_film.stop();registry_film.hide()
  set_phase(1.0);finished=true;settled.emit()

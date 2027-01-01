@@ -1,6 +1,6 @@
 extends RefCounted
 # Pure presentation policy. The canonical game state is read, never modified.
-const FINITE_CONTEXT=["vestigia_crisis", "vestigia_meridian", "vestigia_method", "vestigia_tomorrow", "vestigia_memorial", "vestigia_missing", "vestigia_staff", "vestigia_vale", "vestigia_mercer", "vestigia_june","ordinary_returned","rv_cup_of_tea","rv_hypothesis","rv_borrowed_threshold","rv_wasnt_here","rv_measurement","rv_disobedience","rv_home","rv_foreign_geometry","rv_uninvited","rv_pattern","rv_two_places","rv_master_clock","rv_reconciliation","rv_frequency","rv_truths","rv_emergency","leitmotif_vale","leitmotif_mercer","leitmotif_june","leitmotif_june_absence","leitmotif_rhea","leitmotif_rao"]
+const FINITE_CONTEXT=["wv6_architecture_existence","vestigia_crisis", "vestigia_meridian", "vestigia_method", "vestigia_tomorrow", "vestigia_memorial", "vestigia_missing", "vestigia_staff", "vestigia_vale", "vestigia_mercer", "vestigia_june","ordinary_returned","rv_cup_of_tea","rv_hypothesis","rv_borrowed_threshold","rv_wasnt_here","rv_measurement","rv_disobedience","rv_home","rv_foreign_geometry","rv_uninvited","rv_pattern","rv_two_places","rv_master_clock","rv_reconciliation","rv_frequency","rv_truths","rv_emergency","leitmotif_vale","leitmotif_mercer","leitmotif_june","leitmotif_june_absence","leitmotif_rhea","leitmotif_rao"]
 const ONE_SHOTS=["victory","acquire","manifestation","ending","return","channel_zero_reveal","phantaxis_reveal","broadcastor_reveal"]
 const FALLBACK={
 	"vale_calculus":"rv_practice",

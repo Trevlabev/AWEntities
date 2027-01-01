@@ -8928,5 +8928,27 @@
   "originalPreserved": true,
   "credit": "RESONANCE — GreenKappa Labs; founder-supplied Wave VI master",
   "distribution": "Founder-authorized public AWEntities runtime inclusion only"
-}
+},
+  {
+    "key": "wv6_architecture_existence",
+    "title": "The Architecture of Existence",
+    "asset": "wv6_architecture_existence.ogg",
+    "status": "RUNTIME_PREPARED",
+    "loop": {
+      "enabled": false
+    },
+    "runtimeDuration": 257.835,
+    "runtimeLUFS": -18.1,
+    "runtimeTruePeak": -3.9,
+    "runtimeBytes": 4680355,
+    "sha256": "b35074aded17ee66e621424f99fa800c5a4fa77a2732be0e0a0a2e063442279e",
+    "source": {
+      "driveFileId": "1HAtZTl7uTDpiFzBxUwE-2y1ndLPwRDDM",
+      "sha256": "662890bdcfd306637100b63dcd0db4794e768c7dce5b35cd8d06e29db6ec5c1f",
+      "size": 50377704
+    },
+    "originalPreserved": true,
+    "credit": "RESONANCE Wave VI — GreenKappa Labs",
+    "auditionStatus": "Founder supplied original; measured duration and levels; human musical audition pending."
+  }
 ]

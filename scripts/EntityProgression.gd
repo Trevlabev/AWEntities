@@ -85,37 +85,66 @@ static func default_equipped(data:Dictionary,unit:Dictionary)->Array:
 # Select a usable tactical role from the already learned repertoire. This
 # never grants techniques, refills PP, or mutates an existing chosen loadout.
 static func recommended_equipped(data:Dictionary,unit:Dictionary)->Array:
-	var known=unit.moves.filter(func(n):return not n in PROCEDURES and data.moves.has(n))
-	var e=data.entities[unit.id];var affinities:Array=e.affinities
+	var known:Array=unit.moves.filter(func(n):return not n in PROCEDURES and data.moves.has(n))
+	var affinities:Array=data.entities[unit.id].affinities
 	var sig=signature(data,str(unit.id));var result:Array=[]
 	var usable=func(n):return int(unit.get("pp",{}).get(n,data.moves[n].get("pp",0)))>0
 	var damage=func(n):return int(data.moves[n].get("power",0))>0
-	if sig in known and usable.call(sig):result.append(sig)
-	# Preserve at least one reliable attack that resonates with this family.
-	var attacks=known.filter(func(n):return not result.has(n) and damage.call(n) and usable.call(n))
-	attacks.sort_custom(func(a,b):
-		var ma=data.moves[a];var mb=data.moves[b]
-		var sa=float(ma.power)*float(ma.get("accuracy",100))/100.0+(9.0 if affinities.has(str(ma.get("type",""))) else 0.0)
-		var sb=float(mb.power)*float(mb.get("accuracy",100))/100.0+(9.0 if affinities.has(str(mb.get("type",""))) else 0.0)
+	var effect=func(n):return str(data.moves[n].get("effect",""))
+	var move_type=func(n):return str(data.moves[n].get("type","Neutral"))
+	var role=func(n):
+		var ef:String=effect.call(n)
+		return "charge_counter" if ef in ["suppress","interrupt_charge"] else ef if not ef.is_empty() else "damage" if damage.call(n) else "support"
+	var available:Array=known.filter(usable)
+	var points=func(n):
+		var m=data.moves[n]
+		return float(m.get("power",0))*float(m.get("accuracy",100))/100.0+float(int(unit.get("pp",{}).get(n,m.get("pp",0))))*.12+(4.0 if affinities.has(move_type.call(n)) else 0.0)
+	available.sort_custom(func(a,b):
+		var sa:float=points.call(a);var sb:float=points.call(b)
 		return sa>sb if not is_equal_approx(sa,sb) else str(a)<str(b))
-	if not attacks.is_empty() and not result.any(damage):result.append(attacks[0])
-	# Look for a distinct tactical effect instead of an identically powered
-	# generic attack. A secondary affinity's attack provides useful coverage.
-	var distinct=known.filter(func(n):return not result.has(n) and usable.call(n) and n!="Strike" and n!="Disrupt")
-	distinct.sort_custom(func(a,b):
-		var ma=data.moves[a];var mb=data.moves[b]
-		var sa=float(ma.get("power",0))*.3+(8 if not str(ma.get("effect","")).is_empty() or not str(ma.get("stage_effect","")).is_empty() else 0)+(6 if affinities.has(str(ma.get("type",""))) else 0)
-		var sb=float(mb.get("power",0))*.3+(8 if not str(mb.get("effect","")).is_empty() or not str(mb.get("stage_effect","")).is_empty() else 0)+(6 if affinities.has(str(mb.get("type",""))) else 0)
-		return sa>sb if not is_equal_approx(sa,sb) else str(a)<str(b))
-	for n in distinct:
-		if result.size()>=3:break
-		if not result.has(n):result.append(n)
-	# Disrupt retains the universally legible boss counterplay if learned;
-	# otherwise choose a usable damage or coverage fallback.
-	if result.size()<4 and "Disrupt" in known and usable.call("Disrupt") and not result.has("Disrupt"):result.append("Disrupt")
-	for n in attacks+known:
-		if result.size()>=4:break
-		if not result.has(n):result.append(n)
+	var marks:Array=available.filter(func(n):return effect.call(n)=="mark")
+	var has_mark=func():return result.any(func(n):return effect.call(n)=="mark")
+	# The move still does base damage without a mark. When a learned, usable
+	# generator exists, however, never recommend its consumer in isolation.
+	var dependency_ok=func(n):return effect.call(n)!="consume_mark" or marks.is_empty() or has_mark.call()
+	var choose=func(n):
+		if not result.has(n) and result.size()<4 and dependency_ok.call(n):result.append(n)
+	if sig in available:
+		if effect.call(sig)=="consume_mark" and not marks.is_empty():choose.call(marks[0])
+		choose.call(sig)
+	# A usable damaging technique is mandatory whenever any learned attack has
+	# PP. This is a general field loadout, not a forecast for a specific enemy.
+	var attacks:Array=available.filter(damage)
+	if not result.any(damage):
+		for n in attacks:
+			if dependency_ok.call(n):choose.call(n);break
+		if not result.any(damage) and not attacks.is_empty():
+			if not marks.is_empty():choose.call(marks[0])
+			choose.call(attacks[0])
+	# Keep a second damage affinity when possible, prioritizing a Neutral fallback
+	# against resistance to the lead's native affinity.
+	var attack_types:Array=result.filter(damage).map(move_type)
+	if result.size()<4 and not attack_types.is_empty():
+		var coverage:Array=attacks.filter(func(n):return not result.has(n) and not attack_types.has(move_type.call(n)) and dependency_ok.call(n))
+		var neutral=coverage.filter(func(n):return move_type.call(n)=="Neutral")
+		if not neutral.is_empty():choose.call(neutral[0])
+		elif not coverage.is_empty():choose.call(coverage[0])
+	# A single clear charge counter is valuable against the telegraphed bosses;
+	# two suppress moves do not create two different tactical roles.
+	if result.size()<4 and not result.any(func(n):return role.call(n)=="charge_counter"):
+		var counters:Array=available.filter(func(n):return not result.has(n) and role.call(n)=="charge_counter")
+		if not counters.is_empty():choose.call(counters[0])
+	while result.size()<4:
+		var existing_roles:Array=result.map(role)
+		var options:Array=available.filter(func(n):return not result.has(n) and dependency_ok.call(n))
+		if options.is_empty():break
+		options.sort_custom(func(a,b):
+			var sa:float=points.call(a)+(18.0 if not existing_roles.has(role.call(a)) else 0.0)+(4.0 if effect.call(a)=="mark" and not has_mark.call() else 0.0)
+			var sb:float=points.call(b)+(18.0 if not existing_roles.has(role.call(b)) else 0.0)+(4.0 if effect.call(b)=="mark" and not has_mark.call() else 0.0)
+			return sa>sb if not is_equal_approx(sa,sb) else str(a)<str(b))
+		choose.call(options[0])
+	# A fully exhausted library still needs one legal damaging slot so native
+	# emergency Strain behavior remains available; never refill Power Points.
 	if not result.any(damage) and known.any(damage):
 		var candidate=known.filter(damage)[0]
 		if result.size()==4:result[3]=candidate

@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.159 Alpha / OTHER WITNESSES
+
+Expanded recruit appearance, Soren’s Meridian communication, optical crisis motion reconstructions and Wave VI music.
+
 # AWEntities — 0.158 Alpha / CONTINUOUS WITNESS
 
 Fresh playthrough evidence-led interaction, character and portrait corrections and measured dialogue/guide CPU savings.

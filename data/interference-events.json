@@ -877,6 +877,37 @@
         "vitalityBeat": "conviction"
       },
       {
+        "speaker": "Dr. Soren",
+        "text": "Anika, put me through. Mercer, you have a solid receiver from a disconnected station in your own building. You've spent years making very good locks. What if a lock doesn't distinguish two places anymore?",
+        "portrait": "analytical",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Vale",
+        "text": "It would mean our containment perimeter isn't the same thing as the relation between the cells. Oh. That's a horrible distinction. And an entirely testable one.",
+        "portrait": "delighted",
+        "vitalityBeat": "realization",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Dr. Soren",
+        "text": "Then let us test it. Give my team access to an empty adjacent bay and the warning circuit. If we can make the alarm appear elsewhere, we may be able to move the event away from the people it threatens.",
+        "portrait": "focused",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "June",
+        "text": "Elsewhere where? I was the person somewhere else. You don't get to make that decision with a diagram.",
+        "portrait": "concern",
+        "gesture": "witness"
+      },
+      {
+        "speaker": "Dr. Soren",
+        "text": "No. You're right. There may be someone on the other end. But leaving the circuit as it is would also be a decision. Ask yourself which risk you are actually choosing.",
+        "portrait": "concern",
+        "gesture": "witness"
+      },
+      {
         "speaker": "Mercer",
         "text": "Independent observation is one thing. Creating another experiment in a populated building is another. Do not run it again. Vale, check on the contained specimens. Recruit, keep your partner with you.",
         "portrait": "focused",

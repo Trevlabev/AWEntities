@@ -1274,11 +1274,14 @@ func main_assignment()->Dictionary:
 	# This projection never creates a separate progression authority.
 	if causal_return() and flag("resolved") and not g.returnSpine.ruptured:
 		var title="THE MISSING ROOM" if not flag("certification") else "THE SURVIVING SIGNAL"
-		var progress=[g.liminalChapter.mara,flag("certification"),g.closingChoice!=null,g.liminalChapter.hook]
+		# Keep the completed rescue milestones visible until the case is filed.
+		# The surviving signal has its own explicit follow-up milestones only
+		# once certification actually changes the case title.
+		var progress=[flag("roomAccess"),flag("spoke"),flag("boss"),flag("resolved"),g.liminalChapter.mara,flag("certification")] if not flag("certification") else [flag("certification"),g.closingChoice!=null,g.liminalChapter.hook]
 		var goal="Twelve Pines Motel"
 		var desc=room_objective()
 		if g.map not in ["motel","hall","thirteen","road","operations"]:desc="Return to Twelve Pines reception and check in with Mara and Rhea."
-		return {"title":title,"location":goal,"description":desc,"done":progress.count(true),"total":progress.size()}
+		return {"title":title,"location":goal,"description":desc,"done":progress.count(true),"total":progress.size(),"status":"RESOLVED / AFTERCARE" if not flag("certification") else "FOLLOW-UP / ACTIVE CASE"}
 	if causal_return() and g.returnSpine.ruptured:
 		var location=str(map_data().name).get_slice(" / ",1) if str(map_data().name).contains(" / ") else str(map_data().name)
 		var title="GEOMETRY WITHOUT MATTER";var progress:Array=[]
@@ -2140,12 +2143,15 @@ func realm_interaction(id:String)->Dictionary:
 			return realm_page("FIELD TECHNICIAN","",["The return tether will bring you here. If your partner needs rest, the recovery case is in Field Operations."])
 		"astral-guide":return realm_page("JUNE","june",realm_story.astral.guide,"concern")
 		"astral-approach-west","astral-approach-east":
-			var key="astralLampWest" if id.ends_with("west") else "astralLampEast"
-			var r=realm_observe(id,key)
+			var west=id.ends_with("west")
+			var key="astralLampWest" if west else "astralLampEast"
+			var already=flag(key)
+			if not g.observations.has(id):g.observations.append(id)
+			g.flags[key]=true
 			if flag("astralLampWest") and flag("astralLampEast"):
 				g.flags.astralLamps=true
-				r.message+=" Both beacons are lit. Ask your partner to cross at the broken span.";note(r.message)
-			return r
+				return note("Both beacons remain lit. Ask your partner to cross at the broken span." if already else "A second light reaches the opposite ledge. Both beacons are lit. Ask your partner to cross at the broken span.")
+			return note(("The west beacon holds steady. Light the east beacon to establish the crossing." if west else "The east beacon holds steady. Light the west beacon to establish the crossing."))
 		"astral-june":return liminal_scene("a.heart") if liminal_strict() else realm_page("JUNE","june",realm_story.astral.june)
 		"astral-heart":
 			if first_astral_rupture() and flag("astralFiled"):return {"kind":"returnHeartExit","message":"The recovered switch is warm. The doorway now shows the Compatibility Lab."}
@@ -2502,7 +2508,7 @@ func interact(id: String) -> Dictionary:
 	if id=="return-radio":
 		if not flag("certification"):return certify_case()
 		if g.closingChoice==null:return {"kind":"closingChoice","pages":climax_definition.closing.duplicate(true),"message":"Rhea has the radio open.","music_cue":"rival_theme"}
-		return {"kind":"liminalHook","message":"The signal returns.","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Hang on. The motel transmitter's disconnected, isn't it? The test array is receiving the same pulse. Keep the original recording; don't assume we know where the signal started."},{"speaker":"JUNE / COMMS","role":"june","text":"Is someone there? I can see the training room. I can't get to it."},{"speaker":"RHEA","role":"rhea","text":"That's June. Stay with me. Don't follow the voice."},{"speaker":"FIELD RECORD","role":"","text":"All the windows turn white. The radio lifts from the desk. The floor drops away beneath you and your partner."}]}
+		return {"kind":"liminalHook","message":"The signal returns.","pages":[{"speaker":"VALE / COMMS","role":"vale","text":"Hang on. The motel transmitter's disconnected, isn't it? The test array is receiving the same pulse. Keep the original recording; don't assume we know where the signal started."},{"speaker":"JUNE / COMMS","role":"june","text":"Is someone there? I can see the training room. I can't get to it."},{"speaker":"RHEA","role":"rhea","text":"That's June. Stay with me. Don't follow the voice."}]}
 	if id=="return-switch":
 		if not g.liminalChapter.astral_return:return {"kind":"liminalAstralReturn","pages":vestigia_return_pages(),"message":"Examine the artifact."}
 		match g.returnSpine.artifact:

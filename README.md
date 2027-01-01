@@ -1,4 +1,8 @@
-# AWEntities: IRREGULAR — 0.158 Alpha / CONTINUOUS WITNESS
+# AWEntities: IRREGULAR — 0.159 Alpha / OTHER WITNESSES
+
+**0.159 — OTHER WITNESSES:** Direct recruit swatches, expanded palettes, distinct jaw/volume/build controls across original base looks; Soren's first authenticated Meridian communication after DEAD AIR; two unclassified optical motion reconstructions, an animated architectural convergence, and the original Wave VI cue *The Architecture of Existence*. Party profiles expose four equipped slots and learned techniques; field objectives, technique guidance and physical beacon feedback follow native state. Primordial identities and future battles remain unconfirmed.
+
+
 
 A fresh ordinary end-to-end recording exposed several previously missed presentation defects. Nadia and Ada now keep the required June mail shelf and laboratory east doorway clear without losing their normal walking or optional conversations. Vale's supervised lesson and Rhea's acknowledgement name the real partner and outcome rather than the historic fixed drawing encounter. Deployment and corridor choreography borrow the existing native Rhea actor instead of creating a clone. Newly exposed field projection under a stationary Continue pointer cannot accidentally transfer the player without a deliberate separate choice. Mara's three affected expression portraits frame the original authored art cleanly in both live speaking/idle motion and reduced motion; neutral art remains unchanged. A bounded two-sheet decode cache and skipping invisible objective-route calculation remove measured repeated dialogue and route CPU overhead, preserving animation and game state.
 

@@ -88,12 +88,14 @@ static func pages(state,event:Dictionary)->Array:
  for line in rows:
   var who=str(line.speaker);var role=who.to_lower()
   if role=="mercer":role="officer"
+  if who=="Dr. Soren":role="soren"
   var candidates={"vale":["training","briefing"],"officer":["deploy","register"],"rhea":["rival","rhea-closing","rhea-field","alder-rhea","rhea-thirteen"],"rao":[],"june":["return-june","dark-june-platform"]}.get(role,[])
   var present=state.field_points().any(func(p):return p.id in candidates and state.point_available(str(p.id)))
   # No personal disclosure; Rao speaks as a technical follow-up on a
   # previously established authenticated in-world contact.
   var speaker=who.to_upper()+("" if present else " / COMMS")
   var expression="concern" if str(line.portrait) in ["startled","alert"] else "focused" if str(line.portrait) in ["analytical","focused","resolved"] else "neutral"
+  if role=="soren":expression={"analytical":"skeptical","focused":"focused","concern":"concern","resolved":"resolved","relieved":"relieved"}.get(str(line.portrait),"neutral")
   var beats={"vale":{"delighted":"delight","animated":"speculation","startled":"realization","focused":"command","analytical":"speculation","concern":"concern"},"rao":{"analytical":"skepticism","focused":"conviction","resolved":"conviction"},"rhea":{"startled":"concern","alert":"preparation","focused":"resolve","concern":"concern","resolved":"resolve"},"officer":{"alert":"vigilance","focused":"protection","resolved":"reassurance","concern":"protection"}}
   var beat=str(line.get("vitalityBeat",beats.get(role,{}).get(str(line.portrait),"")))
   var text=str(line.text)
@@ -106,9 +108,11 @@ static func pages(state,event:Dictionary)->Array:
   if event.id=="INT-13" and who=="Vale" and text.begins_with("That is the receiver"):
    output.append({"speaker":"FIELD RECORD","role":"","text":"The receiver stands unplugged in the Operations hall. Beyond the glass, a plated outline resolves inside the rain.","crisis_sequence":"relay_return","music_cue":"vestigia_crisis"})
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"There! That outline again. In the first recording it was on the other side of the window. Now the whole station is standing behind our desks. Mercer, we've got to stop assuming a closed door keeps us safe."})
+   output.append({"speaker":"FIELD RECORD","role":"","text":"A reconstructed image from the gorge retains a second outline. Several humanoid impressions move together. The original recording is inconclusive.","crisis_sequence":"choral_trace","music_cue":"vestigia_crisis"})
   if event.id=="INT-10" and who=="June":
    output.append({"speaker":"FIELD RECORD","role":"","text":"The emergency optical relay briefly captures an immense articulated form inside the overlapping geometry.","crisis_sequence":"primordial_hint","music_cue":"vestigia_crisis"})
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"That wasn't part of the building. Did you see the plates turn? Freeze the frame. I need the separate camera recording, not the one from the terminal."})
+   output.append({"speaker":"FIELD RECORD","role":"","text":"The independent recording resolves a fixed foreground and two distant architectural boundaries folding toward agreement. Their scale cannot be established.","crisis_sequence":"archival_alignment","music_cue":"wv6_architecture_existence"})
 
  return output
 static func inspect_event(state)->Dictionary:

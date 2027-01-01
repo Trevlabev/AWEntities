@@ -3397,6 +3397,7 @@ func show_recruit_creator(registering:bool=false):
 	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.RED,35)
 	layer.add_child(label("ADRIAN MERCER / PERSONNEL INTAKE" if registering else "PERSONNEL / CHARACTER CREATOR",Vector2(20,14),Vector2(440,22),16,GOLD))
 	var draft=state.recruit_appearance().duplicate(true)
+	for k in RecruitAppearance.SHAPE_OPTIONS:draft[k]=int(draft.get(k,0))
 	var direction=[0]
 	var portrait=image(layer,RecruitAppearance.portrait_texture(draft),Vector2(19,42),Vector2(157,157),true)
 	portrait.name="RecruitPortraitPreview";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -3406,31 +3407,53 @@ func show_recruit_creator(registering:bool=false):
 	sprite.name="RecruitSpritePreview";sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	var facing=label("FRONT",Vector2(180,162),Vector2(49,13),9,PAPER);facing.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(facing)
 	layer.add_child(label("NAME / CALL SIGN",Vector2(238,31),Vector2(222,9),8,BureauTheme.STEEL))
-	var input=LineEdit.new();input.name="RecruitName";input.text=state.g.name;input.max_length=20;input.placeholder_text="Name / call sign";input.position=Vector2(238,40);input.size=Vector2(222,24);input.add_theme_font_size_override("font_size",13);input.add_theme_color_override("font_color",PAPER);input.add_theme_stylebox_override("normal",style(Color("#23353c"),BureauTheme.STEEL));input.editable=registering;layer.add_child(input)
-	var values={};var captions={"base":"BASE LOOK","skin":"SKIN TONE","hair":"HAIR TONE","eyes":"EYE COLOR","jacket":"JACKET","shirt":"SHIRT","accessory":"DETAIL"}
+	var input=LineEdit.new();input.name="RecruitName";input.text=state.g.name;input.max_length=20;input.placeholder_text="Name / call sign";input.position=Vector2(238,40);input.add_theme_font_size_override("font_size",11);input.add_theme_color_override("font_color",PAPER);input.add_theme_stylebox_override("normal",style(Color("#23353c"),BureauTheme.STEEL));input.add_theme_stylebox_override("read_only",style(BureauTheme.CHARCOAL,BureauTheme.DIVIDER))
+	var input_focus=style(Color.TRANSPARENT,GOLD);input_focus.draw_center=false;input.add_theme_stylebox_override("focus",input_focus)
+	input.editable=registering;layer.add_child(input);input.size=Vector2(222,22)
+	var values={};var captions={"base":"HAIR / FACE","face":"JAW SHAPE","volume":"HAIR VOLUME","build":"BODY BUILD","skin":"SKIN TONE","hair":"HAIR TONE","eyes":"EYE COLOR","jacket":"JACKET","shirt":"SHIRT","accessory":"DETAIL"}
 	var refresh=func():
 		portrait.texture=RecruitAppearance.portrait_texture(draft);portrait.material=RecruitAppearance.material(draft,true)
 		sprite.texture=RecruitAppearance.sprite_texture(draft,RecruitAppearance.DIRECTIONS[direction[0]],0);sprite.material=RecruitAppearance.material(draft,false)
 		facing.text=["FRONT","LEFT","RIGHT","BACK"][direction[0]]
-		for k in values:values[k].text=str(RecruitAppearance.OPTIONS[k][int(draft[k])]).to_upper()
-	for i in range(RecruitAppearance.IDS.size()):
-		var k=RecruitAppearance.IDS[i];var y=68+i*24
-		layer.add_child(label(captions[k],Vector2(238,y+4),Vector2(74,16),9,BureauTheme.STEEL))
-		var prev=button("−",Vector2(312,y),Vector2(21,21),func():
-			draft[k]=posmod(int(draft[k])-1,RecruitAppearance.OPTIONS[k].size());refresh.call())
+		for k in values:
+			var picker:OptionButton=values[k]
+			picker.select(int(draft[k]))
+			picker.tooltip_text="%s: %s. Open to choose directly." % [captions[k],picker.get_item_text(picker.selected)]
+			if RecruitAppearance.PALETTE.has(k):
+				picker.set_item_icon(0,RecruitAppearance.swatch_icon(RecruitAppearance.swatch_color(draft,k,0)))
+	for i in range(RecruitAppearance.EDIT_IDS.size()):
+		var k=RecruitAppearance.EDIT_IDS[i];var y=68+i*17
+		layer.add_child(label(captions[k],Vector2(238,y+2),Vector2(74,14),9,BureauTheme.STEEL))
+		var prev=button("−",Vector2(312,y),Vector2(21,16),func():
+			draft[k]=posmod(int(draft[k])-1,RecruitAppearance.choices(k).size());refresh.call())
 		prev.name="Previous_"+k;prev.tooltip_text="Previous "+str(captions[k]).to_lower();layer.add_child(prev)
-		var val=label("",Vector2(336,y+3),Vector2(101,17),10,PAPER);val.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;val.clip_text=true;layer.add_child(val);values[k]=val
-		var next=button("+",Vector2(439,y),Vector2(21,21),func():
-			draft[k]=posmod(int(draft[k])+1,RecruitAppearance.OPTIONS[k].size());refresh.call())
+		var picker=OptionButton.new();picker.name="Pick_"+k;picker.position=Vector2(335,y);picker.custom_minimum_size=Vector2(101,16)
+		picker.size=picker.custom_minimum_size;picker.fit_to_longest_item=false;picker.clip_text=true
+		picker.add_theme_font_size_override("font_size",9);picker.add_theme_color_override("font_color",PAPER)
+		picker.add_theme_stylebox_override("normal",style(BureauTheme.CHARCOAL,BureauTheme.DIVIDER))
+		picker.add_theme_stylebox_override("hover",style(Color("#3e4549"),BureauTheme.STEEL))
+		picker.add_theme_stylebox_override("pressed",style(RED,GOLD))
+		picker.add_theme_constant_override("arrow_margin",2)
+		var popup=picker.get_popup();popup.max_size=Vector2i(0,195)
+		popup.add_theme_font_size_override("font_size",11);popup.add_theme_constant_override("v_separation",5)
+		for j in range(RecruitAppearance.choices(k).size()):
+			var option_name:String=RecruitAppearance.choices(k)[j]
+			if RecruitAppearance.PALETTE.has(k):
+				picker.add_icon_item(RecruitAppearance.swatch_icon(RecruitAppearance.swatch_color(draft,k,j)),option_name,j)
+			else:picker.add_item(option_name,j)
+		picker.item_selected.connect(func(index:int):draft[k]=picker.get_item_id(index);refresh.call())
+		layer.add_child(picker);values[k]=picker
+		var next=button("+",Vector2(439,y),Vector2(21,16),func():
+			draft[k]=posmod(int(draft[k])+1,RecruitAppearance.choices(k).size());refresh.call())
 		next.name="Next_"+k;next.tooltip_text="Next "+str(captions[k]).to_lower();layer.add_child(next)
 	layer.add_child(button("−",Vector2(180,177),Vector2(23,19),func():direction[0]=posmod(int(direction[0])-1,4);refresh.call()))
 	layer.add_child(button("+",Vector2(205,177),Vector2(23,19),func():direction[0]=posmod(int(direction[0])+1,4);refresh.call()))
-	layer.add_child(label("APPEARANCE ONLY · STORED LOCALLY",Vector2(20,202),Vector2(212,14),9,BureauTheme.STEEL))
+	layer.add_child(label("OPEN A VALUE TO BROWSE ALL CHOICES",Vector2(20,202),Vector2(212,14),9,BureauTheme.STEEL))
 	layer.add_child(button("RANDOMIZE",Vector2(19,219),Vector2(102,22),func():
-		for k in RecruitAppearance.IDS:draft[k]=randi_range(0,RecruitAppearance.OPTIONS[k].size()-1)
+		for k in RecruitAppearance.EDIT_IDS:draft[k]=randi_range(0,RecruitAppearance.choices(k).size()-1)
 		refresh.call()))
 	layer.add_child(button("RESET",Vector2(126,219),Vector2(105,22),func():
-		for k in RecruitAppearance.IDS:draft[k]=0
+		for k in RecruitAppearance.EDIT_IDS:draft[k]=0
 		refresh.call()))
 	var msg=label("",Vector2(238,237),Vector2(220,12),9,Color("#d9a57e"));layer.add_child(msg)
 	var sign=func():
@@ -3997,7 +4020,7 @@ func dialogue_profile(role:String)->Dictionary:
 func speaker_portrait(role:String,expression:String="neutral")->Texture2D:
 	var profile=dialogue_profile(role)
 	if RecruitAppearance.valid(profile):return RecruitAppearance.portrait_texture(profile)
-	if expression in ["concern","relieved","focused","skeptical"] and not (role=="rao" and expression=="relieved"):
+	if (expression in ["concern","relieved","focused","skeptical"] or (role=="soren" and expression=="resolved")) and not (role=="rao" and expression=="relieved"):
 		var expressive="res://assets/cinematic/portraits/expressions/"+role+"-"+expression+".webp"
 		if ResourceLoader.exists(expressive):return load(expressive)
 	var path="res://assets/cinematic/portraits/"+role+".webp"
@@ -4180,7 +4203,7 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 			layer.add_child(label(label_text,Vector2(268,104),Vector2(196,15),10,GOLD))
 	if p.has("manifestation"):show_manifestation_reading(str(p.manifestation))
 	if role=="rao" and bool(p.get("meridian_trace",false)):show_independent_meridian_trace(layer)
-	if role=="rao":
+	if role in ["rao","soren"]:
 		rect(layer,Vector2(288,111),Vector2(186,28),Color("#172b2bee"))
 		var emblem=image(layer,load("res://assets/ui/meridian/meridian-primary.png"),Vector2(295,113),Vector2(23,23));emblem.name="MeridianCommsEmblem";emblem.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 		layer.add_child(label("MERIDIAN / REMOTE COMMS",Vector2(324,117),Vector2(146,15),10,Color("#d9d9c4")))
@@ -4192,7 +4215,7 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	var custom_style=RecruitAppearance.valid(custom_profile)
 	var entity_scene=role=="entity" and state.data.entities.has(str(p.get("entity_id","")))
 	var icon=image(layer,face if entity_scene else RecruitAppearance.sprite_texture(custom_profile) if custom_style else texture("map-"+role),Vector2(112,208),Vector2(28,47));icon.name="SpeakerSprite"
-	if entity_scene or role=="rao":icon.hide()
+	if entity_scene or role in ["rao","soren"]:icon.hide()
 	if custom_style:
 		portrait.material=RecruitAppearance.material(custom_profile,true);icon.material=RecruitAppearance.material(custom_profile,false)
 	layer.add_child(label(str(p.speaker).to_upper(),Vector2(153,152),Vector2(306,20),14,GOLD))
@@ -4210,7 +4233,7 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	animate_dialogue_portrait(portrait,role,t,custom_style or not str(p.get("vitalityBeat","")).is_empty() or not str(p.get("manifestationBeat","")).is_empty())
 	var physical_pose=str(p.get("pose","talk"))
 	if role in ["rhea","june","vale","officer","mara"] and str(p.get("expression","")) in ["concern","relieved"] and physical_pose in ["idle","talk","concern","relieved"]:physical_pose=str(p.expression)
-	if not entity_scene and role!="rao":
+	if not entity_scene and role not in ["rao","soren"]:
 		if role in ["rhea","june","vale","officer","mara"]:animate_speaker(icon,role,physical_pose)
 		elif SynthesisSpeakerMotion.attach(icon,t,"recruit" if custom_style else role,physical_pose,custom_profile,reduced_scene_motion)==null:animate_speaker(icon,role,physical_pose)
 	if rate>0.0:
@@ -4295,14 +4318,21 @@ func show_menu():
 	var q=state.main_assignment()
 	rect(layer,Vector2(23,56),Vector2(226,183),BureauTheme.ARCHIVE)
 	rect(layer,Vector2(23,56),Vector2(226,3),BureauTheme.RED)
-	layer.add_child(label("OPEN FILE  /  ACTIVE CASE",Vector2(32,65),Vector2(208,14),10,Color("#51575a")))
-	var title=label(str(q.title).to_upper(),Vector2(32,81),Vector2(208,34),19,BureauTheme.INK);title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(title)
-	var body=label(q.description,Vector2(32,116),Vector2(207,45),11,BureauTheme.INK);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(body)
-	rect(layer,Vector2(32,165),Vector2(208,1),Color("#a5adb3"))
-	layer.add_child(label(str(q.location).to_upper(),Vector2(32,169),Vector2(207,17),10,Color("#51575a")))
-	for i in range(int(q.total)):
-		rect(layer,Vector2(32+i*18,192),Vector2(15,5),BureauTheme.RED if i<int(q.done) else Color("#b9b9b2"))
-	layer.add_child(label(str(q.done)+"/"+str(q.total)+" MILESTONES    /    "+str(int(state.g.credits))+" CR",Vector2(32,201),Vector2(209,15),10,BureauTheme.INK))
+	layer.add_child(label(str(q.get("status","OPEN FILE  /  ACTIVE CASE")),Vector2(32,65),Vector2(208,14),10,Color("#51575a")))
+	var heading=str(q.title).to_upper()
+	var title=label(heading,Vector2(32,81),Vector2(208,34),19 if heading.length()<=22 else 15,BureauTheme.INK);title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;title.tooltip_text=heading;layer.add_child(title)
+	# The active instruction is never truncated into a different meaning.
+	# Short objectives fit naturally; long authored explanations scroll inside
+	# the case paper instead of clipping under location and progress.
+	var obj_scroll=ScrollContainer.new();obj_scroll.name="CaseObjectiveScroll";obj_scroll.position=Vector2(32,116);obj_scroll.size=Vector2(208,57);obj_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;obj_scroll.focus_mode=Control.FOCUS_ALL;obj_scroll.accessibility_name="Current investigation objective";layer.add_child(obj_scroll)
+	var body=Label.new();body.name="CaseObjectiveText";body.text=str(q.description);body.custom_minimum_size.x=197;body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.clip_text=false;body.mouse_filter=Control.MOUSE_FILTER_IGNORE;body.add_theme_font_override("font",BureauTheme.font_for(11,body.text));body.add_theme_font_size_override("font_size",11);body.add_theme_color_override("font_color",BureauTheme.INK);obj_scroll.tooltip_text=body.text;obj_scroll.add_child(body)
+	rect(layer,Vector2(32,176),Vector2(208,1),Color("#a5adb3"))
+	layer.add_child(label(str(q.location).to_upper(),Vector2(32,180),Vector2(207,14),10,Color("#51575a")))
+	var milestone_count=maxi(0,int(q.total))
+	var segment=minf(18.0,208.0/maxf(1.0,float(milestone_count)))
+	for i in range(milestone_count):
+		rect(layer,Vector2(32+i*segment,197),Vector2(maxf(1.0,segment-3.0),4),BureauTheme.RED if i<int(q.done) else Color("#b9b9b2"))
+	layer.add_child(label(str(q.done)+"/"+str(q.total)+" MILESTONES    /    "+str(int(state.g.credits))+" CR",Vector2(32,204),Vector2(209,13),10,BureauTheme.INK))
 	var mode=button("FIELD MODE / "+str(state.g.difficulty).to_upper(),Vector2(32,218),Vector2(208,19),func():show_difficulty_options(false));layer.add_child(mode)
 	# Operations are grouped by purpose rather than a long undifferentiated menu.
 	var groups=[
@@ -4924,7 +4954,7 @@ func show_interstice_specimen(zone:String,sid:String,feedback:String=""):
 	layer.add_child(button("MOVE TO PARTY",Vector2(207,246),Vector2(249,25),func():
 		reserve_selected=state.interstice_reserve_index(sid);show_exchange()))
 
-func show_party():
+func show_party(focus_index:int=0):
 	if not running or battle_animating or state.g.battle!=null:return
 	modal=true;new_layer();layer.name="PartyRoster";bureau_surface(layer,Vector2(12,10),Vector2(456,268),BureauTheme.AMBER,33)
 	layer.add_child(label("PERSONNEL / FIELD RELATIONS",Vector2(23,17),Vector2(207,23),14,GOLD))
@@ -4957,7 +4987,7 @@ func show_party():
 		var health=label("%d/%d HP"%[u.hp,u.maxHp]+(" · READY" if state.manifestation_details(i,false).ready else ""),Vector2(213,y+14),Vector2(100,10),8,BureauTheme.STEEL);layer.add_child(health)
 		orc_row(layer,state.data.entities[u.id].affinities,Vector2(310,y+1),"PartyAffinity_"+str(i),10,false)
 		hp_bar(layer,Vector2(310,y+17),Vector2(33,4),u.hp,u.maxHp)
-		var inspect=button("DETAILS",Vector2(347,y+2),Vector2(52,21),func():show_partner_details(index,false));inspect.name="PartyDetails_"+str(i);inspect.accessibility_name="Inspect "+data_name(u.id)+" / "+str(u.specimen_id);inspect.add_theme_font_size_override("font_size",9);layer.add_child(inspect)
+		var inspect=button("DETAILS",Vector2(347,y+2),Vector2(52,21),func():show_partner_details(index,false));inspect.name="PartyDetails_"+str(i);inspect.accessibility_name="Inspect "+data_name(u.id)+" / "+str(u.specimen_id);inspect.add_theme_font_size_override("font_size",9);inspect.set_meta("preferred_focus",i==clampi(focus_index,0,maxi(0,party.size()-1)));layer.add_child(inspect)
 		var lead=button("LEAD" if i==0 else "SET LEAD",Vector2(402,y+2),Vector2(55,21),func():
 			if state.set_field_lead(index):state.save_case();set_partner();show_party())
 		lead.name="PartySetLead_"+str(i);lead.accessibility_name="Current field lead" if i==0 else "Set "+data_name(u.id)+" as field lead";lead.disabled=i==0 or u.hp<=0;lead.add_theme_font_size_override("font_size",9);layer.add_child(lead)
@@ -5016,27 +5046,22 @@ func show_partner_details(index:int,in_reserve:bool):
 	var expanded=not form.next.is_empty() and not str(form.get("requirement","")).is_empty()
 	var tech_y=170 if expanded else 136
 	var selection=state.equipped_techniques(u)
-	layer.add_child(label("TECHNIQUES / "+str(selection.size())+"/4",Vector2(184,tech_y),Vector2(162,14),10,GOLD))
-	var recommend=button("RECOMMEND",Vector2(351,tech_y-3),Vector2(107,18),func():show_recommended_loadout(index,in_reserve));recommend.name="RecommendedLoadout";recommend.disabled=state.g.battle!=null or state.direct_exposure_active();layer.add_child(recommend)
-	var sc=ScrollContainer.new();sc.position=Vector2(184,tech_y+16);sc.size=Vector2(274,246-(tech_y+16));sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
-	var list=VBoxContainer.new();list.custom_minimum_size.x=256;list.add_theme_constant_override("separation",5);sc.add_child(list)
-	var ordered=State.Progression.unlocked(state.data,u).filter(func(n):return u.moves.has(n));ordered.reverse()
-	var signature=State.Progression.signature(state.data,str(u.id))
-	if signature in ordered:ordered.erase(signature);ordered.push_front(signature)
-	for name in u.moves:
-		if not ordered.has(name):ordered.append(name)
-	for name in ordered:
-		var move=state.data.moves[name];var pp=int(u.pp.get(name,move.get("pp",99)))
-		var row=PanelContainer.new();row.custom_minimum_size=Vector2(256,38);row.add_theme_stylebox_override("panel",style(Color("#20353a"),Color("#496b68")));list.add_child(row)
-		var contents=VBoxContainer.new();contents.add_theme_constant_override("separation",2);row.add_child(contents)
-		var heading=Button.new()
-		heading.text=("EQUIPPED  ·  " if selection.has(name) else "LEARNED  ·  ")+name+"    "+str(pp)+"/"+str(int(move.get("pp",99)))+" PP"
-		heading.add_theme_font_size_override("font_size",10);heading.disabled=selection.has(name) or name in State.Progression.PROCEDURES
-		heading.pressed.connect(func():show_equip_technique(index,in_reserve,name));contents.add_child(heading)
-		var details=ORC.row([str(move.get("type","Procedure"))],14,true);contents.add_child(details)
-		var sub=Label.new();sub.text=" · "+(str(int(move.get("power",0)))+" PWR · "+str(move.get("kind","support")).capitalize() if int(move.get("power",0))>0 else str(move.get("effect","Support")).capitalize());sub.add_theme_font_size_override("font_size",10);sub.add_theme_color_override("font_color",PAPER);details.add_child(sub)
+	layer.add_child(label("EQUIPPED / "+str(selection.size())+"/4",Vector2(184,tech_y),Vector2(125,14),10,GOLD))
+	var library=button("LIBRARY",Vector2(311,tech_y-3),Vector2(66,18),func():show_technique_library(index,in_reserve));library.name="OpenTechniqueLibrary";library.add_theme_font_size_override("font_size",9);layer.add_child(library)
+	var recommend=button("RECOMMEND",Vector2(380,tech_y-3),Vector2(78,18),func():show_recommended_loadout(index,in_reserve));recommend.name="RecommendedLoadout";recommend.add_theme_font_size_override("font_size",9);recommend.disabled=state.g.battle!=null or state.direct_exposure_active();layer.add_child(recommend)
+	# All four active slots are displayed together; the learned library is now
+	# a dedicated surface with room for tactic descriptions and clear actions.
+	for i in range(4):
+		var move_id=str(selection[i]) if i<selection.size() else ""
+		var caption="OPEN SLOT"
+		var tip="Choose a learned technique from the library."
+		if not move_id.is_empty():
+			var move=state.data.moves[move_id]
+			caption=move_id+"\n"+str(int(u.pp.get(move_id,move.get("pp",99))))+"/"+str(int(move.get("pp",99)))+" PP"
+			tip=move_id+" · "+str(move.get("type","Neutral"))+" · "+str(move.get("effect","Damage"))
+		var slot=button(caption,Vector2(184+(i%2)*139,tech_y+16+floori(i/2.0)*29),Vector2(135,27),func():show_technique_library(index,in_reserve));slot.name="EquippedSlot_"+str(i);slot.add_theme_font_size_override("font_size",9 if move_id.length()<20 else 8);slot.tooltip_text=tip;slot.accessibility_name="Equipped slot "+str(i+1)+" · "+caption.replace("\n"," · ");layer.add_child(slot)
 	var can_deposit=not in_reserve and state.g.map==State.Interstice.MAP and state.g.party.size()>1
-	layer.add_child(button("BACK",Vector2(22,252),Vector2(214 if in_reserve or can_deposit else 436,22),show_reserve if in_reserve else show_party))
+	layer.add_child(button("BACK",Vector2(22,252),Vector2(214 if in_reserve or can_deposit else 436,22),show_reserve if in_reserve else func():show_party(index)))
 	if in_reserve:layer.add_child(button("MOVE TO PARTY",Vector2(244,252),Vector2(214,22),func():reserve_selected=index;show_exchange()))
 	elif can_deposit:
 		var transfer=button("RETURN TO HABITAT",Vector2(244,252),Vector2(214,22),func():
@@ -5045,6 +5070,34 @@ func show_partner_details(index:int,in_reserve:bool):
 			if not state.save_case():state.g=prior;show_panel("RECORD NOT SAVED","The transfer was not committed.",[["RETURN",show_party]]);return
 			set_partner();refresh_hud();show_party())
 		transfer.name="DepositSpecimen";layer.add_child(transfer)
+func show_technique_library(index:int,in_reserve:bool):
+	var roster=state.g.reserve if in_reserve else state.g.party
+	if index<0 or index>=roster.size():return
+	var u=roster[index]
+	var equipped=state.equipped_techniques(u)
+	modal=true;new_layer();layer.name="TechniqueLibrary"
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),BureauTheme.AMBER,34)
+	layer.add_child(label("TECHNIQUE LIBRARY / "+data_name(u.id).to_upper(),Vector2(22,17),Vector2(430,22),15,GOLD))
+	layer.add_child(label(str(equipped.size())+"/4 EQUIPPED · SELECT A LEARNED TECHNIQUE TO EQUIP",Vector2(22,44),Vector2(430,18),10,PAPER))
+	var sc=ScrollContainer.new();sc.position=Vector2(22,68);sc.size=Vector2(436,168);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;sc.follow_focus=true;layer.add_child(sc)
+	var list=VBoxContainer.new();list.custom_minimum_size.x=417;list.add_theme_constant_override("separation",5);sc.add_child(list)
+	var ordered=equipped.duplicate()
+	for move_id in State.Progression.unlocked(state.data,u):
+		if u.moves.has(move_id) and not ordered.has(move_id):ordered.append(move_id)
+	for move_id in u.moves:
+		if not ordered.has(move_id):ordered.append(move_id)
+	for move_name in ordered:
+		var move_id=str(move_name);var move=state.data.moves[move_id]
+		var pp=int(u.pp.get(move_id,move.get("pp",99)))
+		var active=equipped.has(move_id);var procedure=move_id in State.Progression.PROCEDURES
+		var panel=PanelContainer.new();panel.custom_minimum_size=Vector2(417,38);panel.add_theme_stylebox_override("panel",style(Color("#253737") if active else Color("#202b32"),GOLD if active else Color("#496b68")));list.add_child(panel)
+		var lines=VBoxContainer.new();lines.add_theme_constant_override("separation",2);panel.add_child(lines)
+		var command=Button.new();command.text=("EQUIPPED" if active else "PROCEDURE" if procedure else "EQUIP")+"  ·  "+move_id+"    "+str(pp)+"/"+str(int(move.get("pp",99)))+" PP";command.alignment=HORIZONTAL_ALIGNMENT_LEFT;command.add_theme_font_size_override("font_size",11);command.disabled=active or procedure;command.set_meta("technique_name",move_id);command.accessibility_name=command.text
+		command.tooltip_text="Already equipped." if active else "Field procedure cannot occupy a technique slot." if procedure else "Equip this learned technique."
+		command.pressed.connect(func():show_equip_technique(index,in_reserve,move_id));lines.add_child(command)
+		var details=ORC.row([str(move.get("type","Procedure"))],14,true);lines.add_child(details)
+		var sub=Label.new();sub.text=" · "+(str(int(move.get("power",0)))+" PWR · "+str(move.get("kind","support")).capitalize() if int(move.get("power",0))>0 else str(move.get("effect","Support")).capitalize());sub.add_theme_font_size_override("font_size",10);sub.add_theme_color_override("font_color",PAPER);details.add_child(sub)
+	var back=button("RETURN TO PARTNER",Vector2(22,244),Vector2(436,24),func():show_partner_details(index,in_reserve));back.name="TechniqueLibraryReturn";layer.add_child(back)
 func show_recommended_loadout(index:int,in_reserve:bool):
 	var u=(state.g.reserve if in_reserve else state.g.party)[index]
 	var suggested=State.Progression.recommended_equipped(state.data,u)
@@ -5057,7 +5110,7 @@ func show_recommended_loadout(index:int,in_reserve:bool):
 		rect(layer,Vector2(22,y),Vector2(436,32),Color("#212b32"))
 		layer.add_child(label(n,Vector2(30,y+3),Vector2(280,15),12,PAPER))
 		layer.add_child(label(str(m.get("type","NEUTRAL"))+" / "+str(m.get("effect","Damage")).capitalize(),Vector2(30,y+18),Vector2(290,12),9,GOLD))
-		layer.add_child(label(str(u.pp.get(n,m.get("pp",0)))+" / "+str(m.get("pp",0))+" PP",Vector2(352,y+7),Vector2(97,15),11,PAPER))
+		layer.add_child(label(str(int(u.pp.get(n,m.get("pp",0))))+" / "+str(int(m.get("pp",0)))+" PP",Vector2(352,y+7),Vector2(97,15),11,PAPER))
 	layer.add_child(button("BACK",Vector2(22,247),Vector2(211,23),func():show_partner_details(index,in_reserve)))
 	layer.add_child(button("APPLY",Vector2(244,247),Vector2(214,23),func():
 		var result=state.apply_recommended_loadout(index,in_reserve)
@@ -5074,7 +5127,7 @@ func show_equip_technique(index:int,in_reserve:bool,name:String):
 	layer.add_child(label("Equip "+name+". Your library and all PP are retained.",Vector2(22,45),Vector2(430,17),11,PAPER))
 	for i in range(current.size()):
 		var old=str(current[i]);var m=state.data.moves[old];var pp=int(u.pp.get(old,m.get("pp",99)))
-		var c=button(old+"    "+str(pp)+"/"+str(m.get("pp",99))+" PP",Vector2(22,76+i*36),Vector2(436,30),func():commit_equip_technique(index,in_reserve,name,old))
+		var c=button(old+"    "+str(pp)+"/"+str(int(m.get("pp",99)))+" PP",Vector2(22,76+i*36),Vector2(436,30),func():commit_equip_technique(index,in_reserve,name,old))
 		layer.add_child(c)
 	layer.add_child(button("CANCEL",Vector2(22,244),Vector2(436,24),func():show_partner_details(index,in_reserve)))
 func commit_equip_technique(index:int,in_reserve:bool,name:String,replace_name:String):
