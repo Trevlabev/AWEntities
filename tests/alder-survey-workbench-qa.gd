@@ -63,6 +63,9 @@ func run():
  if tool==null:quit(1);return
  var apply=app.layer.get_node("AttestAlderSurvey")
  ck(apply.disabled,"can't commit unplotted records")
+ ck(tool.coordinates==[Vector2i(8,10),Vector2i(14,14)],"bearings derived from actual field positions")
+ await drag(tool,tool.card(0).get_center(),tool.positions[1])
+ ck(not tool.filed[0] and not tool.filed[1] and apply.disabled and s.g==before,"mismatched coordinate is rejected without durable mutation")
  await drag(tool,tool.card(0).get_center(),tool.positions[0])
  ck(tool.filed[0] and not tool.filed[1] and apply.disabled,"first physical record plots separately")
  await drag(tool,tool.card(1).get_center(),tool.positions[1])
@@ -80,4 +83,8 @@ func run():
  var field=app.world.get_node_or_null("Objects/AlderRouteStake_0")
  ck(field!=null and field.get_meta("stable_reference"),"actual orchard stakes settle as visual consequence")
  ck(not s.alder_offer("alder-trail-test").get("options",[]).any(func(o):return str(o[1])=="region_commit"),"completed console no longer presents stale puzzle")
+ var restored=State.new()
+ ck(restored.load_case(State.SAVE_PATH) and restored.g.observations.has("alder_trail_commit"),"attested survey remains durable after save reload")
+ ck(door(restored,"alder_habitat"),"native orchard gateway opens after restored route")
+ app.queue_free();await process_frame
  print("ALDER SURVEY ",checks-failures,"/",checks);quit(int(failures>0))

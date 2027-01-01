@@ -13,22 +13,20 @@
     {
       "speaker": "MERCER",
       "role": "officer",
-      "text": "Lena rang the office this morning. The county relay broadcast a maintenance call for tomorrow. Before anyone tells me it’s harmless, I want to know why she recognized the voice."
+      "text": "Lena's called from Broadcast Ridge. A repair call has a date that hasn't happened. The county has the current schedule; nobody's assigned to the transmitter tomorrow. Do not send somebody up there just to check a prediction.",
+      "leitmotif_cue": "leitmotif_mercer",
+      "pose": "safety"
     },
     {
       "speaker": "RHEA",
       "role": "rhea",
-      "text": "Tomorrow? Like the slip with your name?"
-    },
-    {
-      "speaker": "RHEA",
-      "role": "rhea",
-      "text": "I spent hours staring at the date on June’s return papers. I kept thinking if I could understand it, I could stop it happening to somebody else."
+      "text": "I used to stare at June's return record thinking that if I got the date right I could bring her home. I know how easy it is to start obeying a piece of paper.",
+      "expression": "concern"
     },
     {
       "speaker": "MERCER",
       "role": "officer",
-      "text": "You don't have to solve tomorrow, Rhea. Find the person who might be hurt today. Bring them home if you can."
+      "text": "So don't. Find the person who heard it. Give the county a warning they can act on without putting anybody in danger."
     }
   ],
   "lena_intro_new": [

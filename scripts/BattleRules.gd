@@ -91,17 +91,21 @@ static func field_traits_valid(b)->bool:
 	if not b is Dictionary:return false
 	if not b.has("field_traits_revision"):return true
 	var revision=b.field_traits_revision
-	return (revision is int or revision is float) and revision==1 and b.get("kind","")=="wild" and not b.get("trainer",false)
+	return (revision is int or revision is float) and (revision==1 or revision==2) and b.get("kind","")=="wild" and not b.get("trainer",false)
 static func field_traits(data:Dictionary,att:Dictionary,def:Dictionary,m:Dictionary,b:Dictionary,field:String)->Dictionary:
 	var result={"scale":1.0,"labels":[]}
-	if b.get("field_traits_revision",0)!=1 or b.get("kind","")!="wild" or b.get("trainer",false) or not Phenomena.id(b).is_empty() or int(m.get("power",0))<=0 or m.get("effect","")=="strain":return result
+	var revision=int(b.get("field_traits_revision",0))
+	if revision not in [1,2] or b.get("kind","")!="wild" or b.get("trainer",false) or not Phenomena.id(b).is_empty() or int(m.get("power",0))<=0 or m.get("effect","")=="strain":return result
 	var a=data.abilities.get(str(att.id),{}).get("field_trait",{})
 	var d=data.abilities.get(str(def.id),{}).get("field_trait",{})
+	if int(a.get("revision",1))>revision:a={}
+	if int(d.get("revision",1))>revision:d={}
 	var enemy_side=att.has("combat_id")
 	var target_mark=timer(b,"player_mark" if enemy_side else "mark")>0
 	var attacker_mark=timer(b,"mark" if enemy_side else "player_mark")>0
 	var target_suppression=timer(b,"player_suppression" if enemy_side else "suppression")>0
 	var target_condition=b.get("conditions",{}).get("major",{}).get(stage_key(def),{})
+	var target_fear=timer(b,"player_fear" if enemy_side else "fear")>0
 	var ty=str(m.get("type","Neutral"))
 	var kind=str(m.get("kind","physical"))
 	var boost=false
@@ -110,6 +114,12 @@ static func field_traits(data:Dictionary,att:Dictionary,def:Dictionary,m:Diction
 		"premature":boost=kind=="physical" and staged_stats(data,att,b).spd>staged_stats(data,def,b).spd
 		"reverie":boost=ty in ["Dream","Mold"] and not target_condition.is_empty()
 		"counterpoint":boost=ty=="Memetic" and target_suppression
+		# Families use readable conditions already present in the native battle.
+		"carrier_lock":boost=ty=="Memetic" and target_mark
+		"colony_contact":boost=ty=="Mold" and target_condition.get("kind","")=="colonized"
+		"closed_passage":boost=ty=="Threshold" and target_condition.get("kind","")=="anchored"
+		"night_hunt":boost=ty=="Darkness" and target_fear
+		"unanswered_call":boost=ty=="Altered" and target_suppression
 	if boost:
 		result.scale*=1.15;result.labels.append(str(a.label).to_upper()+" +15%")
 	var reduce=false
@@ -118,6 +128,7 @@ static func field_traits(data:Dictionary,att:Dictionary,def:Dictionary,m:Diction
 		"negative_light":reduce=ty=="Light"
 		"quiet":reduce=ty=="Memetic"
 		"filtration":reduce=kind=="special" and field=="Broadcast Interference"
+		"redrawn_outline":reduce=kind=="physical" and attacker_mark
 	if reduce:
 		result.scale*=.85;result.labels.append(str(d.label).to_upper()+" −15%")
 	return result

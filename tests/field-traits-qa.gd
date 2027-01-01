@@ -30,7 +30,7 @@ func compare(s,m:String,expect_up:bool,caption:String,enemy_attack:bool=false):
  ck(z.amount==y.amount and not z.has("trait_caption"),caption+" does not alter authored boss")
 func run():
  var s=fixture("AWE-016","AWE-038")
- ck(s.g.battle.get("field_traits_revision",0)==1,"new ordinary battle explicitly admits current trait rules")
+ ck(s.g.battle.get("field_traits_revision",0)==2,"new ordinary battle explicitly admits current trait rules")
  s.g.battle.status.mark=1
  compare(s,"Radiant Fracture",true,"ADVANCE GLIMPSE")
  s=fixture("AWE-109","AWE-001");s.g.battle.status.mark=1

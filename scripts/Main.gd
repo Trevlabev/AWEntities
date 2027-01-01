@@ -4073,6 +4073,36 @@ func animate_dialogue_portrait(portrait:TextureRect,role:String,speech:Label,cus
 	var breath=portrait.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 	breath.tween_property(portrait,"scale",Vector2(1.012,1.012),1.55)
 	breath.tween_property(portrait,"scale",Vector2.ONE,1.55)
+# Resolve semantic direction only to clips present in the canonical actor bank.
+# An explicit authored gesture always outranks inferred emotion.
+func dialogue_gesture(page:Dictionary,role:String)->String:
+	var pose=str(page.get("pose","talk"))
+	var available:Dictionary=KinesisActors.data().get("npc",{}).get(role,{})
+	if available.is_empty():return pose
+	if pose not in ["talk","idle"]:return pose if available.has(pose) else "talk"
+	var expression=str(page.get("expression",""))
+	var performance=str(page.get("vitalityBeat",""))
+	var authored=str(page.get("manifestationBeat",""))
+	var gesture=""
+	if role=="officer" and authored in ["protective_concern","command"] and ("safe" in str(page.get("text","")).to_lower() or authored=="protective_concern"):gesture="safety"
+	elif role=="vale" and performance in ["delight","relief"]:gesture="relieved"
+	elif role=="mara" and authored=="resolute":gesture="resolve"
+	elif expression in ["concern","relieved"]:gesture=expression
+	elif authored in ["worried","protective_concern"] or performance in ["concern","vigilance"]:gesture="concern"
+	elif authored=="relieved" or performance=="relief":gesture="relieved"
+	return gesture if available.has(gesture) else pose if available.has(pose) else "talk"
+# Continue is also the explicit next-page affordance on an overflowing line.
+# The same action is used for keyboard, controller and pointer; nothing is
+# hidden behind a wheel-only interaction.
+func dialogue_scroll_remaining(sc:ScrollContainer)->bool:
+	if not is_instance_valid(sc):return false
+	var bar=sc.get_v_scroll_bar()
+	return bar.max_value-bar.page-float(sc.scroll_vertical)>2.0
+func refresh_dialogue_continue(sc:ScrollContainer,b:Button,t:Label):
+	if not is_instance_valid(sc) or not is_instance_valid(b) or not is_instance_valid(t):return
+	b.text="REVEAL TEXT" if t.visible_ratio<1.0 else "READ MORE  ↓" if dialogue_scroll_remaining(sc) else "CONTINUE"
+	b.accessibility_name="Reveal dialogue text" if t.visible_ratio<1.0 else "Read next part of dialogue" if dialogue_scroll_remaining(sc) else "Continue conversation"
+	b.tooltip_text=b.accessibility_name
 func animate_speaker(icon:TextureRect,role:String,expression:String="talk"):
 	SynthesisSpeakerMotion.fit_static(icon)
 	if not PoseLibrary.has(role):return
@@ -4243,28 +4273,37 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 		portrait.material=RecruitAppearance.material(custom_profile,true);icon.material=RecruitAppearance.material(custom_profile,false)
 	layer.add_child(label(str(p.speaker).to_upper(),Vector2(153,152),Vector2(306,20),14,GOLD))
 	rect(layer,Vector2(153,174),Vector2(302,1),Color("#6b8179"))
-	var sc=ScrollContainer.new();sc.position=Vector2(153,178);sc.size=Vector2(304,74);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
-	var t=Label.new();t.text=str(p.text);t.custom_minimum_size.x=292;t.add_theme_font_size_override("font_size",12);t.add_theme_color_override("font_color",PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(t)
+	var sc=ScrollContainer.new();sc.name="DialogueTextScroll";sc.position=Vector2(153,178);sc.size=Vector2(304,74);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
+	var t=Label.new();t.name="DialogueText";t.text=str(p.text);t.custom_minimum_size.x=292;t.add_theme_font_size_override("font_size",12);t.add_theme_color_override("font_color",PAPER);t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(t)
 	var group=str(p.get("humanityScene",""))
-	if group.is_empty():layer.add_child(button("CONTINUE",Vector2(10,262),Vector2(456,22),advance_conversation))
-	else:
-		layer.add_child(button("CONTINUE",Vector2(10,262),Vector2(300,22),advance_conversation))
+	var next=button("CONTINUE",Vector2(10,262),Vector2(456 if group.is_empty() else 300,22),advance_conversation)
+	next.name="DialogueContinue";next.set_meta("preferred_focus",true);layer.add_child(next)
+	if not group.is_empty():
 		var skip=button("SKIP SCENE",Vector2(318,262),Vector2(148,22),func():skip_humanity_scene(group));skip.name="SkipHumanityScene";layer.add_child(skip)
 	dialogue_text=t
 	var rate=float(TEXT_RATES[text_speed])
 	t.visible_ratio=1.0 if rate<=0.0 else 0.0
 	animate_dialogue_portrait(portrait,role,t,custom_style or not str(p.get("vitalityBeat","")).is_empty() or not str(p.get("manifestationBeat","")).is_empty())
-	var physical_pose=str(p.get("pose","talk"))
-	if role in ["rhea","june","vale","officer","mara"] and str(p.get("expression","")) in ["concern","relieved"] and physical_pose in ["idle","talk","concern","relieved"]:physical_pose=str(p.expression)
+	var physical_pose=dialogue_gesture(p,role)
 	if not entity_scene and role not in ["rao","soren"]:
-		if role in ["rhea","june","vale","officer","mara"]:animate_speaker(icon,role,physical_pose)
-		elif SynthesisSpeakerMotion.attach(icon,t,"recruit" if custom_style else role,physical_pose,custom_profile,reduced_scene_motion)==null:animate_speaker(icon,role,physical_pose)
+		# Use the same bounded authored motion as the opening. Main characters
+		# no longer repeat a gesture after the spoken line has settled.
+		if SynthesisSpeakerMotion.attach(icon,t,"recruit" if custom_style else role,physical_pose,custom_profile,reduced_scene_motion)==null:animate_speaker(icon,role,physical_pose)
+	sc.get_v_scroll_bar().value_changed.connect(func(_value):refresh_dialogue_continue(sc,next,t))
+	sc.get_v_scroll_bar().changed.connect(func():refresh_dialogue_continue(sc,next,t))
+	refresh_dialogue_continue.call_deferred(sc,next,t)
 	if rate>0.0:
 		dialogue_reveal=t.create_tween();dialogue_reveal.tween_property(t,"visible_ratio",1.0,clampf(float(t.text.length())/rate,.2,3.5))
+		dialogue_reveal.tween_callback(func():refresh_dialogue_continue(sc,next,t))
 func advance_conversation():
-	if is_instance_valid(dialogue_text) and dialogue_text.visible_ratio<1.0:
-		if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
-		dialogue_text.visible_ratio=1.0;return
+	if is_instance_valid(dialogue_text):
+		var sc=dialogue_text.get_parent() as ScrollContainer
+		var next=layer.get_node_or_null("DialogueContinue") as Button if is_instance_valid(layer) else null
+		if dialogue_text.visible_ratio<1.0:
+			if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
+			dialogue_text.visible_ratio=1.0;refresh_dialogue_continue(sc,next,dialogue_text);return
+		if dialogue_scroll_remaining(sc):
+			sc.scroll_vertical+=maxi(1,int(sc.size.y)-15);refresh_dialogue_continue(sc,next,dialogue_text);return
 	advance_page()
 func skip_humanity_scene(group:String):
 	if group.is_empty():return
@@ -6967,7 +7006,7 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 		var objects=world.get_node("Objects")
 		refresh_habitat(objects);refresh_authored_population(objects)
 	set_partner();refresh_music();refresh_ambience()
-	var title="ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "FIELD PRACTICE COMPLETE" if not str(result.get("trainer_trial_completed","")).is_empty() else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
+	var title="THE CONSENSUS BROKEN" if enemy_id==State.Morrow.ID and result.get("won",false) else "ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "FIELD PRACTICE COMPLETE" if not str(result.get("trainer_trial_completed","")).is_empty() else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
 	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)
 	else:
 		var report=state.last_message
@@ -6990,7 +7029,7 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 		if state.g.map in ["astral","astral_tribunal"] and enemy_id=="AWE-110" and result.get("won",false) and state.g.liminalChapter.guardian!=null:
 			options=[[ "CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","text":"The gate’s holding. The manifestation has withdrawn to a stable angle."},{"speaker":"RHEA / COMMS","role":"rhea","text":"The Heart gate is open. Go north, and find the instrument."}],close_panel)]]
 		if enemy_id==State.Morrow.ID and result.get("won",false):
-			options=[["CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","text":"You heard what it said you would do, and you chose something else. We can make a prediction fail."},{"speaker":"RHEA / COMMS","role":"rhea","text":"It's quiet. But if we leave now, the village loses its warning. We need to decide what replaces it."}],close_panel)]]
+			options=[["CONTINUE",func():show_pages([{"speaker":"VALE / COMMS","role":"vale","expression":"relieved","vitalityBeat":"realization","text":"The voice has stopped. Remember the chamber: it made a prediction, you changed the response, and the corridor changed. We have evidence that tomorrow isn't an order."},{"speaker":"RHEA / COMMS","role":"rhea","expression":"concern","text":"We won, but the people down the hill still need to know when to leave. This is the part we do for them. Let's preserve the warning or give them a safe replacement."}],close_panel)]]
 		if state.g.map=="dark_platform" and state.flag("darkFiled") and result.get("won",false):options=[["CONTINUE",func():handle(state.realm_page("JUNE","june",state.realm_story.dark.confront))]]
 		if state.flag("rival") and state.g.rheaMotivation==null and state.g.map=="lab" and state.nearby("rival"):
 			options.append(["TALK TO RHEA",func():handle(state.interact("rival"))])
@@ -7834,7 +7873,7 @@ func show_alder_survey(offer:Dictionary,feedback:String=""):
 	var tool=preload("res://scripts/AlderSurveyWorkbench.gd").new()
 	tool.name="AlderSurveyWorkbench";tool.configure(state.map_data(),texture("forest-survey-stake"),texture("alder-foundation"))
 	tool.position=Vector2(19,40);tool.size=Vector2(442,179);layer.add_child(tool)
-	var hint=label(feedback if not feedback.is_empty() else "The old stake was surveyed before the discrepancy. Plot the records; pin your reference.",Vector2(21,222),Vector2(440,24),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	var hint=label(feedback if not feedback.is_empty() else "Use E/S bearings to plot the field records. Pin the reference supported by the earlier survey.",Vector2(21,222),Vector2(440,24),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
 	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),close_panel))
 	var apply=button("ATTEST ROUTE",Vector2(184,249),Vector2(273,23),tool.submit);apply.name="AttestAlderSurvey";apply.disabled=true;layer.add_child(apply)
 	tool.selection_changed.connect(func(ready):apply.disabled=not ready)
@@ -7916,6 +7955,8 @@ func commit_alder_case(id:String,action_id:String,physical_sample:String=""):
 			refresh_hud();begin_interference(event,true);return
 	if previous!=state.g.map:
 		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
+		if action_id=="depart" and result.kind=="dialogue":
+			refresh_hud();present_chapter_arrival("dead_air" if chapter2 else "alder",result.pages);return
 	else:refresh_field_objects()
 	# The witness moves once the last independent record has actually been
 	# filed. Her destination is derived from the same native case on reload.
@@ -8128,9 +8169,9 @@ func project_chapter2(objects:Node2D,projected:Variant=null):
 
 func next_chapter_scene(which:String):
 	if not state.next_chapter_available(which):close_panel();return
-	var titles={"alder":"CHAPTER I / ORDINARY THINGS","dead_air":"CHAPTER II / DEAD AIR","relay":"DEAD AIR / THE LAST CALLER"}
-	var lines={"alder":"Rhea suggests a short trip outside the Directorate. A naturalist has called about an object that keeps returning to a demolished house.","dead_air":"Lena calls from the ridge. Her independent recording contains a warning dated tomorrow.","relay":"The station is quiet, but Lena has heard from the people relying on the warning. Follow her into the village."}
-	show_panel(str(titles.get(which,"ORDINARY HOURS")),str(lines.get(which,"Mercer needs help with a disputed office.")),[["CONTINUE STORY",func():start_next_chapter(which)],["NOT YET",close_panel]])
+	var speaker="RHEA" if which=="alder" else "LENA ORTIZ"
+	var lines={"alder":"Let's meet Theo while it's still light. Want to go together?","dead_air":"I can meet you by the receiver on the ridge. Bring whoever you feel safe with.","relay":"The people down the hill are waiting for a new warning. Come and meet them when you're ready."}
+	show_panel(speaker,str(lines.get(which,"Mercer needs us at Reception.")),[["LET'S GO",func():start_next_chapter(which)],["NOT YET",close_panel]],"map-rhea" if which=="alder" else "map-lena")
 func start_next_chapter(which:String):
 	episode_conclusion_presenting=false
 	var previous=str(state.g.map);var result=state.start_next_chapter(which)
@@ -8139,4 +8180,67 @@ func start_next_chapter(which:String):
 	if previous!=state.g.map:
 		music_context="";music_context_done=false;music_one_shot="";load_map();refresh_music()
 	refresh_field_objects();refresh_hud()
-	show_pages(result.pages,close_panel)
+	if which in ["alder","dead_air","relay"]:present_chapter_arrival(which,result.pages)
+	else:show_pages(result.pages,close_panel)
+
+
+# Brief live-map chapter presentation; never a second progression gate.
+# The traveling Rhea is a transient presentation actor, never a duplicate
+# interactable or a new durable NPC. Pick an unobstructed pair of native cells.
+func stage_chapter_rhea()->Sprite2D:
+	if not is_instance_valid(world) or state.g.map not in ["alder_square","broadcast_ridge"]:return null
+	if state.field_points().any(func(p):return str(p.id).begins_with("rhea-")):return null
+	var at=state.position()
+	for delta in [Vector2i.RIGHT,Vector2i.DOWN,Vector2i.UP,Vector2i.LEFT]:
+		var target=at+delta;var origin=target+delta
+		if not state.valid_cell(target,state.map_data()) or not state.valid_cell(origin,state.map_data()):continue
+		if not state.point_at(target).is_empty() or not state.point_at(origin).is_empty() or not state.door_at(target).is_empty() or not state.door_at(origin).is_empty():continue
+		if is_instance_valid(partner) and (partner.position.distance_to(foot(target))<14.0 or partner.position.distance_to(foot(origin))<14.0):continue
+		var actor=Sprite2D.new();actor.name="PersonhoodGuest";actor.position=foot(target) if reduced_scene_motion else foot(origin);world.get_node("Objects").add_child(actor)
+		actor.set_meta("ChapterGuestOrigin",foot(origin));actor.set_meta("ChapterGuestTarget",foot(target))
+		PoseLibrary.set_world_pose(actor,"rhea","idle",36.0,reduced_scene_motion)
+		return actor
+	return null
+func chapter_rhea_walk(actor:Sprite2D,arriving:bool):
+	if not is_instance_valid(actor) or reduced_scene_motion:return
+	var start=actor.position;var end=actor.get_meta("ChapterGuestTarget" if arriving else "ChapterGuestOrigin") as Vector2;var distance=start.distance_to(end)
+	if distance<=0.1:return
+	var walk=actor.create_tween()
+	walk.tween_method(func(t:float):
+		if is_instance_valid(actor):
+			actor.position=start.lerp(end,t);PoseLibrary.set_world_walk(actor,"rhea",end-start,t*distance,36.0,false)
+		,0.0,1.0,maxf(.20,distance/80.0))
+	await walk.finished
+	if is_instance_valid(actor):PoseLibrary.set_world_pose(actor,"rhea","idle",36.0,reduced_scene_motion)
+func finish_chapter_arrival(actor:Sprite2D):
+	if is_instance_valid(actor):
+		busy=true
+		await chapter_rhea_walk(actor,false)
+		busy=false
+	close_panel()
+func present_chapter_arrival(which:String,pages:Array):
+	if DisplayServer.get_name()=="headless" or not is_instance_valid(screen):
+		show_pages(pages,close_panel);return
+	var rhea_guest=stage_chapter_rhea()
+	if reduced_scene_motion:
+		show_pages(pages,func():finish_chapter_arrival(rhea_guest));return
+	var titles={"alder":"CHAPTER I  /  ORDINARY THINGS","dead_air":"CHAPTER II  /  DEAD AIR","relay":"DEAD AIR  /  THE LAST CALLER"}
+	var places={"alder":"ALDER BASIN  ·  STILLWATER COUNTY","dead_air":"BROADCAST RIDGE  ·  LISTENING GORGE","relay":"BROADCAST RIDGE  ·  RELAY 06"}
+	modal=true;busy=true;field_transitioning=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+	var show_hud=is_instance_valid(hud) and hud.visible
+	if show_hud:hud.hide()
+	var card=Control.new();card.name="ChapterArrival";card.size=Vector2(480,288);card.mouse_filter=Control.MOUSE_FILTER_STOP;screen.add_child(card)
+	var veil=ColorRect.new();veil.color=Color("#111c22");veil.size=Vector2(480,288);veil.mouse_filter=Control.MOUSE_FILTER_IGNORE;card.add_child(veil)
+	var ribbon=Control.new();ribbon.position=Vector2(0,93);ribbon.size=Vector2(480,86);ribbon.mouse_filter=Control.MOUSE_FILTER_IGNORE;card.add_child(ribbon)
+	rect(ribbon,Vector2.ZERO,Vector2(480,86),Color("#101820d9"))
+	rect(ribbon,Vector2(32,13),Vector2(416,1),GOLD)
+	var title=label(titles.get(which,"FIELD OPERATIONS"),Vector2(24,24),Vector2(432,28),20,PAPER);title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;ribbon.add_child(title)
+	var place=label(places.get(which,"DIRECTORATE"),Vector2(24,58),Vector2(432,15),11,GOLD);place.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;ribbon.add_child(place)
+	var tween=card.create_tween();tween.tween_property(veil,"modulate:a",0.0,.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(.42);tween.tween_property(ribbon,"modulate:a",0.0,.28)
+	if is_instance_valid(rhea_guest):chapter_rhea_walk(rhea_guest,true)
+	await tween.finished
+	if is_instance_valid(card):card.queue_free()
+	if show_hud and is_instance_valid(hud):hud.show()
+	busy=false;field_transitioning=false
+	show_pages(pages,func():finish_chapter_arrival(rhea_guest))

@@ -80,7 +80,7 @@ func run():
   if family=="AWE-007":ck(prep_facet(s,path),"actual training and return route available")
   ck(act(s,"chapter2-relay-rest","relay_rest",path).get("ok",false),"native field recovery "+family)
   ck(act(s,"chapter2-relay-morrowcall","relay_battle",path).get("ok",false),"actual boss entry "+family)
-  var phases=[];var contradiction=false
+  var phases=[];var contradiction=false;var victory_reward={};var previous_credits=int(s.g.credits)
   for turn in range(75):
    if s.g.battle==null:break
    var b=s.g.battle;var active=int(s.g.active);var p=s.g.party[active]
@@ -103,11 +103,14 @@ func run():
     if arg.is_empty():arg="Guard"
    var r=s.action(kind,arg,0)
    if not r.get("ok",false):print("INVALID ",family," ",kind," ",arg);break
+   if r.get("won",false):victory_reward=r
    if b.phase==3 and pred!="" and kind=="move" and pred!="move:"+arg:contradiction=true
    print("TURN ",family," ",turn," ",kind," ",arg," PHASE ",b.phase," BOSS HP ",b.enemy.hp," PARTNER ",p.hp)
   ck(phases==[1,2,3] and contradiction,"all three actual boss phases with counterplay "+family)
   ck(s.g.battle==null and s.g.deadAirChapter.relay.phase=="resolved","actual earned victory "+family)
   if s.g.deadAirChapter.relay.phase!="resolved":continue
+  ck(victory_reward.get("xp",0)==20 and victory_reward.get("credits",0)==25 and int(s.g.credits)==previous_credits+25,"unique three-phase boss earns exact increased reward "+family)
+  ck(not s.chapter2_action("chapter2-relay-morrowcall","relay_battle",path).get("ok",false),"resolved boss cannot be farmed "+family)
   var decision="relay_preserve" if family=="AWE-004" else "relay_quiet"
   ck(act(s,"chapter2-relay-route",decision,path).get("ok",false),"canonical choice "+decision)
   ck(act(s,"chapter2-relay-return","relay_finish",path).get("ok",false),"warning delivered "+family)

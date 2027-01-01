@@ -681,14 +681,14 @@
       },
       {
         "speaker": "Rao",
-        "text": "Meridian received the same county reports before your internal alert. You could have let us run a controlled comparison. Now you have an uncontrolled one. Give us direct access to your apparatus or we'll use our own measurements.",
+        "text": "Meridian's county teams received both reports before your internal alert. A family who waited three years for a missing person called me tonight. If these places can agree again, you don't have the right to keep the method buried. Give us a safe comparison or we'll perform our own.",
         "portrait": "focused",
         "gesture": "witness",
         "vitalityBeat": "disagreement"
       },
       {
         "speaker": "Mercer",
-        "text": "You're not getting access while we're evacuating. We will keep the field teams informed. Recruit, when they're safe, we're going out there. This is not going to stay behind a locked door.",
+        "text": "I want those people home too. First, keep today's people safe. Nobody tests a doorway while we're evacuating the building. Recruit, you'll go with Rhea when the aisle is clear. We'll answer the county calls one at a time.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "command"
@@ -859,13 +859,13 @@
       },
       {
         "speaker": "June",
-        "text": "It’s repeating tomorrow’s containment alarm. I recognize that tone. I don't want to hear it again here. Not with the specimens still inside.",
+        "text": "That alarm used to be a departure announcement. Now it's the tone they play before a containment emergency. It's here in this room. Please don't make another person follow it.",
         "portrait": "concern",
         "gesture": "witness"
       },
       {
         "speaker": "Rhea",
-        "text": "It changed when we contradicted the warning at the gorge. It isn’t telling us what has to happen. We still have a chance to keep the cells safe.",
+        "text": "We stopped the warning at the gorge from becoming an instruction. Elsie kept her home when we found an independent marker. We know we can change a relation without changing the person. The cells are the next test of that.",
         "portrait": "focused",
         "gesture": "witness"
       },

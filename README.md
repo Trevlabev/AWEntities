@@ -1,3 +1,9 @@
+# AWEntities: IRREGULAR — 0.161 Alpha / COHERENT WITNESSES
+
+A connected post-June narrative through Ordinary Hours, Alder Basin and DEAD AIR; chapter arrivals with Rhea physically present, consequential plotted survey, six field traits, stronger Morrowcall reward, contextual dialogue performance, and safe byte-identical pack compaction. Actual native qualification and the remaining human/device acceptance gates are documented in [0.161 production qualification](production/0.161-COHERENT-WITNESSES.md).
+
+**0.160 — MANIFESTATIONS:** June's return sequence, four unclassified primordial optical manifestations, physical Return Switch and binding workbench, Anthologia music-library organization, and field atmosphere refinements.
+
 # AWEntities: IRREGULAR — 0.159 Alpha / OTHER WITNESSES
 
 **0.159 — OTHER WITNESSES:** Direct recruit swatches, expanded palettes, distinct jaw/volume/build controls across original base looks; Soren's first authenticated Meridian communication after DEAD AIR; two unclassified optical motion reconstructions, an animated architectural convergence, and the original Wave VI cue *The Architecture of Existence*. Party profiles expose four equipped slots and learned techniques; field objectives, technique guidance and physical beacon feedback follow native state. Primordial identities and future battles remain unconfirmed.

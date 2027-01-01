@@ -70848,32 +70848,68 @@
     "AWE-010": {
       "name": "Living Ink",
       "description": "Art attacks get stronger below half health.",
-      "effect": "low"
+      "effect": "low",
+      "field_trait": {
+        "id": "redrawn_outline",
+        "label": "Redrawn Outline",
+        "description": "Marked foes’ physical hits −15% (wild only).",
+        "revision": 2
+      }
     },
     "AWE-011": {
       "name": "Living Ink",
       "description": "Art attacks get stronger below half health.",
-      "effect": "low"
+      "effect": "low",
+      "field_trait": {
+        "id": "redrawn_outline",
+        "label": "Redrawn Outline",
+        "description": "Marked foes’ physical hits −15% (wild only).",
+        "revision": 2
+      }
     },
     "AWE-012": {
       "name": "Living Ink",
       "description": "Art attacks get stronger below half health.",
-      "effect": "low"
+      "effect": "low",
+      "field_trait": {
+        "id": "redrawn_outline",
+        "label": "Redrawn Outline",
+        "description": "Marked foes’ physical hits −15% (wild only).",
+        "revision": 2
+      }
     },
     "AWE-013": {
       "name": "Mycelial Network",
       "description": "Recovers a small amount of HP after enemy attacks.",
-      "effect": "regen"
+      "effect": "regen",
+      "field_trait": {
+        "id": "colony_contact",
+        "label": "Colony Contact",
+        "description": "Mold damage +15% vs colonized (wild only).",
+        "revision": 2
+      }
     },
     "AWE-014": {
       "name": "Mycelial Network",
       "description": "Recovers a small amount of HP after enemy attacks.",
-      "effect": "regen"
+      "effect": "regen",
+      "field_trait": {
+        "id": "colony_contact",
+        "label": "Colony Contact",
+        "description": "Mold damage +15% vs colonized (wild only).",
+        "revision": 2
+      }
     },
     "AWE-015": {
       "name": "Mycelial Network",
       "description": "Recovers a small amount of HP after enemy attacks.",
-      "effect": "regen"
+      "effect": "regen",
+      "field_trait": {
+        "id": "colony_contact",
+        "label": "Colony Contact",
+        "description": "Mold damage +15% vs colonized (wild only).",
+        "revision": 2
+      }
     },
     "AWE-016": {
       "name": "Advance Glimpse",
@@ -70938,17 +70974,35 @@
     "AWE-022": {
       "name": "Hinge Resonance",
       "description": "Threshold moves are stronger in Threshold Intersection.",
-      "effect": "threshold"
+      "effect": "threshold",
+      "field_trait": {
+        "id": "closed_passage",
+        "label": "Closed Passage",
+        "description": "Threshold damage +15% vs anchored (wild only).",
+        "revision": 2
+      }
     },
     "AWE-023": {
       "name": "Hinge Resonance",
       "description": "Threshold moves are stronger in Threshold Intersection.",
-      "effect": "threshold"
+      "effect": "threshold",
+      "field_trait": {
+        "id": "closed_passage",
+        "label": "Closed Passage",
+        "description": "Threshold damage +15% vs anchored (wild only).",
+        "revision": 2
+      }
     },
     "AWE-024": {
       "name": "Hinge Resonance",
       "description": "Threshold moves are stronger in Threshold Intersection.",
-      "effect": "threshold"
+      "effect": "threshold",
+      "field_trait": {
+        "id": "closed_passage",
+        "label": "Closed Passage",
+        "description": "Threshold damage +15% vs anchored (wild only).",
+        "revision": 2
+      }
     },
     "AWE-025": {
       "name": "Adaptation",
@@ -70968,17 +71022,35 @@
     "AWE-028": {
       "name": "Nightwatch",
       "description": "Protection reduces additional incoming damage.",
-      "effect": "guard"
+      "effect": "guard",
+      "field_trait": {
+        "id": "night_hunt",
+        "label": "Night Hunt",
+        "description": "Darkness damage +15% vs fear (wild only).",
+        "revision": 2
+      }
     },
     "AWE-029": {
       "name": "Nightwatch",
       "description": "Protection reduces additional incoming damage.",
-      "effect": "guard"
+      "effect": "guard",
+      "field_trait": {
+        "id": "night_hunt",
+        "label": "Night Hunt",
+        "description": "Darkness damage +15% vs fear (wild only).",
+        "revision": 2
+      }
     },
     "AWE-030": {
       "name": "Nightwatch",
       "description": "Protection reduces additional incoming damage.",
-      "effect": "guard"
+      "effect": "guard",
+      "field_trait": {
+        "id": "night_hunt",
+        "label": "Night Hunt",
+        "description": "Darkness damage +15% vs fear (wild only).",
+        "revision": 2
+      }
     },
     "AWE-031": {
       "name": "Grounded Mass",
@@ -71028,17 +71100,35 @@
     "AWE-037": {
       "name": "Carrier Wave",
       "description": "Memetic attacks in Broadcast Interference gain a bonus.",
-      "effect": "broadcast"
+      "effect": "broadcast",
+      "field_trait": {
+        "id": "carrier_lock",
+        "label": "Carrier Lock",
+        "description": "Memetic damage +15% vs marked (wild only).",
+        "revision": 2
+      }
     },
     "AWE-038": {
       "name": "Carrier Wave",
       "description": "Memetic attacks in Broadcast Interference gain a bonus.",
-      "effect": "broadcast"
+      "effect": "broadcast",
+      "field_trait": {
+        "id": "carrier_lock",
+        "label": "Carrier Lock",
+        "description": "Memetic damage +15% vs marked (wild only).",
+        "revision": 2
+      }
     },
     "AWE-039": {
       "name": "Carrier Wave",
       "description": "Memetic attacks in Broadcast Interference gain a bonus.",
-      "effect": "broadcast"
+      "effect": "broadcast",
+      "field_trait": {
+        "id": "carrier_lock",
+        "label": "Carrier Lock",
+        "description": "Memetic damage +15% vs marked (wild only).",
+        "revision": 2
+      }
     },
     "AWE-040": {
       "name": "Adaptation",
@@ -71163,17 +71253,35 @@
     "AWE-061": {
       "name": "Second Call",
       "description": "Repeated attacks gain power.",
-      "effect": "repeat"
+      "effect": "repeat",
+      "field_trait": {
+        "id": "unanswered_call",
+        "label": "Unanswered Call",
+        "description": "Altered damage +15% vs suppressed (wild only).",
+        "revision": 2
+      }
     },
     "AWE-062": {
       "name": "Second Call",
       "description": "Repeated attacks gain power.",
-      "effect": "repeat"
+      "effect": "repeat",
+      "field_trait": {
+        "id": "unanswered_call",
+        "label": "Unanswered Call",
+        "description": "Altered damage +15% vs suppressed (wild only).",
+        "revision": 2
+      }
     },
     "AWE-063": {
       "name": "Carrier Wave",
       "description": "Memetic attacks in Broadcast Interference gain a bonus.",
-      "effect": "broadcast"
+      "effect": "broadcast",
+      "field_trait": {
+        "id": "carrier_lock",
+        "label": "Carrier Lock",
+        "description": "Memetic damage +15% vs marked (wild only).",
+        "revision": 2
+      }
     },
     "AWE-064": {
       "name": "Carrier Wave",

@@ -22,7 +22,7 @@ func run():
  m.show_crisis_page(glimpse[0]);await process_frame
  var c=m.layer.find_child("CosmologicalCrisisSequence",true,false)
  ck(c!=null and c.stage=="primordial_hint" and c.finished,"actual reduced-motion crisis becomes fully visible")
- ck(c.primordial_reveal.texture!=null and c.primordial_reveal.texture.get_width()==1280 and c.primordial_reveal.modulate.a==1.0 and c.primordial_film==null,"new painterly independent optical still fully revealed in reduced motion")
+ ck(c.primordial_reveal.texture!=null and c.primordial_reveal.texture.get_width()==960 and c.primordial_reveal.modulate.a==1.0 and c.primordial_film==null,"new painterly independent optical still fully revealed in reduced motion")
  ck(s.g==before,"presentation has no additional durable or registration authority")
  ck(s.interference_acknowledge("INT-10","user://152-postcredits.json"),"original acknowledged case transition survives")
  ck(not s.g.interference.pending.has("INT-10"),"no new gates after viewing")

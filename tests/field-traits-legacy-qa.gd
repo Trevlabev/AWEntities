@@ -24,7 +24,7 @@ func run():
  ck(str(d.get("trait_caption","")).contains("SIGNAL FILTRATION"),"actual encounter predicts real Relaygon field trait")
  if not ck(s.save_case("user://field-trait-current.json"),"active encounter save persists revision"):quit(1);return
  var restored=S.new()
- ck(restored.load_case("user://field-trait-current.json") and restored.g.battle.get("field_traits_revision",0)==1,"restore exact current battle trait admission")
+ ck(restored.load_case("user://field-trait-current.json") and restored.g.battle.get("field_traits_revision",0)==2,"restore exact current battle trait admission")
  ck(restored.move_details(name).damage==d.damage and restored.move_details(name).trait_caption==d.trait_caption,"same preview and trait after save reload")
  # Legacy counterpart of same earned encounter: missing new flag intentionally.
  battle.erase("field_traits_revision")
@@ -33,7 +33,7 @@ func run():
  ck(old.load_case("user://field-trait-legacy.json") and not old.g.battle.has("field_traits_revision"),"old suspended battle does not silently opt in")
  ck(str(old.move_details(name).get("trait_caption","")).is_empty() and old.move_details(name).damage>d.damage,"legacy battle keeps original damage")
  var corrupt=restored.g.battle.duplicate(true)
- corrupt.field_traits_revision=2;restored.g.battle=corrupt
+ corrupt.field_traits_revision=3;restored.g.battle=corrupt
  ck(not restored.save_case("user://invalid-field-trait.json"),"unsupported trait revision rejected")
  print("FIELD TRAITS LEGACY ",checks," checks / ",failures," failures")
  quit(int(failures>0))
