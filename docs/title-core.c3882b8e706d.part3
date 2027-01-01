@@ -1,0 +1,12 @@
+er.loop>=2
+	if id=="traversal-astral-fold":return flag("astralWest") and not liminal_strict()
+	if id=="traversal-astral-approach":return flag("astralLamps")
+	if id==antechamber_definition.memory:return g.antechamber in ["open","filed"]
+	if id==midpoint_definition.point:return flag("deployed") and flag("roomAccess")
+	return id!=rhea_definition.object or not bool(g.rheaCase.found)
+# A manifestation is an optional, non-blocking native field point. Static
+# authored points and exits retain priority. No mutation of the map registry.
+func habitat_point()->Dictionary:
+	if not g.ecology.enabled or not habitats.has(g.map) or not flag("deployed"):return {}
+	var spawn=g.ecology.regions.get(g.map,{}).get("spawn")
+	if spawn

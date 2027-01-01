@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "version": "0.168.0-alpha",
+  "version": "0.169.0-alpha",
   "mode": "progressive",
   "title": {
-    "size": 16751836,
-    "sha256": "0f08e0bf82172819f0fc1efa90e5a552bf44dbd749fef553621faff3015d8250",
+    "size": 16752556,
+    "sha256": "e82fb08af0db0506b838bb4869fdcc03cbfbec4fd0d305914daceafdf5af5e28",
     "parts": [
       {
-        "name": "title-core.0742905d5004.part0",
+        "name": "title-core.58f83769b550.part0",
         "size": 300000,
-        "sha256": "0742905d5004638c3a434e7eb0207394bd54e6db5f4519e484f8c34ba59621fb"
+        "sha256": "58f83769b5501d2633875b0cead697e7b285e405891130822ea45efc0cc3aac7"
       },
       {
         "name": "title-core.92f03229078c.part1",
@@ -182,19 +182,24 @@
         "sha256": "c943bc0367a511acfb9632305850a2d81654a57147c051cb54008ddf68a2bb87"
       },
       {
-        "name": "title-core.8a55c358c551.part1",
+        "name": "title-core.c3882b8e706d.part0",
         "size": 300000,
-        "sha256": "d3b50abfe567ff93c8df4991b8467392dbd5a278353299bd1252a114de833808"
+        "sha256": "d4d6ca6074a8a32de5662e42b92bb28fbf19709101529335394b9a284896393e"
       },
       {
-        "name": "title-core.8a55c358c551.part2",
+        "name": "title-core.c3882b8e706d.part1",
         "size": 300000,
-        "sha256": "eed8fff863a9fecc2aa5084b205302b9ee90b60e89d7c5291a10a43ded72b475"
+        "sha256": "9252b2d78d2daa55c89d67b3d51ce9260030a5e7957d8217c8bc35fe33b427ac"
       },
       {
-        "name": "title-core.8a55c358c551.part3",
+        "name": "title-core.c3882b8e706d.part2",
         "size": 300000,
-        "sha256": "c206db4712dc58dc1a78f54388c8834e162450984dcbbae1f76ac0ecbf88f2d6"
+        "sha256": "878d76ab9afab0ef55319a95097cce334aa4351df9a0b4cdee49b6251c8a03ff"
+      },
+      {
+        "name": "title-core.c3882b8e706d.part3",
+        "size": 720,
+        "sha256": "abd3192bb11b06dfeb637ea80636fe7a1c16e70e5c398b78eca8d1d9da65e6dc"
       },
       {
         "name": "title-core.8a55c358c551.part4",
@@ -207,9 +212,9 @@
         "sha256": "4ec2950f4f3e6e6b4c00392c4b9513b1e4858eb042c641e99dbc32e4679a111e"
       },
       {
-        "name": "title-core.ee5aed0ee555.part0",
+        "name": "title-core.bd8d986fe5e7.part0",
         "size": 100192,
-        "sha256": "ee5aed0ee55527d3f46a07f79803575d5d8de622a5a0646bc2f667cc716ab60c"
+        "sha256": "bd8d986fe5e72d0320854e02e61f454c747c34010aa1e0a1afd89fbccff6b12e"
       }
     ]
   },
@@ -59929,7 +59934,7 @@
     "mime": "application/wasm"
   },
   "native": {
-    "bytes": 965703944,
-    "sha256": "465a14e62b3674a1d83f306be86bb3e38c287ac759c3ac7cd8271c46fe6b6831"
+    "bytes": 965704664,
+    "sha256": "7c3a50e4032ba1bb9a9dfd349ec0f86c4c67736d6909b7337dea9b881ccd82b1"
   }
 }
