@@ -3,6 +3,7 @@ extends Control
 ## The ordinary State.align_liminal_fold authority still decides the crossing.
 signal verified(orientation:int,draft:Array)
 signal exit_requested
+signal draft_changed
 const MODEL="res://assets/ritual-live/astral-fold-live.glb"
 var draft:Array=[2,0]
 var low_motion=false
@@ -99,7 +100,7 @@ func _finish(p:Vector2,k:bool):
  if active<0:return
  var i=active
  if i<2:
-  _pose(i,draft[i]*PI/2);active=-1;keyboard=false;_caption();return
+  _pose(i,draft[i]*PI/2);active=-1;keyboard=false;draft_changed.emit();_caption();return
  if not k and p.distance_to(point_for(i))>28:_cancel();return
  parts[2].translate(Vector3(0,-.035,0));vp.render_target_update_mode=SubViewport.UPDATE_ONCE
  committed=true;active=-1;keyboard=false

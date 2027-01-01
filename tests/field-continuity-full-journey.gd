@@ -197,6 +197,7 @@ func run():
 		ck(s.return_from_interstice().ok and s.g.map=="astral_gallery" and s.g.x==16 and s.g.y==12,"projection restores exact bridge cell")
 		look(s,"gallery-echo");ck(s.g.observations.has("gallery-echo"),"inspect retained image across physical bridge")
 		door(s,"astral_tribunal");look(s,"tribunal-voice");look(s,"tribunal-left");look(s,"tribunal-right");look(s,"tribunal-choice")
+		if entry[0]=="AWE-004":ck(s.save_case("user://179-tribunal-before.json"),"real pre-tribunal fixture")
 		ck(not s.astral_puzzle_action("tribunal","erase").ok,"decline forced erasure")
 		ck(s.astral_puzzle_action("tribunal","both").ok,"both distinct relations preserved")
 		var prior=s.g.astralTopology.tribunal;s.g.astralTopology.tribunal=null
@@ -282,6 +283,7 @@ func run():
 		var controls="underpass-"+method
 		ck(look(s,controls).kind=="darkPuzzle","real light method "+method)
 		if entry[0]=="AWE-004":ck(s.save_case("user://return-underpass-before.json"),"actual dark puzzle fixture")
+		ck(s.save_case("user://179-underpass-"+method+".json"),"actual underpass "+method+" fixture")
 		var wrong="platform" if method=="lamp" else "announcement"
 		ck(not s.dark_puzzle_action(method,wrong).ok and s.g.darkTopology.light==null,"wrong alignment leaves path blocked")
 		ck(s.dark_puzzle_action(method,"aim" if method=="lamp" else "align").ok,"illuminate actual walkway using "+method)

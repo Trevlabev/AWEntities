@@ -1,4 +1,4 @@
-# AWEntities: IRREGULAR — 0.178 Alpha / INDEPENDENT PASSAGE
+# AWEntities: IRREGULAR — 0.179 Alpha / RELATIONAL INSTRUMENTS
 
 Physically examine, seat and verify the Return Switch; rotate the real Astral Fold stones; isolate the Dark Place announcement while preserving the separately powered exit. Native decisions and save state remain authoritative.
 

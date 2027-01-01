@@ -3155,6 +3155,7 @@ func show_liminal_fold(feedback:String="",draft:Array=[]):
 	surface.exit_requested.connect(close_panel)
 	var message=feedback if not feedback.is_empty() else "Turn the two stone planes until the gold marks face one another. Press the independent lens to test the crossing."
 	var cue=label(message,Vector2(14,243),Vector2(345,37),9,PAPER);cue.name="FoldWitnessText";cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(cue)
+	surface.draft_changed.connect(func():if is_instance_valid(cue):cue.text="Turn the two stone planes until the gold marks face one another. Press the independent lens to test the crossing.")
 	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),close_panel);leave.name="FoldPhysicalExit";layer.add_child(leave)
 func commit_liminal_fold(i:int,draft:Array=[]):
 	var snapshot=state.g.duplicate(true);var r=state.align_liminal_fold(i)
@@ -3260,62 +3261,49 @@ func commit_carrier_field(choice:String):
 	if not state.save_case():state.g=snapshot;show_carrier_field("Record not saved. No action committed.");return
 	if not r.complete:show_carrier_field(r.message);return
 	close_panel();refresh_field_objects();refresh_hud();handle(r)
-func show_astral_puzzle(kind:String,feedback:String=""):
+func show_live_route_instrument(kind:String,d:Dictionary,feedback:String="",draft:Array=[]):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LiveRouteInstrument"
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	layer.add_child(label(str(d.title),Vector2(14,10),Vector2(452,20),13,GOLD))
+	var instrument=preload("res://scripts/LiveRouteInstrument.gd").new()
+	instrument.name="PhysicalRoute";instrument.position=Vector2(9,33);instrument.size=Vector2(462,201);instrument.configure(kind,draft,reduced_scene_motion);layer.add_child(instrument)
+	var cue=label(feedback if not feedback.is_empty() else instrument.CUES[kind],Vector2(14,238),Vector2(345,40),9,PAPER);cue.name="PhysicalRouteWitness";cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(cue)
+	instrument.draft_changed.connect(func(t):if is_instance_valid(cue):cue.text=t)
+	instrument.operated.connect(func(choice,local_draft):
+		if not is_instance_valid(layer) or layer.get_node_or_null("PhysicalRoute")!=instrument:return
+		if kind in ["archive","gallery","tribunal"]:commit_astral_puzzle(kind,choice,local_draft)
+		else:commit_dark_puzzle(kind,choice,local_draft))
+	instrument.exit_requested.connect(close_panel)
+	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),close_panel);leave.name="PhysicalRouteExit";layer.add_child(leave)
+	refresh_music()
+func show_astral_puzzle(kind:String,feedback:String="",draft:Array=[]):
 	var d=state.astral_puzzle_details(kind)
 	if d.is_empty():close_panel();return
+	if kind in ["archive","gallery","tribunal"]:
+		show_live_route_instrument(kind,d,feedback,draft);return
+	if kind!="guardian":return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="AstralPuzzle"
 	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,35)
-	if kind=="guardian":
-		var workbench=preload("res://scripts/PhantaxisWitnessWorkbench.gd").new()
-		workbench.configure(self,layer,d,state.g.astralTopology.guardian_steps.size(),feedback,func(choice):commit_astral_puzzle(kind,choice))
-		layer.add_child(workbench)
-		layer.add_child(button("LEAVE",Vector2(20,249),Vector2(126,23),close_panel))
-		return
-	layer.add_child(label(str(d.title),Vector2(19,15),Vector2(440,18),13,GOLD))
-	if kind=="gallery":
-		for i in range(2):
-			var art=image(layer,texture("astral-lens-near" if i==0 else "astral-lens-far"),Vector2(17+i*76,48),Vector2(70,86));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-			layer.add_child(label("NEAR / LEFT" if i==0 else "FAR / RIGHT",Vector2(19+i*76,133),Vector2(72,15),9,Color("#7ed0d2") if i==0 else GOLD))
-		var context_line=label("TWO VIEWS / ONE IMAGE",Vector2(19,151),Vector2(150,16),10,PAPER);context_line.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(context_line)
-	else:
-		var art=image(layer,texture(str(d.asset)),Vector2(20,46),Vector2(140,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var sc=ScrollContainer.new();sc.position=Vector2(178,43);sc.size=Vector2(276,132);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
-	var cue=Label.new();cue.name="AstralFindingText";cue.text=str(d.prompt)+"\n\n"+feedback;cue.custom_minimum_size.x=264;cue.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cue.add_theme_font_size_override("font_size",12);cue.add_theme_color_override("font_color",PAPER);sc.add_child(cue)
-	var choices=[]
-	for c in d.choices:
-		var choice=str(c[0]);choices.append([str(c[1]),func():commit_astral_puzzle(kind,choice)])
-	choices.append(["LEAVE",close_panel])
-	for i in range(choices.size()):
-		var b=button(choices[i][0],Vector2(18,189+i*27),Vector2(444,23),choices[i][1]);b.name="AstralPuzzleChoice"+str(i);layer.add_child(b)
-func commit_astral_puzzle(kind:String,choice:String):
+	var workbench=preload("res://scripts/PhantaxisWitnessWorkbench.gd").new()
+	workbench.configure(self,layer,d,state.g.astralTopology.guardian_steps.size(),feedback,func(choice):commit_astral_puzzle(kind,choice))
+	layer.add_child(workbench)
+	layer.add_child(button("LEAVE",Vector2(20,249),Vector2(126,23),close_panel))
+func commit_astral_puzzle(kind:String,choice:String,draft:Array=[]):
 	var snapshot=state.g.duplicate(true);var r=state.astral_puzzle_action(kind,choice)
-	if not r.get("ok",false):play_coherence_sound("file_reject","",true);show_astral_puzzle(kind,str(r.get("message","The observation is not available.")));return
-	if not state.save_case():state.g=snapshot;show_astral_puzzle(kind,"Record not saved. No action committed.");return
+	if not r.get("ok",false):play_coherence_sound("file_reject","",true);show_astral_puzzle(kind,str(r.get("message","The observation is not available.")),draft);return
+	if not state.save_case():state.g=snapshot;show_astral_puzzle(kind,"Record not saved. No action committed.",draft);return
 	if not r.complete:play_coherence_sound("alignment","field-scan",true);show_astral_puzzle(kind,r.message);return
 	play_coherence_sound("anomaly_resolve","field-scan");close_panel()
 	if r.get("bridge",false):
 		draw_astral_topology_field(true);busy=true;await get_tree().create_timer(.64 if not reduced_scene_motion else .01).timeout;busy=false
 	if kind=="guardian":await present_phantaxis_withdrawal()
 	refresh_field_objects();refresh_hud();handle(r)
-func show_dark_puzzle(kind:String,feedback:String=""):
+func show_dark_puzzle(kind:String,feedback:String="",draft:Array=[]):
 	var d=state.dark_puzzle_details(kind)
 	if d.is_empty():close_panel();return
 	if kind in ["circuit","intervention"]:
 		show_live_dark_circuit(kind,d,feedback);return
-	modal=true;queue.clear();wanted_point={};new_layer();layer.name="DarkPuzzle"
-	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,35)
-	layer.add_child(label(str(d.title),Vector2(19,15),Vector2(440,18),13,GOLD))
-	var work_art=PhysicalProps.inspection_texture("underpass-service-lamp",state) if kind=="lamp" else null
-	var art=image(layer,work_art if work_art!=null else texture(str(d.asset)),Vector2(20,46),Vector2(140,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	if kind=="lamp":art.name="IndependentWorkLamp"
-	var sc=ScrollContainer.new();sc.position=Vector2(178,43);sc.size=Vector2(276,132);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
-	var cue=Label.new();cue.name="DarkFindingText";cue.text=str(d.prompt)+"\n\n"+feedback;cue.custom_minimum_size.x=264;cue.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cue.add_theme_font_size_override("font_size",12);cue.add_theme_color_override("font_color",PAPER);sc.add_child(cue)
-	var choices=[]
-	for c in d.choices:
-		var choice=str(c[0]);choices.append([str(c[1]),func():commit_dark_puzzle(kind,choice)])
-	choices.append(["LEAVE",close_panel])
-	for i in range(choices.size()):
-		var b=button(choices[i][0],Vector2(18,189+i*27),Vector2(444,23),choices[i][1]);b.name="DarkPuzzleChoice"+str(i);layer.add_child(b)
+	if kind in ["switch","lamp"]:show_live_route_instrument(kind,d,feedback,draft)
 func show_live_dark_circuit(kind:String,d:Dictionary,feedback:String=""):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="DarkCircuit"
 	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
@@ -3329,13 +3317,16 @@ func show_live_dark_circuit(kind:String,d:Dictionary,feedback:String=""):
 	if phase==0:cue="Amber ANNOUNCE feeds the horn. White EXIT has a separate battery. Isolate the correct physical feed."
 	else:cue="The horn is quiet. Press the independent white EXIT test; never cut its separate power."
 	var read=label(cue,Vector2(14,234),Vector2(452,23),8,PAPER);read.name="PhysicalCircuitWitness";read.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(read)
-	var status=label(feedback if not feedback.is_empty() else "",Vector2(14,258),Vector2(345,22),8,Color("#b8c2cc"));status.name="PhysicalCircuitResult";status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(status)
+	var short_feedback=feedback
+	if phase>0 and feedback.begins_with("Amber ANNOUNCE is isolated"):short_feedback="ANNOUNCE isolated. EXIT remains independently lit."
+	if phase>0 and feedback.begins_with("The horn has gone quiet"):short_feedback="ANNOUNCE is quiet. The independent EXIT is lit."
+	var status=label(short_feedback,Vector2(14,258),Vector2(345,22),8,Color("#b8c2cc"));status.name="PhysicalCircuitResult";status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(status)
 	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),close_panel);leave.name="PhysicalCircuitExit";layer.add_child(leave)
 	refresh_music()
-func commit_dark_puzzle(kind:String,choice:String):
+func commit_dark_puzzle(kind:String,choice:String,draft:Array=[]):
 	var snapshot=state.g.duplicate(true);var r=state.dark_puzzle_action(kind,choice)
-	if not r.get("ok",false):play_coherence_sound("file_reject","",true);show_dark_puzzle(kind,str(r.get("message","The observation is not available.")));return
-	if not state.save_case():state.g=snapshot;show_dark_puzzle(kind,"Record not saved. No action committed.");return
+	if not r.get("ok",false):play_coherence_sound("file_reject","",true);show_dark_puzzle(kind,str(r.get("message","The observation is not available.")),draft);return
+	if not state.save_case():state.g=snapshot;show_dark_puzzle(kind,"Record not saved. No action committed.",draft);return
 	if not r.complete:play_coherence_sound("alignment","field-scan",true);refresh_field_objects();show_dark_puzzle(kind,r.message);return
 	play_coherence_sound("anomaly_resolve","field-scan");close_panel()
 	if r.get("bridge",false):
@@ -3999,6 +3990,9 @@ func focus_layer(panel:Control):
 		if is_instance_valid(live):live.grab_focus();return
 		var witness_table=panel.get_node_or_null("WitnessReadingTable")
 		if is_instance_valid(witness_table):witness_table.grab_focus();return
+	if panel.name=="LiveRouteInstrument":
+		var route=panel.get_node_or_null("PhysicalRoute")
+		if is_instance_valid(route):route.grab_focus();return
 	if panel.name=="LiveArtifactEvidence":
 		var physical=panel.get_node_or_null("LiveArtifactObject")
 		if is_instance_valid(physical):physical.grab_focus();return

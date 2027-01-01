@@ -28,20 +28,30 @@ func pages(m):
   if not m.page_queue.is_empty() or m.panel_done.is_valid():m.advance_page()
   else:m.close_panel()
   await process_frame
+func part_press(w,p:Vector2,down:bool):
+ var e=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.pressed=down;e.position=p;w._gui_input(e)
+func part_move(w,p:Vector2):
+ var e=InputEventMouseMotion.new();e.position=p;w._gui_input(e)
+func part_drag(w,i:int):
+ var p=w.point_for(i);part_press(w,p,true)
+ var t=w.target_for(i) if w.has_method("target_for") else w.drag_target(i)
+ part_move(w,t);part_press(w,t,false)
+func part_tap(w,i:int):
+ var p=w.point_for(i);part_press(w,p,true);part_press(w,p,false)
 func run():
  var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
  if not await fixture(m,"return-underpass-before"):quit(1);return
  m.reduced_scene_motion=true
  var field=m.world.get_node("FloorDetails/DarkFieldProjection")
  ck(not field.get_meta("committed_walkable") and field.get_child_count()==0,"unlit walkway not falsely rendered")
- ck(m.world.get_node("Objects/Point_underpass-lamp").texture.resource_path.ends_with("underpass-service-lamp.png"),"original physical service lamp")
+ ck(m.world.get_node("Objects/Point_underpass-lamp").texture.resource_path.ends_with("dark-underpass-lamp-painterly.png"),"original physical service lamp")
  await capture("dark-underpass-before")
  m.use_near();await process_frame
- ck(is_instance_valid(m.layer) and m.layer.name=="DarkPuzzle","actual Return Switch controls")
+ ck(is_instance_valid(m.layer) and m.layer.name=="LiveRouteInstrument" and m.layer.get_node_or_null("PhysicalRoute")!=null,"actual Return Switch controls")
  await capture("dark-underpass-choice")
- m.layer.get_node("DarkPuzzleChoice0").pressed.emit();await process_frame
+ part_drag(m.layer.get_node("PhysicalRoute"),1);await process_frame
  ck(not m.state.valid_cell(Vector2i(18,14),m.state.map_data()),"wrong action leaves real gap")
- m.layer.get_node("DarkPuzzleChoice1").pressed.emit();await create_timer(.12).timeout
+ var switch=m.layer.get_node("PhysicalRoute");part_drag(switch,0);part_drag(switch,1);await create_timer(.12).timeout
  ck(m.state.valid_cell(Vector2i(18,14),m.state.map_data()),"correct switch manifests path")
  await pages(m)
  field=m.world.get_node("FloorDetails/DarkFieldProjection")
@@ -55,17 +65,17 @@ func run():
  m.reduced_scene_motion=true
  var lines=m.world.get_node("FloorDetails/DarkFieldProjection")
  ck(is_instance_valid(lines.get_node_or_null("AnnounceTest")) and is_instance_valid(lines.get_node_or_null("ExitTest")),"distinct visible world conductors")
- ck(m.world.get_node("Objects/Point_signal-exit-circuit").texture.resource_path.ends_with("signal-house-exit-breaker.png"),"physical independent breaker")
+ ck(m.world.get_node("Objects/Point_signal-exit-circuit").texture.resource_path.ends_with("awe-station-relay.png") and m.world.get_node("Objects/Point_signal-exit-circuit").get_meta("IndependentExit",false),"physical independent breaker")
  await capture("dark-signal-field")
  m.use_near();await process_frame
- ck(is_instance_valid(m.layer) and m.layer.name=="DarkPuzzle","native patchboard interaction")
+ ck(is_instance_valid(m.layer) and m.layer.name=="DarkCircuit" and m.layer.get_node_or_null("LiveCircuitWorkbench")!=null,"native patchboard interaction")
  await capture("dark-signal-both")
- m.layer.get_node("DarkPuzzleChoice0").pressed.emit();await process_frame
+ part_drag(m.layer.get_node("LiveCircuitWorkbench"),1);await process_frame
  ck(m.state.g.darkTopology.circuit.is_empty(),"unsafe test rejected")
- m.layer.get_node("DarkPuzzleChoice1").pressed.emit();await process_frame
- ck(m.layer.get_node("AnnounceIndicator").text.contains("ISOLATED") and m.layer.get_node("ExitIndicator").text.contains("LIT"),"real first test updates independent indicators")
+ part_drag(m.layer.get_node("LiveCircuitWorkbench"),0);await process_frame
+ ck(not m.layer.get_node("LiveCircuitWorkbench").amber_powered and m.layer.get_node("LiveCircuitWorkbench").exit_powered,"real first test updates independent indicators")
  await capture("dark-signal-isolated")
- m.layer.get_node("DarkPuzzleChoice1").pressed.emit();await process_frame
+ part_tap(m.layer.get_node("LiveCircuitWorkbench"),2);await process_frame
  ck(State.DarkTopology.verified(m.state.g),"actual second test verifies exit")
  await pages(m);await capture("dark-signal-verified")
  if not await fixture(m,"return-platform-prepared"):quit(1);return
@@ -76,10 +86,10 @@ func run():
  if choice.size()!=1:quit(1);return
  choice[0].pressed.emit();await process_frame
  await capture("dark-platform-prepared")
- m.layer.get_node("DarkPuzzleChoice1").pressed.emit();await process_frame
- ck(not m.state.flag("darkFiled") and m.layer.get_node("AnnounceIndicator").text.contains("ISOLATED") and m.layer.get_node("ExitIndicator").text.contains("LIT"),"actual horn isolation without fake rescue")
+ part_drag(m.layer.get_node("LiveCircuitWorkbench"),0);await process_frame
+ ck(not m.state.flag("darkFiled") and not m.layer.get_node("LiveCircuitWorkbench").amber_powered and m.layer.get_node("LiveCircuitWorkbench").exit_powered,"actual horn isolation without fake rescue")
  await capture("dark-platform-isolated")
- m.layer.get_node("DarkPuzzleChoice0").pressed.emit();await process_frame;await pages(m)
+ part_tap(m.layer.get_node("LiveCircuitWorkbench"),2);await process_frame;await pages(m)
  ck(m.state.flag("darkFiled") and not m.state.flag("darkReunited"),"prepared route ends the announcement but not the rescue")
  var platform=m.world.get_node("FloorDetails/DarkFieldProjection")
  ck(is_instance_valid(platform.get_node_or_null("ActualExitLight")) and is_instance_valid(platform.get_node_or_null("HornState")),"real light remains while horn quiet")
