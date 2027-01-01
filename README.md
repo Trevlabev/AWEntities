@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.185 Alpha / LIVING OBSERVATIONS
+
+All 63 authored Interstice specimen research profiles now use physical three-dimensional stimulus interactions instead of one-button experiments. Eight distinct apparatus families include acoustic diaphragms, patterned contacts, optical rails, dimmable lamps, articulated frames, botanical trays, scale balances, and open sketch folios. Original per-specimen discoveries, bond, research, experience, evolution, reactions, reserve exchanges and saves remain native and unchanged.
+
 # AWEntities: IRREGULAR — 0.184 Alpha / INDEPENDENT ANGLES
 
 Phantaxis’s peaceful intervention now uses an articulated physical optical witness and separately seated origin/destination records. Slide the actual lens to see the reflected image move independently; press the record contact only when the stable source is observed. Preserve both position marks in the existing physical Tribunal instrument before the guardian withdraws. Canonical battle alternative, native receipts, rewards and save state are unchanged.

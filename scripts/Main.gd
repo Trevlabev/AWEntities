@@ -5138,6 +5138,9 @@ func show_interstice_specimen(zone:String,sid:String,feedback:String=""):
 	var index=state.interstice_reserve_index(sid)
 	if index<0 or not State.Interstice.ZONES.has(zone) or not state.nearby(State.Interstice.ZONES[zone].point):show_interstice_habitat(zone);return
 	var u=state.g.reserve[index];var profile=State.Interstice.experiment(state.data,u.id)
+	var done=not profile.is_empty() and u.ics.discoveries.has(profile.id)
+	if not profile.is_empty() and not done:
+		show_interstice_stimulus(zone,sid,u,profile,feedback);return
 	modal=true;new_layer();layer.name="IntersticeSpecimen";bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#81a99b"),35)
 	layer.add_child(label(data_name(u.id).to_upper()+" / "+sid,Vector2(22,17),Vector2(436,23),15,GOLD))
 	var art=image(layer,battle_actor_texture(u.id+"-front"),Vector2(18,48),Vector2(180,139));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;art.name="ContainedSpecimenArt"
@@ -5165,23 +5168,48 @@ func show_interstice_specimen(zone:String,sid:String,feedback:String=""):
 
 	orc_row(layer,state.data.entities[u.id].affinities,Vector2(26,184),"ContainedAffinities",13)
 	layer.add_child(label("BOND "+str(u.ics.bond)+" / 100",Vector2(26,205),Vector2(174,17),11,PAPER))
-	var done=not profile.is_empty() and u.ics.discoveries.has(profile.id)
 	if feedback.is_empty() and (done or profile.is_empty()):play_coherence_sound("specimen_rest","",true)
 	var copy=feedback if not feedback.is_empty() else str(profile.response) if done else "Try an appropriate stimulus and watch how this manifestation reacts. Only a new observation creates a record." if not profile.is_empty() else "This specimen is resting. Its specific behavior is not yet documented."
 	var info=label(copy,Vector2(207,53),Vector2(249,101),11,PAPER);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;info.name="SpecimenResponse";layer.add_child(info)
-	if not profile.is_empty():
-		var observe=button("OBSERVATION RECORDED" if done else str(profile.action),Vector2(208,161),Vector2(248,26),func():
-			var snapshot=state.g.duplicate(true);var previous=state.last_message
-			var r=state.interstice_experiment(sid,str(profile.id))
-			if not r.get("ok",false):return
-			if not state.save_case():state.g=snapshot;state.last_message=previous;show_interstice_specimen(zone,sid,"The observation could not be saved.");return
-			play_coherence_sound("specimen_accept","field-scan");play_entity_voice(str(u.id),"observe");refresh_hud();show_interstice_specimen(zone,sid,str(r.message)))
-		observe.name="PerformExperiment";observe.disabled=done;layer.add_child(observe)
+	if done:
+		var recorded=label("OBSERVATION RECORDED",Vector2(208,162),Vector2(248,24),11,GOLD);recorded.name="SpecimenObservationRecorded";layer.add_child(recorded)
 	layer.add_child(button("PARTNER DETAILS",Vector2(208,194),Vector2(120,25),func():show_partner_details(state.interstice_reserve_index(sid),true)))
 	var visit=button("SPEND TIME",Vector2(332,194),Vector2(124,25),func():show_coherence_relationship(zone,sid));visit.name="SpecimenRelationship";visit.disabled=not state.coherence_specimen_allowed(zone,sid) or not state.coherence.relationships.species.has(u.id);layer.add_child(visit)
 	layer.add_child(button("BACK",Vector2(22,246),Vector2(170,25),func():show_interstice_habitat(zone)))
 	layer.add_child(button("MOVE TO PARTY",Vector2(207,246),Vector2(249,25),func():
 		reserve_selected=state.interstice_reserve_index(sid);show_exchange()))
+
+func show_interstice_stimulus(zone:String,sid:String,u:Dictionary,profile:Dictionary,feedback:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="IntersticeSpecimen"
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),Color("#81a99b"),32)
+	layer.add_child(label(data_name(u.id).to_upper()+" / "+sid,Vector2(13,9),Vector2(323,20),13,GOLD))
+	layer.add_child(label("BOND "+str(u.ics.bond)+" / 100",Vector2(345,13),Vector2(122,17),9,PAPER))
+	var subject=image(layer,battle_actor_texture(u.id+"-front"),Vector2(12,49),Vector2(112,125));subject.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;subject.name="ContainedSpecimenArt"
+	orc_row(layer,state.data.entities[u.id].affinities,Vector2(20,182),"ContainedAffinities",12)
+	var instrument=preload("res://scripts/LiveSpecimenStimulus.gd").new()
+	instrument.name="LiveSpecimenStimulus";instrument.position=Vector2(132,33);instrument.size=Vector2(338,174);instrument.configure(str(u.id),profile,reduced_scene_motion);layer.add_child(instrument)
+	var cue=label(feedback if not feedback.is_empty() else instrument.current_text(),Vector2(13,211),Vector2(450,37),9,PAPER);cue.name="SpecimenPhysicalCue";cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(cue)
+	instrument.cue_changed.connect(func(t):if is_instance_valid(cue):cue.text=t)
+	instrument.contact.connect(func(kind):
+		# Existing original acoustic witness cues preserve the two distinct returns.
+		if kind=="tap:ST_PadL":play_action_effect("aftervoice/echo012",true);play_entity_voice(str(u.id),"observe")
+		elif kind=="tap:ST_PadR":play_action_effect("aftervoice/echo210",true);play_entity_voice(str(u.id),"observe")
+		elif kind!="hold":play_coherence_sound("alignment","field-scan",true)
+		# Reuse authored species-specific field displays, never layer repeated tweens.
+		if kind!="hold" and is_instance_valid(subject) and not subject.has_meta("StimulusReactionShown"):
+			subject.set_meta("StimulusReactionShown",true);FieldPerformance.panel_display(subject,str(u.id),reduced_scene_motion or audio_suspended,kinesis_motion))
+	instrument.completed.connect(func():
+		if not is_instance_valid(layer) or layer.get_node_or_null("LiveSpecimenStimulus")!=instrument:return
+		var snapshot=state.g.duplicate(true);var previous=state.last_message
+		var r=state.interstice_experiment(sid,str(profile.id))
+		if not r.get("ok",false):show_interstice_specimen(zone,sid,"This observation is no longer available.");return
+		if not state.save_case():state.g=snapshot;state.last_message=previous;show_interstice_specimen(zone,sid,"The observation could not be saved.");return
+		play_coherence_sound("specimen_accept","field-scan");play_entity_voice(str(u.id),"observe");refresh_hud();show_interstice_specimen(zone,sid,str(r.message)))
+	instrument.exit_requested.connect(func():show_interstice_habitat(zone))
+	layer.add_child(button("BACK",Vector2(13,252),Vector2(96,24),func():show_interstice_habitat(zone)))
+	layer.add_child(button("PARTNER DETAILS",Vector2(115,252),Vector2(120,24),func():show_partner_details(state.interstice_reserve_index(sid),true)))
+	var visit=button("SPEND TIME",Vector2(241,252),Vector2(102,24),func():show_coherence_relationship(zone,sid));visit.name="SpecimenRelationship";visit.disabled=not state.coherence_specimen_allowed(zone,sid) or not state.coherence.relationships.species.has(u.id);layer.add_child(visit)
+	layer.add_child(button("MOVE TO PARTY",Vector2(349,252),Vector2(117,24),func():reserve_selected=state.interstice_reserve_index(sid);show_exchange()))
 
 func show_party(focus_index:int=0):
 	if not running or battle_animating or state.g.battle!=null:return

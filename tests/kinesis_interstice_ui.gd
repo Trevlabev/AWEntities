@@ -64,11 +64,15 @@ func run():
  var inspect=m.layer.find_children("Inspect_"+sid,"Button",true,false)
  ck(inspect.size()==1,"stable identity visible in habitat")
  inspect[0].pressed.emit();await process_frame
- ck(m.layer.name=="IntersticeSpecimen" and m.layer.has_node("PerformExperiment"),"individual specimen and stimulus UI")
+ ck(m.layer.name=="IntersticeSpecimen" and m.layer.has_node("LiveSpecimenStimulus") and not m.layer.has_node("PerformExperiment"),"individual specimen and stimulus UI")
  await capture("interstice-specimen")
- m.layer.get_node("PerformExperiment").pressed.emit();await process_frame
+ if not m.layer.has_node("LiveSpecimenStimulus"):quit(1);return
+ var stimulus=m.layer.get_node("LiveSpecimenStimulus")
+ var p0=stimulus.part_point(stimulus.steps[0].part)
+ var e=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.position=p0;e.pressed=true;stimulus._gui_input(e);e=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.position=p0;e.pressed=false;stimulus._gui_input(e)
+ await create_timer(2.6).timeout;await process_frame
  ck(m.layer.find_children("KinesisMotion_AWE_001_observe_relation","Sprite2D",true,false).size()==1,"committed observation shows species-specific motion")
- ck(m.state.g.reserve[0].ics.bond==4 and m.layer.get_node("PerformExperiment").disabled,"one-time observation visibly recorded")
+ ck(m.state.g.reserve[0].ics.bond==4 and m.layer.has_node("SpecimenObservationRecorded") and not m.layer.has_node("PerformExperiment"),"one-time observation visibly recorded")
  ck(m.music==sanctuary and m.music_key=="interstice","observation does not restart sanctuary score")
  var exchange=m.layer.find_children("*","Button",true,false).filter(func(b):return b.text=="MOVE TO PARTY")
  ck(exchange.size()==1,"existing party exchange available")

@@ -1,0 +1,1649 @@
+{
+  "schema": 1,
+  "source": "63 canonical interstice-experiments.json profiles; native specimen record authority unchanged.",
+  "specimens": {
+    "AWE-001": {
+      "profile": "observe-relation",
+      "action": "REMAIN STILL",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_Quiet",
+          "kind": "hold",
+          "text": "Set the quiet paddle. Remain still while the independent meter settles.",
+          "pose": "toggle",
+          "duration": 1.8
+        }
+      ]
+    },
+    "AWE-002": {
+      "profile": "chorus-delay",
+      "action": "ECHO THE PAUSE",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadL",
+          "kind": "tap",
+          "text": "Sound the first diaphragm.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Leave a pause for the specimen\u2019s reply.",
+          "pose": "toggle",
+          "duration": 1.4
+        },
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Answer on the other diaphragm.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-003": {
+      "profile": "many-voices",
+      "action": "SEPARATE THE VOICES",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadL",
+          "kind": "tap",
+          "text": "Sound the left voice separately.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Sound the right voice; preserve both independent returns.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-019": {
+      "profile": "silent-boundary-study",
+      "action": "LISTEN WITHOUT MAKING A SOUND",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_Quiet",
+          "kind": "hold",
+          "text": "Set the quiet paddle and listen without an added sound.",
+          "pose": "toggle",
+          "duration": 1.8
+        }
+      ]
+    },
+    "AWE-020": {
+      "profile": "echo-sink-study",
+      "action": "OFFER A SINGLE QUIET TONE",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadL",
+          "kind": "tap",
+          "text": "Touch a single diaphragm lightly.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Allow the quiet return to settle.",
+          "pose": "toggle",
+          "duration": 1.1
+        }
+      ]
+    },
+    "AWE-021": {
+      "profile": "null-chorus-study",
+      "action": "LET THE CORRIDOR FALL QUIET",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_Quiet",
+          "kind": "drag",
+          "text": "Pull the quiet isolation paddle down to disconnect the tone.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "rotation_axis": "x",
+          "angle": 0.6
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Let the corridor fall silent.",
+          "pose": "toggle",
+          "duration": 1.8
+        }
+      ]
+    },
+    "AWE-037": {
+      "profile": "signal-gap",
+      "action": "MUTE THE SIGNAL",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_Quiet",
+          "kind": "drag",
+          "text": "Move the physical isolation paddle to mute the signal.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "rotation_axis": "x",
+          "angle": 0.6
+        }
+      ]
+    },
+    "AWE-038": {
+      "profile": "second-carrier",
+      "action": "SEPARATE TWO TONES",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadL",
+          "kind": "tap",
+          "text": "Activate the first tone separately.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Activate the second tone separately.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Keep both returns independent.",
+          "pose": "toggle",
+          "duration": 1.15
+        }
+      ]
+    },
+    "AWE-039": {
+      "profile": "carrier-interruption",
+      "action": "CUT THE TEST FEED",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_Quiet",
+          "kind": "drag",
+          "text": "Throw the isolation paddle to cut the test feed.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "rotation_axis": "x",
+          "angle": 0.65
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Observe the picture after the feed is cut.",
+          "pose": "toggle",
+          "duration": 1.3
+        }
+      ]
+    },
+    "AWE-049": {
+      "profile": "replayed-second-study",
+      "action": "WAIT THROUGH THE SECOND ECHO",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Sound a single echo.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Stay still through the second echo.",
+          "pose": "toggle",
+          "duration": 2.0
+        }
+      ]
+    },
+    "AWE-050": {
+      "profile": "recurro-interval-study",
+      "action": "OFFER TWO MEASURED BEATS",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadL",
+          "kind": "tap",
+          "text": "Make the first measured beat.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Make the second independent beat.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-051": {
+      "profile": "ourochron-closed-interval-study",
+      "action": "WAIT AT THE CLOSED INTERVAL",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_Quiet",
+          "kind": "hold",
+          "text": "Close the sound interval, then wait for it to finish.",
+          "pose": "toggle",
+          "duration": 2.0
+        }
+      ]
+    },
+    "AWE-061": {
+      "profile": "transmission-response",
+      "action": "INTRODUCE RETURN TONE",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Introduce a return tone on the right diaphragm.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-062": {
+      "profile": "dial-response",
+      "action": "REPEAT THE RETURN TONE",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Sound the return tone.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Let the first call finish.",
+          "pose": "toggle",
+          "duration": 1.0
+        },
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Repeat the same return tone.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-063": {
+      "profile": "carrier-response",
+      "action": "DISCONNECT CARRIER",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_Quiet",
+          "kind": "drag",
+          "text": "Pull the isolation paddle down to disconnect the carrier.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "rotation_axis": "x",
+          "angle": 0.65
+        }
+      ]
+    },
+    "AWE-064": {
+      "profile": "closed-carrier",
+      "action": "DISCONNECT THE TEST FEED",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_Quiet",
+          "kind": "drag",
+          "text": "Lower the isolation paddle and disconnect the test feed.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "rotation_axis": "x",
+          "angle": 0.65
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Observe the remaining image without a feed.",
+          "pose": "toggle",
+          "duration": 1.1
+        }
+      ]
+    },
+    "AWE-099": {
+      "profile": "signal-filter-study",
+      "action": "PRESENT TWO DIFFERENT PHRASES",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadL",
+          "kind": "tap",
+          "text": "Transmit the first independent signal.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Transmit the different second signal.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Listen for the filtered return.",
+          "pose": "toggle",
+          "duration": 1.1
+        }
+      ]
+    },
+    "AWE-100": {
+      "profile": "signal-relation-study",
+      "action": "COMPARE TWO RETURN SIGNALS",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadL",
+          "kind": "tap",
+          "text": "Record the first source tone.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Record the independent second return.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Wait for both to resolve separately.",
+          "pose": "toggle",
+          "duration": 1.4
+        }
+      ]
+    },
+    "AWE-004": {
+      "profile": "pattern-stimulus",
+      "action": "PRESENT A PATTERN",
+      "model": "patterned",
+      "steps": [
+        {
+          "part": "ST_Node0",
+          "kind": "trace",
+          "text": "Trace three connected pattern contacts.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node1",
+          "kind": "trace",
+          "text": "Trace three connected pattern contacts.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node2",
+          "kind": "trace",
+          "text": "Trace three connected pattern contacts.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-005": {
+      "profile": "pattern-lattice",
+      "action": "COMPLETE THE SEQUENCE",
+      "model": "patterned",
+      "steps": [
+        {
+          "part": "ST_Node0",
+          "kind": "trace",
+          "text": "Complete the full etched sequence.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node1",
+          "kind": "trace",
+          "text": "Complete the full etched sequence.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node2",
+          "kind": "trace",
+          "text": "Complete the full etched sequence.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node3",
+          "kind": "trace",
+          "text": "Complete the full etched sequence.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node4",
+          "kind": "trace",
+          "text": "Complete the full etched sequence.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-006": {
+      "profile": "golden-ratio",
+      "action": "OFFER TWO PATTERNS",
+      "model": "patterned",
+      "steps": [
+        {
+          "part": "ST_Node0",
+          "kind": "trace",
+          "text": "Offer the first sequence.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node1",
+          "kind": "trace",
+          "text": "Offer the first sequence.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node2",
+          "kind": "trace",
+          "text": "Offer the first sequence.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node4",
+          "kind": "trace",
+          "text": "Offer the second sequence in the opposite direction.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node3",
+          "kind": "trace",
+          "text": "Offer the second sequence in the opposite direction.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Node2",
+          "kind": "trace",
+          "text": "Offer the second sequence in the opposite direction.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-007": {
+      "profile": "angle-response",
+      "action": "CHANGE VIEWING ANGLE",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Slide the observer carriage to another viewing angle.",
+          "direction": [
+            1.44,
+            0,
+            0
+          ],
+          "delta": [
+            1.44,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "ST_Record",
+          "kind": "tap",
+          "text": "Press the independent optical witness.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-008": {
+      "profile": "reflected-angle",
+      "action": "CHANGE YOUR POSITION",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Move the observer to the far viewing position.",
+          "direction": [
+            1.44,
+            0,
+            0
+          ],
+          "delta": [
+            1.44,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "ST_Record",
+          "kind": "tap",
+          "text": "Test the distance without altering the source.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-009": {
+      "profile": "folded-plane",
+      "action": "TURN THE PRISM",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Turn the faceted prism to a new orientation.",
+          "direction": [
+            0.7,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 1.1
+        },
+        {
+          "part": "ST_Record",
+          "kind": "tap",
+          "text": "Test the refracted light.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-016": {
+      "profile": "future-glint",
+      "action": "HOLD OUT A PRISM",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Bring the prism forward on its rail.",
+          "direction": [
+            0.72,
+            0,
+            0
+          ],
+          "delta": [
+            0.72,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "ST_Record",
+          "kind": "hold",
+          "text": "Hold it out and observe the response.",
+          "pose": "press",
+          "duration": 1.1
+        }
+      ]
+    },
+    "AWE-017": {
+      "profile": "ahead-of-light",
+      "action": "TURN THE PRISM SLOWLY",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Turn the prism slowly to face the other side.",
+          "direction": [
+            0.7,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 1.3
+        },
+        {
+          "part": "ST_Record",
+          "kind": "hold",
+          "text": "Keep the prism still for the observation.",
+          "pose": "press",
+          "duration": 1.2
+        }
+      ]
+    },
+    "AWE-018": {
+      "profile": "two-light-instants",
+      "action": "PAUSE THE REFLECTION",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Reflect",
+          "kind": "drag",
+          "text": "Turn the reflector until it faces the witness.",
+          "direction": [
+            0.65,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 1.0
+        },
+        {
+          "part": "ST_Record",
+          "kind": "hold",
+          "text": "Pause the reflection here.",
+          "pose": "press",
+          "duration": 1.5
+        }
+      ]
+    },
+    "AWE-084": {
+      "profile": "hollow-flame-study",
+      "action": "OFFER A SECOND REFLECTION",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Reflect",
+          "kind": "drag",
+          "text": "Rotate the first reflector toward the second view.",
+          "direction": [
+            0.7,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 1.05
+        },
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Move the second reflector into view.",
+          "direction": [
+            1.44,
+            0,
+            0
+          ],
+          "delta": [
+            1.44,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "ST_Record",
+          "kind": "tap",
+          "text": "Compare the two readings.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-109": {
+      "profile": "oblique-reflection",
+      "action": "LOOK FROM THE SIDE",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Move the observer to the side of the prism.",
+          "direction": [
+            1.44,
+            0,
+            0
+          ],
+          "delta": [
+            1.44,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "ST_Record",
+          "kind": "tap",
+          "text": "Record the side angle.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-110": {
+      "profile": "convergent-angle",
+      "action": "CHANGE THE VIEWING ANGLE",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Reflect",
+          "kind": "drag",
+          "text": "Rotate the physical reflector.",
+          "direction": [
+            0.65,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 1.2
+        },
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Observe from the other position.",
+          "direction": [
+            1.44,
+            0,
+            0
+          ],
+          "delta": [
+            1.44,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "ST_Record",
+          "kind": "tap",
+          "text": "Compare the reflected and independent source.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-055": {
+      "profile": "contradictory-reflection-study",
+      "action": "OFFER TWO DIFFERENT REFLECTIONS",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Reflect",
+          "kind": "drag",
+          "text": "Rotate the first reflection away from the original angle.",
+          "direction": [
+            0.65,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 0.9
+        },
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Move the other reflection to a separate angle.",
+          "direction": [
+            0.72,
+            0,
+            0
+          ],
+          "delta": [
+            0.72,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "ST_Record",
+          "kind": "tap",
+          "text": "Offer both different reflections.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-056": {
+      "profile": "erratick-surface-study",
+      "action": "OFFER TWO INCOMPATIBLE SURFACES",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Reflect",
+          "kind": "drag",
+          "text": "Turn the first surface away from the second.",
+          "direction": [
+            0.7,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": -1.3
+        },
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Move the prism to the incompatible position.",
+          "direction": [
+            1.44,
+            0,
+            0
+          ],
+          "delta": [
+            1.44,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "ST_Record",
+          "kind": "tap",
+          "text": "Keep both incompatible surfaces in view.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-057": {
+      "profile": "contradict-mutual-condition-study",
+      "action": "LEAVE BOTH CONDITIONS IN PLACE",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Reflect",
+          "kind": "drag",
+          "text": "Hold the first reflection at one angle.",
+          "direction": [
+            0.65,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 0.9
+        },
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Retain the second independent viewing position.",
+          "direction": [
+            1.44,
+            0,
+            0
+          ],
+          "delta": [
+            1.44,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "ST_Record",
+          "kind": "hold",
+          "text": "Leave both conditions in place.",
+          "pose": "press",
+          "duration": 1.5
+        }
+      ]
+    },
+    "AWE-028": {
+      "profile": "calm-shadow",
+      "action": "WAIT IN SOFT LIGHT",
+      "model": "light",
+      "steps": [
+        {
+          "part": "SP_Dimmer",
+          "kind": "drag",
+          "text": "Rotate the dimmer to a soft light.",
+          "direction": [
+            0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 1.1
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "hold",
+          "text": "Wait in the soft pool of light.",
+          "pose": "press",
+          "duration": 1.7
+        }
+      ]
+    },
+    "AWE-029": {
+      "profile": "shadow-distance",
+      "action": "STEP BACK",
+      "model": "light",
+      "steps": [
+        {
+          "part": "SP_Reflect",
+          "kind": "drag",
+          "text": "Draw the observation mirror back from the resting specimen.",
+          "direction": [
+            0,
+            0,
+            0.6
+          ],
+          "delta": [
+            0,
+            0,
+            0.6
+          ]
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "hold",
+          "text": "Let the specimen approach at its own pace.",
+          "pose": "press",
+          "duration": 1.4
+        }
+      ]
+    },
+    "AWE-030": {
+      "profile": "night-memory",
+      "action": "LOWER THE LIGHT",
+      "model": "light",
+      "steps": [
+        {
+          "part": "SP_Lamp",
+          "kind": "drag",
+          "text": "Lower the lamp head toward the floor.",
+          "direction": [
+            0,
+            0,
+            0.6
+          ],
+          "rotation_axis": "x",
+          "angle": 0.85
+        }
+      ]
+    },
+    "AWE-035": {
+      "profile": "reverie-thread-study",
+      "action": "REDUCE THE LIGHT",
+      "model": "light",
+      "steps": [
+        {
+          "part": "SP_Dimmer",
+          "kind": "drag",
+          "text": "Rotate the dimmer, reducing the light.",
+          "direction": [
+            0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 1.2
+        }
+      ]
+    },
+    "AWE-083": {
+      "profile": "inverse-flame-study",
+      "action": "DIM THE INDEPENDENT LAMP",
+      "model": "light",
+      "steps": [
+        {
+          "part": "SP_Dimmer",
+          "kind": "drag",
+          "text": "Dim the independently powered lamp.",
+          "direction": [
+            0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 1.1
+        }
+      ]
+    },
+    "AWE-085": {
+      "profile": "passage-response",
+      "action": "HOLD THE LIGHT STILL",
+      "model": "light",
+      "steps": [
+        {
+          "part": "SP_Lamp",
+          "kind": "drag",
+          "text": "Aim the lamp into a stable position.",
+          "direction": [
+            0,
+            0,
+            0.6
+          ],
+          "rotation_axis": "x",
+          "angle": 0.6
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "hold",
+          "text": "Hold the light still.",
+          "pose": "press",
+          "duration": 1.7
+        }
+      ]
+    },
+    "AWE-093": {
+      "profile": "shadow-boundary",
+      "action": "LOWER THE LAMP",
+      "model": "light",
+      "steps": [
+        {
+          "part": "SP_Lamp",
+          "kind": "drag",
+          "text": "Lower the independent lamp head.",
+          "direction": [
+            0,
+            0,
+            0.6
+          ],
+          "rotation_axis": "x",
+          "angle": 0.85
+        }
+      ]
+    },
+    "AWE-094": {
+      "profile": "shadow-restoration",
+      "action": "RESTORE THE LAMP",
+      "model": "light",
+      "steps": [
+        {
+          "part": "SP_Dimmer",
+          "kind": "drag",
+          "text": "Turn the dimmer back to its bright witness.",
+          "direction": [
+            0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": -1.3
+        }
+      ]
+    },
+    "AWE-036": {
+      "profile": "lucid-bloom-study",
+      "action": "OBSERVE THE DREAM CHAMBER",
+      "model": "light",
+      "steps": [
+        {
+          "part": "SP_Dimmer",
+          "kind": "drag",
+          "text": "Reduce the chamber lamp to a faint witness.",
+          "direction": [
+            0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 0.8
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "hold",
+          "text": "Observe the dream chamber without disturbing it.",
+          "pose": "press",
+          "duration": 1.8
+        }
+      ]
+    },
+    "AWE-022": {
+      "profile": "frame-relation",
+      "action": "OBSERVE THE FRAME",
+      "model": "frame",
+      "steps": [
+        {
+          "part": "SP_FrameA",
+          "kind": "drag",
+          "text": "Turn the empty frame toward your position.",
+          "direction": [
+            0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 0.85
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "hold",
+          "text": "Observe alignment with the frame itself.",
+          "pose": "press",
+          "duration": 1.1
+        }
+      ]
+    },
+    "AWE-023": {
+      "profile": "hinge-angle",
+      "action": "ALIGN TWO FRAMES",
+      "model": "frame",
+      "steps": [
+        {
+          "part": "SP_FrameA",
+          "kind": "drag",
+          "text": "Align the first aperture.",
+          "direction": [
+            0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 0.8
+        },
+        {
+          "part": "SP_FrameB",
+          "kind": "drag",
+          "text": "Align the other aperture independently.",
+          "direction": [
+            -0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": -0.8
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "tap",
+          "text": "Compare both aligned frames.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-024": {
+      "profile": "nested-route",
+      "action": "REVERSE THE TWO FRAMES",
+      "model": "frame",
+      "steps": [
+        {
+          "part": "SP_FrameA",
+          "kind": "drag",
+          "text": "Reverse the first frame.",
+          "direction": [
+            0.75,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 3.14159
+        },
+        {
+          "part": "SP_FrameB",
+          "kind": "drag",
+          "text": "Reverse the second frame.",
+          "direction": [
+            -0.75,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": -3.14159
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "tap",
+          "text": "Observe the reversed pair.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-086": {
+      "profile": "light-threshold",
+      "action": "PLACE AN EMPTY FRAME",
+      "model": "frame",
+      "steps": [
+        {
+          "part": "SP_FrameA",
+          "kind": "drag",
+          "text": "Place the empty frame into its open witness seat.",
+          "direction": [
+            0,
+            0,
+            0.52
+          ],
+          "delta": [
+            0,
+            0,
+            0.52
+          ]
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "tap",
+          "text": "Observe the empty frame.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-101": {
+      "profile": "intent-door",
+      "action": "WRITE AN INTENDED DESTINATION",
+      "model": "frame",
+      "steps": [
+        {
+          "part": "SP_MarkA",
+          "kind": "drag",
+          "text": "Slide the destination inscription into the first address seat.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "delta": [
+            0,
+            0,
+            0.55
+          ]
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "tap",
+          "text": "Preserve the intended destination.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-102": {
+      "profile": "two-departures",
+      "action": "MARK TWO RETURN POINTS",
+      "model": "frame",
+      "steps": [
+        {
+          "part": "SP_MarkA",
+          "kind": "drag",
+          "text": "Place the first return mark in its own seat.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "delta": [
+            0,
+            0,
+            0.55
+          ]
+        },
+        {
+          "part": "SP_MarkB",
+          "kind": "drag",
+          "text": "Place the second return mark independently.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "delta": [
+            0,
+            0,
+            0.55
+          ]
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "tap",
+          "text": "Record both return points.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-125": {
+      "profile": "unoccupied-space",
+      "action": "LEAVE AN EMPTY CHAIR",
+      "model": "frame",
+      "steps": [
+        {
+          "part": "SP_Chair",
+          "kind": "drag",
+          "text": "Place the vacant chair in the open witness position.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "delta": [
+            0,
+            0,
+            0.55
+          ]
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "hold",
+          "text": "Leave the seat empty and watch the response.",
+          "pose": "press",
+          "duration": 1.6
+        }
+      ]
+    },
+    "AWE-129": {
+      "profile": "room-scale",
+      "action": "HOLD THE DOORFRAME STILL",
+      "model": "frame",
+      "steps": [
+        {
+          "part": "SP_FrameA",
+          "kind": "drag",
+          "text": "Set the doorframe at its open, independent angle.",
+          "direction": [
+            0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 0.75
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "hold",
+          "text": "Hold the doorframe in that position.",
+          "pose": "press",
+          "duration": 1.6
+        }
+      ]
+    },
+    "AWE-013": {
+      "profile": "colony-response",
+      "action": "TAP THE SOIL",
+      "model": "nature",
+      "steps": [
+        {
+          "part": "SP_Soil",
+          "kind": "tap",
+          "text": "Tap the soft soil pad, not the creature.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-014": {
+      "profile": "network-response",
+      "action": "PLACE A DRY LEAF",
+      "model": "nature",
+      "steps": [
+        {
+          "part": "SP_Leaf",
+          "kind": "drag",
+          "text": "Place the dry leaf on the soil rest.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "delta": [
+            0,
+            0,
+            0.55
+          ]
+        }
+      ]
+    },
+    "AWE-015": {
+      "profile": "branch-harmony",
+      "action": "TRACE TWO BRANCHES",
+      "model": "nature",
+      "steps": [
+        {
+          "part": "SP_BranchA",
+          "kind": "trace",
+          "text": "Trace each branching twig from one tip to the other.",
+          "pose": "press"
+        },
+        {
+          "part": "SP_BranchB",
+          "kind": "trace",
+          "text": "Trace each branching twig from one tip to the other.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-034": {
+      "profile": "closed-bud-study",
+      "action": "WAIT BESIDE THE CLOSED BUD",
+      "model": "nature",
+      "steps": [
+        {
+          "part": "SP_Bud",
+          "kind": "hold",
+          "text": "Rest beside the closed bud until its own movement settles.",
+          "pose": "none",
+          "duration": 1.9
+        }
+      ]
+    },
+    "AWE-043": {
+      "profile": "wait-for-print",
+      "action": "WAIT BESIDE THE FIRST TRACK",
+      "model": "nature",
+      "steps": [
+        {
+          "part": "SP_PrintA",
+          "kind": "hold",
+          "text": "Wait beside the first footprint witness.",
+          "pose": "none",
+          "duration": 1.7
+        }
+      ]
+    },
+    "AWE-044": {
+      "profile": "trace-double-step",
+      "action": "TRACE THE TWO FOOTPRINTS",
+      "model": "nature",
+      "steps": [
+        {
+          "part": "SP_PrintA",
+          "kind": "trace",
+          "text": "Trace the two separate footprints.",
+          "pose": "press"
+        },
+        {
+          "part": "SP_PrintB",
+          "kind": "trace",
+          "text": "Trace the two separate footprints.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-045": {
+      "profile": "cryptodon-route-study",
+      "action": "LEAVE THE TRACK UNBLOCKED",
+      "model": "nature",
+      "steps": [
+        {
+          "part": "SP_TrackBar",
+          "kind": "drag",
+          "text": "Move the track marker away so the route is unobstructed.",
+          "direction": [
+            0.7,
+            0,
+            0
+          ],
+          "delta": [
+            0.7,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "SP_PrintB",
+          "kind": "hold",
+          "text": "Leave the track open.",
+          "pose": "none",
+          "duration": 1.1
+        }
+      ]
+    },
+    "AWE-031": {
+      "profile": "place-weight-study",
+      "action": "PLACE TWO EQUAL WEIGHTS",
+      "model": "weights",
+      "steps": [
+        {
+          "part": "SP_WeightA",
+          "kind": "drag",
+          "text": "Place the first equal weight in the left pan.",
+          "direction": [
+            0,
+            0,
+            -0.55
+          ],
+          "delta": [
+            0,
+            0.18,
+            -0.55
+          ]
+        },
+        {
+          "part": "SP_WeightB",
+          "kind": "drag",
+          "text": "Place the equal weight in the right pan.",
+          "direction": [
+            0,
+            0,
+            -0.55
+          ],
+          "delta": [
+            0,
+            0.18,
+            -0.55
+          ]
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "hold",
+          "text": "Observe both weights in equilibrium.",
+          "pose": "press",
+          "duration": 1.1
+        }
+      ]
+    },
+    "AWE-032": {
+      "profile": "align-orbit-study",
+      "action": "ALIGN THE COUNTERWEIGHT",
+      "model": "weights",
+      "steps": [
+        {
+          "part": "SP_Counter",
+          "kind": "drag",
+          "text": "Slide the counterweight along the beam into balance.",
+          "direction": [
+            0.72,
+            0,
+            0
+          ],
+          "delta": [
+            0.72,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "hold",
+          "text": "Watch the beam settle.",
+          "pose": "press",
+          "duration": 1.2
+        }
+      ]
+    },
+    "AWE-033": {
+      "profile": "massif-equilibrium-study",
+      "action": "MOVE THE ANCHOR WEIGHT",
+      "model": "weights",
+      "steps": [
+        {
+          "part": "SP_Anchor",
+          "kind": "drag",
+          "text": "Move the anchor weight to the marked stop.",
+          "direction": [
+            0.72,
+            0,
+            0
+          ],
+          "delta": [
+            0.72,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "tap",
+          "text": "Observe the maintained anchor relation.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-010": {
+      "profile": "contour-response",
+      "action": "DRAW AN OPEN LINE",
+      "model": "paper",
+      "steps": [
+        {
+          "part": "SP_Trace0",
+          "kind": "trace",
+          "text": "Draw the open line with the actual stylus.",
+          "pose": "press"
+        },
+        {
+          "part": "SP_Trace1",
+          "kind": "trace",
+          "text": "Draw the open line with the actual stylus.",
+          "pose": "press"
+        },
+        {
+          "part": "SP_Trace2",
+          "kind": "trace",
+          "text": "Draw the open line with the actual stylus.",
+          "pose": "press"
+        }
+      ]
+    },
+    "AWE-011": {
+      "profile": "retained-contour",
+      "action": "OFFER TWO SKETCHES",
+      "model": "paper",
+      "steps": [
+        {
+          "part": "SP_PaperA",
+          "kind": "drag",
+          "text": "Bring the first sketch onto the open folio.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "delta": [
+            0,
+            0,
+            0.55
+          ]
+        },
+        {
+          "part": "SP_PaperB",
+          "kind": "drag",
+          "text": "Bring the second sketch beside the first.",
+          "direction": [
+            0,
+            0,
+            0.55
+          ],
+          "delta": [
+            0,
+            0,
+            0.55
+          ]
+        }
+      ]
+    },
+    "AWE-012": {
+      "profile": "old-lines",
+      "action": "LIFT THE TOP SHEET",
+      "model": "paper",
+      "steps": [
+        {
+          "part": "SP_PaperTop",
+          "kind": "drag",
+          "text": "Lift the top sheet of the folio.",
+          "direction": [
+            0,
+            0,
+            0.52
+          ],
+          "rotation_axis": "x",
+          "angle": -1.2
+        }
+      ]
+    }
+  }
+}
