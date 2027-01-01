@@ -117,6 +117,9 @@ func run():
  ck(go(other,Vector2i(points[0].x,points[0].y)),"actual path to Hingelet")
  m.load_map();m.handle(other.interact("wild101"));await process_frame
  await press(m,"BEGIN RITUAL")
+ # Explicitly exercise the retained direct-input accessibility path; the default physical mechanism has its own native tests.
+ if not m.ritual_direct_controls:
+  m.layer.get_node("RitualInputMode").pressed.emit();await process_frame
  other.save_case("user://151-hingelet-instrument.json")
  n=m.layer.get_node_or_null("PhysicalRelationField")
  if n==null:ck(false,"field relation diagram exists");quit(1);return

@@ -1,11 +1,21 @@
 extends Node2D
 # Subtle diegetic phone response, driven by observed canonical evidence.
 var time=0.0
+var reduced=false
+func _ready():
+	visibility_changed.connect(sync)
+	sync()
+func set_reduced(value:bool):
+	reduced=value
+	sync()
+func sync():
+	set_process(is_visible_in_tree() and not reduced)
+	queue_redraw()
 func _process(delta:float):
-	if not visible:return
+	if not is_visible_in_tree() or reduced:return
 	time+=delta;queue_redraw()
 func _draw():
-	var phase=fmod(time,2.5)
+	var phase=.46 if reduced else fmod(time,2.5)
 	if phase>1.35:return
 	for i in range(3):
 		var p=clampf((phase-i*.19)/.85,0.0,1.0)

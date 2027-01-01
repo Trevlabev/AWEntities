@@ -108,10 +108,10 @@ static func pages(state,event:Dictionary)->Array:
   if event.id=="INT-13" and who=="Vale" and text.begins_with("That is the receiver"):
    output.append({"speaker":"FIELD RECORD","role":"","text":"The receiver stands unplugged in the Operations hall. Beyond the glass, a plated outline resolves inside the rain.","crisis_sequence":"relay_return","music_cue":"vestigia_crisis"})
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"There! That outline again. In the first recording it was on the other side of the window. Now the whole station is standing behind our desks. Mercer, we've got to stop assuming a closed door keeps us safe."})
-   output.append({"speaker":"FIELD RECORD","role":"","text":"A reconstructed image from the gorge retains a second outline. Several humanoid impressions move together. The original recording is inconclusive.","crisis_sequence":"choral_trace","music_cue":"vestigia_crisis"})
+   output.append({"speaker":"FIELD RECORD","role":"","text":"The reconstructed receiver trace contains three different outlines: a ring of figures, an empty silhouette, and a pair suspended over a threshold. The recording does not establish their identities.","crisis_sequence":"choral_trace","music_cue":"vestigia_crisis"})
   if event.id=="INT-10" and who=="June":
-   output.append({"speaker":"FIELD RECORD","role":"","text":"The emergency optical relay briefly captures an immense articulated form inside the overlapping geometry.","crisis_sequence":"primordial_hint","music_cue":"vestigia_crisis"})
-   output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"That wasn't part of the building. Did you see the plates turn? Freeze the frame. I need the separate camera recording, not the one from the terminal."})
+   output.append({"speaker":"FIELD RECORD","role":"","text":"The same fault appears on county cameras and in the Directorate. Then the emergency relay registers an immense moving form behind both buildings.","crisis_sequence":"primordial_hint","music_cue":"vestigia_crisis"})
+   output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"That was on both cameras! Did you see the plates turn? The buildings moved when it moved. Oh, this is awful. I need the original recordings, not the terminal reconstruction. Mercer, keep everyone away from that glass."})
    output.append({"speaker":"FIELD RECORD","role":"","text":"The independent recording resolves a fixed foreground and two distant architectural boundaries folding toward agreement. Their scale cannot be established.","crisis_sequence":"archival_alignment","music_cue":"wv6_architecture_existence"})
 
  return output

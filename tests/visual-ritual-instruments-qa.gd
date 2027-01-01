@@ -38,7 +38,7 @@ func run():
  var s=State.new();ck(s.load_case("user://right-of-return-full.json"),"earned native case")
  s.set_ecology_enabled(false)
  var m=load("res://scenes/Main.tscn").instantiate();root.add_child(m);await process_frame
- m.state=s;m.start_case();m.reduced_scene_motion=true
+ m.state=s;m.start_case();m.reduced_scene_motion=false
  ck(visit(s,"lab") and visit(s,"orientation") and look(s,"call"),"native return to telephone")
  s.save_case("user://151-phone-instrument.json");m.load_map();m.show_artifact_ritual("phone");await process_frame
  var n=m.layer.get_node_or_null("RelationInstrument")
@@ -49,6 +49,9 @@ func run():
  await drag(n,Vector2(160,43),Vector2(370,43))
  await drag(n,Vector2(160,69),Vector2(265,69))
  ck(n.draft==[1,3,2],"dragging signal endpoints builds cadence")
+ ck(n.visual_values[2]<2.0,"phone physical slider animates toward its draft")
+ await create_timer(.65).timeout
+ ck(is_equal_approx(n.visual_values[2],2.0),"phone visual slider seats at selected gap")
  ck(s.g==snap,"preview does not mutate durable state")
  await press(m,"TEST AND ATTEST")
  ck(s.g.rituals.get("phone",{}).get("bound",false),"native phone relation established")
@@ -60,6 +63,9 @@ func run():
  await drag(n,Vector2(247,42),Vector2(208,42))
  await drag(n,Vector2(96,67),Vector2(216,67))
  ck(n.draft==[2,-3,3],"drag timing cards to visually align shared events")
+ ck(n.visual_values[2]<3.0,"physical measurement gauge animates")
+ await create_timer(.65).timeout
+ ck(is_equal_approx(n.visual_values[2],3.0),"measurement gauge settles at selected interval")
  await press(m,"TEST AND ATTEST")
  ck(s.g.rituals.get("clock",{}).get("bound",false),"native clock relation established")
  m.close_panel()
@@ -77,6 +83,8 @@ func run():
  await drag(n,Vector2(79,59),Vector2(209,59))
  await drag(n,Vector2(339,75),Vector2(209,75))
  ck(n.draft==["staff","staff"],"drag independent endpoint pins to physical staff hatch")
+ await create_timer(.65).timeout
+ ck(is_equal_approx(n.visual_values[0],1.0) and is_equal_approx(n.visual_values[1],1.0),"two physical record markers reach staff hatch")
  await press(m,"TEST AND ATTEST")
  ck(s.g.rituals.get("key",{}).get("bound",false),"native key relation established")
  m.close_panel()
@@ -88,6 +96,7 @@ func run():
  m.load_map();m.handle(other.interact("wild101"));await process_frame
  await press(m,"BEGIN RITUAL")
  other.save_case("user://151-hingelet-instrument.json")
+ await press(m,"DIRECT INPUT")
  n=m.layer.get_node_or_null("PhysicalRelationField")
  if n==null:ck(false,"field relation diagram exists");quit(1);return
  await drag(n,n.NODES.witness,n.NODES.witness)

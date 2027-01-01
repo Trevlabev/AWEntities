@@ -226,6 +226,8 @@ var dialogue_text:Label
 var dialogue_reveal:Tween
 var text_speed="Normal"
 var reduced_scene_motion=false
+# Transient alternative controls for the direct exposure workbench.
+var ritual_direct_controls=false
 var controller_mode:String="Automatic"
 var controller_profile:String="Standard"
 var deck_fullscreen:bool=true
@@ -1015,7 +1017,7 @@ func load_map():
 		var attendance=preload("res://scripts/AttendanceCaseField.gd").new();attendance.name="AttendanceCaseField";objects.add_child(attendance);attendance.configure(state,objects,reduced_scene_motion)
 		var phone=objects.get_node_or_null("Point_call")
 		if is_instance_valid(phone):
-			var signal_display=TelephoneSignal.new();signal_display.name="AttendancePhoneSignal";signal_display.position=phone.position+Vector2(0,-16);signal_display.visible=(state.flag("orientation") or state.g.orientationEvent.stage in ["breach","choice"]) and not state.g.observations.has("call");objects.add_child(signal_display)
+			var signal_display=TelephoneSignal.new();signal_display.name="AttendancePhoneSignal";signal_display.position=phone.position+Vector2(0,-16);signal_display.visible=(state.flag("orientation") or state.g.orientationEvent.stage in ["breach","choice"]) and not state.g.observations.has("call");objects.add_child(signal_display);signal_display.set_reduced(reduced_scene_motion)
 		var target=ObjectiveSignal.new();target.name="OrientationTargetSignal";target.visible=false;target.z_index=8;objects.add_child(target)
 	player=Sprite2D.new();player.name="Recruit";player.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;objects.add_child(player);player.position=foot(state.position());set_player_frame(0)
 	partner=Sprite2D.new();partner.name="Partner";partner.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;objects.add_child(partner);partner.position=player.position+Vector2(-12,3);set_partner()
@@ -3144,6 +3146,9 @@ func finish_liminal_event(event:String):
 		if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),{"mara":"ALL THREE ARE SAFE","lens":"TRACE VERIFIED","lost":"INVENTORY CORRECTED"}[event])
 		if event=="lost":await show_lost_property_choice_reveal()
 		return
+	if event=="debrief" and state.causal_return():
+		# The printer is a diegetic next objective, not another chapter confirmation menu.
+		show_pages([{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"That’s everything I need. Go get some rest."},{"speaker":"RHEA","role":"rhea","expression":"concern","text":"Hang on. The printer just started again. Is that your name on the return entry?"}],close_panel);return
 	var titles={"hook":"CHAPTER II / GEOMETRY WITHOUT MATTER","astral_return":"INTERLUDE / THE RETURN SWITCH" if state.causal_return() else "CHAPTER III / THE LAST DEPARTURE","debrief":"EPISODE ZERO / THE RETURN"}
 	var body={"hook":"Case 00-13 is filed. The surviving pulse leads to Bureau Expeditions, north of Operations.","astral_return":"Examine the switch at the bench and test the lamp." if state.causal_return() else "The 11:17 ticket supplies an address. The Dark Place array is ready.","debrief":"June is home. The guests are safe. Inspect the case board for the unexpected return entry." if state.causal_return() else "June is home. The guests are safe. The source of the signal remains unknown."}
 	show_panel(titles[event],body[event],[["CONTINUE",close_panel]],"return-switch" if event=="astral_return" and state.causal_return() else "realm-ticket" if event!="debrief" else "map-june")
@@ -3161,7 +3166,7 @@ func transition_return_scene(title_text:String,r:Dictionary,curtain_color:Color,
 	if arrival=="dark" and shown_map=="lab" and not reduced_scene_motion:
 		threshold_view=Manifestation.portal_card(screen,Vector2(87,0),Vector2(306,288),false)
 		if is_instance_valid(threshold_view):await get_tree().create_timer(.90).timeout
-	if not arrival.is_empty():
+	if not arrival.is_empty() and arrival!="home":
 		# Refresh against the already saved destination for its real cue;
 		# the supplied film contains no fixed protagonist or invented outcome.
 		refresh_music()
@@ -3172,6 +3177,9 @@ func transition_return_scene(title_text:String,r:Dictionary,curtain_color:Color,
 	if not reduced_scene_motion:
 		var fade=Parallax.doorway(curtain,false);await fade.finished
 	curtain.queue_free();busy=false;field_transitioning=false
+	if arrival=="home":
+		request_narrative_music("vestigia_june")
+		show_pages(r.pages,complete_home_arrival);return
 	var arrival_line="The radio is gone. Under your boots, the stone is still moving." if arrival=="astral" else "The lamp goes dark. Somewhere ahead, a station bell rings." if arrival=="dark" else "The familiar laboratory lights return. Someone is waiting at the bench." if state.g.map=="lab" else "The passage settles. You know the way from here."
 	show_panel(title_text,arrival_line,[["CONTINUE",func():handle(r)]],"return-switch" if state.g.returnSpine.returned else "liminal-fold")
 func show_carrier_field(feedback:String=""):
@@ -3281,7 +3289,16 @@ func commit_return_transition(method:String):
 	var r=state.return_from_heart() if method=="heart" else state.leave_dark_with_june()
 	if not r.get("ok",false):return
 	if not state.save_case():state.g=snapshot;show_panel("RECORD NOT SAVED","The transition was not committed.",[["RETURN",close_panel]]);return
-	close_panel();transition_return_scene("THE DIRECTORATE / RECOVERY" if method=="heart" else "THE DIRECTORATE / REUNION",r,Color("#151c20"))
+	close_panel();transition_return_scene("THE DIRECTORATE / RECOVERY" if method=="heart" else "THE DIRECTORATE / REUNION",r,Color("#151c20"),"home" if method!="heart" else "")
+func complete_home_arrival():
+	# The native reunion remains the authoritative interaction; this only stages it.
+	if state.flag("darkReunited"):close_panel();return
+	var snapshot=state.g.duplicate(true);var reunion=state.interact("return-june")
+	if reunion.is_empty():close_panel();return
+	if not state.save_case():
+		state.g=snapshot;show_panel("REUNION NOT SAVED","June is safe. Speak to her beside the desk to retry the reunion.",[["RETURN",close_panel]]);return
+	refresh_hud(false)
+	show_pages(reunion.pages,close_panel)
 func show_liminal_radio_board(r:Dictionary):
 	refresh_field_objects()
 	var choices=[["OPEN CASE BOARD",func():show_case_theory(str(r.theory))]]
@@ -4088,7 +4105,13 @@ func apply_scene_beat(p:Dictionary):
 	if not is_instance_valid(scene_director):
 		scene_director=SceneDirector.new();world.add_child(scene_director);scene_director.configure(camera,world.get_node("Objects"),reduced_scene_motion)
 	scene_director.play(str(p.sceneAction))
-	if str(p.sceneAction)=="phone_ring" and str(p.role)=="phone":play_binding_feedback("phone-ring")
+	if str(p.sceneAction)=="phone_ring" and str(p.role)=="phone":
+		play_binding_feedback("phone-ring")
+		# Only the authored live telephone beat gets a carrier waveform.
+		# Filed evidence and later scene visits never replay a false call.
+		var phone=world.get_node_or_null("Objects/Point_call") as Node2D
+		if is_instance_valid(phone) and not reduced_scene_motion and phone.is_visible_in_tree():
+			coherence_cue(world,"phone",world.to_local(phone.global_position)+Vector2(0,-24),.72,36.0,.42)
 func show_manifestation_reading(key:String):
 	var title_text=""
 	var line1=""
@@ -4570,6 +4593,8 @@ func toggle_field_motion():
 		if clock:clock.set_reduced(reduced_scene_motion)
 		var attendance=world.get_node_or_null("Objects/AttendanceCaseField")
 		if attendance:attendance.set_reduced(reduced_scene_motion)
+		var phone=world.get_node_or_null("Objects/AttendancePhoneSignal")
+		if phone:phone.set_reduced(reduced_scene_motion)
 		for sprite in world.find_children("*","Sprite2D",true,false):
 			if sprite.has_meta("KinesisProp"):
 				for child in sprite.get_children():
@@ -5803,6 +5828,7 @@ func actor_gesture(view:TextureRect,kind:String,direction:float):
 		view.texture=original_texture;configure_creature_pose(view,original_id);view.remove_meta("AuthoredBattlePose")
 	view.position=home;set_creature_drive(view,0.0,direction)
 func begin_direct_exposure(site:String):
+	ritual_direct_controls=false
 	var snapshot=state.g.duplicate(true)
 	if not state.start_direct_exposure(site).get("ok",false):return
 	if not state.save_case():
@@ -5887,19 +5913,47 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 			var reaction=recruit.create_tween();reaction.tween_property(recruit,"modulate",Color("#efc9c1") if "psychic" in str(d.feedback) else Color("#e6c4a8"),.09);reaction.tween_property(recruit,"modulate",Color.WHITE,.24)
 	# Spatial instrument lives in the negative space between the actors. Drag
 	# relation lines or touch a witness; focused native actions remain available.
-	if State.DirectExposure.uses_relation(str(d.get("mode",""))) and not address_selecting:
-		var field=preload("res://scripts/RitualField.gd").new()
-		field.name="PhysicalRelationField";field.configure(d)
-		field.position=Vector2(171,58);field.size=Vector2(134,114);layer.add_child(field)
-		field.operated.connect(func(command):commit_direct_exposure(command))
-	rect(layer,Vector2(8,171),Vector2(464,112),Color("#101419fc"))
+	var workbench:Control=null
+	var switch_closeup=false
+	if not address_selecting:
+		if ritual_direct_controls:
+			if State.DirectExposure.uses_relation(str(d.get("mode",""))):
+				var field=preload("res://scripts/RitualField.gd").new()
+				field.name="PhysicalRelationField";field.configure(d)
+				field.position=Vector2(171,58);field.size=Vector2(134,114);layer.add_child(field)
+				field.operated.connect(func(command):commit_direct_exposure(command))
+		else:
+			var switch_workbench=preload("res://scripts/ReturnSwitchWorkbench.gd")
+			switch_closeup=bool(d.artifact) and switch_workbench.available()
+			workbench=switch_workbench.new() if switch_closeup else preload("res://scripts/RitualWorkbench.gd").new()
+			workbench.name="PhysicalRitualWorkbench";workbench.configure(d,reduced_scene_motion)
+			if switch_closeup:
+				recruit.hide();anomaly.hide()
+				var previous_socket=layer.get_node_or_null("RitualSocket")
+				if is_instance_valid(previous_socket):previous_socket.hide()
+				workbench.position=Vector2(10,58);workbench.size=Vector2(302,153)
+			else:
+				workbench.position=Vector2(171,58);workbench.size=Vector2(134,114)
+			layer.add_child(workbench)
+			workbench.operated.connect(func(command):
+				if is_instance_valid(layer) and layer.has_node("PhysicalRitualWorkbench"):commit_direct_exposure(command))
+			workbench.return_tools.connect(func():
+				var first=layer.get_node_or_null("RitualTool_observe") if State.DirectExposure.uses_relation(str(d.get("mode",""))) else layer.get_node_or_null("RitualTool_ground")
+				if is_instance_valid(first):first.grab_focus())
+	rect(layer,Vector2(8,212 if switch_closeup else 171),Vector2(464,71 if switch_closeup else 112),Color("#101419fc"))
+	if switch_closeup:rect(layer,Vector2(315,58),Vector2(153,153),Color("#192125ef"))
 	var relationship_mode=State.DirectExposure.uses_relation(str(d.get("mode","")))
 	var address_mode=d.get("mode","")==State.DirectExposure.ADDRESS_MODE
 	var witness_mode=d.get("mode","")==State.DirectExposure.WITNESS_MODE
-	layer.add_child(label("RELATION   "+str(d.step)+"/"+str(d.total)+("   /   EVIDENCE READ" if relationship_mode and d.get("evidence",false) else "" if relationship_mode else "   /   NEXT: "+str(d.next).to_upper()),Vector2(15,175),Vector2(238,15),11,GOLD))
-	var threat=label("INCOMING  "+str(d.hazard).to_upper()+"  "+str(d.damage),Vector2(267,175),Vector2(195,15),10,Color("#e6a17f"));threat.name="RitualThreat";layer.add_child(threat)
-	var clue=label(str(d.clue),Vector2(15,191),Vector2(450,30),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;clue.name="RitualClue";layer.add_child(clue)
-	var feedback=label(warning if not warning.is_empty() else ("Drag two field nodes to connect them. Tap WITNESS to read." if int(d.turn)==0 and relationship_mode else str(d.feedback)),Vector2(15,216),Vector2(450,13),8,Color("#b8c2cc"));feedback.name="RitualFeedback";layer.add_child(feedback)
+	layer.add_child(label("RELATION   "+str(d.step)+"/"+str(d.total)+("   /   EVIDENCE READ" if relationship_mode and d.get("evidence",false) else "" if relationship_mode else "   /   NEXT: "+str(d.next).to_upper()),Vector2(15,215 if switch_closeup else 175),Vector2(238,15),11,GOLD))
+	var threat=label(str(d.hazard).to_upper()+"  "+str(d.damage),Vector2(267,215 if switch_closeup else 175),Vector2(110,15),10,Color("#e6a17f"));threat.name="RitualThreat";layer.add_child(threat)
+	if not address_selecting:
+		var alternate=button("PHYSICAL MODE" if ritual_direct_controls else "DIRECT INPUT",Vector2(377,214 if switch_closeup else 174),Vector2(87,17),func():
+			ritual_direct_controls=not ritual_direct_controls
+			show_direct_exposure(warning,"idle",false,entity_motion))
+		alternate.name="RitualInputMode";alternate.tooltip_text="Switch between physical mechanisms and direct accessible controls. No exposure is spent.";alternate.add_theme_font_size_override("font_size",8);layer.add_child(alternate)
+	var clue=label(str(d.clue),Vector2(322,66) if switch_closeup else Vector2(15,191),Vector2(143,79) if switch_closeup else Vector2(450,30),10 if switch_closeup else 9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;clue.name="RitualClue";layer.add_child(clue)
+	var feedback=label(warning if not warning.is_empty() else ("Choose a tool; drag its handle or use arrows and confirm." if is_instance_valid(workbench) and int(d.turn)==0 else "Drag two field nodes to connect; tap WITNESS to read." if int(d.turn)==0 and relationship_mode else str(d.feedback)),Vector2(322,149) if switch_closeup else Vector2(15,216),Vector2(143,53) if switch_closeup else Vector2(450,13),8,Color("#b8c2cc"));feedback.name="RitualFeedback";feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if switch_closeup else TextServer.AUTOWRAP_OFF;layer.add_child(feedback)
 	var cmds=["inscribe","anchor","attune","seal","shield","ground","stabilize","withdraw"] if d.inscribe else ["ground","attune","anchor","seal","shield","stabilize","withdraw"]
 	if relationship_mode:cmds.insert(0,"observe")
 	if address_mode and address_selecting:cmds=["inscribe:archive","inscribe:directorate","inscribe:platform","address_back"]
@@ -5913,8 +5967,11 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 		var caption={"inscribe:archive":"ARCHIVE","inscribe:directorate":"DIRECTORATE","inscribe:platform":"PLATFORM 3","address_back":"BACK"}.get(command,command.to_upper())
 		if witness_mode:caption=witness_labels.get(command,"INTERPRET" if command=="inscribe" else caption)
 		if pocket_vacancy:caption={"shield":"PROTECT","anchor":"HOLD SPACE","attune":"INVITE","seal":"ACCEPT"}.get(command,caption)
-		var control=button(caption,Vector2(x,y),Vector2(106 if wide_selection or not relationship_mode else 85,22),func():commit_direct_exposure(command))
-		control.name="RitualAction_"+command.replace(":","_")
+		var mechanism=workbench!=null and command!="withdraw" and not address_selecting
+		var control=button(caption,Vector2(x,y),Vector2(106 if wide_selection or not relationship_mode else 85,22),func():
+			if mechanism and is_instance_valid(workbench):workbench.select_tool(command)
+			else:commit_direct_exposure(command))
+		control.name=("RitualTool_" if mechanism else "RitualAction_")+command.replace(":","_")
 		control.tooltip_text={"observe":"Read the anomaly at lower exposure; no automatic relationship.","inscribe":"Record the address on the examination socket.","ground":"Ground yourself. Reduces psychic damage; may set the first relation.","attune":"Match the return tone.","anchor":"Establish the local physical relation.","seal":"Finalize only once all earlier relations are aligned.","shield":"Brace against physical damage.","stabilize":"Recover 25 focus; the anomaly still reacts.","withdraw":"Leave safely without binding.","inscribe:archive":"Inscribe the Archive as the intended destination.","inscribe:directorate":"Inscribe the familiar Directorate view.","inscribe:platform":"Inscribe the apparition of Platform Three.","address_back":"Return to exposure actions without committing."}.get(command,"")
 		if witness_mode and command=="inscribe":control.tooltip_text="Choose what persists across the observed readings."
 		if witness_mode and witness_labels.has(command):control.tooltip_text="Attest that "+str(witness_labels[command]).to_lower()+" remains consistent across the observations."

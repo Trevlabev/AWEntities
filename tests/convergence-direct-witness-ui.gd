@@ -47,6 +47,9 @@ func run():
   ck(begin.size()==1,"actual contextual direct exposure confirmation")
   if begin.size()!=1:continue
   begin[0].pressed.emit();await process_frame
+  # Explicitly exercise the retained direct-input accessibility path; the default physical mechanism has its own native tests.
+  if not m.ritual_direct_controls:
+   m.layer.get_node("RitualInputMode").pressed.emit();await process_frame
   ck(m.layer.name=="DirectExposure" and s.direct_exposure_details().get("mode")=="relation:v4","native direct witness encounter")
   await press(m,"RitualAction_observe")
   var prior=s.g.duplicate(true)

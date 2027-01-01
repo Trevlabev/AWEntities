@@ -29,6 +29,9 @@ func run():
  ck(begin.size()==1,"actual Hingelet admission")
  if begin.size()!=1:quit(1);return
  begin[0].pressed.emit();await process_frame
+ # Explicitly exercise the retained direct-input accessibility path; the default physical mechanism has its own native tests.
+ if not m.ritual_direct_controls:
+  m.layer.get_node("RitualInputMode").pressed.emit();await process_frame
  ck(m.layer.name=="DirectExposure" and s.direct_exposure_details().mode=="relation:v3","ritual mode shown in actual scene")
  await shot("01-hingelet-ritual")
  await press(m,"observe")

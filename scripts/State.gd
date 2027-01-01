@@ -1316,7 +1316,7 @@ func liminal_chapter_details()->Dictionary:
 	if not liminal_strict():return {}
 	var r=g.liminalChapter
 	if causal_return() and g.returnSpine.ruptured:
-		if r.debrief:return {"title":"EPISODE ZERO / THE RIGHT OF RETURN","asset":"liminal-complete","body":"June is home. "+("An impossible future return entry awaits at the case board." if not g.returnSpine.future else "The original source remains unknown. Explore or rest.")}
+		if r.debrief:return {"title":"EPISODE ZERO / THE RIGHT OF RETURN","asset":"liminal-complete","body":"June is home. "+("An impossible future return entry awaits at the case board." if not g.returnSpine.future else "June is safe. Review the return record to continue when ready.")}
 		if g.returnSpine.ruptured and not g.returnSpine.returned:return {"title":"CHAPTER II / GEOMETRY WITHOUT MATTER","asset":"liminal-fold","body":room_objective()}
 		if not flag("darkAccess"):return {"title":"INTERLUDE / THE RETURN SWITCH","asset":"return-switch","body":room_objective() if g.map=="lab" else "Return to the Compatibility Lab and examine the recovered switch with Vale."}
 		return {"title":"CHAPTER III / THE LAST DEPARTURE","asset":"liminal-loop","body":room_objective()}
@@ -2085,8 +2085,9 @@ func return_switch_action(action:String)->Dictionary:
 	return {"ok":false}
 func leave_dark_with_june()->Dictionary:
 	if not causal_return() or not g.returnSpine.ruptured or g.returnSpine.dark_exit or not flag("darkFiled") or g.battle!=null or g.map!="dark_platform" or not nearby("dark-exit-note"):return {"ok":false}
-	g.returnSpine.dark_exit=true;visit("operations");g.x=11;g.y=7;g.dir="up"
-	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","expression":"relieved","music_cue":"vestigia_june","text":"We made it. That’s the Operations desk."},{"speaker":"RHEA","role":"rhea","text":"June? ... I thought I was hearing the recording again. Come here."}],"message":"June chose the exit and returned to the Directorate.","music_cue":"return"}
+	g.returnSpine.dark_exit=true;visit("operations");g.x=11;g.y=6;g.dir="up"
+	if not valid_cell(position(),map_data()):g.y=7
+	return {"ok":true,"kind":"dialogue","pages":[{"speaker":"JUNE","role":"june","expression":"relieved","music_cue":"vestigia_june","text":"Wait. That’s Operations. That’s Rhea over there. Oh, thank God."}],"message":"June chose the exit and returned to the Directorate.","music_cue":"return"}
 func realm_interaction(id:String)->Dictionary:
 	match id:
 		"astral-fold-console":
@@ -2214,8 +2215,8 @@ func room_objective()->String:
 		if g.map=="operations" and g.returnSpine.dark_exit:
 			if not flag("darkReunited"):return "Speak with June beside Rhea."
 			if not g.liminalChapter.debrief:return "Speak with Rhea for the joint debrief."
-			if not g.returnSpine.future:return "An unexpected return entry is on the case board."
-			if EpisodeConclusion.ready(self):return "Episode Zero complete. Review the return record or explore optional cases."
+			if not g.returnSpine.future:return "The printer has produced another return entry. Read it at the case board."
+			if EpisodeConclusion.ready(self):return "June is safe. Review the return record to continue the story, or take time to explore."
 		if g.map=="operations" and g.returnSpine.returned and not g.returnSpine.dark_exit:return "Return west to the Compatibility Lab."
 	if g.map==Interstice.MAP:return "Meet reserve specimens, exchange your party, or return through the anchor."
 	if LastCall.is_map(str(g.map)):return LastCall.objective(g)
@@ -2527,7 +2528,7 @@ func interact(id: String) -> Dictionary:
 			{"speaker":"RHEA","role":"rhea","expression":"concern","text":"I thought you weren't coming back."},
 			{"speaker":"JUNE","role":"june","expression":"concern","text":"I don't know what day it is. Can we just sit down for a minute?"},
 			{"speaker":"RHEA","role":"rhea","expression":"relieved","sceneAction":"return_june_relief","text":"Of course. Lunch can wait. You're not on the clock anymore."},
-			{"speaker":"ADRIAN MERCER","role":"officer","pose":"safety","sceneAction":"officer_safety","text":"Medical first. Reports later. You did well bringing her home."}
+			{"speaker":"ADRIAN MERCER","role":"officer","pose":"safety","sceneAction":"officer_safety","text":"Medical first. Reports later. Rhea, give her a minute. Recruit, when you're ready, meet us here for the debrief."}
 		],"message":"June is safe in the Directorate."}
 	if id=="dark-exit-note" and causal_return() and flag("darkFiled") and not g.returnSpine.dark_exit:return {"kind":"returnDarkExit","message":"The real exit light remains on. June has stopped listening to the announcements. Walk home together."}
 	if id=="story-caseboard" and causal_return() and g.liminalChapter.debrief and not g.returnSpine.future:

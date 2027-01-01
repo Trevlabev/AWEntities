@@ -26,6 +26,9 @@ func run():
  for row in [["office","AWE-062"],["astral_gallery","AWE-024"]]:
   var s=S.new();ck(s.load_case("user://witness-mid-"+row[0]+".json"),"older witness save "+row[0])
   m.state=s;m.start_case();m.reduced_scene_motion=false;m.show_direct_exposure();await process_frame
+  # Explicitly exercise the retained direct-input accessibility path; the default physical mechanism has its own native tests.
+  if not m.ritual_direct_controls:
+   m.layer.get_node("RitualInputMode").pressed.emit();await process_frame
   var entity=get_entity(m);ck(actual_pose(entity,row[1],"idle"),"existing physical encounter receives authored motion "+row[1])
   var snapshot=s.g.duplicate(true);var initial=entity.texture.get_instance_id()
   await create_timer(.30).timeout

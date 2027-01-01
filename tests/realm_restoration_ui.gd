@@ -34,6 +34,9 @@ func run():
  ck(buttons.size()==1,"actual direct ritual button")
  if buttons.size()!=1:quit(1);return
  m.reduced_scene_motion=false;buttons[0].pressed.emit();await process_frame
+ # Explicitly exercise the retained direct-input accessibility path; the default physical mechanism has its own native tests.
+ if not m.ritual_direct_controls:
+  m.layer.get_node("RitualInputMode").pressed.emit();await process_frame
  ck(m.layer.name=="DirectExposure" and m.layer.get_node("RitualEntity").texture.get_image().get_data()==m.battle_actor_texture("AWE-101-front").get_image().get_data(),"actual protagonist and Hingelet reveal")
  await capture("hingelet-ritual");await create_timer(.8).timeout;await capture("hingelet-ritual-motion")
  for cmd in ["observe","inscribe","inscribe_archive","ground","attune","anchor","seal"]:

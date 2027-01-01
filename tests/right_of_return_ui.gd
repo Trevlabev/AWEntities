@@ -74,6 +74,9 @@ func run():
  m.handle(m.state.interact("return-switch"));await process_frame
  await capture("return-switch-offer")
  if not await press(m,"BEGIN RITUAL"):quit(1);return
+ # Explicitly exercise the retained direct-input accessibility path; the default physical mechanism has its own native tests.
+ if not m.ritual_direct_controls:
+  m.layer.get_node("RitualInputMode").pressed.emit();await process_frame
  ck(m.layer.name=="DirectExposure" and m.layer.get_node("RitualEntity").texture.resource_path.ends_with("return-switch.png"),"real protagonist art and actual unique artifact in direct ritual UI")
  await capture("return-switch-ritual")
  for cmd in ["inscribe","anchor","attune","seal"]:

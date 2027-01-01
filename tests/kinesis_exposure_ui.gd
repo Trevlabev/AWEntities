@@ -14,6 +14,9 @@ func run():
  ck(start.size()==1,"actual begin control")
  if start.size()!=1:quit(1);return
  start[0].pressed.emit();await process_frame
+ # Explicitly exercise the retained direct-input accessibility path; the default physical mechanism has its own native tests.
+ if not m.ritual_direct_controls:
+  m.layer.get_node("RitualInputMode").pressed.emit();await process_frame
  ck(m.layer.name=="DirectExposure" and m.state.g.battle==null,"separate rendered Control tree")
  var rear=m.layer.get_node_or_null("RitualRecruitBack")
  ck(rear!=null and rear.texture is AtlasTexture and rear.material is ShaderMaterial,"customized recruit rear atlas and palette")

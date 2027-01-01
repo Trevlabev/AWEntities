@@ -8,15 +8,11 @@ var elapsed=0.0
 func configure(main:Node,world:Node2D,map_id:String,low_motion:bool):
  app=main;reduced=low_motion;name="VitalityField"
  var obj=world.get_node("Objects")
- var scenery=world.get_node_or_null("FloorDetails/ArtDirection")
  if map_id=="reception":
-  var lamp=scenery.get_node_or_null("Dressing_02") if scenery else null
-  if lamp:
-   var light=add_track(lamp,"fluorescent",Vector2(0,-44),Vector2(162,162),6,.32)
-   if light:light.modulate=Color(1.0,.76,.45,.32)
-   var dust=add_track(self,"dust",lamp.position+Vector2(0,17),Vector2(55,55),6,.58)
-   if dust:dust.z_index=1
-   # Existing generic dust is replaced only in this room.
+  # Retired Dressing_02 lamp is no longer rendered. CoherenceFieldLoops now
+  # owns grounded dust on the actual reception desk; retain monitor motion only.
+  var local_loops=world.get_node_or_null("CoherenceFieldLoops")
+  if local_loops and local_loops.spots.has("desk_dust"):
    var atmo=world.get_node_or_null("LivingAtmosphere")
    if atmo:
     for n in atmo.get_children():

@@ -1,0 +1,1162 @@
+{
+  "schema": 1,
+  "source_recording_count": 172,
+  "runtime_key_count": 88,
+  "tracks": {
+    "title": {
+      "source_id": "R031",
+      "function": "Identity & Presentation",
+      "album": "CONVERGENCE",
+      "order": 1,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "hq": {
+      "source_id": "R024",
+      "function": "Directorate & Institutional Life",
+      "album": "NECESSARY ORDER",
+      "order": 4,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "wild": {
+      "source_id": "R025",
+      "function": "Manifestations & Boss Encounters",
+      "album": "CONVERGENCE",
+      "order": 5,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "restricted": {
+      "source_id": "R026",
+      "function": "Thresholds & Other Realities",
+      "album": "EVEN NOTHING IS GONE",
+      "order": 8,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "agent": {
+      "source_id": "R027",
+      "function": "Investigation & Research",
+      "album": "HOSTILE PROPERTIES",
+      "order": 1,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "boss": {
+      "source_id": "R029",
+      "function": "Thresholds & Other Realities",
+      "album": "BEYOND THE OBSERVABLE",
+      "order": 12,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "victory": {
+      "source_id": "R028",
+      "function": "Resolution & Aftermath",
+      "album": "THE HUMAN VARIABLE",
+      "order": 24,
+      "variant": "excerpt",
+      "basis": "exact normalized runtime title"
+    },
+    "manifestation": {
+      "source_id": "R030",
+      "function": "Manifestations & Boss Encounters",
+      "album": "CONVERGENCE",
+      "order": 2,
+      "variant": "excerpt",
+      "basis": "exact normalized runtime title"
+    },
+    "starter": {
+      "source_id": "R007",
+      "function": "Binding & Transformation",
+      "album": "NECESSARY ORDER",
+      "order": 12,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "stability": {
+      "source_id": "R022",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 22,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "architecture": {
+      "source_id": "R021",
+      "function": "Thresholds & Other Realities",
+      "album": "INTERFERENCE",
+      "order": 11,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rival_theme": {
+      "source_id": "R006",
+      "function": "Combat & Rivalry",
+      "album": "HOSTILE PROPERTIES",
+      "order": 10,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "research": {
+      "source_id": "R019",
+      "function": "Directorate & Institutional Life",
+      "album": "NECESSARY ORDER",
+      "order": 13,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "revelation": {
+      "source_id": "R018",
+      "function": "Directorate & Institutional Life",
+      "album": "NECESSARY ORDER",
+      "order": 15,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "ending": {
+      "source_id": "R017",
+      "function": "Directorate & Institutional Life",
+      "album": "NECESSARY ORDER",
+      "order": 20,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "astral": {
+      "source_id": "R016",
+      "function": "Thresholds & Other Realities",
+      "album": "BEYOND THE OBSERVABLE",
+      "order": 7,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "intelligence": {
+      "source_id": "R015",
+      "function": "DEAD AIR & Memetic Phenomena",
+      "album": "AN ECOLOGY OF VOICES",
+      "order": 9,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "astral_wild": {
+      "source_id": "R013",
+      "function": "Thresholds & Other Realities",
+      "album": "INTERFERENCE",
+      "order": 9,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "unobservable": {
+      "source_id": "R012",
+      "function": "Thresholds & Other Realities",
+      "album": "EVEN NOTHING IS GONE",
+      "order": 9,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "return": {
+      "source_id": "R010",
+      "function": "Thresholds & Other Realities",
+      "album": "BEYOND THE OBSERVABLE",
+      "order": 17,
+      "variant": "excerpt",
+      "basis": "manifest source filename"
+    },
+    "direct_exposure": {
+      "source_id": "R056",
+      "function": "Combat & Rivalry",
+      "album": "HOSTILE PROPERTIES",
+      "order": 6,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "interstice": {
+      "source_id": "R054",
+      "function": "Thresholds & Other Realities",
+      "album": "BEYOND THE OBSERVABLE",
+      "order": 18,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "channel_zero_reveal": {
+      "source_id": "",
+      "function": "Manifestations & Boss Encounters",
+      "album": "HOSTILE PROPERTIES",
+      "order": 1022,
+      "variant": "runtime-only cue",
+      "basis": "existing native manifest; no Anthologia recording identity asserted"
+    },
+    "channel_zero_battle": {
+      "source_id": "",
+      "function": "Manifestations & Boss Encounters",
+      "album": "HOSTILE PROPERTIES",
+      "order": 1023,
+      "variant": "runtime-only cue",
+      "basis": "existing native manifest; no Anthologia recording identity asserted"
+    },
+    "phantaxis_reveal": {
+      "source_id": "",
+      "function": "Manifestations & Boss Encounters",
+      "album": "HOSTILE PROPERTIES",
+      "order": 1024,
+      "variant": "runtime-only cue",
+      "basis": "existing native manifest; no Anthologia recording identity asserted"
+    },
+    "phantaxis_battle": {
+      "source_id": "",
+      "function": "Manifestations & Boss Encounters",
+      "album": "HOSTILE PROPERTIES",
+      "order": 1025,
+      "variant": "runtime-only cue",
+      "basis": "existing native manifest; no Anthologia recording identity asserted"
+    },
+    "broadcastor_reveal": {
+      "source_id": "",
+      "function": "Manifestations & Boss Encounters",
+      "album": "HOSTILE PROPERTIES",
+      "order": 1026,
+      "variant": "runtime-only cue",
+      "basis": "existing native manifest; no Anthologia recording identity asserted"
+    },
+    "broadcastor_battle": {
+      "source_id": "",
+      "function": "Manifestations & Boss Encounters",
+      "album": "HOSTILE PROPERTIES",
+      "order": 1027,
+      "variant": "runtime-only cue",
+      "basis": "existing native manifest; no Anthologia recording identity asserted"
+    },
+    "astral_coordinates": {
+      "source_id": "R039",
+      "function": "Investigation & Research",
+      "album": "EVEN NOTHING IS GONE",
+      "order": 6,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "astral_angles": {
+      "source_id": "R038",
+      "function": "Thresholds & Other Realities",
+      "album": "BEYOND THE OBSERVABLE",
+      "order": 23,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "dark_last_street": {
+      "source_id": "R040",
+      "function": "Regional Exploration & Ecology",
+      "album": "STILLWATER AFTER DARK",
+      "order": 8,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "dark_repeat": {
+      "source_id": "R041",
+      "function": "Thresholds & Other Realities",
+      "album": "INTERFERENCE",
+      "order": 15,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "dark_lost_property": {
+      "source_id": "R042",
+      "function": "Regional Exploration & Ecology",
+      "album": "STILLWATER AFTER DARK",
+      "order": 11,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "vestigia_crisis": {
+      "source_id": "R089",
+      "function": "Cosmological Crisis & Primordial Entities",
+      "album": "CONVERGENCE",
+      "order": 3,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "vestigia_meridian": {
+      "source_id": "R098",
+      "function": "Directorate & Institutional Life",
+      "album": "NECESSARY ORDER",
+      "order": 19,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "vestigia_method": {
+      "source_id": "R099",
+      "function": "Directorate & Institutional Life",
+      "album": "NECESSARY ORDER",
+      "order": 8,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "vestigia_tomorrow": {
+      "source_id": "R087",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 9,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "vestigia_memorial": {
+      "source_id": "R090",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 19,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "vestigia_missing": {
+      "source_id": "R096",
+      "function": "Investigation & Research",
+      "album": "THE HUMAN VARIABLE",
+      "order": 15,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "vestigia_staff": {
+      "source_id": "R084",
+      "function": "Directorate & Institutional Life",
+      "album": "NECESSARY ORDER",
+      "order": 26,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "vestigia_vale": {
+      "source_id": "R095",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 16,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "vestigia_mercer": {
+      "source_id": "R086",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 5,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "vestigia_june": {
+      "source_id": "R093",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 4,
+      "variant": "game edit",
+      "basis": "manifest source alias"
+    },
+    "ordinary_returned": {
+      "source_id": "R083",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 20,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "alder_basin": {
+      "source_id": "R094",
+      "function": "Regional Exploration & Ecology",
+      "album": "STILLWATER AFTER DARK",
+      "order": 9,
+      "variant": "game edit",
+      "basis": "manifest source alias"
+    },
+    "rv_ordinary_hours": {
+      "source_id": "R133",
+      "function": "Directorate & Institutional Life",
+      "album": "NECESSARY ORDER",
+      "order": 2,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_occupational_hazards": {
+      "source_id": "R132",
+      "function": "Combat & Rivalry",
+      "album": "HOSTILE PROPERTIES",
+      "order": 9,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_cup_of_tea": {
+      "source_id": "R131",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 7,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_hypothesis": {
+      "source_id": "R130",
+      "function": "Investigation & Research",
+      "album": "NECESSARY ORDER",
+      "order": 10,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_administrative": {
+      "source_id": "R129",
+      "function": "Investigation & Research",
+      "album": "NECESSARY ORDER",
+      "order": 9,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_borrowed_threshold": {
+      "source_id": "R128",
+      "function": "Thresholds & Other Realities",
+      "album": "BEYOND THE OBSERVABLE",
+      "order": 11,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_wasnt_here": {
+      "source_id": "R100",
+      "function": "Thresholds & Other Realities",
+      "album": "INTERFERENCE",
+      "order": 1,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_measurement": {
+      "source_id": "R126",
+      "function": "Investigation & Research",
+      "album": "NECESSARY ORDER",
+      "order": 16,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_practice": {
+      "source_id": "R125",
+      "function": "Investigation & Research",
+      "album": "NECESSARY ORDER",
+      "order": 21,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_alder": {
+      "source_id": "R124",
+      "function": "Regional Exploration & Ecology",
+      "album": "STILLWATER AFTER DARK",
+      "order": 4,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_leave_behind": {
+      "source_id": "R123",
+      "function": "Resolution & Aftermath",
+      "album": "THE HUMAN VARIABLE",
+      "order": 25,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_object_affection": {
+      "source_id": "R122",
+      "function": "Investigation & Research",
+      "album": "NECESSARY ORDER",
+      "order": 11,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_underbrush": {
+      "source_id": "R121",
+      "function": "Regional Exploration & Ecology",
+      "album": "STILLWATER AFTER DARK",
+      "order": 7,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_local_phenomena": {
+      "source_id": "R120",
+      "function": "Regional Exploration & Ecology",
+      "album": "STILLWATER AFTER DARK",
+      "order": 10,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_right_remain": {
+      "source_id": "R119",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 17,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_disobedience": {
+      "source_id": "R118",
+      "function": "Combat & Rivalry",
+      "album": "HOSTILE PROPERTIES",
+      "order": 8,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_home": {
+      "source_id": "R117",
+      "function": "Resolution & Aftermath",
+      "album": "THE HUMAN VARIABLE",
+      "order": 23,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_foreign_geometry": {
+      "source_id": "R116",
+      "function": "Thresholds & Other Realities",
+      "album": "BEYOND THE OBSERVABLE",
+      "order": 14,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_uninvited": {
+      "source_id": "R115",
+      "function": "Character & Human Relationships",
+      "album": "INTERFERENCE",
+      "order": 5,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_pattern": {
+      "source_id": "R114",
+      "function": "Character & Human Relationships",
+      "album": "INTERFERENCE",
+      "order": 3,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_two_places": {
+      "source_id": "R113",
+      "function": "Cosmological Crisis & Primordial Entities",
+      "album": "BEYOND THE OBSERVABLE",
+      "order": 25,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_residual": {
+      "source_id": "R109",
+      "function": "Thresholds & Other Realities",
+      "album": "EVEN NOTHING IS GONE",
+      "order": 4,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_listening": {
+      "source_id": "R107",
+      "function": "Regional Exploration & Ecology",
+      "album": "STILLWATER AFTER DARK",
+      "order": 3,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_carrier": {
+      "source_id": "R101",
+      "function": "DEAD AIR & Memetic Phenomena",
+      "album": "INTERFERENCE",
+      "order": 7,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_dead_air": {
+      "source_id": "R102",
+      "function": "DEAD AIR & Memetic Phenomena",
+      "album": "AN ECOLOGY OF VOICES",
+      "order": 4,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_frequency": {
+      "source_id": "R103",
+      "function": "DEAD AIR & Memetic Phenomena",
+      "album": "AN ECOLOGY OF VOICES",
+      "order": 5,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_reconciliation": {
+      "source_id": "R108",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 13,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_stations": {
+      "source_id": "R106",
+      "function": "DEAD AIR & Memetic Phenomena",
+      "album": "INTERFERENCE",
+      "order": 6,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "rv_tuned": {
+      "source_id": "R104",
+      "function": "DEAD AIR & Memetic Phenomena",
+      "album": "AN ECOLOGY OF VOICES",
+      "order": 8,
+      "variant": "game edit",
+      "basis": "manifest source filename"
+    },
+    "morrowcall_soloist": {
+      "source_id": "",
+      "function": "Manifestations & Boss Encounters",
+      "album": "AN ECOLOGY OF VOICES",
+      "order": 1074,
+      "variant": "runtime-only cue",
+      "basis": "existing native manifest; no Anthologia recording identity asserted"
+    },
+    "morrowcall_ensemble": {
+      "source_id": "",
+      "function": "Manifestations & Boss Encounters",
+      "album": "AN ECOLOGY OF VOICES",
+      "order": 1075,
+      "variant": "runtime-only cue",
+      "basis": "existing native manifest; no Anthologia recording identity asserted"
+    },
+    "morrowcall_consensus": {
+      "source_id": "",
+      "function": "Manifestations & Boss Encounters",
+      "album": "AN ECOLOGY OF VOICES",
+      "order": 1076,
+      "variant": "runtime-only cue",
+      "basis": "existing native manifest; no Anthologia recording identity asserted"
+    },
+    "leitmotif_vale": {
+      "source_id": "R130",
+      "function": "Investigation & Research",
+      "album": "NECESSARY ORDER",
+      "order": 10,
+      "variant": "excerpt",
+      "basis": "existing game excerpt"
+    },
+    "leitmotif_mercer": {
+      "source_id": "R086",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 5,
+      "variant": "excerpt",
+      "basis": "existing game excerpt"
+    },
+    "leitmotif_june": {
+      "source_id": "R131",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 7,
+      "variant": "excerpt",
+      "basis": "existing game excerpt"
+    },
+    "leitmotif_rhea": {
+      "source_id": "R118",
+      "function": "Combat & Rivalry",
+      "album": "HOSTILE PROPERTIES",
+      "order": 8,
+      "variant": "excerpt",
+      "basis": "existing game excerpt"
+    },
+    "leitmotif_rao": {
+      "source_id": "R126",
+      "function": "Investigation & Research",
+      "album": "NECESSARY ORDER",
+      "order": 16,
+      "variant": "excerpt",
+      "basis": "existing game excerpt"
+    },
+    "rv_master_clock": {
+      "source_id": "R112",
+      "function": "Cosmological Crisis & Primordial Entities",
+      "album": "INTERFERENCE",
+      "order": 4,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "rv_truths": {
+      "source_id": "R111",
+      "function": "Cosmological Crisis & Primordial Entities",
+      "album": "INTERFERENCE",
+      "order": 8,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "rv_emergency": {
+      "source_id": "R110",
+      "function": "Cosmological Crisis & Primordial Entities",
+      "album": "CONVERGENCE",
+      "order": 16,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "leitmotif_june_absence": {
+      "source_id": "R004",
+      "function": "Character & Human Relationships",
+      "album": "THE HUMAN VARIABLE",
+      "order": 3,
+      "variant": "excerpt",
+      "basis": "existing game excerpt"
+    },
+    "vale_calculus": {
+      "source_id": "R166",
+      "function": "Investigation & Research",
+      "album": "NECESSARY ORDER",
+      "order": 28,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    },
+    "wv6_architecture_existence": {
+      "source_id": "R138",
+      "function": "Cosmological Crisis & Primordial Entities",
+      "album": "BEYOND THE OBSERVABLE",
+      "order": 10,
+      "variant": "game edit",
+      "basis": "exact normalized runtime title"
+    }
+  },
+  "views": {
+    "function": [
+      {
+        "name": "Identity & Presentation",
+        "keys": [
+          "title"
+        ],
+        "source_count": 4
+      },
+      {
+        "name": "Directorate & Institutional Life",
+        "keys": [
+          "ending",
+          "revelation",
+          "research",
+          "hq",
+          "vestigia_staff",
+          "vestigia_meridian",
+          "vestigia_method",
+          "rv_ordinary_hours"
+        ],
+        "source_count": 13
+      },
+      {
+        "name": "Regional Exploration & Ecology",
+        "keys": [
+          "dark_last_street",
+          "dark_lost_property",
+          "alder_basin",
+          "rv_listening",
+          "rv_local_phenomena",
+          "rv_underbrush",
+          "rv_alder"
+        ],
+        "source_count": 19
+      },
+      {
+        "name": "Thresholds & Other Realities",
+        "keys": [
+          "return",
+          "unobservable",
+          "astral_wild",
+          "astral",
+          "architecture",
+          "restricted",
+          "boss",
+          "astral_angles",
+          "dark_repeat",
+          "interstice",
+          "rv_wasnt_here",
+          "rv_residual",
+          "rv_foreign_geometry",
+          "rv_borrowed_threshold"
+        ],
+        "source_count": 25
+      },
+      {
+        "name": "Investigation & Research",
+        "keys": [
+          "agent",
+          "astral_coordinates",
+          "vestigia_missing",
+          "rv_object_affection",
+          "rv_practice",
+          "rv_measurement",
+          "leitmotif_rao",
+          "rv_administrative",
+          "rv_hypothesis",
+          "leitmotif_vale",
+          "vale_calculus"
+        ],
+        "source_count": 14
+      },
+      {
+        "name": "Binding & Transformation",
+        "keys": [
+          "starter"
+        ],
+        "source_count": 5
+      },
+      {
+        "name": "Combat & Rivalry",
+        "keys": [
+          "rival_theme",
+          "direct_exposure",
+          "rv_disobedience",
+          "leitmotif_rhea",
+          "rv_occupational_hazards"
+        ],
+        "source_count": 14
+      },
+      {
+        "name": "Manifestations & Boss Encounters",
+        "keys": [
+          "wild",
+          "manifestation",
+          "broadcastor_battle",
+          "broadcastor_reveal",
+          "channel_zero_battle",
+          "channel_zero_reveal",
+          "morrowcall_consensus",
+          "morrowcall_ensemble",
+          "morrowcall_soloist",
+          "phantaxis_battle",
+          "phantaxis_reveal"
+        ],
+        "source_count": 11
+      },
+      {
+        "name": "Character & Human Relationships",
+        "keys": [
+          "leitmotif_june_absence",
+          "stability",
+          "ordinary_returned",
+          "vestigia_mercer",
+          "leitmotif_mercer",
+          "vestigia_tomorrow",
+          "vestigia_memorial",
+          "vestigia_june",
+          "vestigia_vale",
+          "rv_reconciliation",
+          "rv_pattern",
+          "rv_uninvited",
+          "rv_right_remain",
+          "rv_cup_of_tea",
+          "leitmotif_june"
+        ],
+        "source_count": 24
+      },
+      {
+        "name": "DEAD AIR & Memetic Phenomena",
+        "keys": [
+          "intelligence",
+          "rv_carrier",
+          "rv_dead_air",
+          "rv_frequency",
+          "rv_tuned",
+          "rv_stations"
+        ],
+        "source_count": 11
+      },
+      {
+        "name": "Cosmological Crisis & Primordial Entities",
+        "keys": [
+          "vestigia_crisis",
+          "rv_emergency",
+          "rv_truths",
+          "rv_master_clock",
+          "rv_two_places",
+          "wv6_architecture_existence"
+        ],
+        "source_count": 23
+      },
+      {
+        "name": "Resolution & Aftermath",
+        "keys": [
+          "victory",
+          "rv_home",
+          "rv_leave_behind"
+        ],
+        "source_count": 9
+      }
+    ],
+    "album": [
+      {
+        "name": "NECESSARY ORDER",
+        "keys": [
+          "rv_ordinary_hours",
+          "hq",
+          "vestigia_method",
+          "rv_administrative",
+          "rv_hypothesis",
+          "leitmotif_vale",
+          "rv_object_affection",
+          "starter",
+          "research",
+          "revelation",
+          "rv_measurement",
+          "leitmotif_rao",
+          "vestigia_meridian",
+          "ending",
+          "rv_practice",
+          "vestigia_staff",
+          "vale_calculus"
+        ],
+        "source_count": 28
+      },
+      {
+        "name": "INTERFERENCE",
+        "keys": [
+          "rv_wasnt_here",
+          "rv_pattern",
+          "rv_master_clock",
+          "rv_uninvited",
+          "rv_stations",
+          "rv_carrier",
+          "rv_truths",
+          "astral_wild",
+          "architecture",
+          "dark_repeat"
+        ],
+        "source_count": 18
+      },
+      {
+        "name": "HOSTILE PROPERTIES",
+        "keys": [
+          "agent",
+          "direct_exposure",
+          "rv_disobedience",
+          "leitmotif_rhea",
+          "rv_occupational_hazards",
+          "rival_theme",
+          "channel_zero_reveal",
+          "channel_zero_battle",
+          "phantaxis_reveal",
+          "phantaxis_battle",
+          "broadcastor_reveal",
+          "broadcastor_battle"
+        ],
+        "source_count": 22
+      },
+      {
+        "name": "AN ECOLOGY OF VOICES",
+        "keys": [
+          "rv_dead_air",
+          "rv_frequency",
+          "rv_tuned",
+          "intelligence",
+          "morrowcall_soloist",
+          "morrowcall_ensemble",
+          "morrowcall_consensus"
+        ],
+        "source_count": 10
+      },
+      {
+        "name": "BEYOND THE OBSERVABLE",
+        "keys": [
+          "astral",
+          "wv6_architecture_existence",
+          "rv_borrowed_threshold",
+          "boss",
+          "rv_foreign_geometry",
+          "return",
+          "interstice",
+          "astral_angles",
+          "rv_two_places"
+        ],
+        "source_count": 25
+      },
+      {
+        "name": "STILLWATER AFTER DARK",
+        "keys": [
+          "rv_listening",
+          "rv_alder",
+          "rv_underbrush",
+          "dark_last_street",
+          "alder_basin",
+          "rv_local_phenomena",
+          "dark_lost_property"
+        ],
+        "source_count": 12
+      },
+      {
+        "name": "THE HUMAN VARIABLE",
+        "keys": [
+          "leitmotif_june_absence",
+          "vestigia_june",
+          "vestigia_mercer",
+          "leitmotif_mercer",
+          "rv_cup_of_tea",
+          "leitmotif_june",
+          "vestigia_tomorrow",
+          "rv_reconciliation",
+          "vestigia_missing",
+          "vestigia_vale",
+          "rv_right_remain",
+          "vestigia_memorial",
+          "ordinary_returned",
+          "stability",
+          "rv_home",
+          "victory",
+          "rv_leave_behind"
+        ],
+        "source_count": 28
+      },
+      {
+        "name": "EVEN NOTHING IS GONE",
+        "keys": [
+          "rv_residual",
+          "astral_coordinates",
+          "restricted",
+          "unobservable"
+        ],
+        "source_count": 11
+      },
+      {
+        "name": "CONVERGENCE",
+        "keys": [
+          "title",
+          "manifestation",
+          "vestigia_crisis",
+          "wild",
+          "rv_emergency"
+        ],
+        "source_count": 18
+      }
+    ],
+    "playlist": [
+      {
+        "name": "DIRECT EXPOSURE",
+        "keys": [
+          "agent",
+          "direct_exposure",
+          "rv_disobedience",
+          "rv_occupational_hazards",
+          "rival_theme"
+        ],
+        "source_count": 25
+      },
+      {
+        "name": "AN ENTIRELY TESTABLE HYPOTHESIS",
+        "keys": [
+          "rv_ordinary_hours",
+          "hq",
+          "vestigia_method",
+          "rv_administrative",
+          "rv_hypothesis",
+          "rv_object_affection",
+          "starter",
+          "research",
+          "revelation",
+          "rv_measurement",
+          "vestigia_meridian",
+          "ending",
+          "rv_practice",
+          "vestigia_staff",
+          "vale_calculus",
+          "agent",
+          "vestigia_missing",
+          "astral_coordinates"
+        ],
+        "source_count": 31
+      },
+      {
+        "name": "LIMINAL HOURS",
+        "keys": [
+          "rv_listening",
+          "rv_alder",
+          "rv_underbrush",
+          "dark_last_street",
+          "astral",
+          "wv6_architecture_existence",
+          "rv_borrowed_threshold",
+          "boss",
+          "rv_foreign_geometry",
+          "return",
+          "interstice",
+          "astral_angles",
+          "rv_two_places",
+          "alder_basin",
+          "rv_local_phenomena",
+          "dark_lost_property",
+          "rv_residual",
+          "astral_coordinates",
+          "restricted",
+          "unobservable"
+        ],
+        "source_count": 48
+      },
+      {
+        "name": "CARRIER STATE",
+        "keys": [
+          "rv_wasnt_here",
+          "rv_pattern",
+          "rv_master_clock",
+          "rv_uninvited",
+          "rv_stations",
+          "rv_carrier",
+          "rv_truths",
+          "astral_wild",
+          "architecture",
+          "dark_repeat",
+          "rv_dead_air",
+          "rv_frequency",
+          "rv_tuned",
+          "intelligence"
+        ],
+        "source_count": 28
+      },
+      {
+        "name": "A MOMENT OF STABILITY",
+        "keys": [
+          "rv_listening",
+          "rv_alder",
+          "rv_underbrush",
+          "dark_last_street",
+          "alder_basin",
+          "rv_local_phenomena",
+          "dark_lost_property",
+          "vestigia_june",
+          "vestigia_mercer",
+          "rv_cup_of_tea",
+          "vestigia_tomorrow",
+          "rv_reconciliation",
+          "vestigia_missing",
+          "vestigia_vale",
+          "rv_right_remain",
+          "vestigia_memorial",
+          "ordinary_returned",
+          "stability",
+          "rv_home",
+          "victory",
+          "rv_leave_behind"
+        ],
+        "source_count": 40
+      },
+      {
+        "name": "ONTOLOGICAL EMERGENCY",
+        "keys": [
+          "title",
+          "manifestation",
+          "rv_master_clock",
+          "rv_truths",
+          "wv6_architecture_existence",
+          "rv_two_places",
+          "vestigia_crisis",
+          "wild",
+          "rv_emergency"
+        ],
+        "source_count": 36
+      },
+      {
+        "name": "RESONANCE — ESSENTIALS",
+        "keys": [
+          "rv_ordinary_hours",
+          "rv_wasnt_here",
+          "rv_pattern",
+          "agent",
+          "rv_dead_air",
+          "astral",
+          "rv_listening",
+          "vestigia_june",
+          "rv_residual",
+          "title",
+          "manifestation",
+          "vestigia_crisis"
+        ],
+        "source_count": 27
+      }
+    ]
+  }
+}

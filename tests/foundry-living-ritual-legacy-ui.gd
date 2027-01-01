@@ -41,6 +41,9 @@ func run():
   ck(begin.size()==1,"existing direct encounter offered")
   if begin.size()!=1:continue
   begin[0].pressed.emit();await process_frame
+  # Explicitly exercise the retained direct-input accessibility path; the default physical mechanism has its own native tests.
+  if not m.ritual_direct_controls:
+   m.layer.get_node("RitualInputMode").pressed.emit();await process_frame
   ck(s.direct_exposure_active() and body(m,row[2],"idle"),"authored idle motion on original direct encounter")
   await capture(row[2]+"-idle")
   if row[2]=="AWE-101":

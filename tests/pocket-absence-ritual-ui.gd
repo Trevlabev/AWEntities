@@ -10,6 +10,9 @@ func run():
  var app=load("res://scenes/Main.tscn").instantiate();root.add_child(app);await process_frame
  ck(app.state.load_case("user://pocket-mid.json"),"actual midway protective ritual record restored")
  app.start_case();await process_frame;await process_frame
+ # Explicitly exercise the retained direct-input accessibility path; the default physical mechanism has its own native tests.
+ if not app.ritual_direct_controls:
+  app.layer.get_node("RitualInputMode").pressed.emit();await process_frame
  ck(is_instance_valid(app.layer) and app.layer.name=="DirectExposure","actual Main restores active ritual UI")
  if not is_instance_valid(app.layer) or app.layer.name!="DirectExposure":quit(1);return
  var actor=app.layer.get_node_or_null("RitualEntity")

@@ -27,6 +27,7 @@ var record:Control
 var date:Label
 var bridge:TextureRect
 var primordial_reveal:TextureRect
+var primordial_film:VideoStreamPlayer
 var independent_film:VideoStreamPlayer
 var retained_film:VideoStreamPlayer
 var registry_trace:TextureRect
@@ -103,10 +104,29 @@ func configure(which:String,subject:String,reduced:bool):
    var base_crop=AtlasTexture.new();base_crop.atlas=bridge.texture
    base_crop.region=Rect2(bridge.texture.get_width()*.09,bridge.texture.get_height()*.04,bridge.texture.get_width()*.61,bridge.texture.get_height()*.61)
    bridge.texture=base_crop
-   primordial_reveal=art("res://assets/cinematic/illustrations/primordial-window.webp",Vector2.ZERO,Vector2(480,270))
-   primordial_reveal.name="UnclassifiedCoherenceTrace";var figure_crop=AtlasTexture.new();figure_crop.atlas=primordial_reveal.texture
-   figure_crop.region=Rect2(primordial_reveal.texture.get_width()*.09,primordial_reveal.texture.get_height()*.04,primordial_reveal.texture.get_width()*.61,primordial_reveal.texture.get_height()*.61)
-   primordial_reveal.texture=figure_crop;primordial_reveal.modulate.a=0.0
+   var revised_plate="res://assets/cinematic/numina-painterly/crisis-reveal.webp"
+   var revised_texture:Texture2D=null
+   if ResourceLoader.exists(revised_plate):revised_texture=load(revised_plate) as Texture2D
+   if revised_texture==null and FileAccess.file_exists(revised_plate):
+    var raw=Image.load_from_file(revised_plate)
+    if raw!=null and not raw.is_empty():revised_texture=ImageTexture.create_from_image(raw)
+   if revised_texture!=null:
+    primordial_reveal=TextureRect.new();primordial_reveal.texture=revised_texture;primordial_reveal.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+    primordial_reveal.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;primordial_reveal.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    primordial_reveal.position=Vector2.ZERO;primordial_reveal.size=Vector2(480,270);add_child(primordial_reveal)
+    var clip_path="res://assets/cinematic/numina-painterly/crisis-reveal.ogv"
+    if not reduced and ResourceLoader.exists(clip_path):
+     var clip=load(clip_path)
+     if clip is VideoStream:
+      primordial_film=VideoStreamPlayer.new();primordial_film.name="PainterlyOperationsOpticalFilm";primordial_film.stream=clip
+      primordial_film.expand=true;primordial_film.position=Vector2.ZERO;primordial_film.size=Vector2(480,270);primordial_film.mouse_filter=Control.MOUSE_FILTER_IGNORE
+      primordial_film.modulate.a=0.0;primordial_film.volume_db=-80.0;add_child(primordial_film);primordial_film.play()
+   else:
+    primordial_reveal=art("res://assets/cinematic/illustrations/primordial-window.webp",Vector2.ZERO,Vector2(480,270))
+    var figure_crop=AtlasTexture.new();figure_crop.atlas=primordial_reveal.texture
+    figure_crop.region=Rect2(primordial_reveal.texture.get_width()*.09,primordial_reveal.texture.get_height()*.04,primordial_reveal.texture.get_width()*.61,primordial_reveal.texture.get_height()*.61)
+    primordial_reveal.texture=figure_crop
+   primordial_reveal.name="UnclassifiedCoherenceTrace";primordial_reveal.modulate.a=0.0
    block(Vector2.ZERO,Vector2(480,19),Color("#101719e4"))
    text_box("OPERATIONS  /  EMERGENCY CAMERA RELAY",Vector2(10,4),Vector2(458,14),10,GOLD)
    result_note=card(Vector2(14,217),Vector2(452,36),"UNCLASSIFIED OPTICAL TRACE","Independent camera. Articulated motion. Scale unknown.",COOL)
@@ -154,7 +174,13 @@ func configure(which:String,subject:String,reduced:bool):
    # Assembly is a production-only asset identity. The player sees an
    # unclassified comparison image, not a registered specimen or new battle.
    bridge=art("res://assets/cinematic/illustrations/numina-optical/choral-trace.webp",Vector2.ZERO,Vector2(480,270));bridge.name="ChoralTracePlate"
-   var clip_path="res://assets/cinematics/numina/choral-trace.ogv"
+   var clip_path="res://assets/cinematic/numina-painterly/relay-reveal.ogv"
+   var settled_path="res://assets/cinematic/numina-painterly/relay-reveal.webp"
+   if ResourceLoader.exists(settled_path):bridge.texture=load(settled_path)
+   elif FileAccess.file_exists(settled_path):
+    var settled_image=Image.load_from_file(settled_path)
+    if settled_image!=null:bridge.texture=ImageTexture.create_from_image(settled_image)
+   if not ResourceLoader.exists(clip_path):clip_path="res://assets/cinematics/numina/choral-trace.ogv"
    if not reduced and ResourceLoader.exists(clip_path):
     var clip=load(clip_path)
     if clip is VideoStream:
@@ -163,7 +189,7 @@ func configure(which:String,subject:String,reduced:bool):
      add_child(retained_film);retained_film.play()
    block(Vector2.ZERO,Vector2(480,19),Color("#101719d9"))
    text_box("RELAY 06 / OPTICAL RECONSTRUCTION",Vector2(10,4),Vector2(458,14),10,GOLD)
-   result_note=card(Vector2(14,217),Vector2(452,36),"UNCLASSIFIED FIGURE","Multiple articulated impressions. No confirmed identity.",COOL)
+   result_note=card(Vector2(14,217),Vector2(452,36),"UNCLASSIFIED FIGURE","Three independent outlines. No confirmed identities.",COOL)
   "retained":
    # The already-observed echo in the gallery: one moment, incompatible
    # positions. This presentation cannot establish a new observation or route.
@@ -237,7 +263,7 @@ func configure(which:String,subject:String,reduced:bool):
  else:
   set_phase(0.0)
   movement=create_tween()
-  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 8.1 if stage=="archival_alignment" else 3.4 if stage=="choral_trace" else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 6.2 if stage in ["primordial","primordial_hint","relay_return","archival_alignment","choral_trace"] else 4.6).set_trans(Tween.TRANS_LINEAR)
+  movement.tween_method(set_phase,0.0,1.0,7.5 if stage=="independent" and is_instance_valid(independent_film) else 10.4 if stage=="primordial_hint" and is_instance_valid(primordial_film) else 8.1 if stage=="archival_alignment" else 9.8 if stage=="choral_trace" and is_instance_valid(retained_film) else 3.4 if stage=="choral_trace" else 5.5 if stage=="retained" and is_instance_valid(retained_film) else 6.2 if stage in ["primordial","primordial_hint","relay_return","archival_alignment","choral_trace"] else 4.6).set_trans(Tween.TRANS_LINEAR)
   movement.tween_callback(finish_now)
 
 func set_phase(v:float):
@@ -253,6 +279,7 @@ func set_phase(v:float):
  if stage=="relay_return" and is_instance_valid(bridge):
   var scale_now=1.0 if reduction else lerpf(1.065,1.0,smoothstep(0.0,1.0,phase))
   bridge.scale=Vector2.ONE*scale_now;bridge.position=Vector2(480,270)*(1.0-scale_now)*Vector2(.72,.36)
+ if is_instance_valid(primordial_film):primordial_film.modulate.a=smoothstep(.04,.15,phase)
  if is_instance_valid(primordial_reveal):
   primordial_reveal.modulate.a=smoothstep(.11,.42,phase) if stage=="primordial_hint" else smoothstep(.14,.62,phase)
  if is_instance_valid(left_note):left_note.modulate.a=smoothstep(.64,.78,phase) if stage in ["independent","retained","primordial","primordial_hint","relay_return","archival_alignment","choral_trace"] else smoothstep(.0,.19,phase)
@@ -276,4 +303,5 @@ func finish_now():
  if is_instance_valid(independent_film):independent_film.stop();independent_film.hide()
  if is_instance_valid(retained_film):retained_film.stop();retained_film.hide()
  if is_instance_valid(registry_film):registry_film.stop();registry_film.hide()
+ if is_instance_valid(primordial_film):primordial_film.stop();primordial_film.hide()
  set_phase(1.0);finished=true;settled.emit()
