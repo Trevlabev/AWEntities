@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.174 Alpha / INDEPENDENT EVIDENCE
+
+Ordinary Hours now uses tangible documentary classification, voluntary badge placement, and independent optical observation, with physical world consequences. [Production qualification](production/0.174-INDEPENDENT-EVIDENCE.md).
+
 # AWEntities: IRREGULAR — 0.173 Alpha / INDEPENDENT WARNINGS
 
 Actual Memetic Interior transformations and a physical, optional post-Relay comparison deepen the ending and its world-state consequences. [Production qualification](production/0.173-INDEPENDENT-WARNINGS.md).

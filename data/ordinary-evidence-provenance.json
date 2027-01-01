@@ -1,0 +1,38 @@
+[
+  {
+    "id": "001",
+    "canonical_old_asset": "ordinary-doc-001",
+    "runtime": "assets/world/dressing/ordinary-evidence-001.png",
+    "master": "art/masters/ordinary-evidence-001.png",
+    "sha256": "fe7c52ba93ec9ddfe5a1a6e670ad3046a6b8d7cb51498b8eb0c7a30996e7f607",
+    "master_sha256": "e1cb0653bf6f50fcfdce2d69eda3fc9b670cf5d68b3ee86690140e05f01749ea",
+    "plan_reference_sha256": null
+  },
+  {
+    "id": "002",
+    "canonical_old_asset": "ordinary-doc-002",
+    "runtime": "assets/world/dressing/ordinary-evidence-002.png",
+    "master": "art/masters/ordinary-evidence-002.png",
+    "sha256": "d3adbab8597c4e437b3e6cf322ba754092025b101fec687000a1b5abc879bcf3",
+    "master_sha256": "c185fe6c0b0ce42cb96cfa025c7d4054261570c2a5faf374672b637c4fea1a4d",
+    "plan_reference_sha256": null
+  },
+  {
+    "id": "003",
+    "canonical_old_asset": "ordinary-doc-003",
+    "runtime": "assets/world/dressing/ordinary-evidence-003.png",
+    "master": "art/masters/ordinary-evidence-003.png",
+    "sha256": "996dc9dd038f94a03bfcf90b475e74d38a3b30361e91b0d5a31b858b9c444f0d",
+    "master_sha256": "fa5ef025715c73c6febc9c701006e5545e53c38d7dd1fb17dca67c493cf43f69",
+    "plan_reference_sha256": "b5189b213fb1447206f543a0e982448b1a40f3507f7ec7ac69a421f777dc0d18"
+  },
+  {
+    "id": "004",
+    "canonical_old_asset": "ordinary-doc-004",
+    "runtime": "assets/world/dressing/ordinary-evidence-004.png",
+    "master": "art/masters/ordinary-evidence-004.png",
+    "sha256": "a902762cc89b4abcdb7d3df95a67b3d990e6532ad40e2d26c5dafa16484068c4",
+    "master_sha256": "715946c87a0919f314abdade65ea87b9dec90bfa96477d0ceba57961e7c4b534",
+    "plan_reference_sha256": "b5189b213fb1447206f543a0e982448b1a40f3507f7ec7ac69a421f777dc0d18"
+  }
+]
