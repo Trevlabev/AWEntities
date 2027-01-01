@@ -396,7 +396,16 @@ func button(text:String,pos:Vector2,size_in:Vector2,cb:Callable)->Button:
 	b.add_theme_stylebox_override("hover",style(Color("#3e4549"),BureauTheme.STEEL));b.add_theme_stylebox_override("pressed",style(RED,GOLD));b.add_theme_stylebox_override("disabled",style(Color("#1a1c1e"),BureauTheme.DIVIDER))
 	var focus=style(Color.TRANSPARENT,GOLD);focus.draw_center=false;b.add_theme_stylebox_override("focus",focus)
 	b.clip_text=true;b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	b.text=text;b.tooltip_text=text;b.disabled=false;b.pressed.connect(cb)
+	b.text=text;b.tooltip_text=text;b.disabled=false
+	# A retiring modal can remain in the scene tree until the frame ends.
+	# Do not let a queued pointer/controller signal replay its old action.
+	b.pressed.connect(func():
+		if not is_instance_valid(b) or b.disabled or not b.is_inside_tree() or not cb.is_valid():return
+		var owner:Node=b
+		while is_instance_valid(owner):
+			if owner.is_queued_for_deletion():return
+			owner=owner.get_parent()
+		cb.call())
 	b.position=pos;b.size=size_in
 	# Theme minimum sizes settle once the widget enters the tree. Reapply the
 	# intended rect then; Containers still own their children’s layout.
@@ -4150,8 +4159,9 @@ func dialogue_scroll_remaining(sc:ScrollContainer)->bool:
 	if not is_instance_valid(sc):return false
 	var bar=sc.get_v_scroll_bar()
 	return bar.max_value-bar.page-float(sc.scroll_vertical)>2.0
-func refresh_dialogue_continue(sc:ScrollContainer,b:Button,t:Label):
+func refresh_dialogue_continue(sc,b,t):
 	if not is_instance_valid(sc) or not is_instance_valid(b) or not is_instance_valid(t):return
+	if not is_instance_valid(layer) or not layer.is_ancestor_of(b) or layer.is_queued_for_deletion():return
 	b.text="REVEAL TEXT" if t.visible_ratio<1.0 else "READ MORE  ↓" if dialogue_scroll_remaining(sc) else "CONTINUE"
 	b.accessibility_name="Reveal dialogue text" if t.visible_ratio<1.0 else "Read next part of dialogue" if dialogue_scroll_remaining(sc) else "Continue conversation"
 	b.tooltip_text=b.accessibility_name
@@ -4442,7 +4452,12 @@ func finish_cast_intro():
 
 func advance_page():
 	if page_queue.is_empty():
-		if panel_done.is_valid():panel_done.call()
+		# Completion is a one-shot delivery, even when the next panel is
+		# another choice rather than a close. Reset before calling it so a
+		# nested show_pages() owns its new completion independently.
+		var completed=panel_done
+		panel_done=Callable()
+		if completed.is_valid():completed.call()
 		else:close_panel()
 		return
 	var p=page_queue.pop_front()

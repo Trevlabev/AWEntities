@@ -1,6 +1,6 @@
-# AWEntities: IRREGULAR — 0.168 Alpha / THE RETURNING BLOCK
+# AWEntities: IRREGULAR — 0.169 Alpha / SINGLE INTENT
 
-The Dark Place has restored contextual threshold and first-return films, clearer Episode Zero titles, and more tangible dialogue. [Production qualification](production/0.168-THE-RETURNING-BLOCK.md).
+Retiring dialogue and menu controls now reject stale or disabled actions; each scene completion hands ownership to the next interaction exactly once. [Production qualification](production/0.169-SINGLE-INTENT.md).
 
 # AWEntities: IRREGULAR — 0.166 Alpha / AFTER THE VOICE
 
