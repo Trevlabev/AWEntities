@@ -17,17 +17,17 @@ func run():
  ck(exit_lamp!=null and exit_lamp.texture.resource_path.ends_with("dark-platform-exit-lamp.png") and exit_lamp.get_meta("powered",false),"fixed independent exit light is distinct from portable battery lamp")
  ck(relay.texture.resource_path.ends_with("dark-platform-relay-active.png"),"platform uses rendered independent dual-feed instrument")
  app.show_dark_puzzle("intervention");await process_frame
- var art=app.layer.get_node_or_null("IndependentPlatformRelay") as TextureRect
- ck(art!=null and art.texture.resource_path.ends_with("dark-platform-relay-active.png"),"prepared intervention shows actual active dual-feed device")
+ var art=app.layer.get_node_or_null("LiveCircuitWorkbench")
+ ck(art!=null and art.ready_model and art.amber_powered and art.exit_powered,"prepared intervention shows live 3D active dual-feed device")
  var old=JSON.stringify(s.g)
  ck(not s.dark_puzzle_action("intervention","exit").ok and JSON.stringify(s.g)==old,"wrong action cannot change either feed")
  var result=s.dark_puzzle_action("intervention","disconnect")
  ck(result.ok and not s.flag("darkFiled") and s.g.darkTopology.intervention==["disconnect"],"actual first operation stops only announcement")
  app.refresh_field_objects();app.show_dark_puzzle("intervention",result.message);await process_frame
- art=app.layer.get_node_or_null("IndependentPlatformRelay") as TextureRect
+ art=app.layer.get_node_or_null("LiveCircuitWorkbench")
  ck(relay.texture.resource_path.ends_with("dark-platform-relay-silent.png") and relay.position==anchor,"world relay uses silent variant without moving")
- ck(art!=null and art.texture.resource_path.ends_with("dark-platform-relay-silent.png"),"puzzle visually matches actual silenced relay")
- ck(app.layer.get_node("AnnounceIndicator").text=="ANNOUNCE: ISOLATED" and app.layer.get_node("ExitIndicator").text=="EXIT: LIT / INDEPENDENT","actual indicators say announcement isolated; independent exit lit")
+ ck(art!=null and art.ready_model and art.phase==1 and not art.amber_powered and art.exit_powered,"live 3D puzzle visually matches actual silenced relay")
+ ck(art.rig.find_child("CIRCUIT_AmberLens",true,false).material_override!=null and art.exit_powered,"actual amber lens dark; independent exit lit")
  ck(S.DarkTopology.verified(s.g),"independent route stays verified")
  ck(s.save_case("user://platform-relay-isolated.json"),"actual partial intervention saves")
  var restored=S.new();ck(restored.load_case("user://platform-relay-isolated.json") and restored.g.darkTopology.intervention==["disconnect"],"partial intervention survives reload")

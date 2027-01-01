@@ -1238,7 +1238,7 @@ func refresh_key_environment(objects:Node2D):
 			var key=objects.get_node_or_null("PhysicalGuestKey") as Sprite2D
 			if key==null:
 				key=Sprite2D.new();key.name="PhysicalGuestKey";key.texture=texture("key-thirteen");key.scale=Vector2.ONE*12.0/key.texture.get_width();key.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;key.z_index=5;objects.add_child(key)
-			var placed=int(state.g.rituals.get("key",{}).get("step",0))==1
+			var placed=int(state.g.rituals.get("key",{}).get("step",0))>=1
 			key.position=tray.position if placed else rack.position+(Vector2(12,-13) if rack.get_meta("detail_prop","")=="motel-key-rack" else Vector2(3,-20))
 			key.rotation=0.26 if placed else PI*.5
 	if state.g.map not in ["hall","office"]:return
@@ -3144,23 +3144,25 @@ func handle(r:Dictionary):
 				show_panel("ALTERED ITEM / RESONANCE AVAILABLE",str(r.message),[[artifact.consult_label,func():consult_artifact(artifact.id,close_panel)],["CONTINUE",close_panel]])
 			else:show_panel("FIELD RECORD",str(r.get("message","")),[["CONTINUE",close_panel]])
 	refresh_hud()
-func show_liminal_fold():
+func show_liminal_fold(feedback:String="",draft:Array=[]):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LiminalFold"
-	bureau_surface(layer,Vector2(10,24),Vector2(460,252),BureauTheme.AMBER,34)
-	layer.add_child(label("THE FOLD / ALIGN THE RELATION",Vector2(22,33),Vector2(436,23),15,GOLD))
-	layer.add_child(label("Match the gold-facing edges. The bridge will become traversable.",Vector2(22,59),Vector2(436,22),11,PAPER))
-	for i in range(3):
-		var x=22+i*146
-		image(layer,texture("fold-orientation-"+str(i)),Vector2(x,88),Vector2(135,108))
-		var c=button(["AWAY","TOGETHER","PARALLEL"][i],Vector2(x,205),Vector2(135,30),func():commit_liminal_fold(i));c.name="FoldOrientation"+str(i);layer.add_child(c)
-	layer.add_child(button("LEAVE",Vector2(22,244),Vector2(436,21),close_panel))
-func commit_liminal_fold(i:int):
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	layer.add_child(label("THE FOLD / ALIGN THE RELATION",Vector2(14,10),Vector2(450,20),14,GOLD))
+	var surface=preload("res://scripts/LiveAstralFold.gd").new()
+	surface.name="LiveAstralFold";surface.position=Vector2(10,32);surface.size=Vector2(460,207);surface.configure(draft,reduced_scene_motion);layer.add_child(surface)
+	surface.verified.connect(func(i,rotations):
+		if is_instance_valid(layer) and layer.get_node_or_null("LiveAstralFold")==surface:commit_liminal_fold(i,rotations))
+	surface.exit_requested.connect(close_panel)
+	var message=feedback if not feedback.is_empty() else "Turn the two stone planes until the gold marks face one another. Press the independent lens to test the crossing."
+	var cue=label(message,Vector2(14,243),Vector2(345,37),9,PAPER);cue.name="FoldWitnessText";cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(cue)
+	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),close_panel);leave.name="FoldPhysicalExit";layer.add_child(leave)
+func commit_liminal_fold(i:int,draft:Array=[]):
 	var snapshot=state.g.duplicate(true);var r=state.align_liminal_fold(i)
 	if not r.get("ok",false):
-		show_panel("RELATION NOT ALIGNED",r.get("message","Return to the console."),[["TRY AGAIN",show_liminal_fold],["LEAVE",close_panel]])
+		show_liminal_fold(str(r.get("message","The gold marks do not align.")),draft)
 		return
 	if not state.save_case():
-		state.g=snapshot;show_panel("RECORD NOT SAVED","The bridge was not committed. The previous relation is intact.",[["TRY AGAIN",show_liminal_fold],["LEAVE",close_panel]]);return
+		state.g=snapshot;show_liminal_fold("The bridge was not committed. The previous relation is intact.",draft);return
 	# The native bridge is now saved; the original INCARNATION film actually
 	# shows the architecture folding. Skip and reduced motion never undo it.
 	close_panel();draw_traversal_field("astral-fold");busy=true;modal=true
@@ -3298,22 +3300,14 @@ func commit_astral_puzzle(kind:String,choice:String):
 func show_dark_puzzle(kind:String,feedback:String=""):
 	var d=state.dark_puzzle_details(kind)
 	if d.is_empty():close_panel();return
+	if kind in ["circuit","intervention"]:
+		show_live_dark_circuit(kind,d,feedback);return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="DarkPuzzle"
 	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,35)
 	layer.add_child(label(str(d.title),Vector2(19,15),Vector2(440,18),13,GOLD))
-	if kind in ["circuit","intervention"]:
-		var is_off=not state.g.darkTopology.circuit.is_empty() if kind=="circuit" else not state.g.darkTopology.intervention.is_empty()
-		var platform=kind=="intervention"
-		var relay_art=PhysicalProps.inspection_texture("realm-signal" if platform else "signal-house-patchboard",state)
-		if relay_art==null:relay_art=texture("signal-house-patchboard")
-		var art=image(layer,relay_art,Vector2(20,39) if platform else Vector2(20,45),Vector2(140,111) if platform else Vector2(140,90));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		art.name="IndependentPlatformRelay" if platform else "IndependentCircuitPatchboard"
-		var amber=label("ANNOUNCE: ISOLATED" if is_off else "ANNOUNCE: ACTIVE",Vector2(20,151 if platform else 139),Vector2(155,13),9,Color("#e5a568") if not is_off else Color("#aca59e"));amber.name="AnnounceIndicator";layer.add_child(amber)
-		var exit=label("EXIT: LIT / INDEPENDENT",Vector2(20,166 if platform else 155),Vector2(155,13),9,Color("#baf0cf"));exit.name="ExitIndicator";layer.add_child(exit)
-	else:
-		var work_art=PhysicalProps.inspection_texture("underpass-service-lamp",state) if kind=="lamp" else null
-		var art=image(layer,work_art if work_art!=null else texture(str(d.asset)),Vector2(20,46),Vector2(140,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		if kind=="lamp":art.name="IndependentWorkLamp"
+	var work_art=PhysicalProps.inspection_texture("underpass-service-lamp",state) if kind=="lamp" else null
+	var art=image(layer,work_art if work_art!=null else texture(str(d.asset)),Vector2(20,46),Vector2(140,125));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	if kind=="lamp":art.name="IndependentWorkLamp"
 	var sc=ScrollContainer.new();sc.position=Vector2(178,43);sc.size=Vector2(276,132);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var cue=Label.new();cue.name="DarkFindingText";cue.text=str(d.prompt)+"\n\n"+feedback;cue.custom_minimum_size.x=264;cue.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cue.add_theme_font_size_override("font_size",12);cue.add_theme_color_override("font_color",PAPER);sc.add_child(cue)
 	var choices=[]
@@ -3322,6 +3316,22 @@ func show_dark_puzzle(kind:String,feedback:String=""):
 	choices.append(["LEAVE",close_panel])
 	for i in range(choices.size()):
 		var b=button(choices[i][0],Vector2(18,189+i*27),Vector2(444,23),choices[i][1]);b.name="DarkPuzzleChoice"+str(i);layer.add_child(b)
+func show_live_dark_circuit(kind:String,d:Dictionary,feedback:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="DarkCircuit"
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	layer.add_child(label(str(d.title),Vector2(14,10),Vector2(454,20),13,GOLD))
+	var phase=int(state.g.darkTopology.circuit.size()) if kind=="circuit" else int(state.g.darkTopology.intervention.size())
+	var b=preload("res://scripts/LiveCircuitWorkbench.gd").new()
+	b.name="LiveCircuitWorkbench";b.position=Vector2(9,33);b.size=Vector2(462,199);b.configure(kind,phase,reduced_scene_motion);layer.add_child(b)
+	b.operated.connect(func(choice):if is_instance_valid(layer) and layer.get_node_or_null("LiveCircuitWorkbench")==b:commit_dark_puzzle(kind,choice))
+	b.exit_requested.connect(close_panel)
+	var cue=str(d.prompt)
+	if phase==0:cue="Amber ANNOUNCE feeds the horn. White EXIT has a separate battery. Isolate the correct physical feed."
+	else:cue="The horn is quiet. Press the independent white EXIT test; never cut its separate power."
+	var read=label(cue,Vector2(14,234),Vector2(452,23),8,PAPER);read.name="PhysicalCircuitWitness";read.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(read)
+	var status=label(feedback if not feedback.is_empty() else "",Vector2(14,258),Vector2(345,22),8,Color("#b8c2cc"));status.name="PhysicalCircuitResult";status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(status)
+	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),close_panel);leave.name="PhysicalCircuitExit";layer.add_child(leave)
+	refresh_music()
 func commit_dark_puzzle(kind:String,choice:String):
 	var snapshot=state.g.duplicate(true);var r=state.dark_puzzle_action(kind,choice)
 	if not r.get("ok",false):play_coherence_sound("file_reject","",true);show_dark_puzzle(kind,str(r.get("message","The observation is not available.")));return
@@ -3332,12 +3342,24 @@ func commit_dark_puzzle(kind:String,choice:String):
 		draw_dark_topology_field(true);busy=true;await get_tree().create_timer(.66 if not reduced_scene_motion else .01).timeout;busy=false
 	refresh_field_objects();refresh_hud();handle(r)
 func show_return_switch(r:Dictionary):
-	var buttons=[]
-	match str(r.stage):
-		"test":buttons=[["TEST THE LAMP",func():commit_switch_action("test")],["LEAVE",close_panel]]
-		"socket":buttons=[["PLATFORM 1 / 10:12",func():show_panel("ADDRESS DOES NOT MATCH","The ticket reads Platform Three, 11:17. Nothing changed.",[["TRY AGAIN",func():show_return_switch(r)]],"realm-ticket")],["PLATFORM 3 / 11:17",func():commit_switch_action("socket")],["LEAVE",close_panel]]
-		"prepare":buttons=[["VERIFY RETURN TETHER",func():commit_switch_action("prepare")],["LEAVE",close_panel]]
-	if not buttons.is_empty():show_panel("RETURN SWITCH / EXAMINATION",str(r.message),buttons,"return-switch")
+	var stage=str(r.get("stage",""))
+	if stage not in ["test","socket","prepare"]:return
+	modal=true;queue.clear();wanted_point={};panel_done=Callable();page_queue.clear()
+	if is_instance_valid(layer):layer.get_parent().remove_child(layer);layer.queue_free();layer=null
+	new_layer();layer.name="ReturnSwitchExamination"
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),Color("#a88c59"),31)
+	layer.add_child(label("AI-0004 / RETURN SWITCH",Vector2(14,10),Vector2(340,20),14,GOLD))
+	layer.add_child(label({"test":"INDEPENDENT TEST","socket":"ADDRESS & SOCKET","prepare":"RETURN TETHER"}[stage],Vector2(348,13),Vector2(119,18),8,PAPER))
+	var prompt={"test":"Throw the recovered switch. Observe the reflection and the independent lamp.","socket":"Seat the recovered switch and slide June’s Platform Three, 11:17 ticket into the reader.","prepare":"Inspect the return reflection and test the independent lamp. Both relations must be verified."}[stage]
+	var readout=label(prompt,Vector2(13,244),Vector2(346,35),9,PAPER);readout.name="ExaminationReadout";readout.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(readout)
+	var surface=preload("res://scripts/LiveReturnExamination.gd").new()
+	surface.name="LiveReturnExamination";surface.position=Vector2(10,33);surface.size=Vector2(460,207);surface.configure_phase(r,reduced_scene_motion);layer.add_child(surface)
+	surface.witness_changed.connect(func(t):if is_instance_valid(readout):readout.text=t)
+	surface.operated.connect(func(action):
+		if is_instance_valid(layer) and layer.get_node_or_null("LiveReturnExamination")==surface:commit_switch_action(action))
+	surface.exit_requested.connect(close_panel)
+	var leave=button("STEP BACK",Vector2(366,252),Vector2(100,23),close_panel);leave.name="ReturnExaminationExit";layer.add_child(leave)
+	refresh_music()
 func commit_switch_action(action:String):
 	var snapshot=state.g.duplicate(true);var r=state.return_switch_action(action)
 	if not r.get("ok",false):return

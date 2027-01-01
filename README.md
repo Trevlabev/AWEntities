@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.178 Alpha / INDEPENDENT PASSAGE
+
+Physically examine, seat and verify the Return Switch; rotate the real Astral Fold stones; isolate the Dark Place announcement while preserving the separately powered exit. Native decisions and save state remain authoritative.
+
 # AWEntities: IRREGULAR — 0.177 Alpha / MATERIAL CONTACT
 
 Ritual command menus are replaced with actual live 3D physical objects for the Return Switch, telephone, clock, Key XIII, and all five direct-exposure entities. Native exposure receipts, party rewards, investigation conditions and existing saves remain authoritative. Altered-item records are read-only; puzzles are reached at their physical sources.
