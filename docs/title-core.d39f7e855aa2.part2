@@ -1,0 +1,127 @@
+ranatural","kind":"special","power":12,"pp":8,"accuracy":95,"effect":"resonance_field"},
+		"Higher Projection":{"type":"Astral","kind":"support","power":0,"pp":6,"effect":"projection"},
+		"Deferred Impact":{"type":"Temporal","kind":"special","power":15,"pp":7,"effect":"deferred_hit"},
+		"Chronal Shelter":{"type":"Temporal","kind":"support","power":0,"pp":6,"effect":"chronal_shelter"},
+		"Property Discharge":{"type":"Altered","kind":"physical","power":12,"pp":7,"effect":"property_discharge"},
+		"Living Stroke":{"type":"Art","kind":"special","power":14,"pp":7,"effect":"living_stroke","alternate_category":true},
+		"Field Stabilization":{"type":"Paranatural","kind":"support","power":0,"pp":6,"effect":"field_stabilization"}
+	}
+	for name in tactical_moves:
+		assert(not data.moves.has(name))
+		data.moves[name]=tactical_moves[name]
+	# The existing temporal strike resolves a fraction of a second earlier.
+	data.moves["Second Before"]["priority"]=1
+	# Retain signature effects and add the requested stage identities on
+	# new encounters. Existing saves did not have stat stages.
+	for key in {"Object Shift":"raise_def","Quiet Ruin":"lower_def","Recomposition":"invert_negative","Ontic Exception":"reverse","Terminal Dissolution":"clear_boosts"}:
+		data.moves[key]["stage_effect"]={"Object Shift":"raise_def","Quiet Ruin":"lower_def","Recomposition":"invert_negative","Ontic Exception":"reverse","Terminal Dissolution":"clear_boosts"}[key]
+	data.moves["Impossible Angle"]["ignore_defense_stage"]=true
+
+	data.family_progression=JSON.parse_string(FileAccess.get_file_as_string("res://data/family-progression.json")).families
+	for key in VESTIGIA_RECORDS:
+		data.environmentStories[key]=VESTIGIA_RECORDS[key].duplicate(true)
+	data.environmentStories[CRISIS_COMPARISON_ID]=CRISIS_COMPARISON_RECORD.duplicate(true)
+	data.environmentStories[RELAY_WARNING_ID]=RELAY_WARNING_RECORD.duplicate(true)
+	data.interstice_experiments=JSON.parse_string(FileAccess.get_file_as_string("res://data/interstice-experiments.json")).experiments
+	case_definitions=JSON.parse_string(FileAccess.get_file_as_string("res://data/case-definitions.json"))
+	encounter_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/encounter-profiles.json"))
+	traversal_definitions=JSON.parse_string(FileAccess.get_file_as_string("res://data/traversal.json"))
+	rhea_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/field-case-rhea.json"))
+	rhea_personal_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/rhea-personal.json"))
+	orientation_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/orientation-case.json"))
+	interactive_prologue_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/orientation-prologue.json"))
+	attachment_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/attachment-trial.json"))
+	antechamber_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/antechamber.json"))
+	climax_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/climax-convergence.json"))
+	recording_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/recording-trial.json"))
+	assignment_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/assignment-briefing.json"))
+	elevator_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/elevator-transit.json"))
+	midpoint_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/rhea-midpoint.json"))
+	witness_interviews=JSON.parse_string(FileAccess.get_file_as_string("res://data/witness-interviews.json"))
+	field_phenomena=JSON.parse_string(FileAccess.get_file_as_string("res://data/field-phenomena.json"))
+	habitats=JSON.parse_string(FileAccess.get_file_as_string("res://data/habitat-ecology.json")).habitats
+	realm_story=JSON.parse_string(FileAccess.get_file_as_string("res://data/realm-story.json"))
+	aftercare_definition=JSON.parse_string(FileAccess.get_file_as_string("res://data/twelve-pines-aftercare.json"))
+	liminal_story=JSON.parse_string(FileAccess.get_file_as_string("res://data/liminal-story.json"))
+	var humanity=JSON.parse_string(FileAccess.get_file_as_string("res://data/humanity-scenes.json"))
+	if humanity is Dictionary:humanity_definition=humanity
+	Aftercare.register_records(data,aftercare_definition)
+	Reception.register_records(data)
+	StarterContact.register_records(data)
+	ReceiverTrace.register_records(data)
+	new_case()
+func new_case():
+	if conduit!=null:conduit.pause()
+	cancel_starter_experiment()
+	g = data.initial.duplicate(true)
+	g.castIntroductions=[]
+	g.coherence=CoherenceLedger.empty()
+	g.ordinaryHours=OrdinaryHours.fresh()
+	g.alderBasin=AlderBasin.fresh()
+	g.interference=Interference.fresh()
+
+	g.deadAirChapter=DeadAirChapter.fresh()
+	g.personhood=Personhood.fresh()
+	g.dossierRecovered=[]
+	g.vestibule=Specimens.fresh()
+	g.conduit=Conduit.fresh_case()
+	g.directExposure=DirectExposure.fresh()
+	g.xpShare=true
+	g.ecology=Ecology.fresh(1+posmod(Time.get_ticks_usec(),Ecology.MOD-1))
+	g.fieldPopulation=Population.fresh()
+	g.supplies=INITIAL_SUPPLIES.duplicate(true)
+	g.liminalChapter=Liminal.fresh()
+	g.returnSpine=ReturnSpine.fresh()
+	g.astralTopology=AstralTopology.fresh()
+	g.darkTopology=DarkTopology.fresh()
+	g.progressionSchema=2
+	g.worldLayoutSchema=1
+	g.countyLayoutSchema=1
+	g.lastCall=LastCall.fresh()
+	g.battleSchema=1
+	g.encounterSchema=1
+	g.rituals={}
+	g.fieldReadings={}
+	g.realmChoices={"astral":null,"dark":null}
+	g.caseTheories={}
+	g.traversal={}
+	g.rheaCase={"offered":false,"found":false,"choice":null}
+	g.rheaEvaluation=null
+	g.rheaMotivation=null
+	g.orientationDebrief=null
+	g.orientationEvent=InteractivePrologue.fresh()
+	g.attachmentTrial="unseen"
+	g.recordingTrial=RecordingTrial.fresh()
+	g.antechamber="unseen"
+	g.elevatorEvent=ElevatorTransit.fresh()
+	g.labIntro="unseen"
+	g.midpointChoice=null
+	g.closingChoice=null
+	g.fieldCorrelation={"links":{},"filed":false}
+	g.witnessCase={"offered":false,"choice":null,"reported":false}
+	staff_runtime=DirectorateStaff.initial(self)
+	last_message = "Report to Personnel & Training."
+func set_difficulty(mode:String)->bool:
+	if direct_exposure_active() or g.battle!=null or not Difficulty.MODES.has(mode):return false
+	g.difficulty=mode;return true
+func set_xp_share(enabled:bool)->bool:
+	if direct_exposure_active() or g.battle!=null:return false
+	g.xpShare=enabled;return true
+func note(text: String) -> Dictionary:
+	last_message = text
+	g.log.append(text)
+	while g.log.size()>12: g.log.pop_front()
+	return {"kind":"dialogue","message":text,"pages":[]}
+func flag(k: String) -> bool:
+	if k.begins_with("memetic_commit_") or k in ["alder_square_commit","alder_trail_commit"]:return g.observations.has(k)
+	if k=="deadAirRelayAccepted":return Relay06.admitted(g)
+	if k=="deadAirRelayVerified":return Relay06.verified(g)
+	if k=="deadAirRelayQuiet":return g.deadAirChapter.get("relay",{}).get("route","")=="quiet"
+	if k=="deadAirChapterVerified":return DeadAirChapter.gate(g) and g.deadAirChapter.marker
+	if k=="alderHabitatOpen":return AlderBasin.admitted(g) and g.alderBasin.phase in ["surveying","resolved","closed"]
+	if k=="lastCallAccepted":return g.lastCall.accepted
+	if k=="lastCallAccess":return g.lastCall.route!=null
+	if k=="keyPassage":return g.rituals.get("key",{}).get("traced",false) and g.traversal.has("staff-passage")
+	if k=="astralArchiveOpen":return AstralTopology.archive_open(g)
+	if k=="astralArchiveFiled":return AstralTopology.gallery_open(g)
+	if k=
