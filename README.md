@@ -1,4 +1,12 @@
-# AWEntities: IRREGULAR — 0.189 Alpha / PHYSICAL STUDIES
+# AWEntities: IRREGULAR — 0.190 Alpha / PHYSICAL WITNESSES
+
+## 0.190 — PHYSICAL WITNESSES
+
+- The reception punch clock is the original weathered instrument in rendered 3D: count the still hands’ ten ticks and two punch impacts, or physically bring June’s card onto the comparison tray. The latter remains an incomplete finding until the actual mail is observed.
+- In Room 12, observe all three guests’ undisturbed place settings, Noor’s paper bird and the retained meal. Pull the actual hinged doorway open; the original hidden alcove and human testimony remain the native result.
+- The two Last Call crossing sites now expose the physical grounding clamp or reflected receiver tuner. Actual connection or rotation creates only the original exclusive route, preserving the encounter modifiers and the original vault.
+- All three maintain native state, keyboard/controller alternatives and cancellation before durable commit. Meaningful human narrative decisions remain choices rather than being reduced to an interaction puzzle.
+
 
 Eight optional anomaly exercises and Case 00-09 now use actual painterly, rendered 3D instruments; the eight partner surveys require physically manipulating a diagnostic with the chosen conscious companion rather than immediately filing when the partner is selected. The clock, receiver, register, archive, optical and tactile instruments preserve the original evidence and rejected hypotheses, native State commits, existing specimen identities, findings, save compatibility and all story progression. The original 63 specimen observations remain available as before. No change to performance settings or main quest gates.
 

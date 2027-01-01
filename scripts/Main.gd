@@ -2775,9 +2775,27 @@ func commit_resolution(choice:String):
 		{"speaker":"CAL","role":"cal","pose":"talk","sceneAction":"cal_interview","text":"It’s my voice again. I can ask Inez what she wants to hear."},
 		{"speaker":"AGENT RHEA","role":"rhea","pose":"talk","expression":"relieved","sceneAction":"rhea_anchor","text":"The room is still here. Their voices are theirs. Let’s go tell Mara all three are safe."}]
 	show_pages(pages,close_panel)
+func show_live_refuge(context:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LiveRefuge"
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	layer.add_child(label("ROOM 12 / A PLACE FOR THREE",Vector2(14,10),Vector2(452,20),13,GOLD))
+	var bench=preload("res://scripts/LiveRefugeTable.gd").new()
+	bench.name="PhysicalRefuge";bench.position=Vector2(9,33);bench.size=Vector2(462,199);layer.add_child(bench)
+	var clue=label("Noor’s bird names all three guests. Breakfast is laid for them. Leave each place undisturbed." if context.is_empty() or context==str(state.antechamber_definition.prompt) else context,Vector2(14,233),Vector2(452,24),9,PAPER)
+	clue.name="RefugeWitness";clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	var readout=label("Look at the three places. Leave their belongings as they are, then pull the door open.",Vector2(14,259),Vector2(345,21),8,GOLD)
+	readout.name="RefugeReadout";readout.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(readout)
+	bench.cue_changed.connect(func(t):if is_instance_valid(readout):readout.text=t)
+	bench.opened.connect(func():
+		if is_instance_valid(layer) and layer.get_node_or_null("PhysicalRefuge")==bench:open_shared_refuge())
+	bench.dismissed.connect(close_panel)
+	var leave=button("STEP BACK",Vector2(366,255),Vector2(100,22),close_panel);leave.name="RefugeExit";layer.add_child(leave)
 func open_shared_refuge():
-	if not state.open_antechamber("share"):return
-	state.save_case()
+	var before=state.g.duplicate(true)
+	if not state.open_antechamber("share"):
+		show_live_refuge("The relationship is not yet established. Study the meal and Noor’s bird.");return
+	if not state.save_case():
+		state.g=before;show_live_refuge("Record not saved. The room remains unchanged.");return
 	var objects=world.get_node("Objects")
 	var desk=objects.get_node_or_null("Obstacle_2") as Sprite2D
 	var ghost:Sprite2D=null
@@ -3005,10 +3023,7 @@ func handle(r:Dictionary):
 			# Admission spends no exposure; the player can always step back.
 			begin_direct_exposure(str(r.site))
 		"directExposure":show_direct_exposure()
-		"lastCallRoute":
-			show_panel("THE LAST CALL / CROSSING",r.message,[[("GROUND THE LINE" if r.mode=="ground" else "FOLLOW THE ECHO"),func():
-				var result=state.choose_last_call_route(str(r.mode))
-				if result.get("ok",false):state.save_case();refresh_field_objects();handle(result)],["LEAVE",close_panel]],"routework-receiver")
+		"lastCallRoute":show_live_last_call_route(str(r.mode),str(r.message))
 		"lastCallChoice":
 			show_scene_choice("MERRIN","merrin",r.message,[["KEEP THE ORIGINAL",func():
 				var result=state.finish_last_call("keep");if result.get("ok",false):handle(result)],["LET IT GO QUIET",func():
@@ -3037,11 +3052,7 @@ func handle(r:Dictionary):
 			choices.append(["LEAVE",close_panel])
 			show_panel("JUNE / THE LAST TRAIN",r.message,choices,"realm-platform-speaker")
 		"registration":show_registration()
-		"receptionClock":
-			show_panel("THE STOPPED CLOCK",r.message,[["LISTEN & COUNT",func():commit_reception_clock("listen")],["COMPARE DATES",func():commit_reception_clock("compare")],["LEAVE",close_panel]],"bureau-clock")
-			for b in layer.find_children("*","Button",true,false):
-				if b.text=="LISTEN & COUNT":b.name="ClockListen"
-				elif b.text=="COMPARE DATES":b.name="ClockCompare"
+		"receptionClock":show_live_reception_clock(r.message)
 		"witnessInterview":show_witness_interview(r)
 		"rheaMidpoint":show_pages(r.pages,show_rhea_midpoint_choice)
 		"rheaPersonal":show_pages(r.pages,show_rhea_personal_choice)
@@ -3064,9 +3075,7 @@ func handle(r:Dictionary):
 		"liminalFold":show_liminal_fold()
 		"liminalLens":show_pages(r.pages,func():finish_liminal_event("lens"))
 		"liminalLost":show_pages(r.pages,func():finish_liminal_event("lost"))
-		"antechamberChoice":
-			show_panel("ROOM 12 / A PLACE FOR THREE",r.message,[["SAVE THREE PLACES",func():
-				open_shared_refuge()],["CALL THEIR NAMES",func():show_panel("NO RESPONSE",state.antechamber_definition.refusal,[["RETURN",close_panel]],"guest-bird")],["LEAVE",close_panel]],"guest-bird")
+		"antechamberChoice":show_live_refuge(r.message)
 		"recordingTrial":show_recording_trial(r)
 		"attachmentTrial":
 			if attachment_carry:show_panel("SUITCASE / OUTER POCKET","Leave the postcard in the outer pocket and step outside. The bus ticket stays where it is.",[["PLACE IT IN THE POCKET",place_carried_postcard],["KEEP HOLDING",close_panel]],"chapter-open-suitcase")
@@ -3247,6 +3256,24 @@ func commit_carrier_field(choice:String):
 	if not state.save_case():state.g=snapshot;show_carrier_field("Record not saved. No action committed.");return
 	if not r.complete:show_carrier_field(r.message);return
 	close_panel();refresh_field_objects();refresh_hud();handle(r)
+func show_live_last_call_route(kind:String,context:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LiveLastCallRoute"
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	layer.add_child(label("THE LAST CALL / "+("GROUND LINE" if kind=="ground" else "REFLECTED CROSSING"),Vector2(14,10),Vector2(452,20),13,GOLD))
+	var tool=preload("res://scripts/LiveLastCallCrossing.gd").new();tool.name="PhysicalLastCall";tool.position=Vector2(9,33);tool.size=Vector2(462,199);tool.configure(kind);layer.add_child(tool)
+	var clue=label(context,Vector2(14,233),Vector2(452,24),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	var cue=label("Seat the clip on the existing ground connection." if kind=="ground" else "Turn the receiver toward the reflected line.",Vector2(14,258),Vector2(345,23),8,GOLD);cue.name="LastCallReadout";cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(cue)
+	tool.cue_changed.connect(func(text):if is_instance_valid(cue):cue.text=text)
+	tool.dismissed.connect(close_panel)
+	tool.operated.connect(func(choice):
+		if not is_instance_valid(layer) or layer.get_node_or_null("PhysicalLastCall")!=tool:return
+		var before=state.g.duplicate(true);var result=state.choose_last_call_route(choice)
+		if not result.get("ok",false):
+			show_live_last_call_route(kind,"The crossing cannot be established from here.");return
+		if not state.save_case():
+			state.g=before;show_live_last_call_route(kind,"Record not saved. The line remains unchanged.");return
+		refresh_field_objects();handle(result))
+	var leave=button("STEP BACK",Vector2(366,254),Vector2(100,23),close_panel);leave.name="LastCallRouteExit";layer.add_child(leave)
 func show_live_route_instrument(kind:String,d:Dictionary,feedback:String="",draft:Array=[]):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LiveRouteInstrument"
 	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
@@ -3383,10 +3410,24 @@ func show_liminal_radio_board(r:Dictionary):
 		choices.append([artifact.consult_label,func():consult_artifact(artifact.id,close_panel)])
 	choices.append(["RETURN TO FIELD",close_panel])
 	show_panel("CASE 00-13 / THE MISSING ROOM","Room XIII is now visible at the east end of the corridor. The three other rooms contain optional leads.",choices,"liminal-evidence")
+func show_live_reception_clock(context:String=""):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LiveReceptionClock"
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	layer.add_child(label("RECEPTION / THE STOPPED CLOCK",Vector2(14,10),Vector2(452,20),13,GOLD))
+	var work=preload("res://scripts/LiveReceptionClock.gd").new()
+	work.name="PhysicalReceptionClock";work.position=Vector2(9,33);work.size=Vector2(462,199);work.configure(reduced_scene_motion,effects_volume_db);layer.add_child(work)
+	var clue=label(context,Vector2(14,233),Vector2(452,24),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	var cue=label("Hold the clock face to listen, or drag June’s card into the felt tray.",Vector2(14,258),Vector2(345,23),8,GOLD);cue.name="ReceptionClockReadout";cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(cue)
+	work.cue_changed.connect(func(text):if is_instance_valid(cue):cue.text=text)
+	work.operated.connect(func(choice):if is_instance_valid(layer) and layer.get_node_or_null("PhysicalReceptionClock")==work:commit_reception_clock(choice))
+	work.dismissed.connect(close_panel)
+	var leave=button("STEP BACK",Vector2(366,254),Vector2(100,23),close_panel);leave.name="ReceptionClockExit";layer.add_child(leave)
 func commit_reception_clock(choice:String):
+	var before=state.g.duplicate(true)
 	var r=state.choose_reception_clock(choice)
 	if r.get("ok",false):
-		state.save_case()
+		if not state.save_case():
+			state.g=before;show_live_reception_clock("Record not saved. The clock remains unclassified.");return
 		if choice=="listen":handle(r)
 		else:close_panel();refresh_hud()
 	else:close_panel()
