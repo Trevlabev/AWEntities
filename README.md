@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.175 Alpha / STEADY ARCHITECTURE
+
+Static interior wall rendering is batched by material, preserving the authored painterly geometry and exact door notches while eliminating dozens of redundant draw calls. [Production qualification](production/0.175-STEADY-ARCHITECTURE.md).
+
 # AWEntities: IRREGULAR — 0.174 Alpha / INDEPENDENT EVIDENCE
 
 Ordinary Hours now uses tangible documentary classification, voluntary badge placement, and independent optical observation, with physical world consequences. [Production qualification](production/0.174-INDEPENDENT-EVIDENCE.md).

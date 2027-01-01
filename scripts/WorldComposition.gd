@@ -305,33 +305,55 @@ func _draw():
 	var dark=Color("#1a1e1e") if warm else Color("#151e22")
 	var trim=Color("#947d5c") if warm else Color("#75817c")
 	var wall=Color("#4b3d34") if warm else Color("#304046")
-	# Side walls have real notches at the exact authored east/west transitions.
-	# Cutaway front edge preserves visibility into the room; not a new physics wall.
+	# Static, tile-local pieces occupy the same non-overlapping footprints.
+	# Build the visible wall cell list once and submit the shared border texture
+	# in a contiguous run, rather than alternating materials for every tile.
+	# This preserves every authored notch, crop, trim, shadow and seam.
+	var cells:Array[Vector2]=[]
 	for x in [0,int(area.width)-1]:
-		var xp=float(x)*CELL
 		for y in range(2,int(area.height)-1):
-			if gap(y,x):continue
-			var yp=float(y)*CELL
-			draw_rect(Rect2(xp,yp,CELL,CELL),dark)
-			var left=xp if x==0 else xp+6
-			if finish_border:draw_texture_rect(finish_border,Rect2(left,yp,18,CELL),false)
-			else:draw_rect(Rect2(left,yp,18,CELL),wall)
-			var edge=xp+18 if x==0 else xp+6
-			draw_line(Vector2(edge,yp),Vector2(edge,yp+CELL),trim,2.0)
-			draw_rect(Rect2(xp+18 if x==0 else xp,yp,6,CELL),Color("#151c21b0"))
-			draw_line(Vector2(left,yp+CELL-1),Vector2(left+18,yp+CELL-1),dark,1.0)
+			if not gap(y,x):cells.append(Vector2(x,y)*CELL)
+	# Merge only touching cells on the same side. The border texture and
+	# every horizontal seam retain their per-cell placement and source crop.
+	var runs:Array[Rect2]=[]
+	for cell in cells:
+		if not runs.is_empty() and runs[-1].position.x==cell.x and runs[-1].end.y==cell.y:
+			var run=runs[-1];run.size.y+=CELL;runs[-1]=run
+		else:runs.append(Rect2(cell,Vector2(CELL,CELL)))
+	# Opaque base, textured face, trim and shadow/seam passes. Within each
+	# pass adjacent tiles share the same texture/material. The flat solid
+	# strips are merged, further reducing static geometry without resizing
+	# or merging the authored texture tiles.
+	for run in runs:draw_rect(run,dark)
+	for cell in cells:
+		var left=cell.x if cell.x==0.0 else cell.x+6
+		if finish_border:draw_texture_rect(finish_border,Rect2(left,cell.y,18,CELL),false)
+		else:draw_rect(Rect2(left,cell.y,18,CELL),wall)
+	for run in runs:
+		var edge=run.position.x+18 if run.position.x==0.0 else run.position.x+6
+		draw_line(Vector2(edge,run.position.y),Vector2(edge,run.end.y),trim,2.0)
+	for run in runs:
+		draw_rect(Rect2(run.position.x+18 if run.position.x==0.0 else run.position.x,run.position.y,6,run.size.y),Color("#151c21b0"))
+	for cell in cells:
+		var left=cell.x if cell.x==0.0 else cell.x+6
+		draw_line(Vector2(left,cell.y+CELL-1),Vector2(left+18,cell.y+CELL-1),dark,1.0)
 	# Service plinth and cutaway front border; room portals keep their exact tile open.
 	draw_rect(Rect2(0,0,w,12),dark)
 	draw_line(Vector2(0,14),Vector2(w,14),trim,2.0)
 	draw_line(Vector2(24,47),Vector2(w-24,47),Color("#161e23ab"),4.0)
+	var south_runs:Array[Rect2]=[]
 	for x in range(1,int(area.width)-1):
 		var has_south=false
 		for d in thresholds:
 			if orientation_for(region,d,area)=="south" and absi(int(d.x)-x)<=1:has_south=true
 		if has_south:continue
 		var x0=float(x)*CELL
-		draw_rect(Rect2(x0,h-12,CELL,12),dark)
-		draw_rect(Rect2(x0,h-12,CELL,3),trim)
+		if not south_runs.is_empty() and south_runs[-1].end.x==x0:
+			var run=south_runs[-1];run.size.x+=CELL;south_runs[-1]=run
+		else:south_runs.append(Rect2(x0,h-12,CELL,12))
+	for run in south_runs:
+		draw_rect(run,dark)
+		draw_rect(Rect2(run.position,Vector2(run.size.x,3)),trim)
 	# Plan-led materials rather than repeated debug bounding boxes.
 	if region not in INTERIOR_PLATES and region in ["reception","orientation","lab","operations","service","relay","reservoir","archive","annex"]:
 		var muted=Color(accent.r,accent.g,accent.b,.22)
