@@ -2265,6 +2265,7 @@ func _process(delta):
 	world_time+=delta
 	if running and is_instance_valid(world) and (state.g.map in ["reception","lab","operations"]):
 		DirectorateStaff.animate(world.get_node("Objects"),state,world_time,reduced_scene_motion)
+		if state.g.map=="reception":tick_maren_workstation()
 	if is_instance_valid(layer) and layer.name=="StarterExperiment" and state.starter_trial.get("choice","") in ["listen","wait"]:
 		var id=str(state.starter_trial.id)
 		var about_to_finish=float(state.starter_trial.elapsed)+minf(delta,.15)>=2.4
@@ -2496,6 +2497,7 @@ func play_directorate_handoff(cast:Array,leaving:bool=true,focus_actor:bool=fals
 	busy=false
 func do_step(d:Vector2i):
 	if not running or busy or modal or battle_animating:return
+	var maren_was_returned=State.OrdinaryHours.maren_returned(state.g)
 	var prev=state.position();var prev_map=state.g.map;var prev_progress=int(state.g.annexProgress);var prev_spawn=int(state.g.ecology.serial);var prev_loop=int(state.g.liminalChapter.loop)
 	var first_departure=prev_map=="operations" and not state.g.visited.has("road")
 	var first_motel=prev_map=="road" and not state.g.visited.has("motel")
@@ -2520,9 +2522,12 @@ func do_step(d:Vector2i):
 			var curtain=ColorRect.new();curtain.name="SectorTransition";curtain.color=Color("#10191e");curtain.size=Vector2(480,288);curtain.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(curtain)
 			var fade=curtain.create_tween();fade.tween_property(curtain,"modulate:a",0.0,.18).from(1.0);await fade.finished;curtain.queue_free()
 			busy=false;field_transitioning=false
-		if prev_map=="orientation" and state.g.map=="reception" and state.g.ordinaryHours.phase=="resolved" and not ordinary_employee_arrival_seen:
-			ordinary_employee_arrival_seen=true
-			if not reduced_scene_motion and DisplayServer.get_name()!="headless":await play_ordinary_employee_arrival()
+		if prev_map=="orientation" and state.g.map=="reception":
+			if state.g.ordinaryHours.phase=="resolved" and not ordinary_employee_arrival_seen:
+				ordinary_employee_arrival_seen=true
+				if not reduced_scene_motion and DisplayServer.get_name()!="headless":await play_ordinary_employee_arrival()
+			elif not maren_was_returned and State.OrdinaryHours.maren_returned(state.g) and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+				await play_ordinary_employee_arrival()
 		if first_directorate_arrival and not reduced_scene_motion and DisplayServer.get_name()!="headless":
 			var arrival=State.DirectorateContinuity.arrival(state,str(prev_map))
 			if not arrival.is_empty():await play_directorate_handoff(arrival,false)
@@ -5754,7 +5759,7 @@ func show_journal(mode:String="assignments"):
 		if state.g.observations.is_empty():dossier_line(list,"NO OBSERVATIONS FILED","Examine unusual objects while exploring. Your discoveries appear here.")
 		for id in state.g.observations:
 			if not state.data.environmentStories.has(id):continue
-			var o=state.data.environmentStories[id];dossier_line(list,o.title.to_upper()+" · "+str(state.data.maps[o.map].name),o.text,str(EVIDENCE_ART.get(id,o.asset)),"Observation_"+id)
+			var o=state.data.environmentStories[id];dossier_line(list,o.title.to_upper()+" · "+str(state.data.maps[o.map].name),o.text,str(EVIDENCE_ART.get(id,o.get("asset",""))),"Observation_"+id)
 			if not state.institutional_record(str(id)).is_empty():
 				var record_id=str(id);var read_record=button("READ " + str(o.title).to_upper(),Vector2.ZERO,Vector2(418,22),func():show_institutional_record(record_id,func():show_journal("observations"),"RETURN TO DOSSIER"));read_record.name="ReadInstitutional_"+record_id;read_record.custom_minimum_size.y=23;list.add_child(read_record)
 	elif mode=="entities":
@@ -7684,12 +7689,16 @@ func personhood_contact_role(point:String)->String:
 		"return-june","realm-june-return":return "june"
 		"clerk":return "mara"
 		"occupant":return "occupant"
+		"ordinary-employee":return "maren"
+		"alder-resident":return "elsie"
+		"alder-theo":return "theo"
+		"chapter2-compare":return "lena"
 		"inez","cal":return point
 		"rival","rhea-field","rhea-closing","rhea-thirteen","rhea-midpoint":return "rhea"
 	return ""
 func personhood_contact_name(point:String)->String:
 	var role=personhood_contact_role(point)
-	return {"vale":"VALE","officer":"ADRIAN MERCER","june":"JUNE","mara":"MARA","occupant":"NOOR","inez":"INEZ","cal":"CAL","rhea":"RHEA"}.get(role,"PERSONNEL")
+	return {"vale":"VALE","officer":"ADRIAN MERCER","june":"JUNE","mara":"MARA","occupant":"NOOR","inez":"INEZ","cal":"CAL","rhea":"RHEA","maren":"MAREN ELLIS","elsie":"ELSIE HUDSON","theo":"THEO BELL","lena":"LENA ORTIZ"}.get(role,"PERSONNEL")
 func clear_personhood_guest():
 	if not is_instance_valid(world):return
 	var container=world.get_node_or_null("Objects")
@@ -7729,10 +7738,12 @@ func show_personhood_topics(point:String):
 	var face=speaker_portrait(role,"neutral")
 	if face!=null:
 		var portrait=image(layer,face,Vector2(18,99),Vector2(116,116),true);portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		var profile=dialogue_profile(role)
+		if not profile.is_empty():portrait.material=RecruitAppearance.material(profile,true)
 	elif not role.is_empty():
 		image(layer,texture("map-"+role),Vector2(36,116),Vector2(76,94),true)
 	layer.add_child(label(personhood_contact_name(point),Vector2(146,96),Vector2(309,18),14,GOLD))
-	layer.add_child(label("CONVERSATION / FIELD PRACTICE" if not trial.is_empty() else "OPTIONAL CONVERSATIONS / "+str(offers.size())+" TOPICS",Vector2(146,117),Vector2(310,15),10,PAPER))
+	layer.add_child(label("CONVERSATION / FIELD PRACTICE" if not trial.is_empty() else "OPTIONAL CONVERSATIONS / "+str(offers.size())+(" TOPIC" if offers.size()==1 else " TOPICS"),Vector2(146,117),Vector2(310,15),10,PAPER))
 	var sc=ScrollContainer.new();sc.position=Vector2(146,136);sc.size=Vector2(310,115);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=292;list.add_theme_constant_override("separation",3);sc.add_child(list)
 	if not trial.is_empty():
@@ -7744,7 +7755,7 @@ func show_personhood_topics(point:String):
 		if row.get("guest","")=="vale" and state.g.map=="expedition":continue
 		var b=button(str(row.label).to_upper(),Vector2.ZERO,Vector2(292,24),func():play_personhood_topic(point,str(row.id),str(row.token)))
 		b.custom_minimum_size=Vector2(292,24);b.set_meta("preferred_focus",i==0);list.add_child(b)
-	layer.add_child(button("CASE BUSINESS",Vector2(18,258),Vector2(218,22),func():clear_personhood_guest();handle(state.interact(point))))
+	layer.add_child(button("CHECK IN" if role in ["maren","elsie","theo","lena"] else "CASE BUSINESS",Vector2(18,258),Vector2(218,22),func():clear_personhood_guest();handle(state.interact(point))))
 	layer.add_child(button("LEAVE",Vector2(244,258),Vector2(210,22),close_panel))
 func show_trainer_trial(point:String,id:String):
 	var trial=state.trainer_offer(point)
@@ -8145,6 +8156,24 @@ func set_ordinary_employee_pose(actor:Sprite2D,direction:String="down",action:St
 	if actor.get_meta("maren_action","")!=action:
 		actor.material=RecruitAppearance.motion_material(profile,action);actor.set_meta("maren_action",action)
 	actor.scale=Vector2.ONE*(36.0/164.0);actor.offset=Vector2(0,104-188)
+# An actual authored directional gesture, not universal bobbing. The visible
+# workplace actor uses immutable cached frames and never alters collision or
+# its native point. Near the recruit she turns to acknowledge them.
+func tick_maren_workstation():
+	if busy or field_transitioning or not is_instance_valid(world):return
+	var actor=world.get_node_or_null("Objects/Point_ordinary-employee") as Sprite2D
+	if not is_instance_valid(actor) or not actor.get_meta("maren_workstation",false):return
+	var profile=State.OrdinaryHours.EMPLOYEE_PROFILE;var phase=fposmod(world_time,5.2)
+	var direction="up";var action="interact" if phase<.67 else "idle";var elapsed=phase if action=="interact" else phase-.67
+	var low=reduced_scene_motion or audio_suspended or modal
+	if is_instance_valid(player) and actor.position.distance_to(player.position)<=45.0:
+		var d=player.position-actor.position;direction=("down" if d.y>=0 else "up") if absf(d.y)>=absf(d.x) else ("right" if d.x>=0 else "left")
+		action="idle";elapsed=world_time
+	if low:action="idle";elapsed=0.0
+	var frame=KinesisActors.recruit_index(int(profile.base),action,elapsed,low)
+	var token=direction+":"+action+":"+str(frame)
+	if actor.get_meta("maren_work_frame","")==token:return
+	actor.set_meta("maren_work_frame",token);set_ordinary_employee_pose(actor,direction,action,elapsed)
 func play_ordinary_employee_arrival():
 	var actor=world.get_node_or_null("Objects/Point_ordinary-employee") as Sprite2D
 	if not is_instance_valid(actor):return
@@ -8164,7 +8193,7 @@ func play_ordinary_employee_arrival():
 			if is_instance_valid(actor):actor.position=a.lerp(b,t);set_ordinary_employee_pose(actor,direction,"walk",elapsed+t*.20)
 		,0.0,1.0,.20)
 		await motion.finished;elapsed+=.20
-	if is_instance_valid(actor):set_ordinary_employee_pose(actor)
+	if is_instance_valid(actor):set_ordinary_employee_pose(actor,"up" if pt.get("workstation",false) else "down")
 	busy=false
 func project_ordinary_hours(objects:Node2D,projected:Variant=null):
 	var seen={}
@@ -8177,7 +8206,9 @@ func project_ordinary_hours(objects:Node2D,projected:Variant=null):
 			if sprite.texture==null:continue
 			sprite.position=foot(Vector2i(p.x,p.y));sprite.scale=Vector2.ONE*minf(float(p.width)/sprite.texture.get_width(),float(p.height)/sprite.texture.get_height())
 			sprite.offset=Vector2(0,-sprite.texture.get_height()*.5);sprite.set_meta("point",p);sprite.set_meta("ordinary_hours",true);objects.add_child(sprite)
-			if id=="ordinary-employee":set_ordinary_employee_pose(sprite)
+			if id=="ordinary-employee":
+				set_ordinary_employee_pose(sprite,"up" if p.get("workstation",false) else "down")
+				sprite.set_meta("maren_workstation",bool(p.get("workstation",false)))
 			if id=="ordinary-manifestation":
 				configure_creature_pose(sprite,State.OrdinaryHours.SPECIES)
 				if state.g.ordinaryHours.badge_removed:

@@ -171,6 +171,7 @@ func _init():
 		data.environmentStories[key]=VESTIGIA_RECORDS[key].duplicate(true)
 	data.environmentStories[CRISIS_COMPARISON_ID]=CRISIS_COMPARISON_RECORD.duplicate(true)
 	data.environmentStories[RELAY_WARNING_ID]=RELAY_WARNING_RECORD.duplicate(true)
+	data.environmentStories[OrdinaryHours.MAREN_RETURNED]={"id":OrdinaryHours.MAREN_RETURNED,"title":"Maren’s new assignment","map":"reception","asset":"archive-folio-directorate","text":"Maren has returned to Personnel at the north workstation. Her original transfer is preserved separately from her active desk assignment."}
 	data.interstice_experiments=JSON.parse_string(FileAccess.get_file_as_string("res://data/interstice-experiments.json")).experiments
 	case_definitions=JSON.parse_string(FileAccess.get_file_as_string("res://data/case-definitions.json"))
 	encounter_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/encounter-profiles.json"))
@@ -588,6 +589,10 @@ func door_at(pos: Vector2i) -> Dictionary:
 		if Vector2i(d.x,d.y)==pos: return d
 	return {}
 func visit(map_id: String):
+	# A filed transfer is not an instruction to appear at work immediately.
+	# Only a later actual return to Personnel admits Maren to the new terminal.
+	if g.map!=map_id and map_id=="reception" and g.get("ordinaryHours",{}).get("phase","")=="closed" and g.get("alderBasin",{}).get("phase","")=="closed" and not g.observations.has(OrdinaryHours.MAREN_RETURNED):
+		g.observations.append(OrdinaryHours.MAREN_RETURNED)
 	if g.map=="orientation" and map_id!="orientation" and g.get("ordinaryHours",{}).get("phase","") in ["controlled","manifested"]:
 		OrdinaryHours.retreat(g.ordinaryHours)
 	g.attachmentTrial=AttachmentTrial.moved(g.attachmentTrial,str(g.map),map_id,attachment_definition)
@@ -2631,7 +2636,7 @@ func interact(id: String) -> Dictionary:
 		var o=data.environmentStories[id]
 		if id=="deadair-radio" and flag("deadAirComplete"):
 			return {"kind":"dialogue","message":"The disconnected radio is quiet. Lena no longer waits for a reply.","pages":[]}
-		var r=note(field_board_message() if id=="story-caseboard" else o.text);r.observation={"id":id,"title":o.title,"asset":o.asset,"first":first}
+		var r=note(field_board_message() if id=="story-caseboard" else o.text);r.observation={"id":id,"title":o.title,"asset":o.get("asset",""),"first":first}
 		if id=="story-caseboard" and EpisodeConclusion.ready(self):r.episode_review=true
 		if g.map=="reception" and not flag("orientation") and g.party.is_empty():
 			if id==Reception.CLOCK and Reception.stage(g)=="unseen":
@@ -5291,6 +5296,8 @@ func ordinary_hours_offer(id:String)->Dictionary:
 			if c.phase=="manifested":
 				body="It turns whenever I move my badge. You think it's following the card? I can set it down, but I don't want it destroyed."
 				options=[["ASK TO SET BADGE DOWN","separate_badge"]] if not c.badge_removed else []
+			elif c.phase=="closed":
+				return {"kind":"dialogue","pages":[ordinary_page("MAREN ELLIS","maren","Morning. This terminal and I are getting used to each other. If somebody tells you there’s a problem with your personnel record, send them over to me; I want to make sure they tell you what the actual problem is.",{"expression":"relieved","pose":"talk"})],"message":"Maren is back at work in Personnel."}
 			elif c.phase in ["ready","controlled"]:
 				body="I remember the ventilation and my bag under the desk. I don't want to go through a strange doorway. You can test my card if you don't cancel it."
 				options=[["REQUEST VOLUNTARY CONSENT","consent"],["NOT TODAY","refuse"]] if c.phase=="controlled" and not c.consent else []
@@ -5591,7 +5598,20 @@ func file_relay_warning_comparison(samples:Array,path=SAVE_PATH)->Dictionary:
 	var prior=g.duplicate(true)
 	g.observations.append(RELAY_WARNING_ID)
 	if not save_case(path):g=prior;return {"ok":false,"message":"The previous record remains intact. Retry when ready."}
-	return {"ok":true,"message":"Both original warnings remain independent. No signal was replayed.","pages":[ordinary_page("VALE","vale","Oh! We can compare the warning without asking it to make anything happen. An original relay, an intact local record, and an actual receiver where it shouldn't be. That's a testable difference, not an invitation to switch it on.",{"expression":"focused","vitalityBeat":"delight","leitmotif_cue":"rv_hypothesis"}),ordinary_page("JUNE","june","Please keep it written that way. The date is a warning, not an order. If there's someone in one of those cells, I want them to hear about it from a person who can listen.",{"expression":"concern"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","We'll keep our independent clock on. Our readings can disagree, but if either of us sees an actual change at the cells, we notify the other. No private testimony. No one needs another recording of a missing person.",{"expression":"focused","vitalityBeat":"conviction"}),ordinary_page("MERCER","officer","Agreed on the warning. Not on access. Vale, account for the specimens with their custodians. Recruit, go with Rhea when you're ready. For tonight, no one follows a recorded destination.",{"expression":"focused","vitalityBeat":"protection"})]}
+	var pages=[
+		ordinary_page("VALE","vale","Oh! Look at the second timestamp. The relay is disconnected, but the local receiver still recorded the same destination. Two independent clocks. That is an entirely testable hypothesis!",{"expression":"excited","vitalityBeat":"delight","leitmotif_cue":"rv_hypothesis"}),
+		ordinary_page("VALE","vale","Except that destination is the Interstice. There are living specimens in those cells. We can compare a warning, but we cannot test it by making the event happen.",{"expression":"concern","vitalityBeat":"realization"}),
+		ordinary_page("JUNE","june","When I saw my name on that return record, I kept wondering whether I was supposed to leave again. Please don't put another living thing on a schedule it never agreed to.",{"expression":"concern","leitmotif_cue":"leitmotif_june"}),
+		ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","My independent clock is still running. If your local receiver and the original agree on tomorrow’s date, I want independent observers in the containment sector before it arrives.",{"illustration":"meridian-rao","expression":"focused","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),
+		ordinary_page("MERCER","officer","Technical readings, yes. Access to the cells, no. We don't know what changes at those thresholds when a new person crosses them.",{"expression":"focused","vitalityBeat":"protection","leitmotif_cue":"leitmotif_mercer"}),
+		ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then who verifies your count? Your own return entry was future-dated. If a machine reports a clean occupancy count tomorrow, how will you know it is observing the cells and not predicting them?",{"illustration":"meridian-rao","expression":"skeptical","vitalityBeat":"disagreement"}),
+		ordinary_page("VALE","vale","We'll do a count with the custodians and an independent external reading. If the records disagree, we'll keep both and look at the actual cells. Nobody energizes a receiver to settle it.",{"expression":"focused","vitalityBeat":"command"})]
+	var prior_survey="You let Theo stop the Alder survey, Anika. I want the same arrangement here: a change gets reported before either team intervenes." if g.observations.has("vestigia-meridian-alder-pause") else "Your kit at the ridge was independent. Keep it that way. If you see a change, call us before you connect anything."
+	pages.append(ordinary_page("RHEA","rhea",prior_survey,{"expression":"focused"}))
+	var custody="The protected recording remains with its custodian. We'll exchange only technical timestamps." if g.deadAirChapter.custody!="anonymized" else "Lena's anonymized copy is the limit of what we agreed. We'll exchange only technical timestamps."
+	pages.append(ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao",custody+" If any of your cells change, I expect to hear about it from you, not in next week's minutes. I will submit an oversight request with the original timestamps. I will not wait for the Directorate to declare this closed.",{"illustration":"meridian-rao","expression":"focused","vitalityBeat":"conviction"}))
+	pages.append(ordinary_page("MERCER","officer","We'll notify each other. No new access today. Vale, check the cells with their custodians. Recruit, stay with Rhea. No one follows a recorded destination tonight.",{"expression":"focused","vitalityBeat":"protection"}))
+	return {"ok":true,"message":"Both original warnings remain independent. No signal was replayed.","pages":pages}
 
 func interference_step(path=SAVE_PATH)->Dictionary:
 	if g.battle!=null or direct_exposure_active() or elevator_in_transit() or lab_intro_pending():return {}
@@ -5810,7 +5830,8 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 			r.delivered=true;r.phase="closed"
 			var warning="Lena has the monitored upper warning. The lower crossing is still open. Nobody's testimony leaves this file." if r.route=="preserve" else "Lena has the lower-crossing advisory. No one is being sent through the disconnected relay. Nobody's testimony leaves this file."
 			var witness="The bell worked. No voices, just one measured warning. I'll make sure someone's here to check the gauge." if r.route=="preserve" else "I've told the households to use the lower crossing. It feels strange, hearing the gorge quiet. But quiet isn't the same thing as being left alone."
-			pages=[ordinary_page("MERCER / COMMS","officer",warning),ordinary_page("LENA / COMMS","lena",witness),ordinary_page("VALE / COMMS","vale","Oh! The address on that recorder is the Interstice. The same kind of mistaken destination as the employee's credential, but it's predicting an event there now. And the date is tomorrow. Mercer, there are living specimens in those cells. We have to treat it as a warning, not a route.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization"}),ordinary_page("RHEA","rhea","Then we go back with the warning and not the prediction. June has already spent too long being told where she was supposed to be. No one follows that address just because a receiver said so.")]
+			var relation="The same kind of mistaken destination as Maren's credential" if g.ordinaryHours.phase=="closed" else "It’s another address where two independent sources disagree, just like the old parcel at Alder Basin"
+			pages=[ordinary_page("MERCER / COMMS","officer",warning),ordinary_page("LENA / COMMS","lena",witness),ordinary_page("VALE / COMMS","vale","Oh! The address on that recorder is the Interstice. "+relation+", but it's predicting an event there now. And the date is tomorrow. Mercer, there are living specimens in those cells. We have to treat it as a warning, not a route.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization","expression":"concern"}),ordinary_page("RHEA","rhea","Then we go back with the warning and not the prediction. June has already spent too long being told where she was supposed to be. No one follows that address just because a receiver said so.")]
 		"relay_return":
 			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned safely. Warning and original testimony preserved."
 			var event=Interference.by_id("INT-13")

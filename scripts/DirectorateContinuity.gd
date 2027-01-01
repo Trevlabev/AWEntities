@@ -55,7 +55,9 @@ static func context(state,id:String)->Dictionary:
   var line="The field assignment is active. Mara has been waiting for someone to listen. Use the requisition station if your partners need supplies."
   if state.flag("darkReunited"):
    if g.deadAirChapter.relay.phase=="closed":line="Relay 06 is filed. We have a warning about the Interstice, not permission to walk into it. We will verify containment before any deployment."
+   elif g.deadAirChapter.phase=="closed":line="The recording is filed, but the community still relies on the old warning. Check in with Lena at the ridge before we clear the relay for good."
    elif g.deadAirChapter.phase!="idle":line="Lena's recording is the current case. Keep the original safe and don't mistake a forecast for an order."
+   elif g.alderBasin.phase=="closed":line="Theo filed the survey. Elsie’s house stays where it is. Lena has a recording dated tomorrow; she’s still holding the original. I need you to listen before anybody orders a repair."
    elif g.alderBasin.phase!="idle":line="Alder Basin is the current case. Let the county and Elsie tell us what changed. We can provide equipment, not make that decision for them."
    else:line="June is here. Leave her some room. We've got incompatible reports outside this building now; check the current assignment instead of reopening the motel case."
   elif state.flag("certification"):line="The motel is filed. Keep the witnesses' records in their own custody. Vale is working on the signal."
@@ -64,6 +66,9 @@ static func context(state,id:String)->Dictionary:
   if state.flag("darkReunited"):
    var line="Oh, you're back! We're retaining both traces of the same return. I want to know what decides which world gets to be the original. But June is a person, not a test."
    if g.deadAirChapter.relay.phase=="closed":line="Two independent recordings, one conditional warning. We can test the disagreement without asking June to cross another threshold. That's the important part."
+   elif g.deadAirChapter.phase=="closed":line="We kept Lena’s original and the isolated trace. That’s the part I can test. What I can’t tell you yet is whether the village has a safe warning after we silenced the old relay. Ask Lena before we touch another receiver."
+   elif g.deadAirChapter.phase!="idle":line="Oh, I keep looking at Lena’s timestamp! Two receivers can hear the same voice but disagree on when it spoke. If that difference survives isolation, it’s an entirely testable hypothesis."
+   elif g.alderBasin.phase=="closed":line="Maren and Elsie both had a place the instrument insisted they belonged to. But they didn't choose it. I want to know what it is that’s being preserved. The address? The designation? The relation itself? That matters before we test the next one." if g.ordinaryHours.phase=="closed" else "Elsie’s post was going to a house she'd already left. What exactly was the effect preserving? The address? Her connection to the house? That matters before we test the next one."
    elif g.alderBasin.phase!="idle":line="Alder Basin isn't just a displaced object. The physical address and someone's relationship to it are disagreeing. We can change one variable at a time."
    var r=state.witness_pages("INSTRUCTOR VALE","vale",[line]);r.pages[0].vitalityBeat="delight";r.pages[0].leitmotif_cue="rv_hypothesis";return r
   if g.returnSpine.returned:return state.witness_pages("INSTRUCTOR VALE","vale",["The Return Switch is on the examination bench. Compare the lamp, the address and the tether independently. No more guesses."])
@@ -71,6 +76,8 @@ static func context(state,id:String)->Dictionary:
  if id=="rhea-closing" and not state.flag("certification") and g.rheaMotivation==null and not g.visited.has("road"):return state.rhea_personal_scene()
  if id=="rhea-closing" and not state.flag("certification"):return state.witness_pages("AGENT RHEA","rhea",["Mercer's got the field briefing. I'll head out with you when we're done."])
  if id=="rhea-closing" and state.flag("darkReunited") and g.liminalChapter.debrief and g.deadAirChapter.phase!="idle":
+  if bool(g.deadAirChapter.relay.delivered):return state.witness_pages("AGENT RHEA","rhea",["Lena called. They’ve checked the lower houses themselves. That’s what I wanted to hear, not a report saying the equipment was cleared. We should let Mercer know we’re back; no one needs to rush us into another passage."])
+  if g.deadAirChapter.phase=="closed":return state.witness_pages("AGENT RHEA","rhea",["Lena's recording is safe. We still have to go down to the village; they relied on the old warning. I don't want a quiet receiver to be the last thing we leave them."])
   return state.witness_pages("AGENT RHEA","rhea",["The recordings are getting harder to separate from real people. Keep your partner close. We'll follow the current case together."])
  if id=="return-june" and state.flag("darkReunited") and g.liminalChapter.debrief and g.alderBasin.phase!="idle":
   return state.witness_pages("JUNE","june",["I heard about the addresses at Alder Basin. It's frightening when a familiar place is suddenly wrong. I'm glad you're asking the people who live there."])

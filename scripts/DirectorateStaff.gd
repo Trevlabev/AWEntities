@@ -78,6 +78,10 @@ static func current(state)->Dictionary:
  var runtime=state.staff_runtime
  return runtime if runtime.get("map","")==state.g.map else initial(state)
 static func duty(state,role:String)->Array:
+ if role.begins_with("personnel") and state.g.ordinaryHours.phase=="closed":
+  if state.OrdinaryHours.maren_returned(state.g) and bool(state.g.deadAirChapter.relay.delivered):return ["INDEPENDENT DATE","Separating received notices from confirmed duties"] if role.ends_with("one") else ["ACTIVE ROSTER","Verifying assignments with staff"]
+  if state.OrdinaryHours.maren_returned(state.g):return ["TRANSFER ARCHIVE","Retaining the original office assignment"] if role.ends_with("one") else ["PERSONNEL","Updating the active desk roster with Maren"]
+  return ["PERSONNEL","Retaining Maren’s original transfer while she is on leave"]
  if state.g.deadAirChapter.phase!="idle":
   if role.begins_with("operations"):return ["RELAY 06","Preserving both independent warning records"]
   if role.begins_with("research"):return ["CONDITIONAL TRACE","Comparing independent timestamps"]
@@ -210,6 +214,10 @@ static func dialogue(state,definition:Dictionary,role:String)->Dictionary:
    pages.append({"speaker":name1 if role.ends_with("-one") else name2,"role":role,"text":line,"pose":"talk"})
  return {"kind":"dialogue","pages":pages}
 static func workstation_line(state,role:String)->String:
+ if role.begins_with("personnel") and state.g.ordinaryHours.phase=="closed":
+  if state.OrdinaryHours.maren_returned(state.g) and bool(state.g.deadAirChapter.relay.delivered):return "I’ve left the original date on the file. The appointment hasn’t been confirmed." if role.ends_with("one") else "The revised roster tells us where people actually are, not where a notice expects them to be."
+  if state.OrdinaryHours.maren_returned(state.g):return "The old transfer is no longer an active instruction. It’s an original, and it stays in the case." if role.ends_with("one") else "That is Maren at the terminal by the far wall. She asked for a workstation she could see the exit from."
+  return "Maren’s taking paid time away. Her temporary assignment will be ready when she comes back."
  if state.g.deadAirChapter.phase!="idle" or state.g.alderBasin.phase!="idle":return ""
  if state.flag("darkReunited"):
   match role:

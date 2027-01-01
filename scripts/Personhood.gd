@@ -94,6 +94,11 @@ static func gate(state,guard:String,role:String)->bool:
   "fabula_field_open":return state.flag("deployed") and not certified
   # Later chapter callbacks derive only from committed receipts, not presumed progress.
   "later_ordinary_closed":return g.ordinaryHours.phase=="closed"
+  "aftermath_maren_working":return state.OrdinaryHours.maren_returned(g)
+  "aftermath_maren_warning":return state.OrdinaryHours.maren_returned(g) and bool(g.deadAirChapter.relay.delivered)
+  "aftermath_alder_closed":return g.alderBasin.phase=="closed"
+  "aftermath_lena_closed":return g.deadAirChapter.phase=="closed"
+  "aftermath_lena_delivered":return g.deadAirChapter.phase=="closed" and bool(g.deadAirChapter.relay.delivered)
   "later_alder_relocated":return g.alderBasin.phase=="closed" and g.alderBasin.disposition=="relocated"
   "later_alder_fight":return g.alderBasin.phase=="closed" and g.alderBasin.disposition in ["stabilized","contained"]
   "later_relay_preserve":return bool(g.deadAirChapter.relay.delivered) and g.deadAirChapter.relay.route=="preserve"
@@ -117,6 +122,9 @@ static func urgent(state,point:String)->bool:
   "rhea-closing":return g.closingChoice==null or not g.liminalChapter.hook or (state.flag("darkReunited") and not g.liminalChapter.debrief)
   "return-june","realm-june-return":return not state.flag("darkReunited") or not g.liminalChapter.debrief
   "clerk":return not g.evidence.has("clerk") or (g.witnessCase.choice!=null and not g.witnessCase.reported) or (state.flag("resolved") and state.aftercare_status("noor")==2)
+  "ordinary-employee":return g.ordinaryHours.phase!="closed"
+  "alder-resident","alder-theo":return g.alderBasin.phase!="closed"
+  "chapter2-compare","chapter2-custody":return g.deadAirChapter.phase!="closed"
   "occupant":return not state.flag("spoke") or (state.witness_status().eligible and g.evidence.has("clerk") and g.witnessCase.choice==null) or (state.flag("resolved") and state.aftercare_status("noor")==0)
   "inez","cal":return not state.flag("resolved") or state.aftercare_status(point) in [0,2]
  return false

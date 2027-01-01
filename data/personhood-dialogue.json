@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "HUMANITY III authored contextual supplement, current 062 semantic binding + VESTIGIA cross-domain and human consequence scenes",
+  "source": "HUMANITY III authored contextual supplement, current 062 semantic binding + VESTIGIA cross-domain and human consequence scenes; 0.192 candidate aftermath continuity using the existing native Personhood history.",
   "intro": {
     "id": "officer_intro",
     "role": "officer",
@@ -21,6 +21,205 @@
     ]
   },
   "topics": [
+    {
+      "id": "aftermath_maren_desk",
+      "role": "maren",
+      "points": [
+        "ordinary-employee"
+      ],
+      "guard": "aftermath_maren_working",
+      "label": "Your new desk",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "MAREN ELLIS",
+          "role": "maren",
+          "text": "I came back a few days later. Nadia put the new terminal over here because it’s in sight of the main door. I can see people coming and going without checking my reader every five minutes.",
+          "expression": "relieved",
+          "pose": "talk"
+        },
+        {
+          "speaker": "MAREN ELLIS",
+          "role": "maren",
+          "text": "I left the old office with a bag I bought my first week here. It’s silly, but I miss that bag. I don’t want someone opening the wrong wall to get it back for me.",
+          "expression": "concern",
+          "pose": "talk"
+        },
+        {
+          "speaker": "MAREN ELLIS",
+          "role": "maren",
+          "text": "I asked them to retain the original transfer, not to make it my assignment again. Now when we correct a file, I make sure the person it belongs to knows why.",
+          "expression": "neutral",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "aftermath_maren_notice",
+      "role": "maren",
+      "points": [
+        "ordinary-employee"
+      ],
+      "guard": "aftermath_maren_warning",
+      "label": "A record from tomorrow",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "MAREN ELLIS",
+          "role": "maren",
+          "text": "The warning at the ridge reminded me of my badge. It said I was allowed somewhere, so everyone assumed I ought to go there. A warning can be true and still not tell us what to do.",
+          "expression": "concern",
+          "pose": "talk"
+        },
+        {
+          "speaker": "MAREN ELLIS",
+          "role": "maren",
+          "text": "We’re keeping a separate column for received information and what someone actually did. I’ve asked the intake staff not to move anybody’s assignment when the two disagree. They said yes.",
+          "expression": "neutral",
+          "pose": "talk"
+        },
+        {
+          "speaker": "MAREN ELLIS",
+          "role": "maren",
+          "text": "If my old office comes back, I’ll decide when I go in. Until then, I have work to do here.",
+          "expression": "relieved",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "aftermath_elsie_home",
+      "role": "elsie",
+      "points": [
+        "alder-resident"
+      ],
+      "guard": "aftermath_alder_closed",
+      "label": "What stayed behind",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "ELSIE HUDSON",
+          "role": "elsie",
+          "text": "My sister came around this afternoon. We went through a box of photographs. I’d forgotten how narrow the old kitchen was. In that window I saw out on the lot, it was much bigger.",
+          "expression": "concern",
+          "pose": "talk",
+          "music_cue": "alder_home"
+        },
+        {
+          "speaker": "ELSIE HUDSON",
+          "role": "elsie",
+          "text": "I remember the house fondly, but that doesn’t mean I get to take the present house away from whoever lives there. I kept the photographs. I sent the surveyor a letter saying exactly that.",
+          "expression": "neutral",
+          "pose": "talk"
+        },
+        {
+          "speaker": "ELSIE HUDSON",
+          "role": "elsie",
+          "text": "The next time you’re in town, knock. You don’t have to be investigating something to come by.",
+          "expression": "relieved",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "aftermath_theo_monitor",
+      "role": "theo",
+      "points": [
+        "alder-theo"
+      ],
+      "guard": "aftermath_alder_closed",
+      "label": "The county’s decision",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "THEO BELL",
+          "role": "theo",
+          "text": "They wanted a single printable map for the road crew. I gave them the stable measurements and both originals. I put a line through the proposed work order, not the old address.",
+          "expression": "neutral",
+          "pose": "talk"
+        },
+        {
+          "speaker": "THEO BELL",
+          "role": "theo",
+          "text": "The engineer wasn’t happy. He’s got people waiting, and they pay the same taxes Elsie does. We agreed to leave that parcel alone until he can see the reference for himself.",
+          "expression": "neutral",
+          "pose": "talk"
+        },
+        {
+          "speaker": "THEO BELL",
+          "role": "theo",
+          "text": "When a second reading looks more useful than the first, someone will always want to call it the correct one. I’d like the people making that decision to have to visit this place.",
+          "expression": "focused",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "aftermath_lena_original",
+      "role": "lena",
+      "points": [
+        "chapter2-compare"
+      ],
+      "guard": "aftermath_lena_closed",
+      "label": "The person on the tape",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "LENA ORTIZ",
+          "role": "lena",
+          "text": "It took three listens for me to notice how frightened that voice sounded. At first I treated it like a riddle. After that I could only hear the person.",
+          "expression": "concern",
+          "pose": "talk"
+        },
+        {
+          "speaker": "LENA ORTIZ",
+          "role": "lena",
+          "text": "When I logged the original, I stopped writing down guesses about who it was. If they ever come forward, I want them to recognise their own account, not one we’ve put words into.",
+          "expression": "neutral",
+          "pose": "talk"
+        },
+        {
+          "speaker": "LENA ORTIZ",
+          "role": "lena",
+          "text": "I don’t know if we prevented that call from happening. I’m glad we didn’t try to make it happen just to answer the question.",
+          "expression": "relieved",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "aftermath_lena_warning",
+      "role": "lena",
+      "points": [
+        "chapter2-compare"
+      ],
+      "guard": "aftermath_lena_delivered",
+      "label": "Someone still listening",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "LENA ORTIZ",
+          "role": "lena",
+          "text": "The village sent an independent reading. Nothing dramatic. A rain gauge and someone saying they’d checked on the lower houses.",
+          "expression": "relieved",
+          "pose": "talk"
+        },
+        {
+          "speaker": "LENA ORTIZ",
+          "role": "lena",
+          "text": "The old receiver made it feel as if the hill was speaking for everybody. Now the people down there are the ones calling in. They can tell us when the warning is wrong.",
+          "expression": "neutral",
+          "pose": "talk"
+        },
+        {
+          "speaker": "LENA ORTIZ",
+          "role": "lena",
+          "text": "I’ll stay on the channel. Not because the Directorate needs another voice on tape. Because they asked me to.",
+          "expression": "focused",
+          "pose": "talk"
+        }
+      ]
+    },
     {
       "id": "later_rhea_relay",
       "role": "rhea",
@@ -2435,6 +2634,51 @@
     }
   ],
   "staff_contexts": [
+    {
+      "pair": "personnel",
+      "only": "",
+      "guard": "aftermath_maren_warning",
+      "pages": [
+        {
+          "index": 0,
+          "text": "Maren caught an unverified future appointment before it went onto the rota. I’m keeping her comparison with the original."
+        },
+        {
+          "index": 1,
+          "text": "Don’t send anyone to an office just because a record from next week says they’re due there. Ask them first."
+        }
+      ]
+    },
+    {
+      "pair": "personnel",
+      "only": "",
+      "guard": "aftermath_maren_working",
+      "pages": [
+        {
+          "index": 0,
+          "text": "Maren’s back at the north terminal. She picked the desk herself. We kept her old transfer with the incident, not on the active rota."
+        },
+        {
+          "index": 1,
+          "text": "She asked me to tell her if anybody tries to “fix” her assignment. I said I’d show her the original before changing anything."
+        }
+      ]
+    },
+    {
+      "pair": "personnel",
+      "only": "",
+      "guard": "later_ordinary_closed",
+      "pages": [
+        {
+          "index": 0,
+          "text": "Maren has her temporary assignment in writing. We’re holding the old transfer separately, just as she asked."
+        },
+        {
+          "index": 1,
+          "text": "She’s on paid time away for now. I’ll leave the north terminal empty until she says she’s ready to come back."
+        }
+      ]
+    },
     {
       "id": "S02",
       "pair": "personnel",

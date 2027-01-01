@@ -5,6 +5,7 @@ const PHASES=["idle","collecting","ready","controlled","manifested","resolved","
 const RECORDS=["transfer","plan","access"]
 const CLASSIFICATION={"transfer":"authorization","plan":"geometry","access":"acceptance"}
 const SPECIES="AWE-022"
+const MAREN_RETURNED="ordinary-maren-returned"
 # An individual borrowed from the existing painted recruit customization bank.
 const EMPLOYEE_PROFILE={"base":6,"skin":10,"hair":11,"eyes":2,"jacket":6,"shirt":9,"accessory":2}
 const STATIONS=[
@@ -39,8 +40,9 @@ static func valid(g:Dictionary)->bool:
  for id in c.classified:
   if not c.records.has(id):return false
  var phase=PHASES.find(c.phase)
- if phase==0:return c==fresh()
+ if phase==0:return c==fresh() and not g.get("observations",[]).has(MAREN_RETURNED)
  if not gate(g):return false
+ if g.get("observations",[]).has(MAREN_RETURNED) and not (c.phase=="closed" and g.get("alderBasin",{}).get("phase","")=="closed"):return false
  if phase>=2 and c.classified.size()!=3:return false
  if phase<2 and (c.control or c.return_verified or c.consent):return false
  if phase>=3 and not c.control:return false
@@ -55,6 +57,8 @@ static func valid(g:Dictionary)->bool:
  var b=g.get("battle")
  if b is Dictionary and b.get("ordinary_hours",false) and (phase!=4 or g.get("map")!="orientation" or b.get("enemy",{}).get("id")!=SPECIES or b.get("kind")!="wild"):return false
  return true
+static func maren_returned(g:Dictionary)->bool:
+ return g.ordinaryHours.phase=="closed" and g.alderBasin.phase=="closed" and g.get("observations",[]).has(MAREN_RETURNED)
 static func available(state,id:String)->bool:
  if not gate(state.g):return false
  var c=state.g.ordinaryHours
@@ -65,15 +69,22 @@ static func available(state,id:String)->bool:
  if id=="ordinary-lab" and c.phase=="closed" and state.g.alderBasin.phase!="idle":return false
  if id=="ordinary-manifestation":return c.phase=="manifested"
  if id=="ordinary-panel" or id=="ordinary-marker":return c.phase in ["ready","controlled","manifested"]
- if id=="ordinary-employee":return (c.phase=="resolved" and state.g.map=="reception") or (c.phase in ["ready","controlled","manifested"] and state.g.map=="orientation")
+ if id=="ordinary-employee":return (c.phase=="resolved" and state.g.map=="reception") or (maren_returned(state.g) and state.g.map=="reception") or (c.phase in ["ready","controlled","manifested"] and state.g.map=="orientation")
  return true
 static func points(state,occupied:Array)->Array:
  var result=[]
  if not gate(state.g):return result
  for raw in STATIONS:
   var p=raw.duplicate(true)
-  if p.id=="ordinary-employee" and state.g.ordinaryHours.phase=="resolved":
+  if p.id=="ordinary-employee" and state.g.ordinaryHours.phase in ["resolved","closed"]:
    p.map="reception";p.x=11;p.y=5
+   if state.g.ordinaryHours.phase=="closed" and state.g.map=="reception":
+    # The north terminal bank is actual reception furniture, not a new point
+    # inserted into the walkway. Choose an unoccupied adjacent work position.
+    var terminal_cells=[Vector2i(15,4),Vector2i(14,4),Vector2i(16,4),Vector2i(15,5)]
+    var free=terminal_cells.filter(func(q):return state.valid_cell(q,state.map_data()) and state.door_at(q).is_empty() and not occupied.any(func(o):return Vector2i(o.x,o.y)==q))
+    if free.is_empty():continue
+    p.x=free[0].x;p.y=free[0].y;p.label="MAREN ELLIS / PERSONNEL";p.workstation=true
   if p.map!=state.g.map or not available(state,p.id):continue
   var pos=Vector2i(p.x,p.y)
   if not state.valid_cell(pos,state.map_data()) or not state.door_at(pos).is_empty():continue

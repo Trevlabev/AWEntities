@@ -1,3 +1,10 @@
+# AWEntities: IRREGULAR — 0.192 Alpha / AFTERMATH
+
+- Maren returns to a new Directorate workstation only after the resolved case and an actual later visit. Existing walk and gesture art, a distinct return record, and two new earned conversations make the personnel outcome visible.
+- Six history-dependent conversations with Maren, Elsie, Theo and Lena respond to completed assignments, actual custody and witnessed outcomes. Staff exchanges, duty descriptions and Vale/Rhea/Mercer's late-field interactions follow the completed case rather than repeating intake.
+- Comparing the two independent Relay warning records now leads to a direct confrontation over Meridian's demand for access, Mercer’s oversight refusal and the implications for living people. Vale, June and Rhea respond using established portraits and music cues. Neither legitimate Relay outcome is overwritten.
+- The Field Dossier now displays previously artless environmental observations without failing or truncating older and newer findings. Existing case and party state, saves, rituals and the campaign spine are preserved.
+
 # AWEntities: IRREGULAR — 0.191 Alpha / INTENTIONAL CONTACT
 
 This update concentrates on the existing binding, first-contact and altered-item interfaces rather than adding more puzzles.
