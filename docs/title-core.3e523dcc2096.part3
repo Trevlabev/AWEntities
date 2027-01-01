@@ -1,0 +1,37 @@
+847f1c3451",
+              "runtime_sha256": "7168990172f9aefd2ad0faffe26e4d76ee849033cf60951da8f62b35ef263798",
+              "bytes": 189938
+            },
+            "prior_hit": {
+              "path": "res://assets/kinesis_iii/anima/AWE-008-back-hit.webp",
+              "frames": 12,
+              "fps": 12.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "ANIMA_03",
+              "source_sha256": "7a57ad403fbe4dccc8f347bc737e288a61ac0235b4a083fcb501c8cf84d5a163",
+              "runtime_sha256": "3ce2f20d92374fd310d863f089ecfd12396e81a186ea75804953610ad58b2854",
+              "bytes": 195834
+            },
+            "recovery": {
+              "path": "res://assets/incarnation/anima/AWE-008-back-recovery.webp",
+              "frames": 16,
+              "fps": 16.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "INCARNATION_Cycles_03",
+              "source_sha256": "f2a2fbebf970b4782643ee37e917fd95be77d0904846060c6457f81d000df6e2",
+              "runtime_sha256": "365480c3a43e8d32ed19f4ebcd852fb144dc75d99300d13f6ee97438eb4ca525",
+              "bytes": 169748
+            },
+            "manifestation": {
+              "path": "res://assets/incarnation/anima/AWE-008-back-manifestation.webp",
+          

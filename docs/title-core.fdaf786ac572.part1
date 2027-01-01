@@ -1,0 +1,105 @@
+rest flickers after the receiver falls quiet. Once the signal stops, its tail relaxes into a single steady pulse.",
+      "gain": 4,
+      "motion": "signal"
+    },
+    "AWE-038": {
+      "id": "second-carrier",
+      "zone": "autonomous",
+      "action": "SEPARATE TWO TONES",
+      "response": "Interferret lifts its antenna towards one tone. The delayed image of its tail responds to the other.",
+      "gain": 4,
+      "motion": "signal"
+    },
+    "AWE-039": {
+      "id": "carrier-interruption",
+      "zone": "object",
+      "action": "CUT THE TEST FEED",
+      "response": "Broadcastor's red casing stops vibrating, but its eye remains steady. It watches the silent test receiver instead of searching for a new carrier.",
+      "gain": 5,
+      "motion": "signal"
+    },
+    "AWE-062": {
+      "id": "dial-response",
+      "zone": "object",
+      "action": "REPEAT THE RETURN TONE",
+      "response": "Dialgeist turns through the same digit three times, then sets the receiver down when you repeat the exact quiet interval.",
+      "gain": 4,
+      "motion": "signal"
+    },
+    "AWE-064": {
+      "id": "closed-carrier",
+      "zone": "object",
+      "action": "DISCONNECT THE TEST FEED",
+      "response": "Channel Zero's broken screen fades into one fixed image. It remains still as the surrounding noise disappears.",
+      "gain": 5,
+      "motion": "signal"
+    },
+    "AWE-085": {
+      "id": "passage-response",
+      "zone": "autonomous",
+      "action": "HOLD THE LIGHT STILL",
+      "response": "Lanternit lifts its tail-light toward a blank frame. A thin doorway shape appears, then fades when it turns back to you.",
+      "gain": 4,
+      "motion": "glow"
+    },
+    "AWE-086": {
+      "id": "light-threshold",
+      "zone": "spatial",
+      "action": "PLACE AN EMPTY FRAME",
+      "response": "Lucerna threads its light around the blank arch. The far side becomes visible without opening any passage.",
+      "gain": 5,
+      "motion": "fold"
+    },
+    "AWE-093": {
+      "id": "shadow-boundary",
+      "zone": "autonomous",
+      "action": "LOWER THE LAMP",
+      "response": "Vantling noses the edge of your shadow. A portion disappears and then returns in exactly the same shape.",
+      "gain": 4,
+      "motion": "approach"
+    },
+    "AWE-094": {
+      "id": "shadow-restoration",
+      "zone": "autonomous",
+      "action": "RESTORE THE LAMP",
+      "response": "Vantamaw withdraws tendrils of darkness from the floor. The shadow reforms beside its feet rather than spreading beneath yours.",
+      "gain": 5,
+      "motion": "approach"
+    },
+    "AWE-109": {
+      "id": "oblique-reflection",
+      "zone": "spatial",
+      "action": "LOOK FROM THE SIDE",
+      "response": "Glimph is visible only in the side reflection. From the front, its halo continues revolving around a seemingly empty point.",
+      "gain": 4,
+      "motion": "orbit"
+    },
+    "AWE-110": {
+      "id": "convergent-angle",
+      "zone": "spatial",
+      "action": "CHANGE THE VIEWING ANGLE",
+      "response": "Phantaxis separates two reflections, then settles them into one crystalline axis. You can follow the transformation without moving the frame.",
+      "gain": 5,
+      "motion": "orbit"
+    },
+    "AWE-125": {
+      "id": "unoccupied-space",
+      "zone": "spatial",
+      "action": "LEAVE AN EMPTY CHAIR",
+      "response": "Pocket Absence occupies the space beside the chair, then makes room there too. It never touches the chair itself.",
+      "gain": 4,
+      "motion": "fold"
+    },
+    "AWE-129": {
+      "id": "room-scale",
+      "zone": "spatial",
+      "action": "HOLD THE DOORFRAME STILL",
+      "response": "Room Thirteen reflects a door within its inner boundary. Two ordinary rooms appear in the reflection, although neither has moved.",
+      "gain": 4,
+      "motion": "fold"
+    },
+    "AWE-101": {
+      "id": "intent-door",
+      "zone": "spatial",
+      "action": "WRITE AN INTENDED DESTINATION",
+ 
