@@ -22,6 +22,272 @@
   },
   "topics": [
     {
+      "id": "later_rhea_relay",
+      "role": "rhea",
+      "points": [
+        "rhea-closing"
+      ],
+      "guard": "later_relay_delivered",
+      "label": "The people down the hill",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "Lena said the families are checking in with each other. That part doesn’t even need an instrument. They know who lives on the lower road and who needs help.",
+          "pose": "talk",
+          "expression": "relieved",
+          "leitmotif_cue": "leitmotif_rhea"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "I think I used to look for a way to win the case. Now I want to know who’s going to have to live with it when we leave.",
+          "pose": "talk",
+          "expression": "concern"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "We should check in with her later. Not for a report. Just to see how they are.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "later_june_warning",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "later_warning_compared",
+      "label": "Not an appointment",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "I read the new warning. I had to stop at the date. It reminded me of that slip with your name on it.",
+          "pose": "talk",
+          "expression": "concern",
+          "leitmotif_cue": "leitmotif_june"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Everyone keeps asking whether the future is right. I’d rather know whether we get to disagree with it. You did that at the relay, didn’t you?",
+          "pose": "talk",
+          "expression": "sad"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "If the receiver says I’m somewhere tomorrow, ask me where I want to be. I can answer that today.",
+          "pose": "talk",
+          "expression": "relieved"
+        }
+      ]
+    },
+    {
+      "id": "later_vale_warning",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "later_warning_compared",
+      "label": "Tomorrow is conditional",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Oh, you recorded both receivers! That’s wonderful! Same address, independent clocks, and the warning still points at our Interstice. We can vary the delay without trusting the shared carrier—",
+          "pose": "talk",
+          "expression": "excited",
+          "leitmotif_cue": "rv_hypothesis",
+          "vitalityBeat": "delight"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "Right. Before I start rearranging the lab, Mercer needs to know which doors are still safe. I’ll ask him to keep the exit clear for the people already in there.",
+          "pose": "talk",
+          "expression": "concern",
+          "vitalityBeat": "concern"
+        },
+        {
+          "speaker": "INSTRUCTOR VALE",
+          "role": "vale",
+          "text": "And if the prediction fails because we changed something, please don’t call that a failed experiment. That would be the best result I’ve had all week.",
+          "pose": "talk",
+          "expression": "excited",
+          "vitalityBeat": "delight"
+        }
+      ]
+    },
+    {
+      "id": "later_mercer_relay_quiet",
+      "role": "officer",
+      "points": [
+        "deploy",
+        "register"
+      ],
+      "guard": "later_relay_quiet",
+      "label": "The lower crossing",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Lena confirmed the households have the lower-crossing advisory. We haven’t reopened the relay. It stays that way unless there’s a fresh safety review.",
+          "pose": "talk",
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_mercer"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Rao will call that an unusable signal. I call it a route people can actually take. She’s welcome to argue with me, not with the people who live there.",
+          "pose": "talk",
+          "expression": "concern"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "You made a difficult decision. Now we make sure the alternative holds.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "later_mercer_relay_preserve",
+      "role": "officer",
+      "points": [
+        "deploy",
+        "register"
+      ],
+      "guard": "later_relay_preserve",
+      "label": "The upper warning",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Lena sent an update. The upper warning is still monitored, and the lower crossing remains open. She’s doing the work herself, not waiting for an order from us.",
+          "pose": "talk",
+          "expression": "neutral",
+          "leitmotif_cue": "leitmotif_mercer"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Meridian will ask for the complete recordings. They can have the operating intervals if the residents agree. They don’t need anyone’s testimony to tell someone when the water is rising.",
+          "pose": "talk",
+          "expression": "concern"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "You got people a warning without handing them over as research subjects. Good work. Remember the difference.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "later_rhea_alder_fight",
+      "role": "rhea",
+      "points": [
+        "rhea-closing"
+      ],
+      "guard": "later_alder_fight",
+      "label": "The guardian’s fight",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "I was worried when the orchard split. We had to stop the guardian, but I keep thinking about how it was trying to find a place to stand.",
+          "pose": "talk",
+          "expression": "concern",
+          "leitmotif_cue": "leitmotif_rhea"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "Theo has the measurements now. Let’s not treat a battle report as the whole story. I want to know what happens to that habitat next.",
+          "pose": "talk",
+          "expression": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "later_rhea_alder_relocated",
+      "role": "rhea",
+      "points": [
+        "rhea-closing"
+      ],
+      "guard": "later_alder_relocated",
+      "label": "The empty foundation",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "I keep thinking about the way it folded those rooms away. I was ready to fight it. You found a way to leave the old foundation alone and keep Elsie’s home.",
+          "pose": "talk",
+          "expression": "concern",
+          "leitmotif_cue": "leitmotif_rhea"
+        },
+        {
+          "speaker": "AGENT RHEA",
+          "role": "rhea",
+          "text": "Next time someone says an entity has to be removed, I’m going to ask where it’s supposed to go. That shouldn’t be an unusual question.",
+          "pose": "talk",
+          "expression": "relieved"
+        }
+      ]
+    },
+    {
+      "id": "later_june_maren",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "later_ordinary_closed",
+      "label": "Maren’s new desk",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "Maren asked if she was still on the payroll. Of all the things she could have asked after losing an entire room, that was the one.",
+          "pose": "talk",
+          "expression": "concern",
+          "leitmotif_cue": "leitmotif_june"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "I told her about my locker. Everyone kept my things, but the file said I had been absent. I know what it feels like when a perfectly tidy record says you don’t belong.",
+          "pose": "talk",
+          "expression": "sad"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "She’s having lunch at her new desk today. If anyone asks me for a statement, they can wait until we’re both finished.",
+          "pose": "talk",
+          "expression": "relieved"
+        }
+      ]
+    },
+    {
       "id": "vale_orientation_predeploy",
       "role": "vale",
       "points": [

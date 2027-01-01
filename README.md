@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.176 Alpha / THE PEOPLE WHO REMAIN
+
+Eight new outcome-aware optional conversations make Ordinary Hours, Alder Basin and DEAD AIR matter to June, Rhea, Mercer and Vale. Their newest unread callbacks appear first; established conversations and save history stay intact.
+
 # AWEntities: IRREGULAR — 0.175 Alpha / STEADY ARCHITECTURE
 
 Static interior wall rendering is batched by material, preserving the authored painterly geometry and exact door notches while eliminating dozens of redundant draw calls. [Production qualification](production/0.175-STEADY-ARCHITECTURE.md).

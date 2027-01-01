@@ -92,6 +92,14 @@ static func gate(state,guard:String,role:String)->bool:
   "fabula_reunion_pending":return reunited and not g.liminalChapter.debrief
   "fabula_certified_before_reunion":return certified and not reunited
   "fabula_field_open":return state.flag("deployed") and not certified
+  # Later chapter callbacks derive only from committed receipts, not presumed progress.
+  "later_ordinary_closed":return g.ordinaryHours.phase=="closed"
+  "later_alder_relocated":return g.alderBasin.phase=="closed" and g.alderBasin.disposition=="relocated"
+  "later_alder_fight":return g.alderBasin.phase=="closed" and g.alderBasin.disposition in ["stabilized","contained"]
+  "later_relay_preserve":return bool(g.deadAirChapter.relay.delivered) and g.deadAirChapter.relay.route=="preserve"
+  "later_relay_quiet":return bool(g.deadAirChapter.relay.delivered) and g.deadAirChapter.relay.route=="quiet"
+  "later_relay_delivered":return bool(g.deadAirChapter.relay.delivered)
+  "later_warning_compared":return bool(g.deadAirChapter.relay.delivered) and g.observations.has("relay-independent-warning")
   "ambient_reception":return state.flag("register")
   "ambient_lab":return state.flag("training")
   "ambient_operations":return state.flag("deployed")
