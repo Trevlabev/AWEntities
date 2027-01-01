@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.189 Alpha / PHYSICAL STUDIES
+
+Eight optional anomaly exercises and Case 00-09 now use actual painterly, rendered 3D instruments; the eight partner surveys require physically manipulating a diagnostic with the chosen conscious companion rather than immediately filing when the partner is selected. The clock, receiver, register, archive, optical and tactile instruments preserve the original evidence and rejected hypotheses, native State commits, existing specimen identities, findings, save compatibility and all story progression. The original 63 specimen observations remain available as before. No change to performance settings or main quest gates.
+
 # AWEntities: IRREGULAR — 0.188 Alpha / INDEPENDENT RECORDS
 
 All three Ordinary Hours original records, the post-crisis photographs, and returned Relay 06 warning now use actual authored three-dimensional interactive desks. Read original mounted document pages, seat independent classification tags, compare the existing photographed terminal states, and physically slide a read-only head between two independent warning records. Press only the real record contact to commit. The native case still owns all evidence, rejected comparisons, chronology, legitimate outcomes, existing dialogue, soundtrack and save state. No generic file button or volume-like slider remains in these workflows.

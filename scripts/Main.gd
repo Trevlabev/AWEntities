@@ -3911,76 +3911,46 @@ func show_correlation(feedback:String=""):
 	if not state.nearby(State.CORRELATION_TERMINAL) or state.g.map!="archive" or not state.correlation_status().started:
 		close_panel();return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="CorrelationBoard"
-	var status=state.correlation_status()
-	rect(layer,Vector2(6,6),Vector2(468,276),Color("#101b20fc"));rect(layer,Vector2(6,6),Vector2(468,2),GOLD)
-	layer.add_child(label("CASE 00-09   /   ABSENCE IS NOT REMOVAL",Vector2(16,12),Vector2(445,22),15,GOLD))
-	layer.add_child(label("DIRECTORATE  •  FIELD CORRELATION     "+str(status.found)+"/3 RECORDS",Vector2(16,35),Vector2(447,16),11))
-	layer.add_child(label("RECOVERED EVIDENCE",Vector2(16,56),Vector2(200,15),10,GOLD))
-	layer.add_child(label("SUPPORTED FINDINGS",Vector2(247,56),Vector2(217,15),10,GOLD))
-	var order=["record","instrument","signal"]
-	var claims=["instrument","signal","record"]
-	var channel_colors=[Color("#9ab5a4"),Color("#bda175"),Color("#83a8b5")]
-	# Actual links are visible as a trace between the two evidence columns.
-	for i in range(order.size()):
-		var id:String=State.CORRELATION_SOURCES[order[i]]
-		for j in range(claims.size()):
-			if status.links.get(claims[j],"")!=id:continue
-			var wire=Line2D.new();wire.width=1.4;wire.antialiased=true;wire.default_color=channel_colors[i]
-			var y1=91+i*39;var y2=91+j*39
-			wire.points=PackedVector2Array([Vector2(218,y1),Vector2(225+i*4,y1),Vector2(231+i*4,y2),Vector2(246,y2)])
-			layer.add_child(wire)
-	var names={"instrument":"Flooded equipment","signal":"Carrier memo","record":"Personnel drawer"}
-	for i in range(order.size()):
-		var key:String=order[i];var id:String=State.CORRELATION_SOURCES[key];var found=state.g.observations.has(id)
-		var y=74+i*39
-		rect(layer,Vector2(16,y),Vector2(202,35),Color("#25363a") if found else Color("#1b292e"))
-		if found:image(layer,texture(state.data.environmentStories[id].asset),Vector2(18,y+2),Vector2(34,31))
-		else:layer.add_child(label("?",Vector2(29,y+6),Vector2(20,26),15,Color("#88928f")))
-		var b=button(names[key].to_upper() if found else "RECORD NOT FOUND",Vector2(54,y+1),Vector2(162,20),func():correlation_selected=id;show_correlation())
-		b.name="Evidence_"+id;b.disabled=not found
-		decorate_command(b,"dossier",GOLD,correlation_selected==id);layer.add_child(b)
-		var used=status.links.values().has(id)
-		var tag="RECOVERED" if found else "At "+State.CORRELATION_HINTS[key]
-		if used:
-			for j in range(claims.size()):
-				if status.links.get(claims[j],"")==id:tag="LINKED  /  0"+str(j+1)
-		layer.add_child(label(tag,Vector2(56,y+21),Vector2(158,13),9,channel_colors[i] if used else Color("#a6b5a6") if found else Color("#869491")))
-		var claim:String=claims[i]
-		rect(layer,Vector2(246,y),Vector2(218,35),Color("#233238"))
-		layer.add_child(label(State.CORRELATION_QUESTIONS[claim],Vector2(249,y+1),Vector2(212,15),10))
-		var attached:String=status.links.get(claim,"")
-		var attached_name="UNLINKED"
-		for k in State.CORRELATION_SOURCES:
-			if State.CORRELATION_SOURCES[k]==attached:attached_name=names[k].to_upper()
-		var slot=button(attached_name,Vector2(248,y+15),Vector2(214,19),func():
-			if state.link_correlation(claim,correlation_selected):
-				state.save_case();correlation_selected="";show_correlation())
-		slot.name="Claim_"+claim;slot.disabled=correlation_selected.is_empty() or status.filed
-		decorate_command(slot,"dossier",GOLD,not attached.is_empty());layer.add_child(slot)
-	var detail="Select a recovered record, then the finding it supports. Visit the indicated locations for missing records."
-	if status.filed:detail="FILE CLOSED • Three traces corroborate an unresolved absence. No person or entity is presumed responsible. Requisition awarded: 30 CR and one Isolation Anchor."
+	var status=state.correlation_status();var order=["record","instrument","signal"];var claims=["instrument","signal","record"]
+	var found:Array[bool]=[];var placed:Array[int]=[-1,-1,-1];var ids:Array[String]=[];var missing:Array[String]=[]
+	for key in order:
+		var id=str(State.CORRELATION_SOURCES[key]);ids.append(id);found.append(state.g.observations.has(id))
+		if not state.g.observations.has(id):missing.append(str(State.CORRELATION_HINTS[key]))
+	for i in range(claims.size()):placed[i]=ids.find(str(status.links.get(claims[i],"")))
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,31)
+	layer.add_child(label("CASE 00-09 / ABSENCE IS NOT REMOVAL    "+str(status.found)+"/3",Vector2(14,11),Vector2(452,20),13,GOLD))
+	var tool=preload("res://scripts/LiveArchiveInstrument.gd").new();tool.name="LiveCorrelationBoard"
+	tool.configure_correlation(found,placed,bool(status.filed),reduced_scene_motion);tool.position=Vector2(10,33);tool.size=Vector2(460,171);layer.add_child(tool)
+	var detail="Drag each recovered record into the finding it supports. Left contact clears; right contact files."
+	if not missing.is_empty():detail="Recover missing originals at "+", ".join(missing)+"."
+	if status.filed:detail="FILE CLOSED: Three independent traces corroborate an unresolved absence. No entity or person is presumed responsible. Requisition awarded: 30 CR and one Isolation Anchor."
 	elif not feedback.is_empty():detail=feedback
-	elif not correlation_selected.is_empty() and state.g.observations.has(correlation_selected):detail=state.data.environmentStories[correlation_selected].text
-	var sc=ScrollContainer.new();sc.position=Vector2(16,195);sc.size=Vector2(448,50);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
-	var l=Label.new();l.text=detail;l.custom_minimum_size.x=430;l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;l.add_theme_font_size_override("font_size",11);l.add_theme_color_override("font_color",PAPER);sc.add_child(l)
-	var reset=button("CLEAR LINKS",Vector2(16,251),Vector2(119,24),func():
-		if state.clear_correlation():state.save_case();correlation_selected="";show_correlation())
-	reset.disabled=status.filed or status.links.is_empty();layer.add_child(reset)
-	var file=button("CASE FILED" if status.filed else "FILE FINDINGS",Vector2(139,251),Vector2(199,24),func():
-		if state.file_correlation():
-			state.save_case();correlation_selected="";show_correlation(state.last_message)
-		else:show_correlation(state.last_message))
-	file.name="FileCorrelation";file.disabled=status.filed or status.links.size()!=3;decorate_command(file,"dossier",GOLD,not file.disabled);layer.add_child(file)
-	var back=button("RETURN",Vector2(342,251),Vector2(122,24),close_panel);layer.add_child(back)
-	var focus:Button=back
-	if not status.filed:
-		if not correlation_selected.is_empty():focus=layer.find_child("Claim_instrument",true,false)
-		elif not file.disabled:focus=file
-		else:
-			for id in State.CORRELATION_SOURCES.values():
-				var item=layer.find_child("Evidence_"+id,true,false)
-				if item is Button and not item.disabled and not status.links.values().has(id):focus=item;break
-	focus.call_deferred("grab_focus")
+	var desc=label(detail,Vector2(14,207),Vector2(452,38),9,PAPER);desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(desc)
+	var clue=label("Physical connections remain part of your saved case. Press the record contact only when the evidence agrees.",Vector2(14,245),Vector2(344,30),8,GOLD);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	tool.correlation_focus.connect(func(card):
+		if card>=0 and card<ids.size() and found[card] and is_instance_valid(desc):desc.text=str(state.data.environmentStories[ids[card]].text))
+	tool.cue_changed.connect(func(t):if is_instance_valid(clue):clue.text=t)
+	tool.correlation_link.connect(func(card,claim):
+		var prior=state.g.duplicate(true)
+		if not state.link_correlation(claims[claim],ids[card]) or not state.save_case():
+			state.g=prior;show_correlation("The link was not saved. Original evidence remains intact.");return
+		if is_instance_valid(desc):desc.text=str(State.CORRELATION_QUESTIONS[claims[claim]])+" — "+str(state.data.environmentStories[ids[card]].title))
+	tool.correlation_clear.connect(func():
+		var prior=state.g.duplicate(true)
+		if not state.clear_correlation() or not state.save_case():
+			state.g=prior;show_correlation("The clearing operation was not saved.");return
+		if is_instance_valid(desc):desc.text="All proposed links cleared. Original recovered records are retained."
+		if is_instance_valid(clue):clue.text="Drag the original cards to the supported findings."
+	)
+	tool.submitted.connect(func(_readings):
+		var prior=state.g.duplicate(true);var before=state.last_message
+		if not state.file_correlation():tool.retry(state.last_message);return
+		if not state.save_case():state.g=prior;state.last_message=before;tool.retry("Finding not saved. No reward was committed.");return
+		refresh_hud();play_coherence_sound("file_confirm","field-scan");show_correlation(state.last_message))
+	tool.exit_requested.connect(close_panel)
+	layer.add_child(button("STEP BACK",Vector2(366,253),Vector2(100,22),close_panel))
+	call_deferred("focus_memetic_workbench",tool)
+
 func data_name(id:String)->String:return State.Morrow.definition(state.data,id).name
 func new_layer()->Control:
 	stop_soundtrack_preview()
@@ -7430,13 +7400,7 @@ func open_coherence_offer(point:String,row:Dictionary):
 		"puzzle":
 			for p in state.coherence.puzzles:
 				if p.id!=row.id:continue
-				modal=true;new_layer();layer.name="FieldStudyPuzzle"
-				var panel=preload("res://coherence/PARADOX/runtime/AnomalyPanel.gd").new();panel.position=Vector2(22,12);layer.add_child(panel);panel.configure(p)
-				panel.completed.connect(func(id:String,finding:String):
-					if state.coherence_file_puzzle(id,point,panel.state.log):
-						play_coherence_sound("file_confirm","field-scan");show_panel("OBSERVATION FILED",finding,[["RETURN TO STUDIES",func():show_coherence_offers(point)]])
-					else:show_panel("NOT FILED","Return to the original study location and try again.",[["RETURN TO FIELD",close_panel]]))
-				panel.dismissed.connect(func():show_coherence_offers(point));return
+				show_live_optional_study(point,p);return
 		"survey":
 			for site in state.coherence.sites:
 				if site.id==row.id:show_coherence_survey(site,point);return
@@ -7462,6 +7426,25 @@ func open_coherence_offer(point:String,row:Dictionary):
 					if r.get("ok",false):show_pages([{"speaker":step.speaker,"role":step.role,"text":r.reply,"expression":"neutral"}],func():show_coherence_offers(point))
 					else:close_panel());layer.add_child(b)
 			layer.add_child(button("LEAVE",Vector2(22,246),Vector2(436,25),func():show_coherence_offers(point)))
+# Optional studies keep their existing AnomalyRules; the player now directly
+# handles the physical object instead of choosing named menu actions.
+func show_live_optional_study(point:String,p:Dictionary):
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="PhysicalFieldStudy"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.STABLE,31)
+	layer.add_child(label("FIELD STUDY / "+str(p.title).to_upper(),Vector2(14,11),Vector2(452,20),13,GOLD))
+	var tool=preload("res://scripts/LiveParadoxInstrument.gd").new();tool.name="LiveParadoxInstrument"
+	tool.configure(p,reduced_scene_motion);tool.position=Vector2(10,32);tool.size=Vector2(460,174);layer.add_child(tool)
+	var detail=label(str(p.brief),Vector2(14,207),Vector2(452,34),9,PAPER);detail.name="PhysicalStudyBrief";detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(detail)
+	var hint=label("Use the instrument's actual parts; the reference contact gives a clue.",Vector2(14,243),Vector2(343,31),8,GOLD);hint.name="PhysicalStudyCue";hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	tool.cue_changed.connect(func(t):if is_instance_valid(hint):hint.text=t)
+	tool.completed.connect(func(id,finding,inputs):
+		if state.coherence_file_puzzle(id,point,inputs):
+			play_coherence_sound("file_confirm","field-scan");show_panel("OBSERVATION FILED",finding,[["RETURN TO STUDIES",func():show_coherence_offers(point)]])
+		else:show_panel("NOT FILED","Return to the original study location and try again.",[["RETURN TO FIELD",close_panel]]))
+	tool.dismissed.connect(func():show_coherence_offers(point))
+	layer.add_child(button("STEP BACK",Vector2(366,253),Vector2(100,22),func():show_coherence_offers(point)))
+	call_deferred("focus_memetic_workbench",tool)
+
 func show_coherence_relationship(zone:String,sid:String,feedback:String=""):
 	if not state.coherence_specimen_allowed(zone,sid):show_interstice_habitat(zone);return
 	var u=state.g.reserve[state.interstice_reserve_index(sid)];var db=state.coherence.relationships
@@ -7505,27 +7488,53 @@ func show_coherence_survey(site:Dictionary,point:String):
 	if instrument!=null:
 		var visual=image(layer,instrument,Vector2(22,50),Vector2(152,152));visual.name="SurveyInstrumentRest";visual.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(label("DIAGNOSTIC / "+str(site.capability).to_upper(),Vector2(25,206),Vector2(147,20),10,BureauTheme.STEEL))
-	var body=label("Choose a conscious partner. The observation does not affect the site's topology.",Vector2(184,48),Vector2(267,42),11,PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(body)
+	var body=label("Choose a conscious partner, then operate the physical survey instrument. The site itself remains unchanged.",Vector2(184,48),Vector2(267,42),11,PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(body)
 	var sc=ScrollContainer.new();sc.position=Vector2(184,97);sc.size=Vector2(270,141);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var list=VBoxContainer.new();list.custom_minimum_size.x=250;sc.add_child(list)
 	for u in State.CoherenceLedger.Capability.eligible(site,state.g.party,state.data.entities):
 		var b=button(u.name+"  /  "+" · ".join(state.data.entities[u.id].affinities),Vector2.ZERO,Vector2(250,29),func():
-			if state.coherence_file_survey(site.id,point,u.index):show_coherence_survey_result(site,point,u.id)
-			else:show_panel("SURVEY NOT FILED","Examine the site or choose a conscious compatible partner.",[["RETURN TO FIELD",close_panel]]));b.custom_minimum_size=Vector2(250,29);b.icon=texture(u.id+"-icon");b.expand_icon=true;b.add_theme_constant_override("icon_max_width",23);list.add_child(b)
+			show_coherence_survey_workbench(site,point,int(u.index)));b.custom_minimum_size=Vector2(250,29);b.name="SurveyPartner"+str(u.index);b.icon=texture(u.id+"-icon");b.expand_icon=true;b.add_theme_constant_override("icon_max_width",23);list.add_child(b)
 	layer.add_child(button("BACK",Vector2(22,246),Vector2(436,25),func():show_coherence_offers(point)))
-func show_coherence_survey_result(site:Dictionary,point:String,species:String):
-	modal=true;new_layer();layer.name="SurveyFiled"
-	bureau_surface(layer,Vector2(12,10),Vector2(456,268),Color("#81a99b"),34)
-	layer.add_child(label("SURVEY FILED / "+site.title,Vector2(22,17),Vector2(436,23),14,GOLD))
-	var instrument=coherence_survey_instrument(site.capability,true)
-	if instrument!=null:
-		var visual=image(layer,instrument,Vector2(21,47),Vector2(158,158));visual.name="SurveyInstrumentActive";visual.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		if not reduced_scene_motion:visual.create_tween().tween_property(visual,"modulate",Color.WHITE,.5).from(Color("#92a49a"))
-	var partner=image(layer,battle_actor_texture(species+"-front"),Vector2(142,83),Vector2(109,107));partner.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var body=label(site.finding,Vector2(257,62),Vector2(193,144),12,PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(body)
-	layer.add_child(label(data_name(species)+" / "+str(site.capability).to_upper(),Vector2(24,212),Vector2(426,18),11,GOLD))
-	play_coherence_sound("alignment","field-scan")
-	layer.add_child(button("RETURN TO STUDIES",Vector2(22,246),Vector2(436,25),func():show_coherence_offers(point)))
+func show_coherence_survey_workbench(site:Dictionary,point:String,partner_index:int):
+	# Selection only opens the apparatus. A conscious, eligible, identical
+	# partner must still be at the real site when the physical study completes.
+	if not state.coherence_offers(point).any(func(r):return r.id==site.id):close_panel();return
+	var eligible=State.CoherenceLedger.Capability.eligible(site,state.g.party,state.data.entities)
+	if not eligible.any(func(u):return int(u.index)==partner_index):show_coherence_survey(site,point);return
+	var unit=state.g.party[partner_index];var species=str(unit.id);var specimen=str(unit.get("specimen_id",""))
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="LivePartnerSurvey"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.STABLE,31)
+	layer.add_child(label("PARTNER SURVEY / "+str(site.title).to_upper(),Vector2(13,11),Vector2(454,20),12,GOLD))
+	var tool=preload("res://scripts/LiveSpecimenStimulus.gd").new()
+	tool.name="LiveSurveyStimulus";tool.position=Vector2(10,33);tool.size=Vector2(339,174);tool.configure_survey(str(site.capability),reduced_scene_motion);layer.add_child(tool)
+	# The player's actual companion is shown, not a generic equipment icon.
+	var partner=image(layer,battle_actor_texture(species+"-front"),Vector2(357,50),Vector2(108,119));partner.name="SurveyPartnerPortrait";partner.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var title=label(data_name(species),Vector2(351,171),Vector2(117,20),10,PAPER);title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(title)
+	var affinity=label(" · ".join(state.data.entities[species].affinities),Vector2(350,191),Vector2(118,16),8,GOLD);affinity.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;affinity.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;layer.add_child(affinity)
+	var cue=label(tool.current_text(),Vector2(14,211),Vector2(451,37),9,PAPER);cue.name="SurveyPhysicalCue";cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(cue)
+	var notice=label("Use the actual components. The site's topology remains unchanged.",Vector2(14,251),Vector2(338,25),8,GOLD);notice.name="SurveyPhysicalNotice";notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(notice)
+	var back=button("STEP BACK",Vector2(366,252),Vector2(100,23),func():
+		if state.g.coherence.findings.has(str(site.id)):show_coherence_offers(point)
+		else:show_coherence_survey(site,point))
+	back.name="SurveyPhysicalExit";layer.add_child(back)
+	tool.cue_changed.connect(func(t):if is_instance_valid(cue):cue.text=t)
+	tool.contact.connect(func(kind):
+		if kind=="tap:ST_PadL":play_action_effect("aftervoice/echo012",true)
+		elif kind=="tap:ST_PadR":play_action_effect("aftervoice/echo210",true)
+		elif kind!="hold":play_coherence_sound("alignment","field-scan",true)
+		if is_instance_valid(partner) and not partner.has_meta("SurveyReactionShown"):
+			partner.set_meta("SurveyReactionShown",true);FieldPerformance.panel_display(partner,species,reduced_scene_motion or audio_suspended,kinesis_motion);play_entity_voice(species,"observe"))
+	tool.completed.connect(func():
+		if not is_instance_valid(layer) or layer.get_node_or_null("LiveSurveyStimulus")!=tool:return
+		# Exact native identity and eligibility rechecked; State commits and
+		# saves atomically. Temporary physical gestures never grant a finding.
+		var current=state.g.party
+		if partner_index>=current.size() or str(current[partner_index].id)!=species or str(current[partner_index].get("specimen_id",""))!=specimen or not state.coherence_file_survey(site.id,point,partner_index):
+			cue.text="The observation could not be filed. Verify the original location and partner, then try again.";notice.text="NOT FILED";back.grab_focus();return
+		cue.text=str(site.finding);notice.text="SURVEY FILED / INDEPENDENT OBSERVATION";tool.caption.text="PHYSICAL SURVEY FILED";back.text="RETURN";back.grab_focus()
+		play_coherence_sound("file_confirm","field-scan");play_entity_voice(species,"observe");refresh_hud())
+	tool.exit_requested.connect(func():show_coherence_survey(site,point))
+	call_deferred("focus_memetic_workbench",tool)
 
 # HUMANITY III: characters are the entry point, not the optional study terminal.
 func show_crisis_prop_inspection(changed:Dictionary):

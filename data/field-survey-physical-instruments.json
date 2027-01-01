@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "capabilities": {
+    "align": {
+      "action": "ESTABLISH THE BEARING",
+      "model": "astral",
+      "steps": [
+        {
+          "part": "ST_Carriage",
+          "kind": "drag",
+          "text": "Move the observer carriage from the fixed marker to the reflected bearing; your partner keeps the first position in view.",
+          "direction": [
+            1.44,
+            0,
+            0
+          ],
+          "delta": [
+            1.44,
+            0,
+            0
+          ]
+        },
+        {
+          "part": "ST_Record",
+          "kind": "tap",
+          "text": "Record the independent bearing without crossing the affected ground.",
+          "pose": "press"
+        }
+      ]
+    },
+    "trace": {
+      "action": "FOLLOW THE RETAINED MARK",
+      "model": "paper",
+      "steps": [
+        {
+          "part": "SP_Trace0",
+          "kind": "trace",
+          "text": "Follow the existing contour with the stylus. Begin at the surviving mark.",
+          "pose": "press"
+        },
+        {
+          "part": "SP_Trace1",
+          "kind": "trace",
+          "text": "Continue along the surviving line, without inventing the missing portion.",
+          "pose": "press"
+        },
+        {
+          "part": "SP_Trace2",
+          "kind": "trace",
+          "text": "Stop where the retained contour ends; your partner can compare the original.",
+          "pose": "press"
+        }
+      ]
+    },
+    "sense": {
+      "action": "LOCATE THE COLD BOUNDARY",
+      "model": "light",
+      "steps": [
+        {
+          "part": "SP_Reflect",
+          "kind": "drag",
+          "text": "Draw the optical witness back from the object. The reflector marks distance; your partner senses temperature without touching it.",
+          "direction": [
+            0,
+            0,
+            0.6
+          ],
+          "delta": [
+            0,
+            0,
+            0.6
+          ]
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "hold",
+          "text": "Keep this reference position while your partner identifies where the temperature change stops.",
+          "pose": "press",
+          "duration": 1.4
+        }
+      ]
+    },
+    "echo": {
+      "action": "TEST THE REMAINING ECHO",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_PadL",
+          "kind": "tap",
+          "text": "Sound the reference diaphragm once at low intensity.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Listen to your partner's independent echo before answering.",
+          "pose": "toggle",
+          "duration": 1.4
+        },
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Compare the return on the second diaphragm. Do not assign a speaker or owner.",
+          "pose": "press"
+        }
+      ]
+    },
+    "isolate": {
+      "action": "SEPARATE THE RESIDUAL PULSE",
+      "model": "memetic",
+      "steps": [
+        {
+          "part": "ST_Quiet",
+          "kind": "tap",
+          "text": "Close the quiet gate on the diagnostic receiver. Leave the transformer's live supply untouched.",
+          "pose": "toggle"
+        },
+        {
+          "part": "ST_PadL",
+          "kind": "tap",
+          "text": "Sound the independent reference, not the live transformer.",
+          "pose": "press"
+        },
+        {
+          "part": "ST_Observe",
+          "kind": "hold",
+          "text": "Hold the quiet channel while your partner distinguishes the remaining pulse.",
+          "pose": "toggle",
+          "duration": 1.3
+        },
+        {
+          "part": "ST_PadR",
+          "kind": "tap",
+          "text": "Compare the isolated pulse using the independent second diaphragm. Preserve the original tag.",
+          "pose": "press"
+        }
+      ]
+    },
+    "fold": {
+      "action": "COMPARE INDEPENDENT BOUNDARIES",
+      "model": "frame",
+      "steps": [
+        {
+          "part": "SP_FrameA",
+          "kind": "drag",
+          "text": "Turn the first frame toward the apparent outer boundary.",
+          "direction": [
+            0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": 0.8
+        },
+        {
+          "part": "SP_FrameB",
+          "kind": "drag",
+          "text": "Align the second independent aperture. The actual retention box stays closed.",
+          "direction": [
+            -0.62,
+            0,
+            0
+          ],
+          "rotation_axis": "y",
+          "angle": -0.8
+        },
+        {
+          "part": "SP_Witness",
+          "kind": "tap",
+          "text": "Record the relation between both boundaries without exposing the contents.",
+          "pose": "press"
+        }
+      ]
+    }
+  }
+}

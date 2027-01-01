@@ -4,6 +4,9 @@ extends Control
 signal submitted(payload:Array)
 signal cue_changed(text:String)
 signal record_read(index:int)
+signal correlation_link(card:int,claim:int)
+signal correlation_clear
+signal correlation_focus(card:int)
 signal exit_requested
 const MATERIALS=preload("res://scripts/LiveObjectMaterials.gd")
 const ORDINARY=["authorization","geometry","acceptance"]
@@ -38,8 +41,12 @@ var dragged=false
 var keyboard=false
 var target=0
 var feedback=""
+var recovered:Array[bool]=[]
+var correlation_filed=false
 func configure(mode:String,source:Array,reading:bool=false,reduce:bool=false):
  kind=mode;photos=source;reading_only=reading;low_motion=reduce
+func configure_correlation(found:Array,placed:Array,closed:bool,reduce:bool=false):
+ kind="correlation";recovered.assign(found);assigned.assign(placed);correlation_filed=closed;low_motion=reduce
 func _ready():
  focus_mode=FOCUS_ALL;mouse_filter=MOUSE_FILTER_STOP
  accessibility_name="Physical archival instrument / "+kind
@@ -47,7 +54,7 @@ func _ready():
  vp=SubViewport.new();vp.name="ArchiveInstrumentViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(320,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#1a2220");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b9c4ad");env.ambient_light_energy=.58
  var w=WorldEnvironment.new();w.environment=env;vp.add_child(w)
- rig=MATERIALS.load_model("res://assets/ritual-live/archive-"+kind+"-live.glb")
+ rig=MATERIALS.load_model("res://assets/ritual-live/paradox-correlation-live.glb" if kind=="correlation" else "res://assets/ritual-live/archive-"+kind+"-live.glb")
  if rig==null:_fault("The original instrument could not be opened.");return
  vp.add_child(rig);MATERIALS.apply(rig)
  var names:Array=[]
@@ -61,6 +68,8 @@ func _ready():
    controls.assign(["AR_Card0","AR_Card1","AR_Card2","AR_Record"]);names=Array(controls)+["AR_Photo0","AR_Photo1","AR_Photo2","AR_Slot0","AR_Slot1","AR_Slot2"]
   "return":
    controls.assign(["AR_Head","AR_Record"]);names=Array(controls)+["AR_Stop0","AR_Stop1","AR_Witness0","AR_Witness1"]
+  "correlation":
+   controls.assign(["AR_Card0","AR_Card1","AR_Card2","AR_Reset","AR_Record"]);names=Array(controls)+["AR_Slot0","AR_Slot1","AR_Slot2"]
  for n in names:
   if nodes.has(n):continue
   var v=rig.find_child(n,true,false) as Node3D
@@ -80,13 +89,21 @@ func _ready():
    if i<photos.size():_photo(nodes["AR_Photo"+str(i)],photos[i],true)
  elif kind=="return":
   for i in range(2):_witness(i,false)
- camera=Camera3D.new();vp.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=3.23 if kind=="crisis" else 3.12;camera.position=Vector3(.10,8.4,5.8);camera.look_at(Vector3(0,.36,0),Vector3.UP);camera.current=true
+ elif kind=="correlation":
+  for i in range(3):
+   if not recovered[i]:nodes["AR_Card"+str(i)].hide()
+  for i in range(3):
+   if assigned[i]>=0:nodes["AR_Card"+str(assigned[i])].global_position=drop_world(i)
+  locked=correlation_filed
+ camera=Camera3D.new();vp.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=3.23 if kind in ["crisis","correlation"] else 3.12;camera.position=Vector3(.10,8.4,5.8);camera.look_at(Vector3(0,.36,0),Vector3.UP);camera.current=true
  for s in [[Vector3(-52,-32,0),1.04,Color("#ffe5ba")],[Vector3(-32,132,0),.49,Color("#b5d2c6")],[Vector3(-20,45,0),.26,Color("#ccb58e")]]:
   var l=DirectionalLight3D.new();vp.add_child(l);l.rotation_degrees=s[0];l.light_energy=s[1];l.light_color=s[2]
  image=TextureRect.new();image.texture=vp.get_texture();image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;image.stretch_mode=TextureRect.STRETCH_SCALE;image.mouse_filter=Control.MOUSE_FILTER_IGNORE;image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(image)
  marker=Control.new();marker.mouse_filter=Control.MOUSE_FILTER_IGNORE;marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(marker);marker.draw.connect(_draw_marker)
  focus_entered.connect(_redraw);focus_exited.connect(_redraw)
- ready_model=true;_redraw();call_deferred("grab_focus")
+ ready_model=true
+ if kind=="correlation":_next_focus()
+ _redraw();call_deferred("grab_focus")
 func _photo(n:MeshInstance3D,original:Texture2D,crop:bool):
  if original==null:return
  var im=original.get_image()
@@ -118,8 +135,10 @@ func drop_point(i:int)->Vector2:return _screen(drop_world(i)+Vector3(0,.09,0))
 func can_file()->bool:
  if kind=="ordinary":return seen.size()==photos.size() if reading_only else category>=0
  if kind=="return":return seen.size()==2
+ if kind=="correlation":return not correlation_filed and not assigned.has(-1)
  return not assigned.has(-1)
 func _allowed(n:String)->bool:
+ if kind=="correlation" and n.begins_with("AR_Card"):return recovered[int(n.right(1))]
  return not (n.begins_with("AR_Photo") and int(n.right(1)) in seen)
 func _nearest(p:Vector2)->String:
  var best="";var dist=INF
@@ -139,7 +158,7 @@ func _draw_marker():
  if not ready_model or locked or not has_focus():return
  var n=active if not active.is_empty() else controls[focus_idx]
  marker.draw_arc(part_point(n),18 if n=="AR_Record" else 23,-PI*.95,PI*.95,32,Color("#d4bd7c"),1,true)
- if not active.is_empty() and not active.begins_with("AR_Photo") and active!="AR_Record":
+ if not active.is_empty() and not active.begins_with("AR_Photo") and active!="AR_Record" and active!="AR_Reset":
   marker.draw_arc(drop_point(target),20,-PI,PI,32,Color("#8bc5a5"),1,true)
   marker.draw_dashed_line(part_point(n),drop_point(target),Color("#b7c3a095"),1,5,true)
 func _redraw():
@@ -153,11 +172,12 @@ func _begin(n:String,p:Vector2,key:bool):
  if n=="AR_Record" and not can_file():
   _hint("Preserve every independent reading before filing.");return
  active=n;pointer_start=p;start_world=nodes[n].global_position;keyboard=key;dragged=false;target=0
- if n=="AR_Record":nodes[n].position.y-=.045
+ if n in ["AR_Record","AR_Reset"]:nodes[n].position.y-=.045
  elif n.begins_with("AR_Photo"):nodes[n].position.y+=.13
+ if kind=="correlation" and n.begins_with("AR_Card"):correlation_focus.emit(int(n.right(1)))
  _redraw()
 func _move(p:Vector2):
- if active.is_empty() or active=="AR_Record" or active.begins_with("AR_Photo"):return
+ if active.is_empty() or active in ["AR_Record","AR_Reset"] or active.begins_with("AR_Photo"):return
  if p.distance_to(pointer_start)>5.:dragged=true
  var d=_destination(p)
  if d>=0:target=d
@@ -176,6 +196,7 @@ func _file():
  if kind=="ordinary":payload=["inspect" if reading_only else ORDINARY[category]]
  elif kind=="return":
   for i in seen:payload.append(SOURCE_IDS[i])
+ elif kind=="correlation":payload=assigned.duplicate()
  else:
   for i in assigned:payload.append(CRISIS[i])
  if low_motion:submitted.emit(payload)
@@ -186,6 +207,13 @@ func retry(t:String):
 func _release(p:Vector2,key:bool):
  if active.is_empty():return
  var n=active
+ if n=="AR_Reset":
+  nodes[n].global_position=start_world;active="";keyboard=false
+  if key or p.distance_to(pointer_start)<26.:
+   assigned=[-1,-1,-1]
+   for i in range(3):nodes["AR_Card"+str(i)].global_position=origins["AR_Card"+str(i)]
+   correlation_clear.emit();_next_focus();_redraw()
+  return
  if n=="AR_Record":
   nodes[n].global_position=start_world;active="";keyboard=false;_redraw()
   if key or p.distance_to(pointer_start)<26.:_file()
@@ -205,13 +233,16 @@ func _release(p:Vector2,key:bool):
   if category>=0 and category!=i:nodes["AR_Card"+str(category)].global_position=origins["AR_Card"+str(category)]
   category=i;nodes[n].global_position=drop_world(0)
   _hint("Annotation placed beside the preserved original. Press the physical record contact.")
- elif kind=="crisis":
+ elif kind in ["crisis","correlation"]:
   var i=int(n.right(1));var prior=assigned[dst]
   if prior>=0 and prior!=i:nodes["AR_Card"+str(prior)].global_position=origins["AR_Card"+str(prior)]
   for j in range(3):
    if assigned[j]==i:assigned[j]=-1
   assigned[dst]=i;nodes[n].global_position=drop_world(dst)
-  _hint("All three readings placed. Check the photographs and press RECORD." if can_file() else "Reading placed. Match the remaining original photographs.")
+  if kind=="correlation":
+   correlation_link.emit(i,dst)
+   _hint("All three propositions have records. Check the source evidence and file." if can_file() else "Record placed. Continue independent comparison.")
+  else:_hint("All three readings placed. Check the photographs and press RECORD." if can_file() else "Reading placed. Match the remaining original photographs.")
  else:
   nodes[n].global_position=drop_world(dst)
   if not seen.has(dst):
@@ -223,11 +254,12 @@ func _next_focus():
  if kind=="return":focus_idx=0;return
  for i in range(controls.size()):
   if controls[i].begins_with("AR_Card") and int(controls[i].right(1)) in assigned:continue
-  if _allowed(controls[i]) and controls[i]!="AR_Record":focus_idx=i;break
+  if _allowed(controls[i]) and not controls[i] in ["AR_Record","AR_Reset"]:focus_idx=i;return
+ if kind=="correlation":focus_idx=controls.find("AR_Reset")
 func _key_move(delta:int):
- if active=="AR_Record" or active.begins_with("AR_Photo"):return
+ if active in ["AR_Record","AR_Reset"] or active.begins_with("AR_Photo"):return
  dragged=true
- target=posmod(target+delta,3) if kind=="crisis" else (0 if delta<0 else 1) if kind=="return" else 0
+ target=posmod(target+delta,3) if kind in ["crisis","correlation"] else (0 if delta<0 else 1) if kind=="return" else 0
  nodes[active].global_position=drop_world(target)+(Vector3.ZERO if kind=="return" else Vector3(0,.15,0));_redraw()
 func _gui_input(e:InputEvent):
  if not ready_model or locked:return
@@ -235,7 +267,10 @@ func _gui_input(e:InputEvent):
   if not keyboard:_move(e.position)
   if active.is_empty():
    var n=_nearest(e.position)
-   if not n.is_empty() and focus_idx!=controls.find(n):focus_idx=controls.find(n);_redraw()
+   if not n.is_empty() and focus_idx!=controls.find(n):
+    focus_idx=controls.find(n)
+    if kind=="correlation" and n.begins_with("AR_Card"):correlation_focus.emit(int(n.right(1)))
+    _redraw()
   accept_event();return
  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
   if e.pressed:grab_focus();_begin(_nearest(e.position),e.position,false)
@@ -262,6 +297,6 @@ func _gui_input(e:InputEvent):
  if e.is_action_pressed("ui_accept"):
   if active.is_empty():_begin(controls[focus_idx],part_point(controls[focus_idx]),true)
   elif keyboard:
-   if active!="AR_Record" and not active.begins_with("AR_Photo") and not dragged:_cancel()
+   if not active in ["AR_Record","AR_Reset"] and not active.begins_with("AR_Photo") and not dragged:_cancel()
    else:_release(drop_point(target) if not active.begins_with("AR_Photo") else part_point(active),true)
   accept_event()

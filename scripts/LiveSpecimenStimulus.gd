@@ -62,6 +62,12 @@ func configure(spec:String,profile:Dictionary,reduce:bool=false):
  config=all_profiles().get(spec,{}).duplicate(true)
  if config.get("profile","")!=profile.get("id",""):config={}
  steps=config.get("steps",[]);family=str(config.get("model",""));low_motion=reduce
+## Field surveys use the same physical apparatus and gesture engine, but the
+## host's native survey admission and filing transaction remain independent.
+func configure_survey(capability:String,reduce:bool=false):
+ var data=JSON.parse_string(FileAccess.get_file_as_string("res://data/field-survey-physical-instruments.json"))
+ config=data.get("capabilities",{}).get(capability,{}).duplicate(true) if data is Dictionary else {}
+ steps=config.get("steps",[]);family=str(config.get("model",""));low_motion=reduce
 func _ready():
  mouse_filter=MOUSE_FILTER_STOP;focus_mode=Control.FOCUS_ALL
  accessibility_name="Physical specimen observation / "+family
