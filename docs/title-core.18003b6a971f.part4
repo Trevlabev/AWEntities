@@ -1,0 +1,52 @@
+    "frames": 16,
+              "fps": 16.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "INCARNATION_Cycles_03",
+              "source_sha256": "89e2b2b1be7bedb40e4f66af18b4e93bd7ef21814d3507cb718901674a077bca",
+              "runtime_sha256": "388350d28bad8c23c3ee58a4d51242bb1316d19316514b8734083cb91c077ce1",
+              "bytes": 96018
+            }
+          },
+          "crop": [
+            19,
+            28,
+            277,
+            262
+          ]
+        }
+      }
+    },
+    "AWE-009": {
+      "name": "Archonate",
+      "views": {
+        "front": {
+          "actions": {
+            "idle": {
+              "path": "res://assets/incarnation/anima/AWE-009-front-idle.webp",
+              "frames": 16,
+              "fps": 16.0,
+              "loop": true,
+              "cell": [
+                320,
+                320
+              ],
+              "columns": 4,
+              "source_pack": "INCARNATION_Cycles_03",
+              "source_sha256": "5102ecd5bb16d7ab02c56062a6ed17d20780a0e631aa59b88833787c8cb5b9c2",
+              "runtime_sha256": "27294359e65dbce87c2d2feb05ea3e8a25caf57090094ec206e8c9b309a4e04e",
+              "bytes": 180984
+            },
+            "attack": {
+              "path": "res://assets/incarnation/anima/AWE-009-front-attack.webp",
+              "frames": 16,
+              "fps": 16.0,
+              "loop": false,
+              "cell": [
+                320,
+                320
+  

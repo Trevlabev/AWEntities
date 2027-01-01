@@ -1,0 +1,2 @@
+it.y)) if not exit.is_empty() else Vector2i(-1,-1)})
+	if is_instance_valid(coherence_button):coherence_button.visible=not modal and not field_transitioning and not p.is_empty() and (not state.coherence_offers(str(p.id)).is_empty() or (p.id=="int
