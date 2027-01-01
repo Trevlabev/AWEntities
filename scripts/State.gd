@@ -1324,13 +1324,13 @@ func liminal_chapter_details()->Dictionary:
 	var r=g.liminalChapter
 	if causal_return() and g.returnSpine.ruptured:
 		if r.debrief:return {"title":"EPISODE ZERO / THE RIGHT OF RETURN","asset":"liminal-complete","body":"June is home. "+("An impossible future return entry awaits at the case board." if not g.returnSpine.future else "June is safe. Review the return record to continue when ready.")}
-		if g.returnSpine.ruptured and not g.returnSpine.returned:return {"title":"CHAPTER II / GEOMETRY WITHOUT MATTER","asset":"liminal-fold","body":room_objective()}
-		if not flag("darkAccess"):return {"title":"INTERLUDE / THE RETURN SWITCH","asset":"return-switch","body":room_objective() if g.map=="lab" else "Return to the Compatibility Lab and examine the recovered switch with Vale."}
-		return {"title":"CHAPTER III / THE LAST DEPARTURE","asset":"liminal-loop","body":room_objective()}
+		if g.returnSpine.ruptured and not g.returnSpine.returned:return {"title":"EPISODE ZERO / GEOMETRY WITHOUT MATTER","asset":"liminal-fold","body":room_objective()}
+		if not flag("darkAccess"):return {"title":"EPISODE ZERO / THE RETURN SWITCH","asset":"return-switch","body":room_objective() if g.map=="lab" else "Return to the Compatibility Lab and examine the recovered switch with Vale."}
+		return {"title":"EPISODE ZERO / THE LAST DEPARTURE","asset":"liminal-loop","body":room_objective()}
 	if r.debrief:return {"title":"EPISODE ZERO / COMPLETE","asset":"liminal-complete","body":"June is home, the Twelve Pines guests are safe. The surviving signal remains an open question."}
-	if r.astral_return:return {"title":"CHAPTER III / THE LAST DEPARTURE","asset":"liminal-loop","body":room_objective() if str(g.map).begins_with("dark_") or g.map=="expedition" else "Return to Bureau Expeditions. Use the Dark Place array to find June." if not flag("darkReunited") else "Return to Rhea in Field Operations for the joint debrief."}
-	if r.hook:return {"title":"CHAPTER II / GEOMETRY WITHOUT MATTER","asset":"liminal-fold","body":room_objective() if str(g.map).begins_with("astral") or g.map=="expedition" else "Go north to Bureau Expeditions. Follow the surviving pulse."}
-	if flag("deployed"):return {"title":"CHAPTER I / THE MISSING ROOM","asset":"liminal-carrier","body":missing_room_progress().next}
+	if r.astral_return:return {"title":"EPISODE ZERO / THE LAST DEPARTURE","asset":"liminal-loop","body":room_objective() if str(g.map).begins_with("dark_") or g.map=="expedition" else "Return to Bureau Expeditions. Use the Dark Place array to find June." if not flag("darkReunited") else "Return to Rhea in Field Operations for the joint debrief."}
+	if r.hook:return {"title":"EPISODE ZERO / GEOMETRY WITHOUT MATTER","asset":"liminal-fold","body":room_objective() if str(g.map).begins_with("astral") or g.map=="expedition" else "Go north to Bureau Expeditions. Follow the surviving pulse."}
+	if flag("deployed"):return {"title":"EPISODE ZERO / THE MISSING ROOM","asset":"liminal-carrier","body":missing_room_progress().next}
 	return {"title":"PROLOGUE / THE MISSING ATTENDANCE","asset":"liminal-evidence","body":room_objective()}
 func humanity_pages(id:String)->Array:
 	return humanity_definition.get("scenes",{}).get(id,[]).duplicate(true)

@@ -1,6 +1,6 @@
-# AWEntities: IRREGULAR — 0.167 Alpha / TWO PLACES
+# AWEntities: IRREGULAR — 0.168 Alpha / THE RETURNING BLOCK
 
-Phantaxis's prepared intervention now has tangible visual witness comparisons and an articulated withdrawal for both peaceful and combat resolutions. [Production qualification](production/0.167-TWO-PLACES.md).
+The Dark Place has restored contextual threshold and first-return films, clearer Episode Zero titles, and more tangible dialogue. [Production qualification](production/0.168-THE-RETURNING-BLOCK.md).
 
 # AWEntities: IRREGULAR — 0.166 Alpha / AFTER THE VOICE
 

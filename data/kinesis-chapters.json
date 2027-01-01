@@ -27,10 +27,12 @@
       "path": "assets/incarnation/films/dark-fold.ogv",
       "offset": 9.8,
       "duration": 5.64,
-      "sha256": "c22205930047bd30360a92e39d8b739e5b7f2040b4fad86eea977702f6d64401",
-      "size": 3769889,
+      "sha256": "860a3eb453206a6de5e48ae063a0f1ca03d057ae9202a8d81a1d903da95ac37c",
+      "size": 2704665,
       "event": "committed Return Switch passage to Last Street",
-      "source": "KINESIS original causal clip plus INCARNATION fold"
+      "source": "KINESIS original causal clip plus INCARNATION fold",
+      "scored": false,
+      "provenance": "Original first-party INCARNATION animation; selective spatial denoise on the rendered inversion, previous 5.64s original retained in production archive. Entry preserves original timing; first loop is a separate edit returning to the painted street. Regional soundtrack retained."
     },
     "rhea": {
       "path": "assets/cinematics/kinesis-chapters/rhea.ogv",
@@ -136,13 +138,14 @@
       "provenance": "Original INCARNATION animation, existing validated full pack. Silent; retains regional soundtrack."
     },
     "dark-fold": {
-      "path": "assets/incarnation/films/dark-fold.ogv",
-      "duration": 5.64,
-      "sha256": "c22205930047bd30360a92e39d8b739e5b7f2040b4fad86eea977702f6d64401",
-      "size": 3769889,
+      "path": "assets/incarnation/films/dark-loop-return.ogv",
+      "duration": 4.24,
+      "sha256": "fa6d275989f6dd359b602c7f7a5e8ad47a6419091630960ae2e8402ba493dc0a",
+      "size": 2119811,
       "scored": false,
       "event": "first saved Last Street loop returns to telephone",
-      "provenance": "Original INCARNATION animation, existing validated full pack. Silent; retains regional soundtrack."
+      "provenance": "Original first-party INCARNATION animation; selective spatial denoise on the rendered inversion, previous 5.64s original retained in production archive. Entry preserves original timing; first loop is a separate edit returning to the painted street. Regional soundtrack retained.",
+      "source": "Original INCARNATION cleaned inversion sequence, cut back to the established painted block."
     },
     "interference-angle": {
       "path": "assets/interference/interference-angle.ogv",

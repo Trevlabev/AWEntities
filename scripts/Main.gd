@@ -2420,7 +2420,7 @@ func show_departure_title():
 	var card=Control.new();card.name="DepartureTitle";card.mouse_filter=Control.MOUSE_FILTER_IGNORE;hud.add_child(card)
 	rect(card,Vector2(16,36),Vector2(292,66),Color("#151719ec"))
 	rect(card,Vector2(16,36),Vector2(3,66),BureauTheme.RED)
-	card.add_child(label("CHAPTER I / CASE 00-13",Vector2(28,41),Vector2(265,16),11,BureauTheme.STEEL))
+	card.add_child(label("EPISODE ZERO / CASE 00-13",Vector2(28,41),Vector2(265,16),11,BureauTheme.STEEL))
 	card.add_child(label("STILLWATER COUNTY",Vector2(28,58),Vector2(265,25),21,PAPER))
 	card.add_child(label("TWELVE PINES  •  ACCESS ROAD",Vector2(28,83),Vector2(265,14),10,BureauTheme.AMBER))
 	var reveal=card.create_tween()
@@ -2528,7 +2528,7 @@ func do_step(d:Vector2i):
 			busy=true;modal=true
 			await play_story_film_wait("dark-fold")
 			busy=false;modal=false
-		show_pages([{"speaker":"JUNE","role":"june","pose":"concern","sceneAction":"june_realm","text":"Wait. We passed that window before."},{"speaker":"FIELD RECORD","role":"","text":"The landmark has not changed. The street returned you to the telephone. Mark the shopfront on the west side; try the alley instead."}],close_panel)
+		show_pages([{"speaker":"JUNE","role":"june","pose":"talk","expression":"concern","sceneAction":"june_realm","text":"Wait. That shop again. The red light in the window. We were already past it."},{"speaker":"JUNE","role":"june","pose":"talk","expression":"focused","sceneAction":"june_realm","text":"Every time I follow that announcement, I end up back at this phone. Let's stop following it. Mark the shopfront on the west side; we'll take the alley and see if the mark stays put."}],close_panel)
 		return
 	if state.g.battle!=null and state.position()==prev:
 		# The actual collision already opened battle at the field boundary.
@@ -3180,7 +3180,7 @@ func finish_liminal_event(event:String):
 		state.g=snapshot;show_panel("RECORD NOT SAVED","The chapter was not advanced. Please try again.",[["RETURN",close_panel]]);return
 	close_panel()
 	if from_map!=state.g.map:
-		transition_return_scene("CHAPTER II / GEOMETRY WITHOUT MATTER",{"kind":"dialogue","pages":[{"speaker":"UNKNOWN VOICE","role":"","text":"You arrived by a route that was not made for you."},{"speaker":"RHEA / COMMS","role":"rhea","text":"If you can hear me, stay near something that doesn't move."}],"message":"Establish the landing anchors."},Color("#e0dccb"),"astral");return
+		transition_return_scene("EPISODE ZERO / GEOMETRY WITHOUT MATTER",{"kind":"dialogue","pages":[{"speaker":"UNKNOWN VOICE","role":"","text":"You arrived by a route that was not made for you."},{"speaker":"RHEA / COMMS","role":"rhea","text":"If you can hear me, stay near something that doesn't move."}],"message":"Establish the landing anchors."},Color("#e0dccb"),"astral");return
 	refresh_hud()
 	if event in ["mara","lens","lost"]:
 		if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),{"mara":"ALL THREE ARE SAFE","lens":"TRACE VERIFIED","lost":"INVENTORY CORRECTED"}[event])
@@ -3189,7 +3189,7 @@ func finish_liminal_event(event:String):
 	if event=="debrief" and state.causal_return():
 		# The printer is a diegetic next objective, not another chapter confirmation menu.
 		show_pages([{"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","text":"That’s everything I need. Go get some rest."},{"speaker":"RHEA","role":"rhea","expression":"concern","text":"Hang on. The printer just started again. Is that your name on the return entry?"}],close_panel);return
-	var titles={"hook":"CHAPTER II / GEOMETRY WITHOUT MATTER","astral_return":"INTERLUDE / THE RETURN SWITCH" if state.causal_return() else "CHAPTER III / THE LAST DEPARTURE","debrief":"EPISODE ZERO / THE RETURN"}
+	var titles={"hook":"EPISODE ZERO / GEOMETRY WITHOUT MATTER","astral_return":"EPISODE ZERO / THE RETURN SWITCH" if state.causal_return() else "EPISODE ZERO / THE LAST DEPARTURE","debrief":"EPISODE ZERO / THE RETURN"}
 	var body={"hook":"Case 00-13 is filed. The surviving pulse leads to Bureau Expeditions, north of Operations.","astral_return":"Examine the switch at the bench and test the lamp." if state.causal_return() else "The 11:17 ticket supplies an address. The Dark Place array is ready.","debrief":"June is home. The guests are safe. Inspect the case board for the unexpected return entry." if state.causal_return() else "June is home. The guests are safe. The source of the signal remains unknown."}
 	show_panel(titles[event],body[event],[["CONTINUE",close_panel]],"return-switch" if event=="astral_return" and state.causal_return() else "realm-ticket" if event!="debrief" else "map-june")
 func transition_return_scene(title_text:String,r:Dictionary,curtain_color:Color,arrival:String=""):
@@ -3994,7 +3994,7 @@ func show_realm_launch(realm:String,body:String):
 		if r.get("ok",false):
 			if state.save_case():
 				close_panel()
-				if state.causal_return():transition_return_scene("CHAPTER III / THE LAST DEPARTURE",r,Color("#10202a"),"dark" if not snapshot.visited.has("dark_street") else "")
+				if state.causal_return():transition_return_scene("EPISODE ZERO / THE LAST DEPARTURE",r,Color("#10202a"),"dark" if not snapshot.visited.has("dark_street") else "")
 				else:load_map();handle(r)
 			else:state.g=snapshot;show_panel("RECORD NOT SAVED","The doorway was not crossed.",[["RETURN",close_panel]])
 		else:close_panel()))
