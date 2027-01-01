@@ -64,21 +64,25 @@ func run():
  main.show_ordinary_hours_panel(s.ordinary_hours_offer("ordinary-employee"));await pause(.2)
  ck(is_instance_valid(main.layer) and main.layer.name=="OrdinaryBadgeExperiment","real employee offer opens physical badge experiment")
  if not is_instance_valid(main.layer) or main.layer.name!="OrdinaryBadgeExperiment":print("ORDINARY TRACE ",checks-fails,"/",checks);quit(1);return
- var tool=main.layer.get_node("OrdinaryBadgeWorkbench") as Control
- var commit=main.layer.get_node("OrdinaryBadgeCommit") as Button
- ck(tool!=null and commit!=null and commit.disabled,"fresh badge cannot commit without moving")
- if tool==null or commit==null:quit(1);return
+ var tool=main.layer.get_node_or_null("PhysicalOrdinary")
+ ck(tool!=null and tool.ready_model and not tool.placed,"fresh live badge is not seated")
+ if tool==null or not tool.ready_model:quit(1);return
  await snap("01-card-at-maren")
- mouse(tool,Vector2(92,102),true);mouse(tool,Vector2(155,90),false)
- ck(commit.disabled and not s.g.ordinaryHours.badge_removed,"wrong drop does not mutate")
- key(tool,"ui_right");key(tool,"ui_accept")
- ck(not commit.disabled and not s.g.ordinaryHours.badge_removed,"controller equivalent moves card without auto-commit")
- key(tool,"ui_left");key(tool,"ui_accept")
- ck(commit.disabled,"controller can reverse uncommitted placement")
- mouse(tool,Vector2(92,102),true);mouse(tool,Vector2(339,102),false)
- ck(not commit.disabled and not s.g.ordinaryHours.badge_removed,"actual drag aligns badge on independent tray, no mutation before commit")
+ var p=tool.part_point(0);var q=tool.target_point(0)
+ mouse(tool,p,true);mouse(tool,p.lerp(q,.25),false)
+ ck(not tool.placed and not s.g.ordinaryHours.badge_removed,"wrong drop does not mutate")
+ tool.selection=0;key(tool,"ui_accept")
+ for i in range(4):key(tool,"ui_right")
+ key(tool,"ui_accept")
+ ck(tool.placed and not s.g.ordinaryHours.badge_removed,"controller equivalent moves actual card without auto-commit")
+ tool.selection=0;key(tool,"ui_accept")
+ for i in range(4):key(tool,"ui_left")
+ key(tool,"ui_accept")
+ ck(not tool.placed,"controller reverses uncommitted placement")
+ mouse(tool,tool.part_point(0),true);mouse(tool,tool.target_point(0),false)
+ ck(tool.placed and not s.g.ordinaryHours.badge_removed,"actual drag aligns badge on independent tray, no mutation before record")
  await pause(.55);await snap("02-badge-on-tray")
- commit.pressed.emit();await pause(.8)
+ mouse(tool,tool.part_point(1),true);mouse(tool,tool.part_point(1),false);await pause(.8)
  ck(s.g.ordinaryHours.badge_removed and not s.g.ordinaryHours.response_observed,"native consent-based badge removal committed")
  main.close_panel();main.refresh_field_objects();await pause(.8)
  var badge=main.world.get_node_or_null("Objects/OrdinaryBadgeOnTray")
@@ -89,15 +93,16 @@ func run():
  main.show_ordinary_hours_panel(s.ordinary_hours_offer("ordinary-manifestation"));await pause(.2)
  ck(main.layer.name=="OrdinaryBadgeObservation","observe through physical comparison interface")
  if main.layer.name!="OrdinaryBadgeObservation":quit(1);return
- var lens=main.layer.get_node("OrdinaryWitnessLens") as HSlider
- var file=main.layer.get_node("OrdinaryBadgeCommit") as Button
- ck(lens!=null and file!=null and file.disabled,"two positions required before observation")
- ck(main.layer.has_node("OrdinaryBadgeBattle") and main.layer.has_node("OrdinaryBadgeRetreat"),"supervised encounter and disconnection remain available")
- if lens==null or file==null:quit(1);return
- lens.value=0.0;await pause(.2);ck(file.disabled,"one witness is insufficient")
- lens.value=1.0;await pause(.2);ck(not file.disabled,"both witnesses show badge and entity correlation")
+ var lens=main.layer.get_node_or_null("PhysicalOrdinary")
+ ck(lens!=null and lens.ready_model and lens.seen.is_empty(),"two actual witness positions required before observation")
+ ck(main.layer.has_node("OrdinaryBadgeBattle") and lens.parts.size()==3,"supervised encounter and physical disconnection remain available")
+ if lens==null:quit(1);return
+ mouse(lens,lens.part_point(0),true);mouse(lens,lens.lens_point(0),false);await pause(.2)
+ ck(lens.seen.size()==1 and not s.g.ordinaryHours.response_observed,"one witness is insufficient")
+ mouse(lens,lens.part_point(0),true);mouse(lens,lens.lens_point(1),false);await pause(.2)
+ ck(lens.seen.size()==2 and not s.g.ordinaryHours.response_observed,"both witnesses show badge and entity correlation")
  await snap("04-observation")
- file.pressed.emit();await pause(.4);ck(s.g.ordinaryHours.response_observed,"physical comparison commits existing native response")
+ mouse(lens,lens.part_point(1),true);mouse(lens,lens.part_point(1),false);await pause(.4);ck(s.g.ordinaryHours.response_observed,"physical comparison commits existing native response")
  var restored=load("res://scripts/State.gd").new()
  ck(s.save_case("user://ordinary-174-observed.json") and restored.load_case("user://ordinary-174-observed.json") and restored.g.ordinaryHours.response_observed,"native persistence")
  main.close_panel()

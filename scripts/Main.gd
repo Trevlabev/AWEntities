@@ -2814,29 +2814,33 @@ func open_shared_refuge():
 		alcove.modulate.a=.2;alcove.create_tween().tween_property(alcove,"modulate:a",1.0,.85)
 	if is_instance_valid(wayfinding):wayfinding.notify_at(foot(Vector2i(14,3)),"A TABLE FOR THREE")
 	play_action_effect("field-scan",true)
+func make_guest_receiver(mode:String)->Control:
+	var tool=preload("res://scripts/LiveObservationInstrument.gd").new()
+	tool.name="PhysicalGuestReceiver";tool.position=Vector2(9,33);tool.size=Vector2(462,185);tool.configure(mode,false,true,reduced_scene_motion);layer.add_child(tool)
+	tool.exit_requested.connect(close_panel)
+	return tool
 func show_recording_trial(r:Dictionary):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="RecordingTrial"
-	bureau_surface(layer,Vector2(12,13),Vector2(456,260),BureauTheme.RED,32)
-	layer.add_child(label("ROOM 08 / CONTROLLED SIGNAL TEST",Vector2(24,20),Vector2(430,22),17,PAPER))
-	image(layer,texture("chapter-disconnected-tv"),Vector2(26,53),Vector2(144,125))
-	layer.add_child(label("POWER: DISCONNECTED",Vector2(26,180),Vector2(145,18),10,BureauTheme.STABLE))
-	var t=label(r.message,Vector2(184,56),Vector2(264,107),13,PAPER);t.name="RecordingPrompt";t.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(t)
-	layer.add_child(button("HOLD SILENCE",Vector2(184,174),Vector2(130,25),begin_recording_silence))
-	layer.add_child(button("SAY TEST COMPLETE",Vector2(319,174),Vector2(130,25),func():commit_recording_stimulus("phrase")))
-	layer.add_child(label("Both tests preserve the scene. Neither powers the receiver.",Vector2(24,207),Vector2(426,18),11,BureauTheme.STEEL))
-	layer.add_child(button("LEAVE AS FOUND",Vector2(24,240),Vector2(432,24),close_panel))
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.RED,31)
+	layer.add_child(label("ROOM 08 / CONTROLLED SIGNAL TEST",Vector2(14,10),Vector2(452,20),13,GOLD))
+	var tool=make_guest_receiver("receiver")
+	var prompt=label("The receiver is unplugged. Start the stopwatch to hold silence, or touch the microphone to speak a fixed reference phrase. Both preserve the scene.",Vector2(14,222),Vector2(452,30),9,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
+	var leave=button("STEP BACK",Vector2(366,253),Vector2(100,22),close_panel);layer.add_child(leave)
+	tool.operated.connect(func(action):
+		if not is_instance_valid(layer) or layer.get_node_or_null("PhysicalGuestReceiver")!=tool:return
+		if action=="silence":begin_recording_silence()
+		elif action=="phrase":commit_recording_stimulus("phrase"))
 func begin_recording_silence():
 	if state.g.map!="guest08" or state.recording_status()!="unseen" or not state.nearby("story-guest-eight-screen"):return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="RecordingSilence"
-	bureau_surface(layer,Vector2(12,13),Vector2(456,260),BureauTheme.RED,32)
-	layer.add_child(label("ROOM 08 / TEN SECONDS OF SILENCE",Vector2(24,20),Vector2(430,22),16,PAPER))
-	image(layer,texture("chapter-disconnected-tv"),Vector2(28,55),Vector2(164,145))
-	layer.add_child(label("POWER: DISCONNECTED",Vector2(24,205),Vector2(176,19),11,BureauTheme.STABLE))
-	var prompt=label("Do nothing. No one is speaking, and the receiver is unplugged. Let the room make the first move.",Vector2(210,62),Vector2(240,82),13,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
-	var count=label("10.0 s",Vector2(211,153),Vector2(236,28),20,GOLD);count.name="SilenceCountdown";layer.add_child(count)
-	rect(layer,Vector2(211,184),Vector2(237,8),Color("#3c4d4f"))
-	var bar=rect(layer,Vector2(211,184),Vector2(0,8),BureauTheme.STABLE);bar.name="SilenceProgress"
-	layer.add_child(button("CANCEL TEST",Vector2(24,240),Vector2(432,24),close_panel))
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.RED,31)
+	layer.add_child(label("ROOM 08 / TEN SECONDS OF SILENCE",Vector2(14,10),Vector2(452,20),13,GOLD))
+	make_guest_receiver("silence")
+	var prompt=label("No voice. No power. Let the room make the first move.",Vector2(14,220),Vector2(452,18),10,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
+	var count=label("10.0 s",Vector2(14,246),Vector2(85,24),15,GOLD);count.name="SilenceCountdown";layer.add_child(count)
+	rect(layer,Vector2(95,256),Vector2(256,8),Color("#3c4d4f"))
+	var bar=rect(layer,Vector2(95,256),Vector2(0,8),BureauTheme.STABLE);bar.name="SilenceProgress"
+	layer.add_child(button("CANCEL TEST",Vector2(366,253),Vector2(100,22),close_panel))
 	var owner=layer
 	recording_silence_timer=Timer.new();recording_silence_timer.one_shot=true;recording_silence_timer.wait_time=10.0;owner.add_child(recording_silence_timer)
 	recording_silence_timer.timeout.connect(func():
@@ -2848,7 +2852,9 @@ func update_recording_silence():
 	var count=layer.get_node_or_null("SilenceCountdown") as Label
 	var bar=layer.get_node_or_null("SilenceProgress") as ColorRect
 	if count:count.text="%.1f s"%left
-	if bar:bar.size.x=237.0*clampf(1.0-left/10.0,0,1)
+	if bar:bar.size.x=256.0*clampf(1.0-left/10.0,0,1)
+	var tool=layer.get_node_or_null("PhysicalGuestReceiver")
+	if tool and not reduced_scene_motion:tool.set_silence_fraction(1.0-left/10.0)
 func commit_recording_stimulus(stimulus:String):
 	if state.start_recording_trial(stimulus):
 		state.save_case();close_panel();refresh_hud()
@@ -8117,98 +8123,56 @@ func project_ordinary_office(objects:Node2D):
 # The player touches the actual rendered reader's power control. Both the
 # accessibility action and the ordinary mouse target use the existing native
 # commit function. No alternate state owner or fake success path.
+func make_ordinary_object(mode:String,powered:bool,enabled:bool)->Control:
+	var tool=preload("res://scripts/LiveObservationInstrument.gd").new()
+	tool.name="PhysicalOrdinary";tool.position=Vector2(9,32);tool.size=Vector2(462,191);tool.configure(mode,powered,enabled,reduced_scene_motion);layer.add_child(tool)
+	tool.exit_requested.connect(close_panel)
+	return tool
 func show_ordinary_designation_instrument(offer:Dictionary,feedback:String=""):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrdinaryDesignationInstrument"
-	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
 	var c=state.g.ordinaryHours
 	var active=c.phase=="manifested"
 	var can_test=c.phase=="controlled" and c.control and c.consent and c.return_verified
-	var action_id="retreat" if active else "test"
-	var enabled=active or can_test
-	layer.add_child(label("ORDINARY HOURS / PORTABLE DESIGNATION READER",Vector2(19,17),Vector2(440,18),13,GOLD))
-	var art=image(layer,texture("ordinary-designation-panel"),Vector2(13,43),Vector2(234,214));art.name="DesignationDevice";art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	var tip="Disconnect reader and close the borrowed threshold" if active else "Energize disputed designation after verified consent and return"
-	var control=button("",Vector2(83,117),Vector2(29,29),func():commit_ordinary_hours("ordinary-panel",action_id))
-	control.name="OrdinaryAction_"+action_id;control.tooltip_text=tip;control.accessibility_name=tip;control.disabled=not enabled;control.set_meta("preferred_focus",enabled)
-	var normal=StyleBoxFlat.new();normal.bg_color=Color(0.05,.10,.10,.05);normal.border_color=Color("#d4b479") if enabled else Color("#74776e");normal.set_border_width_all(1);normal.set_corner_radius_all(14)
-	var hover=normal.duplicate() as StyleBoxFlat;hover.bg_color=Color(.92,.72,.38,.15);hover.border_color=GOLD;hover.set_border_width_all(2)
-	var disabled=normal.duplicate() as StyleBoxFlat;disabled.border_color=Color("#888777")
-	var focused=normal.duplicate() as StyleBoxFlat;focused.border_color=GOLD;focused.set_border_width_all(2);focused.draw_center=false
-	control.add_theme_stylebox_override("normal",normal);control.add_theme_stylebox_override("hover",hover);control.add_theme_stylebox_override("pressed",hover);control.add_theme_stylebox_override("disabled",disabled);control.add_theme_stylebox_override("focus",focused);layer.add_child(control)
-	var prompt_text="POWER CONTROL · DISCONNECT" if active else "POWER CONTROL · ENERGIZE" if can_test else "POWER CONTROL · LOCKED"
-	layer.add_child(label(prompt_text,Vector2(19,253),Vector2(226,17),10,GOLD if enabled else Color("#9a9e98")))
-	var y=46
-	for row in [["KNOWN ROOM CONTROL",c.control],["VOLUNTARY CONSENT",c.consent],["INDEPENDENT RETURN",c.return_verified]]:
-		var ok=bool(row[1])
-		rect(layer,Vector2(253,y+2),Vector2(5,5),Color("#9bc7a1") if ok else Color("#b76553"))
-		layer.add_child(label(str(row[0]),Vector2(264,y),Vector2(139,14),9,PAPER))
-		layer.add_child(label("VERIFIED" if ok else "PENDING",Vector2(397,y),Vector2(59,14),9,Color("#9bc7a1") if ok else Color("#e1ab85")))
-		y+=17
-	var witness=load("res://assets/cinematic/illustrations/ordinary-office-reveal.webp" if active else "res://assets/cinematic/illustrations/ordinary-office-control.webp") as Texture2D
-	if witness!=null:
-		var capture=image(layer,witness,Vector2(253,102),Vector2(203,113));capture.name="DesignationWitness";capture.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	layer.add_child(label("BORROWED OFFICE / LIVE" if active else "UNDISTURBED CORRIDOR",Vector2(253,215),Vector2(203,13),9,GOLD))
-	var message=feedback if not feedback.is_empty() else ("Use the green control to disconnect." if active else "Activate the marked green control." if can_test else "Obtain consent and verify the return lamp.")
-	var hint=label(message,Vector2(253,227),Vector2(203,25),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hint.tooltip_text=message;layer.add_child(hint)
-	var leave=button("LEAVE",Vector2(253,253),Vector2(204,20),close_panel);leave.name="LeaveDesignation";leave.set_meta("preferred_focus",not enabled);layer.add_child(leave)
-# A consenting human's actual credential is moved on a physical workbench.
-# The input control has no save reference; commitment remains the existing
-# ordinary_hours_action. Cancelling is safe and leaves all evidence unchanged.
+	layer.add_child(label("ORDINARY HOURS / PORTABLE DESIGNATION READER",Vector2(14,10),Vector2(452,20),13,GOLD))
+	var tool=make_ordinary_object("panel",active,active or can_test)
+	var conditions="CONTROL "+("VERIFIED" if c.control else "PENDING")+" / CONSENT "+("GIVEN" if c.consent else "PENDING")+" / RETURN "+("VERIFIED" if c.return_verified else "PENDING")
+	layer.add_child(label(conditions,Vector2(14,224),Vector2(452,17),9,GOLD))
+	var line=label(feedback if not feedback.is_empty() else "Power contact: "+("disconnect the reader" if active else "energize the disputed designation" if can_test else "locked until independent conditions are met"),Vector2(14,244),Vector2(345,33),9,PAPER);line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(line)
+	tool.readout.connect(func(t):if is_instance_valid(line):line.text=t)
+	tool.operated.connect(func(action):
+		if is_instance_valid(layer) and layer.get_node_or_null("PhysicalOrdinary")==tool:commit_ordinary_hours("ordinary-panel",action))
+	layer.add_child(button("STEP BACK",Vector2(366,253),Vector2(100,22),close_panel))
 func show_ordinary_badge_experiment(offer:Dictionary,feedback:String=""):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrdinaryBadgeExperiment"
-	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
-	layer.add_child(label("ORDINARY HOURS / VOLUNTARY BADGE TEST",Vector2(19,16),Vector2(440,18),13,GOLD))
-	var tool=preload("res://scripts/OrdinaryBadgeWorkbench.gd").new()
-	tool.name="OrdinaryBadgeWorkbench";tool.position=Vector2(20,43);tool.size=Vector2(440,187)
-	var person=speaker_portrait("maren")
-	tool.configure(texture("ordinary-badge"),texture("ordinary-designation-panel"),battle_actor_texture("AWE-022-front"),person,reduced_scene_motion,RecruitAppearance.material(State.OrdinaryHours.EMPLOYEE_PROFILE,true))
-	layer.add_child(tool)
-	var leave=button("LEAVE",Vector2(20,248),Vector2(121,23),close_panel);layer.add_child(leave)
-	var confirm=button("PLACE / RECORD WITH CONSENT",Vector2(157,248),Vector2(303,23),func():commit_ordinary_hours("ordinary-employee","separate_badge"))
-	confirm.name="OrdinaryBadgeCommit";confirm.disabled=true;layer.add_child(confirm)
-	tool.selection_changed.connect(func(ready:bool):confirm.disabled=not ready)
-	tool.request_commit_focus.connect(func():
-		if not confirm.disabled:confirm.grab_focus())
-	tool.focus_neighbor_bottom=confirm.get_path();confirm.focus_neighbor_top=tool.get_path()
-	call_deferred("focus_memetic_workbench",tool)
-
-# Compare two witness positions without changing the experiment a second
-# time. The badge and the entity remain co-located while Maren stays still.
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	layer.add_child(label("ORDINARY HOURS / VOLUNTARY BADGE TEST",Vector2(14,10),Vector2(452,20),13,GOLD))
+	var tool=make_ordinary_object("badge",true,true)
+	var portrait=image(layer,speaker_portrait("maren"),Vector2(16,51),Vector2(64,66));portrait.material=RecruitAppearance.material(State.OrdinaryHours.EMPLOYEE_PROFILE,true);portrait.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	layer.add_child(label("MAREN",Vector2(19,118),Vector2(70,13),9,GOLD))
+	var clue=label("Maren can set the credential down voluntarily. It remains hers.",Vector2(14,226),Vector2(452,18),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	var line=label(feedback if not feedback.is_empty() else "Move the badge onto the independent tray, then press its physical record contact.",Vector2(14,247),Vector2(345,30),9,GOLD);line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(line)
+	tool.readout.connect(func(t):if is_instance_valid(line):line.text=t)
+	tool.operated.connect(func(action):
+		if is_instance_valid(layer) and layer.get_node_or_null("PhysicalOrdinary")==tool:commit_ordinary_hours("ordinary-employee",action))
+	layer.add_child(button("STEP BACK",Vector2(366,253),Vector2(100,22),close_panel))
 func show_ordinary_badge_observation(offer:Dictionary,feedback:String=""):
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrdinaryBadgeObservation"
-	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
-	layer.add_child(label("ORDINARY HOURS / INDEPENDENT OPTICAL COMPARISON",Vector2(19,16),Vector2(440,18),12,GOLD))
-	rect(layer,Vector2(20,45),Vector2(162,125),Color("#233236"))
-	var person=image(layer,speaker_portrait("maren"),Vector2(40,47),Vector2(119,108));person.material=RecruitAppearance.material(State.OrdinaryHours.EMPLOYEE_PROFILE,true)
-	rect(layer,Vector2(196,45),Vector2(264,125),Color("#233236"))
-	var device=image(layer,texture("ordinary-designation-panel"),Vector2(334,51),Vector2(99,101))
-	var card=image(layer,texture("ordinary-badge"),Vector2(359,118),Vector2(66,43))
-	var specimen=image(layer,battle_actor_texture("AWE-022-front"),Vector2(224,60),Vector2(91,91))
-	var marker=rect(layer,Vector2(20,45),Vector2(162,2),GOLD)
-	var a=label("MAREN / UNREAD",Vector2(21,174),Vector2(162,15),10,PAPER);a.name="MarenWitness";layer.add_child(a)
-	var b=label("TRAY / UNREAD",Vector2(199,174),Vector2(260,15),10,PAPER);b.name="BadgeWitness";layer.add_child(b)
-	var slider=HSlider.new();slider.name="OrdinaryWitnessLens";slider.position=Vector2(21,191);slider.size=Vector2(438,18);slider.min_value=0;slider.max_value=1;slider.step=.05;slider.value=.5;slider.focus_mode=Control.FOCUS_ALL;slider.tooltip_text="Move the optical lens between the consenting employee and the independent tray. No power change.";layer.add_child(slider)
-	var instruction=label("Slide the lens across both witnesses. The employee hasn't moved.",Vector2(20,216),Vector2(438,25),10,PAPER);instruction.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(instruction)
-	var leave=button("LEAVE",Vector2(20,248),Vector2(70,23),close_panel);layer.add_child(leave)
-	var battle=button("ENCOUNTER",Vector2(95,248),Vector2(89,23),func():commit_ordinary_hours("ordinary-manifestation","battle"));battle.name="OrdinaryBadgeBattle";layer.add_child(battle)
-	var disconnect=button("DISCONNECT",Vector2(189,248),Vector2(95,23),func():commit_ordinary_hours("ordinary-manifestation","retreat"));disconnect.name="OrdinaryBadgeRetreat";layer.add_child(disconnect)
-	var seen:Array=[]
-	var file=button("RECORD RESPONSE",Vector2(289,248),Vector2(171,23),func():commit_ordinary_hours("ordinary-manifestation","observe"));file.name="OrdinaryBadgeCommit";file.disabled=true;layer.add_child(file)
-	slider.value_changed.connect(func(v:float):
-		marker.position.x=lerpf(20,196,v);marker.size.x=lerpf(162,264,v)
-		if v<=.1:
-			if not seen.has("maren"):seen.append("maren")
-			a.text="MAREN / UNCHANGED";a.modulate=Color("#a4d6bf")
-			instruction.text="Maren is standing where she was. Nothing follows her."
-		elif v>=.9:
-			if not seen.has("badge"):seen.append("badge")
-			b.text="TRAY / RESPONSE CONFIRMED";b.modulate=Color("#a4d6bf")
-			instruction.text="The manifestation now turns toward the credential itself."
-		else:instruction.text="Continue the read-only lens across the two witness positions."
-		file.disabled=seen.size()!=2
-		if not file.disabled:instruction.text="Both witnesses compare. Record only the observed relationship.")
-	slider.focus_neighbor_bottom=file.get_path();file.focus_neighbor_top=slider.get_path()
-	call_deferred("focus_memetic_workbench",slider)
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	layer.add_child(label("ORDINARY HOURS / INDEPENDENT OPTICAL COMPARISON",Vector2(14,10),Vector2(452,20),12,GOLD))
+	var resolved_evidence=state.g.ordinaryHours.response_observed
+	var tool=make_ordinary_object("resolve" if resolved_evidence else "observe",true,true)
+	var portrait=image(layer,speaker_portrait("maren"),Vector2(13,50),Vector2(65,68));portrait.material=RecruitAppearance.material(State.OrdinaryHours.EMPLOYEE_PROFILE,true);portrait.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var sprite=image(layer,battle_actor_texture("AWE-022-front"),Vector2(402,48),Vector2(65,70));sprite.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	layer.add_child(label("MAREN",Vector2(17,120),Vector2(68,13),9,GOLD))
+	layer.add_child(label("TRAY / ENTITY",Vector2(388,120),Vector2(88,13),9,GOLD))
+	var clue=label("Both witnesses agree. Pull the independent isolation connector, or disconnect the power to retreat." if resolved_evidence else "Slide the actual optical carriage to both witnesses, then press the record contact.",Vector2(14,226),Vector2(452,18),9,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	var line=label(feedback if not feedback.is_empty() else "The witness relation is established." if resolved_evidence else "Two independent observations required.",Vector2(14,248),Vector2(243,30),9,GOLD);line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(line)
+	tool.readout.connect(func(t):if is_instance_valid(line):line.text=t)
+	tool.operated.connect(func(action):
+		if is_instance_valid(layer) and layer.get_node_or_null("PhysicalOrdinary")==tool:commit_ordinary_hours("ordinary-manifestation",action))
+	var battle=button("ENCOUNTER",Vector2(258,253),Vector2(101,22),func():commit_ordinary_hours("ordinary-manifestation","battle"));battle.name="OrdinaryBadgeBattle";layer.add_child(battle)
+	layer.add_child(button("STEP BACK",Vector2(366,253),Vector2(100,22),close_panel))
 
 # Take the native evidence categories out of miscellaneous text buttons.
 # Only the duplicate annotation is manipulated; actual documents stay intact.
@@ -8239,7 +8203,7 @@ func show_ordinary_hours_panel(offer:Dictionary,feedback:String=""):
 	var o_id=str(offer.get("id",""));var o_actions=offer.get("options",[])
 	if o_id in ["ordinary-transfer","ordinary-access","ordinary-plan"] and o_actions.any(func(o):return str(o[1])=="authorization"):show_ordinary_document_desk(offer,feedback);return
 	if o_id=="ordinary-employee" and o_actions.any(func(o):return str(o[1])=="separate_badge"):show_ordinary_badge_experiment(offer,feedback);return
-	if o_id=="ordinary-manifestation" and o_actions.any(func(o):return str(o[1])=="observe"):show_ordinary_badge_observation(offer,feedback);return
+	if o_id=="ordinary-manifestation" and o_actions.any(func(o):return str(o[1]) in ["observe","separate"]):show_ordinary_badge_observation(offer,feedback);return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="OrdinaryHoursCase"
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
 	layer.add_child(label("ORDINARY HOURS / "+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))

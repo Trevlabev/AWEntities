@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "version": "0.180.0-alpha",
+  "version": "0.181.0-alpha",
   "mode": "progressive",
   "title": {
-    "size": 51770564,
-    "sha256": "aa81547c5982429d9d65ba51761cc5c21971bbbc233bbf90a52adc8428fb55ef",
+    "size": 56068180,
+    "sha256": "dd42a2553934c5c85eab2c5e4721c40283dbe670df8c1e3e5a2e7e8eacca06d3",
     "parts": [
       {
-        "name": "title-core.0d2ca7ecf678.part0",
+        "name": "title-core.8c85faf1b082.part0",
         "size": 300000,
-        "sha256": "0d2ca7ecf6788b9fd32c34f918c3e37c35266c5adb132993deba0c6e07a53608"
+        "sha256": "8c85faf1b082fb549362ec8979db557d24570442b96027b73bc37603610a39a5"
       },
       {
         "name": "title-core.92f03229078c.part1",
@@ -887,9 +887,84 @@
         "sha256": "35d7685842df63d0526e368d76049dd5faae448ea2eb96654220a5ef86cd9130"
       },
       {
-        "name": "title-core.f8bd8a24ca27.part0",
+        "name": "title-core.e5fafb6cdc25.part0",
         "size": 254648,
-        "sha256": "f8bd8a24ca270af6e6448ac6f7cb66bc379bcb06bfb56db4d8d1c9a7f0761b9a"
+        "sha256": "e5fafb6cdc257c62752f4c6e7ef02d0c35a50312aaaf218a99185494b8f08e84"
+      },
+      {
+        "name": "title-core.3091f170c324.part0",
+        "size": 300000,
+        "sha256": "3091f170c3244482e6c29e6c30b064aae4f45d3f777971d4686dd4f2616ac7f8"
+      },
+      {
+        "name": "title-core.8723c06f7399.part0",
+        "size": 300000,
+        "sha256": "8723c06f739911e70b5c7f2ccf22674f837db2d4939e75a7ba99e4dd9240717d"
+      },
+      {
+        "name": "title-core.dbddcf53a59e.part0",
+        "size": 300000,
+        "sha256": "dbddcf53a59e0cc7bc5f33f2a9b1633752ec37f3c5215cf5b651a667ff563a42"
+      },
+      {
+        "name": "title-core.7d6b3bdf70d8.part0",
+        "size": 300000,
+        "sha256": "7d6b3bdf70d87e2e991480f0b8b7a70906bf229814decb7663ac2800a37d667c"
+      },
+      {
+        "name": "title-core.e227ca38196b.part0",
+        "size": 300000,
+        "sha256": "e227ca38196bc9c94a46b83ab1132a80cfb7dc20c32d4f13dfcd4076c841fc11"
+      },
+      {
+        "name": "title-core.a6b7961e0859.part0",
+        "size": 300000,
+        "sha256": "a6b7961e085977d64e616b0340e4b5efd748019d1987efb1e592309e0fb213d9"
+      },
+      {
+        "name": "title-core.fa500ca9cb6a.part0",
+        "size": 300000,
+        "sha256": "fa500ca9cb6aac93bd0ac8a52f0316bc27570306043f76f9dfe4bf6bb07f884c"
+      },
+      {
+        "name": "title-core.81312489fbe8.part0",
+        "size": 300000,
+        "sha256": "81312489fbe837c1d1a9067bdd98e9f40fb44ab971c135560dd048f124a727e0"
+      },
+      {
+        "name": "title-core.101cf3b43020.part0",
+        "size": 300000,
+        "sha256": "101cf3b430206508227fef3423abd9629539f0f2094809bd38d0c6f38096e28d"
+      },
+      {
+        "name": "title-core.3ed1138dbce0.part0",
+        "size": 300000,
+        "sha256": "3ed1138dbce02afd0466e3350210dda98a288c13f0964fb4b3c41d112bfcb605"
+      },
+      {
+        "name": "title-core.7f35bc93e61e.part0",
+        "size": 300000,
+        "sha256": "7f35bc93e61e07185479aa2649394f6032c52d70a4ded9aa66166663d42ec9fe"
+      },
+      {
+        "name": "title-core.b645eb741ecf.part0",
+        "size": 300000,
+        "sha256": "b645eb741ecf525ba4911483ecd65e5738ebf7605180fe285970eaf832f498af"
+      },
+      {
+        "name": "title-core.4b8494e023f2.part0",
+        "size": 300000,
+        "sha256": "4b8494e023f2693506e77578e41c94da9742f1097d002ef556eaea57a3afaad9"
+      },
+      {
+        "name": "title-core.28d6c829410e.part0",
+        "size": 300000,
+        "sha256": "28d6c829410eb25536f994e4bf51b89fec03bb603d2ba0c7620fb2f570571b8e"
+      },
+      {
+        "name": "title-core.e476eed7b617.part0",
+        "size": 97616,
+        "sha256": "e476eed7b617e9f42c1693984af924bfbacafa30c9f94732d388e6b1a8d2ca6f"
       }
     ]
   },
@@ -60609,7 +60684,7 @@
     "mime": "application/wasm"
   },
   "native": {
-    "bytes": 999295840,
-    "sha256": "318f0aea5dac278293a09c5260422ed6023c1212a91040fe071ace911c38c11e"
+    "bytes": 1002884208,
+    "sha256": "65e12538c6d489c00f41ae8779a9631e0ec045b6a6701612748504066a0b5e38"
   }
 }

@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.181 Alpha / THE INDEPENDENT READER
+
+Reconstruct the Ordinary Hours consent-based badge and optical tests as fully rendered 3D reader components: power interlock, physical card placement, movable optical carriage, record contact and independent isolation connector. Room 08 now uses an unplugged CRT, actual stopwatch and separate dictation microphone, preserving both stimuli and the native ten-second timer.
+
 # AWEntities: IRREGULAR — 0.180 Alpha / THE CARRIER QUIETS
 
 Physically return Inez’s postcard, separate Cal’s recorded echo from his live voice, and silence the carrier without closing the refuge. The complete noncombat Channel Zero intervention now uses interactive 3D witnesses instead of answer buttons. Existing consent, native encounter receipts, alternative combat and saves are preserved.
