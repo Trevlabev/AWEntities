@@ -1,3 +1,7 @@
+# AWEntities: IRREGULAR — 0.173 Alpha / INDEPENDENT WARNINGS
+
+Actual Memetic Interior transformations and a physical, optional post-Relay comparison deepen the ending and its world-state consequences. [Production qualification](production/0.173-INDEPENDENT-WARNINGS.md).
+
 # AWEntities: IRREGULAR — 0.172 Alpha / MEMETIC WITNESSES
 
 DEAD AIR receives three newly realized canonical species, native chapter-specific ecology, original painterly art, vocal behavior, signature techniques, a new evolution and discoverable dossiers. [Production qualification](production/0.172-MEMETIC-WITNESSES.md).

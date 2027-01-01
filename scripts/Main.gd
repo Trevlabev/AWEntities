@@ -2931,6 +2931,12 @@ func nearby_field_exit()->Dictionary:
 			if fallback.is_empty():fallback=d
 	return fallback
 func field_context_action()->Dictionary:
+	# Advertise the newly manifested receiver at its real footprint even when
+	# the Operations case board is adjacent. Once filed, ordinary context wins.
+	var warning=Interference.inspect_event(state)
+	if warning.get("id","")=="INT-13":
+		var comparison=state.relay_warning_comparison_offer()
+		if not comparison.is_empty() and not comparison.recorded:return {"point":{"id":"interference:INT-13","label":"COMPARE INDEPENDENT WARNING","kind":"story"},"exit":{}}
 	var facing=Vector2i.RIGHT if state.g.dir=="right" else Vector2i.LEFT if state.g.dir=="left" else Vector2i.UP if state.g.dir=="up" else Vector2i.DOWN
 	var point=state.point_at(state.position()+facing)
 	if not point.is_empty():return {"point":point,"exit":{}}
@@ -7629,6 +7635,7 @@ func interact_world(point:String):
 		var e=Interference.inspect_event(state)
 		if not e.is_empty() and point=="interference:"+e.id:
 			if e.id=="INT-10" and not state.crisis_comparison_offer().is_empty():show_crisis_comparison(close_panel)
+			elif e.id=="INT-13" and not state.relay_warning_comparison_offer().is_empty():show_relay_warning_comparison(close_panel)
 			else:show_panel(e.title.to_upper(),e.record+"\n\n"+e.ecology,[["RETURN",close_panel]])
 		return
 	if field_study_offer(point):
@@ -8398,7 +8405,7 @@ func show_memetic_intervention(offer:Dictionary,mode:String,feedback:String=""):
 	var id=str(offer.id);var row=State.DeadAirChapter.Domain.spec_for_point(id)
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
 	layer.add_child(label("DEAD AIR / "+str(row.title).to_upper(),Vector2(19,17),Vector2(440,18),13,GOLD))
-	var assets={ "approach":["decor-survey-sign","decor-survey-sign"], "assembly":["vox-microphone","awe-platform-bench"], "threshold":["vox-copper-terminal","vox-receiver-rack"], "interior":["vox-fold-dormant","vox-fold-open"] }[mode]
+	var assets={ "approach":["decor-survey-sign","decor-survey-sign"], "assembly":["vox-microphone","memetic-audience-seat-dormant"], "threshold":["vox-copper-terminal","vox-receiver-rack"], "interior":["vox-fold-dormant","vox-fold-open"] }[mode]
 	var sources:Array[Texture2D]=[texture(assets[0]),texture(assets[1])]
 	var tool=preload("res://scripts/MemeticInterventionDesk.gd").new();tool.name="MemeticInterventionDesk";tool.configure(mode,sources);tool.position=Vector2(19,48);tool.size=Vector2(442,164);layer.add_child(tool)
 	var instruction={"approach":"Register the two plates, then choose the original measured route.","assembly":"Lower the chorus fader and retain the separate testimony without erasing the other.","threshold":"Keep the municipal feed disconnected. Attach the probe to a separate source.","interior":"Trace a passage through the membrane that responds to the independent record."}[mode]
@@ -8650,6 +8657,69 @@ func show_crisis_comparison(done:Callable,post_return:bool=false):
 		show_pages(result.pages,done))
 	call_deferred("focus_memetic_workbench",tool)
 
+# Read the two already-existing records at the manifested receiver. Local
+# read-head movement is intentionally transient until native attestation.
+func show_relay_warning_comparison(done:Callable):
+	var offer=state.relay_warning_comparison_offer()
+	if offer.is_empty():done.call();return
+	if offer.recorded:show_institutional_record(State.RELAY_WARNING_ID,done,"RETURN TO FIELD");return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="RelayWarningComparison"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
+	layer.add_child(label("OPERATIONS / INDEPENDENT WARNING",Vector2(19,16),Vector2(442,18),13,GOLD))
+	rect(layer,Vector2(19,45),Vector2(128,148),Color("#202d32"))
+	var receiver=preload("res://scripts/CrisisPhysicalProps.gd").tex("terminals","memetic")
+	if receiver!=null:image(layer,receiver,Vector2(24,49),Vector2(118,118),false)
+	layer.add_child(label("SOURCE POWER / OFF",Vector2(22,174),Vector2(122,15),9,PAPER))
+	rect(layer,Vector2(155,45),Vector2(304,109),Color("#18262b"))
+	var header=label("READ-ONLY HEAD / PARKED",Vector2(164,50),Vector2(286,16),10,GOLD);header.name="WarningReadHead";layer.add_child(header)
+	var body=label("Move the read head across the preserved strip. Both original records must remain readable. This does not energize the receiver.",Vector2(164,71),Vector2(284,71),11,PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.name="WarningReading";layer.add_child(body)
+	var a=label("SOURCE / UNREAD",Vector2(158,159),Vector2(142,15),9,PAPER);a.name="WarningSource";layer.add_child(a)
+	var b=label("LOCAL / UNREAD",Vector2(313,159),Vector2(145,15),9,PAPER);b.name="WarningLocal";layer.add_child(b)
+	var slider=HSlider.new();slider.name="WarningReadHeadSlider";slider.position=Vector2(158,177);slider.size=Vector2(296,20)
+	slider.min_value=0.0;slider.max_value=1.0;slider.step=.05;slider.value=.5;slider.focus_mode=Control.FOCUS_ALL;slider.tooltip_text="Drag or use left/right to read the original source and local alarm. The probe is read-only."
+	# The read head has its own engraved rail and metal carriage, not the
+	# operating-system volume slider. Still a native accessible HSlider.
+	var rail=StyleBoxFlat.new();rail.bg_color=Color("#10191d");rail.border_color=Color("#77674d");rail.set_border_width_all(1);rail.set_corner_radius_all(2)
+	rail.content_margin_top=4;rail.content_margin_bottom=4
+	var etched=rail.duplicate() as StyleBoxFlat;etched.bg_color=Color("#584936")
+	var active_rail=etched.duplicate() as StyleBoxFlat;active_rail.bg_color=Color("#826843")
+	slider.add_theme_stylebox_override("slider",rail);slider.add_theme_stylebox_override("grabber_area",etched);slider.add_theme_stylebox_override("grabber_area_highlight",active_rail)
+	var carriage=Image.create(13,20,false,Image.FORMAT_RGBA8);carriage.fill(Color("#332a21"))
+	carriage.fill_rect(Rect2i(1,1,11,18),Color("#a28552"));carriage.fill_rect(Rect2i(2,2,9,2),Color("#e6d1a1"));carriage.fill_rect(Rect2i(2,16,9,2),Color("#614f36"))
+	carriage.fill_rect(Rect2i(5,4,3,12),Color("#352c24"));carriage.fill_rect(Rect2i(6,5,1,10),Color("#f3ddad"))
+	var head_texture=ImageTexture.create_from_image(carriage);slider.add_theme_icon_override("grabber",head_texture);slider.add_theme_icon_override("grabber_highlight",head_texture);slider.add_theme_icon_override("grabber_disabled",head_texture)
+	var tick=Image.create(1,6,false,Image.FORMAT_RGBA8);tick.fill(Color("#857655"));slider.add_theme_icon_override("tick",ImageTexture.create_from_image(tick));slider.tick_count=11;slider.ticks_on_borders=true
+	layer.add_child(slider)
+	var hint=label("Move the head to both ends; neither reading is a verified route.",Vector2(19,204),Vector2(442,35),10,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	layer.add_child(button("LEAVE",Vector2(21,249),Vector2(141,23),done))
+	var seen:Array=[]
+	var apply=button("FILE INDEPENDENT COMPARISON",Vector2(184,249),Vector2(273,23),func():
+		var result=state.file_relay_warning_comparison(seen)
+		if not result.get("ok",false):hint.text=str(result.message);return
+		play_coherence_sound("alignment","field-scan")
+		show_pages(result.pages,done))
+	apply.name="FileRelayWarningComparison";apply.disabled=true;layer.add_child(apply)
+	slider.value_changed.connect(func(value:float):
+		var id="source" if value<=.1 else "local" if value>=.9 else ""
+		if id.is_empty():
+			header.text="READ-ONLY HEAD / BETWEEN RECORDS"
+			body.text="The retained strip can be read without replaying it. Continue to either original recording."
+			return
+		if not seen.has(id):
+			seen.append(id);play_action_effect("acoustica-vox-broadcast",true)
+		if id=="source":
+			header.text="RELAY 06 / ORIGINAL"
+			body.text="The source warning preceded the flood response. Lena preserved its original timing. It does not establish an inevitable outcome."
+			a.text="SOURCE / READ";a.modulate=Color("#a3dbc8")
+		else:
+			header.text="OPERATIONS / RETAINED TRACE"
+			body.text="Recorded destination: INTERSTICE CONTAINMENT. Date: TOMORROW. The local bank is physically altered; the predicted event is not observed."
+			b.text="LOCAL / READ";b.modulate=Color("#a3dbc8")
+		apply.disabled=seen.size()!=2
+		if not apply.disabled:hint.text="Both originals read. File the comparison without energizing the receiver.")
+	slider.focus_neighbor_bottom=apply.get_path();apply.focus_neighbor_top=slider.get_path()
+	call_deferred("focus_memetic_workbench",slider)
+
 func interference_dialogue(e:Dictionary):
 	if interference_active_id!=e.id:return
 	if interference_tween and interference_tween.is_valid():interference_tween.kill()
@@ -8669,6 +8739,8 @@ func finish_interference(e:Dictionary):
 	interference_duck=false
 	if is_instance_valid(music):music.volume_db=field_music_gain()
 	interference_active_id="";close_panel()
+	if e.id=="INT-13" and not state.relay_warning_comparison_offer().is_empty() and not state.relay_warning_comparison_offer().get("recorded",false):
+		show_relay_warning_comparison(close_panel);return
 	if after_return_bleed:
 		after_return_bleed=false
 		if e.id=="INT-10" and not state.crisis_comparison_offer().get("recorded",false):show_crisis_comparison(begin_postcredits,true)

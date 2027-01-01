@@ -1,0 +1,98 @@
+[
+  {
+    "id": "audience-seat",
+    "state": "dormant",
+    "runtime": "res://assets/world/dressing/memetic-audience-seat-dormant.png",
+    "master_sha256": "442624c806ab911a3022a24bf883ebca7e2ad86c4a471fb861a1646cfa223d0c",
+    "sha256": "a3589aaf4d0098398c7a8faf5aaaf04608f5e9ecee81b3cb0f5826e2e3ae822d",
+    "crop": [
+      0,
+      0,
+      724,
+      482
+    ],
+    "alpha_bbox": [
+      159,
+      134,
+      625,
+      451
+    ],
+    "dimensions": [
+      512,
+      406
+    ],
+    "provenance": "Original first-party paired painterly artwork based on actual AWEntities Memetic Interior visual references"
+  },
+  {
+    "id": "audience-seat",
+    "state": "open",
+    "runtime": "res://assets/world/dressing/memetic-audience-seat-open.png",
+    "master_sha256": "442624c806ab911a3022a24bf883ebca7e2ad86c4a471fb861a1646cfa223d0c",
+    "sha256": "b9ea47ce86752beea86f7622c39242cc6cb2b53e9ff00071b1576fec7b251a5e",
+    "crop": [
+      724,
+      0,
+      1448,
+      482
+    ],
+    "alpha_bbox": [
+      96,
+      25,
+      639,
+      451
+    ],
+    "dimensions": [
+      512,
+      406
+    ],
+    "provenance": "Original first-party paired painterly artwork based on actual AWEntities Memetic Interior visual references"
+  },
+  {
+    "id": "archive-reel",
+    "state": "dormant",
+    "runtime": "res://assets/world/dressing/memetic-archive-reel-dormant.png",
+    "master_sha256": "442624c806ab911a3022a24bf883ebca7e2ad86c4a471fb861a1646cfa223d0c",
+    "sha256": "e815e2f7a1e4f260dac2e6b4eeeca43e166e7c9ea6a490dfd5bd5dc0d89510b4",
+    "crop": [
+      0,
+      495,
+      724,
+      1086
+    ],
+    "alpha_bbox": [
+      211,
+      25,
+      540,
+      523
+    ],
+    "dimensions": [
+      373,
+      512
+    ],
+    "provenance": "Original first-party paired painterly artwork based on actual AWEntities Memetic Interior visual references"
+  },
+  {
+    "id": "archive-reel",
+    "state": "open",
+    "runtime": "res://assets/world/dressing/memetic-archive-reel-open.png",
+    "master_sha256": "442624c806ab911a3022a24bf883ebca7e2ad86c4a471fb861a1646cfa223d0c",
+    "sha256": "39c158e8d420fd2bc797889ddde2399b3306e71940faddb4c5091f2c31c0f67a",
+    "crop": [
+      724,
+      495,
+      1448,
+      1086
+    ],
+    "alpha_bbox": [
+      157,
+      25,
+      513,
+      523
+    ],
+    "dimensions": [
+      373,
+      512
+    ],
+    "provenance": "Original first-party paired painterly artwork based on actual AWEntities Memetic Interior visual references"
+  }
+]
