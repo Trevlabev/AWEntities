@@ -1,6 +1,6 @@
-# AWEntities: IRREGULAR — 0.162 Alpha / INDEPENDENT READINGS
+# AWEntities: IRREGULAR — 0.163 Alpha / MATERIAL WITNESSES
 
-Eight one-time animated cast introductions using canonical artwork, an actual Meridian introduction, interactive independent crisis photographs, a named and physically staged Ordinary Hours witness, removal of completed field paperwork, and bounded Morrowcall animation resources. [Production qualification](production/0.162-INDEPENDENT-READINGS.md).
+Four physical witness-comparison rituals, close-up examinations of persistent material changes, reliable title focus on controller hot-plug, and uninterrupted background audio/cinematics for streaming. [Production qualification](production/0.163-MATERIAL-WITNESSES.md).
 
 # AWEntities: IRREGULAR — 0.161 Alpha / COHERENT WITNESSES
 

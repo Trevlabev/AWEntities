@@ -16,7 +16,9 @@ func run():
   var clip=load(p) as AudioStreamOggVorbis
   ck(clip!=null and clip.get_length()>.1 and clip.get_length()<1.2,"actual import, bounded one-shot "+row.runtime_file)
  var state=State.new()
- ck(state.load_case("user://vox-field-AWE-099.json"),"actual earned roaming encounter record")
+ var loaded=state.load_case("user://vox-field-AWE-099.json")
+ ck(loaded,"actual earned roaming encounter record")
+ if not loaded:quit(1);return
  a.state=state;a.start_case();a.reduced_scene_motion=true;await process_frame
  var point=state.habitat_point()
  ck(not point.is_empty() and point.entity=="AWE-099","specific wild encounter")
@@ -35,6 +37,7 @@ func run():
  ck(not a.play_entity_voice("AWE-147","encounter"),"no unknown specimen fallback")
  ck(a.play_entity_voice("AWE-099","guard") and a.entity_voice.stream.resource_path.ends_with("AWE-099-guard.ogg"),"real mapped guard voice")
  ck(not a.play_entity_voice("AWE-099","guard") or not a.entity_voice.playing,"no same playing clip restart")
+ a.set_pause_when_unfocused(true)
  a._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
  ck(a.entity_voice.stream_paused,"focus-out pauses voice")
  a._notification(NOTIFICATION_APPLICATION_FOCUS_IN)

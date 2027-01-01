@@ -102,3 +102,19 @@ static func unfold(world:Node,state,event_id:String,tween:Tween):
    tween.parallel().tween_property(n,"modulate:a",.07,.45).set_delay(delay)
    tween.parallel().tween_callback(func():settle(n,b,target)).set_delay(delay+.46)
   idx+=1
+
+# A settled change can be studied at its actual footprint, without inventing
+# a second interaction point, route, reward, or save authority.
+const INSPECTIONS=[
+ {"id":"hall-frame","map":"hall","node":"CrisisSideFrame","event":"INT-03","cell":Vector2i(8,2),"family":"jamb","state":"astral","title":"THE THIRD FRAME","description":"The frame has divided along an angle that the wall cannot hold. There is still plaster behind it. The numbered guest doors have not moved.","finding":"A duplicated address is not a doorway. Mara can still use the corridor."},
+ {"id":"hall-window","map":"hall","node":"CrisisHallWindow","event":"INT-03","cell":Vector2i(15,3),"family":"window","state":"astral","title":"DISPLACED WINDOW","description":"The window frame is intact at the wall, but the blind folds into a second plane. The incoming light no longer agrees with the position of the slats.","finding":"The distortion remains local. No new passage has opened."},
+ {"id":"motel-window","map":"motel","node":"CrisisLobbyWindow","event":"INT-04","cell":Vector2i(12,2),"family":"window","state":"damp","title":"RAIN WITHOUT WEATHER / WINDOW","description":"Water clings to the altered frame while the neighbouring surfaces remain unchanged. The earlier rain left a material trace outside the station's own geometry.","finding":"The wet surface is real. It is not evidence that the station has returned."}]
+static func inspect_near(state)->Dictionary:
+ var best:Dictionary={}
+ var shortest=99
+ for d in INSPECTIONS:
+  if d.map!=state.g.map or not state.g.interference.committed.has(d.event):continue
+  var diff=state.position()-d.cell
+  var distance=absi(diff.x)+absi(diff.y)
+  if distance<=1 and distance<shortest:best=d;shortest=distance
+ return best

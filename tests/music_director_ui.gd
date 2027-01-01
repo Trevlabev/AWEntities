@@ -53,6 +53,7 @@ func run():
 	m.set_music_volume(-16);m.set_master_volume(-5);check(abs(AudioServer.get_bus_volume_db(0)+5)<.1,"master gain controls actual audio bus");m.toggle_music();check(m.muted and m.music.volume_db<=-75,"actual mute and volume state update")
 	var cfg=ConfigFile.new();check(cfg.load(m.AUDIO_SETTINGS)==OK and cfg.get_value("audio","music_db")==-16 and cfg.get_value("audio","master_db")==-5 and cfg.get_value("audio","muted"),"audio settings persisted")
 	m.toggle_music();check(not m.muted and abs(m.music.volume_db+16)<.1,"unmute restores selected volume")
+	m.set_pause_when_unfocused(true)
 	m._notification(m.NOTIFICATION_APPLICATION_FOCUS_OUT);check(m.audio_suspended and m.music.stream_paused and (not m.spare_music.playing or m.spare_music.stream_paused),"suspension pauses active and any outgoing stream")
 	m._notification(m.NOTIFICATION_APPLICATION_FOCUS_IN);check(not m.music.stream_paused and not m.spare_music.stream_paused,"focus resumes same streams")
 	m.state.visit("lab");m.state.g.x=15;m.state.g.y=8;m.state.g.flags.training=true;m.load_map();m.handle(m.state.interact("rival"));await cue(m,"rival_theme")

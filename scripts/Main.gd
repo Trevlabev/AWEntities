@@ -140,6 +140,8 @@ var available_music:Array=[]
 var music_volume_db=-9.0
 var master_volume_db=0.0
 var audio_suspended=false
+var pause_when_unfocused=false
+var application_focused=true
 var music_context_done=false
 const AUDIO_SETTINGS="user://audio-settings.cfg"
 var manifest:Array
@@ -460,7 +462,9 @@ func show_title_settings():
 	layer.add_child(label("PERSONNEL / PRESENTATION",Vector2(28,22),Vector2(420,24),17,PAPER))
 	layer.add_child(label("MASTER VOLUME",Vector2(28,48),Vector2(420,17),12,GOLD))
 	var slider=HSlider.new();slider.min_value=-36;slider.max_value=0;slider.step=1;slider.value=master_volume_db;slider.position=Vector2(28,65);slider.size=Vector2(420,18);slider.value_changed.connect(set_master_volume);layer.add_child(slider)
-	layer.add_child(button("MUSIC MUTED" if muted else "MUSIC ENABLED",Vector2(28,87),Vector2(420,23),func():toggle_music();show_title_settings()))
+	layer.add_child(button("MUSIC MUTED" if muted else "MUSIC ENABLED",Vector2(28,87),Vector2(205,23),func():toggle_music();show_title_settings()))
+	var background=button("BACKGROUND: PAUSE" if pause_when_unfocused else "BACKGROUND: PLAY",Vector2(243,87),Vector2(205,23),func():set_pause_when_unfocused(not pause_when_unfocused);show_title_settings())
+	background.name="BackgroundPlayback";background.tooltip_text="Play audio and cinematics when this window is inactive; useful for streaming.";layer.add_child(background)
 	layer.add_child(label("DIALOGUE SPEED",Vector2(28,116),Vector2(420,17),12,GOLD))
 	var i=0
 	for mode in TEXT_RATES:
@@ -949,6 +953,7 @@ const Interference=preload("res://scripts/Interference.gd")
 const InterferenceField=preload("res://scripts/InterferenceField.gd")
 const FieldPerformance=preload("res://scripts/FieldPerformance.gd")
 const MaterialisDamage=preload("res://scripts/MaterialisDamage.gd")
+const CrisisInspection=preload("res://scripts/CrisisPhysicalProps.gd")
 var interference_active_id=""
 var interference_duck=false
 var interference_tween:Tween
@@ -2018,13 +2023,14 @@ func load_audio_preferences():
 		muted=bool(cfg.get_value("audio","muted",false));music_volume_db=clampf(float(cfg.get_value("audio","music_db",-9.0)),-36.0,0.0)
 		master_volume_db=clampf(float(cfg.get_value("audio","master_db",0.0)),-36.0,0.0)
 		effects_volume_db=clampf(float(cfg.get_value("audio","effects_db",-11.0)),-60.0,0.0)
+		pause_when_unfocused=bool(cfg.get_value("audio","pause_when_unfocused",false))
 	binding_audio.volume_db=effects_volume_db
 	if is_instance_valid(action_audio):action_audio.volume_db=effects_volume_db-6.0
 	if is_instance_valid(entity_voice):entity_voice.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-float(entity_voice.get_meta("pad_db",3.0))
 	if is_instance_valid(ambience):ambience.volume_db=effects_volume_db-16.0
 	AudioServer.set_bus_volume_db(0,master_volume_db)
 func save_audio_preferences():
-	var cfg=ConfigFile.new();cfg.set_value("audio","muted",muted);cfg.set_value("audio","music_db",music_volume_db);cfg.set_value("audio","master_db",master_volume_db);cfg.set_value("audio","effects_db",effects_volume_db);cfg.save(AUDIO_SETTINGS)
+	var cfg=ConfigFile.new();cfg.set_value("audio","muted",muted);cfg.set_value("audio","music_db",music_volume_db);cfg.set_value("audio","master_db",master_volume_db);cfg.set_value("audio","effects_db",effects_volume_db);cfg.set_value("audio","pause_when_unfocused",pause_when_unfocused);cfg.save(AUDIO_SETTINGS)
 func set_effects_volume(db:float):
 	effects_volume_db=clampf(db,-60.0,0.0);binding_audio.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db
 	if is_instance_valid(action_audio):action_audio.volume_db=-80.0 if effects_volume_db<=-60 else effects_volume_db-6.0
@@ -2097,29 +2103,35 @@ func set_music_volume(db:float):
 	save_audio_preferences()
 func set_master_volume(db:float):
 	master_volume_db=clampf(db,-36.0,0.0);AudioServer.set_bus_volume_db(0,master_volume_db);save_audio_preferences()
+func set_pause_when_unfocused(enabled:bool):
+	pause_when_unfocused=enabled
+	apply_focus_audio_policy(not application_focused and pause_when_unfocused)
+	save_audio_preferences()
+func apply_focus_audio_policy(suspended:bool):
+	# Do not touch deliberately paused film or jukebox channels when merely
+	# switching to another window in the default keep-playing mode.
+	if audio_suspended==suspended:return
+	audio_suspended=suspended
+	if is_instance_valid(soundtrack_menu):soundtrack_menu.set_suspended(suspended)
+	var suppress_field=suspended or scored_story_film or is_instance_valid(soundtrack_menu)
+	if is_instance_valid(music):music.stream_paused=suppress_field
+	if is_instance_valid(spare_music):spare_music.stream_paused=suppress_field
+	if is_instance_valid(binding_audio):binding_audio.stream_paused=suspended
+	if is_instance_valid(action_audio):action_audio.stream_paused=suspended
+	if is_instance_valid(entity_voice):entity_voice.stream_paused=suspended
+	if is_instance_valid(ambience):ambience.stream_paused=suppress_field
+	if is_instance_valid(boss_video):boss_video.paused=suspended
+	if is_instance_valid(boss_reveal_timer):boss_reveal_timer.paused=suspended
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
-		audio_suspended=true
-		if is_instance_valid(soundtrack_menu):soundtrack_menu.set_suspended(true)
-		if is_instance_valid(music):music.stream_paused=true
-		if is_instance_valid(spare_music):spare_music.stream_paused=true
-		if is_instance_valid(binding_audio):binding_audio.stream_paused=true
-		if is_instance_valid(action_audio):action_audio.stream_paused=true
-		if is_instance_valid(entity_voice):entity_voice.stream_paused=true
-		if is_instance_valid(ambience):ambience.stream_paused=true
-		if is_instance_valid(boss_video):boss_video.paused=true
-		if is_instance_valid(boss_reveal_timer):boss_reveal_timer.paused=true
+		application_focused=false
+		# Avoid a stuck movement key, while continuing committed movement,
+		# video, sound, battle presentation and native gameplay events.
+		held=Vector2i.ZERO;stick=Vector2i.ZERO;buffered_step=Vector2i.ZERO
+		apply_focus_audio_policy(pause_when_unfocused)
 	elif what==NOTIFICATION_APPLICATION_FOCUS_IN:
-		audio_suspended=false
-		if is_instance_valid(soundtrack_menu):soundtrack_menu.set_suspended(false)
-		if is_instance_valid(music):music.stream_paused=scored_story_film or is_instance_valid(soundtrack_menu)
-		if is_instance_valid(spare_music):spare_music.stream_paused=scored_story_film or is_instance_valid(soundtrack_menu)
-		if is_instance_valid(binding_audio):binding_audio.stream_paused=false
-		if is_instance_valid(action_audio):action_audio.stream_paused=false
-		if is_instance_valid(entity_voice):entity_voice.stream_paused=false
-		if is_instance_valid(ambience):ambience.stream_paused=scored_story_film or is_instance_valid(soundtrack_menu)
-		if is_instance_valid(boss_video):boss_video.paused=false
-		if is_instance_valid(boss_reveal_timer):boss_reveal_timer.paused=false
+		application_focused=true
+		apply_focus_audio_policy(false)
 func toggle_music():
 	muted=not muted
 	if music_fade and music_fade.is_valid():music_fade.kill()
@@ -2634,7 +2646,9 @@ func _unhandled_input(event:InputEvent):
 				return
 			if event.physical_keycode in [KEY_ENTER,KEY_SPACE,KEY_E] and panel_done.is_valid():advance_conversation()
 			elif event.physical_keycode==KEY_E:activate_focused_control()
-			elif event.physical_keycode==KEY_ESCAPE and state.g.battle==null:close_panel()
+			elif event.physical_keycode==KEY_ESCAPE and state.g.battle==null:
+				if is_instance_valid(layer) and layer.has_node("WitnessReadingTable"):commit_direct_exposure("address_back")
+				else:close_panel()
 			return
 		if event.is_action_pressed("field_cancel") or event.is_action_pressed("field_terminal"):show_menu()
 		elif event.is_action_pressed("field_cases"):show_journal()
@@ -2669,6 +2683,7 @@ func _unhandled_input(event:InputEvent):
 			if event.button_index==JOY_BUTTON_A:
 				if not battle_animating:activate_focused_control()
 			elif event.button_index==JOY_BUTTON_B:
+				if is_instance_valid(layer) and layer.has_node("WitnessReadingTable"):commit_direct_exposure("address_back");return
 				if state.g.battle!=null:
 					if not battle_animating:
 						if is_instance_valid(layer):clear(layer);layer=null
@@ -2914,6 +2929,9 @@ func field_context_action()->Dictionary:
 		var incident=Interference.inspect_event(state)
 		if not incident.is_empty():point={"id":"interference:"+incident.id,"label":incident.title,"kind":"story"}
 		elif MaterialisDamage.near_desk(state):point={"id":"materialis-desk","label":"Damp writing desk","kind":"story"}
+		else:
+			var changed=CrisisInspection.inspect_near(state)
+			if not changed.is_empty():point={"id":"crisis-prop:"+changed.id,"label":changed.title,"kind":"story"}
 	return {"point":point,"exit":exit if point.is_empty() else {}}
 # A pointer/controller activation of a specific advertised button must not
 # silently select a new creature if the field moves between press and release.
@@ -2930,6 +2948,10 @@ func use_advertised_action():
 	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
 	if id=="materialis-desk":
 		if MaterialisDamage.near_desk(state):interact_world(id)
+		return
+	if id.begins_with("crisis-prop:"):
+		var changed=CrisisInspection.inspect_near(state)
+		if not changed.is_empty() and id=="crisis-prop:"+changed.id:interact_world(id)
 		return
 	if id.begins_with("interference:"):
 		var incident=Interference.inspect_event(state)
@@ -3925,6 +3947,9 @@ func focus_layer(panel:Control):
 	if not is_instance_valid(panel) or panel!=layer:return
 	# Registration keyboard entry takes precedence over decorative appearance controls.
 	# A gamepad still starts at the appearance buttons and can move focus to Name.
+	if panel.name=="DirectExposure":
+		var witness_table=panel.get_node_or_null("WitnessReadingTable")
+		if is_instance_valid(witness_table):witness_table.grab_focus();return
 	if panel.name=="EvidenceRelationPuzzle":
 		var instrument=panel.get_node_or_null("RelationInstrument")
 		if is_instance_valid(instrument):instrument.grab_focus();return
@@ -4680,7 +4705,13 @@ func apply_deck_display():
 	if OS.has_feature("web") or DisplayServer.get_name()=="headless" or not OS.has_feature("linux"):return
 	if controller_profile=="Steam Deck":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if deck_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
-func controller_connection_changed(_device:int,_connected:bool):
+func controller_connection_changed(_device:int,connected:bool):
+	# Standard/PlayStation pads often leave the selected profile unchanged.
+	# Hot-plug must still focus the existing native title without rebuilding it
+	# or altering the player's explicit device preference.
+	if connected and not running and not modal and not is_instance_valid(get_viewport().gui_get_focus_owner()):
+		call_deferred("focus_title_controller")
+	if not connected:stick=Vector2i.ZERO;held=Vector2i.ZERO;deck_trigger_held.clear()
 	if controller_mode!="Automatic":return
 	var next=InputBindings.choose_profile("Automatic")
 	if next==controller_profile:return
@@ -4776,7 +4807,9 @@ func show_audio_settings():
 	var slider=HSlider.new();slider.min_value=-36;slider.max_value=0;slider.step=1;slider.value=music_volume_db;slider.position=Vector2(28,104);slider.size=Vector2(420,17);slider.value_changed.connect(set_music_volume);layer.add_child(slider)
 	layer.add_child(label("PROCEDURE EFFECTS",Vector2(28,129),Vector2(420,15),12,PAPER))
 	var fx=HSlider.new();fx.name="EffectsVolume";fx.min_value=-60;fx.max_value=0;fx.step=1;fx.value=effects_volume_db;fx.position=Vector2(28,146);fx.size=Vector2(420,17);fx.value_changed.connect(set_effects_volume);layer.add_child(fx)
-	layer.add_child(button("MUSIC MUTED" if muted else "MUSIC ON",Vector2(28,174),Vector2(420,24),func():toggle_music();show_audio_settings()))
+	layer.add_child(button("MUSIC MUTED" if muted else "MUSIC ON",Vector2(28,174),Vector2(205,24),func():toggle_music();show_audio_settings()))
+	var background=button("BACKGROUND: PAUSE" if pause_when_unfocused else "BACKGROUND: PLAY",Vector2(243,174),Vector2(205,24),func():set_pause_when_unfocused(not pause_when_unfocused);show_audio_settings())
+	background.name="BackgroundPlayback";background.tooltip_text="Keep audio and cinematics playing while working in KappaDex or another window.";layer.add_child(background)
 	layer.add_child(label("Current cue: "+music_key.replace("_"," ").capitalize(),Vector2(28,200),Vector2(420,18),11,GOLD))
 	layer.add_child(button("BACK TO TERMINAL",Vector2(28,230),Vector2(205,28),show_menu))
 	layer.add_child(button("RETURN TO FIELD",Vector2(243,230),Vector2(205,28),close_panel))
@@ -5975,6 +6008,8 @@ const RitualEntityMotion=preload("res://scripts/RitualEntityMotion.gd")
 func show_direct_exposure(warning:String="",motion_action:String="idle",address_selecting:bool=false,entity_motion:String="idle"):
 	var d=state.direct_exposure_details()
 	if d.is_empty():return
+	if address_selecting and not ritual_direct_controls:
+		show_witness_reading_table(d);return
 	modal=true;queue.clear();wanted_point={};panel_done=Callable();page_queue.clear()
 	if is_instance_valid(layer):layer.get_parent().remove_child(layer);layer.queue_free();layer=null
 	new_layer();layer.name="DirectExposure"
@@ -6117,6 +6152,31 @@ func show_direct_exposure(warning:String="",motion_action:String="idle",address_
 		control.set_meta("preferred_focus",i==0 if address_selecting else command=="observe" if relationship_mode else command==("inscribe" if d.inscribe else "ground"));layer.add_child(control)
 	if witness_mode and address_selecting:
 		layer.add_child(label("Attesting to a reading commits one exposure round. Back leaves the record unchanged.",Vector2(15,256),Vector2(440,15),9,Color("#b8c2cc")))
+	refresh_music()
+func show_witness_reading_table(d:Dictionary):
+	modal=true;queue.clear();wanted_point={};panel_done=Callable();page_queue.clear()
+	if is_instance_valid(layer):layer.get_parent().remove_child(layer);layer.queue_free();layer=null
+	new_layer();layer.name="DirectExposure"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#aa8c58"),31)
+	layer.add_child(label("INDEPENDENT READINGS  /  "+str(d.name).split(" / ")[0],Vector2(18,15),Vector2(442,20),14,GOLD))
+	var line="Which property survives all three observations?" if d.mode==State.DirectExposure.WITNESS_MODE else "Which address is supported by the survey rather than borrowed memory?"
+	layer.add_child(label(line,Vector2(18,36),Vector2(442,15),10,PAPER))
+	var table_script=preload("res://scripts/WitnessReadingTable.gd")
+	var table=table_script.new()
+	table.name="WitnessReadingTable"
+	var choices=State.DirectExposure.witness_choices(str(d.site)) if d.mode==State.DirectExposure.WITNESS_MODE else table_script.ADDRESS_CHOICES
+	table.configure(d,choices);table.position=Vector2(18,54);table.size=Vector2(444,188);layer.add_child(table)
+	if not bool(d.get("evidence",false)):
+		layer.add_child(label("No observation yet. Go back and read the witness first.",Vector2(18,242),Vector2(440,12),9,GOLD))
+	var back=button("BACK / NO EXPOSURE",Vector2(18,253),Vector2(211,22),func():commit_direct_exposure("address_back"))
+	back.name="WitnessReadingBack";layer.add_child(back)
+	var attest=button("ATTEST / ONE TURN",Vector2(248,253),Vector2(212,22),func():
+		if table.ready():commit_direct_exposure(table.command()))
+	attest.name="AttestWitnessReading";attest.disabled=true;layer.add_child(attest)
+	table.selection_changed.connect(func(ready):attest.disabled=not ready)
+	table.request_submit_focus.connect(attest.grab_focus)
+	table.request_back.connect(func():commit_direct_exposure("address_back"))
+	table.grab_focus()
 	refresh_music()
 func commit_direct_exposure(command:String):
 	var details=state.direct_exposure_details()
@@ -7295,7 +7355,31 @@ func show_coherence_survey_result(site:Dictionary,point:String,species:String):
 	layer.add_child(button("RETURN TO STUDIES",Vector2(22,246),Vector2(436,25),func():show_coherence_offers(point)))
 
 # HUMANITY III: characters are the entry point, not the optional study terminal.
+func show_crisis_prop_inspection(changed:Dictionary):
+	# Compare the exact source and the settled variant rendered on this map.
+	# Inspection never writes the intervention ledger a second time.
+	if not is_instance_valid(world):return
+	var node=world.get_node_or_null("Objects/"+str(changed.node)) as Sprite2D
+	if node==null or str(node.get_meta("crisis_prop_state",""))!=changed.state or node.texture==null:return
+	var original=CrisisInspection.tex(changed.family,"base")
+	if original==null:return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="CrisisPropInspection"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),Color("#aa8c58"),31)
+	layer.add_child(label(str(changed.title),Vector2(18,15),Vector2(442,20),14,GOLD))
+	rect(layer,Vector2(18,43),Vector2(214,122),Color("#202d32"));rect(layer,Vector2(248,43),Vector2(214,122),Color("#202d32"))
+	layer.add_child(label("ORIGINAL MATERIAL",Vector2(25,47),Vector2(200,14),10,GOLD))
+	layer.add_child(label("COMMITTED LOCAL TRACE",Vector2(255,47),Vector2(200,14),10,GOLD))
+	var previous=image(layer,original,Vector2(25,63),Vector2(200,97));previous.name="OriginalProp";previous.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var current=image(layer,node.texture,Vector2(255,63),Vector2(200,97));current.name="AlteredProp";current.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	var body=label(changed.description,Vector2(18,171),Vector2(444,38),10,PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(body)
+	var f=label(changed.finding,Vector2(18,216),Vector2(444,25),10,GOLD);f.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(f)
+	layer.add_child(button("RETURN TO FIELD",Vector2(18,251),Vector2(444,23),close_panel))
+
 func interact_world(point:String):
+	if point.begins_with("crisis-prop:"):
+		var changed=CrisisInspection.inspect_near(state)
+		if not changed.is_empty() and point=="crisis-prop:"+changed.id:show_crisis_prop_inspection(changed)
+		return
 	if point=="materialis-desk":
 		if MaterialisDamage.near_desk(state):show_panel("TWELVE PINES / WRITING DESK","The varnish has lifted on the underside. The lamp is still lit. The ledger is dry.",[["RETURN",close_panel]])
 		return

@@ -37,6 +37,7 @@ func run():
 	m.show_journal();await process_frame;m.close_panel();await create_timer(.15).timeout
 	check(actual_track(m,"hq") and position(m)>=hq_pos,"ordinary menu preserves current regional position")
 	var paused_player=m.music;var prior_pause_position=position(m)
+	m.set_pause_when_unfocused(true)
 	m._notification(m.NOTIFICATION_APPLICATION_FOCUS_OUT);m.refresh_music()
 	check(m.music==paused_player and m.music.stream_paused,"same regional request does not replace focus-paused player")
 	m._notification(m.NOTIFICATION_APPLICATION_FOCUS_IN);await create_timer(.15).timeout
