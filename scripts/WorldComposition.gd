@@ -27,6 +27,7 @@ static func orientation_for(id:String,d:Dictionary,m:Dictionary)->String:
 	if int(d.y)>=int(m.height)-2:return "south"
 	return "west" if int(d.x)<int(m.width)/2 else "east"
 static func threshold_texture(meta:Dictionary,open:bool)->Texture2D:
+	if bool(meta.get("county_lane",false)):return load(ROOT+"forest-road-reflector.png")
 	if str(meta.direction)=="outdoor":
 		if meta.has("landmark"):return load(ROOT+str(meta.landmark)+".png")
 		return load(ROOT+"route-"+str(meta.route)+"-v2.png")
@@ -47,7 +48,7 @@ static func refresh_portal(s:Sprite2D,open:bool):
 	if tex==null:return
 	if s.texture!=tex:s.texture=tex
 	# Each authored resource has fixed source dimensions; preserve its foot anchor.
-	var h=42.0 if met.direction=="outdoor" else 38.0 if met.direction=="astral" else 50.0 if met.get("recessed",false) and met.direction=="north" else 48.0 if met.get("recessed",false) else 41.0
+	var h=31.0 if met.get("county_lane",false) else 42.0 if met.direction=="outdoor" else 38.0 if met.direction=="astral" else 50.0 if met.get("recessed",false) and met.direction=="north" else 48.0 if met.get("recessed",false) else 41.0
 	if met.get("astral_heart_gate",false):
 		s.scale=Vector2.ONE*minf(70.0/tex.get_width(),57.0/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;s.modulate=Color.WHITE if open else Color("#858b88")
 	elif met.get("dark_arch",false):
@@ -62,6 +63,13 @@ static func refresh_portal(s:Sprite2D,open:bool):
 		var extent=Vector2(140,86) if met.landmark=="landmark-motor-lodge-v2" else Vector2(156,104) if met.landmark=="lastcall-house" else Vector2(91,88)
 		s.scale=Vector2.ONE*minf(extent.x/tex.get_width(),extent.y/tex.get_height())
 	else:s.scale=Vector2.ONE*h/tex.get_height()
+	if met.get("county_lane",false):
+		s.modulate=Color.WHITE if open else Color("#91806e")
+		s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		var tag=s.get_parent().get_node_or_null("PortalLabel_"+str(s.get_meta("portal",{}).get("to","")))
+		if is_instance_valid(tag):
+			tag.text=str(met.get("county_label",""))+("" if open else " / CLOSED")
+			tag.add_theme_color_override("font_color",Color("#dbd3b3") if open else Color("#ebb69a"))
 	s.offset=Vector2.ZERO if met.get("recessed",false) and met.direction=="south" else Vector2(0,-tex.get_height()/2.0)
 func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 	name="SpatialComposition";area=m;region=id;theme_family=family(id);accent=Color(profile.get("ink","#958469"));thresholds=m.doors
@@ -106,6 +114,12 @@ func configure(world:Node2D,m:Dictionary,id:String,profile:Dictionary):
 		portal.set_meta("physical_threshold",{"direction":direction,"route":route_key(id,str(d.to)),"family":theme_family,"cutaway":integrated,"recessed":recessed,"astral_heart_gate":(id=="astral" and d.to=="astral_vault") or d.get("created_with","")=="liminal-ii-astral","dark_arch":id=="dark_underpass" or d.to=="dark_underpass","dark_destination":str(d.to)})
 		if (id=="road" and d.to=="motel") or (id=="clearing" and d.to=="relay") or (id=="listening_gorge" and d.to=="listening_vault"):
 			var mark=portal.get_meta("physical_threshold");mark.landmark="landmark-motor-lodge-v2" if id=="road" else "lastcall-house" if id=="listening_gorge" else "landmark-relay-station-v2";portal.set_meta("physical_threshold",mark)
+		if id=="switchback_village":
+			var county=portal.get_meta("physical_threshold")
+			county.county_lane=true
+			county.county_label="BROADCAST RIDGE" if d.to=="broadcast_ridge" else "LISTENING GORGE"
+			county.cutaway=false
+			portal.set_meta("physical_threshold",county)
 		refresh_portal(portal,not d.has("gate"))
 		var caption=objects.get_node_or_null("PortalLabel_"+str(d.to)) as Label
 		if caption and integrated:

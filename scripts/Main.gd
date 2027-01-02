@@ -999,6 +999,7 @@ var crisis_camera_zoom=Vector2.ZERO
 var crisis_camera_hud=false
 var crisis_camera_hidden:Array=[]
 var crisis_camera_stage=-1
+var crisis_actor_reactions:Dictionary={}
 func start_case():
 	cast_intro_seen_session.clear()
 	ordinary_employee_arrival_seen=false
@@ -1163,7 +1164,7 @@ func project_full_resolution_witnesses(objects:Node):
 		var point=n.get_meta("point")
 		if str(point.get("kind",""))!="npc":continue
 		var body_role=str(point.get("asset","")).trim_prefix("map-")
-		if body_role in ["rhea","june","vale","officer","mara"]:
+		if body_role in ["rhea","june","vale","officer","mara"] or (body_role=="lena" and str(point.get("id",""))=="chapter2-relay-lena"):
 			PoseLibrary.set_world_pose(n,body_role,"idle",36.0,reduced_scene_motion);continue
 		if n.texture is AtlasTexture:continue
 		PoseLibrary.fit_static_world(n,36.0)
@@ -2687,7 +2688,7 @@ func play_directorate_handoff(cast:Array,leaving:bool=true,focus_actor:bool=fals
 				if is_instance_valid(actor):
 					actor.position=start.lerp(end,t);PoseLibrary.set_world_walk(actor,str(row.role),end-start,dist+t*distance,36.0,false)
 					if is_instance_valid(companion):companion.position=actor.position+Vector2(-14,3)
-				,0.0,1.0,maxf(.085,distance/130.0))
+				,0.0,1.0,maxf(.085,distance/(64.0 if str(row.role)=="lena" else 130.0)))
 			await walk.finished
 			dist+=distance
 		if is_instance_valid(actor):
@@ -4762,7 +4763,7 @@ func present_dialogue_page(p:Dictionary):
 		var group=str(p.get("humanityScene",""))
 		if not group.is_empty():actions.append(["SKIP SCENE",func():skip_humanity_scene(group)])
 		show_panel(p.speaker,p.text,actions,str(p.get("asset",portrait)))
-func close_panel():
+func close_panel(refresh_objects:bool=true):
 	var soundtrack_was_open=is_instance_valid(soundtrack_menu)
 	stop_soundtrack_preview()
 	if state.direct_exposure_active():return
@@ -4786,7 +4787,7 @@ func close_panel():
 	if modal and is_instance_valid(layer):arm_projection_click_guard(get_viewport().get_mouse_position())
 	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable()
 	if not soundtrack_was_open:clear_music_context()
-	episode_conclusion_presenting=false;refresh_hud()
+	episode_conclusion_presenting=false;refresh_hud(refresh_objects)
 	if not running and (controller_profile=="Steam Deck" or not Input.get_connected_joypads().is_empty()):call_deferred("focus_title_controller")
 func show_menu():
 	if bond_animating or state.elevator_in_transit() or state.lab_intro_pending():return
@@ -9181,7 +9182,10 @@ func commit_alder_case(id:String,action_id:String,physical_sample:String=""):
 	if chapter2 and action_id=="relay_consent" and state.g.map=="switchback_village" and not reduced_scene_motion and DisplayServer.get_name()!="headless":
 		var cabin=MeridianEscalationField.cabin(world)
 		if is_instance_valid(cabin):cabin.set_meta("meridian_cabin_pending",true)
-	close_panel()
+	var relocating=not chapter2 and id=="alder-guardian" and action_id=="relocate"
+	close_panel(not relocating)
+	if relocating:
+		await present_alder_relocation()
 	if not str(result.get("manifestation","")).is_empty():
 		var event=State.Interference.by_id(str(result.manifestation))
 		if not event.is_empty():
@@ -9277,6 +9281,36 @@ func commit_alder_case(id:String,action_id:String,physical_sample:String=""):
 
 # A real cabin on the actual map changes. Existing HUD and camera restore
 # after the close observation; reduced motion receives the settled witness.
+# The native peaceful disposition has already committed. Follow the actual
+# guardian into the existing empty foundation and let its borrowed rooms
+# contract there. No replacement actor, collision, location or extra receipt.
+func present_alder_relocation():
+	if state.g.map!="alder_habitat" or state.g.alderBasin.disposition!="relocated" or reduced_scene_motion or DisplayServer.get_name()=="headless" or not is_instance_valid(world):return
+	var actor=world.get_node_or_null("Objects/Point_alder-guardian") as Sprite2D
+	var foundation=world.get_node_or_null("Objects/Obstacle_8") as Sprite2D
+	if not is_instance_valid(actor) or not actor.visible or not is_instance_valid(foundation) or foundation.texture==null or not foundation.texture.resource_path.ends_with("alder-foundation.png"):return
+	var source=actor.position;var start_scale=actor.scale;var start_modulate=actor.modulate
+	var target=foundation.position+Vector2(0,-4)
+	if source.distance_to(target)>64.0:return
+	var owner=world
+	busy=true;modal=true;queue.clear();wanted_point={}
+	var mark=owner.get_node_or_null("Objects/Marker_alder-guardian")
+	if is_instance_valid(mark):mark.hide()
+	# Withdraw toward the verified, empty physical location; there is no
+	# jump, fake teleport or screen-filling effect. Settle onto the slab.
+	var first=actor.create_tween()
+	first.tween_property(actor,"position",target,.92).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await first.finished
+	if not is_instance_valid(actor) or not is_instance_valid(owner) or world!=owner:
+		busy=false;modal=false;return
+	var fold=actor.create_tween().set_parallel(true)
+	fold.tween_property(actor,"scale",Vector2(start_scale.x*.36,start_scale.y*.22),.74).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	fold.tween_property(actor,"modulate:a",0.0,.40).set_delay(.34)
+	await fold.finished
+	if is_instance_valid(actor):
+		actor.hide();actor.position=source;actor.scale=start_scale;actor.modulate=start_modulate
+	busy=false;modal=false
+
 func present_alder_notice():
 	var mailbox=MeridianEscalationField.mailbox(world)
 	if mailbox==null or reduced_scene_motion or DisplayServer.get_name()=="headless":
@@ -9358,7 +9392,14 @@ func stage_crisis_camera(tween:Tween):
 		if (n is Label and n.has_meta("portal_label") or n is CanvasItem and str(n.name).begins_with("Marker_")) and n.visible:
 			n.hide();crisis_camera_hidden.append(n)
 	var original_position=camera.position
-	var positions=[props[0].position-Vector2(0,17),props[1].position-Vector2(0,16),props[2].position-Vector2(0,17),player.position if is_instance_valid(player) else original_position]
+	var witness_center=player.position if is_instance_valid(player) else original_position
+	var witness_origin=witness_center
+	var witness_count=1
+	for row in crisis_actor_reactions.values():
+		if is_instance_valid(row.actor) and row.role in ["rhea","june"] and row.actor.position.distance_to(witness_origin)<72.0:
+			witness_center+=row.actor.position;witness_count+=1
+	witness_center/=float(witness_count)
+	var positions=[props[0].position-Vector2(0,17),props[1].position-Vector2(0,16),props[2].position-Vector2(0,17),witness_center]
 	var headings=["WEST BANK / MINERAL FOLD","CENTRE BANK / WATER WITHOUT AN INLET","EAST BANK / MATERIAL FRACTURE","ONE CIRCUIT / THREE DIFFERENT PHYSICAL STATES"]
 	var close_zoom=crisis_camera_zoom*1.96
 	var starts=[0.0,2.25,4.50,7.02]
@@ -9398,7 +9439,38 @@ func stage_lab_crisis_camera(tween:Tween,event_id:String="INT-01"):
 		camera.position=field_camera_target(start.lerp(goal,blend))
 		if is_instance_valid(shot):shot.text="WAITING BENCH / UNOCCUPIED" if event_id=="INT-02" else "SURVEY MARKER / FIXED POSTS" if event_id=="INT-05" else "MONITOR / TWO PHYSICAL STATES"
 	,0.0,3.1,3.1)
+# Native present cast only: a physical reaction to the witnessed event.
+# No new actor, path, state transaction, camera hold or implied arrival.
+func stage_crisis_witnesses(event_id:String):
+	if not is_instance_valid(world):return
+	var rows:Array=[]
+	match event_id:
+		"INT-10","INT-13":
+			rows=[["return-june","june"],["rhea-closing","rhea"],["deploy","officer"]]
+		"INT-01","INT-02":
+			rows=[["training","vale"],["briefing","vale"],["register","officer"]]
+		"INT-05":
+			rows=[["rhea-field","rhea"],["alder-rhea","rhea"]]
+	for row in rows:
+		if not state.point_available(str(row[0])):continue
+		var actor=world.get_node_or_null("Objects/Point_"+str(row[0])) as Sprite2D
+		if not is_instance_valid(actor) or not actor.is_visible_in_tree():continue
+		if not PoseLibrary.has(str(row[1])) or crisis_actor_reactions.has(actor.get_instance_id()):continue
+		var key=str(actor.get_meta("ActorMotionKey",""))
+		# Do not interfere with other authored choreography or custom actors.
+		if not key.begins_with(str(row[1])+"/idle/"):continue
+		crisis_actor_reactions[actor.get_instance_id()]={"actor":actor,"role":str(row[1]),"position":actor.position}
+		PoseLibrary.set_world_pose(actor,str(row[1]),"concern",36.0,reduced_scene_motion)
+func settle_crisis_witnesses():
+	for row in crisis_actor_reactions.values():
+		var actor=row.actor as Sprite2D
+		if not is_instance_valid(actor):continue
+		if str(actor.get_meta("ActorMotionKey","")).begins_with(str(row.role)+"/concern/"):
+			PoseLibrary.set_world_pose(actor,str(row.role),"idle",36.0,reduced_scene_motion)
+	crisis_actor_reactions.clear()
+
 func restore_crisis_camera():
+	settle_crisis_witnesses()
 	if crisis_camera_zoom==Vector2.ZERO:return
 	if is_instance_valid(camera):
 		camera.zoom=crisis_camera_zoom
@@ -9435,6 +9507,7 @@ func begin_interference(e:Dictionary,animate:bool):
 	var event_cue={"INT-03":"key","INT-04":"rain","INT-06":"fault","INT-07":"clock","INT-10":"concordance","INT-11":"rain","INT-12":"assembly","INT-13":"concordance"}.get(str(e.id),"")
 	if not str(event_cue).is_empty():
 		coherence_cue(world,str(event_cue),InterferenceField.anchor(e)-Vector2(0,22),.85,72.0,.48)
+	stage_crisis_witnesses(str(e.id))
 	InterferenceField.unfold(world,e,interference_tween)
 	preload("res://scripts/CrisisPhysicalProps.gd").unfold(world,state,str(e.id),interference_tween)
 	preload("res://scripts/AlderBoundaryField.gd").unfold(world,str(e.id),interference_tween)

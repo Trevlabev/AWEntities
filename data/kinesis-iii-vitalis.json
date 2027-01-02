@@ -2595,6 +2595,14 @@
         "fps": 8,
         "loop": true,
         "sha256": "23b9ea7556a44099eb5ce48d4814d27d5131c23ac9f825f060fa2793401d976b"
+      },
+      "step": {
+        "path": "res://assets/vestigia/living/lena-step.png",
+        "fps": 8,
+        "loop": true,
+        "sha256": "0999acf472ed0430d18da3c2d65bccd0d6da51e3cf14224b564ae31a11ee24d0",
+        "stride_world": 24.0,
+        "projection": "canonical 3/4 articulated stand-in; not directional art"
       }
     },
     "mara": {

@@ -35,8 +35,26 @@ func configure(w: Node2D, s, low: bool) -> void:
 	for row in registry.get("bindings", []):
 		if row.get("map", "") == str(state.g.get("map", "")):
 			rows.append(row)
+	install_county_lane()
 	refresh()
 	set_process((not rows.is_empty() or scene_map in ["hall","guest08","reception"]) and not reduced)
+
+# A more legible residential road and its actual footpaths. The native
+# OutdoorTerrain remains the fallback; collision/doors/map dimensions are not
+# touched. Same original painted plate, only ground colors and shoulders.
+func install_county_lane() -> void:
+	if scene_map!="switchback_village":return
+	var floor=world.get_node_or_null("OutdoorTerrain") as Sprite2D
+	if not is_instance_valid(floor) or floor.texture==null or floor.texture.resource_path!="res://assets/world/dressing/outdoor-switchback_village.webp" or floor.texture.get_size()!=Vector2(1728,1200):return
+	var path="res://assets/vestigia/living/switchback-county-lane.webp"
+	var tex:Texture2D
+	if ResourceLoader.exists(path):tex=load(path) as Texture2D
+	elif FileAccess.file_exists(path):
+		var im=Image.new()
+		if im.load_webp_from_buffer(FileAccess.get_file_as_bytes(path))==OK:tex=ImageTexture.create_from_image(im)
+	if tex==null or tex.get_size()!=floor.texture.get_size():return
+	floor.texture=tex
+	floor.set_meta("vestigia_county_lane",true)
 
 func at_path(g: Dictionary, key: String) -> Variant:
 	var v: Variant = g

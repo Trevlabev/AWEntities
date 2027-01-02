@@ -20,8 +20,16 @@ static func sheet(path:String)->Texture2D:
  if path.is_empty():return null
  if textures.has(path):
   recent.erase(path);recent.append(path);return textures[path]
- if not ResourceLoader.exists(path):return null
- var t=ResourceLoader.load(path,"Texture2D",ResourceLoader.CACHE_MODE_REUSE) as Texture2D
+ var t:Texture2D=null
+ if ResourceLoader.exists(path):
+  t=ResourceLoader.load(path,"Texture2D",ResourceLoader.CACHE_MODE_REUSE) as Texture2D
+ elif path=="res://assets/vestigia/living/lena-step.png" and FileAccess.file_exists(path):
+  # The exact binary title pack stores this authored PNG raw, rather than
+  # imported. Only the known atlas is admitted; preserve normal loader/cache.
+  var image=Image.new()
+  if image.load_png_from_buffer(FileAccess.get_file_as_bytes(path))==OK and image.get_size()==Vector2i(1280,208):
+   t=ImageTexture.create_from_image(image)
+
  if t==null:return null
  while recent.size()>=LIMIT:
   var evicted=recent.pop_front()
@@ -68,8 +76,12 @@ static func npc_cycle_seconds(role:String,action:String)->float:
 static func npc_walk_frame(role:String,direction:String,distance:float,reduced=false)->AtlasTexture:
  var r=data().get("npc_walk",{}).get(role,{})
  if reduced:return npc_frame(role,"idle",0.0,true)
- if r.is_empty():return npc_frame(role,"step",fposmod(maxf(0.0,distance)/36.0,1.0)*npc_cycle_seconds(role,"step"),false)
+ if r.is_empty():
+  var step=data().get("npc",{}).get(role,{}).get("step",{})
+  var stride=maxf(1.0,float(step.get("stride_world",36.0)))
+  return npc_frame(role,"step",fposmod(maxf(0.0,distance)/stride,1.0)*npc_cycle_seconds(role,"step"),false)
  var row=DIRS.find(direction)
  if row<0:return null
  var phase=fposmod(maxf(0.0,distance)/maxf(1.0,float(r.stride_world)),1.0)
  return region(sheet(str(r.path)),row,mini(7,floori(phase*8.0)))
+
