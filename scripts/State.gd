@@ -111,6 +111,9 @@ const CRISIS_COMPARISON_ID="crisis-independent-banks"
 const RELAY_WARNING_ID="relay-independent-warning"
 const MERIDIAN_VISITOR_ID="meridian-unissued-visitor-receipt"
 const MERIDIAN_ANCHOR_ID="meridian-divided-return-anchor"
+const MERIDIAN_OVERSIGHT_ID="meridian-emergency-hearing"
+const MERIDIAN_OVERSIGHT_POINT="meridian-oversight-visit"
+const MERIDIAN_OVERSIGHT_RECORD={"id":MERIDIAN_OVERSIGHT_ID,"title":"Meridian oversight petition","text":"Anika Rao presented her unresolved emergency oversight petition at Operations. The Directorate acknowledged receipt without granting threshold access. Both original records remain separate; any external survey remains subject to local consent.","map":"operations","asset":"archive-folio-directorate","department":"Operations / external oversight","public_body":"MERIDIAN APPLIED SYSTEMS — Emergency petition.\n\nRequested relief: an independent observer at the next threshold comparison, with access to the original measurements of the visitor receipt and divided return anchor. A review of delayed missing-person cases is requested.\n\nDIRECTORATE RESPONSE: Receipt acknowledged. No threshold access granted. Originals remain under separate custody. Public-land surveys require the consent of affected residents. No witness identities, specimen custody or traversal authorization were transferred. The county hearing has not occurred."}
 const MERIDIAN_ANCHOR_RECORD={"id":MERIDIAN_ANCHOR_ID,"title":"The anchor with two orientations","text":"Following the disputed Meridian visitor receipt, the Interstice return anchor acquired an intersecting mineral arc. The original physical projection remained attached to the recruit's own departure position.","map":"interstice","asset":"ics-anchor","department":"Containment / physical return","public_body":"A second solid mineral arc crosses the return mechanism without a new anchor relation. The original brass ring and three supports are intact. The predicted visitor record has not been accepted. No destination was supplied or altered. Preserve the original physical relation; a contradictory geometry is not a verified alternative exit. Meridian announces a county emergency oversight petition. The Directorate has not granted access, and no order has been received."}
 const MERIDIAN_VISITOR_RECORD={"id":MERIDIAN_VISITOR_ID,"title":"The visitor who has not arrived","text":"A future-dated Meridian visitor receipt appeared in the Interstice exchange terminal despite the Directorate having refused access. The original denial and the anomalous receipt have both been retained. No visitor clearance was issued.","map":"interstice","asset":"archive-folio-directorate","department":"Containment / independent custody","public_body":"ORIGINAL ACCESS LOG: Meridian technical comparison only. No entry to the Interstice, no specimen transfer, no visitor credential.\n\nLOCAL EXCHANGE RECEIPT: Meridian Applied Systems / visitor admitted / custody inspection completed / tomorrow, 11:17. The receipt is present in the exchange terminal despite the access refusal. No physical admission has been verified.\n\nDISPOSITION: retain both originals as disputed, without issuing a visitor credential or modifying the specimen ledger. Rao confirms that her oversight request remains outstanding. Mercer accepts a separately witnessed review; no Meridian access is granted."}
 const RELAY_WARNING_RECORD={"id":RELAY_WARNING_ID,"title":"The borrowed warning / independent comparison","text":"The Relay 06 source and the newly manifested Operations receiver retain two independent readings. The warning names Interstice containment and tomorrow, not an established incident or transit route.","map":"operations","asset":"decor-folded-form","department":"Operations / warning comparison","public_body":"SOURCE READING: original warning from the disconnected Relay 06 environment; preserved by Lena Ortiz. The warning was conditional, and the residents retained authority over their response.\n\nLOCAL READING: the physical receiver appeared in the Operations bank after the warning was delivered. Its recorded destination is Interstice containment, and its date is tomorrow. The current recording is a retained trace, not a live verified event.\n\nCONCLUSION: preserve the two original records. Do not replay the signal or follow its claimed route. Confirm the actual condition of each occupied cell independently; a warning is not a command. The original testimony custody and village advisory remain unchanged."}
@@ -184,6 +187,7 @@ func _init():
 	data.environmentStories[RELAY_WARNING_ID]=RELAY_WARNING_RECORD.duplicate(true)
 	data.environmentStories[MERIDIAN_VISITOR_ID]=MERIDIAN_VISITOR_RECORD.duplicate(true)
 	data.environmentStories[MERIDIAN_ANCHOR_ID]=MERIDIAN_ANCHOR_RECORD.duplicate(true)
+	data.environmentStories[MERIDIAN_OVERSIGHT_ID]=MERIDIAN_OVERSIGHT_RECORD.duplicate(true)
 	data.environmentStories[OrdinaryHours.MAREN_RETURNED]={"id":OrdinaryHours.MAREN_RETURNED,"title":"Maren’s new assignment","map":"reception","asset":"archive-folio-directorate","text":"Maren has returned to Personnel at the north workstation. Her original transfer is preserved separately from her active desk assignment."}
 	data.interstice_experiments=JSON.parse_string(FileAccess.get_file_as_string("res://data/interstice-experiments.json")).experiments
 	case_definitions=JSON.parse_string(FileAccess.get_file_as_string("res://data/case-definitions.json"))
@@ -339,6 +343,8 @@ func vestigia_gate(record:Dictionary,c:Dictionary)->bool:
 func institutional_record(id:String)->Dictionary:
 	if MeridianEvidence.RECORDS.has(id):return MeridianEvidence.record(g,id)
 	if AlderLife.RECORDS.has(id):return AlderLife.record(g,id)
+	if id==MERIDIAN_OVERSIGHT_ID:
+		return MERIDIAN_OVERSIGHT_RECORD.duplicate(true) if g.observations.has(id) and meridian_oversight_history_valid(g) else {}
 	if id==MERIDIAN_ANCHOR_ID:
 		return MERIDIAN_ANCHOR_RECORD.duplicate(true) if g.observations.has(id) and meridian_anchor_history_valid(g) else {}
 	if id==MERIDIAN_VISITOR_ID:
@@ -395,6 +401,7 @@ func motel_noor_point()->Dictionary:
 const DirectorateContinuity=preload("res://scripts/DirectorateContinuity.gd")
 func directorate_handoff(door:Dictionary)->Array:return DirectorateContinuity.handoff(self,door)
 func point_available(id:String)->bool:
+	if id==MERIDIAN_OVERSIGHT_POINT:return meridian_oversight_pending()
 	if g.map=="alder_habitat" and id in ["wild-alder-sporelet","wild-alder-knocket"]:return false
 	if g.map in DirectorateContinuity.MAPS and id in ["register","briefing","rival","rhea-closing"]:return DirectorateContinuity.admitted(self,id)
 	if id.begins_with("chapter2-"):return DeadAirChapter.available(self,id)
@@ -480,6 +487,8 @@ func field_points()->Array:
 	points.append_array(OrdinaryHours.points(self,points))
 	points.append_array(AlderBasin.points(self,points))
 	points.append_array(DeadAirChapter.points(self,points))
+	var visitor=meridian_oversight_point(points)
+	if not visitor.is_empty():points.append(visitor)
 	return points
 func set_ecology_enabled(enabled:bool)->bool:
 	if g.battle!=null or direct_exposure_active():return false
@@ -2556,6 +2565,7 @@ func interact(id: String) -> Dictionary:
 	for candidate in field_points():
 		if candidate.id==id:p=candidate;break
 	if p.is_empty() or abs(int(p.x)-int(g.x))+abs(int(p.y)-int(g.y))>1:return {}
+	if id==MERIDIAN_OVERSIGHT_POINT:return meridian_oversight_offer()
 	if id.begins_with("chapter2-"):return chapter2_offer(id)
 	if id.begins_with("ordinary-"):return ordinary_hours_offer(id)
 	if id.begins_with("alder-"):return alder_offer(id)
@@ -4622,7 +4632,7 @@ func _save_native(path)->bool:
 	if not CastIntroductions.valid(g.get("castIntroductions")):return false
 	if not Rules.field_traits_valid(g.get("battle")):return false
 	if g.battle!=null and not Phenomena.regional_valid(g.battle,str(g.map)):return false
-	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not AlderLife.valid(g) or not MeridianEvidence.valid(g) or not Interference.valid(g) or not DeadAirChapter.valid(g) or not crisis_comparison_history_valid(g) or not relay_warning_history_valid(g) or not meridian_visitor_history_valid(g) or not meridian_anchor_history_valid(g):return false
+	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not AlderLife.valid(g) or not MeridianEvidence.valid(g) or not Interference.valid(g) or not DeadAirChapter.valid(g) or not crisis_comparison_history_valid(g) or not relay_warning_history_valid(g) or not meridian_visitor_history_valid(g) or not meridian_anchor_history_valid(g) or not meridian_oversight_history_valid(g):return false
 	if not Personhood.valid_history(g.get("personhood"),personhood_definition,data):return false
 	if not coherence_valid(g):return false
 	if not valid_dead_air_record(g) or not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
@@ -4812,7 +4822,7 @@ func load_case(path=SAVE_PATH)->bool:
 	for id in c.observations:
 		if not data.environmentStories.has(id):return false
 		if VESTIGIA_RECORDS.has(id) and not vestigia_gate(VESTIGIA_RECORDS[id],c):return false
-	if not valid_dead_air_record(c) or not crisis_comparison_history_valid(c) or not relay_warning_history_valid(c) or not meridian_visitor_history_valid(c) or not meridian_anchor_history_valid(c):return false
+	if not valid_dead_air_record(c) or not crisis_comparison_history_valid(c) or not relay_warning_history_valid(c) or not meridian_visitor_history_valid(c) or not meridian_anchor_history_valid(c) or not meridian_oversight_history_valid(c):return false
 	if not valid_correlation(c) or not valid_witness(c) or not Aftercare.valid(c,aftercare_definition) or not Reception.valid(c) or not StarterContact.valid(c):return false
 	if not c.has("realmChoices"):c.realmChoices={"astral":"legacy" if c.flags.get("astralFiled",false) else null,"dark":null}
 	if not c.realmChoices is Dictionary or c.realmChoices.size()!=2 or not c.realmChoices.has("astral") or not c.realmChoices.has("dark"):return false
@@ -5849,6 +5859,45 @@ func file_meridian_anchor_witness(path=SAVE_PATH)->Dictionary:
 		ordinary_page("MERCER / COMMS","officer","You want the county to order access to somewhere we can't reliably map. I won't open a door for a piece of paper, Anika, whether it says approved or emergency.",{"expression":"focused","vitalityBeat":"command"}),
 		ordinary_page("RHEA / COMMS","rhea","Then the next time you want to study a possible outcome, ask the people who have to live in it. Recruit, keep the original anchor. I'll be waiting on the other side.",{"expression":"focused","vitalityBeat":"resolve"})]
 	return {"ok":true,"pages":pages,"message":"Independent material witness filed. The verified projection remains unchanged."}
+
+# The visitor is admitted to the ordinary Operations meeting area only.
+# This is an optional in-person conversation, not a threshold admission.
+func meridian_oversight_history_valid(c:Dictionary)->bool:
+	var obs=c.get("observations",[])
+	return not obs.has(MERIDIAN_OVERSIGHT_ID) or (obs.count(MERIDIAN_OVERSIGHT_ID)==1 and obs.has(MERIDIAN_ANCHOR_ID) and meridian_anchor_history_valid(c) and c.get("visited",[]).has("operations"))
+func meridian_petition_at_board()->bool:
+	return g.map=="operations" and nearby("story-caseboard") and not institutional_record(MERIDIAN_OVERSIGHT_ID).is_empty()
+func meridian_oversight_pending()->bool:
+	return g.map=="operations" and g.observations.has(MERIDIAN_ANCHOR_ID) and not g.observations.has(MERIDIAN_OVERSIGHT_ID) and g.vestibule.projection==null and g.interference.pending.is_empty()
+func meridian_oversight_point(occupied:Array)->Dictionary:
+	if not meridian_oversight_pending():return {}
+	for pos in [Vector2i(15,6),Vector2i(16,6),Vector2i(15,7)]:
+		if not valid_cell(pos,map_data()) or not door_at(pos).is_empty():continue
+		if occupied.any(func(p):return Vector2i(int(p.x),int(p.y))==pos):continue
+		return {"id":MERIDIAN_OVERSIGHT_POINT,"x":pos.x,"y":pos.y,"kind":"npc","label":"ANIKA RAO / OVERSIGHT PETITION","asset":"map-rao"}
+	return {}
+func meridian_oversight_offer()->Dictionary:
+	if not meridian_oversight_pending() or g.battle!=null or direct_exposure_active() or not nearby(MERIDIAN_OVERSIGHT_POINT):return {}
+	return {"kind":"dialogue","message":"Rao waits with a paper copy of her pending petition.","pages":[]}
+func file_meridian_oversight(path=SAVE_PATH)->Dictionary:
+	if meridian_oversight_offer().is_empty():return {"ok":false,"message":"Rao is not available here."}
+	var prior=g.duplicate(true)
+	g.observations.append(MERIDIAN_OVERSIGHT_ID)
+	if not save_case(path):g=prior;return {"ok":false,"message":"The visit was not filed. The previous record remains intact."}
+	var pages=[
+		ordinary_page("ANIKA RAO","rao","I came to deliver this myself. No receiver. No prediction. A piece of paper, and a person who can tell you who wrote it.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),
+		ordinary_page("MERCER","officer","You may leave a copy with Operations. This is not an authorization to enter the threshold sector. Your county emergency review is still a request.",{"expression":"focused","vitalityBeat":"command","leitmotif_cue":"leitmotif_mercer"}),
+		ordinary_page("ANIKA RAO","rao","A girl in the county has been waiting three years for someone to tell her whether her father is alive. Your office gave her a reference number. I gave her a date when I would have an answer. I was wrong. I owe her more than another number.",{"expression":"concern","vitalityBeat":"discomfort"}),
+		ordinary_page("VALE","vale","I want to know whether he can return, too. But we just saw what happens when a record claims an outcome before it happens. We can't make someone else's return real by making the instruments agree.",{"expression":"focused","vitalityBeat":"command","leitmotif_cue":"rv_hypothesis"}),
+		ordinary_page("ANIKA RAO","rao","Then let me study the original observations. I'll take this refusal to the county review. Meridian can still investigate public land. I am not giving your office a veto over every missing-person case in Stillwater.",{"expression":"focused","vitalityBeat":"conviction"}),
+		ordinary_page("RHEA","rhea","And the people who live on that land get to refuse, just like us. You lost their shelter when they thought they were agreeing to a dry run. Do not call the next thing an observation if you're changing the place they live." if g.observations.has(MeridianEvidence.COUNTY_TRIAL) else "An independent survey doesn't give you authority over the people in it. They get to refuse, Anika.",{"expression":"focused","vitalityBeat":"resolve"}),
+		ordinary_page("JUNE","june","I know what it means to wait for someone to come looking. But please do not use my return as a deadline for another family. I'm a person who got home, not a result you can promise to repeat.",{"expression":"concern","vitalityBeat":"resolve","leitmotif_cue":"leitmotif_june"}),
+		ordinary_page("MERCER","officer","We'll preserve the petition and the refusal. You can request a technical comparison with independent witnesses. No return route, no specimen names, no unverified destination. If you change the survey, tell the residents before you change it.",{"expression":"focused","vitalityBeat":"protection"}),
+		ordinary_page("ANIKA RAO","rao","That's the answer I'll take to the county. I hope it will still be the answer when your machines decide otherwise tomorrow.",{"expression":"skeptical","vitalityBeat":"disagreement"})]
+	if g.observations.has(MeridianEvidence.PAUSE):
+		pages.insert(5,ordinary_page("ANIKA RAO","rao","Theo asked us to stop acquisition in Alder Basin. That instruction remains in effect. The county petition does not override it.",{"expression":"focused"}))
+	for page in pages:page["meridian_in_person"]=true
+	return {"ok":true,"kind":"dialogue","pages":pages,"message":"Petition received without granting access. Native custody and return remain unchanged."}
 
 func interference_step(path=SAVE_PATH)->Dictionary:
 	if g.battle!=null or direct_exposure_active() or elevator_in_transit() or lab_intro_pending():return {}

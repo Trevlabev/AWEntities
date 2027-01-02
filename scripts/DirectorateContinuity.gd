@@ -51,6 +51,38 @@ static func point(state,p:Dictionary)->Dictionary:
  return p
 static func context(state,id:String)->Dictionary:
  var g=state.g
+ # The post-DEAD AIR material witness has already happened, not merely
+ # been predicted. Let each character speak to the actual earned event
+ # instead of reverting to their earlier generic Relay status.
+ if g.observations.has(state.MERIDIAN_ANCHOR_ID):
+  match id:
+   "deploy":
+    var opening="You're back where you actually started. Good. Rao has announced she's seeking emergency county oversight. She's waiting near the road access with her petition. That doesn't grant her clearance." if not g.observations.has(state.MERIDIAN_OVERSIGHT_ID) else "Rao delivered her petition in person. She has left Operations; the original refusal and unissued receipt are still separate. Nothing has been granted."
+    var r=state.witness_pages("ADRIAN MERCER","officer",[opening,"I understand why she wants another set of eyes on us. We have made mistakes. But I can't send anyone somewhere because a future record says they went. The independent evidence is available; the threshold stays under the existing safety procedure."],"focused")
+    r.pages[0].leitmotif_cue="leitmotif_mercer";r.pages[0].vitalityBeat="protection";return r
+   "training":
+    var r=state.witness_pages("INSTRUCTOR VALE","vale",["Oh! Your return position is exactly where it was, even though the anchor acquired an entirely different geometry. That's a beautiful contradiction. Really, look at it! The physical ring changed; the relation didn't!","So a thing may acquire the shape of a possible outcome without acquiring the relationship that makes that outcome true. I want to test that with an empty apparatus, not an occupied habitat. We are not going to use your partner as a control."],"excited")
+    r.pages[0].vitalityBeat="delight";r.pages[0].leitmotif_cue="rv_hypothesis";r.pages[1].expression="focused";r.pages[1].vitalityBeat="command";return r
+   "rhea-closing":
+    var first="Elsie's paper nearly took away her address. The people in Switchback lost a shelter. And now Rao's paperwork says someone has been in our habitats before they have even arrived." if g.observations.has(state.MeridianEvidence.COUNTY_TRIAL) else "Rao's paperwork says someone has been in our habitats before they have even arrived."
+    var r=state.witness_pages("AGENT RHEA","rhea",[first,"I know why Rao's angry. There are people waiting for a return date, just like we were. But I remember June's hand when we crossed. I won't let anyone trade a person we already have for the chance of getting somebody else back."],"concern")
+    r.pages[1].expression="focused";r.pages[1].vitalityBeat="resolve";return r
+   "return-june":
+    var r=state.witness_pages("JUNE","june",["When you told me the ring had changed, I thought about my ticket again. It felt like the record was telling me the person who came home wasn't me.","You don't have to keep proving that you got back. You're here. I'm here. I want us to remember that if the paperwork ever starts saying otherwise."],"concern")
+    r.pages[0].leitmotif_cue="leitmotif_june";r.pages[1].expression="relieved";return r
+ if g.observations.has(state.MERIDIAN_VISITOR_ID):
+  if id=="deploy":
+   return state.witness_pages("ADRIAN MERCER","officer",["We have both the original refusal and the unissued visitor receipt. Neither is authority to bring Rao into containment. The projection and the proper exchange terminal are still usable."],"focused")
+  if id=="training":
+   var r=state.witness_pages("INSTRUCTOR VALE","vale",["An application and a completed visit in the same log, with nobody crossing! That's extraordinary. We have to keep both sheets, and keep looking at the actual people and specimens they describe."],"excited")
+   r.pages[0].vitalityBeat="delight";r.pages[0].leitmotif_cue="rv_hypothesis";return r
+ if g.observations.has(state.RELAY_WARNING_ID):
+  if id=="deploy":
+   var r=state.witness_pages("ADRIAN MERCER","officer",["We compared the warning. It was a record, not an order. If you're willing, project through your own anchor and check the visitor tray on the east side of the Interstice exchange desk. Keep any physical originals separate.","You are not being dispatched to tomorrow. The existing projection and return procedure applies. Come back here when you are ready."],"focused")
+   r.pages[0].leitmotif_cue="leitmotif_mercer";return r
+  if id=="training":
+   var r=state.witness_pages("INSTRUCTOR VALE","vale",["Oh, we have two independent recordings of a conditional warning! The comparison isn't complete if we just sit here arguing about the destination. I want to see the actual visitor tray, but without energizing anything or admitting anyone.","If you choose to check it in the Interstice, photograph the actual objects. Let the original anchor bring you home."],"excited")
+   r.pages[0].vitalityBeat="delight";r.pages[0].leitmotif_cue="rv_hypothesis";return r
  if id=="deploy" and state.flag("deployed"):
   var line="The field assignment is active. Mara has been waiting for someone to listen. Use the requisition station if your partners need supplies."
   if state.flag("darkReunited"):
@@ -136,3 +168,4 @@ static func arrival(state,from_map:String)->Array:
   var p=points[0];var target=Vector2i(p.x,p.y);var route=walk_route(state,origin,target)
   if not route.is_empty():result.append({"point":row[0],"role":row[1],"origin":origin,"path":route})
  return result
+

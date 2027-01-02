@@ -1451,6 +1451,113 @@ func project_directorate_continuity(objects:Node2D,points:Array):
 			if id=="return-switch" and state.g.returnSpine.dark_exit:mark.hide()
 	project_document_surfaces(objects,points)
 
+# The canonical character's new sixteen-frame articulated gait is rendered
+# along the real Operations road-access path. The only durable authority
+# is the native one-time petition hearing record.
+const RAO_WALK_PATH="res://assets/sprites/rao-walk-4dir.png"
+var rao_walk_tex:Texture2D
+func get_rao_walk_texture()->Texture2D:
+	if rao_walk_tex!=null:return rao_walk_tex
+	if ResourceLoader.exists(RAO_WALK_PATH):rao_walk_tex=load(RAO_WALK_PATH) as Texture2D
+	elif FileAccess.file_exists(RAO_WALK_PATH):
+		var im=Image.new()
+		if im.load_png_from_buffer(FileAccess.get_file_as_bytes(RAO_WALK_PATH))==OK:rao_walk_tex=ImageTexture.create_from_image(im)
+	return rao_walk_tex
+func rao_frame(actor:Sprite2D,direction:Vector2,distance:float=0.0,idle:bool=false):
+	var atlas=get_rao_walk_texture()
+	if atlas==null:
+		actor.texture=texture("map-rao");actor.hframes=1;actor.vframes=1
+		actor.scale=Vector2.ONE*(36.0/218.0);actor.offset=Vector2(0,-113);return
+	if actor.texture!=atlas:
+		actor.texture=atlas;actor.hframes=4;actor.vframes=4;actor.region_enabled=false
+		actor.scale=Vector2.ONE*(36.0/218.0);actor.offset=Vector2(0,-113)
+	var row=0
+	if absf(direction.x)>absf(direction.y):row=1 if direction.x<0 else 2
+	elif direction.y<0:row=3
+	actor.frame=row*4+(3 if idle else posmod(int(distance/5.8),4))
+func project_meridian_oversight(objects:Node2D,points:Array):
+	var actor=objects.get_node_or_null("Point_"+State.MERIDIAN_OVERSIGHT_POINT) as Sprite2D
+	var available=points.filter(func(p):return p.id==State.MERIDIAN_OVERSIGHT_POINT)
+	if available.is_empty():
+		if actor!=null and not actor.get_meta("meridian_hearing_active",false):actor.hide()
+		return
+	var p=available[0];var destination=Vector2i(p.x,p.y)
+	if actor==null:
+		actor=Sprite2D.new();actor.name="Point_"+State.MERIDIAN_OVERSIGHT_POINT;actor.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		actor.position=foot(destination);actor.set_meta("point",p);actor.set_meta("meridian_arrival_pending",true);objects.add_child(actor)
+		rao_frame(actor,Vector2.DOWN,0,true)
+		if not reduced_scene_motion and DisplayServer.get_name()!="headless":actor.position=foot(Vector2i(17,6))
+	actor.visible=true
+	if actor.get_meta("meridian_arrival_pending",false) and not busy and not modal and not field_transitioning:
+		actor.set_meta("meridian_arrival_pending",false)
+		if reduced_scene_motion or DisplayServer.get_name()=="headless":actor.position=foot(destination);return
+		var route=State.DirectorateContinuity.walk_route(state,Vector2i(17,6),destination)
+		if route.is_empty():actor.position=foot(destination);return
+		call_deferred("animate_meridian_rao_arrival",actor,route)
+func walk_meridian_rao(actor:Sprite2D,path:Array):
+	var owner=world;var distance=0.0
+	for cell in path:
+		if world!=owner or not is_instance_valid(actor):return
+		var start=actor.position;var end=foot(cell);var length=start.distance_to(end)
+		if reduced_scene_motion or DisplayServer.get_name()=="headless":actor.position=end;continue
+		var walk=actor.create_tween()
+		walk.tween_method(func(t:float):
+			if is_instance_valid(actor):
+				actor.position=start.lerp(end,t);rao_frame(actor,end-start,distance+t*length)
+		,0.0,1.0,maxf(.12,length/95.0))
+		await walk.finished;distance+=length
+	if is_instance_valid(actor):rao_frame(actor,Vector2.DOWN,0,true)
+func animate_meridian_rao_arrival(actor:Sprite2D,route:Array):
+	if not is_instance_valid(actor) or not state.meridian_oversight_pending():return
+	if busy or modal or field_transitioning:
+		actor.set_meta("meridian_arrival_pending",true);return
+	busy=true
+	await walk_meridian_rao(actor,route)
+	busy=false
+	if is_instance_valid(wayfinding):wayfinding.notify_at(foot(Vector2i(actor.get_meta("point").x,actor.get_meta("point").y))-Vector2(0,35),"MERIDIAN / PETITION")
+func stage_meridian_hearing_vale()->Sprite2D:
+	if not is_instance_valid(world):return null
+	var objects=world.get_node("Objects")
+	var origin=Vector2i(2,6);var end=Vector2i(-1,-1);var route=[]
+	var occupied=state.navigation_point_index()
+	for cell in [Vector2i(9,5),Vector2i(9,6),Vector2i(8,5)]:
+		if cell==state.position() or occupied.has(cell) or not state.valid_cell(cell,state.map_data()):continue
+		var path=State.DirectorateContinuity.walk_route(state,origin,cell)
+		if not path.is_empty():end=cell;route=path;break
+	if route.is_empty():return null
+	var actor=Sprite2D.new();actor.name="Point_meridian-hearing-vale";actor.position=foot(origin);actor.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	actor.set_meta("hearing_cell",end);objects.add_child(actor)
+	PoseLibrary.set_world_pose(actor,"vale","idle",36.0,reduced_scene_motion)
+	if reduced_scene_motion or DisplayServer.get_name()=="headless":actor.position=foot(end);return actor
+	await play_directorate_handoff([{"point":"meridian-hearing-vale","role":"vale","path":route,"origin":origin}],false)
+	return actor
+func show_meridian_oversight():
+	if state.meridian_oversight_offer().is_empty():return
+	var actor=world.get_node_or_null("Objects/Point_"+State.MERIDIAN_OVERSIGHT_POINT) as Sprite2D
+	if actor==null:return
+	var result=state.file_meridian_oversight()
+	if not result.get("ok",false):show_panel("OVERSIGHT PETITION",result.message,[["RETURN",close_panel]]);return
+	actor.set_meta("meridian_hearing_active",true)
+	refresh_hud(false)
+	var vale_actor=await stage_meridian_hearing_vale()
+	if not is_instance_valid(actor):return
+	show_pages(result.pages,func():finish_meridian_oversight(actor,vale_actor))
+func finish_meridian_oversight(actor:Sprite2D,vale_actor:Sprite2D=null):
+	close_panel()
+	if not is_instance_valid(actor):return
+	busy=true
+	var p=actor.get_meta("point");var origin=Vector2i(p.x,p.y)
+	var route=State.DirectorateContinuity.walk_route(state,origin,Vector2i(18,6))
+	if not route.is_empty():await walk_meridian_rao(actor,route)
+	if is_instance_valid(actor):
+		actor.set_meta("meridian_hearing_active",false);actor.hide()
+	if is_instance_valid(vale_actor):
+		var path=State.DirectorateContinuity.walk_route(state,vale_actor.get_meta("hearing_cell"),Vector2i(1,6))
+		if not reduced_scene_motion and DisplayServer.get_name()!="headless" and not path.is_empty():
+			await play_directorate_handoff([{"point":"meridian-hearing-vale","role":"vale","path":path}],true)
+		if is_instance_valid(vale_actor):vale_actor.queue_free()
+	busy=false;refresh_hud()
+
 func project_document_surfaces(objects:Node2D,points:Array):
 	for p in points:
 		if not p.get("research_packet",false) or not p.has("surface"):continue
@@ -1532,6 +1639,7 @@ func refresh_field_objects():
 	preload("res://scripts/CrisisPhysicalProps.gd").restore(world,state,interference_active_id)
 	preload("res://scripts/AlderBoundaryField.gd").restore(world,state,interference_active_id)
 	project_directorate_continuity(objects,points)
+	if state.g.map=="operations":project_meridian_oversight(objects,points)
 	if not world.has_node("VitalityField") and state.g.map in ["reception","lab","alder_habitat"]:
 		var vitality=preload("res://scripts/VitalityField.gd").new()
 		world.add_child(vitality);world.move_child(vitality,objects.get_index());vitality.configure(self,world,str(state.g.map),reduced_scene_motion)
@@ -1599,6 +1707,17 @@ func refresh_field_objects():
 				if slip==null:
 					slip=Sprite2D.new();slip.name=item[0];slip.texture=load("res://assets/world/dressing/"+item[1]+".svg");slip.position=item[2];slip.z_index=1;slip.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;board.add_child(slip)
 				slip.visible=state.flag(item[3])
+			var petition=board.get_node_or_null("MeridianPetitionCopy") as Sprite2D
+			var filed=not state.institutional_record(State.MERIDIAN_OVERSIGHT_ID).is_empty()
+			if filed and petition==null:
+				var paper=load("res://assets/world/dressing/field-board-report.svg") as Texture2D
+				if paper!=null:
+					petition=Sprite2D.new();petition.name="MeridianPetitionCopy";petition.texture=paper
+					petition.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+					petition.position=Vector2(12,-35)/board.scale;petition.scale=Vector2.ONE*8.0/(paper.get_width()*board.scale.x)
+					petition.modulate=Color("#b6d6c2")
+					petition.rotation=-.06;petition.z_index=2;board.add_child(petition)
+			if is_instance_valid(petition):petition.visible=filed
 		var closer=objects.get_node_or_null("Point_rhea-closing") as Sprite2D
 		if not is_instance_valid(closer):
 			closer=Sprite2D.new();closer.name="Point_rhea-closing";closer.position=foot(Vector2i(12,5));objects.add_child(closer);PoseLibrary.set_world_pose(closer,"rhea","idle",36.0,reduced_scene_motion)
@@ -1947,6 +2066,16 @@ func toggle_guide():
 	save_presentation_preferences();refresh_hud()
 func current_field_objective()->String:
 	var m=state.g
+	if m.map=="operations" and state.meridian_oversight_pending():return "Anika Rao is waiting in Operations with an emergency petition."
+	if m.map=="operations" and m.observations.has(State.MERIDIAN_OVERSIGHT_ID):return "Meridian’s petition is on the incident board. Access remains refused."
+	if m.map=="operations" and m.observations.has(State.RELAY_WARNING_ID) and not m.observations.has(State.MERIDIAN_VISITOR_ID):
+		return "Optional: project into the Interstice and inspect the visitor tray." if state.projection_available() else "Warning compared. Check with Mercer before entering the Interstice."
+	if m.map=="operations" and m.deadAirChapter.relay.delivered and m.interference.committed.has("INT-13") and m.interference.pending.is_empty() and not m.observations.has(State.RELAY_WARNING_ID):
+		return "Compare the manifested receiver with the original Relay 06 warning."
+	if m.map=="interstice" and state.meridian_visitor_visible():
+		if not m.observations.has(State.MERIDIAN_VISITOR_ID):return "Inspect the east side of the exchange desk for the unissued visitor receipt."
+		if not m.observations.has(State.MERIDIAN_ANCHOR_ID):return "Return via your original anchor; retain both disputed receipts."
+		if not m.observations.has(State.MERIDIAN_OVERSIGHT_ID):return "Your actual anchor is intact. Return to Operations."
 	if episode_conclusion_presenting and m.ordinaryHours.phase=="idle":return "Episode Zero / The Right of Return"
 	if m.map in State.AlderBasin.MAPS or State.AlderBasin.active(m) or (State.AlderBasin.gate(m) and m.ordinaryHours.phase=="closed" and m.alderBasin.phase=="idle"):return State.AlderBasin.objective(m)
 	if State.OrdinaryHours.gate(m) and m.map in ["reception","orientation","lab","operations"]:
@@ -4138,7 +4267,7 @@ func show_institutional_record(id:String,back:Callable,finish_label:String="CONT
 	ArchiveVisual.backing(layer,id,Vector2(22,43),Vector2(436,194))
 	var sc=ScrollContainer.new();sc.name="InstitutionalRecordScroll";sc.position=Vector2(34,50);sc.size=Vector2(413,181);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;sc.focus_mode=Control.FOCUS_ALL;layer.add_child(sc)
 	var contents=VBoxContainer.new();contents.custom_minimum_size.x=398;contents.add_theme_constant_override("separation",6);sc.add_child(contents)
-	var title_text=Label.new();title_text.name="PublicRecordTitle";title_text.text=ArchiveVisual.template_code(id)+" / "+str(record.title).to_upper();title_text.add_theme_font_size_override("font_size",17);title_text.add_theme_color_override("font_color",Color("#222b2d"));title_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;contents.add_child(title_text)
+	var title_text=Label.new();title_text.name="PublicRecordTitle";title_text.text=("EXT" if id==State.MERIDIAN_OVERSIGHT_ID else ArchiveVisual.template_code(id))+" / "+str(record.title).to_upper();title_text.add_theme_font_size_override("font_size",17);title_text.add_theme_color_override("font_color",Color("#222b2d"));title_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;contents.add_child(title_text)
 	var metadata=Label.new();metadata.name="PublicRecordDepartment";metadata.text=str(record.department).to_upper()+"  /  "+str(state.data.maps[record.map].name);metadata.add_theme_font_size_override("font_size",10);metadata.add_theme_color_override("font_color",ArchiveVisual.accent(id));metadata.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;contents.add_child(metadata)
 	var body=Label.new();body.name="PublicRecordBody";body.text=str(record.public_body);body.custom_minimum_size.x=398;body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_theme_font_size_override("font_size",13);body.add_theme_color_override("font_color",Color("#172327"));contents.add_child(body)
 	layer.add_child(button("SCROLL UP",Vector2(22,244),Vector2(111,21),func():sc.scroll_vertical=maxi(0,sc.scroll_vertical-105)))
@@ -4430,7 +4559,7 @@ func show_speaker_page(p:Dictionary,role:String,face:Texture2D):
 	if role in ["rao","soren"]:
 		rect(layer,Vector2(288,111),Vector2(186,28),Color("#172b2bee"))
 		var emblem=image(layer,load("res://assets/ui/meridian/meridian-primary.png"),Vector2(295,113),Vector2(23,23));emblem.name="MeridianCommsEmblem";emblem.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		layer.add_child(label("MERIDIAN / REMOTE COMMS",Vector2(324,117),Vector2(146,15),10,Color("#d9d9c4")))
+		layer.add_child(label("MERIDIAN / IN PERSON" if p.get("meridian_in_person",false) else "MERIDIAN / REMOTE COMMS",Vector2(324,117),Vector2(146,15),10,Color("#d9d9c4")))
 	rect(layer,Vector2(6,142),Vector2(468,140),Color("#151719f7"));rect(layer,Vector2(6,142),Vector2(468,2),GOLD)
 	rect(layer,Vector2(16,132),Vector2(125,125),Color("#25292d"))
 	var portrait=image(layer,face,Vector2(16,132),Vector2(125,125),true);portrait.name="ConversationPortrait";portrait.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -7925,6 +8054,8 @@ func show_crisis_prop_inspection(changed:Dictionary):
 	layer.add_child(button("RETURN TO FIELD",Vector2(18,251),Vector2(444,23),close_panel))
 
 func interact_world(point:String):
+	if point==State.MERIDIAN_OVERSIGHT_POINT:
+		show_meridian_oversight();return
 	if point=="interstice-return" and state.meridian_anchor_offer():
 		await present_meridian_anchor();return
 	if point=="meridian-visitor-tray":
@@ -7951,6 +8082,9 @@ func interact_world(point:String):
 		show_field_reading(point);return
 	if point.begins_with("vestigia-witness-"):
 		handle(state.interact(point));return
+	if point=="story-caseboard" and state.meridian_petition_at_board():
+		show_panel("INCIDENT BOARD / CURRENT CASE", "The signed Meridian petition is pinned beside the original return record. Both still exist. Mercer’s refusal accompanies Rao’s request.", [["READ PETITION",func():show_institutional_record(State.MERIDIAN_OVERSIGHT_ID,close_panel,"RETURN TO FIELD")],["ORIGINAL BOARD",func():handle(state.interact(point))],["LEAVE",close_panel]])
+		return
 	if point=="story-caseboard" and state.causal_return() and state.g.liminalChapter.debrief and not state.g.returnSpine.future:
 		var previous=state.g.duplicate(true)
 		var event=state.interact(point)

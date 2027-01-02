@@ -1,3 +1,10 @@
+# AWEntities: IRREGULAR — 0.196 Alpha / A DATE WE PROMISED
+
+- The current post-Relay investigation has explicit guidance between the returned warning, the actual visitor tray, the original return anchor and the optional in-person meeting. Earlier cases retain their own dialogue and objectives.
+- Anika Rao arrives in Field Operations from the road and requests emergency independent oversight. A new illustrated, four-direction articulated walking sequence preserves her established appearance; Vale actually walks in from the Compatibility Lab. Mercer, Rhea and June reply to Rao's personal motives and the real costs of the prior survey. Both visitors depart through their actual doors.
+- Once filed, the petition is pinned to the existing incident board. The original report and the new petition remain separately readable, and the request never grants containment access or changes a specimen's custody. The physical copy and post-hearing character responses persist in compatible saves.
+- Existing original cinematics, artwork, music, quests, battle and party authority, and CONDUIT remain unchanged. Focused native and rendered gameplay plus browser checks distinguish this alpha release from physical target-device or human acceptance.
+
 # AWEntities: IRREGULAR — 0.195 Alpha / THE WEIGHT OF AGREEMENT
 
 - The cosmological crisis now progresses through actual, consequential events. After June's genuine return, watch three independent Operations banks on the same circuit physically develop different states. Each close shot uses the original weathered cabinet silhouette and distinct authored Astral mineral, Dark Place water, and fractured-machine art, with material animation and localized floor traces. The original primordial optical revelations and music remain, now framed by June's fear of a contradictory return record, Vale's provisional concordance hypothesis, Rao's response and Mercer's refusal to turn a warning into an instruction.
