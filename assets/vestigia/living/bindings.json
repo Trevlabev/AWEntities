@@ -1,0 +1,452 @@
+{
+  "schema": 1,
+  "assets": {
+    "bank_idle": {
+      "texture": "res://assets/vestigia/living/bank_idle.webp",
+      "base": "finish-terminal-bank.png",
+      "base_size": [
+        639,
+        451
+      ],
+      "base_sha256": "19baba7a494ab6592837a371edf57b002873555210628df4eec44a907d40f319",
+      "overlay_sha256": "df1deca0b03f9198c216714c79bc66297f5ed18f3a3cd6ed47ca7c5b3398b591",
+      "frame_size": [
+        320,
+        226
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 4.8,
+      "reduced_frame": 6,
+      "description": "Screen phosphor drifts; no new data."
+    },
+    "bank_fold": {
+      "texture": "res://assets/vestigia/living/bank_fold.webp",
+      "base": "operations-bank-astral.png",
+      "base_size": [
+        639,
+        451
+      ],
+      "base_sha256": "a8b233908931784b42c9b687f0d67d4bd56d28b39ae027939aa24f5228a081ae",
+      "overlay_sha256": "265a67da0e3f26c45aa482d4562ba5439c364d8ca73266734bf42ff4392bda6f",
+      "frame_size": [
+        320,
+        226
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 5.8,
+      "reduced_frame": 6,
+      "description": "A reflected highlight passes along the physically folded right bank."
+    },
+    "bank_wet": {
+      "texture": "res://assets/vestigia/living/bank_wet.webp",
+      "base": "operations-bank-damp.png",
+      "base_size": [
+        639,
+        451
+      ],
+      "base_sha256": "2e42a52b5843f0ada1c55434f32de5ac0d7c4fdf5308e30a02ee872a0cf800c6",
+      "overlay_sha256": "0d153746b117656ef9581e4cfa314f3a0acb60ea26fb4ac17b9bbbc44a6b0a68",
+      "frame_size": [
+        320,
+        226
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 5.2,
+      "reduced_frame": 6,
+      "description": "Condensate travels down glass and metal, keeping the waterline fixed."
+    },
+    "bank_fractured": {
+      "texture": "res://assets/vestigia/living/bank_fractured.webp",
+      "base": "operations-bank-broken.png",
+      "base_size": [
+        639,
+        451
+      ],
+      "base_sha256": "849fdbcac6e00cc890d48831850f4680f94e7c6e5423250b03cebc695219570f",
+      "overlay_sha256": "6ad052ce95a0d2b171ff5b7f06f4c67e437928c9f953a487cec527e96f5e727b",
+      "frame_size": [
+        320,
+        226
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 5.6,
+      "reduced_frame": 6,
+      "description": "Left and right screens retain power; shattered center stays dark."
+    },
+    "june_tea": {
+      "texture": "res://assets/vestigia/living/june_tea.webp",
+      "base": "june-workstation.png",
+      "base_size": [
+        512,
+        479
+      ],
+      "base_sha256": "fbbfe1380c01c96000fd4298bc6a52d3540625e4028370a3a8e828ca9df4a5f9",
+      "overlay_sha256": "4f68680d9b8af956257a805b84a8e94aec82b48b2f4dc5331fecfb22dea7353a",
+      "frame_size": [
+        320,
+        299
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 4.8,
+      "reduced_frame": 6,
+      "description": "Warm vapor rises from the cup, after June has returned and debriefed."
+    },
+    "gauge_meniscus": {
+      "texture": "res://assets/vestigia/living/gauge_meniscus.webp",
+      "base": "switchback-water-gauge.png",
+      "base_size": [
+        161,
+        420
+      ],
+      "base_sha256": "44c0ee1aa2f0fd99bc02da96f027e9e1b0971a8404a875379ef3678d7045ec53",
+      "overlay_sha256": "efd1bec25a5ee6f2f78053fcf22c37022fc11f7dd126c940c80254f3e4c59184",
+      "frame_size": [
+        161,
+        420
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 4.1,
+      "reduced_frame": 6,
+      "description": "Capillary shimmer around the fixed independent gauge waterline; no reading changes."
+    },
+    "cabin_dew": {
+      "texture": "res://assets/vestigia/living/cabin_dew.webp",
+      "base": "switchback-cabin-divergent.png",
+      "base_size": [
+        256,
+        252
+      ],
+      "base_sha256": "80eac510ea87100c391780714c74a6b60aee6ce4f45389b360dd8cfffebe49d8",
+      "overlay_sha256": "462f73a414a81c61bdb7f97522ecb1b3d34890d2a25ecccc0337ad3adb597771",
+      "frame_size": [
+        256,
+        252
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 6.5,
+      "reduced_frame": 6,
+      "description": "Water slowly tracks down the substituted bronze fascia; no powered audio or access implied."
+    },
+    "notice_weather": {
+      "texture": "res://assets/vestigia/living/notice_weather.webp",
+      "base": "alder-address-mailbox-notice.png",
+      "base_size": [
+        267,
+        420
+      ],
+      "base_sha256": "b5c307a3b6599c609779b1d75d4d5c0a00e1c6c2d039ce45bfb8afdb02f0c3e4",
+      "overlay_sha256": "6f50469ed53e8e042c343b50a563b54a0c28346301a042b80dc0ccddd36376fa",
+      "frame_size": [
+        267,
+        420
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 5.5,
+      "reduced_frame": 6,
+      "description": "Pinned paper catches a broad, matte crease shadow at normal gameplay zoom; physical notice remains posted."
+    },
+    "receiver_residue": {
+      "texture": "res://assets/vestigia/living/receiver_residue.webp",
+      "base": "vox-receiver-rack.png",
+      "base_size": [
+        248,
+        378
+      ],
+      "base_sha256": "f9a1d6f83d7cdd55021191443935fe29a9559db152694427cd1dfdbba9784463",
+      "overlay_sha256": "d01598707f4b128097b7b27ec69fed008be675ec1ac5c9c9df2e476b0ce84542",
+      "frame_size": [
+        248,
+        378
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 5.6,
+      "reduced_frame": 6,
+      "description": "A restrained, low-level shimmer across glass of the unplugged receiver. No dial motion or transmission."
+    },
+    "monitor_independent": {
+      "texture": "res://assets/vestigia/living/monitor_independent.webp",
+      "base": "cross-domain-monitor.png",
+      "base_size": [
+        512,
+        366
+      ],
+      "base_sha256": "24e3f757692523fb2dd41e9e87f5a020e94a72d73feb476010a916567ab071d0",
+      "overlay_sha256": "92378ec4b166cf1166c7c06f633fbaad363dcf1f04f5f4ea99c4fda32d8412ad",
+      "frame_size": [
+        320,
+        229
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 4.9,
+      "reduced_frame": 6,
+      "description": "Two independent CRT traces drift in brightness, never made to agree."
+    },
+    "console_refraction": {
+      "texture": "res://assets/vestigia/living/console_refraction.webp",
+      "base": "astral-relation-console-painterly.png",
+      "base_size": [
+        256,
+        234
+      ],
+      "base_sha256": "4ba9ee1880be4d61553e83638dfa568121d55cebfc39b25c95939c786412b084",
+      "overlay_sha256": "77e87ba9d2b9a4163802653f55ac34f44e195147b13a031c000d986e0cd64c20",
+      "frame_size": [
+        256,
+        234
+      ],
+      "columns": 6,
+      "rows": 4,
+      "frames": 24,
+      "period": 5.4,
+      "reduced_frame": 6,
+      "description": "Glass facets refract low cool light; not a puzzle solution indicator."
+    }
+  },
+  "bindings": [
+    {
+      "id": "ops_idle_0",
+      "map": "operations",
+      "host": "Objects/Obstacle_0",
+      "effect": "bank_idle",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [],
+      "excludes_events": [
+        "INT-10"
+      ],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {}
+    },
+    {
+      "id": "ops_idle_1",
+      "map": "operations",
+      "host": "Objects/Obstacle_1",
+      "effect": "bank_idle",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [],
+      "excludes_events": [
+        "INT-10"
+      ],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {}
+    },
+    {
+      "id": "ops_idle_2",
+      "map": "operations",
+      "host": "Objects/Obstacle_2",
+      "effect": "bank_idle",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [],
+      "excludes_events": [
+        "INT-10"
+      ],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {}
+    },
+    {
+      "id": "ops_idle_3",
+      "map": "operations",
+      "host": "Objects/Obstacle_3",
+      "effect": "bank_idle",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [],
+      "excludes_events": [
+        "INT-13"
+      ],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {}
+    },
+    {
+      "id": "ops_fold",
+      "map": "operations",
+      "host": "Objects/Obstacle_0",
+      "effect": "bank_fold",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [
+        "INT-10"
+      ],
+      "excludes_events": [],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {
+        "crisis_prop_state": "astral"
+      }
+    },
+    {
+      "id": "ops_fractured",
+      "map": "operations",
+      "host": "Objects/Obstacle_1",
+      "effect": "bank_fractured",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [
+        "INT-10"
+      ],
+      "excludes_events": [],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {
+        "crisis_prop_state": "broken"
+      }
+    },
+    {
+      "id": "ops_condensate",
+      "map": "operations",
+      "host": "Objects/Obstacle_2",
+      "effect": "bank_wet",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [
+        "INT-10"
+      ],
+      "excludes_events": [],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {
+        "crisis_prop_state": "damp"
+      }
+    },
+    {
+      "id": "ops_receiver",
+      "map": "operations",
+      "host": "Objects/Obstacle_3",
+      "effect": "receiver_residue",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [
+        "INT-13"
+      ],
+      "excludes_events": [],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {
+        "crisis_prop_state": "memetic"
+      }
+    },
+    {
+      "id": "june_tea",
+      "map": "orientation",
+      "host": "Objects/JuneWorkstation",
+      "effect": "june_tea",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [],
+      "excludes_events": [],
+      "requires_flags": [
+        "darkReunited"
+      ],
+      "equals": {
+        "liminalChapter.debrief": true,
+        "returnSpine.dark_exit": true
+      },
+      "requires_meta": {}
+    },
+    {
+      "id": "alder_notice",
+      "map": "alder_town",
+      "host": "Objects/Point_alder-current-address",
+      "effect": "notice_weather",
+      "requires_observations": [
+        "meridian-alder-service-hold"
+      ],
+      "excludes_observations": [
+        "meridian-alder-service-restored"
+      ],
+      "requires_events": [],
+      "excludes_events": [],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {
+        "county_notice_state": "posted"
+      }
+    },
+    {
+      "id": "switchback_cabin",
+      "map": "switchback_village",
+      "host": "Objects/Obstacle_1",
+      "effect": "cabin_dew",
+      "requires_observations": [
+        "meridian-switchback-trial"
+      ],
+      "excludes_observations": [],
+      "requires_events": [],
+      "excludes_events": [],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {
+        "meridian_cabin_state": "substituted"
+      }
+    },
+    {
+      "id": "switchback_gauge",
+      "map": "switchback_village",
+      "host": "Objects/Point_chapter2-relay-rain_gauge",
+      "effect": "gauge_meniscus",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [],
+      "excludes_events": [],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {}
+    },
+    {
+      "id": "lab_monitor",
+      "map": "lab",
+      "host": "Objects/CrossDomainMonitoringConsole",
+      "effect": "monitor_independent",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [],
+      "excludes_events": [
+        "INT-01"
+      ],
+      "requires_flags": [],
+      "equals": {
+        "returnSpine.returned": true
+      },
+      "requires_meta": {}
+    },
+    {
+      "id": "archive_console",
+      "map": "astral_archive",
+      "host": "Objects/Point_archive-correlator",
+      "effect": "console_refraction",
+      "requires_observations": [],
+      "excludes_observations": [],
+      "requires_events": [],
+      "excludes_events": [],
+      "requires_flags": [],
+      "equals": {},
+      "requires_meta": {}
+    }
+  ]
+}

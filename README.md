@@ -1,3 +1,10 @@
+# AWEntities: IRREGULAR — 0.201 Alpha / LIVING OVERWORLD
+
+- Integrates the VESTIGIA authored transparent material-motion library: eleven textures, 264 frames and fourteen guarded placements based on the exact canonical physical fixtures. Original painterly surfaces, native progression, quests, saves, creature behavior, staff movement and authored transformations remain authoritative.
+- Operations instruments change with the actual committed incidents, independent monitors retain distinct traces, June's desk becomes warm after her genuine return, and the Astral instrument reflects its glass. The posted county notice, divergent Switchback cabin and independent water gauge retain the correct local physical state. No new fake power, dialogue, discoveries or new persistence.
+- The unplugged corridor CRT visibly responds only after the original observation; its glass darkens after the carrier is suppressed without changing its original cabinet or cord. The first clock investigation leaves the actual authored paper-card artwork beside the physical clock instead of a schematic mark.
+- Actual native and browser field qualification, normal-zoom before-and-after visual evidence, and recorded motion samples are included in the private release evidence. The county notice animation was refined after actual gameplay-scale testing revealed the supplied motion was almost invisible. Existing environmental and NPC systems remain in use; further richer character-led environmental direction and full human playthrough remain ongoing.
+
 # AWEntities: IRREGULAR — 0.200 Alpha / CONSEQUENTIA
 
 - Implements Sol's CONSEQUENTIA authored narrative realization: all 17 dramatic insertions, six native contextual conversations and 141 authored page variants, grounded in actual player decisions and previously committed observations. June's genuine rescue and future return record are retained. Meridian's requests and consequences are personal and accountable; the protagonists react distinctly to the physical events.

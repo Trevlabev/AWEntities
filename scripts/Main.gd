@@ -1131,6 +1131,9 @@ func load_map():
 	camera.reset_smoothing()
 	var local_loops=preload("res://scripts/CoherenceFieldLoops.gd").new()
 	world.add_child(local_loops);world.move_child(local_loops,objects.get_index()+1);local_loops.configure(world,state,reduced_scene_motion)
+	var vestigia_living=preload("res://scripts/VestigiaLivingOverworld.gd").new()
+	world.add_child(vestigia_living)
+	vestigia_living.configure(world,state,reduced_scene_motion)
 	refresh_hud();refresh_music();refresh_ambience()
 func field_camera_target(at:Vector2)->Vector2:
 	var extent=Vector2(float(state.map_data().width)*24,float(state.map_data().height)*24)
@@ -1932,6 +1935,8 @@ func refresh_field_objects():
 	AstralInstruments.project(world,state,reduced_scene_motion)
 	draw_astral_topology_field()
 	draw_dark_topology_field()
+	var vestigia_living=world.get_node_or_null("VestigiaLivingOverworld")
+	if vestigia_living:vestigia_living.refresh()
 func draw_dark_topology_field(animate:bool=false):
 	if not state.dark_expanded() or state.g.map not in ["dark_underpass","dark_signal_house","dark_platform"] or not is_instance_valid(world):return
 	var floor=world.get_node("FloorDetails");var d=state.g.darkTopology
@@ -5048,7 +5053,7 @@ func toggle_field_motion():
 	var trace=world.get_node_or_null("ReceiverTraceField") if is_instance_valid(world) else null
 	if trace:trace.reduced=reduced_scene_motion
 	if is_instance_valid(world):
-		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere","OutdoorWeather","LastCallField","SynthesisLightfield","VitalityField","CoherenceFieldLoops"]:
+		for visual in ["LivingAtmosphere","AstralArchitecture","RealmAtmosphere","OutdoorWeather","LastCallField","SynthesisLightfield","VitalityField","CoherenceFieldLoops","VestigiaLivingOverworld"]:
 			var node=world.get_node_or_null(visual)
 			if node:node.set_reduced(reduced_scene_motion)
 		var clock=world.get_node_or_null("Objects/ReceptionClockField")
