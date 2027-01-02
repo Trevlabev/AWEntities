@@ -5,6 +5,7 @@ const PhysicalUI=preload("res://scripts/RitualPhysicalUI.gd")
 signal operated(command:String)
 signal exit_requested
 const MODEL="res://assets/ritual-live/return-switch-live.glb"
+const RECONSTRUCTION="res://assets/ritual-live/tactility-return-switch-live.glb"
 const NAMES=["RIT_Ticket","RIT_Anchor","RIT_DialA","RIT_DialB","RIT_Seal","RIT_Observe","RIT_Ground","RIT_Shield","RIT_Stabilize"]
 const ACTIONS=["inscribe","anchor","attune","attune","seal","observe","ground","shield","stabilize"]
 const CAPTIONS=["June’s ticket / slide into reader","Retaining jaw / draw inward","Phase dial / align its witness mark","Return dial / align its witness mark","Return toggle / throw lever","Optical reading / press lens collar","Ground contact / press earth","Guard slide / engage","Reset / restore focus"]
@@ -33,6 +34,9 @@ var end_pos=Vector2.ZERO
 var dial_before=0.0
 var next_parts:Array[int]=[]
 var local_hint=""
+var tactility_model=false
+var reflection_parts:Array[Node3D]=[]
+var reflection_base:Array[Transform3D]=[]
 func configure(d:Dictionary,low:bool=false):
  details=d.duplicate(true);low_motion=low
 func _ready():
@@ -45,10 +49,24 @@ func _ready():
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#10181c")
  env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#9cb6c4");env.ambient_light_energy=.42
  world.environment=env;vp.add_child(world)
- rig=preload("res://scripts/LiveObjectMaterials.gd").load_model(MODEL)
+ rig=preload("res://scripts/LiveObjectMaterials.gd").load_model(RECONSTRUCTION)
+ if rig!=null:
+  tactility_model=true
+  for n in NAMES+["RIT_TicketSlot","Reflection","Reflection_001","Reflection_002"]:
+   if _tactility_child(n)==null:tactility_model=false;break
+  if not tactility_model:rig.free();rig=null
+ if rig==null:rig=preload("res://scripts/LiveObjectMaterials.gd").load_model(MODEL)
  if rig==null:_fault("The instrument model could not be opened.");return
  vp.add_child(rig)
- preload("res://scripts/LiveObjectMaterials.gd").apply(rig);PhysicalUI.place_stage(rig,vp)
+ if tactility_model:
+  # Original packed enamel, oak and paper textures are the artistic upgrade.
+  # Never let default autoplay mutate a native state-derived pose.
+  for a in rig.find_children("*","AnimationPlayer",true,false):a.stop()
+  for n in ["Reflection","Reflection_001","Reflection_002"]:
+   var pane=_tactility_child(n)
+   reflection_parts.append(pane);reflection_base.append(pane.transform)
+ else:preload("res://scripts/LiveObjectMaterials.gd").apply(rig)
+ PhysicalUI.place_stage(rig,vp)
  for n in NAMES:
   var part=rig.find_child(n,true,false) as Node3D
   if part==null:_fault("An instrument component is unavailable.");return
@@ -56,7 +74,12 @@ func _ready():
  slot=rig.find_child("RIT_TicketSlot",true,false) as Node3D
  if slot==null:_fault("The ticket reader is unavailable.");return
  cam=Camera3D.new();cam.name="RitualCamera";vp.add_child(cam)
- cam.projection=Camera3D.PROJECTION_ORTHOGONAL;cam.size=3.36;cam.position=Vector3(.85,7.7,3.15);cam.look_at(Vector3(0,.23,0),Vector3.UP);cam.current=true
+ cam.projection=Camera3D.PROJECTION_ORTHOGONAL
+ if tactility_model:
+  cam.size=maxf(3.08,6.92/maxf(1.0,size.x/size.y));cam.position=Vector3(0,9.4,4.25);cam.look_at(Vector3(0,.28,0),Vector3.UP)
+ else:
+  cam.size=3.36;cam.position=Vector3(.85,7.7,3.15);cam.look_at(Vector3(0,.23,0),Vector3.UP)
+ cam.current=true
  var key=DirectionalLight3D.new();key.name="ExaminationKey";vp.add_child(key);key.rotation_degrees=Vector3(-53,-38,0);key.light_energy=.85;key.light_color=Color("#fff0cc");key.shadow_enabled=preload("res://scripts/RitualPhysicalUI.gd").shadows()
  var fill=DirectionalLight3D.new();vp.add_child(fill);fill.rotation_degrees=Vector3(-30,135,0);fill.light_energy=.36;fill.light_color=Color("#a4cad1")
  var rim=DirectionalLight3D.new();vp.add_child(rim);rim.rotation_degrees=Vector3(-20,46,0);rim.light_energy=.27;rim.light_color=Color("#eac59a")
@@ -72,6 +95,12 @@ func _ready():
  if not next_parts.is_empty():focus_part=next_parts[0]
  _update_caption()
  call_deferred("grab_focus")
+func _tactility_child(n:String)->Node3D:
+ if not is_instance_valid(rig):return null
+ var found=rig.find_child(n,true,false) as Node3D
+ if found==null:found=rig.find_child(n.replace("_00",".00"),true,false) as Node3D
+ if found==null:found=rig.find_child(n.replace("_00","00"),true,false) as Node3D
+ return found
 func _fault(message:String):
  status=Label.new();status.text=message;status.add_theme_font_size_override("font_size",12);status.position=Vector2(12,60);add_child(status)
 func _recommend():
@@ -82,39 +111,46 @@ func _recommend():
  elif not f.has("seal"):next_parts=[4]
  else:next_parts=[]
 func instruction()->String:
- if next_parts==[0]:return "Slide June’s ticket into the reader. Match the address."
- if next_parts==[1]:return "Draw the retaining jaw closed to lock the lab as the origin."
- if next_parts==[2,3]:return "Turn BOTH dials until their needles meet the lit reference marks."
- if next_parts==[4]:return "Throw the return lever toward its highlighted stop."
+ if next_parts==[0]:return "Slide June’s 11:17 ticket into the reader; keep its destination visible."
+ if next_parts==[1]:return "Slide the LAB catch to secure this room as your origin." if tactility_model else "Draw the retaining jaw closed to lock the lab as the origin."
+ if next_parts==[2,3]:return "Turn both needles to their brass marks. Watch the glass come together."
+ if next_parts==[4]:return "The platform is aligned. Throw RETURN; the test lamp must stay dark."
  return "Keep the independent lamp off."
 func _update_caption():
  if not is_instance_valid(status):return
  var p=active if active>=0 else hovered if hovered>=0 else focus_part
  mouse_default_cursor_shape=Control.CURSOR_DRAG if active>=0 else Control.CURSOR_POINTING_HAND if hovered>=0 else Control.CURSOR_ARROW
  status.text=CAPTIONS[p] if p>=0 and p<CAPTIONS.size() else "Inspect the apparatus"
- if not local_hint.is_empty():status.text=local_hint
- elif active in [2,3]:status.text+="  /  "+str(roundi(dial_values[active-2]*100.0))+"%"
- elif active in [0,1,4,7]:status.text="RELEASE AT MARK  /  "+str(roundi(drag_value*100.0))+"%"
+ if tactility_model and active in [2,3] and not details.get("relations",[]).has("inscribe"):status.text="Which platform? Read the ticket first."
+ elif not local_hint.is_empty():status.text=local_hint
+ elif tactility_model and p==1:status.text="LAB catch / slide right to its stop"
+ elif active in [2,3]:
+  if tactility_model:status.text+=" / ALIGNED" if absf(dial_values[active-2]-TARGETS[active-2])<=.08 else " / turn toward the brass notch"
+  else:status.text+="  /  "+str(roundi(dial_values[active-2]*100.0))+"%"
+ elif active in [0,1,4,7]:
+  if tactility_model:status.text="At the physical stop — release" if drag_value>=.72 else CAPTIONS[active]
+  else:status.text="RELEASE AT MARK  /  "+str(roundi(drag_value*100.0))+"%"
  if is_instance_valid(witness):witness.queue_redraw()
 func _draw_witness():
  if not ready_model:return
  var c=Color("#f3d59a")
  for j in next_parts:
   var at=point_for(j)
-  witness.draw_arc(at,13,0,TAU,40,c,1.5,true)
+  if tactility_model and j==0:witness.draw_rect(PhysicalUI.hit_bounds(parts[j],cam,vp,size).grow(-3),c,false,1.3)
+  else:witness.draw_arc(at,13,0,TAU,40,c,1.5,true)
   if j in [2,3]:
    var t=dial_target_point(j)
    var aligned=absf(dial_values[j-2]-TARGETS[j-2])<=.08
    witness.draw_arc(t,6,0,TAU,32,Color("#a5e0c1") if aligned else c,2,true)
-   PhysicalUI.tag(witness,t+Vector2(0,8),"ALIGNED" if aligned else "MARK",Color("#a5e0c1") if aligned else c)
+   if not tactility_model:PhysicalUI.tag(witness,t+Vector2(0,8),"ALIGNED" if aligned else "MARK",Color("#a5e0c1") if aligned else c)
  var p=active if active>=0 else hovered if hovered>=0 else focus_part
  if p>=0:
   var at=point_for(p)
-  witness.draw_arc(at,10,0,TAU,32,Color("#f6e8c8"),1.3,true)
+  if not (tactility_model and p==0):witness.draw_arc(at,10,0,TAU,32,Color("#f6e8c8"),1.3,true)
   if p in [0,1,4,7]:
    var target=end_pos if active>=0 else _target(p,at)
    PhysicalUI.arrow(witness,start_pos if active>=0 else at,target,Color("#a5e0c1"))
-   if p==0:PhysicalUI.tag(witness,target+Vector2(0,9),"READER",Color("#a5e0c1"))
+   if p==0 and not tactility_model:PhysicalUI.tag(witness,target+Vector2(0,9),"READER",Color("#a5e0c1"))
 func screen_from_world(pos:Vector3)->Vector2:
  if not ready_model:return Vector2.ZERO
  return cam.unproject_position(pos)/Vector2(vp.size)*size
@@ -142,13 +178,25 @@ func _dial_pointer(p:int,pointer:Vector2)->float:
  if hit==null:return dial_values[p-2]
  var d:Vector3=hit-c
  if Vector2(d.x,d.z).length()<.035:return dial_values[p-2]
+ if tactility_model:
+  # The authored dial starts at twelve o'clock, rotates clockwise a full turn.
+  return fposmod(atan2(d.x,-d.z)/TAU,1.0)
  var a=atan2(-d.z,d.x)
  return clampf((a+deg_to_rad(135.0))/deg_to_rad(270.0),0,1)
 func dial_target_point(p:int)->Vector2:
+ if tactility_model:
+  var c=parts[p].global_position
+  var a=TAU*TARGETS[p-2]
+  return screen_from_world(c+Vector3(sin(a)*.376,-.021,-cos(a)*.376))
  var a=deg_to_rad(-135+270*TARGETS[p-2])
  var c=parts[p].global_position
  return screen_from_world(c+Vector3(cos(a)*.187,.075,-sin(a)*.187))
 func _target(p:int,origin:Vector2)->Vector2:
+ if tactility_model:
+  if p==0:return screen_from_world(parts[0].global_position+Vector3(0,.06,-.59))
+  if p==1:return screen_from_world(parts[1].global_position+Vector3(.52,.06,0))
+  if p==4:return screen_from_world(parts[4].global_position+Vector3(0,.055,-.43))
+  if p==7:return screen_from_world(parts[7].global_position+Vector3(.18,.06,0))
  if p==0:return screen_from_world(slot.global_position+Vector3(0,.06,0))
  if p==1:return origin+Vector2(32,0)
  if p==4:return origin+Vector2(0,-32)
@@ -160,14 +208,34 @@ func _pose(p:int,v:float):
  match p:
   0:
    var source=part.global_position
-   var to=slot.global_position+Vector3(0,.065,0)
+   var to=source+Vector3(0,0,-.59) if tactility_model else slot.global_position+Vector3(0,.065,0)
    part.global_position=source.lerp(to,v)
-  1:part.rotate_y(deg_to_rad(-65.0)*v)
-  2,3:part.rotate_y(deg_to_rad(270.0)*v)
-  4:part.rotate_x(.95*v)
+  1:
+   if tactility_model:part.translate(Vector3(.52*v,0,0))
+   else:part.rotate_y(deg_to_rad(-65.0)*v)
+  2,3:
+   part.rotate_y(-TAU*v if tactility_model else deg_to_rad(270.0)*v)
+   _update_reflections()
+  4:part.rotate_x(1.46*v if tactility_model else .95*v)
   7:part.translate(Vector3(.22*v,0,0))
   _:part.translate(Vector3(0,-.045*v,0))
  if is_instance_valid(vp):vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+func _update_reflections():
+ if not tactility_model or reflection_parts.size()!=3:return
+ # Display only, no gameplay facts are written. Each pane comes into relation
+ # as its own control approaches the actual native normalized target.
+ var left=clampf(1.0-absf(dial_values.x-TARGETS[0])*2.0,0.0,1.0)
+ var right=clampf(1.0-absf(dial_values.y-TARGETS[1])*2.0,0.0,1.0)
+ for i in range(3):reflection_parts[i].transform=reflection_base[i]
+ reflection_parts[0].translate(Vector3(.115*left,0,0))
+ reflection_parts[2].translate(Vector3(-.115*right,0,0))
+ var platform=_tactility_child("PlatformInReflection")
+ if platform!=null:
+  # The image becomes whole only at the physical target; its subject is
+  # the existing Dark Place platform, not an illuminated test lamp.
+  var aligned=details.get("relations",[]).has("inscribe") and absf(dial_values.x-TARGETS[0])<.0001 and absf(dial_values.y-TARGETS[1])<.0001
+  platform.visible=aligned
+  for pane in reflection_parts:pane.visible=not aligned
 func refresh_receipt(d:Dictionary):
  details=d.duplicate(true)
  committed=false;active=-1;hovered=-1;active_keyboard=false;drag_value=0.;dial_values=Vector2.ZERO;local_hint=""
@@ -183,6 +251,7 @@ func restore_committed():
  if facts.has("attune"):
   dial_values=Vector2(TARGETS[0],TARGETS[1]);_pose(2,dial_values.x);_pose(3,dial_values.y)
  if facts.has("seal"):_pose(4,1)
+ _update_reflections()
 func _is_done(p:int)->bool:
  return ACTIONS[p] in details.get("relations",[])
 func _begin(p:int,keyboard:bool=false,pointer:Vector2=Vector2.INF):
@@ -226,6 +295,10 @@ func _finish(pointer:Vector2,keyboard:bool=false):
    _update_caption()
   return
  if p in [0,1,4,7]:
+  if tactility_model and not keyboard and pointer.distance_to(start_pos)<5.0 and p in [1,4]:
+   # click performs a direct operation only on these distinct physical switches
+   # (ticket remains physical drag). No invisible UI answer buttons.
+   drag_value=1.0
   if drag_value>=.72:
    _pose(p,1.0);_commit(ACTIONS[p])
   else:_cancel()

@@ -38,6 +38,12 @@ var base_gain=-80.0
 var suspended=false
 var chorus_scale=Vector3.ONE
 var mask_origin=Vector3.ZERO
+var tactility_chorus=false
+var horn_nodes:Array[Node3D]=[]
+var horn_origins:Array[Transform3D]=[]
+var fader_offset=Vector3.ZERO
+var mask_transform=Transform3D.IDENTITY
+const RECONSTRUCTED_CHORUS="res://assets/ritual-live/tactility-chorus-live.glb"
 func configure(kind:String,reduce:bool=false):
  mode=kind;low_motion=reduce
 func _ready():
@@ -47,9 +53,19 @@ func _ready():
  vp=SubViewport.new();vp.name="MemeticPhysicalViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(300,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#17201f");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b5c6ba");env.ambient_light_energy=.55
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
- rig=MATERIALS.load_model("res://assets/ritual-live/dead-air-"+mode+"-live.glb")
+ if mode=="assembly":
+  rig=MATERIALS.load_model(RECONSTRUCTED_CHORUS)
+  if rig!=null:
+   tactility_chorus=true
+   for n in ["MA_Fader","MA_FaderL","MA_FaderR","MA_Play","MA_Record","MA_Chorus","MA_Witness","MA_Mask","Left","Right"]:
+    if rig.find_child(n,true,false)==null:tactility_chorus=false;break
+   if not tactility_chorus:rig.free();rig=null
+ if rig==null:rig=MATERIALS.load_model("res://assets/ritual-live/dead-air-"+mode+"-live.glb")
  if rig==null:_fault("This physical apparatus could not be opened.");return
- vp.add_child(rig);MATERIALS.apply(rig)
+ vp.add_child(rig)
+ if tactility_chorus:
+  for a in rig.find_children("*","AnimationPlayer",true,false):a.stop()
+ else:MATERIALS.apply(rig)
  var names:Array=[]
  match mode:
   "approach":names=["MA_Overlay","MA_Plate0","MA_Plate1","MA_Pin","MA_Dest0","MA_Dest1","MA_Record"];controls.assign(["MA_Overlay","MA_Pin","MA_Record"])
@@ -61,12 +77,21 @@ func _ready():
   if node==null:_fault("Missing physical component: "+name);return
   nodes[name]=node;origins[name]=node.transform
  camera=Camera3D.new();vp.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=2.94 if mode!="interior" else 3.15;camera.position=Vector3(.2,7.4,6.4);camera.look_at(Vector3(0,.39,0),Vector3.UP);camera.current=true
+ if tactility_chorus:
+  camera.size=maxf(3.4,7.15/maxf(1.0,size.x/size.y));camera.position=Vector3(0,10,3.9);camera.look_at(Vector3(0,.28,0),Vector3.UP)
  for s in [[Vector3(-52,-32,0),1.04,Color("#ffe2b7")],[Vector3(-32,132,0),.49,Color("#b0d5d7")],[Vector3(-20,45,0),.26,Color("#ccb58e")]]:
   var l=DirectionalLight3D.new();vp.add_child(l);l.rotation_degrees=s[0];l.light_energy=s[1];l.light_color=s[2]
  face=TextureRect.new();face.texture=vp.get_texture();face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;face.stretch_mode=TextureRect.STRETCH_SCALE;face.mouse_filter=Control.MOUSE_FILTER_IGNORE;face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(face)
  marker=Control.new();marker.mouse_filter=Control.MOUSE_FILTER_IGNORE;marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(marker);marker.draw.connect(_draw_marker)
  if mode=="assembly":
   chorus_scale=nodes.MA_Chorus.scale;mask_origin=nodes.MA_Mask.global_position
+  if tactility_chorus:
+   for name in ["Left","MA_Chorus","Right"]:
+    var n=rig.find_child(name,true,false) as Node3D
+    horn_nodes.append(n);horn_origins.append(n.transform)
+   fader_offset=nodes.MA_Fader.global_position-nodes.MA_FaderR.global_position
+   mask_transform=nodes.MA_Mask.transform
+   _set_gain(1.0)
  if mode=="threshold":
   for i in range(5):
    var m=CylinderMesh.new();m.top_radius=.045;m.bottom_radius=.045;m.radial_segments=12
@@ -151,7 +176,7 @@ func _readings():
     _readout(part_point("MA_Dest0"),"ROAD CONTINUES",false)
     _readout(part_point("MA_Dest1"),"ROADSIDE",false)
   "assembly":
-   _strip("SEPARATE WITNESS: ‘I WAS NOT THERE’",Vector2(9,11))
+   _strip("WITNESS MASKED BY CHORUS" if gain>.25 else "SEPARATE WITNESS: ‘I WAS NOT THERE’",Vector2(9,11))
    _readout(part_point("MA_Chorus"),"CHORUS %d%%"%roundi(gain*100),true)
    _readout(part_point("MA_Witness"),"WITNESS / FIXED",true)
    var y=size.y-12.0
@@ -193,9 +218,22 @@ func _cable():
   if d.length()>.001:seg.global_basis=Basis.looking_at(d.normalized(),Vector3.UP if absf(d.normalized().dot(Vector3.UP))<.97 else Vector3.RIGHT)*Basis(Vector3.RIGHT,PI*.5)
 func _set_gain(v:float):
  gain=clampf(v,0.,1.)
- nodes.MA_Fader.global_position=nodes.MA_FaderL.global_position.lerp(nodes.MA_FaderR.global_position,gain)
- var sc=chorus_scale;sc.z=maxf(.06,chorus_scale.z*gain);nodes.MA_Chorus.scale=sc
- nodes.MA_Mask.global_position=mask_origin+Vector3(0,-.34*(1.0-gain),0)
+ if tactility_chorus and absf(gain-.25)<.00001:gain=.25 # exact projected stop, not a forgiving wrong answer
+ nodes.MA_Fader.global_position=nodes.MA_FaderL.global_position.lerp(nodes.MA_FaderR.global_position,gain)+fader_offset
+ if tactility_chorus:
+  # Sample the original three authored horn scale tracks independently.
+  # The separate witness horn never changes, only the masking chorus.
+  for i in range(horn_nodes.size()):
+   var n=horn_nodes[i];n.transform=horn_origins[i];var sc=n.scale
+   sc.z*=lerpf(.81,1.0,gain);n.scale=sc
+  var progress=clampf((1.0-gain)/.75,0.0,1.0)
+  var mask=nodes.MA_Mask as Node3D
+  mask.transform=mask_transform
+  mask.translate(Vector3(0,0,-.17*progress));var msc=mask.scale;msc.z*=lerpf(1.0,.001,progress);mask.scale=msc
+  mask.visible=gain>.25
+ else:
+  var sc=chorus_scale;sc.z=maxf(.06,chorus_scale.z*gain);nodes.MA_Chorus.scale=sc
+  nodes.MA_Mask.global_position=mask_origin+Vector3(0,-.34*(1.0-gain),0)
  sync_audio();_redraw()
 func _membrane_response(index:int):
  if mode!="interior":return
@@ -207,7 +245,10 @@ func _membrane_response(index:int):
 func _begin(n:String,p:Vector2,by_key:bool):
  if n.is_empty() or locked or not _available(n):return
  focus=controls.find(n)
- if n=="MA_Record" and not can_confirm():_hint("First complete the physical experiment, then operate its record contact.");return
+ if n=="MA_Record" and not can_confirm():
+  if tactility_chorus:focus=controls.find("MA_Fader");_hint("Move the chorus slider, then release it.")
+  else:_hint("First complete the physical experiment, then operate its record contact.")
+  return
  active=n;keyboard=by_key;start=p;start_world=nodes[n].global_position;dragged=false;destination=maxi(0,selected);initial_gain=gain
  if n in ["MA_Record","MA_Play"]:nodes[n].position.y-=.05
  _redraw()
@@ -257,7 +298,7 @@ func _release(p:Vector2,by_key:bool):
   return
  if not dragged:_cancel();return
  if n=="MA_Fader":
-  reference_ready=true;active="";keyboard=false;focus=controls.find("MA_Record");ready_changed.emit(true);_hint("Separate witness is audible. Operate the physical record contact." if gain<=.25 else "The chorus masks the separate witness. Adjust the gain or test the record.");_redraw();return
+  reference_ready=true;active="";keyboard=false;focus=controls.find("MA_Record");ready_changed.emit(true);_hint("The witness is clear. Press RECORD." if gain<=.25 else "The chorus still masks the witness. Lower the slider.");_redraw();return
  if n=="MA_Overlay":
   if not by_key and p.distance_to(drop_point(0))>67:_cancel();return
   nodes[n].global_position=drop_world(0);aligned=true;active="";keyboard=false;focus=controls.find("MA_Pin");_hint("The scratches match. Compare both distances with Theo’s road survey, then place the pin.");_redraw();return
@@ -281,6 +322,11 @@ func _keyboard_move(delta:int):
   destination=0 if delta<0 else 1;nodes[active].global_position=drop_world(destination)+Vector3(0,.2,0)
  if mode=="threshold":_cable()
  _redraw()
+func recover_wrong(message:String):
+ # Native rejection already returned, without a save or receipt. Keep draft
+ # gain and mask rather than rebuilding or asking the player to start again.
+ locked=false;active="";keyboard=false;focus=0
+ _hint(message);grab_focus();_redraw()
 func _gui_input(e:InputEvent):
  if not ready_model or locked:return
  if e is InputEventMouseMotion:

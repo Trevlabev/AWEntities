@@ -29,6 +29,8 @@ var motion:Tween
 var trial_marks:Array=[]
 var reel_material:ShaderMaterial
 var ground_material:ShaderMaterial
+var audience_marks:Array=[]
+var audience_motion:Tween
 # Borrow the established black-mineral material of the interior, not a
 # generic overlay. The original woodland floor preserves the exact route.
 # Memetic resonance alters that material; the independent comparison settles
@@ -96,7 +98,7 @@ func add_material_pair(kind:String,start:Vector2,end:Vector2,w:float,index:int):
  var a=make_sprite(anchor,closed,Vector2.ZERO,w,"Dormant")
  var b=make_sprite(anchor,opened,Vector2.ZERO,w,"Manifested")
  # A single outward-facing witness deliberately differs from the collective.
- a.flip_h=index%2==1;b.flip_h=index%2==1 if kind=="archive-reel" else index==1
+ a.flip_h=index%2==1 if kind=="archive-reel" else index==1;b.flip_h=index%2==1 if kind=="archive-reel" else index==1
  b.visible=false
  var pieces=[]
  var base_piece:Sprite2D
@@ -233,6 +235,8 @@ func configure(world:Node2D,s,low_motion:bool):
  set_settled(settled)
  trial_marks=current_trial_marks()
  if not settled:apply_trial(false)
+ audience_marks=current_audience_marks()
+ if row.id=="assembly" and not settled:audience_settle()
  update_reels()
 func set_settled(on:bool):
  if ground_material!=null:ground_material.set_shader_parameter("settled",1.0 if on else 0.0)
@@ -283,9 +287,44 @@ func apply_trial(animate:bool):
     if animate and opened:
      if limb.position.distance_to(target)>1.0:motion.tween_property(limb,"position",target,.72)
     else:limb.position=target
+func current_audience_marks()->Array:
+ if row.get("id","")!="assembly":return []
+ return [state.g.observations.has("memetic_assembly_a"),state.g.observations.has("memetic_assembly_b")]
+func audience_settle():
+ for pair in material_pairs:
+  var chair=pair.closed as Sprite2D
+  var lone=int(pair.index)==1
+  chair.position=Vector2(3 if lone and audience_marks.size()==2 and audience_marks[0] else 0,0)
+  chair.rotation=.055 if lone and audience_marks.size()==2 and audience_marks[0] else 0.0
+func audience_observe(old:Array):
+ if is_instance_valid(audience_motion):audience_motion.kill()
+ audience_settle()
+ if reduced or settled or old.size()!=2:return
+ var one=not old[0] and audience_marks[0]
+ var chorus=not old[1] and audience_marks[1]
+ if not one and not chorus:return
+ audience_motion=create_tween().set_parallel(true)
+ for pair in material_pairs:
+  var chair=pair.closed as Sprite2D
+  var lone=int(pair.index)==1
+  if one and not chorus and not lone:continue
+  var final_position=chair.position;var final_rotation=chair.rotation
+  var delay=.22 if chorus and lone else 0.0
+  var offset=Vector2(5 if lone else 0,-2 if chorus else 0)
+  audience_motion.tween_property(chair,"position",final_position+offset,.17).set_delay(delay)
+  audience_motion.tween_property(chair,"rotation",final_rotation+(.10 if lone else -.08),.17).set_delay(delay)
+  audience_motion.tween_property(chair,"position",final_position,.36).set_delay(delay+.17)
+  audience_motion.tween_property(chair,"rotation",final_rotation,.36).set_delay(delay+.17)
+ audience_motion.chain().tween_callback(audience_settle)
 func refresh():
  if row.is_empty():return
  var now=Domain.completed(state.g,row)
+ if row.id=="assembly":
+  var newer=current_audience_marks()
+  if newer!=audience_marks:
+   var previous=audience_marks.duplicate();audience_marks=newer
+   if not now:audience_observe(previous)
+  if now and not settled and is_instance_valid(audience_motion):audience_motion.kill();audience_settle()
  var marks=current_trial_marks()
  if now==settled:
   if not now and marks!=trial_marks:

@@ -2955,7 +2955,10 @@ func show_closing_choice():
 			var r=state.resolve_closing(key)
 			if r.ok:
 				state.save_case()
-				if state.liminal_strict() and not state.g.liminalChapter.hook:show_pages(r.pages,func():handle(state.interact("return-radio" if state.causal_return() else "rhea-closing")))
+				if state.liminal_strict() and not state.g.liminalChapter.hook:
+					show_pages(r.pages,func():
+						if state.causal_return():show_live_tactility_radio()
+						else:handle(state.interact("rhea-closing")))
 				else:handle(r))
 		decorate_command(c,"dossier",BureauTheme.AMBER);layer.add_child(c);n+=1
 	layer.add_child(button("CONTINUE LATER",Vector2(24,241),Vector2(432,25),close_panel))
@@ -3031,7 +3034,8 @@ func show_recording_trial(r:Dictionary):
 	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.RED,31)
 	layer.add_child(label("ROOM 08 / CONTROLLED SIGNAL TEST",Vector2(14,10),Vector2(452,20),13,GOLD))
 	var tool=make_guest_receiver("receiver")
-	var prompt=label("The receiver is unplugged. Start the stopwatch to hold silence, or touch the microphone to speak a fixed reference phrase. Both preserve the scene.",Vector2(14,222),Vector2(452,30),9,PAPER);prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
+	var prompt=label("What does it play when you give it nothing? The plug is disconnected. Start the watch for ten seconds of silence or press the microphone to say TEST COMPLETE.",Vector2(14,222),Vector2(452,30),9,PAPER);prompt.name="ReceiverPrompt";prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(prompt)
+	tool.readout.connect(func(t):if is_instance_valid(prompt):prompt.text=t)
 	var leave=button("STEP BACK",Vector2(366,253),Vector2(100,22),close_panel);layer.add_child(leave)
 	tool.operated.connect(func(action):
 		if not is_instance_valid(layer) or layer.get_node_or_null("PhysicalGuestReceiver")!=tool:return
@@ -3063,8 +3067,16 @@ func update_recording_silence():
 	var tool=layer.get_node_or_null("PhysicalGuestReceiver")
 	if tool and not reduced_scene_motion:tool.set_silence_fraction(1.0-left/10.0)
 func commit_recording_stimulus(stimulus:String):
-	if state.start_recording_trial(stimulus):
-		state.save_case();close_panel();refresh_hud()
+	var before=state.g.duplicate(true)
+	if not state.start_recording_trial(stimulus):return
+	if not state.save_case():
+		state.g=before;close_panel();show_panel("OBSERVATION NOT SAVED","No test was filed. The unplugged receiver remains available.",[["RETURN",close_panel]]);return
+	var owner=layer
+	var tool=owner.get_node_or_null("PhysicalGuestReceiver") if is_instance_valid(owner) else null
+	if is_instance_valid(tool) and tool.tactility_receiver:
+		await tool.show_accepted_observation()
+	if is_instance_valid(owner) and layer==owner:close_panel();refresh_hud()
+
 func field_study_offer(id:String)->bool:
 	var d=state.field_phenomenon_details(id)
 	if d.is_empty():return false
@@ -3623,6 +3635,24 @@ func complete_home_arrival():
 		state.g=snapshot;show_panel("REUNION NOT SAVED","June is safe. Speak to her beside the desk to retry the reunion.",[["RETURN",close_panel]]);return
 	refresh_hud(false)
 	show_pages(reunion.pages,close_panel)
+func show_live_tactility_radio():
+	if not state.causal_return() or state.g.map!="motel" or not state.point_available("return-radio") or not state.nearby("return-radio") or state.direct_exposure_active() or state.g.battle!=null:close_panel();return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="TactilityReturnRadio"
+	bureau_surface(layer,Vector2(4,4),Vector2(472,280),BureauTheme.AMBER,31)
+	layer.add_child(label("TWELVE PINES / RETURN RADIO",Vector2(14,10),Vector2(452,20),13,GOLD))
+	var work=preload("res://scripts/LiveReturnRadio.gd").new();work.name="PhysicalReturnRadio";work.position=Vector2(9,33);work.size=Vector2(462,186);work.configure(reduced_scene_motion);layer.add_child(work)
+	if not work.ready_model:
+		close_panel();commit_tactility_radio();return
+	var clue=label("The needle moves between stations. Turn the receive knob to hear the transmission.",Vector2(14,222),Vector2(452,24),10,PAPER);clue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(clue)
+	work.operated.connect(func():if is_instance_valid(layer) and layer.get_node_or_null("PhysicalReturnRadio")==work:commit_tactility_radio())
+	work.exit_requested.connect(close_panel)
+	layer.add_child(button("STEP BACK",Vector2(366,253),Vector2(100,22),close_panel))
+func commit_tactility_radio():
+	var before=state.g.duplicate(true);var r=state.interact("return-radio")
+	if r.is_empty():close_panel();return
+	if not state.save_case():
+		state.g=before;show_panel("RADIO RECORD NOT SAVED","Nothing has been filed. You can retry the receiver.",[["RETURN",close_panel]]);return
+	handle(r)
 func show_liminal_radio_board(r:Dictionary):
 	refresh_field_objects()
 	var choices=[["OPEN CASE BOARD",func():show_case_theory(str(r.theory))]]
@@ -8160,6 +8190,8 @@ func stage_switchback_refuge(result:Dictionary):
 		if world==owner and is_instance_valid(actor):actor.position=authored_position
 		refresh_field_objects())
 func interact_world(point:String):
+	if point=="return-radio" and state.causal_return() and state.point_available(point) and state.nearby(point):
+		show_live_tactility_radio();return
 	if point in [State.SwitchbackRefuge.KIT_POINT,State.SwitchbackRefuge.PORCH_POINT]:
 		var opened_before=State.SwitchbackRefuge.opened(state.g)
 		var result=state.interact(point)
@@ -9073,10 +9105,14 @@ func show_memetic_intervention(offer:Dictionary,mode:String,feedback:String=""):
 	var tool=preload("res://scripts/LiveMemeticIntervention.gd").new()
 	tool.name="LiveMemeticIntervention";tool.configure(mode,reduced_scene_motion);tool.position=Vector2(10,42);tool.size=Vector2(460,185);layer.add_child(tool)
 	if mode=="assembly":tool.configure_audio(effects_volume_db,audio_suspended)
-	var instructions={"approach":"Slide the frame until the scratches match. Compare the sign distances to Theo’s road survey.","assembly":"Move the chorus fader so the separate witness can be read. Compare both meters; press RECORD.","threshold":"Move the probe between the two terminals. Which still reads with the main cutout open?","interior":"Move the transit pin. Watch which aperture reveals a usable platform."}
-	var hint=label(feedback if not feedback.is_empty() else instructions[mode],Vector2(14,229),Vector2(452,23),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	var instructions={"approach":"Slide the frame until the scratches match. Compare the sign distances to Theo’s road survey.","assembly":"Lower the chorus until the lone witness is clear. Press RECORD.","threshold":"Move the probe between the two terminals. Which still reads with the main cutout open?","interior":"Move the transit pin. Watch which aperture reveals a usable platform."}
+	var hint=label(feedback if not feedback.is_empty() else instructions[mode],Vector2(14,229),Vector2(452,24),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hint.max_lines_visible=2;layer.add_child(hint)
 	tool.cue_changed.connect(func(t):if is_instance_valid(hint):hint.text=t)
-	tool.operated.connect(func(action):commit_alder_case(id,action))
+	tool.operated.connect(func(action):
+		if mode=="assembly" and tool.tactility_chorus and action=="memetic_wrong":
+			var bad=state.chapter2_action(id,action)
+			if not bad.get("ok",false):tool.recover_wrong(str(bad.get("message","The witness is still masked.")));return
+		commit_alder_case(id,action))
 	tool.exit_requested.connect(close_panel)
 	layer.add_child(button("STEP BACK",Vector2(366,254),Vector2(100,22),close_panel))
 	call_deferred("focus_memetic_workbench",tool)

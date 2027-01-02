@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.202 Alpha / TACTILITY
+
+- Four original production reconstructions now use physically articulated 3D instruments: AI-0004 Return Switch, unplugged Room 08 CRT, motel return radio and the DEAD AIR independent-witness chorus.
+- Slide June's ticket and the LAB catch, rotate the brass witness-mark dials, reveal the canonical station in the glass, and throw RETURN without lighting the test lamp. The native relations remain authoritative; both valid orders, cancellation, old records and repeat visits are preserved.
+- The CRT accepts a ten-second silence test or an explicit TEST COMPLETE stimulus, never records a real microphone, and only manifests the waveform upon a successful saved response. The physical radio receives the original certification/choice/hook once per native progression.
+- Lower the three chorus horns to uncover the independent witness; wrong attempts remain adjustable and no evidence commits until the native transaction accepts it. The four original chairs respond to distinct observations and retain the native settled state.
+- All imported production meshes are offline-baked; old original assets remain valid fallbacks. Existing LUCIDITY, CONSEQUENTIA and VESTIGIA systems are retained. Browser and headless native qualification use earned saves, not a claim of complete human playthrough or physical target-device acceptance.
+
 # AWEntities: IRREGULAR — 0.201 Alpha / LIVING OVERWORLD
 
 - Integrates the VESTIGIA authored transparent material-motion library: eleven textures, 264 frames and fourteen guarded placements based on the exact canonical physical fixtures. Original painterly surfaces, native progression, quests, saves, creature behavior, staff movement and authored transformations remain authoritative.

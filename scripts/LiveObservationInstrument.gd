@@ -30,6 +30,12 @@ var lens_value=0.5
 var seen:Array=[]
 var elapsed=0.0
 var power_surfaces:Array=[]
+var tactility_receiver=false
+var trace_bars:Array[Node3D]=[]
+var trace_targets:Array[float]=[1.0,14.3089,16.1792,7.6085,1.9667,1.4693,7.2694,6.3716,6.5454,18.0171,18.112,6.1295,8.4217,10.7598,4.55,1.193,5.9303,13.632,12.4332,2.1537,15.6879,18.0195,8.6802,3.1452,3.8858,3.6156,4.412,6.4676,17.1119,17.4265,5.3152,10.4015,13.8944,7.2009,1.119,3.7007,10.5078]
+var last_clock_fraction=-1.0
+var trace_fraction=-1.0
+const RECONSTRUCTED_RECEIVER="res://assets/ritual-live/tactility-room08-live.glb"
 const LABELS={
  "badge":["Maren's credential • lift and carry","Independent tray record contact • press"],
  "observe":["Independent optical carriage • slide","Witness record contact • press","Reader power contact • disconnect"],
@@ -48,9 +54,25 @@ func _ready():
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#151a1a" if mode in ["panel","badge","observe"] else "#1b1817");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b9b7aa");env.ambient_light_energy=.55
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  var model_name="receiver" if mode in ["receiver","silence"] else "directorate"
- rig=preload("res://scripts/LiveObjectMaterials.gd").load_model("res://assets/ritual-live/"+model_name+"-observation-live.glb")
+ if model_name=="receiver":
+  rig=preload("res://scripts/LiveObjectMaterials.gd").load_model(RECONSTRUCTED_RECEIVER)
+  if rig!=null:
+   tactility_receiver=rig.find_child("TV_Stopwatch",true,false)!=null and rig.find_child("TV_Microphone",true,false)!=null and rig.find_child("TV_SecondHand",true,false)!=null
+   if tactility_receiver:
+    for i in range(trace_targets.size()):
+     var name="Trace" if i==0 else "Trace_%03d"%i
+     var bar=rig.find_child(name,true,false) as Node3D
+     if bar==null:tactility_receiver=false;break
+     trace_bars.append(bar)
+   if not tactility_receiver:trace_bars.clear();rig.free();rig=null
+ if rig==null:rig=preload("res://scripts/LiveObjectMaterials.gd").load_model("res://assets/ritual-live/"+model_name+"-observation-live.glb")
  if rig==null:_fault("The physical observation instrument could not be opened.");return
- vp.add_child(rig);preload("res://scripts/LiveObjectMaterials.gd").apply(rig)
+ vp.add_child(rig)
+ if tactility_receiver:
+  for a in rig.find_children("*","AnimationPlayer",true,false):a.stop()
+  for bar in trace_bars:bar.scale=Vector3.ONE
+  trace_fraction=0.0
+ else:preload("res://scripts/LiveObjectMaterials.gd").apply(rig)
  var names={"badge":["ORD_Card","ORD_Record"],"observe":["ORD_Lens","ORD_Record","ORD_Power"],"resolve":["ORD_Isolation","ORD_Power"],"panel":["ORD_Record","ORD_Power"],"receiver":["TV_Stopwatch","TV_Microphone"],"silence":["TV_Stopwatch","TV_Microphone"]}[mode]
  for n in names:
   var p=rig.find_child(n,true,false) as Node3D
@@ -82,7 +104,11 @@ func _ready():
      n.set_surface_override_material(i,live);power_surfaces.append([n,i,src,live])
   _reader_power(powered)
  camera=Camera3D.new();vp.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=3.95 if model_name=="directorate" else 3.70
- camera.position=Vector3(.40,7.4,6.6);camera.look_at(Vector3(0,.98 if model_name=="directorate" else .62,0),Vector3.UP);camera.current=true
+ if tactility_receiver:
+  camera.size=maxf(3.55,7.15/maxf(1.0,size.x/size.y));camera.position=Vector3(0,10,3.9);camera.look_at(Vector3(0,.28,0),Vector3.UP)
+ else:
+  camera.position=Vector3(.40,7.4,6.6);camera.look_at(Vector3(0,.98 if model_name=="directorate" else .62,0),Vector3.UP)
+ camera.current=true
  for spec in [[Vector3(-53,-32,0),1.0,Color("#ffe1b5")],[Vector3(-32,137,0),.48,Color("#a2c8d8")],[Vector3(-20,48,0),.30,Color("#e5b57c")]]:
   var l=DirectionalLight3D.new();vp.add_child(l);l.rotation_degrees=spec[0];l.light_energy=spec[1];l.light_color=spec[2]
  face=TextureRect.new();face.texture=vp.get_texture();face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;face.stretch_mode=TextureRect.STRETCH_SCALE;face.mouse_filter=Control.MOUSE_FILTER_IGNORE;face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(face)
@@ -108,6 +134,7 @@ func part_point(i:int)->Vector2:
   return _screen(p+Vector3(0,.25 if i==0 else .12 if i==1 else 0,.055 if i==2 else 0))
  if mode=="panel":return _screen(p+Vector3(0,.12 if i==0 else 0,.055 if i==1 else 0))
  if mode=="resolve":return _screen(p+Vector3(0,.045 if i==0 else 0,.14 if i==0 else .055))
+ if tactility_receiver:return _screen(p+Vector3(0,.12,0))
  if i==0:return _screen(p+Vector3(0,.10,0))
  return _screen(p+Vector3(0,.40,0))
 func target_point(i:int)->Vector2:
@@ -128,11 +155,16 @@ func _caption():
  caption.text=LABELS[mode][selection]
  if mode=="panel" and selection==1 and not enabled:caption.text+=" / LOCKED"
  if mode=="silence":caption.text="No voice. No power. An independent observation."
+ elif tactility_receiver and committed:caption.text="REFERENCE ACCEPTED / WATCH THE SCREEN"
  _redraw()
 func _nearest(p:Vector2)->int:
  var best=-1;var dist=INF
  for i in range(parts.size()):
   if mode=="panel" and i==0:continue
+  if tactility_receiver:
+   var score=preload("res://scripts/RitualPhysicalUI.gd").hit_score(parts[i],camera,vp,size,p,part_point(i))
+   if score<dist:best=i;dist=score
+   continue
   var d=p.distance_to(part_point(i))
   if d<dist and d<(42 if i==0 and mode in ["badge","observe","resolve"] else 27):best=i;dist=d
  return best
@@ -210,8 +242,28 @@ func _release(p:Vector2,k:bool):
   var tw=create_tween();tw.tween_interval(.22);tw.tween_callback(func():operated.emit(action))
 func set_silence_fraction(v:float):
  if mode!="silence" or not ready_model:return
+ if tactility_receiver and absf(v-last_clock_fraction)<1.0/120.0 and v<1.0:return
+ last_clock_fraction=v
  var hand=rig.find_child("TV_SecondHand",true,false) as Node3D
  if hand!=null:hand.rotation.y=-clampf(v,0,1)*TAU/6
+ _redraw()
+func show_accepted_observation():
+ # Called only after the existing native test is successfully persisted.
+ # Never write State or emit a second receipt from the trace.
+ if not tactility_receiver:return
+ committed=true
+ if low_motion:_trace_pose(1.0)
+ else:
+  for i in range(1,9):
+   if not is_inside_tree():return
+   _trace_pose(float(i)/8.0)
+   await get_tree().create_timer(.05).timeout
+ _caption()
+func _trace_pose(v:float):
+ if not tactility_receiver:return
+ trace_fraction=clampf(v,0,1)
+ for i in range(trace_bars.size()):
+  trace_bars[i].scale=Vector3(1,1,lerpf(1.0,trace_targets[i],trace_fraction))
  _redraw()
 func _gui_input(e:InputEvent):
  if not ready_model or committed:return
@@ -226,7 +278,12 @@ func _gui_input(e:InputEvent):
    var i=_nearest(e.position);if i>=0:selection=i;_caption()
   accept_event();return
  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
-  if e.pressed:grab_focus();_begin(_nearest(e.position),false)
+  if e.pressed:
+   grab_focus()
+   var hit=_nearest(e.position)
+   if hit<0 and tactility_receiver:
+    selection=0;_caption();readout.emit("Unplugged. Use the stopwatch or microphone, not the television knobs.")
+   else:_begin(hit,false)
   elif active>=0:_move(e.position);_release(e.position,false)
   accept_event();return
  if e is InputEventScreenTouch:
