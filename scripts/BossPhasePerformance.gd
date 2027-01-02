@@ -72,3 +72,43 @@ static func perform(layer:Control,view:TextureRect,new_art:Texture2D,kind:String
  if not is_instance_valid(view):return
  view.texture=new_art;view.modulate=Color.WHITE;view.scale=Vector2.ONE
  if is_instance_valid(root):root.queue_free()
+
+# Two production-specific vocal morphology transitions replace the generic
+# fragment scatter for this one creature. Native phase authority is untouched.
+static func morrow_sheet(phase:int)->Texture2D:
+ if phase not in [2,3]:return null
+ var path="res://assets/exemplar/morrowcall-"+("ensemble" if phase==2 else "consensus")+"-transition.png"
+ if FileAccess.file_exists(path):
+  var im=Image.new()
+  if im.load_png_from_buffer(FileAccess.get_file_as_bytes(path))==OK and im.get_size()==Vector2i(1536,1024):
+   return ImageTexture.create_from_image(im)
+ if ResourceLoader.exists(path,"Texture2D"):
+  var tex=load(path) as Texture2D
+  if tex!=null and tex.get_size()==Vector2(1536,1024):return tex
+ return null
+static func perform_morrowcall(layer:Control,view:TextureRect,new_art:Texture2D,phase:int,reduced:bool):
+ if not is_instance_valid(layer) or not is_instance_valid(view) or new_art==null:return
+ if reduced or view.texture==null:
+  view.texture=new_art;view.modulate=Color.WHITE;view.scale=Vector2.ONE;return
+ var sheet=morrow_sheet(phase)
+ if sheet==null:
+  await perform(layer,view,new_art,"morrowcall",false);return
+ var overlay=TextureRect.new();overlay.name="MorrowAnatomyTransition";overlay.position=view.position;overlay.size=view.size
+ overlay.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;overlay.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ overlay.mouse_filter=Control.MOUSE_FILTER_IGNORE;overlay.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+ var cell=AtlasTexture.new();cell.atlas=sheet;cell.region=Rect2(0,0,256,256);cell.filter_clip=true;overlay.texture=cell
+ layer.add_child(overlay);layer.move_child(overlay,mini(view.get_index()+1,layer.get_child_count()-1))
+ view.modulate.a=0.0;view.scale=Vector2.ONE
+ var motion=overlay.create_tween()
+ motion.tween_method(func(progress:float):
+  var index=clampi(floori(progress*24.0),0,23)
+  cell.region=Rect2((index%6)*256,floori(index/6.0)*256,256,256)
+  overlay.set_meta("morrow_transition_frame",index)
+  ,0.0,.999,1.84)
+ await motion.finished
+ if not is_instance_valid(view):return
+ view.texture=new_art;view.scale=Vector2.ONE;view.modulate=Color.WHITE
+ if is_instance_valid(overlay):
+  var settle=overlay.create_tween();settle.tween_property(overlay,"modulate:a",0.0,.18)
+  await settle.finished
+  if is_instance_valid(overlay):overlay.queue_free()

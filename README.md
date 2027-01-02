@@ -1,3 +1,10 @@
+# AWEntities: IRREGULAR — 0.204 Alpha / THE BODY OF A WARNING
+
+- Boss investigation now begins on the actual field map: Channel Zero, Phantaxis and Morrowcall focus the real encounter point and retain the existing peaceful, party preparation, retreat and battle choices. No encounter commits until its original authorized native action.
+- Morrowcall's canonical vocal idle now plays in the map at a larger grounded scale. Two authored body-shape transition atlases replace generic fragment scatter at the native Ensemble and Consensus transitions. The active battle stage gives the unique manifestation stronger visual proportion without changing collision, statistics, turn order or reveal films.
+- After an actual committed Morrowcall victory, the existing field manifestation collapses and the camera shows the actual warning terminal, then returns to the player. The original route choice and warning delivery remain mandatory native actions; no invented victory or copied save flags.
+- Existing 0.203 surface transit, three-domain crisis, narrative choices, all native progression and earlier presentation remain.
+
 # AWEntities: IRREGULAR — 0.203 Alpha / THE RAIN CAME HERE
 
 - June and Rhea share a genuine quiet moment after the Episode Zero credits, followed by the original observable crisis. Human witnesses are framed before the preserved primordial revelation. Native pending-event replay does not repeat the prelude.

@@ -220,6 +220,8 @@ var stick=Vector2i.ZERO
 var buffered_step=Vector2i.ZERO
 var field_transitioning=false
 var field_focus_actor:Node2D=null
+var boss_approach_camera:Dictionary={}
+var morrow_aftermath_stage=""
 var claiming_colleagues=false
 var claimed_colleague_species:Array=[]
 var muted=false
@@ -1033,6 +1035,7 @@ func build_hud():
 	projection_button=button("R1 · PROJECT" if controller_profile=="Steam Deck" else "V · PROJECT",Vector2(206,261),Vector2(91,23),projection_hud_pressed);projection_button.name="ProjectionButton";projection_button.hide();hud.add_child(projection_button)
 	coherence_button=button("Y · FIELD STUDY" if controller_profile=="Steam Deck" else "F · FIELD STUDY",Vector2(331,233),Vector2(142,22),show_coherence_field);coherence_button.name="SupplementalFieldStudy";coherence_button.tooltip_text="Optional observation or conversation; never required for the main case.";coherence_button.hide();hud.add_child(coherence_button)
 func load_map():
+	restore_boss_approach()
 	attachment_carry=false # Any uncommitted handling is reset when leaving / restoring.
 	scene_director=null
 	if is_instance_valid(world):remove_child(world);world.queue_free()
@@ -3263,11 +3266,11 @@ func handle(r:Dictionary):
 				var result=state.finish_last_call("keep");if result.get("ok",false):handle(result)],["LET IT GO QUIET",func():
 				var result=state.finish_last_call("erase");if result.get("ok",false):handle(result)],["NOT YET",close_panel]])
 		"carrierFieldOffer":
-			show_panel("CHANNEL ZERO / PREPARED INTERVENTION",str(r.message),[["ISOLATE SIGNAL",show_carrier_field],["FACE CARRIER",func():handle(state.start_carrier_combat())],["LEAVE",close_panel]],"liminal-carrier")
+			show_boss_approach("CHANNEL ZERO / PREPARED INTERVENTION",str(r.message),"benediction",[["ISOLATE SIGNAL",show_carrier_field],["FACE CARRIER",func():handle(state.start_carrier_combat())]])
 		"astralPuzzle":show_astral_puzzle(str(r.task))
 		"darkPuzzle":show_dark_puzzle(str(r.task))
 		"tribunalGuardianOffer":
-			show_panel("PHANTAXIS / THE UNSEEN ANGLE",str(r.message),[["STABILIZE REFLECTION",func():show_astral_puzzle("guardian")],["FACE PHANTAXIS",func():handle(state.start_tribunal_battle())],["LEAVE",close_panel]],"AWE-110-front")
+			show_boss_approach("PHANTAXIS / THE UNSEEN ANGLE",str(r.message),"tribunal-guardian",[["STABILIZE REFLECTION",func():show_astral_puzzle("guardian")],["FACE PHANTAXIS",func():handle(state.start_tribunal_battle())]])
 		"returnSwitch":show_return_switch(r)
 		"returnHeartExit":show_panel("THE HEART / THE DOOR HOME",r.message,[["CROSS HOME",func():commit_return_transition("heart")],["STAY HERE",close_panel]],"return-switch")
 		"returnDarkExit":show_panel("PLATFORM THREE / THE REAL EXIT",r.message,[["LET JUNE GO FIRST",func():show_pages(state.humanity_pages("A009"),func():commit_return_transition("dark"))],["WAIT",close_panel]],"dark-platform-exit-lamp")
@@ -4795,6 +4798,7 @@ func present_dialogue_page(p:Dictionary):
 		if not group.is_empty():actions.append(["SKIP SCENE",func():skip_humanity_scene(group)])
 		show_panel(p.speaker,p.text,actions,str(p.get("asset",portrait)))
 func close_panel(refresh_objects:bool=true):
+	restore_boss_approach()
 	if not post_return_quiet_cast.is_empty():restore_post_return_quiet()
 	var soundtrack_was_open=is_instance_valid(soundtrack_menu)
 	stop_soundtrack_preview()
@@ -6807,7 +6811,67 @@ func show_occupant_reveal():
 	assembly.tween_property(title,"modulate:a",1.0,.38)
 	assembly.parallel().tween_property(caption,"modulate:a",1.0,.47)
 	boss_reveal_timer=Timer.new();boss_reveal_timer.one_shot=true;boss_reveal_timer.wait_time=4.8;boss_reveal.add_child(boss_reveal_timer);boss_reveal_timer.timeout.connect(finish_boss_reveal);boss_reveal_timer.start();boss_reveal_timer.paused=audio_suspended
+# The live field is the opening shot. Use the actual admitted encounter
+# point, never an invented actor or duplicate cutout. No battle is committed
+# until one of the original native actions is selected.
+func restore_boss_approach():
+	if boss_approach_camera.is_empty():return
+	var prior=boss_approach_camera;boss_approach_camera={}
+	for name in ["camera_tween","actor_tween"]:
+		var tw=prior.get(name)
+		if tw is Tween and tw.is_valid():tw.kill()
+	var actor=prior.get("actor")
+	if is_instance_valid(actor) and prior.has("texture"):
+		actor.texture=prior.texture;actor.offset=prior.offset;actor.scale=prior.scale;actor.region_enabled=prior.region_enabled
+	if prior.get("world")!=world:return
+	if is_instance_valid(camera):
+		camera.zoom=prior.zoom;camera.position=prior.position
+	if is_instance_valid(hud):hud.visible=prior.hud
+func show_boss_approach(title:String,body:String,point_id:String,choices:Array,speaker:String="FIELD OBSERVATION"):
+	if state.g.battle!=null or not running:return
+	restore_boss_approach()
+	modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;new_layer();layer.name="BossApproach"
+	var actor:Sprite2D=world.get_node_or_null("Objects/Point_"+point_id) as Sprite2D if is_instance_valid(world) else null
+	if is_instance_valid(actor) and actor.visible and is_instance_valid(camera) and is_instance_valid(player):
+		boss_approach_camera={"world":world,"zoom":camera.zoom,"position":camera.position,"hud":hud.visible if is_instance_valid(hud) else true}
+		if not reduced_scene_motion and DisplayServer.get_name()!="headless":
+			if is_instance_valid(hud):hud.hide()
+			var focus=player.position.lerp(actor.position,.62)+Vector2(0,25)
+			var tw=create_tween().set_parallel(true);boss_approach_camera.camera_tween=tw
+			tw.tween_property(camera,"zoom",camera.zoom*1.20,.46).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			tw.tween_property(camera,"position",field_camera_target(focus),.46).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			if point_id=="chapter2-relay-morrowcall" and actor.texture!=null:
+				# Reuse the canonical vocal idle animation at its real map scale;
+				# keep the original foot anchor instead of bouncing the sprite.
+				var original:Texture2D=actor.texture;var old_scale=actor.scale;var old_offset=actor.offset
+				boss_approach_camera.merge({"actor":actor,"texture":original,"scale":old_scale,"offset":old_offset,"region_enabled":actor.region_enabled},true)
+				var visual=preload("res://scripts/MorrowcallVisual.gd").new()
+				var idle=actor.create_tween().set_loops();boss_approach_camera.actor_tween=idle
+				idle.tween_method(func(t:float):
+					if is_instance_valid(actor) and not audio_suspended and not reduced_scene_motion:
+						var frame=visual.frame(1,"idle",t,false)
+						if frame!=null:
+							var ratio=float(original.get_height())/maxf(1.0,float(frame.get_height()))
+							actor.texture=frame;actor.region_enabled=false;actor.scale=old_scale*ratio;actor.offset=old_offset/ratio
+					,0.0,.999,1.0)
+	var panel_top=163.0
+	rect(layer,Vector2(0,panel_top),Vector2(480,125),Color("#14222cf5"));rect(layer,Vector2(0,panel_top),Vector2(480,2),GOLD)
+	var heading=label(title,Vector2(10,168),Vector2(460,18),13,GOLD);heading.name="BossApproachHeading";layer.add_child(heading)
+	var lead_text="NO PARTNER ASSIGNED"
+	if not state.g.party.is_empty():
+		var lead=state.g.party[0]
+		lead_text=data_name(str(lead.id)).to_upper()+"  •  "+str(int(lead.hp))+"/"+str(int(lead.maxHp))+" HP  •  "+str(state.g.party.size())+" IN PARTY"
+	var lead_line=label(speaker+"   /   "+lead_text,Vector2(10,187),Vector2(460,13),9,Color("#b6d2be"));lead_line.name="BossApproachReadiness";layer.add_child(lead_line)
+	var sc=ScrollContainer.new();sc.position=Vector2(10,201);sc.size=Vector2(460,35);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;sc.focus_mode=Control.FOCUS_ALL;layer.add_child(sc)
+	var message=Label.new();message.text=body;message.custom_minimum_size.x=443;message.add_theme_font_size_override("font_size",10);message.add_theme_color_override("font_color",PAPER);message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(message)
+	var opts=choices.duplicate();opts.append(["CHECK PARTY",func():show_party()]);opts.append(["LEAVE",close_panel])
+	for i in range(opts.size()):
+		var caption=str(opts[i][0]);var action:Callable=opts[i][1]
+		var cmd=button(caption,Vector2(10+(i%2)*233,237+floori(i/2.0)*24),Vector2(226,22),func():
+			restore_boss_approach();action.call())
+		cmd.name="BossApproachChoice_"+str(i);cmd.set_meta("preferred_focus",caption=="CHECK PARTY");cmd.add_theme_font_size_override("font_size",10);cmd.accessibility_name=caption;layer.add_child(cmd)
 func show_committed_battle():
+	restore_boss_approach()
 	var b=state.g.battle
 	if b==null or is_instance_valid(boss_reveal):return
 	incarnation_spawn_pending=int(b.turn)==0
@@ -6923,7 +6987,11 @@ func build_battle():
 	enemy_view=image(battle_layer,boss_phase_texture(b),Vector2(242,68) if named_boss else Vector2(260,66),Vector2(236,105) if named_boss else Vector2(214,102))
 	if b.kind=="boss" and e.id=="AWE-064":enemy_view.set_meta("CarrierVariant",true)
 	enemy_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(7,67),Vector2(218,105))
+	# Keep the real boss's lower contact line, give its expanding vocal
+	# silhouette more stage height, and retain readable telemetry above it.
+	if b.kind=="morrowcall":
+		enemy_view.position=Vector2(233,53);enemy_view.size=Vector2(242,123)
+	ally_view=image(battle_layer,battle_actor_texture(p.id+"-back"),Vector2(12,79) if b.kind=="morrowcall" else Vector2(7,67),Vector2(204,92) if b.kind=="morrowcall" else Vector2(218,105))
 	ally_view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	# Reserve the real status rows rather than covering the heads of tall
 	# creatures. The bottom contact line stays fixed, and unaffected battles
@@ -7006,9 +7074,13 @@ func build_battle():
 		tele={"cue":boss_cue}
 	if not tele.is_empty():
 		forecast.tooltip_text=str(tele.cue);forecast.accessibility_name=forecast.text+" / "+str(tele.cue)
-		rect(battle_layer,Vector2(170,72),Vector2(140,34),Color("#14202aee"))
-		rect(battle_layer,Vector2(170,72),Vector2(140,1),Color("#b99762"))
-		var guidance=label(str(tele.cue),Vector2(174,74),Vector2(132,30),9,Color("#f2dfb5"));guidance.name="BossTacticalCue";guidance.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;guidance.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;guidance.tooltip_text=guidance.text;guidance.accessibility_name=guidance.text;battle_layer.add_child(guidance)
+		# The wider Consensus silhouette occupies the right edge of the
+		# old tactical cue. Keep the guidance in the actual gap between actors.
+		var cue_left=165.0 if b.kind=="morrowcall" else 170.0
+		var cue_width=130.0 if b.kind=="morrowcall" else 140.0
+		rect(battle_layer,Vector2(cue_left,72),Vector2(cue_width,34),Color("#14202aee"))
+		rect(battle_layer,Vector2(cue_left,72),Vector2(cue_width,1),Color("#b99762"))
+		var guidance=label(str(tele.cue),Vector2(cue_left+4,74),Vector2(cue_width-8,30),9,Color("#f2dfb5"));guidance.name="BossTacticalCue";guidance.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;guidance.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;guidance.tooltip_text=guidance.text;guidance.accessibility_name=guidance.text;battle_layer.add_child(guidance)
 	if b.kind=="rival" and tele.is_empty():
 		var lesson=state.evaluation_guidance()
 		if not lesson.is_empty():
@@ -7749,7 +7821,9 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 						var dissolve=after.create_tween();dissolve.tween_property(after,"modulate:a",1.0,.75)
 						await dissolve.finished
 						field_view.texture=next_art;after.queue_free()
-			await PhasePerformance.perform(battle_layer,enemy_view,boss_phase_texture(committed),str(committed.kind),reduced_scene_motion)
+			if committed.kind=="morrowcall":
+				await PhasePerformance.perform_morrowcall(battle_layer,enemy_view,boss_phase_texture(committed),int(committed.phase),reduced_scene_motion)
+			else:await PhasePerformance.perform(battle_layer,enemy_view,boss_phase_texture(committed),str(committed.kind),reduced_scene_motion)
 			configure_creature_pose(enemy_view,str(committed.enemy.id))
 			if committed.kind=="morrowcall":
 				enemy_view.set_meta("MorrowPhase",int(committed.phase));refresh_music()
@@ -7826,6 +7900,62 @@ func present_phantaxis_withdrawal():
 	await motion.finished
 	if is_instance_valid(departing):departing.queue_free()
 	busy=false;modal=false
+# Native victory has already been committed: quiet the actual field
+# manifestation and then frame the actual newly available warning terminal.
+# This presentation never runs on reload, retreat or a lost encounter.
+func present_morrowcall_aftermath():
+	if state.g.map!="relay_gorge" or state.g.deadAirChapter.relay.phase!="resolved" or state.g.battle!=null or not is_instance_valid(world):return
+	if reduced_scene_motion or DisplayServer.get_name()=="headless":return
+	var owner=world
+	var actor=owner.get_node_or_null("Objects/Point_chapter2-relay-morrowcall") as Sprite2D
+	var route=owner.get_node_or_null("Objects/Point_chapter2-relay-route") as Sprite2D
+	if not is_instance_valid(actor) or actor.texture==null or not is_instance_valid(route) or not route.visible or not is_instance_valid(camera):return
+	var prior_zoom=camera.zoom;var prior_position=camera.position
+	var hud_was=hud.visible if is_instance_valid(hud) else true
+	var art=actor.texture;var art_scale=actor.scale;var art_offset=actor.offset;var art_region=actor.region_enabled;var art_modulate=actor.modulate
+	busy=true;modal=true;queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+	if is_instance_valid(hud):hud.hide()
+	var hidden=[]
+	for n in owner.get_node("Objects").get_children():
+		if n is Label and n.has_meta("portal_label") and n.visible:n.hide();hidden.append(n)
+	var visual=preload("res://scripts/MorrowcallVisual.gd").new()
+	actor.show()
+	morrow_aftermath_stage="collapse"
+	var focus=create_tween().set_parallel(true)
+	focus.tween_property(camera,"zoom",prior_zoom*1.16,.50).set_trans(Tween.TRANS_SINE)
+	focus.tween_property(camera,"position",field_camera_target(actor.position+Vector2(0,5)),.50).set_trans(Tween.TRANS_SINE)
+	await focus.finished
+	if owner!=world or not is_instance_valid(actor):morrow_aftermath_stage="";busy=false;modal=false;return
+	var fall=actor.create_tween()
+	fall.tween_method(func(t:float):
+		if not is_instance_valid(actor):return
+		var frame=visual.frame(3,"collapse",t,false)
+		if frame!=null:
+			var ratio=float(art.get_height())/maxf(1.0,float(frame.get_height()))
+			actor.texture=frame;actor.region_enabled=false;actor.scale=art_scale*ratio;actor.offset=art_offset/ratio
+		actor.modulate.a=art_modulate.a*(1.0-smoothstep(.55,1.0,t))
+		,0.0,.999,1.15)
+	await fall.finished
+	if owner!=world or not is_instance_valid(actor):morrow_aftermath_stage="";busy=false;modal=false;return
+	actor.hide();actor.texture=art;actor.scale=art_scale;actor.offset=art_offset;actor.region_enabled=art_region;actor.modulate=art_modulate
+	morrow_aftermath_stage="warning_terminal"
+	var pan=create_tween().set_parallel(true)
+	pan.tween_property(camera,"position",field_camera_target(route.position-Vector2(0,8)),.86).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pan.tween_property(camera,"zoom",prior_zoom*1.10,.86).set_trans(Tween.TRANS_SINE)
+	await pan.finished
+	await get_tree().create_timer(.72).timeout
+	if owner!=world:morrow_aftermath_stage="";busy=false;modal=false;return
+	var back=create_tween().set_parallel(true)
+	back.tween_property(camera,"position",prior_position,.56).set_trans(Tween.TRANS_SINE)
+	back.tween_property(camera,"zoom",prior_zoom,.56).set_trans(Tween.TRANS_SINE)
+	await back.finished
+	if owner==world:
+		camera.zoom=prior_zoom;camera.position=prior_position
+		for n in hidden:
+			if is_instance_valid(n):n.show()
+		if is_instance_valid(hud):hud.visible=hud_was
+		project_chapter2(owner.get_node("Objects"))
+	morrow_aftermath_stage="";busy=false;modal=false
 func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 	clear(battle_layer);battle_layer=null;battle_controls=null;kinesis_motion.reset();morrow_visual.reset();modal=false;if shown_map!=state.g.map:load_map()
 	# Show the committed field outcome immediately, even behind the result sheet.
@@ -7839,6 +7969,8 @@ func finish_battle(result:Dictionary={},enemy_id:String="",kind:String=""):
 	if enemy_id=="AWE-110" and state.g.liminalChapter.guardian!=null and state.g.map=="astral_tribunal":
 		await present_phantaxis_withdrawal()
 	set_partner();refresh_music();refresh_ambience()
+	if enemy_id==State.Morrow.ID and result.get("won",false):
+		await present_morrowcall_aftermath()
 	var title="THE HOME RELEASED" if enemy_id==State.Occupant.ID and result.get("won",false) else "THE CONSENSUS BROKEN" if enemy_id==State.Morrow.ID and result.get("won",false) else "ANGLE STABILIZED" if result.get("guardian_stabilized",false) else "VOICE RELEASED" if result.get("last_call_release",false) else "CALIBRATION COMPLETE" if result.get("training_calibrated",false) else "FIELD PRACTICE COMPLETE" if not str(result.get("trainer_trial_completed","")).is_empty() else "EVALUATION COMPLETE" if result.get("evaluation_completed",false) else "CARRIER SEPARATED" if result.get("evidence_resolution",false) else "RESONANCE ESTABLISHED" if result.get("bound",false) else "INCIDENT RESOLVED" if result.get("won",false) else "FIELD RECOVERY" if result.get("lost",false) else "WITHDRAWAL" if kind=="retreat" else "PROCEDURE"
 	if result.get("bound",false) and not enemy_id.is_empty():show_containment_report(enemy_id,result)
 	else:
@@ -9241,6 +9373,8 @@ func show_live_field_evidence(offer:Dictionary,kind:String,feedback:String=""):
 	call_deferred("focus_memetic_workbench",tool)
 func show_alder_case(offer:Dictionary,feedback:String=""):
 	if offer.is_empty():close_panel();return
+	if str(offer.id)=="chapter2-relay-morrowcall" and offer.get("options",[]).any(func(o):return str(o[1])=="relay_battle"):
+		show_boss_approach("MORROWCALL / THE LAST CALLER",str(offer.message) if feedback.is_empty() else feedback,"chapter2-relay-morrowcall",[["APPROACH THE MANIFESTATION",func():commit_alder_case("chapter2-relay-morrowcall","relay_battle")]],"VALE / COMMS");return
 	if str(offer.id)=="chapter2-relay-route" and offer.get("options",[]).any(func(o):return str(o[1])=="relay_preserve"):
 		show_relay_warning_workbench(offer);return
 	if str(offer.id)=="alder-theo" and offer.get("options",[]).any(func(o):return str(o[1])=="compare"):
@@ -9930,6 +10064,10 @@ func project_chapter2(objects:Node2D,projected:Variant=null):
 				var mic=texture("vox-microphone")
 				n.texture=mic;n.scale=Vector2.ONE*minf(float(p.get("width",42))/mic.get_width(),float(p.get("height",42))/mic.get_height());n.offset=Vector2(0,-mic.get_height()*.5)
 			n.visible=p.id in ids
+			if p.id=="chapter2-relay-morrowcall" and n.visible and not n.has_meta("morrow_field_scale"):
+				# A unique manifestation has a larger grounded silhouette than
+				# the recruit's partner. Collision and canonical field point remain.
+				n.scale*=1.65;n.set_meta("morrow_field_scale",true)
 			if p.id in ["chapter2-lena","chapter2-compare"] and n!=field_focus_actor:
 				n.position=foot(Vector2i(p.x,p.y))
 			if p.id=="chapter2-meridian-case" and n.visible:project_meridian_field_case(n,false)
@@ -9954,6 +10092,7 @@ func project_chapter2(objects:Node2D,projected:Variant=null):
 			var archived={"chapter2-lena":c.consent,"chapter2-programme":c.records.has("programme"),"chapter2-maintenance":c.records.has("maintenance"),"chapter2-copy":c.records.has("copy"),"chapter2-compare":c.phase!="collecting","chapter2-marker":c.marker,"chapter2-isolate":c.isolated,"chapter2-check":c.independent,"chapter2-tone":c.tone,"chapter2-custody":c.phase=="closed"}
 			mark.visible=p.id in ids and not archived.get(p.id,false)
 			if p.id=="alder-guardian" and n!=null and n.texture!=null:mark.position=n.position-Vector2(0,n.texture.get_height()*n.scale.y+7)
+			if p.id=="chapter2-relay-morrowcall" and n!=null and n.texture!=null:mark.position=n.position-Vector2(0,n.texture.get_height()*n.scale.y+7)
 
 func next_chapter_scene(which:String):
 	if not state.next_chapter_available(which):close_panel();return
