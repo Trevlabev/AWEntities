@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.194 Alpha / LOCAL WITNESSES
+
+- Nine original regional creatures now have anatomy-specific battle and roaming motion instead of a shared bob, with original artwork, actual committed actions, reduced-motion support, and prior authored multiframe animation retained.
+- Seventy-two original physical Foley clips give six previously quiet species distinctive event sounds. Existing user-authored music and vocal libraries are additive and unchanged.
+- Alder Basin's village gets two original illustrated residents, Nell Avery and Jonah Price, plus six native, stage-aware daily walking routines, physically inspectable postal and store evidence, an optional independent delivery comparison, and three searchable institutional archive records.
+- The optional comparison provides a small one-time native requisition reward and contextual callbacks to Theo, Elsie, Vale and Lena's DEAD AIR investigation. The mandatory path and native save authorities remain intact.
+- Completed Village Center guidance no longer directs the player back to a resolved case. Existing artwork and the approved trailer are preserved.
+
 # AWEntities: IRREGULAR — 0.193 Alpha / FIELD RESONANCE
 
 - Twelve existing Alder Basin and DEAD AIR entities now have distinct local behavior, encounter tactics, actual technique effects and counterplay, without new species or changed binding eligibility. Weather wards, threshold anchoring, stage reversal, marked-target follow-ups and a vocalist's repeated-technique response draw from each species' established moves. Existing suspended encounters retain their original rules.

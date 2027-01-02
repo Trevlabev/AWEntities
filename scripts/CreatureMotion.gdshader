@@ -8,13 +8,106 @@ uniform float appendage_start = 0.6;
 uniform float phase = 0.0;
 uniform float drive = 0.0; // 0 idle, positive anticipation/strike, negative recoil
 uniform float facing = 1.0;
+// Canonical regional sprites use artist-measured source-UV joint regions,
+// independent of cropped battle/field rectangles and screen-facing flips.
+uniform int regional_style = 0;
+uniform bool regional_back = false;
+uniform bool regional_enabled = true;
+uniform int regional_mode = 0; // idle/strike/recoil/focus/guard/bind/victory/collapse/travel
+float zone(vec2 p,vec2 center,vec2 limits){
+ return 1.0-smoothstep(0.55,1.0,length((p-center)/limits));
+}
+vec2 rotation(vec2 p,float angle){
+ float c=cos(angle),s=sin(angle);
+ return vec2(c*p.x-s*p.y,s*p.x+c*p.y);
+}
+// Inverse sampling of a hinged part; the taper remains inside that same
+// material and prevents stretching of the unweighted central silhouette.
+vec2 hinge(vec2 p,vec2 joint,vec2 center,vec2 limits,float angle){
+ return mix(p,joint+rotation(p-joint,-angle),zone(p,center,limits));
+}
+vec2 regional_pose(vec2 uv){
+ // Keyling's tail and facial aperture mirror between independently drawn
+ // views. The texture is never mirrored, only its anatomical coordinates.
+ vec2 p=vec2(regional_back?1.0-uv.x:uv.x,uv.y);
+ vec2 a=p;
+ float power=max(0.0,drive);
+ float recoil=max(0.0,-drive);
+ float b=sin(phase*2.2);
+ float guard=regional_mode==4?power:0.0;
+ float strike=regional_mode==1?power:0.0;
+ float focus=regional_mode==3||regional_mode==5?power:0.0;
+ float victory=regional_mode==6?power:0.0;
+ float collapse=regional_mode==7?power:0.0;
+ float travel=regional_mode==8?1.0:0.0;
+ float walk=sin(phase*9.0);
+ if(regional_style==1||regional_style==2){
+  // Umbrellit/Rainward: separately hinged front and shoulder umbrella
+  // ribs close around a guard. The face remains stable beneath the canopy.
+  float y=regional_style==1?.48:.27;
+  float crest=regional_style==1?.33:.09;
+  a=hinge(a,vec2(.50,y),vec2(.27,y+.02),vec2(.24,.24),-.055*b-(guard*.23+collapse*.12)+strike*.12);
+  a=hinge(a,vec2(.56,y+.04),vec2(.76,y+.07),vec2(.25,.30),.045*sin(phase*2.0+.7)+guard*.23+collapse*.12-strike*.12);
+  a=hinge(a,vec2(.47,y+.07),vec2(.47,crest+.01),vec2(.23,.18),.055*sin(phase*2.7+.9)+focus*.12+victory*.08-recoil*.13);
+  // Alternating paws have their own opposing step phase. Contact is fixed
+  // while standing, not lifted by the shared silhouette.
+  a=hinge(a,vec2(.32,.75),vec2(.30,.88),vec2(.15,.17),(travel*.16*walk+strike*.08)*(1.0-guard));
+  a=hinge(a,vec2(.69,.74),vec2(.71,.88),vec2(.15,.17),(-travel*.16*walk-strike*.08)*(1.0-guard));
+ }else if(regional_style==3||regional_style==4){
+  // Keyling/Locksmith: the brass winding tail turns at its real articulated
+  // root; the key bit remains one contiguous metal piece with no rubber
+  // stretching. The face plate and two visible claw joints have separate arcs.
+  // Rigid key teeth and shaft: the mask has full weight distally and
+  // tapers only at the basal hinge, rather than distorting the bit itself.
+  vec2 tail_joint=vec2(.73,.67);
+  float key_weight=smoothstep(.61,.74,p.x)*(1.0-smoothstep(.56,.75,p.y));
+  float key_angle=.033*sin(phase*2.1+.8)-strike*.19-guard*.12-focus*.14+recoil*.08+victory*.08;
+  a=mix(a,tail_joint+rotation(a-tail_joint,-key_angle),key_weight);
+  a=hinge(a,vec2(.31,.58),vec2(.26,.43),vec2(.23,.23),-.035*b-strike*.12+recoil*.09);
+  a=hinge(a,vec2(.32,.77),vec2(.23,.90),vec2(.21,.15),travel*.23*walk-strike*.15+guard*.09);
+  a=hinge(a,vec2(.63,.76),vec2(.70,.89),vec2(.22,.15),-travel*.20*walk+strike*.20-guard*.10);
+  if(regional_style==4){a=hinge(a,vec2(.30,.23),vec2(.24,.105),vec2(.23,.16),.095*sin(phase*2.5)+focus*.20+victory*.12);}
+ }else if(regional_style==5){
+  // Pagelet: the leading curled paper crest, real right page and forward
+  // foot move independently, retaining the painted lines and glowing face.
+  a=hinge(a,vec2(.50,.59),vec2(.53,.36),vec2(.25,.27),.085*sin(phase*2.9)-strike*.23+guard*.18+focus*.12);
+  a=hinge(a,vec2(.57,.69),vec2(.80,.75),vec2(.24,.23),.095*sin(phase*3.0+1.3)+strike*.27-guard*.21+victory*.12);
+  a=hinge(a,vec2(.29,.80),vec2(.21,.86),vec2(.17,.14),travel*.26*walk-strike*.12);
+ }else if(regional_style==6){
+  // Redactor: jaw and both fibrous shoulder membranes open in different
+  // directions, then recoil from the active strike. Feet remain distinct.
+  a=hinge(a,vec2(.39,.30),vec2(.29,.20),vec2(.23,.21),-.07*b-strike*.23+guard*.15+recoil*.14);
+  a=hinge(a,vec2(.47,.42),vec2(.32,.41),vec2(.22,.25),.07*sin(phase*2.8+.4)+strike*.20-guard*.15);
+  a=hinge(a,vec2(.57,.50),vec2(.74,.47),vec2(.23,.31),.07*sin(phase*2.5+1.7)+strike*.23-guard*.23);
+  a=hinge(a,vec2(.27,.74),vec2(.22,.87),vec2(.12,.17),travel*.19*walk+strike*.12);
+  a=hinge(a,vec2(.70,.72),vec2(.75,.86),vec2(.14,.19),-travel*.20*walk-strike*.13);
+ }else if(regional_style==7||regional_style==8){
+  // Knurl/Möbiform: the central architectural surround is stone, not
+  // flexible cloth. Only the curved inner ribbon and distinct legs articulate.
+  float cy=regional_style==7?.57:.42;
+  a=hinge(a,vec2(.55,cy+.02),vec2(.69,cy+.02),vec2(.23,.20),.035*b+strike*.12-guard*.10+focus*.09-recoil*.08);
+  a=hinge(a,vec2(.34,.78),vec2(.25,.91),vec2(.17,.13),travel*.17*walk-strike*.10+recoil*.10);
+  a=hinge(a,vec2(.68,.77),vec2(.76,.91),vec2(.16,.13),-travel*.17*walk+strike*.09-recoil*.10);
+ }else if(regional_style==9){
+  // The Applause: independent resonant chambers unfold from an axial stem.
+  // The separate upper/lower lobes alternate rather than scaling the body.
+  a=hinge(a,vec2(.46,.35),vec2(.28,.30),vec2(.22,.26),-.075*sin(phase*2.3)-strike*.22+guard*.16-focus*.12);
+  a=hinge(a,vec2(.54,.35),vec2(.72,.30),vec2(.22,.26),.075*sin(phase*2.3+.9)+strike*.22-guard*.16+focus*.12);
+  a=hinge(a,vec2(.47,.55),vec2(.26,.65),vec2(.22,.24),-.068*sin(phase*2.3+1.8)-strike*.26+guard*.15-collapse*.14);
+  a=hinge(a,vec2(.54,.55),vec2(.74,.65),vec2(.22,.24),.068*sin(phase*2.3+2.7)+strike*.26-guard*.15+collapse*.14);
+  a=hinge(a,vec2(.50,.22),vec2(.51,.10),vec2(.16,.15),.06*sin(phase*3.0)+focus*.16+victory*.12);
+ }
+ return vec2(regional_back?1.0-a.x:a.x,a.y);
+}
 varying vec4 tint;
 void vertex(){tint=COLOR;}
 void fragment(){
 	vec2 p=(UV-uv_rect.xy)/max(uv_rect.zw,vec2(0.0001));
 	vec2 q=p;
 	float edge=smoothstep(0.0,0.055,p.x)*smoothstep(0.0,0.055,1.0-p.x)*smoothstep(0.0,0.045,p.y)*smoothstep(0.0,0.045,1.0-p.y);
-	if(family==1){
+	if(regional_style>0){
+  if(regional_enabled){q=(regional_pose(UV)-uv_rect.xy)/max(uv_rect.zw,vec2(0.0001));}
+ }else if(family==1){
 		// Art: upper mask and horn silhouette remain stable while the draped
 		// cloth and tail curl, with left/right asymmetrical lag.
 		float cloth=smoothstep(appendage_start,0.92,p.y);

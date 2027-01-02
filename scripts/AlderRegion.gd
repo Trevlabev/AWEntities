@@ -56,6 +56,7 @@ static func offer(g:Dictionary,id:String)->Dictionary:
 static func objective(g:Dictionary)->String:
  var o=g.observations
  if g.map=="alder_square":
+  if g.alderBasin.phase=="closed":return "Visit the village, return to Orchard Lane, or head back to the Directorate."
   if not o.has("alder_square_report"):return "Inspect the county’s two dispatch maps beside the post office."
   if not o.has("alder_square_commit"):return "Speak to Theo about the physical address discrepancy."
   return "Follow Orchard Lane to Elsie Hudson."
@@ -69,6 +70,7 @@ static func guide(state)->Array:
  var g=state.g;var o=g.observations
  var ids=[];var dest=""
  if g.map=="alder_square":
+  if g.alderBasin.phase=="closed":return []
   if not o.has("alder_square_report"):ids=["alder-square-report"]
   elif not o.has("alder_square_commit"):ids=["alder-square-theo"]
   else:dest="alder_town"

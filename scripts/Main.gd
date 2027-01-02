@@ -51,6 +51,8 @@ var incarnation_spawn_pending=false
 const CoherencePresentation=preload("res://scripts/CoherencePresentation.gd")
 var coherence_presentation=CoherencePresentation.new()
 # Individual semantic appendage-start coordinates in each alpha-bounded source.
+# Source-UV morphology-directed animation for canonical regional forms.
+const REGIONAL_ARTICULATION={"AWE-067":1,"AWE-068":2,"AWE-069":3,"AWE-070":4,"AWE-089":5,"AWE-090":6,"AWE-091":7,"AWE-092":8,"AWE-130":9}
 const ENTITY_MOTION_PROFILES={
 	"AWE-001":[1,.42],"AWE-002":[1,.37],"AWE-003":[1,.33],
 	"AWE-004":[2,.68],"AWE-005":[2,.52],"AWE-006":[2,.48],
@@ -347,9 +349,13 @@ func clear(node):
 const EvidenceProps=preload("res://scripts/EvidenceProps.gd")
 const LabInstruments=preload("res://scripts/LabInstruments.gd")
 const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
+const AlderLifeField=preload("res://scripts/AlderLifeField.gd")
 const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
 var clean_vox_microphone:AtlasTexture
 func texture(key:String)->Texture2D:
+	if key in ["map-nell","map-jonah"]:
+		var local_actor=State.AlderLife.role_texture(key.trim_prefix("map-"))
+		if local_actor!=null:return local_actor
 	# The supplied sheet includes the edge of another prop at x=351.
 	# Crop the authored microphone instance, preserving its original master.
 	if key=="vox-microphone":
@@ -1274,8 +1280,11 @@ func refresh_habitat(objects:Node):
 	actor.position=foot(Vector2i(point.x,point.y));actor.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var used=actor.texture.get_image().get_used_rect()
 	if used.size.x<=0 or used.size.y<=0:actor.queue_free();return
-	actor.region_enabled=true;actor.region_rect=Rect2(used);actor.region_filter_clip_enabled=true
-	actor.scale=Vector2.ONE*minf(38.0/used.size.x,34.0/used.size.y);actor.offset=Vector2(0,-used.size.y/2.0)
+	var crop=used.grow(13).intersection(Rect2i(Vector2i.ZERO,Vector2i(actor.texture.get_size()))) if REGIONAL_ARTICULATION.has(str(point.entity)) else used
+	actor.region_enabled=true;actor.region_rect=Rect2(crop);actor.region_filter_clip_enabled=true
+	actor.scale=Vector2.ONE*minf(38.0/used.size.x,34.0/used.size.y)
+	# Added transparent margin never shifts a creature's native rooted foot.
+	actor.offset=Vector2(float(crop.size.x)*.5-(float(used.position.x-crop.position.x)+float(used.size.x)*.5),float(crop.size.y)*.5-float(used.end.y-crop.position.y))
 	actor.set_meta("point",point);objects.add_child(actor);configure_creature_pose(actor,str(point.entity))
 	idle_field.append({"node":actor,"offset":actor.offset,"phase":float(actor.position.x)*.023})
 	# Small neutral field tag distinguishes a free encounter from a quest goal.
@@ -1497,6 +1506,7 @@ func refresh_field_objects():
 	EpisodeConclusion.project(objects,state)
 	project_ordinary_hours(objects,points)
 	project_alder_basin(objects,points)
+	if state.g.map in State.AlderLife.MAPS:AlderLifeField.project(self,objects,points,reduced_scene_motion)
 	project_chapter2(objects,points)
 	var domain=objects.get_node_or_null("MemeticDomainField")
 	if domain:domain.refresh()
@@ -2057,6 +2067,8 @@ func play_action_effect(key:String,quiet:bool=false):
 	var path="res://assets/sfx/"+key+".wav"
 	if not ResourceLoader.exists(path):return
 	action_audio.stream=load(path);action_audio.volume_db=effects_volume_db-(14.0 if quiet else 5.0);action_audio.play();action_audio.stream_paused=audio_suspended
+const RegionalFoley=preload("res://scripts/RegionalFoley.gd")
+var regional_foley=RegionalFoley.new()
 # VOX: short user-source vocal derivatives layered independently of soundtrack
 # and existing impact/charge/binding effects. No gameplay state mutation.
 func play_entity_voice(id:String,event:String)->bool:
@@ -2064,21 +2076,28 @@ func play_entity_voice(id:String,event:String)->bool:
 	if event not in ["encounter","physical","special","signature","guard","impact_light","impact_heavy","bind_reject","bind_success","observe","victory","defeat"]:return false
 	var path="res://assets/sfx/vox/"+id+"-"+event+".ogg"
 	var authored_vox=id in ["AWE-082","AWE-099","AWE-100","AWE-089","AWE-090","AWE-130"] and ResourceLoader.exists(path)
+	var synthetic=false
+	var clip:AudioStream
 	if not authored_vox:
-		# ACOUSTICA source-derived voices; exact specimen identifiers only.
+		# ACOUSTICA source-derived voices remain preferred. Original physical
+		# Foley is a fallback only for the six otherwise non-vocal regional IDs.
 		var category="recognition" if event in ["encounter","observe"] else "attack" if event in ["physical","special","signature"] else ""
-		if category.is_empty():return false
 		path="res://assets/sfx/acoustica-specimens/"+id+"-"+category+".ogg"
-		if not ResourceLoader.exists(path):return false
-	if entity_voice.playing and entity_voice.stream!=null and entity_voice.stream.resource_path==path:return false
-	var clip=load(path) as AudioStreamOggVorbis
+		if not category.is_empty() and ResourceLoader.exists(path):clip=load(path) as AudioStreamOggVorbis
+		elif regional_foley.supports(id,event):
+			synthetic=true
+			if entity_voice.playing and entity_voice.get_meta("specimen","")==id and entity_voice.get_meta("event","")==event:return false
+			clip=regional_foley.stream(id,event)
+		else:return false
+	else:clip=load(path) as AudioStreamOggVorbis
+	if not synthetic and entity_voice.playing and entity_voice.stream!=null and entity_voice.stream.resource_path==path:return false
 	if clip==null:return false
-	entity_voice.set_meta("pad_db",3.0 if authored_vox else 9.0)
+	entity_voice.set_meta("pad_db",3.0 if authored_vox else 8.0 if synthetic else 9.0)
 	entity_voice.stream=clip;entity_voice.volume_db=effects_volume_db-float(entity_voice.get_meta("pad_db"));entity_voice.play();entity_voice.stream_paused=audio_suspended
 	entity_voice.set_meta("specimen",id);entity_voice.set_meta("event",event)
 	return true
 func voice_technique_event(name:String)->String:
-	if name in ["Mimetic Pulse","Borrowed Syllable","Dissonant Resolution","Late Arrival","Unfinished Sentence","Caption Trace","Delete the Caption","Standing Ovation"]:return "signature"
+	if name in ["Mimetic Pulse","Borrowed Syllable","Dissonant Resolution","Late Arrival","Unfinished Sentence","Caption Trace","Delete the Caption","Standing Ovation","Rain Boundary","Fracture Seal","Hinge Snap","Permission Cut","Lock the Relation","Inside Out","No Outside","Fault in Logic"]:return "signature"
 	var move=state.data.moves.get(name,{})
 	if name=="Guard" or move.get("effect","")=="guard" or name=="Harmonic Shelter":return "guard"
 	return "physical" if move.get("kind","")=="physical" else "special" if int(move.get("power",0))>0 else ""
@@ -2263,6 +2282,8 @@ func _process(delta):
 	poll_media_admission(delta)
 	update_recording_silence()
 	world_time+=delta
+	if running and is_instance_valid(world) and state.g.map in State.AlderLife.MAPS:
+		AlderLifeField.animate(world.get_node("Objects"),delta,reduced_scene_motion)
 	if running and is_instance_valid(world) and (state.g.map in ["reception","lab","operations"]):
 		DirectorateStaff.animate(world.get_node("Objects"),state,world_time,reduced_scene_motion)
 		if state.g.map=="reception":tick_maren_workstation()
@@ -2316,7 +2337,7 @@ func _process(delta):
 				# Explicitly weightless families keep their floating silhouette.
 				# Physical specimens stand on their foot anchors.
 				amplitude=1.1 if species in ["AWE-001","AWE-002","AWE-003","AWE-007","AWE-008","AWE-009"] else .25
-				if not point.get("roaming",false) and not point.get("habitat",false):amplitude=0.0
+				if REGIONAL_ARTICULATION.has(species) or (not point.get("roaming",false) and not point.get("habitat",false)):amplitude=0.0
 				if FieldPerformance.supports(species) and species!="AWE-023":
 					var distance=n.position.distance_to(player.position) if is_instance_valid(player) else 999.0
 					var prior=float(n.get_meta("performance_rearm",0.0))
@@ -2410,12 +2431,13 @@ func _process(delta):
 func advance_idle_patrol(delta:float):
 	if not is_instance_valid(world) or field_transitioning or audio_suspended:return
 	idle_patrol_clock+=delta
-	if state.g.map in ["reception","lab","operations"]:
+	if state.g.map in ["reception","lab","operations"]+State.AlderLife.MAPS:
 		staff_patrol_clock+=delta
 		if staff_patrol_clock>=.62:
 			staff_patrol_clock=0.0;staff_patrol_tick+=1
 			if state.patrol_staff_idle(staff_patrol_tick):
-				DirectorateStaff.project(world.get_node("Objects"),state,reduced_scene_motion)
+				if state.g.map in State.AlderLife.MAPS:AlderLifeField.project(self,world.get_node("Objects"),state.field_points(),reduced_scene_motion)
+				else:DirectorateStaff.project(world.get_node("Objects"),state,reduced_scene_motion)
 				refresh_hud(false)
 	if idle_patrol_unsaved:
 		idle_patrol_save_age+=delta
@@ -2874,7 +2896,10 @@ func show_field_reading(id:String,feedback:String=""):
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,34)
 	layer.add_child(label("FIELD OBSERVATION  /  "+("RECORD ESTABLISHED" if d.recorded else "NEW LOCAL OBSERVATION" if d.get("regional",false) and state.g.research.get(d.entity,{}).get("seen",false) else "UNCLASSIFIED PHENOMENON"),Vector2(20,17),Vector2(440,21),13,GOLD))
 	var art=image(layer,battle_actor_texture(d.entity+"-front"),Vector2(24,45),Vector2(145,135));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	if not feedback.is_empty():FieldPerformance.panel_display(art,str(d.entity),reduced_scene_motion or audio_suspended,kinesis_motion)
+	if not feedback.is_empty():
+		if REGIONAL_ARTICULATION.has(str(d.entity)) and not reduced_scene_motion and not audio_suspended:
+			regional_inspection_gesture(art,str(d.entity))
+		else:FieldPerformance.panel_display(art,str(d.entity),reduced_scene_motion or audio_suspended,kinesis_motion)
 	var phenomenon=load("res://scripts/EncounterFieldVisual.gd").new();phenomenon.configure_reading(str(d.entity),str(d.visual),bool(d.recorded),reduced_scene_motion);layer.add_child(phenomenon)
 	var partner_art=image(layer,battle_actor_texture(str(state.g.party[int(d.partner_index)].id)+"-front"),Vector2(38,163),Vector2(80,60));partner_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(label("FIELD PARTNER",Vector2(28,226),Vector2(138,17),9,BureauTheme.STABLE))
@@ -4153,6 +4178,7 @@ func dialogue_profile(role:String)->Dictionary:
 	if role=="recruit":return state.recruit_appearance()
 	return {}
 func speaker_portrait(role:String,expression:String="neutral")->Texture2D:
+	if role in ["nell","jonah"]:return AlderLifeField.portrait(role)
 	var profile=dialogue_profile(role)
 	if RecruitAppearance.valid(profile):return RecruitAppearance.portrait_texture(profile)
 	if (expression in ["concern","relieved","focused","skeptical"] or (role=="soren" and expression=="resolved")) and not (role=="rao" and expression=="relieved"):
@@ -4533,7 +4559,7 @@ func present_dialogue_page(p:Dictionary):
 	var role=dialogue_role(p)
 	if role=="recruit" and str(p.get("speaker","")).to_upper()=="RECRUIT" and not str(state.g.get("name","")).is_empty():p.speaker=state.g.name
 	var portrait="map-"+role
-	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png"):portrait=""
+	if not ResourceLoader.exists("res://assets/sprites/"+portrait+".png") and role not in ["nell","jonah"]:portrait=""
 	var face=dialogue_performance_face(p,role)
 	if role=="entity" and state.data.entities.has(str(p.get("entity_id",""))):
 		var entity_id=str(p.entity_id)
@@ -5904,7 +5930,7 @@ func shared_battle_crop(id:String,side:String,original:Texture2D)->Rect2i:
 		for stage in ["alert","action"]:
 			var p="res://assets/sprites/action/"+id+"-"+side+"-"+stage+".png"
 			if ResourceLoader.exists(p):region=region.merge((load(p) as Texture2D).get_image().get_used_rect())
-		battle_sprite_regions[key]=region.grow(7).intersection(Rect2i(Vector2i.ZERO,Vector2i(original.get_size())))
+		battle_sprite_regions[key]=region.grow(19 if REGIONAL_ARTICULATION.has(id) else 7).intersection(Rect2i(Vector2i.ZERO,Vector2i(original.get_size())))
 	return battle_sprite_regions[key]
 func inverse_flame_pose(id:String,side:String,pose:String)->Texture2D:
 	# Preserve the common optical crop across poses, independently of residency.
@@ -5925,7 +5951,7 @@ func battle_actor_texture(key:String)->Texture2D:
 	if not battle_sprite_regions.has(key):
 		var used=atlas.get_image().get_used_rect()
 		if used.size.x<=0 or used.size.y<=0:return atlas
-		battle_sprite_regions[key]=used.grow(9).intersection(Rect2i(Vector2i.ZERO,Vector2i(atlas.get_size())))
+		battle_sprite_regions[key]=used.grow(21 if REGIONAL_ARTICULATION.has(key.left(7)) else 9).intersection(Rect2i(Vector2i.ZERO,Vector2i(atlas.get_size())))
 	var view=AtlasTexture.new();view.atlas=atlas;view.region=battle_sprite_regions[key];view.filter_clip=true
 	return retain_battle_art(key,view)
 func carrier_texture(pose:String)->Texture2D:
@@ -5953,6 +5979,7 @@ func configure_creature_pose(node,id:String):
 	node.set_meta("CreatureArtId",id)
 	# Cache by actual source region, never by cached presentation state.
 	var profile=ENTITY_MOTION_PROFILES.get(id,[])
+	if profile.is_empty() and REGIONAL_ARTICULATION.has(id):profile=[0,.6]
 	if profile.is_empty():
 		node.material=null
 		if node.has_meta("CreaturePoseKey"):node.remove_meta("CreaturePoseKey")
@@ -5971,10 +5998,18 @@ func configure_creature_pose(node,id:String):
 	mat.set_shader_parameter("uv_rect",Vector4(region.position.x/source_size.x,region.position.y/source_size.y,region.size.x/source_size.x,region.size.y/source_size.y))
 	mat.set_shader_parameter("family",profile[0]);mat.set_shader_parameter("appendage_start",profile[1])
 	mat.set_shader_parameter("phase",world_time);mat.set_shader_parameter("drive",0.0)
+	mat.set_shader_parameter("regional_style",int(REGIONAL_ARTICULATION.get(id,0)))
+	mat.set_shader_parameter("regional_back","-back" in source_path)
+	mat.set_shader_parameter("regional_enabled",not reduced_scene_motion)
+	mat.set_shader_parameter("regional_mode",0)
 	node.material=mat;node.set_meta("CreaturePoseKey",key)
 func set_creature_phase(node,phase:float):
 	if node.material is ShaderMaterial and node.material.shader==CreatureMotionShader:
 		node.material.set_shader_parameter("phase",phase)
+		if int(node.material.get_shader_parameter("regional_style"))>0:
+			node.material.set_shader_parameter("regional_enabled",not reduced_scene_motion)
+			if node is Sprite2D:
+				node.material.set_shader_parameter("regional_mode",8 if bool(node.get_meta("RoamingMotion",false)) or (node==partner and walk_active) else 0)
 func set_creature_drive(node,drive:float,direction:float):
 	if node.material is ShaderMaterial and node.material.shader==CreatureMotionShader:
 		node.material.set_shader_parameter("drive",drive);node.material.set_shader_parameter("facing",direction)
@@ -5999,12 +6034,12 @@ func animate_creature_idle(view:TextureRect,phase:float,charge:bool):
 	if set_kinesis_frame(view,"charge" if charge and not reduced_scene_motion else "idle",phase):
 		view.scale=Vector2.ONE;return
 	if reduced_scene_motion:
-		view.scale=Vector2.ONE;set_creature_drive(view,0.0,1.0);return
+		view.scale=Vector2.ONE;set_creature_phase(view,0.0);set_creature_drive(view,0.0,1.0);return
 	set_creature_phase(view,phase)
 	set_creature_drive(view,.42 if charge else 0.0,-1.0 if view==enemy_view else 1.0)
 	# The silhouette shifts very slightly, while the actual anatomy does the
 	# expressive work. Anchor contact and telemetry remain stable.
-	view.scale=Vector2.ONE*(1.0+sin(phase*2.0)*.009)
+	view.scale=Vector2.ONE if REGIONAL_ARTICULATION.has(str(view.get_meta("CreatureArtId",""))) else Vector2.ONE*(1.0+sin(phase*2.0)*.009)
 # The state machine has already committed the action. These original illustrated
 # poses are only presentation; they never modify HP, status, or roll outcomes.
 func select_battle_pose(view:TextureRect,pose:String)->bool:
@@ -6054,9 +6089,55 @@ func kinesis_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:
 		view.position=home
 		if kind!="collapse":set_kinesis_frame(view,"idle",0.0)
 	return true
+func regional_inspection_gesture(view:TextureRect,id:String):
+	configure_creature_pose(view,id)
+	if not view.material is ShaderMaterial:return
+	view.material.set_shader_parameter("regional_mode",5)
+	var t=view.create_tween()
+	t.tween_method(func(v:float):
+		if is_instance_valid(view):
+			set_creature_phase(view,v*2.0);set_creature_drive(view,sin(PI*v),1.0)
+		,0.0,1.0,.85)
+	t.tween_callback(func():
+		if is_instance_valid(view):
+			set_creature_drive(view,0.0,1.0)
+			view.material.set_shader_parameter("regional_mode",0))
+func regional_actor_gesture(view:TextureRect,kind:String,direction:float)->bool:
+	var id=str(view.get_meta("CreatureArtId",""))
+	if not REGIONAL_ARTICULATION.has(id) or not (view.material is ShaderMaterial):return false
+	var index=int({"strike":1,"recoil":2,"focus":3,"guard":4,"bind_reaction":5,"victory":6,"collapse":7}.get(kind,0))
+	if index==0:return false
+	var home=view.position;var original=view.texture
+	var has_pose=false
+	# Preserve the authored architectural anticipation/action plates on the
+	# correct creature. Other species articulate their own canonical drawing.
+	if kind=="strike" and id in ["AWE-091","AWE-092"]:
+		has_pose=select_battle_pose(view,"alert" if id=="AWE-091" else "action")
+	view.material.set_shader_parameter("regional_mode",index)
+	view.material.set_shader_parameter("regional_enabled",not reduced_scene_motion)
+	var reach=5.0 if id in ["AWE-067","AWE-068","AWE-130"] else 12.0 if id in ["AWE-069","AWE-070"] else 8.0
+	var t=create_tween()
+	var duration=.58 if kind=="strike" else .39 if kind=="recoil" else .48
+	t.tween_method(func(prog:float):
+		if not is_instance_valid(view):return
+		var strength=sin(prog*PI)
+		var action_drive=-strength if kind=="recoil" else strength
+		if kind=="strike" and prog<.19:action_drive=-sin(prog/.19*PI)*.44
+		set_creature_drive(view,action_drive,direction)
+		if kind=="strike":view.position=home+Vector2(direction*reach*strength,0)
+		elif kind=="recoil":view.position=home+Vector2(direction*4.0*strength,0)
+		,0.0,1.0,duration)
+	await t.finished
+	if is_instance_valid(view):
+		if has_pose:
+			view.texture=original;configure_creature_pose(view,id);view.remove_meta("AuthoredBattlePose")
+		view.position=home;view.scale=Vector2.ONE;set_creature_drive(view,0.0,direction)
+		if view.material is ShaderMaterial:view.material.set_shader_parameter("regional_mode",0)
+	return true
 func actor_gesture(view:TextureRect,kind:String,direction:float):
 	if not is_instance_valid(view) or reduced_scene_motion:return
 	if await kinesis_actor_gesture(view,kind,direction):return
+	if await regional_actor_gesture(view,kind,direction):return
 	var original_texture=view.texture
 	var original_id=str(view.get_meta("CreatureArtId",""))
 	var has_pose=select_battle_pose(view,"alert")
@@ -6897,6 +6978,11 @@ func begin_tactical_effect(move:String,effect:String,affinity:String,enemy_side:
 	return fx
 func present_tactical_move(move:String,effect:String,affinity:String,enemy_side:bool,feedback:String):
 	var acting=enemy_view if enemy_side else ally_view
+	# Deferred enemy moves previously bypassed the original creature voice
+	# event entirely. Keep the canonical VOX vocal when Standing Ovation is
+	# announced, not merely at an eventual impact.
+	if enemy_side and effect=="deferred_hit" and is_instance_valid(acting):
+		play_entity_voice(str(acting.get_meta("CreatureArtId","")),voice_technique_event(move))
 	play_coherence_sound(affinity+":charge","field-scan")
 	var fx=begin_tactical_effect(move,effect,affinity,enemy_side)
 	await actor_gesture(acting,"guard" if effect in ["guard","projection","chronal_shelter"] else "focus",-1.0 if enemy_side else 1.0)
@@ -7075,7 +7161,7 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		var accepted=bool(r.get("bound",false))
 		if not reduced_scene_motion:
 			var side="front";var art_id=str(enemy_view.get_meta("CreatureArtId",""))
-			if kinesis_motion.has_motion(art_id,side,"bind_reaction") and (accepted or art_id not in ["AWE-061","AWE-062","AWE-024","AWE-101"]):await actor_gesture(enemy_view,"bind_reaction",-1.0)
+			if (REGIONAL_ARTICULATION.has(art_id) or kinesis_motion.has_motion(art_id,side,"bind_reaction")) and (accepted or art_id not in ["AWE-061","AWE-062","AWE-024","AWE-101"]):await actor_gesture(enemy_view,"bind_reaction",-1.0)
 		phase_label.text="RELATIONSHIP ESTABLISHED" if accepted else "FIELD UNSTABLE";seal.resolve_success(accepted)
 		play_binding_feedback("bind-accepted" if accepted else "bind-rejected")
 		play_entity_voice(enemy_id,"bind_success" if accepted else "bind_reject")
@@ -7278,9 +7364,9 @@ func battle_use(kind:String,arg:String,roll:float=-1.0):
 		if r.get("won",false) and not r.get("bound",false):play_entity_voice(str(p.id),"victory")
 		elif r.get("lost",false):play_entity_voice(str(p.id),"defeat")
 		if not reduced_scene_motion and r.get("won",false) and not r.get("bound",false):
-			if str(b.kind)=="morrowcall" or kinesis_motion.has_motion(str(enemy_view.get_meta("CreatureArtId","")),"front","collapse"):await actor_gesture(enemy_view,"collapse",1.0)
-			if kinesis_motion.has_motion(str(ally_view.get_meta("CreatureArtId","")),"back","victory"):await actor_gesture(ally_view,"victory",1.0)
-		elif not reduced_scene_motion and r.get("lost",false) and kinesis_motion.has_motion(str(ally_view.get_meta("CreatureArtId","")),"back","collapse"):await actor_gesture(ally_view,"collapse",-1.0)
+			if str(b.kind)=="morrowcall" or REGIONAL_ARTICULATION.has(str(enemy_view.get_meta("CreatureArtId",""))) or kinesis_motion.has_motion(str(enemy_view.get_meta("CreatureArtId","")),"front","collapse"):await actor_gesture(enemy_view,"collapse",1.0)
+			if REGIONAL_ARTICULATION.has(str(ally_view.get_meta("CreatureArtId",""))) or kinesis_motion.has_motion(str(ally_view.get_meta("CreatureArtId","")),"back","victory"):await actor_gesture(ally_view,"victory",1.0)
+		elif not reduced_scene_motion and r.get("lost",false) and (REGIONAL_ARTICULATION.has(str(ally_view.get_meta("CreatureArtId",""))) or kinesis_motion.has_motion(str(ally_view.get_meta("CreatureArtId","")),"back","collapse")):await actor_gesture(ally_view,"collapse",-1.0)
 		finish_battle(r,enemy_id,kind)
 		if r.get("won",false) and not r.get("bound",false):play_one_shot("victory")
 	else:build_battle()

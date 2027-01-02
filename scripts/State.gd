@@ -3,6 +3,7 @@ const CastIntroductions=preload("res://scripts/CastIntroductions.gd")
 const TrainerCircuit=preload("res://scripts/TrainerCircuit.gd")
 const Personhood=preload("res://scripts/Personhood.gd")
 const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
+const AlderLife=preload("res://scripts/AlderLife.gd")
 const SpecimenArchive=preload("res://scripts/SpecimenArchive.gd")
 var dossier_definition:Dictionary={}
 const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
@@ -117,6 +118,7 @@ func _init():
 	var personhood_data=JSON.parse_string(FileAccess.get_file_as_string("res://data/personhood-dialogue.json"))
 	if personhood_data is Dictionary:personhood_definition=personhood_data
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reference.json"))
+	AlderLife.install(data.maps)
 	for name in Morrow.MOVES:
 		assert(not data.moves.has(name));data.moves[name]=Morrow.MOVES[name].duplicate(true)
 	for name in Occupant.MOVES:
@@ -169,6 +171,8 @@ func _init():
 	data.family_progression=JSON.parse_string(FileAccess.get_file_as_string("res://data/family-progression.json")).families
 	for key in VESTIGIA_RECORDS:
 		data.environmentStories[key]=VESTIGIA_RECORDS[key].duplicate(true)
+	for key in AlderLife.RECORDS:
+		data.environmentStories[key]=AlderLife.RECORDS[key].duplicate(true)
 	data.environmentStories[CRISIS_COMPARISON_ID]=CRISIS_COMPARISON_RECORD.duplicate(true)
 	data.environmentStories[RELAY_WARNING_ID]=RELAY_WARNING_RECORD.duplicate(true)
 	data.environmentStories[OrdinaryHours.MAREN_RETURNED]={"id":OrdinaryHours.MAREN_RETURNED,"title":"Maren’s new assignment","map":"reception","asset":"archive-folio-directorate","text":"Maren has returned to Personnel at the north workstation. Her original transfer is preserved separately from her active desk assignment."}
@@ -249,7 +253,7 @@ func new_case():
 	g.closingChoice=null
 	g.fieldCorrelation={"links":{},"filed":false}
 	g.witnessCase={"offered":false,"choice":null,"reported":false}
-	staff_runtime=DirectorateStaff.initial(self)
+	staff_runtime=AlderLife.initial(self) if g.map in AlderLife.MAPS else DirectorateStaff.initial(self)
 	last_message = "Report to Personnel & Training."
 func set_difficulty(mode:String)->bool:
 	if direct_exposure_active() or g.battle!=null or not Difficulty.MODES.has(mode):return false
@@ -324,6 +328,7 @@ func vestigia_gate(record:Dictionary,c:Dictionary)->bool:
 	return false
 # The public document projection uses the existing discovery receipt and the original gate.
 func institutional_record(id:String)->Dictionary:
+	if AlderLife.RECORDS.has(id):return AlderLife.record(g,id)
 	if id==RELAY_WARNING_ID:
 		return RELAY_WARNING_RECORD.duplicate(true) if g.observations.has(id) and relay_warning_history_valid(g) else {}
 	if id==CRISIS_COMPARISON_ID:
@@ -379,6 +384,7 @@ func point_available(id:String)->bool:
 	if g.map=="alder_habitat" and id in ["wild-alder-sporelet","wild-alder-knocket"]:return false
 	if g.map in DirectorateContinuity.MAPS and id in ["register","briefing","rival","rhea-closing"]:return DirectorateContinuity.admitted(self,id)
 	if id.begins_with("chapter2-"):return DeadAirChapter.available(self,id)
+	if AlderLife.is_new(id):return AlderLife.available(g,id) and AlderBasin.gate(g)
 	if id.begins_with("alder-"):return AlderBasin.available(self,id)
 	if id.begins_with("ordinary-"):return OrdinaryHours.available(self,id)
 	if id=="occupant" and motel_noor_at_tea():return g.map=="motel" and not motel_noor_point().is_empty()
@@ -435,10 +441,11 @@ func field_points()->Array:
 	for p in map_data().points:
 		if p.get("alder_legacy",false):continue
 		if str(p.id).begins_with("chapter2-") and not DeadAirChapter.available(self,str(p.id)):continue
-		if str(p.id).begins_with("alder-") and not AlderBasin.available(self,str(p.id)):continue
+		if str(p.id).begins_with("alder-") and not point_available(str(p.id)):continue
 		if p.id=="occupant" and g.map=="thirteen" and motel_noor_at_tea():continue
 		if g.fieldPopulation.resolved.has(Population.site(str(g.map),p)) or (p.id=="wild101" and g.directExposure.resolved.has(Population.site(str(g.map),p))):continue
 		var projected=Population.projected(g.fieldPopulation,str(g.map),p)
+		if g.map in AlderLife.MAPS:projected=AlderLife.projected(self,projected)
 		if g.map in DirectorateContinuity.MAPS:
 			if not DirectorateContinuity.admitted(self,str(p.id)):continue
 			projected=DirectorateContinuity.point(self,projected)
@@ -517,8 +524,8 @@ func population_blocked_points()->Array:
 # Staff do not depend on wild ecology, partner health, or deployment. The
 # caller invokes only when the field is idle and no navigation/input is queued.
 func patrol_staff_idle(_tick:int)->bool:
-	if coherence_busy() or g.map not in ["reception","lab","operations"]:return false
-	var result=DirectorateStaff.patrol(self)
+	if coherence_busy() or g.map not in ["reception","lab","operations"]+AlderLife.MAPS:return false
+	var result=AlderLife.patrol(self) if g.map in AlderLife.MAPS else DirectorateStaff.patrol(self)
 	staff_runtime=result.runtime
 	return bool(result.moved)
 func patrol_idle(tick:int)->bool:
@@ -596,7 +603,7 @@ func visit(map_id: String):
 	if g.map=="orientation" and map_id!="orientation" and g.get("ordinaryHours",{}).get("phase","") in ["controlled","manifested"]:
 		OrdinaryHours.retreat(g.ordinaryHours)
 	g.attachmentTrial=AttachmentTrial.moved(g.attachmentTrial,str(g.map),map_id,attachment_definition)
-	cancel_starter_experiment();g.map=map_id;staff_runtime=DirectorateStaff.initial(self)
+	cancel_starter_experiment();g.map=map_id;staff_runtime=AlderLife.initial(self) if g.map in AlderLife.MAPS else DirectorateStaff.initial(self)
 	if not g.visited.has(map_id):g.visited.append(map_id)
 func step(dx: int,dy: int) -> bool:
 	if direct_exposure_active() or g.battle!=null or elevator_in_transit() or lab_intro_pending() or abs(dx)+abs(dy)!=1:return false
@@ -4502,7 +4509,7 @@ func commit_portable_record(staged:Dictionary,path=SAVE_PATH)->bool:
 		if DirAccess.copy_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(backup))!=OK:return false
 	g=checked.case
 	if not save_case(path,true):g=previous;return false
-	staff_runtime=DirectorateStaff.initial(self)
+	staff_runtime=AlderLife.initial(self) if g.map in AlderLife.MAPS else DirectorateStaff.initial(self)
 	note("Portable record restored.");return true
 func valid_ecology_record(c:Dictionary)->bool:
 	if not Ecology.valid(c.ecology,habitats,data.maps) or not Population.valid(c.get("fieldPopulation"),data.maps,c.visited):return false
@@ -4578,7 +4585,7 @@ func _save_native(path)->bool:
 	if not CastIntroductions.valid(g.get("castIntroductions")):return false
 	if not Rules.field_traits_valid(g.get("battle")):return false
 	if g.battle!=null and not Phenomena.regional_valid(g.battle,str(g.map)):return false
-	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not Interference.valid(g) or not DeadAirChapter.valid(g) or not crisis_comparison_history_valid(g) or not relay_warning_history_valid(g):return false
+	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not AlderLife.valid(g) or not Interference.valid(g) or not DeadAirChapter.valid(g) or not crisis_comparison_history_valid(g) or not relay_warning_history_valid(g):return false
 	if not Personhood.valid_history(g.get("personhood"),personhood_definition,data):return false
 	if not coherence_valid(g):return false
 	if not valid_dead_air_record(g) or not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
@@ -4986,7 +4993,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("interference"):c.interference=Interference.fresh()
 	if not c.has("deadAirChapter"):c.deadAirChapter=DeadAirChapter.fresh()
 	if c.deadAirChapter is Dictionary and not c.deadAirChapter.has("relay"):c.deadAirChapter.relay=Relay06.fresh()
-	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c) or not Interference.valid(c) or not DeadAirChapter.valid(c):return false
+	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c) or not AlderLife.valid(c) or not Interference.valid(c) or not DeadAirChapter.valid(c):return false
 	for trial in TrainerCircuit.TRIALS:
 		var key="trainer_"+str(trial.id)
 		if c.flags.has(key) and (not c.flags[key] is bool or (c.flags[key] and not TrainerCircuit.gate(c,trial.id))):return false
@@ -5037,7 +5044,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if not CastIntroductions.valid(c.castIntroductions):return false
 	if not Conduit.migrate_case(c,data):return false
 	if conduit!=null:conduit.pause()
-	cancel_starter_experiment();g=c;staff_runtime=DirectorateStaff.initial(self);last_message="Case restored.";return true
+	cancel_starter_experiment();g=c;staff_runtime=AlderLife.initial(self) if g.map in AlderLife.MAPS else DirectorateStaff.initial(self);last_message="Case restored.";return true
 
 func last_call_interaction(id:String)->Dictionary:
 	var r=g.lastCall;var spec=LastCall.definition()
@@ -5430,9 +5437,15 @@ func regional_observed(entity:String,areas:Array)->bool:
 		if g.fieldReadings.keys().any(func(k):return str(k).begins_with(str(area)+":") and g.fieldReadings[k].entity==entity):return true
 	return false
 func alder_offer(id:String)->Dictionary:
-	if g.battle!=null or direct_exposure_active() or not AlderBasin.available(self,id) or not nearby(id):return {}
+	if g.battle!=null or direct_exposure_active() or not point_available(id) or not nearby(id):return {}
+	if AlderLife.is_new(id):return AlderLife.offer(g,id)
 	if id=="alder-meridian-case":return meridian_case_offer(id)
-	if id in AlderBasin.Region.POINTS:return AlderBasin.Region.offer(g,id)
+	if id in AlderBasin.Region.POINTS:
+		var regional=AlderBasin.Region.offer(g,id)
+		if not regional.is_empty() and g.observations.has(AlderLife.COMPARED):
+			if id=="alder-square-theo":regional.message+=" Nell and Jonah's independent delivery records helped us keep the occupied road open."
+			if id=="alder-square-lena":regional.message+=" The postal carrier is keeping his own arrival times now. I want the warning service to do the same."
+		return regional
 	var c=g.alderBasin;var speaker="FIELD RECORD";var role="";var body="";var options:Array=[]
 	match id:
 		"alder-assignment":
@@ -5495,6 +5508,25 @@ func alder_offer(id:String)->Dictionary:
 			options=[["RECOVER THE PARTY","rest"]]
 	return {"kind":"alderCase","id":id,"speaker":speaker,"role":role,"message":body,"options":options}
 
+# Optional local evidence uses the same native commit/rollback contract.
+func alder_delivery_action(id:String,action:String,path:String)->Dictionary:
+	if not AlderLife.available(g,id) or not AlderBasin.gate(g) or not nearby(id) or coherence_busy():return {"ok":false,"message":"This local contact is unavailable."}
+	var offer=AlderLife.offer(g,id)
+	if not offer.get("options",[]).any(func(o):return str(o[1])==action):return {"ok":false,"message":"That independent delivery action is unavailable."}
+	var before=g.duplicate(true);var pages:Array=[]
+	if action=="delivery_read" and id in [AlderLife.POST,AlderLife.LEDGER]:
+		if g.observations.has(id):return {"ok":false,"message":"This independent copy is already filed."}
+		g.observations.append(id)
+		pages=[{"speaker":"FIELD RECORD","role":"","record_id":id,"text":AlderLife.RECORDS[id].text}]
+	elif action=="delivery_compare" and id=="alder-postmaster":
+		if not g.observations.has(AlderLife.POST) or not g.observations.has(AlderLife.LEDGER) or g.observations.has(AlderLife.COMPARED):return {"ok":false,"message":"Both original copies must be retained independently."}
+		if g.credits>99999992:return {"ok":false,"message":"Make space in the requisition account before filing."}
+		g.observations.append(AlderLife.COMPARED);g.credits+=8
+		pages=[ordinary_page("NELL AVERY","nell","The same parcel came back to me. I could hold it in both hands. But the place it was meant to reach was gone. We need the county to listen to the people who actually live here."),ordinary_page("RHEA","rhea","You've given us something better than a copied map. We will leave both originals with you. Tell the carriers to confirm the destination with the resident, not the new sign."),ordinary_page("VALE / COMMS","vale","Wait, the goods survived the round trip? Oh! That means the physical parcel wasn't duplicated; the destination changed while it was in transit. That's a completely different experiment. Sorry. Nell, may I have the redacted readings? No names. Just the separate times and route." ,{"vitalityBeat":"delight","leitmotif_cue":"rv_hypothesis"}),{"speaker":"FIELD RECORD","role":"","record_id":AlderLife.COMPARED,"text":"Independent deliveries documented. +8 field requisition credits."}]
+	else:return {"ok":false,"message":"Unsupported local delivery action."}
+	if not save_case(path):g=before;return {"ok":false,"message":"The previous case remains intact. The original copy was not filed."}
+	return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+
 func alder_region_action(id:String,action:String,path:String)->Dictionary:
 	var before=g.duplicate(true);var pages:Array=[];var result="Observation preserved."
 	if action=="region_wrong":return {"ok":false,"message":"The newly displaced concrete edge appeared after the discrepancy. Use an independently measured reference, not the effect itself."}
@@ -5517,6 +5549,7 @@ func alder_region_action(id:String,action:String,path:String)->Dictionary:
 func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 	var offer=alder_offer(id)
 	if offer.is_empty() or not offer.get("options",[]).any(func(o):return o[1]==action_id):return {"ok":false,"message":"That action is not supported by the current evidence."}
+	if AlderLife.is_new(id):return alder_delivery_action(id,action_id,path)
 	if id=="alder-meridian-case":return meridian_case_action(id,action_id,path)
 	if id in AlderBasin.Region.POINTS:return alder_region_action(id,action_id,path)
 	var before=g.duplicate(true);var msg_before=last_message;var c=g.alderBasin;var text="";var pages:Array=[]
@@ -5545,6 +5578,8 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 				ordinary_page("VALE / COMMS","vale","Oh! It remembered the address, not the person! Wait, that's testable. We have a step that hasn't moved and an object that has, and if we change one reference at a time—",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"delight"}),
 				ordinary_page("VALE / COMMS","vale","Sorry. Elsie, we are going to keep your house where it belongs. Theo, I need a marker that was put in the ground before this started.",{"vitalityBeat":"concern","expression":"concern"})
 			]
+			if g.observations.has(AlderLife.COMPARED):
+				pages.append_array([ordinary_page("RHEA","rhea","Nell kept the postmark; Jonah kept his ledger. Their carrier reached the empty lot even though the parcel was still in his hands. We have a witness to a different destination, not just another map."),ordinary_page("ELSIE HUDSON","elsie","That was my delivery. Jonah sent it again. The second driver came to the door because I told him how to get here. I thought I was going mad." ,{"expression":"concern"}),ordinary_page("VALE / COMMS","vale","Then let’s preserve the route the second driver took. If the old reference can reassert itself, the ordinary directions matter. Thank you, Elsie.",{"vitalityBeat":"resolve"})])
 			if g.observations.has("vestigia-meridian-alder-pause"):
 				pages.append_array([
 					ordinary_page("THEO BELL","theo","Rao paused her recorder like she promised. Doesn't mean the county won't use the old survey. They have a crew standing by."),
@@ -5694,6 +5729,7 @@ func chapter2_offer(id:String)->Dictionary:
 			body="You came. I've kept the original copy alone. The voice says tomorrow's date. There is no work scheduled."
 			if not c.consent:options=[["ASK ABOUT THE RECORDING","consent"]]
 			else:body="I’ll meet you by the junction when you’ve checked all three. The paper schedule is in the kit, and the portable recording is separate from the receiver. Please don’t plug either of them in."
+			if g.observations.has(AlderLife.COMPARED):body+=" Nell taught me something useful with those parcel records: the time a person arrives and the time a machine prints are not the same thing."
 		"chapter2-programme","chapter2-maintenance","chapter2-copy":
 			if not c.consent:return {"kind":"chapter2Case","id":id,"speaker":speaker,"role":role,"message":"Ask Lena for the context before touching the receiver or original recordings.","options":[]}
 			var key=id.trim_prefix("chapter2-")
@@ -5767,6 +5803,8 @@ func chapter2_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
 		"consent":
 			c.consent=true
 			pages=(content.lena_intro_sealed if g.observations.has("deadair-sealed") else content.lena_intro_grounded if g.observations.has("deadair-grounded") else content.lena_intro_new).duplicate(true)
+			if g.observations.has(AlderLife.COMPARED):
+				pages.append(ordinary_page("LENA ORTIZ","lena","Remember the carrier at Alder Basin? He could come back and tell us where he really went. I've asked the county not to send anyone up the ridge just to satisfy a date on the receiver. If we heard a forecast, we don't have to help it come true.",{"expression":"concern"}))
 		"record":
 			c.records.append(id.trim_prefix("chapter2-"));text="Independent original recorded."
 		"prediction","fault":
@@ -5905,10 +5943,10 @@ func ordinary_opening()->Array:
 func alder_opening()->Array:
 	return [
 		ordinary_page("RHEA","rhea","June asked me to tell you she's having breakfast. In a normal room. I think that's the nicest report I've ever received.",{"expression":"relieved","leitmotif_cue":"leitmotif_june"}),
-		ordinary_page("RHEA","rhea","Look across the square. That was someone's house. There isn't a house there now, but people are being sent to the old address.",{"expression":"concern"}),
+		ordinary_page("RHEA","rhea","Orchard Lane runs east of this square. A postal carrier was sent to the foundation of a house that was pulled down years ago. He insists the address was right.",{"expression":"concern"}),
 		ordinary_page("THEO BELL","theo","I'm Theo. The council has two delivery maps with the same address in different places. A crew's waiting to be told which one to trust. Elsie Hudson has been living here quite happily until this started."),
 		ordinary_page("VALE / COMMS","vale","One address, two measurable positions! Not a second badge reader. That's important. Please ask Theo for the originals before anyone moves a marker.",{"leitmotif_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"speculation"}),
-		ordinary_page("RHEA","rhea","Let's start at the post office. This is her home, not a missing building we get to put back.")
+		ordinary_page("RHEA","rhea","Let’s start with Theo’s dispatch maps. Nell at the post office and Jonah at the shop might have seen the deliveries, too. This is someone's home, not a missing building we get to put back.")
 	]
 func dead_air_arrival()->Array:
 	return [
