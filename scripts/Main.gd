@@ -1001,6 +1001,7 @@ var crisis_camera_hidden:Array=[]
 var crisis_camera_stage=-1
 var crisis_actor_reactions:Dictionary={}
 func start_case():
+	post_return_quiet_seen=false;post_return_quiet_cast.clear()
 	cast_intro_seen_session.clear()
 	ordinary_employee_arrival_seen=false
 	morrow_visual.reset()
@@ -4794,6 +4795,7 @@ func present_dialogue_page(p:Dictionary):
 		if not group.is_empty():actions.append(["SKIP SCENE",func():skip_humanity_scene(group)])
 		show_panel(p.speaker,p.text,actions,str(p.get("asset",portrait)))
 func close_panel(refresh_objects:bool=true):
+	if not post_return_quiet_cast.is_empty():restore_post_return_quiet()
 	var soundtrack_was_open=is_instance_valid(soundtrack_menu)
 	stop_soundtrack_preview()
 	if state.direct_exposure_active():return
@@ -4850,7 +4852,7 @@ func show_menu():
 	var mode=button("FIELD MODE / "+str(state.g.difficulty).to_upper(),Vector2(32,218),Vector2(208,19),func():show_difficulty_options(false));layer.add_child(mode)
 	# Operations are grouped by purpose rather than a long undifferentiated menu.
 	var groups=[
-		["INVESTIGATION", [["CASE FILE","dossier",show_journal],["RESEARCH","dossier",show_research_archive],["LOCAL MAP","dossier",show_local_map],["FIELD MANUAL","dossier",show_field_manual]]],
+		["INVESTIGATION", [["CASE FILE","dossier",show_journal],["RESEARCH","dossier",show_research_archive],["MAP / TRANSIT","dossier",show_local_map],["FIELD MANUAL","dossier",show_field_manual]]],
 		["FIELD PERSONNEL", [["PARTY","party",show_party],["FIELD KIT","bind",show_kit],["ALTERED ITEMS","protocol",show_artifacts],["EDIT RECRUIT / APPEARANCE","party",func():show_recruit_creator(false)]]],
 		["CASE MANAGEMENT", [["SAVE","dossier",save_from_terminal],["LOCAL SAVES","dossier",show_save_shelf],["TITLE","withdraw",return_to_title]]]]
 	groups[2][1].append(["RETURN TO BODY" if state.g.map==State.Interstice.MAP else "INTERSTICE","party",request_projection])
@@ -4972,9 +4974,54 @@ func show_local_map():
 		for q in d.points:
 			if q.target==target:detail.text=q.label+"
 Approach in field.")
-	layer.add_child(button("BACK TO TERMINAL",Vector2(22,244),Vector2(214,24),show_menu))
-	layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
+	layer.add_child(button("BACK TO TERMINAL",Vector2(22,244),Vector2(140,24),show_menu))
+	var transit=button("FAST TRAVEL",Vector2(170,244),Vector2(140,24),show_fast_travel)
+	transit.name="OpenFieldTransit";transit.accessibility_name="Fast travel / Directorate transit";layer.add_child(transit)
+	layer.add_child(button("RETURN TO FIELD",Vector2(318,244),Vector2(140,24),close_panel))
 	map_control.grab_focus.call_deferred()
+func show_fast_travel():
+	if not running or busy or field_transitioning or battle_animating or bond_animating or state.g.battle!=null:return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldTransit"
+	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.RED,34)
+	layer.add_child(label("DIRECTORATE / SURFACE TRANSIT",Vector2(22,17),Vector2(436,19),15,PAPER))
+	layer.add_child(label("CURRENT STOP  /  "+str(state.map_data().name).to_upper(),Vector2(22,38),Vector2(436,12),9,GOLD))
+	var status=state.fast_travel_status()
+	var enabled=status.ok and not attachment_carry
+	var desc=label("Return to a cleared, previously visited location." if enabled else ("Put down the carried object before transit." if attachment_carry else str(status.message)),Vector2(22,54),Vector2(434,27),11,PAPER);desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(desc)
+	var routes=state.fast_travel_destinations() if enabled else []
+	if routes.is_empty():
+		rect(layer,Vector2(22,86),Vector2(436,116),Color("#182128"))
+		var message=label("NO ADDITIONAL CLEARED STOPS" if enabled else "TRANSIT TEMPORARILY UNAVAILABLE",Vector2(34,100),Vector2(405,22),14,GOLD);layer.add_child(message)
+		var explanation=label("Visit locations on foot to add them to the network." if enabled else "Your current location and case remain unchanged. Return to the field to continue your investigation.",Vector2(34,133),Vector2(408,45),12,PAPER);explanation.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(explanation)
+	else:
+		for i in range(routes.size()):
+			var row:Dictionary=routes[i];var id=str(row.id);var x=22+(i%2)*222;var y=83+floori(i/2.0)*31
+			rect(layer,Vector2(x,y),Vector2(214,29),Color("#182128"))
+			layer.add_child(label(str(row.region),Vector2(x+7,y+1),Vector2(200,10),8,GOLD))
+			var stop=button(str(row.name),Vector2(x+5,y+11),Vector2(204,17),func():confirm_field_transit(id,str(row.name)))
+			stop.name="Transit_"+id;stop.accessibility_name="Travel to "+str(row.name);stop.add_theme_font_size_override("font_size",10);stop.set_meta("preferred_focus",i==0);layer.add_child(stop)
+	layer.add_child(button("BACK TO MAP",Vector2(22,244),Vector2(214,24),show_local_map))
+	layer.add_child(button("RETURN TO FIELD",Vector2(244,244),Vector2(214,24),close_panel))
+func confirm_field_transit(id:String,destination:String):
+	if attachment_carry:return
+	show_panel("CONFIRM FIELD TRANSIT","Travel to "+destination+"? Your case, party and discoveries are preserved.",[["TRAVEL",func():commit_field_transit(id)],["CANCEL",show_fast_travel]])
+func commit_field_transit(id:String):
+	if attachment_carry or busy or field_transitioning or not running:return
+	var maren_returned=State.OrdinaryHours.maren_returned(state.g)
+	var result=state.commit_fast_travel(id)
+	if not result.ok:
+		show_panel("TRANSIT NOT COMPLETED",str(result.message),[["BACK",show_fast_travel]])
+		return
+	close_panel(false);queue.clear();wanted_point={};buffered_step=Vector2i.ZERO;held=Vector2i.ZERO;stick=Vector2i.ZERO
+	music_context="";music_prelude=false;music_context_done=false;music_one_shot=""
+	field_transitioning=true;busy=true
+	var curtain=ColorRect.new();curtain.name="FieldTransitCurtain";curtain.color=Color("#10191e");curtain.size=Vector2(480,288);curtain.mouse_filter=Control.MOUSE_FILTER_IGNORE;screen.add_child(curtain)
+	load_map();movement_dirty=false;movement_unwritten=0;movement_idle=0.0;idle_patrol_unsaved=false;idle_patrol_save_age=0.0
+	refresh_music();play_coherence_sound("door_shift","",true)
+	if not reduced_scene_motion:
+		var fade=curtain.create_tween();fade.tween_property(curtain,"modulate:a",0.0,.35).from(1.0);await fade.finished
+	curtain.queue_free();field_transitioning=false;busy=false;refresh_hud()
+	if not maren_returned and State.OrdinaryHours.maren_returned(state.g) and not reduced_scene_motion and DisplayServer.get_name()!="headless":await play_ordinary_employee_arrival()
 func show_difficulty_options(from_title:bool=false):
 	if battle_animating or (not from_title and state.g.battle!=null):return
 	modal=true;new_layer();layer.name="FieldDifficulty"
@@ -8400,12 +8447,63 @@ func show_episode_pages():
 var ordinary_employee_arrival_seen=false
 var after_return_bleed=false
 var episode_conclusion_presenting=false
+var post_return_quiet_seen=false
+var post_return_quiet_cast:Array=[]
 func play_episode_coda():
 	if not EpisodeConclusion.ready(state):close_panel();return
 	# The prologue's authentic scored credits remain the emotional payoff.
 	# Continuing from the dedicated credits menu commits the next incident.
 	if start_story_film("hybrid_return",show_episode_summary):return
 	show_episode_summary()
+# A genuine homecoming earns a single quiet beat before the first emergency.
+# No second quest or save flag: the existing native INT-10 receipt prevents
+# replay after the incident has been committed. The scene never admits actors
+# who are absent from the actual post-return Operations map.
+func return_quiet_cast()->Array:
+	if not state.next_chapter_available("ordinary") or state.g.map!="operations" or not is_instance_valid(world):return []
+	var actors:Array=[]
+	for row in [["return-june","june"],["rhea-closing","rhea"],["deploy","officer"]]:
+		if not state.point_available(str(row[0])):continue
+		var actor=world.get_node_or_null("Objects/Point_"+str(row[0])) as Sprite2D
+		if not is_instance_valid(actor) or not actor.is_visible_in_tree():continue
+		actors.append({"role":str(row[1]),"actor":actor})
+	if not actors.any(func(row):return row.role=="june") or not actors.any(func(row):return row.role=="rhea"):return []
+	return actors
+func restore_post_return_quiet():
+	for row in post_return_quiet_cast:
+		var actor=row.actor as Sprite2D
+		if not is_instance_valid(actor):continue
+		if str(actor.get_meta("ActorMotionKey","")).begins_with(str(row.role)+"/"):
+			PoseLibrary.set_world_pose(actor,str(row.role),"idle",36.0,reduced_scene_motion)
+	post_return_quiet_cast.clear()
+func finish_post_return_quiet():
+	restore_post_return_quiet()
+	if is_instance_valid(camera) and is_instance_valid(player):camera.position=field_camera_target(player.position)
+	begin_postcredits()
+func present_post_return_quiet(cast:Array):
+	post_return_quiet_seen=true;post_return_quiet_cast=cast.duplicate()
+	var owner=world
+	modal=true;busy=true;queue.clear();wanted_point={};held=Vector2i.ZERO;stick=Vector2i.ZERO
+	if is_instance_valid(layer):clear(layer);layer=null
+	var midpoint=Vector2.ZERO;var count=0
+	for row in cast:
+		if row.role in ["june","rhea"]:
+			midpoint+=row.actor.position;count+=1
+			PoseLibrary.set_world_pose(row.actor,row.role,"talk" if row.role=="june" else "concern",36.0,reduced_scene_motion)
+	if count>0 and is_instance_valid(camera):
+		var target=field_camera_target(midpoint/float(count)-Vector2(0,10))
+		if reduced_scene_motion or DisplayServer.get_name()=="headless":camera.position=target
+		else:
+			var pan=create_tween();pan.tween_property(camera,"position",target,.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			await pan.finished
+	if not is_instance_valid(world) or world!=owner or not running or post_return_quiet_cast.is_empty():restore_post_return_quiet();busy=false;return
+	busy=false
+	var pages=[
+		{"speaker":"JUNE","role":"june","portrait":"concern","text":"Would you leave the door open a little longer? I know I'm home. I just want to be able to see the hallway."},
+		{"speaker":"RHEA","role":"rhea","portrait":"concern","text":"Of course. I'm staying here with you."}]
+	if cast.any(func(row):return row.role=="officer"):
+		pages.append({"speaker":"MERCER","role":"officer","portrait":"relieved","text":"Your report can wait until tomorrow. Take a minute. You're not on duty."})
+	show_pages(pages,finish_post_return_quiet)
 func begin_postcredits():
 	if not state.next_chapter_available("ordinary"):close_panel();return
 	episode_conclusion_presenting=true
@@ -8418,6 +8516,10 @@ func begin_postcredits():
 			show_panel("WITNESS RECORD PENDING","Return to the earlier incident and acknowledge its witness record before starting the next chapter.",[["RETURN",close_panel]])
 			return
 	if not state.g.interference.committed.has("INT-10"):
+		if not post_return_quiet_seen:
+			var cast=return_quiet_cast()
+			if not cast.is_empty():
+				await present_post_return_quiet(cast);return
 		var event=state.interference_postcredits()
 		if event.is_empty():
 			show_panel("CRISIS RECORD NOT SAVED","The previous record remains intact. Retry the story continuation.",[["RETRY",begin_postcredits],["RETURN",close_panel]])
@@ -9282,6 +9384,8 @@ func commit_alder_case(id:String,action_id:String,physical_sample:String=""):
 		await present_switchback_trial()
 	if not chapter2 and action_id=="compare" and state.g.map=="alder_town" and state.g.observations.has(State.MeridianEvidence.ALDER_NOTICE):
 		await present_alder_notice()
+	if id=="alder-meridian-case" and action_id=="meridian_pause" and result.kind=="dialogue" and state.g.observations.has(State.MeridianEvidence.PAUSE):
+		if show_meridian_pause_response(result.pages):return
 	if action_id=="memetic_read":play_action_effect("acoustica-vox-broadcast",true)
 	if action_id in ["memetic_speak_dark","memetic_verify_transcript","memetic_seal_tape","memetic_isolate_receiver"]:
 		if physical_seconds>0.0 and DisplayServer.get_name()!="headless":
@@ -9347,6 +9451,61 @@ func present_alder_relocation():
 		actor.hide();actor.position=source;actor.scale=start_scale;actor.modulate=start_modulate
 	busy=false;modal=false
 
+# An authorized pause is an actual concession from Meridian: show the
+# real recorder going dark between Rao's agreement and Theo's response.
+# Native receipt is already saved; no presentation work can grant consent.
+func show_meridian_pause_response(pages:Array)->bool:
+	if pages.size()<3 or not is_instance_valid(world) or reduced_scene_motion or DisplayServer.get_name()=="headless":return false
+	var kit=world.get_node_or_null("Objects/Point_alder-meridian-case") as Sprite2D
+	var lamp=kit.get_node_or_null("MeridianStatusLamp") as Polygon2D if is_instance_valid(kit) else null
+	if lamp==null or kit.get_meta("meridian_status","")!="PAUSED":return false
+	var active_color=Color("#82cdbb")
+	var paused_color=Color("#353b3d")
+	# Restore only a momentary visible starting pose for the authored exchange.
+	lamp.color=active_color
+	show_pages(pages.slice(0,2),func():
+		if await present_meridian_pause_lamp(kit,lamp,paused_color):show_pages(pages.slice(2),close_panel))
+	return true
+func present_meridian_pause_lamp(kit:Sprite2D,lamp:Polygon2D,paused_color:Color)->bool:
+	if not is_instance_valid(lamp) or not is_instance_valid(kit):return false
+	if not state.g.observations.has(State.MeridianEvidence.PAUSE):
+		lamp.color=Color("#82cdbb");return false
+	if reduced_scene_motion or not is_instance_valid(camera) or not running:
+		lamp.color=paused_color;return running
+	modal=true;busy=true;queue.clear();wanted_point={}
+	var normal_zoom=camera.zoom
+	var had_hud=hud.visible if is_instance_valid(hud) else false
+	if is_instance_valid(hud):hud.hide()
+	var hidden:Array=[]
+	for node in world.get_node("Objects").get_children():
+		if (node is Label and node.has_meta("portal_label") or node is CanvasItem and str(node.name).begins_with("Marker_")) and node.visible:
+			node.hide();hidden.append(node)
+	new_layer();layer.name="MeridianPauseWitness"
+	var witness_layer=layer;var owner=world
+	rect(layer,Vector2(0,239),Vector2(480,49),Color("#101419e8"))
+	layer.add_child(label("MERIDIAN / AB-04",Vector2(10,244),Vector2(450,14),10,GOLD))
+	var status=label("ACQUISITION ACTIVE",Vector2(10,258),Vector2(450,20),14,PAPER);status.name="MeridianPauseStatus";layer.add_child(status)
+	var shot=create_tween().set_parallel(true)
+	shot.tween_property(camera,"zoom",normal_zoom*2.55,.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	shot.tween_property(camera,"position",kit.position-Vector2(0,15),.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await shot.finished
+	if is_instance_valid(lamp):
+		if is_instance_valid(witness_layer) and layer==witness_layer and world==owner:
+			var off=create_tween();off.tween_property(lamp,"color",paused_color,.45);await off.finished
+		else:lamp.color=paused_color
+		if is_instance_valid(status):status.text="ACQUISITION PAUSED"
+		play_action_effect("field-scan",true)
+	if is_instance_valid(witness_layer) and layer==witness_layer and world==owner:await get_tree().create_timer(.7).timeout
+	if is_instance_valid(camera) and is_instance_valid(player) and world==owner:
+		var back=create_tween().set_parallel(true);back.tween_property(camera,"zoom",normal_zoom,.4);back.tween_property(camera,"position",field_camera_target(player.position),.4);await back.finished
+		camera.zoom=normal_zoom;camera.position=field_camera_target(player.position)
+	for node in hidden:
+		if is_instance_valid(node):node.show()
+	if is_instance_valid(hud):hud.visible=had_hud
+	busy=false
+	var still_valid=is_instance_valid(witness_layer) and layer==witness_layer and world==owner and running
+	if still_valid:modal=true
+	return still_valid
 func present_alder_notice():
 	var mailbox=MeridianEscalationField.mailbox(world)
 	if mailbox==null or reduced_scene_motion or DisplayServer.get_name()=="headless":
@@ -9367,6 +9526,17 @@ func present_alder_notice():
 		focus.tween_property(camera,"position",mailbox.position-Vector2(0,13),.48).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await focus.finished
 	await get_tree().create_timer(.95).timeout
+	# Hold on the actual resident who bears this institutional cost. Do not
+	# spawn a witness or slide an unarticulated actor from an unrelated location.
+	var resident=world.get_node_or_null("Objects/Point_alder-resident") as Sprite2D
+	if is_instance_valid(camera) and is_instance_valid(resident) and resident.is_visible_in_tree() and state.point_available("alder-resident"):
+		var midpoint=resident.position-Vector2(0,14)
+		if resident.position.distance_to(mailbox.position)<72.0:midpoint=(resident.position+mailbox.position)*.5-Vector2(0,13)
+		var human=create_tween().set_parallel(true)
+		human.tween_property(camera,"zoom",normal_zoom*1.72,.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		human.tween_property(camera,"position",midpoint,.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await human.finished
+		await get_tree().create_timer(.75).timeout
 	if is_instance_valid(camera) and is_instance_valid(player):
 		var back=create_tween().set_parallel(true)
 		back.tween_property(camera,"zoom",normal_zoom,.42).set_trans(Tween.TRANS_SINE)
@@ -9428,17 +9598,17 @@ func stage_crisis_camera(tween:Tween):
 		if (n is Label and n.has_meta("portal_label") or n is CanvasItem and str(n.name).begins_with("Marker_")) and n.visible:
 			n.hide();crisis_camera_hidden.append(n)
 	var original_position=camera.position
-	var witness_center=player.position if is_instance_valid(player) else original_position
-	var witness_origin=witness_center
-	var witness_count=1
+	var witness_center=Vector2.ZERO
+	var witness_count=0
 	for row in crisis_actor_reactions.values():
-		if is_instance_valid(row.actor) and row.role in ["rhea","june"] and row.actor.position.distance_to(witness_origin)<72.0:
+		if is_instance_valid(row.actor) and row.role in ["rhea","june"]:
 			witness_center+=row.actor.position;witness_count+=1
-	witness_center/=float(witness_count)
+	if witness_count>0:witness_center=witness_center/float(witness_count)-Vector2(0,10)
+	else:witness_center=player.position if is_instance_valid(player) else original_position
 	var positions=[props[0].position-Vector2(0,17),props[1].position-Vector2(0,16),props[2].position-Vector2(0,17),witness_center]
-	var headings=["WEST BANK / MINERAL FOLD","CENTRE BANK / WATER WITHOUT AN INLET","EAST BANK / MATERIAL FRACTURE","ONE CIRCUIT / THREE DIFFERENT PHYSICAL STATES"]
+	var headings=["WEST BANK / MINERAL FOLD","CENTRE BANK / WATER WITHOUT AN INLET","EAST BANK / MATERIAL FRACTURE","WITNESSES / THE RAIN CAME HERE" if witness_count>0 else "ONE CIRCUIT / THREE DIFFERENT PHYSICAL STATES"]
 	var close_zoom=crisis_camera_zoom*1.96
-	var starts=[0.0,2.25,4.50,7.02]
+	var starts=[0.0,2.25,4.50,6.94]
 	var shot_title=layer.get_node_or_null("InterferenceShotTitle") as Label
 	crisis_camera_stage=0
 	tween.parallel().tween_method(func(t:float):
@@ -9450,13 +9620,13 @@ func stage_crisis_camera(tween:Tween):
 		var blend=smoothstep(0.0,.40 if idx<3 else .55,t-float(starts[idx]))
 		var from_pos=original_position if idx==0 else positions[idx-1]
 		var from_zoom=crisis_camera_zoom if idx==0 else close_zoom
-		var to_zoom=crisis_camera_zoom if idx==3 else close_zoom
+		var to_zoom=crisis_camera_zoom*1.42 if idx==3 and witness_count>0 else crisis_camera_zoom if idx==3 else close_zoom
 		camera.zoom=Vector2(from_zoom).lerp(Vector2(to_zoom),blend)
 		camera.position=field_camera_target(Vector2(from_pos).lerp(Vector2(positions[idx]),blend))
 		if is_instance_valid(shot_title):
 			shot_title.text=headings[idx]
 			shot_title.add_theme_font_size_override("font_size",11 if idx==1 or idx==3 else 13)
-	,0.0,7.72,7.72)
+	,0.0,9.20,9.20)
 func stage_lab_crisis_camera(tween:Tween,event_id:String="INT-01"):
 	if not is_instance_valid(world) or not is_instance_valid(camera):return
 	var monitor=world.get_node_or_null("Objects/"+("Point_vestigia-witness-home" if event_id=="INT-02" else "Point_story-quality-false-distance" if event_id=="INT-05" else "CrossDomainMonitoringConsole")) as Sprite2D

@@ -92,7 +92,12 @@ static func pages(state,event:Dictionary)->Array:
  var rows=event.first if event.id in ["INT-10","INT-13"] or state.g.interference.committed[event.id].first else event.later
  var output=[]
  var first_rows=event.id in ["INT-10","INT-13"] or state.g.interference.committed[event.id].first
- for row_index in range(rows.size()):
+ var order=range(rows.size())
+ # Keep the authored pages and original source indices for CONSEQUENTIA
+ # insertions. June recognizes the material contradiction before analysis.
+ if event.id=="INT-10" and first_rows and rows.size()>=4:
+  order=[2,3,0,1];order.append_array(range(4,rows.size()))
+ for row_index in order:
   var line=rows[row_index]
   var who=str(line.speaker);var role=who.to_lower()
   if role=="mercer":role="officer"
@@ -145,7 +150,9 @@ static func pages(state,event:Dictionary)->Array:
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"There! That outline again. In the first recording it was on the other side of the window. Now the whole station is standing behind our desks. Mercer, we've got to stop assuming a closed door keeps us safe."})
    output.append({"speaker":"FIELD RECORD","role":"","text":"The reconstructed receiver trace contains three different outlines: a ring of figures, an empty silhouette, and a pair suspended over a threshold. The recording does not establish their identities.","crisis_sequence":"choral_trace","music_cue":"vestigia_crisis"})
    state.consequentia_insert(output,output.size(),"CQ-12",{"event":event})
-  if event.id=="INT-10" and who=="June":
+  # Let the witnesses respond and Mercer clear the floor before the wider
+  # primordial evidence. Preserve the existing reveal pages and CQ-04.
+  if event.id=="INT-10" and first_rows and row_index==1:
    output.append({"speaker":"FIELD RECORD","role":"","text":"The same fault appears on county cameras and in the Directorate. Then the emergency relay registers an immense moving form behind both buildings.","crisis_sequence":"primordial_hint","music_cue":"vestigia_crisis"})
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"Did you see that? The plates turned, and the buildings moved with them. The cameras are miles apart! Oh. If those places can share a physical state, what happens when they disagree about who lives there? We can test that—but not with people in the way."})
    output.append({"speaker":"FIELD RECORD","role":"","text":"The independent recording resolves a fixed foreground and two distant architectural boundaries folding toward agreement. Their scale cannot be established.","crisis_sequence":"archival_alignment","music_cue":"wv6_architecture_existence"})

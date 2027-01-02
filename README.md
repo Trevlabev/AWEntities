@@ -1,3 +1,10 @@
+# AWEntities: IRREGULAR — 0.203 Alpha / THE RAIN CAME HERE
+
+- June and Rhea share a genuine quiet moment after the Episode Zero credits, followed by the original observable crisis. Human witnesses are framed before the preserved primordial revelation. Native pending-event replay does not repeat the prelude.
+- Rao’s agreement to pause Meridian’s acquisition now visibly darkens the actual acquisition lamp; the committed county notice focuses the actual resident and her mailbox. No duplicate quest or fictional authority was added.
+- Directorate surface transit opens after the first deployment and arrival at Twelve Pines. Use Field Terminal → Map / Transit → Fast Travel to revisit cleared surface hubs. No first-time unlocks, dungeon shortcuts, battle escape, health/reward changes or bypass of pending crises. Cancel and failed saves preserve the original location.
+- Existing TACTILITY instruments, established world art, native progression, save compatibility and user-provided soundtrack remain intact.
+
 # AWEntities: IRREGULAR — 0.202 Alpha / TACTILITY
 
 - Four original production reconstructions now use physically articulated 3D instruments: AI-0004 Return Switch, unplugged Room 08 CRT, motel return radio and the DEAD AIR independent-witness chorus.

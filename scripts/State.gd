@@ -634,6 +634,73 @@ func visit(map_id: String):
 	g.attachmentTrial=AttachmentTrial.moved(g.attachmentTrial,str(g.map),map_id,attachment_definition)
 	cancel_starter_experiment();g.map=map_id;staff_runtime=AlderLife.initial(self) if g.map in AlderLife.MAPS else DirectorateStaff.initial(self)
 	if not g.visited.has(map_id):g.visited.append(map_id)
+# Directorate surface transit: an earned visited hub, not a traversal or quest
+# unlock. The native visit/save transaction remains the only world authority.
+const TRANSIT_HUBS=[
+	["reception",17,6,"Directorate / Reception","HEADQUARTERS"],
+	["lab",17,6,"Compatibility Lab","HEADQUARTERS"],
+	["operations",13,6,"Field Operations","HEADQUARTERS"],
+	["road",2,6,"Stillwater Access Road","STILLWATER"],
+	["motel",2,6,"Twelve Pines Motel","STILLWATER"],
+	["alder_square",3,11,"Alder Basin / Village Center","ALDER BASIN"],
+	["alder_town",3,10,"Orchard Lane","ALDER BASIN"],
+	["broadcast_ridge",3,17,"Broadcast Ridge","DEAD AIR"],
+	["switchback_village",2,12,"Switchback Village","DEAD AIR"]
+]
+func _transit_hub(id:String)->Array:
+	for entry in TRANSIT_HUBS:
+		if entry[0]==id:return entry
+	return []
+func _transit_hub_open(id:String)->bool:
+	if _transit_hub(id).is_empty() or not data.maps.has(id) or not g.visited.has(id):return false
+	match id:
+		"alder_square","alder_town":return AlderBasin.admitted(g) and g.alderBasin.phase in ["surveying","resolved","closed"]
+		"broadcast_ridge":return DeadAirChapter.gate(g) and g.deadAirChapter.phase in ["verified","resolved","closed"]
+		"switchback_village":return Relay06.verified(g) and Relay06.admitted(g)
+	return true
+func fast_travel_status()->Dictionary:
+	var reason=""
+	if coherence_busy() or g.vestibule.projection!=null or SwitchbackRefuge.carrying(g):reason="Finish the current interaction or return to your body before requesting transit."
+	elif not flag("deployed") or not g.visited.has("motel"):reason="Transit opens after your first deployment and arrival at Twelve Pines."
+	elif not g.interference.pending.is_empty():reason="An active anomaly needs your attention. Finish witnessing it first."
+	elif causal_return() and g.returnSpine.ruptured and not g.returnSpine.dark_exit:reason="Your return route is unstable. Follow the investigation back to reality."
+	elif EpisodeConclusion.ready(self) and not g.interference.committed.has("INT-10"):reason="Attend the Directorate briefing before leaving."
+	elif g.ordinaryHours.phase not in ["idle","closed"]:reason="Finish the current Personnel investigation before using the transit network."
+	elif str(g.map)=="orientation" and not flag("rival"):reason="Finish your field qualification first."
+	elif str(g.map)!="orientation" and not _transit_hub_open(str(g.map)):reason="Reach a cleared surface transit hub first. Anomalous spaces cannot be crossed by transit."
+	return {"ok":reason.is_empty(),"message":reason if not reason.is_empty() else "Return to a previously visited, cleared surface hub. Travel does not advance your investigation or recover your party."}
+func fast_travel_destinations()->Array:
+	if not fast_travel_status().ok:return []
+	var options=[]
+	for entry in TRANSIT_HUBS:
+		var id=str(entry[0])
+		if id==str(g.map) or not _transit_hub_open(id):continue
+		options.append({"id":id,"name":entry[3],"region":entry[4]})
+	return options
+func commit_fast_travel(id:String,path=SAVE_PATH)->Dictionary:
+	var status=fast_travel_status()
+	if not status.ok:return status
+	if id==str(g.map) or not _transit_hub_open(id):return {"ok":false,"message":"That destination is not a cleared, previously visited stop."}
+	var previous=g.duplicate(true);var prior_staff=staff_runtime.duplicate(true);var prior_message=last_message
+	var hub=_transit_hub(id)
+	visit(id)
+	var anchor=Vector2i(int(hub[1]),int(hub[2]))
+	g.x=anchor.x;g.y=anchor.y;g.dir="down"
+	# Do not arrive on a door, encounter, dynamic actor or evidence point.
+	var landing=Vector2i(-1,-1)
+	for offset in [Vector2i.ZERO,Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1),Vector2i(2,0),Vector2i(-2,0),Vector2i(0,2),Vector2i(0,-2)]:
+		var cell=anchor+offset
+		if valid_cell(cell,map_data()) and door_at(cell).is_empty() and point_at(cell).is_empty():
+			landing=cell;break
+	if landing.x<0:
+		g=previous;staff_runtime=prior_staff;last_message=prior_message
+		return {"ok":false,"message":"The arrival area is obstructed. Travel has not been recorded."}
+	g.x=landing.x;g.y=landing.y
+	if not save_case(path):
+		g=previous;staff_runtime=prior_staff;last_message=prior_message
+		return {"ok":false,"message":"Transit could not be saved. Your original location is intact."}
+	note("Transit complete / "+str(hub[3]))
+	return {"ok":true,"message":last_message,"destination":id}
 func step(dx: int,dy: int) -> bool:
 	if direct_exposure_active() or g.battle!=null or elevator_in_transit() or lab_intro_pending() or abs(dx)+abs(dy)!=1:return false
 	var previous=position()
