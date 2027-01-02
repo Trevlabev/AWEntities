@@ -242,7 +242,16 @@
     "behavior": "Echolet repeats a fading conversational rhythm and then stops, as if waiting for a reply.",
     "reading": "The same note persists from a disconnected source; the creature responds to an independent reference.",
     "prep": "observe",
-    "hint": "Use a stable partner response and avoid reinforcing the repeated signal."
+    "hint": "Use a stable partner response and avoid reinforcing the repeated signal.",
+    "regional_behavior": "echo",
+    "regional_tactics_hint": "False Signal copies your last technique. Choose a different move to avoid suppression.",
+    "regional_readings": {
+      "broadcast_ridge": "A short phrase returns from the ridge although the receiver is quiet. It waits for a different reply rather than continuing the original conversation.",
+      "relay_approach": "Its call follows the approach marker, even after the creature steps away. A second independent note makes it stop and listen.",
+      "relay_woods": "One trunk repeats the end of the call a beat later, although no speaker is there. Echolet waits for a different response.",
+      "relay_archive": "The archived phrase repeats even when the source folio is closed. A new response breaks the repetition.",
+      "relay_assembly": "The distant applause stops, but Echolet retains a single final syllable. It is responding to a conversation, not the collective audience."
+    }
   },
   "AWE-082": {
     "visual": "signal",
@@ -256,76 +265,143 @@
     "behavior": "Antennit follows a soft voice, its membranes folding whenever the transmitter grows louder.",
     "reading": "Two distinct signals pass through the same body; only the quieter one emerges intact.",
     "prep": "observe",
-    "hint": "Watch the response to a new signal. Its marks make subsequent pulses more dangerous."
+    "hint": "Watch the response to a new signal. Its marks make subsequent pulses more dangerous.",
+    "regional_behavior": "receiver",
+    "regional_tactics_hint": "Mimetic Pulse marks you; Borrowed Syllable exploits the mark.",
+    "regional_readings": {
+      "broadcast_ridge": "Antennit turns toward the independent receiver; two unequal signals arrive through the same membrane, and only the quieter one emerges.",
+      "relay_archive": "The archive holds two different recordings at once. Antennit folds away the louder copy without erasing the other."
+    }
   },
   "AWE-100": {
     "visual": "signal",
     "behavior": "Relaygon pauses beside a disused receiver and alternates between separate vibrations. Its membranes open like a fan.",
     "reading": "Independent return signals separate rather than blend, as if the creature can reject an unwanted copy.",
     "prep": "observe",
-    "hint": "Wait for the membranes to relax. Its shelter can prolong the fight."
+    "hint": "Wait for the membranes to relax. Its shelter can prolong the fight.",
+    "regional_behavior": "receiver",
+    "regional_tactics_hint": "Dissonant Resolution clears boosts. Do not rely on stacked stat increases.",
+    "regional_readings": {
+      "broadcast_ridge": "The receiver returns two separate vibrations. Relaygon keeps both independent signals apart without combining them.",
+      "relay_assembly": "The collective response divides into distinct voices as Relaygon opens its membranes. The creature rejects the copied chorus, not the original recording."
+    }
   },
   "AWE-067": {
     "visual": "signal",
     "behavior": "Umbrellit hesitates beneath a porch. Rain collects above its shell, never striking the dry path.",
     "reading": "The pocket of weather follows the canopy rather than the sky.",
     "prep": "observe",
-    "hint": "Read the sheltered pocket; approach without crossing the wet edge."
+    "hint": "Read the sheltered pocket; approach without crossing the wet edge.",
+    "regional_behavior": "shelter",
+    "regional_tactics_hint": "Rain Pocket raises shelter. Suppression prevents that ward.",
+    "regional_readings": {
+      "alder_trail": "Along the trail, the rain bends beneath the canopy even when the nearby grass stays dry. The shelter travels with the creature.",
+      "alder_habitat": "Beneath the orchard boughs, rain falls on only one side of its shell. The weather belongs to the shelter, not this orchard."
+    }
   },
   "AWE-068": {
     "visual": "signal",
     "behavior": "Rainward steps along the orchard border. Its suspended rain falls inward against the wind.",
     "reading": "The canopy retains weather from another place, not simply another time.",
     "prep": "observe",
-    "hint": "Observe the two different directions of rain; then establish a stable relation."
+    "hint": "Observe the two different directions of rain; then establish a stable relation.",
+    "regional_behavior": "shelter",
+    "regional_tactics_hint": "Locking weather anchors your partner. Interrupt the shelter.",
+    "regional_readings": {
+      "alder_trail": "The trail marker remains dry outside Rainward’s canopy even while water accumulates within it. The line is a movable threshold.",
+      "alder_habitat": "The old orchard is wet in every direction but one. Beneath Rainward’s canopy, the rain returns to the surface that released it."
+    }
   },
   "AWE-069": {
     "visual": "shade",
     "behavior": "Keyling touches its tail to a fence. The latch turns without a physical key, then the creature withdraws.",
     "reading": "The lock is responding to permission, not the shape of an object.",
     "prep": "observe",
-    "hint": "Give it room. Observe the latch before approaching."
+    "hint": "Give it room. Observe the latch before approaching.",
+    "regional_behavior": "latch",
+    "regional_tactics_hint": "Permission Cut breaks Guard. Vary your next move.",
+    "regional_readings": {
+      "alder_trail": "The old survey marker is not a lock, yet Keyling turns toward the side where access would be refused. It is testing a permission, not a key.",
+      "alder_habitat": "At the orchard edge, Keyling traces an opening in a fence without entering the opening itself. The latch responds to consent."
+    }
   },
   "AWE-070": {
     "visual": "shade",
     "behavior": "Locksmith listens beside an old property line; a gate opens toward a place that is not visible.",
     "reading": "The gate responds only to a relation with the address, not ownership.",
     "prep": "observe",
-    "hint": "Observe the interlocking patterns; use a Dimensional or Material anchor."
+    "hint": "Observe the interlocking patterns; use a Dimensional or Material anchor.",
+    "regional_behavior": "latch",
+    "regional_tactics_hint": "Lock the Relation anchors; Permission Cut breaks Guard.",
+    "regional_readings": {
+      "alder_trail": "A gate-shaped gap appears alongside the marked trail, but the original marker does not move. Locksmith is revising permission, not distance.",
+      "alder_habitat": "The orchard boundary opens toward an unseen room and closes again. Locksmith does not cross; the opening itself is the creature’s test."
+    }
   },
   "AWE-089": {
     "visual": "signal",
     "behavior": "Pagelet unfolds a blank membrane. Three remembered figures move across it, then one vanishes as it turns toward you.",
     "reading": "The memory changes with the orientation of the membrane; the original recording remains intact.",
     "prep": "observe",
-    "hint": "Look at the sheet from an independent position before approaching."
+    "hint": "Look at the sheet from an independent position before approaching.",
+    "regional_behavior": "sideways",
+    "regional_tactics_hint": "Caption Trace marks you. Its next stroke exploits that mark.",
+    "regional_readings": {
+      "broadcast_ridge": "The paper likeness on the ridge changes when the membrane turns; the relay programme record beside it remains unaltered.",
+      "relay_approach": "Pagelet opens like a page against the wrong approach marker. Its illustration changes, but the marker’s original inscription stays intact.",
+      "relay_woods": "Three figures move over the white membrane, then the forest takes one from the image without moving any tree. There is an independent original.",
+      "relay_archive": "The illustrated surface loses a figure as it passes the archive rack; the retained recording does not lose the same figure."
+    }
   },
   "AWE-090": {
     "visual": "silence",
     "behavior": "Redactor hangs open like a recording booth. It removes syllables from its own call, leaving an audible gap.",
     "reading": "Missing syllables remain on a disconnected recording. A separate copy resists the editorial effect.",
     "prep": "observe",
-    "hint": "Preserve the omitted sound instead of repeating the edited version."
+    "hint": "Preserve the omitted sound instead of repeating the edited version.",
+    "regional_behavior": "retreat",
+    "regional_tactics_hint": "After Caption Trace, Delete the Caption exploits the mark.",
+    "regional_readings": {
+      "relay_woods": "The repeated voice drops a syllable while crossing the woods. The original call retains it; the edit is local to Redactor.",
+      "relay_archive": "The archived reel contains the missing syllable that Redactor removes from audible space. The two copies are not interchangeable.",
+      "relay_assembly": "A collective voice loses its last response while Redactor turns. An independent copy still contains it, and the silence does not erase the witness."
+    }
   },
   "AWE-130": {
     "visual": "orbit",
     "behavior": "The cupped organs open in succession. Applause rings out from empty benches, then the creature waits in silence.",
     "reading": "The response precedes its audience. Silence interrupts the feedback cycle, but does not silence the original witnesses.",
     "prep": "observe",
-    "hint": "Let the response pass without supplying another one."
+    "hint": "Let the response pass without supplying another one.",
+    "regional_behavior": "audience",
+    "regional_tactics_hint": "Standing Ovation lands late. Prepare for the announced impact.",
+    "regional_readings": {
+      "relay_assembly": "The benches are empty, yet the applause precedes the visible performance. The final clap waits for another response that never arrives."
+    }
   },
   "AWE-091": {
     "visual": "orbit",
     "behavior": "A small burl walks around the survey stake without turning its head. A notch on its outer grain reappears on the concave inner face. Neither surface crosses the edge.",
     "reading": "The same wood grain is continuous on interior and exterior. The knot changes its own orientation, not the stake or your position.",
     "prep": "observe",
-    "hint": "Stand still to compare the interior mark with the exterior. Its orbit settles after an independent observation."
+    "hint": "Stand still to compare the interior mark with the exterior. Its orbit settles after an independent observation.",
+    "regional_behavior": "orbit",
+    "regional_tactics_hint": "Inside Out reverses reductions. Favor direct pressure.",
+    "regional_readings": {
+      "alder_trail": "Knurl circles the survey post without crossing the measured line. A notch remains visible on its concave side when the outer face turns away.",
+      "alder_habitat": "The orchard bark pattern passes continuously through the curled interior. This is a single surface, not a shell over a second body."
+    }
   },
   "AWE-092": {
     "visual": "orbit",
     "behavior": "Möbiform loops slowly around a weathered post. Through its open center you can see the post, and a moment later the side that should be hidden by itself. Its feet never cross the old boundary.",
     "reading": "The opening has one continuous surface; both observations describe the same body. A stable witness does not have to choose between them.",
     "prep": "observe",
-    "hint": "Watch its orbit before approaching. An ordinary battle and containment remain possible; no mandatory evidence gate."
+    "hint": "Watch its orbit before approaching. An ordinary battle and containment remain possible; no mandatory evidence gate.",
+    "regional_behavior": "orbit",
+    "regional_tactics_hint": "No Outside reverses boosts. Do not fortify blindly.",
+    "regional_readings": {
+      "alder_habitat": "Through Möbiform’s opening, the back of the orchard stake becomes visible without the creature or stake turning. Stable observations can disagree without excluding one another."
+    }
   }
 }

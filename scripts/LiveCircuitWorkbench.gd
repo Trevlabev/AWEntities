@@ -1,4 +1,5 @@
 extends Control
+const PhysicalUI=preload("res://scripts/RitualPhysicalUI.gd")
 ## Real separate railway feeds. Every accepted action still goes through
 ## State.dark_puzzle_action; local lever motion alone never mutates the case.
 signal operated(choice:String)
@@ -38,7 +39,7 @@ func _ready():
  var model="res://assets/ritual-live/dark-platform-circuit-live.glb" if kind=="intervention" else "res://assets/ritual-live/dark-signal-circuit-live.glb"
  rig=preload("res://scripts/LiveObjectMaterials.gd").load_model(model)
  if rig==null:_fault("The independent circuit model could not be opened.");return
- vp.add_child(rig);preload("res://scripts/LiveObjectMaterials.gd").apply(rig)
+ vp.add_child(rig);preload("res://scripts/LiveObjectMaterials.gd").apply(rig);PhysicalUI.place_stage(rig,vp)
  for n in ["CIRCUIT_AmberLever","CIRCUIT_ExitLever","CIRCUIT_TestExit"]:
   var node=rig.find_child(n,true,false) as Node3D
   if node==null:_fault("A circuit component is unavailable.");return
@@ -47,8 +48,9 @@ func _ready():
  for d in [[Vector3(-40,-31,0),.92,Color("#ffe2b8")],[Vector3(-23,134,0),.38,Color("#a6cedf")],[Vector3(-18,50,0),.28,Color("#ffbd84")]]:
   var l=DirectionalLight3D.new();vp.add_child(l);l.rotation_degrees=d[0];l.light_energy=d[1];l.light_color=d[2]
  face=TextureRect.new();face.texture=vp.get_texture();face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;face.stretch_mode=TextureRect.STRETCH_SCALE;face.mouse_filter=Control.MOUSE_FILTER_IGNORE;face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(face)
- witness=Control.new();witness.mouse_filter=Control.MOUSE_FILTER_IGNORE;witness.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(witness);witness.draw.connect(_draw_witness)
- caption=Label.new();caption.position=Vector2(8,5);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.add_theme_font_size_override("font_size",10);caption.add_theme_color_override("font_color",Color("#ead6ae"));add_child(caption)
+ PhysicalUI.install_surface(face,self,vp)
+ witness=Control.new();witness.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;witness.mouse_filter=Control.MOUSE_FILTER_IGNORE;witness.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(witness);witness.draw.connect(_draw_witness)
+ caption=Label.new();caption.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;caption.position=Vector2(8,5);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.add_theme_font_size_override("font_size",10);caption.add_theme_color_override("font_color",Color("#ead6ae"));add_child(caption)
  ready_model=true
  if phase>0:
   amber_powered=false
@@ -72,23 +74,29 @@ func point_for(i:int)->Vector2:
  return screen_from_world(parts[i].to_global(local))
 func drag_target(i:int)->Vector2:return start+Vector2(0,-32 if i==0 and phase>0 else 32) if i<2 else point_for(i)
 func _nearest(p:Vector2)->int:
- var best=-1;var distance=24.0
+ var best=-1;var distance=INF
  for i in allowed:
-  var dist=p.distance_to(point_for(i))
+  var dist=PhysicalUI.hit_score(parts[i],camera,vp,size,p,point_for(i))
   if dist<distance:best=i;distance=dist
  return best
 func _caption():
  if caption==null:return
  var p=active if active>=0 else hovered if hovered>=0 else selected
- caption.text=[("ANNOUNCE · reconnect isolated horn" if phase>0 else "ANNOUNCE · isolate horn feed"),"EXIT · separate battery feed","EXIT · press independent battery test"][p]
+ caption.text=[("ANNOUNCE / pull lever up to reconnect horn" if phase>0 else "ANNOUNCE / pull lever down to isolate horn"),"EXIT / pull down to disconnect separate battery","EXIT / press independent battery test"][p]
  if witness:witness.queue_redraw()
 func _draw_witness():
  if not ready_model:return
  var p=active if active>=0 else hovered if hovered>=0 else selected if has_focus() else -1
- if p>=0:witness.draw_arc(point_for(p),13,-PI*.95,PI*.95,40,Color("#ddc28b"),1.2,true)
-func _begin(p:int,k:bool):
+ if p>=0:
+  witness.draw_rect(PhysicalUI.hit_bounds(parts[p],camera,vp,size),Color("#ddc28b60"),false,1.2)
+  if p<2:
+   var delta=Vector2(0,-32 if p==0 and phase>0 else 32)
+   var from=start if active==p else point_for(p)
+   PhysicalUI.arrow(witness,from,from+delta,Color("#ddc28b"))
+  else:PhysicalUI.tag(witness,point_for(2)+Vector2(0,20),"PRESS BATTERY TEST",Color("#b7d9d0"))
+func _begin(p:int,k:bool,grab:Vector2=Vector2.ZERO):
  if p<0 or not p in allowed:return
- selected=p;active=p;keyboard=k;value=0;start=point_for(p);_caption()
+ selected=p;active=p;keyboard=k;value=0;start=point_for(p) if k else grab;_caption()
 func _move(p:Vector2):
  if active not in [0,1]:return
  value=clampf((p.y-start.y)*(-1 if active==0 and phase>0 else 1)/32,0,1);_pose(active,1-value if active==0 and phase>0 else value)
@@ -99,7 +107,7 @@ func _finish(p:Vector2,k:bool):
  if active<0:return
  var i=active
  if i<2 and value<.82:_cancel();return
- if i==2 and not k and p.distance_to(point_for(i))>22:_cancel();return
+ if i==2 and not k and PhysicalUI.hit_score(parts[i],camera,vp,size,p,point_for(i))==INF:_cancel();return
  var choice=""
  if phase==0:
   choice=("isolate" if kind=="circuit" else "disconnect") if i==0 else ("both" if kind=="circuit" else "exit")
@@ -116,19 +124,19 @@ func _gui_input(e:InputEvent):
   if active>=0 and not keyboard:_move(e.position)
   _caption();accept_event();return
  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
-  if e.pressed:grab_focus();_begin(_nearest(e.position),false)
+  if e.pressed:grab_focus();_begin(_nearest(e.position),false,e.position)
   elif active>=0:_move(e.position);_finish(e.position,false)
   accept_event();return
  if e is InputEventScreenTouch:
-  if e.pressed:_begin(_nearest(e.position),false)
+  if e.pressed:_begin(_nearest(e.position),false,e.position)
   else:_move(e.position);_finish(e.position,false)
   accept_event();return
  if e is InputEventScreenDrag and active>=0:_move(e.position);accept_event();return
- if e.is_action_pressed("ui_cancel"):
+ if e.is_action_pressed("ui_cancel") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_B):
   if active>=0:_cancel()
   else:exit_requested.emit()
   accept_event();return
- if e.is_action_pressed("ui_accept"):
+ if e.is_action_pressed("ui_accept") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_A):
   if active<0:_begin(selected,true)
   else:_finish(point_for(active),true)
   accept_event();return

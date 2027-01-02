@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "version": "0.192.0-alpha",
+  "version": "0.193.0-alpha",
   "mode": "progressive",
   "title": {
-    "size": 113520764,
-    "sha256": "c70ab8887c22bcb788df1d777077528bb90ad8b31c71604091f8d0afd4cf3d73",
+    "size": 114920844,
+    "sha256": "68b5b967198a292de17d2e58d3663401353cc6e06dd36edb65367ab2e5ba8bf7",
     "parts": [
       {
-        "name": "title-core.0889abf9d7ee.part0",
+        "name": "title-core.b260b1186e3e.part0",
         "size": 300000,
-        "sha256": "0889abf9d7eedd2029502636beb7c15c75e77d7a7886a8411692fb0552218f99"
+        "sha256": "b260b1186e3ef5dd410626fa207e9f47b4ec8f9e95c1a48bb12bbca14ae551eb"
       },
       {
         "name": "title-core.92f03229078c.part1",
@@ -1942,9 +1942,34 @@
         "sha256": "e3c0390688a7b553f704762c446bf43312bfab653977ddbb2c6490351eeebef1"
       },
       {
-        "name": "title-core.9e160987227d.part0",
+        "name": "title-core.c3e926583592.part0",
         "size": 160336,
-        "sha256": "9e160987227daa6c1ef7c57b0c448194acd337d8c079c4bbbca6763f24d87080"
+        "sha256": "c3e926583592bd1711f7f5d5589aebf912c763d02f6f5c18def36c74c4db0102"
+      },
+      {
+        "name": "title-core.22c032401f9e.part0",
+        "size": 300000,
+        "sha256": "22c032401f9e6cf75fbac279342e59a8fa4cb08234f80de4d78b02306f90fb6a"
+      },
+      {
+        "name": "title-core.532233c2cdf1.part0",
+        "size": 300000,
+        "sha256": "532233c2cdf133a7aa2359b954bb6ac57e2fa571b641a16a7257a813c50d22f3"
+      },
+      {
+        "name": "title-core.6be3125cb381.part0",
+        "size": 300000,
+        "sha256": "6be3125cb3815b92ea370fb22e7210397ef6345d7c77dd583a97aff1b9832acd"
+      },
+      {
+        "name": "title-core.c8af6b9e88ea.part0",
+        "size": 300000,
+        "sha256": "c8af6b9e88ea69aad2870700a920b9efae9ecb83b276a662b00ae1777a6be8f0"
+      },
+      {
+        "name": "title-core.a67db72d0521.part0",
+        "size": 200080,
+        "sha256": "a67db72d052165951c95fb29eb15174dc676f370e04f4f44a00890d699aafdcd"
       }
     ]
   },
@@ -61664,7 +61689,7 @@
     "mime": "application/wasm"
   },
   "native": {
-    "bytes": 1049935848,
-    "sha256": "cd2d8ae4fcdafd1a21d0cc35d0ce448b58d93281f7291ddaa9879bda8232148e"
+    "bytes": 1051335928,
+    "sha256": "116231fde066336b99dc0191afa518a3f4ac76807910d063076ed9d87b2796de"
   }
 }

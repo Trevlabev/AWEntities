@@ -1,5 +1,6 @@
 extends RefCounted
 # Persistent individual sightings. State.gd owns every transition.
+const Ecology=preload("res://scripts/HabitatEcology.gd")
 const STATIONARY=["motel:wild61","astral_archive:wild101","thirteen:wild125","listening_vault:lastcall-carrier"]
 static func fresh()->Dictionary:return {"positions":{},"resolved":{}}
 static func site(map_id:String,p:Dictionary)->String:return map_id+":"+str(p.id)
@@ -59,6 +60,18 @@ static func patrol(record:Dictionary,map_id:String,m:Dictionary,step:int,player:
   var origin=Vector2i(p.x,p.y);var at=position_for(out,map_id,p)
   if abs(player.x-at.x)+abs(player.y-at.y)>8 or abs(player.x-at.x)+abs(player.y-at.y)<=1:continue
   var visual=str(profiles.get(p.entity,{}).get("visual",""))
+  var behavior=Ecology.regional_behavior(profiles,str(p.entity),map_id)
+  if not behavior.is_empty():
+   var legal=[]
+   for direction in [Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP]:
+    var cell=at+direction
+    if cell==player or abs(cell.x-origin.x)+abs(cell.y-origin.y)>2 or not valid_cell(m,cell) or (blocked.has(cell) and cell!=origin):continue
+    legal.append(cell)
+   var new_pos=Ecology.regional_destination(behavior,m,at,legal,player,int(step/3)+int(p.x)*17+int(p.y)*13)
+   if new_pos!=at:
+    if at!=origin:blocked.erase(at)
+    blocked[new_pos]=true;out.positions[key]=[new_pos.x,new_pos.y]
+   continue
   # Mycelial species pause between locomotion pulses; shy species prefer retreat.
   if visual=="roots" and posmod(int(step/3)+int(p.x)+int(p.y),2)==0:continue
   var order=[Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP]

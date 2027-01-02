@@ -544,14 +544,14 @@ func patrol_idle(tick:int)->bool:
 				if not p.get("habitat",false):blocked.append(Vector2i(p.x,p.y))
 			for p in native_map.points:blocked.append(Vector2i(p.x,p.y))
 			for d in native_map.doors:blocked.append(Vector2i(d.x,d.y))
-			g.ecology=Ecology.roam(g.ecology,str(g.map),native_map,blocked,pos,str(field_phenomena.get(spawn.entity,{}).get("visual","")))
+			g.ecology=Ecology.roam(g.ecology,str(g.map),native_map,blocked,pos,str(field_phenomena.get(spawn.entity,{}).get("visual","")),Ecology.regional_behavior(field_phenomena,str(spawn.entity),str(g.map)))
 	return g.fieldPopulation!=prior_positions or g.ecology!=prior_ecology
 func advance_ecology():
 	if not g.ecology.enabled or not habitats.has(g.map) or not flag("deployed") or conscious_field_partner()<0:return
 	var spawn=habitat_point()
 	if spawn.is_empty():
 		var profile=active_habitat_profile(g.map)
-		if not profile.get("entries",[]).is_empty():g.ecology=Ecology.step(g.ecology,g.map,profile,habitat_candidates(),position())
+		if not profile.get("entries",[]).is_empty():g.ecology=Ecology.step(g.ecology,g.map,profile,habitat_candidates(),position(),map_data(),field_phenomena)
 	elif (int(g.steps)+1)%2==0:
 		var blocked=[]
 		for p in field_points():
@@ -559,7 +559,7 @@ func advance_ecology():
 		for p in map_data().points:
 			blocked.append(Vector2i(p.x,p.y))
 		for d in map_data().doors:blocked.append(Vector2i(d.x,d.y))
-		g.ecology=Ecology.roam(g.ecology,str(g.map),map_data(),blocked,position(),str(field_phenomena.get(spawn.entity,{}).get("visual","")))
+		g.ecology=Ecology.roam(g.ecology,str(g.map),map_data(),blocked,position(),str(field_phenomena.get(spawn.entity,{}).get("visual","")),Ecology.regional_behavior(field_phenomena,str(spawn.entity),str(g.map)))
 		var moved=habitat_point()
 		if not moved.is_empty() and Vector2i(moved.x,moved.y)==position():interact(str(moved.id))
 func point_at(pos: Vector2i) -> Dictionary:
@@ -2379,6 +2379,10 @@ func field_phenomenon_details(id:String)->Dictionary:
 	d.entity=entity;d.id=id;d.key=key;d.name=data.entities[entity].name;d.partner_index=conscious_field_partner();d.preparation=d.prep;d.recorded=g.fieldReadings.has(key);d.used=g.fieldReadings.get(key,{}).get("used",false)
 	if points[0].get("habitat",false):
 		d.habitat=true;d.recorded=g.ecology.regions[g.map].spawn.read;d.used=false
+		d.regional_new=not g.ecology.regions[g.map].observed.has(entity)
+	if d.get("regional_readings",{}).has(g.map):
+		d.reading=str(d.regional_readings[g.map]);d.regional=true
+		d.hint=str(d.regional_tactics_hint)
 	if DirectExposure.SITES.has(key):
 		if g.directExposure.resolved.has(key):return {}
 		if DirectExposure.optional_site(key):
@@ -3449,7 +3453,9 @@ func begin_battle(id: String,kind: String,field: String,trainer: bool,regional_l
 	g.battle.episteme=true
 	g.battle.adversary=true
 	if kind=="wild":g.battle.convergence_signatures=true;g.battle.convergence_signature_revision=2;g.battle.family_signature_revision=1
-	if kind=="wild" and not trainer:g.battle.field_traits_revision=2
+	if kind=="wild" and not trainer:
+		g.battle.field_traits_revision=2
+		if Phenomena.regional_species(str(g.map),id):g.battle.regional_tactics_revision=1
 	g.battle.species_stats_revision=1
 	g.battle.conditions={"major":{},"drowse_until":{}};g.battle.enemy.combat_id="opponent0"
 	g.battle.accuracy_seed=randi_range(0,2147483647);g.battle.enemy_last_move="";g.battle.deferred={};g.battle.initiative=true;g.battle.field_until=0
@@ -3810,6 +3816,9 @@ func morrowcall_shift(b:Dictionary)->Dictionary:
 func enemy_intent()->Dictionary:
 	if g.battle is Dictionary and g.battle.kind==Occupant.KIND:return Occupant.intent(g.battle)
 	if g.battle is Dictionary and g.battle.kind=="morrowcall":return morrowcall_plan(g.battle)
+	if g.battle is Dictionary and g.battle.get("regional_tactics_revision",0)==1:
+		var regional=Phenomena.regional_plan(data,g.battle,g.party[int(g.active)],g.party.filter(func(u):return int(u.hp)>0).size())
+		if not regional.is_empty():return regional
 	var plan=_authored_enemy_intent()
 	if g.battle==null or not g.battle.get("adversary",false):return plan
 	var b=g.battle;var reposition=opponent_switch_intent(b)
@@ -4082,7 +4091,7 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 		b.charging=false;b.turn+=1;age_enemy_status(b);note(msg+" · Carrier surge interrupted!");return {"ok":true,"enemy_action":"interrupted"}
 	if intent=="settle":
 		b.charging=false;b.turn+=1;age_enemy_status(b)
-		note(msg+" · "+en.name+" responds to the established protocol without attacking.")
+		note(msg+" · Your field observation holds "+en.name+" steady for a moment." if plan.get("regional_observed",false) else msg+" · "+en.name+" responds to the established protocol without attacking.")
 		return {"ok":true,"enemy_action":"settle","enemy_response":str(plan.caption)}
 	if intent=="ward":
 		var blocked=Rules.timer(b,"suppression")>0 or (not str(plan.get("counter","")).is_empty() and b.last==plan.counter)
@@ -4122,9 +4131,17 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 	if intent=="support":
 		if not data.moves.has(name) or int(data.moves[name].get("power",0))!=0 or int(enemy.pp.get(name,data.moves[name].get("pp",0)))<=0:return {"ok":false}
 		enemy.pp[name]=int(enemy.pp.get(name,data.moves[name].pp))-1
+		var regional_suppressed=Rules.timer(b,"suppression")>0
 		b.turn+=1;b.charging=false;age_enemy_status(b)
 		var ef=str(data.moves[name].get("effect",""));var feedback="MARKED";var restored=0
 		if ef=="mark":b.status.player_mark=1
+		elif b.get("regional_tactics_revision",0)==1 and ef=="guard":
+			if regional_suppressed:feedback="SHELTER INTERRUPTED"
+			else:b.status.enemy_guard=1;feedback="SHELTER / WARD"
+		elif b.get("regional_tactics_revision",0)==1 and ef=="false_signal" and plan.has("echo_word"):
+			if not regional_suppressed and str(b.last)==str(plan.echo_word):
+				b.status.player_suppression=2;feedback="REPEATED PHRASE / SUPPRESSED"
+			else:feedback="INDEPENDENT RESPONSE / ECHO FAILED"
 		elif ef in ["colonize","drowse","fracture","dissolve","disorient","anchor"]:feedback=apply_major(b,p,false,ef,int(b.turn)-1)
 		elif ef=="cleanse":feedback=try_recomposition(b,enemy,true)
 		elif ef=="chronal_shelter":
@@ -4161,7 +4178,7 @@ func _enemy_turn(msg:String,interrupted=false,committed_plan:Dictionary={},first
 		var feedback="DEFERRED IMPACT · "+str(scheduled.hp)+" HP" if not scheduled.is_empty() else "No additional pending event"
 		if h.has("trait_caption"):feedback+=" · "+str(h.trait_caption)
 		note(msg+" · "+en.name+" uses "+name+". "+feedback)
-		return {"ok":true,"enemy_action":"defer","enemy_move":name,"enemy_type":"Temporal","enemy_damage":0,"enemy_tactical_feedback":feedback}
+		return {"ok":true,"enemy_action":"defer","enemy_move":name,"enemy_type":str(data.moves[name].get("type","Temporal")),"enemy_damage":0,"enemy_tactical_feedback":feedback}
 	var before=int(p.hp);p.hp=maxi(0,before-amount);b.charging=false;b.turn+=1
 	if not b.first_hits.has(int(g.active)):b.first_hits.append(int(g.active))
 	if (Rules.modern(b) or b.get("adversary",false)) and name!="Strain":
@@ -4560,6 +4577,7 @@ func save_case(path=SAVE_PATH,silent_conduit:bool=false)->bool:
 func _save_native(path)->bool:
 	if not CastIntroductions.valid(g.get("castIntroductions")):return false
 	if not Rules.field_traits_valid(g.get("battle")):return false
+	if g.battle!=null and not Phenomena.regional_valid(g.battle,str(g.map)):return false
 	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not Interference.valid(g) or not DeadAirChapter.valid(g) or not crisis_comparison_history_valid(g) or not relay_warning_history_valid(g):return false
 	if not Personhood.valid_history(g.get("personhood"),personhood_definition,data):return false
 	if not coherence_valid(g):return false
@@ -4879,7 +4897,8 @@ func load_case(path=SAVE_PATH)->bool:
 				for key in b.deferred:
 					if key not in allowed_keys or not Rules.deferred_valid(b.deferred[key],int(b.turn)):return false
 		elif b.has("deferred") or b.has("stages"):return false
-		if not Phenomena.valid(b,str(c.map)):return false
+		if not Phenomena.valid(b,str(c.map)) or not Phenomena.regional_valid(b,str(c.map)):return false
+		if b.has("regional_tactics_revision"):b.regional_tactics_revision=1
 		var member_ids=c.party.map(func(u):return str(u.specimen_id))
 		if legacy_share and not b.has("xp_members") and not b.has("xp_participants") and not b.has("xp_share"):
 			b.xp_members=member_ids.duplicate();b.xp_participants=[];b.xp_share=false
@@ -5403,6 +5422,13 @@ func meridian_case_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
 	if not save_case(path):g=before;return {"ok":false,"message":"The previous case remains intact. The record was not filed."}
 	return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
 
+# Contextual witness responses use retained independent local evidence only.
+# Global registration does not prove a creature was observed at this site.
+func regional_observed(entity:String,areas:Array)->bool:
+	for area in areas:
+		if g.ecology.regions.get(area,{}).get("observed",[]).has(entity):return true
+		if g.fieldReadings.keys().any(func(k):return str(k).begins_with(str(area)+":") and g.fieldReadings[k].entity==entity):return true
+	return false
 func alder_offer(id:String)->Dictionary:
 	if g.battle!=null or direct_exposure_active() or not AlderBasin.available(self,id) or not nearby(id):return {}
 	if id=="alder-meridian-case":return meridian_case_offer(id)
@@ -5436,6 +5462,8 @@ func alder_offer(id:String)->Dictionary:
 			speaker="THEO BELL";role="theo"
 			if c.phase=="closed":
 				body="I can send you the monitoring results. Not the residents' names. Call me if the kettle starts wandering again."
+				if regional_observed("AWE-091",["alder_trail","alder_habitat"]):body="Your Knurl observation explains the survey's reversed markings. The full boundary is behaving like its shell. I'll keep the original readings separate and send you changes, not the residents' names."
+				elif regional_observed("AWE-067",["alder_trail","alder_habitat"]):body="Your Umbrellit reading matches the weather sheltering under the orchard canopy. It isn't drawing from Elsie's house. I'll compare the new rainfall with your notes; keep the residents' names out of it."
 				if not c.contact:options=[["KEEP AN INDEPENDENT FIELD CONTACT","contact"]]
 			elif c.phase=="investigating":
 				body="The kettle is following a relationship to a place, not its owner. Let's compare the gift receipt, old threshold and current address before we test anything."
@@ -5445,7 +5473,10 @@ func alder_offer(id:String)->Dictionary:
 			body="A measured brass survey marker. Unlike the displaced kettle, this stake has held its location through three independent readings. It is a candidate reference, not a prison."
 			if c.phase=="surveying" and not c.marker:options=[["VERIFY STABLE RELOCATION MARKER","marker"]]
 		"alder-habitat-log":
-			body="Theo has counted three small regular manifestations returning to a single old boundary. No evidence of aggression before it was disturbed. A local habitat can matter even when nobody lives there."
+			body="Theo's orchard notes: puddles sometimes climb toward a canopy, and old iron hinges turn without being touched. Watch from a step away before approaching the residents. The altered boundary is their habitat, not a trap."
+			if regional_observed("AWE-067",["alder_habitat"]) and regional_observed("AWE-069",["alder_habitat"]):body="Your orchard observations separate two phenomena: Umbrellit shelters from inside its weather boundary, while Keyling responds to closed guards and latches. They share the site without sharing the same mechanism."
+			elif regional_observed("AWE-067",["alder_habitat"]):body="Your Umbrellit reading confirms the weather collects within the canopy. Theo marked a second independent phenomenon near the iron fence; keep its observation separate."
+			elif regional_observed("AWE-069",["alder_habitat"]):body="Your Keyling reading confirms the iron responds to a closed relation. Theo also noted reversed rain by the canopy; keep those observations separate."
 		"alder-guardian":
 			body="Something vast crouches under the apple trees. Its overlapping walls do not agree with one another. The warm windows dim whenever the survey marker is moved."
 			if c.marker and not c.response:options=[["OBSERVE WITHOUT TOUCHING","observe"]]
@@ -5455,7 +5486,9 @@ func alder_offer(id:String)->Dictionary:
 			body="The first thing I thought was that if we take it away, the kettle will stop moving. But the marker gave it something else to respond to. What if the guidance is wrong?"
 			if c.phase in ["resolved","closed"]:
 				body="It’s settled by the stake. We didn’t have to take it away to do our job." if c.disposition=="relocated" else "The immediate manifestation has been stabilized. We’ll keep monitoring this boundary even though the encounter is over."
-				if c.phase=="closed":body+=" Mercer should know why the old guidance was insufficient."
+				if c.phase=="closed":
+					body+=" Mercer should know why the old guidance was insufficient."
+					if regional_observed("AWE-091",["alder_trail","alder_habitat"]):body="I saw the survey stake hold while Knurl reversed its own relation. We preserved a home and learned how the boundary behaves. That's a better field report than an extraction tally."
 			if c.response and not c.rhea:options=[["COMPARE PROCEDURE WITH THE EVIDENCE","challenge"]]
 		"alder-rest":
 			body="Theo's supervised field recovery kit. No new records are required. Recover your partners before approaching the orchard again."
@@ -5680,7 +5713,9 @@ Original evidence preserved."
 			elif c.phase=="resolved":body="There’s no callout on the schedule now. I’m going to the custody desk to check what can be kept without exposing the worker."
 			elif c.phase=="closed":
 				body="I haven’t changed the original. "+("The anonymized copy is separate from it." if c.custody=="anonymized" else "The protected witness copy is safe.")+" The village still needs a warning system. Tell Mercer that silence isn’t the same as safety."
-				if c.relay.phase=="closed":body="The village has its own independent warnings again. I’ll compare their records with the county’s, but nobody will have to take our word for it."
+				if c.relay.phase=="closed":
+					body="The village has its own independent warnings again. I’ll compare their records with the county’s, but nobody will have to take our word for it."
+					if regional_observed("AWE-081",["broadcast_ridge"]) and regional_observed("AWE-081",["relay_woods"]):body="That same Echolet phrase was heard here and in the grove, but you recorded two different replies. I’ll file them alongside the separate village warnings. Nobody should have to make a predicted action come true just to prove the recording exists."
 		"chapter2-marker":
 			body="Independent battery and receiver. The station's main switch supplies neither. Confirm this reference before energizing any instrument." if not c.marker else "The reference remains on its own battery. The old station is not supplying it; the station path is open."
 			if not c.marker and c.phase=="verified":options=[["VERIFY INDEPENDENT POWER","marker"]]

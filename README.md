@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.193 Alpha / FIELD RESONANCE
+
+- Twelve existing Alder Basin and DEAD AIR entities now have distinct local behavior, encounter tactics, actual technique effects and counterplay, without new species or changed binding eligibility. Weather wards, threshold anchoring, stage reversal, marked-target follow-ups and a vocalist's repeated-technique response draw from each species' established moves. Existing suspended encounters retain their original rules.
+- Observe residents in different habitats to record place-specific discoveries, prepare one safe opening, and see independently retained findings in the research archive. Theo, Rhea, Lena and the orchard log acknowledge genuine observations rather than inventing completed work. Static residents disappear after resolution, while mobile residents are governed by the existing habitat population.
+- The Listening Gorge approach and Listening Woods now develop the established Memetic mineral material; actual comparisons change the unstable surface, ten existing rooted cedar manifestations, and the original fold architecture. Existing illustrated outcrops and Memetic portals replace inappropriate institutional thresholds. Local rendered weather and voice loops follow the resident rather than making new encounter markers.
+- The actual Astral fold, Signal House patchboard, reception clock, Room 12 refuge doorway, and Last Call crossing have sharper true-aspect rendered surfaces, accurate manipulation hit areas and cancellation. Only the original independent native observations or existing choices commit durable state.
+- Qualified native state paths across all three starters, direct physical input, genuine late-game saves, local field encounters and renderer transitions, plus an actual browser field observation and portrait/terrain presentation. This remains an alpha; no claim of physical Windows/macOS playtesting or human acceptance. No change to the canonical campaign identities, save structure, native State authority or CONDUIT contracts.
+
 # AWEntities: IRREGULAR — 0.192 Alpha / AFTERMATH
 
 - Maren returns to a new Directorate workstation only after the resolved case and an actual later visit. Existing walk and gesture art, a distinct return record, and two new earned conversations make the personnel outcome visible.

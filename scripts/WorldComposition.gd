@@ -17,6 +17,8 @@ static func family(id:String)->String:
 static func route_key(id:String,dest:String)->String:
 	return str(EXTERNAL.get(id,{}).get(dest,""))
 static func orientation_for(id:String,d:Dictionary,m:Dictionary)->String:
+	var membrane_maps=["relay_approach","relay_woods","relay_studio","relay_archive","relay_chamber","relay_assembly","relay06_threshold","relay_interior","relay_gorge"]
+	if id in membrane_maps and str(d.to) in membrane_maps:return "memetic"
 	if id in ["relay_archive","relay_chamber","relay_assembly","relay06_threshold","relay_interior","relay_gorge"]:return "memetic"
 	if id.begins_with("astral"):return "astral"
 	if id.begins_with("dark_"):return "dark"
@@ -50,6 +52,9 @@ static func refresh_portal(s:Sprite2D,open:bool):
 		s.scale=Vector2.ONE*minf(70.0/tex.get_width(),57.0/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;s.modulate=Color.WHITE if open else Color("#858b88")
 	elif met.get("dark_arch",false):
 		s.scale=Vector2.ONE*minf(94.0/tex.get_width(),70.0/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;s.modulate=Color.WHITE if open else Color("#858b88")
+	elif met.direction=="memetic":
+		s.scale=Vector2.ONE*minf(68.0/tex.get_width(),65.0/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		s.modulate=Color.WHITE if open else Color("#9d8c86")
 	elif met.direction=="dark":
 		var extent=Vector2(79,70) if met.get("dark_destination","")=="dark_station" else Vector2(40,55)
 		s.scale=Vector2.ONE*minf(extent.x/tex.get_width(),extent.y/tex.get_height());s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;s.modulate=Color.WHITE if open else Color("#767a78")

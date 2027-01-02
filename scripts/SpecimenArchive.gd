@@ -64,7 +64,16 @@ static func study_addendum(state,id:String)->Dictionary:
  if not field.is_empty() or proof.get("field_observation",false):
   var observed=bool(proof.get("field_observation",false))
   out.field={"filed":observed,"finding":str(field.get("reading","A field observation was recorded.")) if observed else ""}
-  if observed:out.filed=true
+  if observed:
+   out.filed=true
+   var regional=[]
+   for map_id in field.get("regional_readings",{}):
+    var local_region=state.g.ecology.regions.get(map_id,{})
+    var local_wild=local_region.get("observed",[]).has(id)
+    var local_fixed=state.g.fieldReadings.keys().any(func(k):return str(k).begins_with(str(map_id)+":") and state.g.fieldReadings[k].entity==id)
+    if local_wild or local_fixed:
+     regional.append({"location":str(state.data.maps[map_id].name),"finding":str(field.regional_readings[map_id])})
+   if not regional.is_empty():out.field.regions=regional
  var experiment:Dictionary=state.Interstice.experiment(state.data,id)
  if not experiment.is_empty():
   var record=str(experiment.id)

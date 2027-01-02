@@ -2865,21 +2865,22 @@ func field_study_offer(id:String)->bool:
 	var d=state.field_phenomenon_details(id)
 	if d.is_empty():return false
 	if State.DirectExposure.optional_site(str(d.key)):return true
+	if d.get("regional",false) and not d.recorded and (not d.get("habitat",false) or d.get("regional_new",false)):return true
 	return not d.recorded and not State.DirectExposure.SITES.has(d.key) and not state.g.research.get(d.entity,{}).get("seen",false)
 func show_field_reading(id:String,feedback:String=""):
 	var d=state.field_phenomenon_details(id)
 	if d.is_empty():close_panel();return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="FieldPhenomenon"
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,34)
-	layer.add_child(label("FIELD OBSERVATION  /  "+("RECORD ESTABLISHED" if d.recorded else "UNCLASSIFIED PHENOMENON"),Vector2(20,17),Vector2(440,21),13,GOLD))
+	layer.add_child(label("FIELD OBSERVATION  /  "+("RECORD ESTABLISHED" if d.recorded else "NEW LOCAL OBSERVATION" if d.get("regional",false) and state.g.research.get(d.entity,{}).get("seen",false) else "UNCLASSIFIED PHENOMENON"),Vector2(20,17),Vector2(440,21),13,GOLD))
 	var art=image(layer,battle_actor_texture(d.entity+"-front"),Vector2(24,45),Vector2(145,135));art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	if not feedback.is_empty():FieldPerformance.panel_display(art,str(d.entity),reduced_scene_motion or audio_suspended,kinesis_motion)
 	var phenomenon=load("res://scripts/EncounterFieldVisual.gd").new();phenomenon.configure_reading(str(d.entity),str(d.visual),bool(d.recorded),reduced_scene_motion);layer.add_child(phenomenon)
 	var partner_art=image(layer,battle_actor_texture(str(state.g.party[int(d.partner_index)].id)+"-front"),Vector2(38,163),Vector2(80,60));partner_art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(label("FIELD PARTNER",Vector2(28,226),Vector2(138,17),9,BureauTheme.STABLE))
-	layer.add_child(label(str(d.name).to_upper() if d.recorded else "VISIBLE BEHAVIOR",Vector2(184,52),Vector2(269,20),12,PAPER))
-	var message=label(feedback if feedback!="" else d.reading if d.recorded else d.behavior,Vector2(184,78),Vector2(269,93),12,PAPER);message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(message)
-	var h=label(("PREPARATION USED / " if d.used else "FIELD PREPARATION / ")+d.hint if d.recorded else "Observe the phenomenon with your partner to open a direct ritual, or choose ordinary partner combat." if State.DirectExposure.optional_site(str(d.key)) else "Study its behavior without combat. Your partner can record evidence and may prepare an approach. Or approach directly.",Vector2(184,174),Vector2(269,60),10,GOLD);h.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(h)
+	layer.add_child(label(str(d.name).to_upper() if d.recorded or (d.get("regional",false) and state.g.research.get(d.entity,{}).get("seen",false)) else "VISIBLE BEHAVIOR",Vector2(184,52),Vector2(269,20),12,PAPER))
+	var message=label(feedback if feedback!="" else d.reading if d.recorded else d.behavior,Vector2(184,78),Vector2(269,93),11 if d.get("regional",false) else 12,PAPER);message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(message)
+	var h=label(("PREPARATION USED / " if d.used else "SAFE OPENING · " if d.get("regional",false) else "FIELD PREPARATION / ")+d.hint if d.recorded else "Observe the phenomenon with your partner to open a direct ritual, or choose ordinary partner combat." if State.DirectExposure.optional_site(str(d.key)) else "Study it with your partner for a safe opening in this encounter, or approach directly." if d.get("regional",false) else "Study its behavior without combat. Your partner can record evidence and may prepare an approach. Or approach directly.",Vector2(184,174),Vector2(269,60),10,GOLD);h.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(h)
 	var witness_route=State.DirectExposure.optional_site(str(d.key))
 	var record=button("OBSERVE" if witness_route else "OBSERVE WITH PARTNER",Vector2(20,248),Vector2(117 if witness_route else 180,23),func():
 		var r=state.read_field_phenomenon(id)
@@ -7926,7 +7927,11 @@ func render_archive_study(body:VBoxContainer,d:Dictionary,ink:Color,stamp:Color)
 	var field:Dictionary=study.get("field",{})
 	if not field.is_empty():
 		archive_paper_line(body,"FIELD OBSERVATION · "+("FILED" if field.filed else "NOT RECORDED"),11,stamp,true)
-		archive_paper_line(body,str(field.finding) if field.filed else "No independent observation is retained for this form.",12,ink)
+		if field.get("regions",[]).is_empty():archive_paper_line(body,str(field.finding) if field.filed else "No independent observation is retained for this form.",12,ink)
+		else:
+			for local in field.regions:
+				archive_paper_line(body,str(local.location).to_upper(),10,stamp,true)
+				archive_paper_line(body,str(local.finding),12,ink)
 	for ritual in study.get("rituals",[]):
 		archive_paper_line(body,"DIRECT RITUAL · CONTAINED",11,stamp,true)
 		archive_paper_line(body,str(ritual.location)+" / Specimen "+str(ritual.specimen),12,ink)

@@ -8,7 +8,7 @@ static func fresh(seed:int)->Dictionary:
 static func roll(seed:int)->int:
  return posmod(seed*48271,MOD)
 static func region()->Dictionary:return {"steps":0,"cooldown":0,"spawn":null,"observed":[]}
-static func step(prior:Dictionary,map_id:String,h:Dictionary,candidates:Array,player:Vector2i)->Dictionary:
+static func step(prior:Dictionary,map_id:String,h:Dictionary,candidates:Array,player:Vector2i,m:Dictionary={},profiles:Dictionary={})->Dictionary:
  var out=prior.duplicate(true)
  if not out.enabled:return out
  if not out.regions.has(map_id):out.regions[map_id]=region()
@@ -31,11 +31,14 @@ static func step(prior:Dictionary,map_id:String,h:Dictionary,candidates:Array,pl
  for e in allowed:
   if choice<int(e.weight):entry=e;break
   choice-=int(e.weight)
- out.seed=roll(int(out.seed));var pos=candidates[int(out.seed)%candidates.size()]
+ out.seed=roll(int(out.seed))
+ var behavior=regional_behavior(profiles,str(entry.species),map_id)
+ var preferred=regional_spawn_candidates(m,candidates,behavior) if not behavior.is_empty() else candidates
+ var pos=preferred[int(out.seed)%preferred.size()]
  out.serial+=1;r.spawn={"species":str(entry.species),"x":int(pos.x),"y":int(pos.y),"serial":out.serial,"read":false}
  r.steps=0;return out
 # One deterministic adjacent grid step. Player contact is committed by State.
-static func roam(prior:Dictionary,map_id:String,m:Dictionary,blocked:Array,player:Vector2i,visual:String="")->Dictionary:
+static func roam(prior:Dictionary,map_id:String,m:Dictionary,blocked:Array,player:Vector2i,visual:String="",behavior:String="")->Dictionary:
  var out=prior.duplicate(true)
  if not out.enabled or not out.regions.has(map_id):return out
  var spawn=out.regions[map_id].spawn
@@ -51,6 +54,9 @@ static func roam(prior:Dictionary,map_id:String,m:Dictionary,blocked:Array,playe
  if not visual.is_empty() and bool(spawn.read) and distance<=1:return out
  out.seed=roll(int(out.seed))
  var pulse=int(out.seed)
+ if not behavior.is_empty():
+  var regional=regional_destination(behavior,m,at,choices,player,pulse)
+  spawn.x=regional.x;spawn.y=regional.y;return out
  # Regional residents use the same authored behavior vocabulary as placed
  # individuals. All movement still uses native legal cells and existing RNG.
  # Rooted colonies move in pulses; dream blooms and signal-bearing specimens
@@ -123,3 +129,66 @@ static func normalized(v:Variant,habitats:Dictionary,maps:Dictionary)->Dictionar
   var r=out.regions[key];r.steps=int(r.steps);r.cooldown=int(r.cooldown)
   if r.spawn!=null:r.spawn.x=int(r.spawn.x);r.spawn.y=int(r.spawn.y);r.spawn.serial=int(r.spawn.serial)
  return out
+
+# Authored chapter ecology: appearance, behavior and place are distinct inputs.
+# Pure, legal-candidate selection; never creates a second population or
+# crosses an invalid cell, reserved object, doorway, or recruit boundary.
+static func regional_behavior(profiles:Dictionary,id:String,map_id:String)->String:
+ var p=profiles.get(id,{})
+ return str(p.get("regional_behavior","")) if p.get("regional_readings",{}).has(map_id) else ""
+static func open_neighbours(m:Dictionary,p:Vector2i)->int:
+ var open=0
+ for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+  var q=p+d
+  if q.x>=0 and q.y>=0 and q.x<int(m.width) and q.y<int(m.height) and m.walk[q.y*int(m.width)+q.x]:open+=1
+ return open
+static func source_distance(m:Dictionary,p:Vector2i)->int:
+ var nearest=32
+ for q in m.points:
+  var id=str(q.id)
+  if id.ends_with("-test") or "receiver" in id or "copy" in id or "programme" in id or "maintenance" in id:
+   nearest=mini(nearest,absi(int(q.x)-p.x)+absi(int(q.y)-p.y))
+ return nearest
+static func microhabitat_score(m:Dictionary,p:Vector2i,behavior:String)->int:
+ var open=open_neighbours(m,p)
+ match behavior:
+  "shelter","latch":return 5-open
+  "receiver","echo":return maxi(0,10-absi(source_distance(m,p)-3))
+  "audience","orbit","sideways":return open
+  "retreat":return 5-open
+ return 0
+static func regional_spawn_candidates(m:Dictionary,candidates:Array,behavior:String)->Array:
+ if m.is_empty() or candidates.is_empty():return candidates
+ var best=-1
+ for p in candidates:best=maxi(best,microhabitat_score(m,p,behavior))
+ # Choose among best available reachable cells. A missing preferred
+ # feature never blocks spawning; the score ranks the native candidates.
+ var preferred=candidates.filter(func(p):return microhabitat_score(m,p,behavior)==best)
+ return candidates if preferred.is_empty() else preferred
+static func regional_destination(behavior:String,m:Dictionary,at:Vector2i,choices:Array,player:Vector2i,pulse:int)->Vector2i:
+ choices=choices.filter(func(q):return q!=player)
+ if choices.is_empty():return at
+ var distance=absi(at.x-player.x)+absi(at.y-player.y)
+ var cadence=3 if behavior in ["shelter","receiver","audience"] else 4
+ if posmod(pulse,cadence)==0:return at
+ # Shy locks and redactors move away when approached; they never leave a
+ # legal native path or push the player. Echoes close distance but stop short.
+ if behavior in ["latch","retreat"] and distance<=3:
+  var far=choices.filter(func(q):return absi(q.x-player.x)+absi(q.y-player.y)>distance)
+  if far.is_empty():return at
+  choices=far
+ elif behavior=="echo" and distance<=6:
+  if distance<=2:return at
+  if posmod(pulse,3)==1:
+   var near=choices.filter(func(q):return absi(q.x-player.x)+absi(q.y-player.y)<distance)
+   if not near.is_empty():return near[posmod(pulse,near.size())]
+ elif behavior in ["orbit","sideways","audience"] and distance<=5:
+  if distance<=1:return at
+  # The same grid supports only cardinal moves. Favor the least radial
+  # movement; don't promise a diagonal orbit that cannot be performed.
+  var closest=9999
+  for p in choices:closest=mini(closest,absi(((p.x-at.x)*(player.x-at.x)+(p.y-at.y)*(player.y-at.y))))
+  var lateral=choices.filter(func(q):return absi(((q.x-at.x)*(player.x-at.x)+(q.y-at.y)*(player.y-at.y)))==closest)
+  if not lateral.is_empty():return lateral[posmod(pulse,lateral.size())]
+ var preferred=regional_spawn_candidates(m,choices,behavior)
+ return preferred[posmod(pulse,preferred.size())]

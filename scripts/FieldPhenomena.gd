@@ -5,6 +5,18 @@ var state
 var current:Array=[]
 var time=0.0
 var reduced=false
+var authored_loops={}
+const CUES={"shelter":"reverse_puddle","receiver":"twin_voices","echo":"twin_voices","audience":"twin_voices"}
+func frame_cue(key:String,at:Vector2,t:float,alpha:float,extent:float):
+ if not authored_loops.has(key):
+  var tex=load("res://assets/coherence-wave1/loops/"+key+".webp") as Texture2D
+  if tex==null or tex.get_size()!=Vector2(768,384):return
+  authored_loops[key]=tex
+ var frame=7 if reduced else posmod(floori(t*10.0),24)
+ var r=Rect2(Vector2((frame%6)*128,floori(frame/6.0)*96),Vector2(128,96))
+ var sz=Vector2(extent,extent*.75)
+ draw_texture_rect_region(authored_loops[key],Rect2(at-sz*.5,sz),r,Color(1,1,1,alpha),false,true)
+
 func configure(s,reduce:bool):
  state=s;reduced=reduce;name="FieldPhenomena";z_index=2;refresh_points()
 func refresh_points(projected:Variant=null):
@@ -39,7 +51,13 @@ func _draw():
   var f=clampf(1.0-distance/130.0,.17,1.0);var t=time+float(p.x+p.y)*.27
   var wave=0.5 if reduced else (sin(t*2.1)+1.0)*.5
   var col:Color
-  match str(profile.visual):
+  var local=str(profile.get("regional_behavior","")) if profile.get("regional_readings",{}).has(state.g.map) else ""
+  if CUES.has(local):
+   # The original Sol motion atlas replaces redundant schematic marks.
+   # Reverse rain belongs at the creature's feet; a voice pair is emitted
+   # from its body, not an unrelated meter on the ground.
+   frame_cue(CUES[local],at+Vector2(0,4 if local=="shelter" else -18),t,.80*f,46.0 if local=="shelter" else 38.0)
+  match "" if CUES.has(local) else str(profile.visual):
    "silence":
     # Sound waves attenuate into the ear/field boundary, not an arbitrary icon.
     col=Color("#cfad86");col.a=.48*f

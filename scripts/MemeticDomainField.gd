@@ -28,6 +28,49 @@ var closed_span:Sprite2D
 var motion:Tween
 var trial_marks:Array=[]
 var reel_material:ShaderMaterial
+var ground_material:ShaderMaterial
+# Borrow the established black-mineral material of the interior, not a
+# generic overlay. The original woodland floor preserves the exact route.
+# Memetic resonance alters that material; the independent comparison settles
+# it from red/copper tension into slate. No gameplay collision changes.
+func install_resonant_ground(world:Node2D):
+ var ground=world.get_node_or_null("ContinuousFloor") as Sprite2D
+ if ground==null or ground.texture==null:return
+ var mineral=load(ROOT+"floor-memetic-archive.webp") as Texture2D
+ if mineral==null:return
+ var native=state.data.maps[str(state.g.map)]
+ var mask=Image.create(int(native.width),int(native.height),false,Image.FORMAT_R8)
+ for y in range(int(native.height)):
+  for x in range(int(native.width)):
+   var walk="gravel" in str(native.tiles[y*int(native.width)+x])
+   mask.set_pixel(x,y,Color(1,0,0) if walk else Color(0,0,0))
+ var sh=Shader.new();sh.code="""shader_type canvas_item;
+ uniform sampler2D mineral : filter_linear;
+ uniform sampler2D route_mask : filter_linear;
+ uniform float depth = 1.0;
+ uniform float settled = 0.0;
+ void fragment(){
+  vec4 earth=texture(TEXTURE,UV);
+  float route=smoothstep(0.12,0.88,texture(route_mask,UV).r);
+  // Mirror the painterly cut of the actual archive floor; no obvious tiling seams.
+  vec2 warped=UV+vec2(sin(UV.y*23.0)*0.012,sin(UV.x*17.0)*0.009);
+  vec2 p=abs(fract(warped*vec2(1.5,4.5))*2.0-1.0);
+  vec3 stratum=texture(mineral,vec2(0.27+p.x*0.34,0.71+p.y*0.115)).rgb;
+  float g=dot(earth.rgb,vec3(0.299,0.587,0.114));
+  vec3 shadow=earth.rgb*mix(vec3(0.74,0.50,0.63),vec3(0.69,0.71,0.80),settled);
+  vec3 stone=stratum*mix(vec3(1.26,0.77,0.85),vec3(0.92,1.06,1.12),settled);
+  stone*=0.78+clamp(g*0.82,0.1,0.40);
+  vec3 forest=mix(earth.rgb,shadow,depth*0.86);
+  vec3 path=mix(earth.rgb*vec3(0.66,0.64,0.69),stone,depth*0.76);
+  COLOR=vec4(mix(forest,path,route),earth.a);
+ }"""
+ ground_material=ShaderMaterial.new();ground_material.shader=sh
+ ground_material.set_shader_parameter("mineral",mineral)
+ ground_material.set_shader_parameter("route_mask",ImageTexture.create_from_image(mask))
+ ground_material.set_shader_parameter("depth",0.54 if row.id=="approach" else 1.0)
+ ground_material.set_shader_parameter("settled",1.0 if settled else 0.0)
+ ground.material=ground_material
+
 func base_pos(cell:Array)->Vector2:return Vector2(int(cell[0])*24+12,int(cell[1])*24+22)
 func texture_of(k:String)->Texture2D:return load(ROOT+k+".png")
 func make_sprite(parent:Node,tex:Texture2D,pos:Vector2,w:float,label:String)->Sprite2D:
@@ -130,11 +173,11 @@ func add_fold(pos:Vector2,w:float,index:int):
 func install_resonant_cedars(world:Node2D):
  var closed=texture_of("resonant-cedar-closed");var opened=texture_of("resonant-cedar-open")
  if closed==null or opened==null:return
- var ids=["Tree_0_5","Tree_2_0","Tree_3_2","Tree_4_1"]
+ var ids=["Tree_0_1","Tree_0_3","Tree_0_5","Tree_1_2","Tree_1_5","Tree_2_0","Tree_2_2","Tree_3_2","Tree_4_1","Tree_4_3"]
  for i in range(ids.size()):
   var tree=world.get_node_or_null("Objects/"+ids[i]) as Sprite2D
   if not is_instance_valid(tree):continue
-  var width=tree.texture.get_width()*tree.scale.x*1.24
+  var width=tree.texture.get_width()*tree.scale.x*(1.0+float(i%3)*.09)
   tree.texture=closed;tree.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
   tree.scale=Vector2.ONE*width/closed.get_width()
   tree.offset=Vector2(0,-closed.get_height()*.5)
@@ -145,11 +188,33 @@ func install_resonant_cedars(world:Node2D):
   bloom.offset=tree.offset;bloom.flip_h=tree.flip_h;bloom.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
   tree.get_parent().add_child(bloom)
   resonant_cedars.append({"closed":tree,"open":bloom})
+# Reuse actually illustrated striated Memetic rock at the existing blocked
+# boulder anchors. These are environmental foreshadowing, not fake buttons.
+func install_membrane_outcrops(world:Node2D):
+ var group=world.get_node_or_null("Objects/ForestUnderstory")
+ if group==null:return
+ var ids=["Understory_11_6","Understory_21_11"] if row.id=="approach" else ["Understory_15_8","Understory_27_14","Understory_13_16","Understory_28_19"]
+ var art=texture_of("memetic-escarpment")
+ if art==null:return
+ var m=state.data.maps[str(state.g.map)]
+ for i in range(ids.size()):
+  var n=group.get_node_or_null(ids[i]) as Sprite2D
+  if n==null:continue
+  var at=Vector2i(int(n.position.x/24),int((n.position.y-1)/24))
+  if at.x<0 or at.y<0 or at.x>=int(m.width) or at.y>=int(m.height) or m.walk[at.y*int(m.width)+at.x]:continue
+  if m.points.any(func(p):return absi(at.x-int(p.x))+absi(at.y-int(p.y))<=1) or m.doors.any(func(p):return absi(at.x-int(p.x))+absi(at.y-int(p.y))<=1):continue
+  n.texture=art;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+  n.scale=Vector2.ONE*(42.0+float(i%3)*5.0)/art.get_width()
+  n.offset=Vector2(0,-art.get_height()*.5);n.flip_h=i%2==1
+  n.set_meta("membrane_outcrop",true)
 func configure(world:Node2D,s,low_motion:bool):
  name="MemeticDomainField";owner_world=world;state=s;reduced=low_motion;row=Domain.spec_for_map(str(s.g.map))
  if row.is_empty():return
  y_sort_enabled=true
  settled=Domain.completed(state.g,row)
+ if row.id in ["approach","woods"]:
+  install_resonant_ground(world)
+  install_membrane_outcrops(world)
  if row.id=="woods":install_resonant_cedars(world)
  for i in range(PLACES[row.id].size()):
   var entry=PLACES[row.id][i];var pos=base_pos(entry[1]);var target=base_pos(entry[2])
@@ -170,6 +235,7 @@ func configure(world:Node2D,s,low_motion:bool):
  if not settled:apply_trial(false)
  update_reels()
 func set_settled(on:bool):
+ if ground_material!=null:ground_material.set_shader_parameter("settled",1.0 if on else 0.0)
  for i in range(material_pairs.size()):material_snap(material_pairs[i],pair_should_open(i,on))
  for cedar in resonant_cedars:
   cedar.closed.visible=not on;cedar.open.visible=on;cedar.closed.self_modulate.a=1.0;cedar.open.self_modulate.a=1.0
@@ -235,6 +301,7 @@ func refresh():
   return
  if is_instance_valid(motion):motion.kill()
  motion=create_tween().set_parallel(true);motion.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+ if ground_material!=null:motion.tween_method(func(v):ground_material.set_shader_parameter("settled",v),0.0,1.0,1.4)
  for i in range(material_pairs.size()):material_transition(material_pairs[i],true,true)
  for i in range(resonant_cedars.size()):
   var cedar=resonant_cedars[i];cedar.open.visible=true;cedar.open.self_modulate.a=0.0

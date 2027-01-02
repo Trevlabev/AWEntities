@@ -290,3 +290,107 @@ static func legacy_plan(b:Dictionary)->Dictionary:
    if b.guard:return {"kind":"settle","move":"","caption":"WISPUP CALMS / Standard anchor"}
    return {"kind":"pounce","move":"Umbra Bite","caption":"FEAR RESPONSE / Guard"}
  return {}
+
+# Region-specific tactical plans for the realized Alder / Memetic ecology.
+# Ordinary containment and field research REMAIN INDEPENDENT. These are not
+# evidence-gated authored field_site procedures and never mutate a battle.
+const REGIONAL_SITES={
+ "alder_trail":["AWE-067","AWE-068","AWE-069","AWE-070","AWE-091"],
+ "alder_habitat":["AWE-067","AWE-068","AWE-069","AWE-070","AWE-091","AWE-092"],
+ "broadcast_ridge":["AWE-081","AWE-089","AWE-099","AWE-100"],
+ "relay_approach":["AWE-081","AWE-089"],
+ "relay_woods":["AWE-081","AWE-089","AWE-090"],
+ "relay_archive":["AWE-081","AWE-089","AWE-090","AWE-099"],
+ "relay_assembly":["AWE-081","AWE-090","AWE-100","AWE-130"]
+}
+static func regional_species(map_id:String,id:String)->bool:
+ return id in REGIONAL_SITES.get(map_id,[])
+static func regional_valid(b:Dictionary,map_id:String)->bool:
+ if not b.has("regional_tactics_revision"):return true
+ var revision=b.regional_tactics_revision
+ return (revision is int or revision is float) and revision==1 and b.get("kind","")=="wild" and not b.get("trainer",false) and not b.has("field_site") and b.get("adversary",false) and b.has("conditions") and regional_species(map_id,str(b.enemy.id))
+static func regional_move_legal(data:Dictionary,b:Dictionary,name:String)->bool:
+ return b.enemy.moves.has(name) and data.moves.has(name) and int(b.enemy.pp.get(name,data.moves[name].get("pp",0)))>0
+static func regional_action(data:Dictionary,b:Dictionary,name:String,caption:String)->Dictionary:
+ if not regional_move_legal(data,b,name):return {}
+ return {"kind":"support" if int(data.moves[name].get("power",0))==0 else "attack","move":name,"caption":caption}
+static func regional_choices(data:Dictionary,b:Dictionary,choices:Array)->Dictionary:
+ for c in choices:
+  var result=regional_action(data,b,str(c[0]),str(c[1]))
+  if not result.is_empty():return result
+ return {}
+static func regional_plan(data:Dictionary,b:Dictionary,target:Dictionary,healthy:int)->Dictionary:
+ if int(b.get("regional_tactics_revision",0))!=1 or not b.get("adversary",false) or b.get("trainer",false):return {}
+ # Do not let an opponent choose an endless support loop after exhausting
+ # its damaging techniques. The established adversary engine handles Strain.
+ if not b.enemy.moves.any(func(n):return regional_move_legal(data,b,n) and int(data.moves[n].get("power",0))>0):return {}
+ var turn=int(b.turn);var status=b.status
+ if turn==0 and b.observed:return {"kind":"settle","move":"","caption":"FIELD WITNESS / one safe opening","regional_observed":true}
+ var major=b.get("conditions",{}).get("major",{})
+ var own_key="enemy:"+str(b.enemy.get("combat_id",""))
+ var target_key="player:"+str(target.get("specimen_id",""))
+ var own_condition=major.get(own_key,{})
+ var target_condition=major.get(target_key,{})
+ var own_stages=b.get("stages",{}).get(own_key,{})
+ var target_stages=b.get("stages",{}).get(target_key,{})
+ var negative=own_stages.values().any(func(v):return int(v)<0)
+ var boosted=target_stages.values().any(func(v):return int(v)>0)
+ var marked=int(status.get("player_mark",0))>0
+ var guarded=int(status.get("guard",0))>0 or str(b.last)=="Guard"
+ var suppressed=int(status.get("suppression",0))>0
+ var shelter=int(status.get("enemy_guard",0))==0 and not suppressed
+ var hp=float(b.enemy.hp)/maxf(1.0,float(b.enemy.maxHp))
+ var choices=[]
+ match str(b.enemy.id):
+  "AWE-067":
+   if shelter and turn%4==0 and hp>.30:choices.append(["Rain Pocket","RAIN POCKET / Shelter · break or suppress ward"])
+   if target_condition.is_empty() and turn%3==1:choices.append(["Fracture Seal","WATER PRESSURE / Fracture Seal"])
+   choices.append(["Ring Back","RAIN BENEATH THE CANOPY / Ring Back"])
+  "AWE-068":
+   if shelter and turn%4==0 and hp>.25:choices.append(["Rain Pocket","CANOPY CLOSES / Rain Pocket"])
+   if target_condition.is_empty() and healthy>1:choices.append(["Rain Boundary","RAIN AT THE THRESHOLD / Anchor · switching at risk"])
+   choices.append(["Rain Boundary","RAIN BOUNDARY / Threshold attack"] if turn%2==1 else ["Property Discharge","CANOPY PRESSURE / Property Discharge"])
+   choices.append(["Ring Back","RETAINED WEATHER / Ring Back"])
+  "AWE-069":
+   if guarded:choices.append(["Permission Cut","LATCH TURNS / Permission Cut · pierces Guard"])
+   if healthy>1 and target_condition.is_empty() and turn%3==1 and not suppressed:choices.append(["Anchoring Field","LATCH CLOSES / Anchoring Field · switching at risk"])
+   choices.append(["Hinge Snap","LATCH RECOILS / Hinge Snap"] if turn%2==0 else ["Permission Cut","PERMISSION CUT / guard-breaking strike"])
+  "AWE-070":
+   if guarded:choices.append(["Permission Cut","LOCK PICKS YOUR GUARD / Permission Cut"])
+   if target_condition.is_empty() and healthy>1:choices.append(["Lock the Relation","THE LOCK CLOSES / Anchor · switching at risk"])
+   choices.append(["Permission Cut","PERMISSION CUT / guard-breaking strike"] if turn%2==0 else ["Lock the Relation","PROPERTY LINE / Lock the Relation"])
+   choices.append(["Hinge Snap","RELEASING THE LATCH / Hinge Snap"])
+  "AWE-091","AWE-092":
+   if (negative or not own_condition.is_empty()) and not suppressed:choices.append(["Inside Out","INSIDE OUT / Clears condition; reverses negative stages"])
+   if b.enemy.id=="AWE-092" and boosted:choices.append(["No Outside","NO OUTSIDE / Reverses boosted stat stages"])
+   if guarded:choices.append(["Fault in Logic","BROKEN SEAM / Fault in Logic · guard-break"])
+   choices.append(["Contradict","TURNING GRAIN / Contradict"])
+   if b.enemy.id=="AWE-092":choices.append(["No Outside","CONTINUOUS SURFACE / No Outside"])
+  "AWE-081":
+   # The player can vary the technique; forecast names an already committed
+   # phrase, never the player's hidden current input.
+   if turn%3==1 and not suppressed and int(status.get("player_suppression",0))==0 and int(data.moves.get(str(b.last),{}).get("power",0))>0:
+    var echo=regional_action(data,b,"False Signal","FALSE SIGNAL / Vary your last technique")
+    if not echo.is_empty():echo.echo_word=str(b.last);return echo
+   choices.append(["Pulse","CALL AND RESPONSE / Pulse"] if turn%2==0 else ["Strike","BROKEN PHRASE / Strike"])
+  "AWE-089":
+   if not marked:choices.append(["Caption Trace","WRITING A CAPTION / Mark"])
+   if marked:choices.append(["Living Stroke","THE FIGURE REAPPEARS / Living Stroke"])
+   choices.append(["Ink Lash","PAGE UNFOLDS / Ink Lash"])
+  "AWE-090":
+   if marked:choices.append(["Delete the Caption","DELETE THE CAPTION / Marked target amplified"])
+   if not own_condition.is_empty() and not suppressed and turn%2==0:choices.append(["Recomposition","RECOMPOSES / Clears its condition"])
+   if not marked:choices.append(["Caption Trace","EDITS THE ORIGINAL / Caption Trace · mark"])
+   choices.append(["Ink Lash","EDITING THE FRAME / Ink Lash"])
+  "AWE-099","AWE-100":
+   if b.enemy.id=="AWE-100" and boosted:choices.append(["Dissonant Resolution","DISSONANT RESOLUTION / Clears positive stat stages"])
+   if b.enemy.id=="AWE-100" and shelter and hp<.65 and turn%4==0:choices.append(["Harmonic Shelter","HARMONIC SHELTER / Ward"])
+   if marked:choices.append(["Borrowed Syllable","BORROWED SYLLABLE / Amplified against mark"])
+   if not marked:choices.append(["Mimetic Pulse","FILTERING A VOICE / Mimetic Pulse · mark"])
+   choices.append(["Pulse","SIGNAL PASSES / Pulse"])
+  "AWE-130":
+   var pending=b.get("deferred",{}).has(target_key)
+   if not pending and turn%3==0:choices.append(["Standing Ovation","STANDING OVATION / Delayed impact · brace"])
+   if marked:choices.append(["Living Stroke","AUDIENCE REPEATS / Living Stroke"])
+   choices.append(["Pulse","THE AUDIENCE ANSWERS / Pulse"] if turn%2==0 else ["Disrupt","AUDIENCE DISSENTS / Disrupt"])
+ return regional_choices(data,b,choices)
