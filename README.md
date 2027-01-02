@@ -1,3 +1,10 @@
+# AWEntities: IRREGULAR — 0.200 Alpha / CONSEQUENTIA
+
+- Implements Sol's CONSEQUENTIA authored narrative realization: all 17 dramatic insertions, six native contextual conversations and 141 authored page variants, grounded in actual player decisions and previously committed observations. June's genuine rescue and future return record are retained. Meridian's requests and consequences are personal and accountable; the protagonists react distinctly to the physical events.
+- The original optical reveals, credits, crisis films, field transformations, character portraits, established music cues, encounter choices and saves remain intact. Branches respect actual separation/combat, relocated/stabilized disposition, custody, warning, calibration, and temporary refuge outcomes. Scene text is projected through native State, Interference, EpisodeConclusion and Personhood, with no new persistence or speculative primordial identity.
+- Pending local crisis events now take precedence over future assignment HUD guidance. The guide does not route away from a committed but unwitnessed disturbance. After acknowledgment the established objective resumes. Existing character staging and portraits are used for added pages.
+- Full LUCIDITY interaction and 0.198 performance improvements remain. This is the authored CONSEQUENTIA scene batch, not completion of all outstanding LUCIDITY environmental and physical-puzzle treatments. Unfamiliar-player and physical platform acceptance remain open.
+
 # AWEntities: IRREGULAR — 0.199 Alpha / LUCIDITY
 
 - First verified integration of Sol's source-indexed narrative revision, with character-specific voices and existing branching preserved. Reconciled the later native Switchback civilian consequence and retained the existing rescues, encounters, records, cinematics, music and optional outcomes. Primordial reveal insertion now uses stable scene row identity rather than dialogue wording; independent cues and route-specific replies remain.

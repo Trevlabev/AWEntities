@@ -2085,6 +2085,14 @@ func toggle_guide():
 	save_presentation_preferences();refresh_hud()
 func current_field_objective()->String:
 	var m=state.g
+	if not m.interference.pending.is_empty():
+		var event=Interference.by_id(str(m.interference.pending[0]))
+		if not event.is_empty() and event.map==m.map:
+			match str(event.id):
+				"INT-10":return "Emergency: clear the aisle and witness the physical disturbance."
+				"INT-13":return "Containment warning: inspect the unpowered receiver from here."
+				_:return "Witness the local disturbance: "+str(event.title)+"."
+
 	if m.map=="operations" and state.meridian_oversight_pending():return "Anika Rao is waiting in Operations with an emergency petition."
 	if m.map=="operations" and m.observations.has(State.MERIDIAN_OVERSIGHT_ID):return "Meridian’s petition is on the incident board. Access remains refused."
 	if m.map=="operations" and m.observations.has(State.RELAY_WARNING_ID) and not m.observations.has(State.MERIDIAN_VISITOR_ID):

@@ -2631,6 +2631,218 @@
           "expression": "neutral"
         }
       ]
+    },
+    {
+      "id": "cq_t01",
+      "role": "june",
+      "points": [
+        "return-june",
+        "realm-june-return"
+      ],
+      "guard": "future_return",
+      "label": "The quiet part of the morning",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "I made myself a cup of tea this morning and forgot I had made it. I went to make another one. It was the first time I lost track of time without feeling frightened.",
+          "expression": "relieved",
+          "pose": "talk",
+          "leitmotif_cue": "leitmotif_june"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "It still happens, though. A bell rings and I check the door before I know what I am doing. I don’t want anyone treating that as another test.",
+          "expression": "concern",
+          "pose": "talk"
+        },
+        {
+          "speaker": "JUNE",
+          "role": "june",
+          "text": "If you ever see me doing it, you can just sit nearby. We do not have to talk about the station.",
+          "expression": "relieved",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "cq_t02",
+      "role": "officer",
+      "points": [
+        "deploy",
+        "register"
+      ],
+      "guard": "later_relay_delivered",
+      "label": "What I told the county",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "Lena has the warning. I am keeping the county request separate from the field report.",
+          "expression": "focused",
+          "pose": "talk",
+          "leitmotif_cue": "leitmotif_mercer"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "You can write a very tidy report that says everyone is safe. Then somebody goes home and finds their door missing. If you have to choose between another report and talking to the person, talk to the person.",
+          "expression": "concern",
+          "pose": "talk"
+        },
+        {
+          "speaker": "ADRIAN MERCER",
+          "role": "officer",
+          "text": "And then come back and tell me. I can do the paperwork.",
+          "expression": "relieved",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "cq_t03",
+      "role": "vale",
+      "points": [
+        "briefing",
+        "training"
+      ],
+      "guard": "later_warning_compared",
+      "label": "The thing I missed",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "VALE",
+          "role": "vale",
+          "text": "I still have the two warning readings. They agree even though nobody connected the instruments. Do you know how many things I want to measure about that? Too many.",
+          "expression": "focused",
+          "pose": "talk",
+          "leitmotif_cue": "rv_hypothesis"
+        },
+        {
+          "speaker": "VALE",
+          "role": "vale",
+          "text": "I used to think of a containment cell as a set of coordinates. There are living things in those cells, not coordinates.",
+          "expression": "concern",
+          "pose": "talk"
+        },
+        {
+          "speaker": "VALE",
+          "role": "vale",
+          "text": "I need somebody to remind me who might get hurt before I get excited about moving a boundary.",
+          "expression": "concern",
+          "pose": "talk"
+        },
+        {
+          "speaker": "VALE",
+          "role": "vale",
+          "text": "You are welcome to be that somebody. Mercer certainly has the voice for it.",
+          "expression": "relieved",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "cq_t04",
+      "role": "rhea",
+      "points": [
+        "rhea-closing"
+      ],
+      "guard": "later_relay_delivered",
+      "label": "After the warning",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "RHEA",
+          "role": "rhea",
+          "text": "I keep hearing that warning in my head. It is quiet now, but people still have to get up in the morning and work.",
+          "expression": "concern",
+          "pose": "talk",
+          "leitmotif_cue": "leitmotif_rhea"
+        },
+        {
+          "speaker": "RHEA",
+          "role": "rhea",
+          "text": "When June was missing, I had a horrible habit of deciding what would be best for her if she came back. I have to catch myself doing it even now.",
+          "expression": "focused",
+          "pose": "talk"
+        },
+        {
+          "speaker": "RHEA",
+          "role": "rhea",
+          "text": "She told me she wanted a different breakfast place. I told her to pick one. It is a small thing. It felt pretty big.",
+          "expression": "relieved",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "cq_t05",
+      "role": "elsie",
+      "points": [
+        "alder-resident"
+      ],
+      "guard": "aftermath_alder_closed",
+      "label": "A parcel at the right door",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "ELSIE HUDSON",
+          "role": "elsie",
+          "text": "The kettle was still on the stove when I got back. I started laughing. I hadn't realized how much time I spent checking it.",
+          "expression": "relieved",
+          "pose": "talk"
+        },
+        {
+          "speaker": "ELSIE HUDSON",
+          "role": "elsie",
+          "text": "I don't need the old house taken off a map. I lived there. It mattered. I just don't want the map to decide which house I live in now.",
+          "expression": "focused",
+          "pose": "talk"
+        },
+        {
+          "speaker": "ELSIE HUDSON",
+          "role": "elsie",
+          "text": "If Theo comes by, tell him there is tea. I will make it in the kettle.",
+          "expression": "relieved",
+          "pose": "talk"
+        }
+      ]
+    },
+    {
+      "id": "cq_t06",
+      "role": "lena",
+      "points": [
+        "chapter2-compare"
+      ],
+      "guard": "aftermath_lena_delivered",
+      "label": "A voice I can leave alone",
+      "policy": "once",
+      "pages": [
+        {
+          "speaker": "LENA ORTIZ",
+          "role": "lena",
+          "text": "I know what the technical copy is allowed to contain. I kept the original. It isn't a county announcement.",
+          "expression": "focused",
+          "pose": "talk"
+        },
+        {
+          "speaker": "LENA ORTIZ",
+          "role": "lena",
+          "text": "The bell means check the gauge. That is all. I did not realize how relieved I would be to hear a warning without a voice.",
+          "expression": "relieved",
+          "pose": "talk"
+        },
+        {
+          "speaker": "LENA ORTIZ",
+          "role": "lena",
+          "text": "I still miss him. But I don't have to answer every time something says his name.",
+          "expression": "concern",
+          "pose": "talk"
+        }
+      ]
     }
   ],
   "staff_contexts": [

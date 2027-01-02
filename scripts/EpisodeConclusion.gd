@@ -24,6 +24,7 @@ static func pages(state)->Array:
   {"speaker":"RHEA","role":"rhea","expression":"relieved","manifestationBeat":"relieved","pose":"talk","sceneAction":"rhea_closing","text":"Absolutely. Let's find a bench outside. The paperwork can wait. We'll come back together."},
   {"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. June is home. The emergency is over; the wider phenomenon is not."}]
 
+ state.consequentia_insert(rows,3,"CQ-02")
  for p in rows:
   p.humanityScene="EPISODE_ZERO_CONCLUSION"
   if state.g.map!="operations":p.erase("sceneAction")

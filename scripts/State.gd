@@ -707,6 +707,11 @@ func local_case_focus()->Dictionary:
 	return {}
 func field_objectives(holding_postcard:bool=false)->Array:
 	if g.battle!=null or elevator_in_transit() or lab_intro_pending():return []
+	# An automatic, committed but unwitnessed local manifestation owns the
+	# next action. Do not route toward a later assignment under its dialogue.
+	if not g.interference.pending.is_empty():
+		var pending=Interference.by_id(str(g.interference.pending[0]))
+		if not pending.is_empty() and pending.map==g.map:return []
 	# Picking up supplies is an explicit optional undertaking; guide its actual
 	# destination while held, then return to the mandatory chapter objective.
 	if g.map==SwitchbackRefuge.MAP and SwitchbackRefuge.carrying(g):
@@ -2626,7 +2631,7 @@ func interact(id: String) -> Dictionary:
 	if id=="return-june":
 		if flag("darkReunited"):return witness_pages("JUNE","june",["I’m here. For now, that’s enough."],"relieved")
 		g.flags.darkReunited=true
-		return {"kind":"dialogue","pages":[
+		var reunion_pages=[
 			{"speaker":"JUNE","role":"june","expression":"relieved","sceneAction":"return_june_approach","text":"I keep thinking the ventilation is going to say my name. It's just air, isn't it? Chairs upstairs. Somebody working."},
 			{"speaker":"RHEA","role":"rhea","expression":"concern","sceneAction":"return_june_hold","text":"I washed your mug every morning. I kept thinking you'd come in and be cross that I'd put it away wrong. I couldn't think what else to do."},
 			{"speaker":"JUNE","role":"june","expression":"relieved","pose":"talk","text":"You washed my mug? Rhea. You hate washing up. I missed lunch, didn't I?"},
@@ -2634,7 +2639,9 @@ func interact(id: String) -> Dictionary:
 			{"speaker":"JUNE","role":"june","expression":"concern","text":"I don't know what day it is. Could we just sit here? I don't want to go anywhere for a minute."},
 			{"speaker":"RHEA","role":"rhea","expression":"relieved","sceneAction":"return_june_relief","text":"Yeah. Of course. You're not on the clock anymore. I've got nowhere else I need to be."},
 			{"speaker":"ADRIAN MERCER","role":"officer","pose":"safety","sceneAction":"officer_safety","text":"Medical first, June, when you're ready. Reports can wait. Recruit, come back for the debrief once you've caught your breath."}
-		],"message":"June is safe in the Directorate."}
+		]
+		consequentia_insert(reunion_pages,reunion_pages.size()-1,"CQ-01")
+		return {"kind":"dialogue","pages":reunion_pages,"message":"June is safe in the Directorate."}
 	if id=="dark-exit-note" and causal_return() and flag("darkFiled") and not g.returnSpine.dark_exit:return {"kind":"returnDarkExit","message":"The real exit light remains on. June has stopped listening to the announcements. Walk home together."}
 	if id=="story-caseboard" and causal_return() and g.liminalChapter.debrief and not g.returnSpine.future:
 		g.returnSpine.future=true;return {"kind":"episodeConclusion","pages":EpisodeConclusion.pages(self),"message":"A future-dated return entry remains unresolved.","music_cue":"ending"}
@@ -5294,7 +5301,10 @@ func personhood_topics(point:String)->Array:
 	if point=="rival" and DirectorateContinuity.rematch_terminal(self):return []
 	var offers=Personhood.offered(self,personhood_definition,point)
 	for row in offers:
-		if row.id=="june_reunited":
+		if str(row.id).begins_with("cq_t"):
+			var projected=consequentia_pages("CQ-T"+str(row.id).trim_prefix("cq_t"))
+			if not projected.is_empty():row.pages=projected
+		elif row.id=="june_reunited":
 			var pages=personal_partner_scene()
 			if not pages.is_empty():row.pages=pages
 		elif row.id=="rhea_debriefed":
@@ -5425,6 +5435,8 @@ func ordinary_hours_action(id:String,action_id:String,path=SAVE_PATH)->Dictionar
 		"test":
 			if not c.consent or not c.return_verified:return {"ok":false,"message":"Stop. Verify the independent return marker and obtain the employee's consent first."}
 			c.phase="manifested";pages=[ordinary_page("VALE","vale","It accepted the control! Same reader, separate address. Oh, look at the wall—wait, stay there. Don't walk toward it.",{"vitalityBeat":"speculation"}),{"speaker":"FIELD RECORD","role":"","text":"The disputed office appears. The independently measured corridor has not changed.","crisis_sequence":"office","music_cue":"ordinary_manifest"},ordinary_page("MAREN ELLIS","maren","That's my bag beside the desk. I can hear the vent. It always rattled like that in the morning."),ordinary_page("VALE","vale","The old test window just lit up. We haven't touched it. Look beyond the rail platform. Something moved behind it. Mercer, look!",{"expression":"concern","vitalityBeat":"realization"}),{"speaker":"FIELD RECORD","role":"","text":"The independent optical channel records an immense unidentified form at the boundary. The rail and stone surfaces begin to agree; a second shape remains unresolved.","crisis_sequence":"primordial","music_cue":"vestigia_crisis"},ordinary_page("VALE","vale","The rails actually moved. Not the image. They changed to fit the stone when that shape passed. The other shape didn't follow it. That is... Mercer, cut the reader. Now.",{"expression":"concern","vitalityBeat":"realization"}),ordinary_page("MERCER","officer","Everybody off the line. Maren, I know you can see your things. We can't verify the passage. Recruit, observe the manifestation beside the panel from here.")]
+			consequentia_insert(pages,6,"CQ-17",{"action_id":action_id,"c":c})
+			consequentia_insert(pages,3,"CQ-05",{"action_id":action_id,"c":c})
 		"separate_badge":c.badge_removed=true;text="Maren places the card on the independent tray. You can see the manifestation turn away from her. The credential remains her property."
 		"observe":c.response_observed=true;text="Two witnesses preserved: Maren remains where she was; the manifestation follows the badge. Vale: Oh! It’s not following Maren at all. It’s following what the reader believes she is allowed to access."
 		"separate":
@@ -5437,6 +5449,7 @@ func ordinary_hours_action(id:String,action_id:String,path=SAVE_PATH)->Dictionar
 			if g.credits>99999985:return {"ok":false,"message":"The case cannot be filed right now."}
 			c.phase="closed";c.reassigned=true;c.rewarded=true;g.credits+=15
 			pages=[ordinary_page("MAREN ELLIS","maren","I spent the morning wondering if I'd imagined that whole office. I've worked every day for years and suddenly I couldn't prove where I sat.",{"music_cue":"ordinary_returned"}),ordinary_page("PERSONNEL CLERK","","There's a desk for you here, Maren. We'll keep your original transfer. If your old room comes back, it's your choice whether you want it."),ordinary_page("VALE","vale","I got terribly excited about the wall. I'm sorry. That was your office, not my experiment. Both readings stay. I won't claim we found a safe entrance."),ordinary_page("MERCER","officer","You're on paid time. Go home if you'd like. If somebody needs another interview, they can speak to me."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Our independent camera recorded both forms. You restored the appearance of a room without the Switch. My board wants a controlled test of whether a missing ward could be made accessible by that same relation.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"vestigia_meridian","illustration":"meridian-rao"}),ordinary_page("MERCER","officer","We saw a room, not a safe entrance. You're not putting a ward full of people on the other end of that test."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I saw physical rail meet stone. Your team has the Switch, but this result didn't even need it. I have families waiting and equipment ready. If you keep refusing a joint study, Meridian will build a panel of its own.",{"expression":"skeptical","vitalityBeat":"disagreement"}),ordinary_page("VALE","vale","We don't know where the material went when it changed! That's the part we haven't measured. If somebody's living in that space, Anika, you could displace them.",{"expression":"focused","vitalityBeat":"command"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Send me both observations. The county is reviewing our provisional boundary survey in Alder Basin. They have jurisdiction over public routes. I'm sending my team there; I'll pursue a test on independent equipment.",{"expression":"focused"}),ordinary_page("FIELD RECORD","","Ordinary Hours filed. +15 CR. The employee remains safe. Rhea has a field request at Alder Basin; speak with her when ready.")]
+			consequentia_insert(pages,pages.size()-2,"CQ-06",{"action_id":action_id,"c":c})
 		"rao":
 			return {"ok":true,"kind":"dialogue","pages":[ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","A badge produced a visible destination. Not the Switch. Send us the reader logs and protocol; we could test the relationship with our own panel.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"ordinary_independent","illustration":"meridian-rao"}),ordinary_page("VALE","vale","One employee agreed to one controlled test. She didn't consent to a repeat. And those logs don't tell us where the actual office ended up."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Respect her refusal. I'm asking for an anonymized protocol, not Maren's badge or another test on her. Don't keep the method inside the Directorate.",{"vitalityBeat":"disagreement","expression":"skeptical"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Send the anonymized originals. If you decline, we'll build our own panel with what our equipment recorded.",{"vitalityBeat":"conviction","expression":"focused"})],"message":"Meridian requests the original technical records and test protocol. No records have been transferred."}
 	if not save_case(path):g=before;last_message=msg_before;return {"ok":false,"message":"The change was not saved. The original state remains intact."}
@@ -5725,6 +5738,7 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 					ordinary_page("VALE / COMMS","vale","Yes! A control that existed before the discrepancy. A receiver agreeing with itself is no help to Elsie. We need that independent position.",{"vitalityBeat":"command"})
 					])
 			pages.append({"speaker":"COUNTY SERVICE HOLD","role":"","record_id":MeridianEvidence.ALDER_NOTICE,"text":MeridianEvidence.RECORDS[MeridianEvidence.ALDER_NOTICE].text})
+			consequentia_insert(pages,pages.size(),"CQ-07",{"action_id":action_id,"c":c})
 			pages.append(ordinary_page("THEO BELL","theo","Old iron stake, on the orchard trail. I'll meet you past it. Elsie, give dispatch my number if they call again. They're not making you explain this alone."))
 		"marker":c.marker=true;text="The marker remains at the same measured position after the kettle is moved away. Independent reference recorded."
 		"observe":
@@ -5749,6 +5763,7 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 				pages.insert(5,ordinary_page("ELSIE HUDSON","elsie","Someone knocked and handed me my mail. That's all I wanted. Thank you.",{"expression":"relieved"}))
 				pages.insert(6,ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","The revised dispatch reference is accepted. I've retained my earlier reading. No further testing on Elsie's parcel; the discrepancy goes to a separate site.",{"vitalityBeat":"conviction","expression":"focused","music_cue":"vestigia_meridian"}))
 				pages.insert(7,{"speaker":"COUNTY UPDATE","role":"","record_id":MeridianEvidence.ALDER_WITHDRAWN,"text":MeridianEvidence.RECORDS[MeridianEvidence.ALDER_WITHDRAWN].text})
+				consequentia_insert(pages,8,"CQ-08",{"action_id":action_id,"c":c})
 		"contact":c.contact=true;text="Theo's independent technical contact is retained. No resident identifiers are included."
 	var manifestation=""
 	var witness_id="INT-07" if action_id=="record" and id=="alder-old-address" else "INT-08" if action_id=="marker" else ""
@@ -5816,6 +5831,7 @@ func file_relay_warning_comparison(samples:Array,path=SAVE_PATH)->Dictionary:
 	pages.append(ordinary_page("RHEA","rhea",prior_survey,{"expression":"focused"}))
 	var custody="The protected recording remains with its custodian. We'll exchange only technical timestamps." if g.deadAirChapter.custody!="anonymized" else "Lena's anonymized copy is the limit of what we agreed. We'll exchange only technical timestamps."
 	pages.append(ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao",custody+" If any of your cells change, I expect to hear about it from you, not in next week's minutes. I will submit an oversight request with the original timestamps. I will not wait for the Directorate to declare this closed.",{"illustration":"meridian-rao","expression":"focused","vitalityBeat":"conviction"}))
+	consequentia_insert(pages,pages.size(),"CQ-16")
 	pages.append(ordinary_page("MERCER","officer","We'll exchange technical updates. No new access today. Vale, check the cells with their custodians. Recruit, once you have your own projection established, check the visitor tray on the east side of the exchange desk. Bring the originals back. Don't follow a printed destination.",{"expression":"focused","vitalityBeat":"protection"}))
 	return {"ok":true,"message":"Both original warnings remain independent. No signal was replayed.","pages":pages}
 
@@ -5911,6 +5927,7 @@ func file_meridian_oversight(path=SAVE_PATH)->Dictionary:
 		pages.insert(6,ordinary_page("ANIKA RAO","rao","The county has the repair request. It isn't contingent on my petition. They shouldn't be charged for my test.",{"expression":"concern","vitalityBeat":"discomfort"}))
 	if g.observations.has(MeridianEvidence.PAUSE):
 		pages.insert(5,ordinary_page("ANIKA RAO","rao","Theo's instruction to pause acquisition in Alder Basin stands. The petition doesn't reopen that survey.",{"expression":"focused"}))
+	consequentia_insert(pages,pages.size(),"CQ-14")
 	for page in pages:page["meridian_in_person"]=true
 	return {"ok":true,"kind":"dialogue","pages":pages,"message":"Petition received without granting access. Native custody and return remain unchanged."}
 
@@ -6065,6 +6082,7 @@ func chapter2_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
 				ordinary_page("RHEA","rhea","That clock could send someone into the very event it's warning them about. No shared time source. We'll give the county a warning it can use without following the recording's instructions.",{"vitalityBeat":"resolve"}),
 				ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then bring dispatch a reading they can check without your laboratory. My recorder is on the ridge. I will keep surveying independently.",{"vitalityBeat":"disagreement"}),
 				{"speaker":"FIELD RECORD","role":"","record_id":MeridianEvidence.RIDGE_MATERIAL,"text":MeridianEvidence.RECORDS[MeridianEvidence.RIDGE_MATERIAL].text}]+pages
+			consequentia_insert(pages,6,"CQ-15",{"action":action,"c":c})
 			if g.observations.has(MeridianEvidence.COMP):
 				pages.append(ordinary_page("LENA ORTIZ","lena","Two clocks, same number, different events. I won't put eleven-seventeen on a notice like it's a deadline. If the receiver answers before we speak, find out what changes the answer.",{"expression":"concern"}))
 		"marker":
@@ -6098,6 +6116,7 @@ func chapter2_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
 				else:
 					pages.append(ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","An anonymized signal gives me something I can compare without identifying the speaker. If tomorrow's repair is conditional, a missing person's return may be too. I'll ask for the timing after Lena approves the copy.",{"vitalityBeat":"conviction","music_cue":"vestigia_meridian"}))
 					pages.append(ordinary_page("LENA ORTIZ","lena","After I've checked the waveform. And it stays a measurement, not a public schedule. I don't want anyone volunteering to be the voice on that tape."))
+			consequentia_insert(pages,pages.size(),"CQ-09",{"action":action,"c":c})
 			pages.append(ordinary_page("FIELD RECORD","","DEAD AIR / FILED. Witness identity protected; original evidence retained. +25 CR."))
 		"return":
 			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned to the Directorate. The broadcast record remains unchanged."
@@ -6177,6 +6196,7 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 				pages.insert(3,ordinary_page("LENA ORTIZ","lena","Nell's ledger recorded where the carrier actually arrived. I'll do the same for the village. If somebody says the water isn't where the instrument puts it, I want that written down.",{"expression":"focused"}))
 			if g.observations.has(MeridianEvidence.PAUSE):
 				pages.insert(5 if not g.observations.has(AlderLife.COMPARED) else 6,ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","AB-04 remains paused. This pilot used two separate county receivers. I did not restart the Alder recorder."))
+			consequentia_insert(pages,pages.size()-1,"CQ-10",{"action":action})
 
 		"relay_record":
 			r.records.append(id.trim_prefix(Relay06.PREFIX));text="Independent observation recorded."
@@ -6205,6 +6225,7 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 			pages=[ordinary_page("MERCER / COMMS","officer",warning),ordinary_page("LENA / COMMS","lena",witness),ordinary_page("VALE / COMMS","vale","Oh! That recorder has our Interstice address! "+relation+", except this time it's announcing an event tomorrow. Oh. Mercer, those cells are occupied. We need to check the actual specimens before we even think about that receiver. It's a warning, not a route.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization","expression":"concern"}),ordinary_page("RHEA","rhea","We're taking the warning back. Not following it into the Interstice. I remember how long June stood waiting for an announcement. Nobody else does that on our watch.")]
 			if g.observations.has(MeridianEvidence.COUNTY_TRIAL):
 				pages.insert(2,ordinary_page("LENA / COMMS","lena","The gauge is still ours. The neighbor’s porch is open, so people have a place to wait while the cabin is unsafe. Thank you for bringing the blankets. Meridian has not fixed the door." if SwitchbackRefuge.opened(g) else "The gauge is still ours. The neighbor has offered their porch, but we still need to take blankets there. Meridian’s pilot hasn’t fixed the door.",{"expression":"concern"}))
+			consequentia_insert(pages,3 if g.observations.has(MeridianEvidence.COUNTY_TRIAL) else 2,"CQ-11",{"action":action})
 		"relay_return":
 			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned safely. Warning and original testimony preserved."
 			var event=Interference.by_id("INT-13")
@@ -6276,3 +6297,408 @@ func start_next_chapter(which:String,path=SAVE_PATH)->Dictionary:
 			pages=relay_opening()
 	if not save_case(path):g=before;return {"ok":false,"message":"Record not saved; previous progress preserved."}
 	return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+
+
+## PROJECT CONSEQUENTIA — exact authored additive scene page variants.
+## Read-only projection, no receipt creation or persistence. Native callers own gates and transactions.
+func consequentia_pages(scene_id:String,context:Dictionary={})->Array:
+	var state=self;var c=context.get("c",{});var r=g.deadAirChapter.relay;var event=context.get("event",{});var action_id=str(context.get("action_id",""));var action=str(context.get("action",""))
+	var pages:Array=[]
+	match scene_id:
+		"CQ-01":
+			# A Minute Without the Clock
+			if not (causal_return() and g.returnSpine.dark_exit and flag("darkFiled") and flag("darkReunited")):return []
+			pages.append_array([
+				{"speaker":"JUNE","role":"june","text":"Could you turn that clock around? Just for a minute.","expression":"concern","pose":"talk","leitmotif_cue":"leitmotif_june","consequentia_scene":"CQ-01","sceneAction":"return_june_hold"},
+				{"speaker":"RHEA","role":"rhea","text":"Yeah. Here. Look at me instead.","expression":"focused","pose":"talk","consequentia_scene":"CQ-01"},
+				{"speaker":"JUNE","role":"june","text":"Your hair looks different.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-01"},
+				{"speaker":"RHEA","role":"rhea","text":"That's what you noticed?","expression":"relieved","pose":"talk","consequentia_scene":"CQ-01"},
+				{"speaker":"JUNE","role":"june","text":"It looks like you. Not like an image of you. Everything at the station was exactly the same.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-01"},
+				{"speaker":"RHEA","role":"rhea","text":"We can sit here until you're bored of looking at me.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-01","sceneAction":"return_june_relief"},
+			])
+		"CQ-02":
+			# The Name on the Carbon Copy
+			if not (state.causal_return() and EpisodeConclusion.ready(state) and state.g.map=="operations"):return []
+			if state.g.observations.has("story-punchclock") and state.g.observations.has("story-quality-misdirected-mail"):
+				pages.append_array([
+					{"speaker":"JUNE","role":"june","text":"My cards and my mail said tomorrow, too. Is it doing the same thing to you now?","expression":"concern","pose":"talk","consequentia_scene":"CQ-02"},
+					{"speaker":"RHEA","role":"rhea","text":"Those were your records. This one's theirs. Neither of you is going anywhere because a clock says so.","expression":"focused","pose":"talk","consequentia_scene":"CQ-02"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"JUNE","role":"june","text":"Is that about another expedition? Please tell me somebody actually asked you to go.","expression":"concern","pose":"talk","consequentia_scene":"CQ-02"},
+					{"speaker":"RHEA","role":"rhea","text":"Nobody has. We found a slip, not an assignment.","expression":"focused","pose":"talk","consequentia_scene":"CQ-02"},
+				])
+			pages.append_array([
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"Turn it over. The name can wait. I want to know who was standing at this printer when it ran.","expression":"focused","pose":"talk","consequentia_scene":"CQ-02","sceneAction":"officer_paperwork"},
+				{"speaker":"JUNE","role":"june","text":"I can tell you who was standing here. Me. And if anyone asks later, that's still my answer.","expression":"concern","pose":"talk","consequentia_scene":"CQ-02"},
+			])
+		"CQ-03":
+			# Count the People, Not the Chairs
+			if not (event.id=="INT-10" and state.g.interference.committed.has("INT-10")):return []
+			pages.append_array([
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"If you're on the floor, answer with your name. Not your station number.","expression":"focused","pose":"talk","consequentia_scene":"CQ-03"},
+				{"speaker":"FIELD RECORD","role":"","text":"Several voices answer from the clear side of the aisle. All three damaged banks remain in incompatible states.","expression":"neutral","pose":"talk","consequentia_scene":"CQ-03"},
+				{"speaker":"RHEA","role":"rhea","text":"June?","expression":"concern","pose":"talk","consequentia_scene":"CQ-03"},
+				{"speaker":"JUNE","role":"june","text":"Here. And I'm not going to the platform. That's a noise, not a place I have to be.","expression":"focused","pose":"talk","consequentia_scene":"CQ-03"},
+				{"speaker":"VALE","role":"vale","text":"I can see water inside the casing. The desk next to it is dry. Don't touch the rack. Mercer, tell me when the aisle is clear.","expression":"concern","pose":"talk","consequentia_scene":"CQ-03"},
+			])
+		"CQ-04":
+			# The Shape Behind Two Buildings
+			if not (event.id=="INT-10" and state.g.interference.committed.has("INT-10")):return []
+			pages.append_array([
+				{"speaker":"VALE","role":"vale","text":"Look at the desk in the foreground. It stays still in both recordings. Everything behind it moves in the same direction.","expression":"focused","pose":"talk","consequentia_scene":"CQ-04"},
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"Then we have a fixed point. If we can hold a fixed point long enough, we may be able to bring something back to it.","expression":"focused","pose":"talk","vitalityBeat":"conviction","illustration":"meridian-rao","consequentia_scene":"CQ-04"},
+				{"speaker":"JUNE","role":"june","text":"Or move the thing that's already there out of the way.","expression":"concern","pose":"talk","consequentia_scene":"CQ-04"},
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"Yes. That is the other possibility.","expression":"concern","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-04"},
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"We start with the desks. They aren't occupied now. Until we know where the missing space went, nobody volunteers a person.","expression":"focused","pose":"talk","consequentia_scene":"CQ-04"},
+			])
+		"CQ-05":
+			# The Bag Under the Desk
+			if not (action_id=="test" and c.phase=="manifested" and c.control and c.consent and c.return_verified):return []
+			pages.append_array([
+				{"speaker":"MAREN ELLIS","role":"maren","text":"That's my bag. I left it open because I was coming straight back.","expression":"concern","pose":"talk","consequentia_scene":"CQ-05"},
+				{"speaker":"VALE","role":"vale","text":"Maren—don't reach in. The corridor hasn't moved, but we cannot measure how far that desk is from you.","expression":"concern","pose":"talk","consequentia_scene":"CQ-05"},
+				{"speaker":"MAREN ELLIS","role":"maren","text":"I know. I'm not going in. Can I just look at it for a second?","expression":"focused","pose":"talk","consequentia_scene":"CQ-05"},
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"Of course. From there.","expression":"focused","pose":"talk","consequentia_scene":"CQ-05"},
+			])
+		"CQ-06":
+			# The Ward on the Map
+			if not (action_id=="close" and c.phase=="closed" and c.reassigned and c.rewarded):return []
+			if c.resolution=="separation":
+				pages.append_array([
+					{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"You took the badge away and the thing followed it. I don't need a person in a test if the relationship moves with an object.","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-06"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"You stopped the manifestation. But the office was visible before the fight. What if there is a way to hold that opening without another encounter?","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-06"},
+				])
+			pages.append_array([
+				{"speaker":"VALE","role":"vale","text":"We can see a bag. We haven't established where it is. If I open that room on a map, I might put a wall where somebody is standing.","expression":"focused","pose":"talk","consequentia_scene":"CQ-06"},
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"There is a ward on a map in my office. We have families asking about it every day. I cannot tell them that leaving it alone is the safest choice when I don't even know where it is.","expression":"concern","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-06"},
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"I can explain what we did and what it didn’t establish. I can't give you Maren's permission to run a different test.","expression":"focused","pose":"talk","consequentia_scene":"CQ-06"},
+				{"speaker":"MAREN ELLIS","role":"maren","text":"I agreed to my card. This morning. I didn't agree to become your example.","expression":"focused","pose":"talk","consequentia_scene":"CQ-06"},
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"You're right. I won't request her file. I will ask the county to authorize a survey of a site without a resident in it.","expression":"concern","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-06"},
+				{"speaker":"VALE","role":"vale","text":"Then tell them what we didn't establish, too. Put that in the first paragraph.","expression":"concern","pose":"talk","consequentia_scene":"CQ-06"},
+			])
+		"CQ-07":
+			# A Notice Nobody Asked For
+			if not (action_id=="compare" and c.phase=="surveying" and g.observations.has(MeridianEvidence.ALDER_NOTICE)):return []
+			if g.observations.has("vestigia-meridian-alder-pause"):
+				pages.append_array([
+					{"speaker":"ELSIE HUDSON","role":"elsie","text":"If the box is off, why am I still the one who has to go to the depot?","expression":"focused","pose":"talk","consequentia_scene":"CQ-07"},
+					{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"Because dispatch acted on the reading we sent before the pause. I can retract that recommendation. I cannot pretend it wasn't acted on.","expression":"concern","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-07"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"ELSIE HUDSON","role":"elsie","text":"You can call it provisional. The paper doesn't say provisional when I go to collect my letters. It says they won't deliver.","expression":"focused","pose":"talk","consequentia_scene":"CQ-07"},
+					{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"Then I should have put the limit on the reading before I submitted it. I'll contact dispatch.","expression":"concern","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-07"},
+				])
+			if g.observations.has(AlderLife.COMPARED):
+				pages.append_array([
+					{"speaker":"THEO BELL","role":"theo","text":"Nell and Jonah have separate records of where the carrier went. Send dispatch that comparison, without the household details. They need a route they can actually drive.","expression":"focused","pose":"talk","consequentia_scene":"CQ-07"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"THEO BELL","role":"theo","text":"Nobody here verified the former parcel was a usable delivery address. We will give dispatch a surveyed route after we finish.","expression":"focused","pose":"talk","consequentia_scene":"CQ-07"},
+				])
+			pages.append_array([
+				{"speaker":"RHEA","role":"rhea","text":"She's not a badly placed dot on your map. She's the one who has to walk to the depot.","expression":"concern","pose":"talk","consequentia_scene":"CQ-07"},
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"I understand. I still need evidence that tells us why the old address keeps returning. I won't ask your resident to provide it by moving.","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-07"},
+				{"speaker":"ELSIE HUDSON","role":"elsie","text":"Good. I'll be here. At this house.","expression":"focused","pose":"talk","consequentia_scene":"CQ-07"},
+			])
+		"CQ-08":
+			# The Correction Has Her Name
+			if not (action_id=="return" and c.phase=="closed" and g.observations.has(MeridianEvidence.ALDER_WITHDRAWN)):return []
+			if c.disposition=="relocated":
+				pages.append_array([
+					{"speaker":"THEO BELL","role":"theo","text":"The marker will stay out there. It chose the empty foundation. If it moves again, I'll call before anybody moves the stake.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-08"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"THEO BELL","role":"theo","text":"I'll check the orchard after the encounter. A quiet field doesn't mean the old boundary is fixed.","expression":"focused","pose":"talk","consequentia_scene":"CQ-08"},
+				])
+			pages.append_array([
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"The county confirmed the correction. I'm keeping the old reading in our file. It may explain what moved.","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-08"},
+				{"speaker":"ELSIE HUDSON","role":"elsie","text":"You can keep your reading. Next time you put my address on something, ask me where I live.","expression":"focused","pose":"talk","consequentia_scene":"CQ-08"},
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"I will.","expression":"concern","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-08"},
+				{"speaker":"RHEA","role":"rhea","text":"Come on. Let's let her have the rest of her day.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-08"},
+			])
+		"CQ-09":
+			# A Call is Not a Person
+			if not (action in ["sealed","anonymized"] and c.phase=="closed" and c.custody==action):return []
+			if c.custody=="sealed":
+				pages.append_array([
+					{"speaker":"LENA ORTIZ","role":"lena","text":"I know the difference between his voice and the things a machine says with it. That's why I want the tape put somewhere quiet.","expression":"concern","pose":"talk","consequentia_scene":"CQ-09"},
+					{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"I can work with a clock reading that doesn't contain his voice. I won't say that's the same as having your record.","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-09"},
+				])
+			elif c.custody=="anonymized":
+				pages.append_array([
+					{"speaker":"LENA ORTIZ","role":"lena","text":"I'll show you the timing marks. The sound itself stays with me until I've checked the copy. I don't want to hear that sentence on the county radio.","expression":"focused","pose":"talk","consequentia_scene":"CQ-09"},
+					{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"Agreed. I'll request the markings, not the call.","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-09"},
+				])
+			else:return []
+			pages.append_array([
+				{"speaker":"RHEA","role":"rhea","text":"June used to tell me the same stupid joke before every test. I'd have answered a machine if it told it the right way.","expression":"concern","pose":"talk","consequentia_scene":"CQ-09"},
+				{"speaker":"LENA ORTIZ","role":"lena","text":"You would have. That doesn't make you foolish.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-09"},
+				{"speaker":"RHEA","role":"rhea","text":"If someone needs a warning from here, we'd better give them one that doesn't sound like somebody they miss.","expression":"focused","pose":"talk","consequentia_scene":"CQ-09"},
+			])
+		"CQ-10":
+			# The Shelter Nobody Can Use
+			if not (action=="relay_consent" and r.phase=="collecting" and g.observations.has(MeridianEvidence.COUNTY_TRIAL)):return []
+			pages.append_array([
+				{"speaker":"LENA ORTIZ","role":"lena","text":"When the rain gets bad, people bring a chair out of that cabin for anyone who can't stand long. The chair is still inside. We haven't got a way to get it.","expression":"concern","pose":"talk","consequentia_scene":"CQ-10"},
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"I'll arrange replacement supplies. No receivers. No test. Who do I speak to?","expression":"concern","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-10"},
+				{"speaker":"LENA ORTIZ","role":"lena","text":"Me, first. Then the people who'll be waiting here. Don't send a crew to the door.","expression":"focused","pose":"talk","consequentia_scene":"CQ-10"},
+				{"speaker":"ADRIAN MERCER / COMMS","role":"officer","text":"Anika, have someone speak to Lena before they come. Clear the affected area. We can verify the gauge from this side.","expression":"focused","pose":"talk","consequentia_scene":"CQ-10"},
+				{"speaker":"RHEA","role":"rhea","text":"That's what I'm afraid of. Every time we find a way to help, somebody turns it into a way to test the next thing.","expression":"concern","pose":"talk","consequentia_scene":"CQ-10"},
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"I will not run another linked trial here. I still believe a reliable warning is possible. I can hold both of those positions.","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-10"},
+				{"speaker":"LENA ORTIZ","role":"lena","text":"Then let's get people somewhere dry before we try to prove anything.","expression":"focused","pose":"talk","consequentia_scene":"CQ-10"},
+			])
+		"CQ-11":
+			# The Bell and the Silence
+			if not (action=="relay_finish" and r.delivered and r.phase=="closed"):return []
+			if r.route=="preserve":
+				pages.append_array([
+					{"speaker":"LENA ORTIZ / COMMS","role":"lena","text":"Someone asked me whether the bell was him. I said no. It's just telling us to check the gauge. They understood.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-11"},
+					{"speaker":"RHEA","role":"rhea","text":"Good. Nobody has to know the voice to know what the warning means.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-11"},
+				])
+			elif r.route=="quiet":
+				pages.append_array([
+					{"speaker":"LENA ORTIZ / COMMS","role":"lena","text":"Someone kept asking when the old receiver would come back. I told them where to meet instead. They stopped waiting for the call.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-11"},
+					{"speaker":"RHEA","role":"rhea","text":"That's a real plan. Not a voice asking them to do something.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-11"},
+				])
+			else:return []
+			if g.observations.has("switchback-refuge-opened"):
+				pages.append_array([
+					{"speaker":"LENA ORTIZ / COMMS","role":"lena","text":"The neighbors have a place on the porch for now. The blankets are there. The cabin isn't safe, so that's where we'll wait.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-11"},
+				])
+			elif g.observations.has(MeridianEvidence.COUNTY_TRIAL):
+				pages.append_array([
+					{"speaker":"LENA ORTIZ / COMMS","role":"lena","text":"We'll use the waiting point at the lower crossing. I still need something dry before the weather changes. The cabin stays closed.","expression":"concern","pose":"talk","consequentia_scene":"CQ-11"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"LENA ORTIZ / COMMS","role":"lena","text":"I'll keep someone at the gauge. Nobody should have to rely on one machine.","expression":"focused","pose":"talk","consequentia_scene":"CQ-11"},
+				])
+			pages.append_array([
+				{"speaker":"RHEA","role":"rhea","text":"We can do something about what happens next without pretending we know what happens tomorrow.","expression":"focused","pose":"talk","consequentia_scene":"CQ-11"},
+			])
+		"CQ-12":
+			# The Other Side of the Glass
+			if not (event.id=="INT-13" and state.g.interference.committed.has("INT-13")):return []
+			pages.append_array([
+				{"speaker":"VALE","role":"vale","text":"There are separate contours inside that ring. They aren't just the same shadow repeated. The center is still changing when the others stop.","expression":"focused","pose":"talk","consequentia_scene":"CQ-12"},
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"Can you tell how many things are in that recording?","expression":"focused","pose":"talk","consequentia_scene":"CQ-12"},
+				{"speaker":"VALE","role":"vale","text":"No. If I count the outline twice, I might be counting the camera twice. Keep the frames separate.","expression":"concern","pose":"talk","consequentia_scene":"CQ-12"},
+				{"speaker":"JUNE","role":"june","text":"That empty shape. Is it a person missing from the picture, or a shape that's empty?","expression":"concern","pose":"talk","consequentia_scene":"CQ-12"},
+				{"speaker":"VALE","role":"vale","text":"I can't tell. I'm not going to give it a name just because we can see a space.","expression":"concern","pose":"talk","consequentia_scene":"CQ-12"},
+				{"speaker":"RHEA","role":"rhea","text":"Then stop the recording there. We need to look at what it did to this room.","expression":"focused","pose":"talk","consequentia_scene":"CQ-12"},
+			])
+		"CQ-13":
+			# The Empty Bay
+			if not (event.id=="INT-13" and state.g.interference.committed.has("INT-13")):return []
+			pages.append_array([
+				{"speaker":"DR. SOREN / COMMS","role":"soren","text":"I can draw you a bay with no occupants in it. That doesn't tell me whether the other end is empty. You're right about that.","expression":"focused","pose":"talk","consequentia_scene":"CQ-13"},
+				{"speaker":"JUNE","role":"june","text":"At the station there was a door I thought took me home. It took me back to the same platform. The person who drew that route would've said it was clear.","expression":"focused","pose":"talk","consequentia_scene":"CQ-13"},
+				{"speaker":"DR. SOREN / COMMS","role":"soren","text":"Then let's define what we can verify: an empty local bay, no transmitted signal, and no attempt to move the warning. We don't call a changed map a result.","expression":"concern","pose":"talk","consequentia_scene":"CQ-13"},
+				{"speaker":"VALE","role":"vale","text":"An empty bay and a separate camera could tell us if the change propagates while everything is off! Oh—but we have a working receiver standing here without power. We can begin without switching anything on.","expression":"excited","pose":"talk","vitalityBeat":"delight","consequentia_scene":"CQ-13"},
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"I will supply our original clock reading. That is not permission to bury the comparison.","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-13"},
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"Original readings. Yes. A test in a bay. Not today.","expression":"focused","pose":"talk","consequentia_scene":"CQ-13"},
+			])
+		"CQ-14":
+			# A Receipt Cannot Carry Someone Home
+			if not (g.observations.has(MERIDIAN_OVERSIGHT_ID) and g.observations.has(MERIDIAN_ANCHOR_ID) and g.vestibule.projection==null and g.map=="operations"):return []
+			if g.observations.has("meridian-calibration-shared"):
+				pages.append_array([
+					{"speaker":"ANIKA RAO","role":"rao","text":"You trusted me with the technical copy at the ridge. I didn't make your clock agree with mine. I want that comparison to stay on the record.","expression":"focused","pose":"talk","consequentia_scene":"CQ-14"},
+				])
+			elif g.observations.has("meridian-calibration-held"):
+				pages.append_array([
+					{"speaker":"ANIKA RAO","role":"rao","text":"You kept your comparison. My clock still recorded the same alarm. That's why I want an independent review, not why I want your copy.","expression":"focused","pose":"talk","consequentia_scene":"CQ-14"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"ANIKA RAO","role":"rao","text":"You have observations I haven't compared. I will not call that proof of a cover-up. But I will ask for a review.","expression":"focused","pose":"talk","consequentia_scene":"CQ-14"},
+				])
+			pages.append_array([
+				{"speaker":"JUNE","role":"june","text":"What will you tell the girl while you're waiting for that review?","expression":"concern","pose":"talk","consequentia_scene":"CQ-14"},
+				{"speaker":"ANIKA RAO","role":"rao","text":"That I don't have a date. I should never have given her one.","expression":"concern","pose":"talk","consequentia_scene":"CQ-14"},
+				{"speaker":"JUNE","role":"june","text":"That's a start.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-14"},
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"Leave a number where a person will answer. We can send the review time there. Not a destination.","expression":"focused","pose":"talk","consequentia_scene":"CQ-14"},
+				{"speaker":"ANIKA RAO","role":"rao","text":"I'll answer. And I'll be back.","expression":"focused","pose":"talk","consequentia_scene":"CQ-14"},
+			])
+		"CQ-15":
+			# Someone Has to Answer the Telephone
+			if not (action=="conditional" and c.phase=="verified" and g.observations.has(MeridianEvidence.RIDGE_MATERIAL)):return []
+			if g.observations.has("meridian-alder-service-restored"):
+				pages.append_array([
+					{"speaker":"LENA ORTIZ","role":"lena","text":"When Elsie’s letters stopped coming, dispatch said it was only a provisional hold. What are they going to tell the worker if a provisional warning sends him into that station?","expression":"focused","pose":"talk","consequentia_scene":"CQ-15"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"LENA ORTIZ","role":"lena","text":"The person on this recording has a job to do. If the county sends somebody because of a provisional warning, it becomes a real job for a real person.","expression":"focused","pose":"talk","consequentia_scene":"CQ-15"},
+				])
+			pages.append_array([
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"The warning office asked me for something they can use before the next shift. I can offer them a time or I can tell them we do not have a time. I know which answer they want.","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-15"},
+				{"speaker":"LENA ORTIZ","role":"lena","text":"Give them my number. If somebody hears the warning, they can ask me about the gauge. They don't need an appointment with tomorrow.","expression":"focused","pose":"talk","consequentia_scene":"CQ-15"},
+				{"speaker":"RHEA","role":"rhea","text":"If they need a person to answer the phone, give them a person. Not another recording.","expression":"focused","pose":"talk","consequentia_scene":"CQ-15"},
+				{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"I can ask the office to use a person while we check the time. I won't certify that as our permanent solution.","expression":"concern","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-15"},
+				{"speaker":"VALE / COMMS","role":"vale","text":"Good. Then we can isolate the receiver without leaving the warning unanswered.","expression":"focused","pose":"talk","consequentia_scene":"CQ-15"},
+			])
+		"CQ-16":
+			# The Custodians Are Not Numbers
+			if not (g.observations.has(RELAY_WARNING_ID) and g.deadAirChapter.relay.delivered and g.interference.committed.has("INT-13") and g.interference.pending.is_empty()):return []
+			if g.deadAirChapter.relay.route=="quiet":
+				pages.append_array([
+					{"speaker":"DR. SOREN / COMMS","role":"soren","text":"You stopped the old relay. That makes this local reading more useful to me. We cannot explain it by a signal you left running.","expression":"focused","pose":"talk","consequentia_scene":"CQ-16"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"DR. SOREN / COMMS","role":"soren","text":"You kept one warning under observation. But this receiver isn't connected to it. I want to compare the two original times, not force a match.","expression":"focused","pose":"talk","consequentia_scene":"CQ-16"},
+				])
+			if g.deadAirChapter.custody=="sealed":
+				pages.append_array([
+					{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"I will compare timing only. The sealed voice stays sealed.","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-16"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"ANIKA RAO / COMMS","role":"rao","text":"We will use the permitted technical record, not the household recording.","expression":"focused","pose":"talk","illustration":"meridian-rao","consequentia_scene":"CQ-16"},
+				])
+			pages.append_array([
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"The people responsible for the habitats have actual partners to look after. I want them to check what is in front of them, not what the terminal says should be there.","expression":"focused","pose":"talk","consequentia_scene":"CQ-16"},
+				{"speaker":"VALE","role":"vale","text":"We can ask for a count and an observation from each custodian. Separate messages, not one shared form. If two people give different answers, keep both.","expression":"focused","pose":"talk","consequentia_scene":"CQ-16"},
+				{"speaker":"DR. SOREN / COMMS","role":"soren","text":"Yes. If my assumption is wrong, I would rather be corrected by someone who was there.","expression":"concern","pose":"talk","consequentia_scene":"CQ-16"},
+				{"speaker":"JUNE","role":"june","text":"don't make me go through a door to check the other side. Not because you think I know how it feels.","expression":"focused","pose":"talk","consequentia_scene":"CQ-16"},
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"No one is asking you to.","expression":"focused","pose":"talk","consequentia_scene":"CQ-16"},
+			])
+		"CQ-17":
+			# The Shape That Did Not Move
+			if not (action_id=="test" and c.phase=="manifested" and c.control and c.consent and c.return_verified):return []
+			pages.append_array([
+				{"speaker":"VALE","role":"vale","text":"One shape passed and the rail changed. The second reading did not follow. Oh, that is an actual difference! We have to keep the two originals.","expression":"focused","pose":"talk","vitalityBeat":"realization","consequentia_scene":"CQ-17"},
+				{"speaker":"MAREN ELLIS","role":"maren","text":"Which one is my office? The room I can see, or the place the camera says it belongs?","expression":"concern","pose":"talk","consequentia_scene":"CQ-17"},
+				{"speaker":"VALE","role":"vale","text":"I don't know. You are looking at something you recognize. That isn't enough for me to tell you to walk into it.","expression":"concern","pose":"talk","consequentia_scene":"CQ-17"},
+				{"speaker":"MAREN ELLIS","role":"maren","text":"Then I am staying here.","expression":"focused","pose":"talk","consequentia_scene":"CQ-17"},
+			])
+		"CQ-T01":
+			# The quiet part of the morning
+			if not (Personhood.gate(state,"future_return","june")):return []
+			if state.g.ordinaryHours.phase=="closed":
+				pages.append_array([
+					{"speaker":"JUNE","role":"june","text":"I saw Maren in Reception. She had her coat over the chair and a real cup of coffee. I think ordinary things are starting to make me happy again.","expression":"relieved","pose":"talk","leitmotif_cue":"leitmotif_june","consequentia_scene":"CQ-T01"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"JUNE","role":"june","text":"I made myself a cup of tea this morning and forgot I had made it. I went to make another one. It was the first time I lost track of time without feeling frightened.","expression":"relieved","pose":"talk","leitmotif_cue":"leitmotif_june","consequentia_scene":"CQ-T01"},
+				])
+			pages.append_array([
+				{"speaker":"JUNE","role":"june","text":"It still happens, though. A bell rings and I check the door before I know what I am doing. I don’t want anyone treating that as another test.","expression":"concern","pose":"talk","consequentia_scene":"CQ-T01"},
+				{"speaker":"JUNE","role":"june","text":"If you ever see me doing it, you can just sit nearby. We do not have to talk about the station.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-T01"},
+			])
+		"CQ-T02":
+			# What I told the county
+			if not (Personhood.gate(state,"later_relay_delivered","officer")):return []
+			if state.g.deadAirChapter.relay.route=="quiet":
+				pages.append_array([
+					{"speaker":"ADRIAN MERCER","role":"officer","text":"I had a call about the quiet relay. They asked whether we should restore it because the old warning had been working. I told them to check with Lena about the lower crossing.","expression":"focused","pose":"talk","leitmotif_cue":"leitmotif_mercer","consequentia_scene":"CQ-T02"},
+				])
+			elif state.g.deadAirChapter.relay.route=="preserve":
+				pages.append_array([
+					{"speaker":"ADRIAN MERCER","role":"officer","text":"They asked if the monitored bell was going to become a county-wide warning. I told them it was for one valley, with people there checking the gauge.","expression":"focused","pose":"talk","leitmotif_cue":"leitmotif_mercer","consequentia_scene":"CQ-T02"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"ADRIAN MERCER","role":"officer","text":"Lena has the warning. I am keeping the county request separate from the field report.","expression":"focused","pose":"talk","leitmotif_cue":"leitmotif_mercer","consequentia_scene":"CQ-T02"},
+				])
+			pages.append_array([
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"You can write a very tidy report that says everyone is safe. Then somebody goes home and finds their door missing. If you have to choose between another report and talking to the person, talk to the person.","expression":"concern","pose":"talk","consequentia_scene":"CQ-T02"},
+				{"speaker":"ADRIAN MERCER","role":"officer","text":"And then come back and tell me. I can do the paperwork.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-T02"},
+			])
+		"CQ-T03":
+			# The thing I missed
+			if not (Personhood.gate(state,"later_warning_compared","vale")):return []
+			if state.g.observations.has("meridian-calibration-held"):
+				pages.append_array([
+					{"speaker":"VALE","role":"vale","text":"We kept our copy here. Meridian had theirs. Neither instrument knew our result and they still agreed. I thought that would be a lovely control. It is a horrible control.","expression":"focused","pose":"talk","leitmotif_cue":"rv_hypothesis","consequentia_scene":"CQ-T03"},
+				])
+			elif state.g.observations.has("meridian-calibration-shared"):
+				pages.append_array([
+					{"speaker":"VALE","role":"vale","text":"The calibration copy told them when to look. It did not set their clock. We have to keep that distinction in every comparison.","expression":"focused","pose":"talk","leitmotif_cue":"rv_hypothesis","consequentia_scene":"CQ-T03"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"VALE","role":"vale","text":"I still have the two warning readings. They agree even though nobody connected the instruments. Do you know how many things I want to measure about that? Too many.","expression":"focused","pose":"talk","leitmotif_cue":"rv_hypothesis","consequentia_scene":"CQ-T03"},
+				])
+			if state.g.ordinaryHours.phase=="closed":
+				pages.append_array([
+					{"speaker":"VALE","role":"vale","text":"Maren had a bag under that desk. I was so interested in where the room was that I had forgotten somebody had worked there.","expression":"concern","pose":"talk","consequentia_scene":"CQ-T03"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"VALE","role":"vale","text":"I used to think of a containment cell as a set of coordinates. There are living things in those cells, not coordinates.","expression":"concern","pose":"talk","consequentia_scene":"CQ-T03"},
+				])
+			pages.append_array([
+				{"speaker":"VALE","role":"vale","text":"I need somebody to remind me who might get hurt before I get excited about moving a boundary.","expression":"concern","pose":"talk","consequentia_scene":"CQ-T03"},
+				{"speaker":"VALE","role":"vale","text":"You are welcome to be that somebody. Mercer certainly has the voice for it.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-T03"},
+			])
+		"CQ-T04":
+			# After the warning
+			if not (Personhood.gate(state,"later_relay_delivered","rhea")):return []
+			if state.g.observations.has("switchback-refuge-opened"):
+				pages.append_array([
+					{"speaker":"RHEA","role":"rhea","text":"I keep picturing those blankets on the porch. That was something we could actually carry to someone.","expression":"relieved","pose":"talk","leitmotif_cue":"leitmotif_rhea","consequentia_scene":"CQ-T04"},
+				])
+			elif state.g.observations.has("meridian-switchback-trial"):
+				pages.append_array([
+					{"speaker":"RHEA","role":"rhea","text":"I keep seeing that cabin door. I know the people had a way to the road. I still wish we could have left them with the room they needed.","expression":"concern","pose":"talk","leitmotif_cue":"leitmotif_rhea","consequentia_scene":"CQ-T04"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"RHEA","role":"rhea","text":"I keep hearing that warning in my head. It is quiet now, but people still have to get up in the morning and work.","expression":"concern","pose":"talk","leitmotif_cue":"leitmotif_rhea","consequentia_scene":"CQ-T04"},
+				])
+			pages.append_array([
+				{"speaker":"RHEA","role":"rhea","text":"When June was missing, I had a horrible habit of deciding what would be best for her if she came back. I have to catch myself doing it even now.","expression":"focused","pose":"talk","consequentia_scene":"CQ-T04"},
+				{"speaker":"RHEA","role":"rhea","text":"She told me she wanted a different breakfast place. I told her to pick one. It is a small thing. It felt pretty big.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-T04"},
+			])
+		"CQ-T05":
+			# A parcel at the right door
+			if not (Personhood.gate(state,"aftermath_alder_closed","elsie")):return []
+			if state.g.observations.has("meridian-alder-service-restored"):
+				pages.append_array([
+					{"speaker":"ELSIE HUDSON","role":"elsie","text":"I heard the knock and thought it was going to be somebody with another notice. It was a parcel. A perfectly ordinary parcel. I almost hugged the poor man.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-T05"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"ELSIE HUDSON","role":"elsie","text":"The kettle was still on the stove when I got back. I started laughing. I hadn't realized how much time I spent checking it.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-T05"},
+				])
+			pages.append_array([
+				{"speaker":"ELSIE HUDSON","role":"elsie","text":"I don't need the old house taken off a map. I lived there. It mattered. I just don't want the map to decide which house I live in now.","expression":"focused","pose":"talk","consequentia_scene":"CQ-T05"},
+				{"speaker":"ELSIE HUDSON","role":"elsie","text":"If Theo comes by, tell him there is tea. I will make it in the kettle.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-T05"},
+			])
+		"CQ-T06":
+			# A voice I can leave alone
+			if not (Personhood.gate(state,"aftermath_lena_delivered","lena")):return []
+			if state.g.deadAirChapter.custody=="sealed":
+				pages.append_array([
+					{"speaker":"LENA ORTIZ","role":"lena","text":"The tape stays in its case. Some days I want to listen, some days I don't. It is good to have that choice again.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-T06"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"LENA ORTIZ","role":"lena","text":"I know what the technical copy is allowed to contain. I kept the original. It isn't a county announcement.","expression":"focused","pose":"talk","consequentia_scene":"CQ-T06"},
+				])
+			if state.g.deadAirChapter.relay.route=="quiet":
+				pages.append_array([
+					{"speaker":"LENA ORTIZ","role":"lena","text":"They know about the lower crossing now. We can talk to each other without waiting for the old receiver.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-T06"},
+				])
+			else:
+				pages.append_array([
+					{"speaker":"LENA ORTIZ","role":"lena","text":"The bell means check the gauge. That is all. I did not realize how relieved I would be to hear a warning without a voice.","expression":"relieved","pose":"talk","consequentia_scene":"CQ-T06"},
+				])
+			pages.append_array([
+				{"speaker":"LENA ORTIZ","role":"lena","text":"I still miss him. But I don't have to answer every time something says his name.","expression":"concern","pose":"talk","consequentia_scene":"CQ-T06"},
+			])
+	return pages
+func consequentia_insert(rows:Array,index:int,scene_id:String,context:Dictionary={}):
+	var add=consequentia_pages(scene_id,context)
+	for i in range(add.size()):rows.insert(index+i,add[i])

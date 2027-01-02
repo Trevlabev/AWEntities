@@ -133,6 +133,8 @@ static func pages(state,event:Dictionary)->Array:
    elif who=="Rao" and state.g.observations.has("meridian-calibration-held"):
     text="You kept your comparison independent. I kept mine. Both of our clocks still show the alarm. If we haven't shared a time source, the agreement is coming from somewhere else. I need to understand that before I promise the county another warning."
   output.append({"speaker":speaker,"role":role,"expression":expression,"vitalityBeat":beat,"manifestationBeat":str(line.get("manifestationBeat","")),"pose":"talk","text":text,"humanityScene":"INTERFERENCE_"+event.id})
+  if event.id=="INT-10" and first_rows and row_index==1:state.consequentia_insert(output,output.size(),"CQ-03",{"event":event})
+  if event.id=="INT-13" and first_rows and row_index==9:state.consequentia_insert(output,output.size(),"CQ-13",{"event":event})
   if event.id=="INT-13" and who=="Rao" and state.g.observations.has("meridian-switchback-trial"):
    output.append({"speaker":"ANIKA RAO / COMMS","role":"rao","expression":"concern","vitalityBeat":"conviction","text":"The common-clock pilot at Switchback was my authorization. Their cabin still has no usable door. We switched the linked demonstration off, but the substitution stayed. Now the same receiver is in your building. We can't pretend independent institutions are separate when the material itself ignores the boundary."})
    output.append({"speaker":"RHEA","role":"rhea","expression":"concern","vitalityBeat":"resolve","text":"We left a village without its shelter. We need a warning people can actually use, not a second attempt with a different building. Who signed off on the test?"})
@@ -142,12 +144,14 @@ static func pages(state,event:Dictionary)->Array:
    output.append({"speaker":"FIELD RECORD","role":"","text":"The receiver stands unplugged in the Operations hall. Beyond the glass, a plated outline resolves inside the rain.","crisis_sequence":"relay_return","music_cue":"vestigia_crisis"})
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"There! That outline again. In the first recording it was on the other side of the window. Now the whole station is standing behind our desks. Mercer, we've got to stop assuming a closed door keeps us safe."})
    output.append({"speaker":"FIELD RECORD","role":"","text":"The reconstructed receiver trace contains three different outlines: a ring of figures, an empty silhouette, and a pair suspended over a threshold. The recording does not establish their identities.","crisis_sequence":"choral_trace","music_cue":"vestigia_crisis"})
+   state.consequentia_insert(output,output.size(),"CQ-12",{"event":event})
   if event.id=="INT-10" and who=="June":
    output.append({"speaker":"FIELD RECORD","role":"","text":"The same fault appears on county cameras and in the Directorate. Then the emergency relay registers an immense moving form behind both buildings.","crisis_sequence":"primordial_hint","music_cue":"vestigia_crisis"})
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"Did you see that? The plates turned, and the buildings moved with them. The cameras are miles apart! Oh. If those places can share a physical state, what happens when they disagree about who lives there? We can test that—but not with people in the way."})
    output.append({"speaker":"FIELD RECORD","role":"","text":"The independent recording resolves a fixed foreground and two distant architectural boundaries folding toward agreement. Their scale cannot be established.","crisis_sequence":"archival_alignment","music_cue":"wv6_architecture_existence"})
    output.append({"speaker":"JUNE","role":"june","expression":"concern","text":"My return slip was dated tomorrow. If the other record says I am still on that platform, can this thing make that the one that is true?","leitmotif_cue":"leitmotif_june"})
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"I don't know. We have two independent records and you're real in this room. We have to keep both. Whatever is forcing them into agreement, I'm calling it concordance for now. That's a working description, not a species identification."})
+   state.consequentia_insert(output,output.size(),"CQ-04",{"event":event})
 
  return output
 static func inspect_event(state)->Dictionary:
