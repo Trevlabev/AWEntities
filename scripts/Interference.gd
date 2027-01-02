@@ -47,7 +47,13 @@ static func accessible(state,event:Dictionary)->bool:
  # Shallow residues never become points or alter the collision mask.
  for p in state.field_points():
   if state.point_available(str(p.id)) and Vector2i(p.x,p.y)==pos:return false
-  if p.get("kind","") in ["npc","wild"] and distance(Vector2i(p.x,p.y),pos)<=1:return false
+  if p.get("kind","") in ["npc","wild"] and distance(Vector2i(p.x,p.y),pos)<=1:
+   # INT-01 now transforms the actual monitoring console, not an obstacle
+   # rising beside the recruit. Nearby Directorate researchers are witnesses,
+   # not a reason to silently prevent the event. The exact occupied cell is
+   # still rejected above, and other NPCs/wild entities remain protected.
+   if event.id=="INT-01" and p.kind=="npc" and state.DirectorateStaff.is_staff(str(p.id)) and Vector2i(p.x,p.y)!=pos:continue
+   return false
  # Require an unobstructed Manhattan approach, not proximity through a wall.
  var from=state.position()
  if distance(from,pos)>int(event.radius_cells):return false

@@ -1,4 +1,8 @@
-e)
+ not maren_was_returned and State.OrdinaryHours.maren_returned(state.g) and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+				await play_ordinary_employee_arrival()
+		if first_directorate_arrival and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+			var arrival=State.DirectorateContinuity.arrival(state,str(prev_map))
+			if not arrival.is_empty():await play_directorate_handoff(arrival,false)
 		if state.elevator_in_transit():show_elevator()
 		elif state.lab_intro_pending():show_lab_intro()
 		elif first_departure and state.g.map=="road":show_departure_title()
@@ -3620,11 +3624,4 @@ func configure_creature_pose(node,id:String):
 	mat.set_shader_parameter("regional_back","-back" in source_path)
 	mat.set_shader_parameter("regional_enabled",not reduced_scene_motion)
 	mat.set_shader_parameter("regional_mode",0)
-	node.material=mat;node.set_meta("CreaturePoseKey",key)
-func set_creature_phase(node,phase:float):
-	if node.material is ShaderMaterial and node.material.shader==CreatureMotionShader:
-		node.material.set_shader_parameter("phase",phase)
-		if int(node.material.get_shader_parameter("regional_style"))>0:
-			node.material.set_shader_parameter("regional_enabled",not reduced_scene_motion)
-			if node is Sprite2D:
-				node.material.set_shader_parameter
+	node.material
