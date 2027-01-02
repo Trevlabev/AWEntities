@@ -12,7 +12,7 @@ const MATERIALIS_RECIPES={
  "INT-05":[["astral_fracture_patch",Vector2(-4,-10),Vector2(70,43),.72,.08],["brass_0",Vector2(21,-4),Vector2(7,6),.78,.10]],
  "INT-07":[["twelve_pines_fracture_patch",Vector2(2,-12),Vector2(66,41),.72,0.0],["glass_0",Vector2(-18,-2),Vector2(8,5),.70,.20]],
  "INT-08":[["orchard_damp_patch",Vector2(-15,-12),Vector2(57,41),.78,-.05],["orchard_fracture_patch",Vector2(17,-12),Vector2(55,39),.74,.05]],
- "INT-10":[["directorate_fracture_patch",Vector2(-14,-13),Vector2(86,53),.94,-.06],["station_damp_patch",Vector2(17,-9),Vector2(78,49),.90,.04],["astral_fracture_patch",Vector2(0,-13),Vector2(61,38),.83,0.0],["basalt_1",Vector2(-33,-6),Vector2(12,8),.88,-.1],["brass_0",Vector2(29,-4),Vector2(9,6),.84,.2]],
+ "INT-10":[["astral_fracture_patch",Vector2(4,2),Vector2(68,29),.82,0.0],["station_damp_patch",Vector2(1,2),Vector2(58,25),.84,.02],["directorate_fracture_patch",Vector2(1,2),Vector2(67,29),.83,-.03]],
  "INT-11":[["orchard_damp_patch",Vector2(-9,-11),Vector2(69,40),.80,0.0],["station_damp_patch",Vector2(13,-9),Vector2(55,35),.79,.10]],
  "INT-12":[["station_fracture_patch",Vector2(5,-10),Vector2(70,43),.87,0.0],["basalt_0",Vector2(-23,-5),Vector2(11,7),.84,-.1],["basalt_1",Vector2(25,2),Vector2(9,6),.76,.17]],
  "INT-13":[["station_fracture_patch",Vector2(0,9),Vector2(54,28),.72,0.0],["brass_0",Vector2(-16,10),Vector2(8,6),.78,0.0]]
@@ -29,7 +29,11 @@ static func materialis_layers(world:Node,e:Dictionary)->Array:
    var path=MATERIALIS_DIR+str(r[0])+".webp"
    if not ResourceLoader.exists(path):continue
    n=Sprite2D.new();n.name=key;n.texture=load(path);n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-   n.position=anchor(e)+r[1];n.scale=r[2]/n.texture.get_size();n.rotation=float(r[4]);n.set_meta("rest_scale",n.scale);n.set_meta("rest_alpha",float(r[3]))
+   var origin=anchor(e)
+   if e.id=="INT-10":
+    var bank=world.get_node_or_null("Objects/"+["Obstacle_0","Obstacle_2","Obstacle_1"][i]) as Sprite2D
+    if bank!=null:origin=bank.position
+   n.position=origin+r[1];n.scale=r[2]/n.texture.get_size();n.rotation=float(r[4]);n.set_meta("rest_scale",n.scale);n.set_meta("rest_alpha",float(r[3]))
    parent.add_child(n)
   result.append(n)
  return result
@@ -39,7 +43,7 @@ static func settle_materialis(world:Node,e:Dictionary):
 static func unfold_materialis(world:Node,e:Dictionary,tween:Tween):
  var layers=materialis_layers(world,e)
  for i in range(layers.size()):
-  var n:Sprite2D=layers[i];var delay=minf(.10*i,.45)
+  var n:Sprite2D=layers[i];var delay=[.42,2.67,4.92][i] if e.id=="INT-10" else minf(.10*i,.45)
   n.modulate.a=0.0;n.scale=Vector2(n.get_meta("rest_scale"))*.66
   tween.parallel().tween_property(n,"modulate:a",float(n.get_meta("rest_alpha")),1.15).set_delay(delay)
   tween.parallel().tween_property(n,"scale",Vector2(n.get_meta("rest_scale")),1.30).set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -47,6 +51,10 @@ static func unfold_materialis(world:Node,e:Dictionary,tween:Tween):
 static func anchor(event:Dictionary)->Vector2:
  var v=Ledger.center(event);return Vector2(v.x*24+12,v.y*24+24)
 static func sprite(parent:Node,id:String,kind:String,event:Dictionary)->Sprite2D:
+ # Operations' actual three substituted banks carry their own localized
+ # surface changes. Do not overlay the unrelated giant symbolic relief in
+ # the middle of the room; preserve original asset files for production.
+ if id=="INT-10":return null
  var name="Interference_"+kind+"_"+id
  var n=parent.get_node_or_null(name) as Sprite2D
  if n:return n
@@ -110,3 +118,4 @@ static func unfold(world:Node,event:Dictionary,tween:Tween)->void:
   tween.parallel().tween_property(relief,"modulate:a",1.0,1.3)
 
  unfold_materialis(world,event,tween)
+

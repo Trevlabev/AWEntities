@@ -350,9 +350,15 @@ const EvidenceProps=preload("res://scripts/EvidenceProps.gd")
 const LabInstruments=preload("res://scripts/LabInstruments.gd")
 const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
 const AlderLifeField=preload("res://scripts/AlderLifeField.gd")
+const MeridianEvidenceField=preload("res://scripts/MeridianEvidenceField.gd")
+const RidgeMaterialWitness=preload("res://scripts/RidgeMaterialWitness.gd")
+const MeridianEscalationField=preload("res://scripts/MeridianEscalationField.gd")
 const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
 var clean_vox_microphone:AtlasTexture
 func texture(key:String)->Texture2D:
+	if key=="alder-address-mailbox-notice":
+		var notice=MeridianEscalationField.notice_texture()
+		if notice!=null:return notice
 	if key in ["map-nell","map-jonah"]:
 		var local_actor=State.AlderLife.role_texture(key.trim_prefix("map-"))
 		if local_actor!=null:return local_actor
@@ -972,13 +978,17 @@ const CrisisInspection=preload("res://scripts/CrisisPhysicalProps.gd")
 var interference_active_id=""
 var interference_duck=false
 var interference_tween:Tween
+var crisis_camera_zoom=Vector2.ZERO
+var crisis_camera_hud=false
+var crisis_camera_hidden:Array=[]
+var crisis_camera_stage=-1
 func start_case():
 	cast_intro_seen_session.clear()
 	ordinary_employee_arrival_seen=false
 	morrow_visual.reset()
 	if not media_ready:return
 	if is_instance_valid(entity_voice):entity_voice.stop()
-	interference_active_id="";interference_duck=false;interference_tween=null
+	interference_active_id="";interference_duck=false;interference_tween=null;restore_crisis_camera()
 	cancel_opening();music_context="";music_one_shot="";music_prelude=false;music_context_done=false;clear(title_layer);clear(battle_layer);clear(layer);running=true;modal=false;busy=false;movement_dirty=false;movement_unwritten=0;movement_idle=0.0;idle_patrol_clock=0.0;idle_patrol_tick=0;staff_patrol_clock=0.0;staff_patrol_tick=0;idle_patrol_save_age=0.0;idle_patrol_unsaved=false;shown_map="";queue.clear();wanted_point={};build_hud();load_map();refresh_music();state.save_case()
 	if state.direct_exposure_active():show_direct_exposure()
 	elif state.g.battle!=null:show_battle()
@@ -1508,6 +1518,10 @@ func refresh_field_objects():
 	project_alder_basin(objects,points)
 	if state.g.map in State.AlderLife.MAPS:AlderLifeField.project(self,objects,points,reduced_scene_motion)
 	project_chapter2(objects,points)
+	if state.g.map in ["broadcast_ridge","operations"]:MeridianEvidenceField.restore(world,state)
+	if state.g.map=="broadcast_ridge":RidgeMaterialWitness.restore(world,state)
+	if state.g.map=="switchback_village":MeridianEscalationField.restore(world,state)
+	if state.g.map=="alder_town":MeridianEscalationField.restore_notice(world,state)
 	var domain=objects.get_node_or_null("MemeticDomainField")
 	if domain:domain.refresh()
 	var local_loops=world.get_node_or_null("CoherenceFieldLoops")
@@ -4589,7 +4603,8 @@ func close_panel():
 		if is_instance_valid(music):music.volume_db=field_music_gain()
 		interference_active_id=""
 		if interference_tween and interference_tween.is_valid():interference_tween.kill()
-		if is_instance_valid(world):InterferenceField.restore(world,state);MaterialisDamage.restore(world,state)
+		restore_crisis_camera()
+		if is_instance_valid(world):InterferenceField.restore(world,state);MaterialisDamage.restore(world,state);CrisisInspection.restore(world,state)
 	if modal and is_instance_valid(layer):arm_projection_click_guard(get_viewport().get_mouse_position())
 	clear(layer);layer=null;modal=false;page_queue.clear();panel_done=Callable()
 	if not soundtrack_was_open:clear_music_context()
@@ -5258,7 +5273,7 @@ func show_interstice_stimulus(zone:String,sid:String,u:Dictionary,profile:Dictio
 	var visit=button("SPEND TIME",Vector2(241,252),Vector2(102,24),func():show_coherence_relationship(zone,sid));visit.name="SpecimenRelationship";visit.disabled=not state.coherence_specimen_allowed(zone,sid) or not state.coherence.relationships.species.has(u.id);layer.add_child(visit)
 	layer.add_child(button("MOVE TO PARTY",Vector2(349,252),Vector2(117,24),func():reserve_selected=state.interstice_reserve_index(sid);show_exchange()))
 
-func show_party(focus_index:int=0):
+func show_party(focus_index:int=0,feedback:String=""):
 	if not running or battle_animating or state.g.battle!=null:return
 	modal=true;new_layer();layer.name="PartyRoster";bureau_surface(layer,Vector2(12,10),Vector2(456,268),BureauTheme.AMBER,33)
 	layer.add_child(label("PERSONNEL / FIELD RELATIONS",Vector2(23,17),Vector2(207,23),14,GOLD))
@@ -5293,15 +5308,66 @@ func show_party(focus_index:int=0):
 		hp_bar(layer,Vector2(310,y+17),Vector2(33,4),u.hp,u.maxHp)
 		var inspect=button("DETAILS",Vector2(347,y+2),Vector2(52,21),func():show_partner_details(index,false));inspect.name="PartyDetails_"+str(i);inspect.accessibility_name="Inspect "+data_name(u.id)+" / "+str(u.specimen_id);inspect.add_theme_font_size_override("font_size",9);inspect.set_meta("preferred_focus",i==clampi(focus_index,0,maxi(0,party.size()-1)));layer.add_child(inspect)
 		var lead=button("LEAD" if i==0 else "SET LEAD",Vector2(402,y+2),Vector2(55,21),func():
-			if state.set_field_lead(index):state.save_case();set_partner();show_party())
+			var result=state.commit_field_lead(index)
+			if result.ok:set_partner();refresh_hud()
+			show_party(0 if result.ok else index,str(result.message)))
 		lead.name="PartySetLead_"+str(i);lead.accessibility_name="Current field lead" if i==0 else "Set "+data_name(u.id)+" as field lead";lead.disabled=i==0 or u.hp<=0;lead.add_theme_font_size_override("font_size",9);layer.add_child(lead)
-	layer.add_child(button("FIELD KIT",Vector2(20,240),Vector2(149,27),show_kit));layer.add_child(button("RETURN",Vector2(329,240),Vector2(129,27),close_panel))
+	if not feedback.is_empty():
+		var note_label=label(feedback,Vector2(22,229),Vector2(436,11),8,GOLD);note_label.tooltip_text=feedback;note_label.name="PartyOrderReceipt";layer.add_child(note_label)
+	layer.add_child(button("FIELD KIT",Vector2(20,240),Vector2(73,27),show_kit))
+	var order_button=button("ORDER",Vector2(97,240),Vector2(72,27),func():show_party_order());order_button.name="PartyOrder";order_button.tooltip_text="Choose a partner and move it to another numbered field slot.";order_button.disabled=party.size()<2;layer.add_child(order_button)
+	layer.add_child(button("RETURN",Vector2(329,240),Vector2(129,27),close_panel))
 	var share=button("XP SHARE: "+("ON" if state.g.xpShare else "OFF"),Vector2(177,240),Vector2(144,27),func():
 		var prior:bool=state.g.xpShare
 		if state.set_xp_share(not prior):
 			if not state.save_case():state.set_xp_share(prior)
 			show_party())
 	share.name="ExperienceShare";share.tooltip_text="Active partners and field participants earn full XP; conscious bench partners receive half when enabled. Reserve specimens grow through their own Interstice experiments.";layer.add_child(share)
+func show_party_order(selected_index:int=-1,feedback:String="",focus_index:int=0):
+	if not running or battle_animating or state.g.battle!=null:return
+	var party=state.g.party
+	if party.size()<2:show_party();return
+	if selected_index>=party.size():selected_index=-1
+	modal=true;new_layer();layer.name="PartyOrderRoster"
+	bureau_surface(layer,Vector2(12,10),Vector2(456,268),BureauTheme.AMBER,34)
+	layer.add_child(label("PERSONNEL / FIELD ORDER",Vector2(23,17),Vector2(430,22),15,GOLD))
+	var prompt="Choose a partner to move. Slot 01 is your field lead."
+	if selected_index>=0:prompt="Move "+data_name(party[selected_index].id)+" to a numbered slot."
+	layer.add_child(label(prompt,Vector2(23,43),Vector2(434,16),11,PAPER))
+	for i in range(6):
+		var y=64+i*27
+		var occupied=i<party.size()
+		var selected=i==selected_index
+		rect(layer,Vector2(22,y),Vector2(436,24),Color("#3c4b42") if selected else Color("#303d3c") if i==0 else Color("#222d32"))
+		rect(layer,Vector2(22,y),Vector2(2,24),GOLD if selected or i==0 else Color("#526265"))
+		layer.add_child(label("%02d"%(i+1),Vector2(28,y+4),Vector2(20,16),10,GOLD if i==0 or selected else BureauTheme.STEEL))
+		if not occupied:
+			layer.add_child(label("EMPTY FIELD SLOT",Vector2(56,y+4),Vector2(365,16),10,BureauTheme.STEEL))
+			continue
+		var u=party[i]
+		var icon=image(layer,texture(u.id+"-icon"),Vector2(51,y+1),Vector2(30,22));icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		layer.add_child(label(data_name(u.id)+" · Lv "+str(int(u.level)),Vector2(85,y+1),Vector2(142,13),10,PAPER))
+		layer.add_child(label(("LEAD · " if i==0 else "")+"%d/%d HP"%[u.hp,u.maxHp],Vector2(85,y+13),Vector2(142,10),8,GOLD if i==0 else BureauTheme.STEEL))
+		orc_row(layer,state.data.entities[u.id].affinities,Vector2(230,y+2),"PartyOrderAffinity_"+str(i),10,false)
+		hp_bar(layer,Vector2(230,y+17),Vector2(50,4),u.hp,u.maxHp)
+		var target=i
+		var command="SELECTED" if selected else "MOVE HERE" if selected_index>=0 else "SELECT"
+		var action=button(command,Vector2(344,y+2),Vector2(111,20),func():
+			if selected_index<0:show_party_order(target,"",target);return
+			if target==selected_index:show_party_order(-1,"Selection cleared.",target);return
+			var result=state.commit_party_order(selected_index,target)
+			if result.ok:
+				set_partner();refresh_hud()
+				show_party_order(-1,str(result.message),target)
+			else:show_party_order(selected_index,str(result.message),target))
+		action.name="PartyOrderSlot_"+str(i);action.accessibility_name=command+" slot "+str(i+1)+" "+data_name(u.id)
+		action.set_meta("preferred_focus",i==focus_index);action.add_theme_font_size_override("font_size",10);layer.add_child(action)
+	if not feedback.is_empty():
+		var receipt=label(feedback,Vector2(23,229),Vector2(434,15),9,GOLD);receipt.name="PartyOrderReceipt";receipt.tooltip_text=feedback;layer.add_child(receipt)
+	var back=button("CANCEL SELECTION" if selected_index>=0 else "BACK TO PARTY",Vector2(22,247),Vector2(436,23),func():
+		if selected_index>=0:show_party_order(-1,"Selection cleared.",selected_index)
+		else:show_party(focus_index))
+	back.name="PartyOrderBack";layer.add_child(back)
 func show_individual_study(sid:String):
 	var receipt=State.SpecimenArchive.individual_receipt(state,sid)
 	if receipt.is_empty():show_party();return
@@ -8685,6 +8751,9 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 		if music_context!="rv_object_affection":music_context="rv_object_affection";music_context_done=false;refresh_music()
 	var role=str(offer.role);var pts=state.field_points().filter(func(p):return str(p.id)==id);var art=speaker_portrait(role)
 	if art==null and not pts.is_empty():art=texture(str(pts[0].asset))
+	if id=="alder-current-address" and state.g.observations.has(State.MeridianEvidence.ALDER_NOTICE) and not state.g.observations.has(State.MeridianEvidence.ALDER_WITHDRAWN):
+		var posted_art=MeridianEscalationField.notice_texture()
+		if posted_art!=null:art=posted_art
 	if offer.has("comparison"):
 		var paper=Panel.new();paper.name="IndependentTranscript";paper.position=Vector2(25,48);paper.size=Vector2(137,132)
 		paper.add_theme_stylebox_override("panel",style(Color("#d7c8a3"),Color("#887b62")));layer.add_child(paper)
@@ -8699,7 +8768,7 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 		var view=image(layer,art,Vector2(20,46),Vector2(148,136));view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	if offer.has("meridian_status"):
 		var badge=image(layer,load("res://assets/ui/meridian/meridian-primary.png"),Vector2(22,47),Vector2(27,27));badge.name="MeridianFieldCaseEmblem";badge.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		var status=label(str(offer.meridian_status),Vector2(20,165),Vector2(148,14),10,Color("#b8c2cc") if offer.meridian_status=="PAUSED" else Color("#8ed6ae"));status.name="MeridianFieldCaseStatus";status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(status)
+		var status=label(str(offer.meridian_status),Vector2(20,165),Vector2(148,14),10,Color("#b8c2cc") if offer.meridian_status=="PAUSED" else Color("#e1bf80") if offer.meridian_status=="INDEPENDENT COPY HELD" else Color("#8ed6ae"));status.name="MeridianFieldCaseStatus";status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;layer.add_child(status)
 	var sc=ScrollContainer.new();sc.position=Vector2(177,46);sc.size=Vector2(272,135);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;layer.add_child(sc)
 	var next_goal=State.DeadAirChapter.objective(state.g) if chapter2 else State.AlderBasin.objective(state.g)
 	var body=Label.new();body.text=feedback+"\n\nNEXT: "+next_goal if not feedback.is_empty() else str(offer.message);body.custom_minimum_size.x=260;body.add_theme_font_size_override("font_size",12);body.add_theme_color_override("font_color",PAPER);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;sc.add_child(body)
@@ -8715,6 +8784,8 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 		b.name=("Chapter2Action_" if chapter2 else "AlderAction_")+action_id;b.set_meta("preferred_focus",i==0);layer.add_child(b)
 
 func commit_alder_case(id:String,action_id:String,physical_sample:String=""):
+	if id==State.MeridianEvidence.RIDGE_POINT and action_id=="meridian_pair":
+		show_meridian_clock_comparison();return
 	var physical_seconds=0.0
 	if not physical_sample.is_empty() and effects_volume_db>-60 and not audio_suspended:
 		var path="res://assets/sfx/aftervoice/"+physical_sample+".wav"
@@ -8726,6 +8797,9 @@ func commit_alder_case(id:String,action_id:String,physical_sample:String=""):
 	var lena_before=previous=="broadcast_ridge" and state.point_available("chapter2-lena")
 	var result=state.chapter2_action(id,action_id) if chapter2 else state.alder_action(id,action_id)
 	if not result.get("ok",false):show_alder_case(state.chapter2_offer(id) if chapter2 else state.alder_offer(id),str(result.get("message","Conditions changed.")));return
+	if chapter2 and action_id=="relay_consent" and state.g.map=="switchback_village" and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+		var cabin=MeridianEscalationField.cabin(world)
+		if is_instance_valid(cabin):cabin.set_meta("meridian_cabin_pending",true)
 	close_panel()
 	if not str(result.get("manifestation","")).is_empty():
 		var event=State.Interference.by_id(str(result.manifestation))
@@ -8748,6 +8822,45 @@ func commit_alder_case(id:String,action_id:String,physical_sample:String=""):
 		var route=State.DirectorateContinuity.walk_route(state,from,to)
 		if not route.is_empty():await play_directorate_handoff([{"point":"chapter2-compare","role":"lena","origin":from,"path":route}],false,true)
 	refresh_hud()
+	if chapter2 and action_id=="conditional" and state.g.map=="broadcast_ridge":
+		var reel=RidgeMaterialWitness.reel(world)
+		if reel!=null and not reduced_scene_motion and DisplayServer.get_name()!="headless":
+			busy=true;modal=true
+			# Keep the focused environmental shot free from clipped floating
+			# door labels and the normal field-control strip. Restore exactly.
+			var previous_hud_vis=hud.visible if is_instance_valid(hud) else false
+			if is_instance_valid(hud):hud.hide()
+			var hidden_route_labels:Array=[]
+			for node in world.get_node("Objects").get_children():
+				if node is Label and node.has_meta("portal_label") and node.visible:
+					node.hide();hidden_route_labels.append(node)
+			var normal_zoom=camera.zoom if is_instance_valid(camera) else Vector2.ONE
+			if is_instance_valid(camera):
+				# A motivated physical close shot. The large overworld camera
+				# otherwise cannot center a small prop near the map edge.
+				var focus=create_tween().set_parallel(true)
+				focus.tween_property(camera,"zoom",normal_zoom*2.23,.52).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				focus.tween_property(camera,"position",reel.position-Vector2(0,13),.52).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				await focus.finished
+			play_action_effect("acoustica-crisis-incursion",true)
+			RidgeMaterialWitness.unfold(world,state,false)
+			await get_tree().create_timer(1.72).timeout
+			if is_instance_valid(camera) and is_instance_valid(player):
+				# Return to the normal player camera. Reduced motion never zooms.
+				var back=create_tween().set_parallel(true)
+				back.tween_property(camera,"zoom",normal_zoom,.42).set_trans(Tween.TRANS_SINE)
+				back.tween_property(camera,"position",player.position,.42).set_trans(Tween.TRANS_SINE)
+				await back.finished
+				camera.zoom=normal_zoom;camera.position=field_camera_target(player.position)
+			for route_label in hidden_route_labels:
+				if is_instance_valid(route_label):route_label.show()
+			if is_instance_valid(hud):hud.visible=previous_hud_vis
+			busy=false;modal=false
+		else:RidgeMaterialWitness.restore(world,state)
+	if chapter2 and action_id=="relay_consent" and state.g.map=="switchback_village" and state.g.observations.has(State.MeridianEvidence.COUNTY_TRIAL):
+		await present_switchback_trial()
+	if not chapter2 and action_id=="compare" and state.g.map=="alder_town" and state.g.observations.has(State.MeridianEvidence.ALDER_NOTICE):
+		await present_alder_notice()
 	if action_id=="memetic_read":play_action_effect("acoustica-vox-broadcast",true)
 	if action_id in ["memetic_speak_dark","memetic_verify_transcript","memetic_seal_tape","memetic_isolate_receiver"]:
 		if physical_seconds>0.0 and DisplayServer.get_name()!="headless":
@@ -8781,6 +8894,121 @@ func commit_alder_case(id:String,action_id:String,physical_sample:String=""):
 		else:show_alder_case(next,str(result.message))
 	else:handle(result)
 
+# A real cabin on the actual map changes. Existing HUD and camera restore
+# after the close observation; reduced motion receives the settled witness.
+func present_alder_notice():
+	var mailbox=MeridianEscalationField.mailbox(world)
+	if mailbox==null or reduced_scene_motion or DisplayServer.get_name()=="headless":
+		MeridianEscalationField.restore_notice(world,state);return
+	busy=true;modal=true;queue.clear();wanted_point={}
+	var previous_hud_vis=hud.visible if is_instance_valid(hud) else false
+	if is_instance_valid(hud):hud.hide()
+	var hidden:Array=[]
+	for node in world.get_node("Objects").get_children():
+		if (node is Label and node.has_meta("portal_label") or node is CanvasItem and str(node.name).begins_with("Marker_")) and node.visible:
+			node.hide();hidden.append(node)
+	var normal_zoom=camera.zoom if is_instance_valid(camera) else Vector2.ONE
+	if is_instance_valid(camera):
+		# An ordinary official paper already fastened to the actual mailbox,
+		# not a magical occurrence. Close on it, then return to Theo.
+		var focus=create_tween().set_parallel(true)
+		focus.tween_property(camera,"zoom",normal_zoom*2.65,.48).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		focus.tween_property(camera,"position",mailbox.position-Vector2(0,13),.48).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await focus.finished
+	await get_tree().create_timer(.95).timeout
+	if is_instance_valid(camera) and is_instance_valid(player):
+		var back=create_tween().set_parallel(true)
+		back.tween_property(camera,"zoom",normal_zoom,.42).set_trans(Tween.TRANS_SINE)
+		back.tween_property(camera,"position",player.position,.42).set_trans(Tween.TRANS_SINE);await back.finished
+		camera.zoom=normal_zoom;camera.position=field_camera_target(player.position)
+	for node in hidden:
+		if is_instance_valid(node):node.show()
+	if is_instance_valid(hud):hud.visible=previous_hud_vis
+	busy=false;modal=false
+
+func present_switchback_trial():
+	var cabin=MeridianEscalationField.cabin(world)
+	if cabin==null or reduced_scene_motion or DisplayServer.get_name()=="headless":
+		MeridianEscalationField.restore(world,state);return
+	busy=true;modal=true;queue.clear();wanted_point={}
+	var previous_hud_vis=hud.visible if is_instance_valid(hud) else false
+	if is_instance_valid(hud):hud.hide()
+	var hidden_route_labels:Array=[]
+	for node in world.get_node("Objects").get_children():
+		if (node is Label and node.has_meta("portal_label") or node is CanvasItem and str(node.name).begins_with("Marker_")) and node.visible:
+			node.hide();hidden_route_labels.append(node)
+	var normal_zoom=camera.zoom if is_instance_valid(camera) else Vector2.ONE
+	# Motivated witness cut: close on the existing roof and whole facade;
+	# no replacement map, altered collision or new route.
+	if is_instance_valid(camera):
+		var focus=create_tween().set_parallel(true)
+		focus.tween_property(camera,"zoom",normal_zoom*1.85,.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		focus.tween_property(camera,"position",cabin.position-Vector2(0,25),.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await focus.finished
+	await get_tree().create_timer(.30).timeout
+	play_action_effect("acoustica-crisis-incursion",true)
+	MeridianEscalationField.unfold(world,state,false)
+	await get_tree().create_timer(2.45).timeout
+	if is_instance_valid(camera) and is_instance_valid(player):
+		var back=create_tween().set_parallel(true)
+		back.tween_property(camera,"zoom",normal_zoom,.48).set_trans(Tween.TRANS_SINE)
+		back.tween_property(camera,"position",player.position,.48).set_trans(Tween.TRANS_SINE)
+		await back.finished
+		camera.zoom=normal_zoom;camera.position=field_camera_target(player.position)
+	for route_label in hidden_route_labels:
+		if is_instance_valid(route_label):route_label.show()
+	if is_instance_valid(hud):hud.visible=previous_hud_vis
+	busy=false;modal=false
+
+
+# The original Operations bank transformations are shown in separate,
+# deliberate in-engine close shots using native field geometry and authored
+# material animation. No new state, scenes, collisions, or replacement film.
+func stage_crisis_camera(tween:Tween):
+	if not is_instance_valid(world) or not is_instance_valid(camera):return
+	var props=[]
+	for name in ["Obstacle_0","Obstacle_2","Obstacle_1"]:
+		var n=world.get_node_or_null("Objects/"+name) as Sprite2D
+		if n==null:return
+		props.append(n)
+	crisis_camera_zoom=camera.zoom;crisis_camera_hud=hud.visible if is_instance_valid(hud) else false;crisis_camera_hidden.clear()
+	if is_instance_valid(hud):hud.hide()
+	for n in world.get_node("Objects").get_children():
+		if (n is Label and n.has_meta("portal_label") or n is CanvasItem and str(n.name).begins_with("Marker_")) and n.visible:
+			n.hide();crisis_camera_hidden.append(n)
+	var original_position=camera.position
+	var positions=[props[0].position-Vector2(0,17),props[1].position-Vector2(0,16),props[2].position-Vector2(0,17),player.position if is_instance_valid(player) else original_position]
+	var headings=["WEST BANK / MINERAL FOLD","CENTRE BANK / WATER WITHOUT AN INLET","EAST BANK / MATERIAL FRACTURE","ONE CIRCUIT / THREE DIFFERENT PHYSICAL STATES"]
+	var close_zoom=crisis_camera_zoom*1.96
+	var starts=[0.0,2.25,4.50,7.02]
+	var shot_title=layer.get_node_or_null("InterferenceShotTitle") as Label
+	crisis_camera_stage=0
+	tween.parallel().tween_method(func(t:float):
+		if interference_active_id!="INT-10" or not is_instance_valid(camera):return
+		var idx=0
+		for i in range(1,4):
+			if t>=starts[i]:idx=i
+		crisis_camera_stage=idx
+		var blend=smoothstep(0.0,.40 if idx<3 else .55,t-float(starts[idx]))
+		var from_pos=original_position if idx==0 else positions[idx-1]
+		var from_zoom=crisis_camera_zoom if idx==0 else close_zoom
+		var to_zoom=crisis_camera_zoom if idx==3 else close_zoom
+		camera.zoom=Vector2(from_zoom).lerp(Vector2(to_zoom),blend)
+		camera.position=field_camera_target(Vector2(from_pos).lerp(Vector2(positions[idx]),blend))
+		if is_instance_valid(shot_title):
+			shot_title.text=headings[idx]
+			shot_title.add_theme_font_size_override("font_size",11 if idx==1 or idx==3 else 13)
+	,0.0,7.72,7.72)
+func restore_crisis_camera():
+	if crisis_camera_zoom==Vector2.ZERO:return
+	if is_instance_valid(camera):
+		camera.zoom=crisis_camera_zoom
+		if is_instance_valid(player):camera.position=field_camera_target(player.position)
+	for node in crisis_camera_hidden:
+		if is_instance_valid(node):node.show()
+	crisis_camera_hidden.clear()
+	if is_instance_valid(hud):hud.visible=crisis_camera_hud
+	crisis_camera_zoom=Vector2.ZERO;crisis_camera_stage=-1
 
 # A committed local incident is durable before presentation. Replaying a pending
 # witness on resume only repeats the unread conversation, never the world mutation.
@@ -8802,7 +9030,7 @@ func begin_interference(e:Dictionary,animate:bool):
 	new_layer();layer.name="InterferenceManifestation"
 	rect(layer,Vector2(0,233),Vector2(480,55),Color("#101419e8"))
 	layer.add_child(label("LOCAL INTERFERENCE",Vector2(10,237),Vector2(360,14),10,GOLD))
-	layer.add_child(label(str(e.title),Vector2(10,251),Vector2(360,25),16,PAPER))
+	var incident_title=label(str(e.title),Vector2(10,251),Vector2(360,25),16,PAPER);incident_title.name="InterferenceShotTitle";layer.add_child(incident_title)
 	layer.add_child(button("SKIP",Vector2(390,252),Vector2(82,26),func():interference_dialogue(e)))
 	interference_tween=create_tween()
 	var event_cue={"INT-03":"key","INT-04":"rain","INT-06":"fault","INT-07":"clock","INT-10":"concordance","INT-11":"rain","INT-12":"assembly","INT-13":"concordance"}.get(str(e.id),"")
@@ -8811,7 +9039,9 @@ func begin_interference(e:Dictionary,animate:bool):
 	InterferenceField.unfold(world,e,interference_tween)
 	preload("res://scripts/CrisisPhysicalProps.gd").unfold(world,state,str(e.id),interference_tween)
 	preload("res://scripts/AlderBoundaryField.gd").unfold(world,str(e.id),interference_tween)
-	if e.id in ["INT-10","INT-13"] and is_instance_valid(camera):
+	if e.id=="INT-10" and is_instance_valid(camera):
+		stage_crisis_camera(interference_tween)
+	elif e.id=="INT-13" and is_instance_valid(camera):
 		interference_tween.parallel().tween_property(camera,"position",field_camera_target(InterferenceField.anchor(e)+Vector2(0,4)),.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if e.id=="INT-04":MaterialisDamage.unfold(world,state,interference_tween)
 	if e.id=="INT-09":MaterialisDamage.unfold_terminal(world,state,interference_tween)
@@ -8833,6 +9063,48 @@ func begin_interference(e:Dictionary,animate:bool):
 			clear(layer);layer=null
 			if start_story_film(film,func():interference_dialogue(e)):return
 		interference_dialogue(e))
+# Physical original external log comparison, using the existing rendered
+# GLB read-only rail. A native commit rejects missing/duplicate source reads.
+func show_meridian_clock_comparison():
+	var offer=state.meridian_pair_offer()
+	if offer.is_empty():close_panel();return
+	if offer.recorded:show_institutional_record(State.MeridianEvidence.COMP,close_panel,"RETURN TO FIELD");return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="MeridianClockComparison"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,30)
+	layer.add_child(label("MERIDIAN / INDEPENDENT EXTERNAL LOGS",Vector2(14,12),Vector2(452,19),13,GOLD))
+	layer.add_child(label("ALDER / AB-04",Vector2(25,33),Vector2(210,14),10,PAPER))
+	var right_label=label("RIDGE / BR-02",Vector2(240,33),Vector2(215,14),10,PAPER);right_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;layer.add_child(right_label)
+	var tool=preload("res://scripts/LiveArchiveInstrument.gd").new();tool.name="LiveMeridianClockReader"
+	tool.configure_pair(offer.segments,offer.lines,reduced_scene_motion);tool.position=Vector2(10,50);tool.size=Vector2(460,156);layer.add_child(tool)
+	var readouts=[]
+	for i in range(2):
+		var reading=label("UNREAD",Vector2(22+float(i)*225.0,212),Vector2(214,15),10,BureauTheme.STEEL)
+		reading.name="MeridianReadout"+str(i);layer.add_child(reading);readouts.append(reading)
+	var hint=label("Drag the brass head or tap each physical stop. Press the record contact; do not connect the clocks.",Vector2(14,228),Vector2(452,30),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	tool.cue_changed.connect(func(t):if is_instance_valid(hint):hint.text=t)
+	tool.record_read.connect(func(index):
+		if index>=0 and index<readouts.size() and is_instance_valid(readouts[index]):
+			readouts[index].text="11:17  /  NEXT DAY";readouts[index].add_theme_color_override("font_color",GOLD)
+		play_action_effect("acoustica-vox-broadcast",true))
+	tool.submitted.connect(func(samples):
+		var result=state.file_meridian_pair(samples)
+		if not result.get("ok",false):tool.retry(str(result.message));return
+		play_coherence_sound("alignment","field-scan")
+		# Return to the original field for a localized physical material
+		# manifestation before the genuine witness exchange.
+		close_panel();refresh_field_objects();refresh_hud()
+		modal=true;busy=true
+		if is_instance_valid(world):
+			MeridianEvidenceField.manifest(world,state,reduced_scene_motion)
+			var kit=world.get_node_or_null("Objects/Point_"+State.MeridianEvidence.RIDGE_POINT)
+			if kit!=null and not reduced_scene_motion:coherence_cue(world,"astral",kit.position-Vector2(0,15),.9,38.0,.65)
+		if not reduced_scene_motion and DisplayServer.get_name()!="headless":await get_tree().create_timer(.94).timeout
+		busy=false;modal=false
+		show_pages(result.pages,func():show_alder_case(state.chapter2_offer(State.MeridianEvidence.RIDGE_POINT))))
+	tool.exit_requested.connect(close_panel)
+	layer.add_child(button("STEP BACK",Vector2(350,258),Vector2(113,20),close_panel))
+	call_deferred("focus_memetic_workbench",tool)
+
 func show_crisis_comparison(done:Callable,post_return:bool=false):
 	var offer=state.crisis_comparison_offer()
 	if offer.is_empty():done.call();return
@@ -8883,6 +9155,7 @@ func show_relay_warning_comparison(done:Callable):
 func interference_dialogue(e:Dictionary):
 	if interference_active_id!=e.id:return
 	if interference_tween and interference_tween.is_valid():interference_tween.kill()
+	restore_crisis_camera()
 	InterferenceField.restore(world,state)
 	MaterialisDamage.restore(world,state)
 	preload("res://scripts/CrisisPhysicalProps.gd").restore(world,state)

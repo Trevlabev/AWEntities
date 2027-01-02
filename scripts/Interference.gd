@@ -99,20 +99,44 @@ static func pages(state,event:Dictionary)->Array:
   var beats={"vale":{"delighted":"delight","animated":"speculation","startled":"realization","focused":"command","analytical":"speculation","concern":"concern"},"rao":{"analytical":"skepticism","focused":"conviction","resolved":"conviction"},"rhea":{"startled":"concern","alert":"preparation","focused":"resolve","concern":"concern","resolved":"resolve"},"officer":{"alert":"vigilance","focused":"protection","resolved":"reassurance","concern":"protection"}}
   var beat=str(line.get("vitalityBeat",beats.get(role,{}).get(str(line.portrait),"")))
   var text=str(line.text)
+  if event.id=="INT-10":
+   if who=="Rhea" and text.begins_with("You’re here"):
+    text="June, I held your hand when we crossed. You're standing here. No record gets to tell us otherwise. Mercer, can we clear the building?"
+   elif who=="Vale" and text.begins_with("So it's not"):
+    text="The county's cameras and our terminals are separate. They don't share a wire, a clock or a room. If something can make distant places physically agree, it might choose a version where a person never came home. We need to find out what it is doing before we try to reproduce this."
+   elif who=="Rao":
+    text="Our county team saw it too. One of the families we work with has been waiting three years for a return record. If there's more than one valid outcome, I want to find the one where their person comes home. Your office cannot be the only one deciding which outcome gets to exist. I'll seek a separate county authorization if you refuse a joint comparison."
+   elif who=="Mercer" and text.begins_with("I want those"):
+    text="I want them home. But a return record is not permission to put somebody on a train. We are evacuating this floor. Preserve both original feeds, including the people in them. We are not making one version of tonight agree with the other."
+  if event.id=="INT-11" and state.g.observations.has("meridian-switchback-trial") and who=="Vale":
+   text="That's station water on the village path. The gauge hasn't moved, and the cabin's new receiver hasn't changed back. We're watching material spill across the boundary, not a forecast of rain. Lena, use your independent gauge. Keep people away from that door."
+  if event.id=="INT-12" and who=="Vale":
+   text="The stone opened before the call! The sound is arriving after the physical change, not causing it. It could be the same relationship we saw at the Directorate. Don't answer the forecast. Hold the independent reference and watch whether the stone follows it."
   if event.id=="INT-13":
    if who=="Mercer" and text.begins_with("Wait."):
     text="You disconnected Relay 06 and sent the people a separate advisory. This bank was intact when you left. So why is the same receiver standing in our Operations room?" if state.g.deadAirChapter.relay.route=="quiet" else "We kept the upper warning circuit under observation. This bank was intact when you left; nothing was connected to it. The receiver has followed you back into the building."
    if who=="Rao" and state.g.observations.has("vestigia-meridian-alder-pause"):
     text="We honored your pause request in Alder Basin. Our independent clock recorded the containment alarm anyway. I'm not shutting that clock down. The original observation belongs to more than one institution."
+   if who=="Rao" and state.g.observations.has("meridian-calibration-shared"):
+    text="Our independent clock registered the same containment alarm. We did not synchronize it, as agreed. Your calibration copy told us when to look, not what to make happen. Now I want to know why your receiver is physically here."
+   elif who=="Rao" and state.g.observations.has("meridian-calibration-held"):
+    text="You kept your comparison independent. I kept mine. Both of our clocks still show the alarm. If we haven't shared a time source, the agreement is coming from somewhere else. I need to understand that before I promise the county another warning."
   output.append({"speaker":speaker,"role":role,"expression":expression,"vitalityBeat":beat,"manifestationBeat":str(line.get("manifestationBeat","")),"pose":"talk","text":text,"humanityScene":"INTERFERENCE_"+event.id})
+  if event.id=="INT-13" and who=="Rao" and state.g.observations.has("meridian-switchback-trial"):
+   output.append({"speaker":"ANIKA RAO / COMMS","role":"rao","expression":"concern","vitalityBeat":"conviction","text":"The common-clock pilot at Switchback was my authorization. Their cabin still has no usable door. We switched the linked demonstration off, but the substitution stayed. Now the same receiver is in your building. We can't pretend independent institutions are separate when the material itself ignores the boundary."})
+   output.append({"speaker":"RHEA","role":"rhea","expression":"concern","vitalityBeat":"resolve","text":"We left a village without its shelter. We need a warning people can actually use, not a second attempt with a different building. Who signed off on the test?"})
+   output.append({"speaker":"MERCER","role":"officer","expression":"focused","vitalityBeat":"command","text":"Anika, send the original timing log and the authorization. No new synchronized trials. The cells are occupied, whatever the map tells us."})
+
   if event.id=="INT-13" and who=="Vale" and text.begins_with("That is the receiver"):
    output.append({"speaker":"FIELD RECORD","role":"","text":"The receiver stands unplugged in the Operations hall. Beyond the glass, a plated outline resolves inside the rain.","crisis_sequence":"relay_return","music_cue":"vestigia_crisis"})
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"There! That outline again. In the first recording it was on the other side of the window. Now the whole station is standing behind our desks. Mercer, we've got to stop assuming a closed door keeps us safe."})
    output.append({"speaker":"FIELD RECORD","role":"","text":"The reconstructed receiver trace contains three different outlines: a ring of figures, an empty silhouette, and a pair suspended over a threshold. The recording does not establish their identities.","crisis_sequence":"choral_trace","music_cue":"vestigia_crisis"})
   if event.id=="INT-10" and who=="June":
    output.append({"speaker":"FIELD RECORD","role":"","text":"The same fault appears on county cameras and in the Directorate. Then the emergency relay registers an immense moving form behind both buildings.","crisis_sequence":"primordial_hint","music_cue":"vestigia_crisis"})
-   output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"That was on both cameras! Did you see the plates turn? The buildings moved when it moved. Oh, this is awful. I need the original recordings, not the terminal reconstruction. Mercer, keep everyone away from that glass."})
+   output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"Did you see that? The plates turned, and the buildings moved with them. The cameras are miles apart! Oh. If those places can share a physical state, what happens when they disagree about who lives there? We can test that—but not with people in the way."})
    output.append({"speaker":"FIELD RECORD","role":"","text":"The independent recording resolves a fixed foreground and two distant architectural boundaries folding toward agreement. Their scale cannot be established.","crisis_sequence":"archival_alignment","music_cue":"wv6_architecture_existence"})
+   output.append({"speaker":"JUNE","role":"june","expression":"concern","text":"My return slip was dated tomorrow. If the other record says I am still on that platform, can this thing make that the one that is true?","leitmotif_cue":"leitmotif_june"})
+   output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"I don't know. We have two independent records and you're real in this room. We have to keep both. Whatever is forcing them into agreement, I'm calling it concordance for now. That's a working description, not a species identification."})
 
  return output
 static func inspect_event(state)->Dictionary:

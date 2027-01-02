@@ -17,6 +17,11 @@ const SOURCE_LINES=[
  "Recorded destination: INTERSTICE CONTAINMENT. Date: TOMORROW. Local bank altered; event not observed."
 ]
 var kind=""
+var pair_ids:Array=SOURCE_IDS.duplicate()
+var pair_lines:Array=SOURCE_LINES.duplicate()
+var custom_pair=false
+var direct_stop=-1
+var direct_stop_origin=Vector2.ZERO
 var reading_only=false
 var low_motion=false
 var photos:Array=[]
@@ -45,6 +50,9 @@ var recovered:Array[bool]=[]
 var correlation_filed=false
 func configure(mode:String,source:Array,reading:bool=false,reduce:bool=false):
  kind=mode;photos=source;reading_only=reading;low_motion=reduce
+func configure_pair(ids:Array,lines:Array,reduce:bool=false):
+ kind="return";low_motion=reduce;reading_only=false
+ if ids.size()==2 and lines.size()==2:pair_ids=ids.duplicate();pair_lines=lines.duplicate();custom_pair=true
 func configure_correlation(found:Array,placed:Array,closed:bool,reduce:bool=false):
  kind="correlation";recovered.assign(found);assigned.assign(placed);correlation_filed=closed;low_motion=reduce
 func _ready():
@@ -96,6 +104,19 @@ func _ready():
    if assigned[i]>=0:nodes["AR_Card"+str(assigned[i])].global_position=drop_world(i)
   locked=correlation_filed
  camera=Camera3D.new();vp.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=3.23 if kind in ["crisis","correlation"] else 3.12;camera.position=Vector3(.10,8.4,5.8);camera.look_at(Vector3(0,.36,0),Vector3.UP);camera.current=true
+ if custom_pair:
+  # Replace the real engraved/caption mesh at its exact paper location.
+  # The original return-mode model remains untouched for other cases.
+  for part in rig.find_children("*","MeshInstance3D",true,false):
+   var part_name=str(part.name).replace("_"," ")
+   if not (part_name.begins_with("Actual record caption") or part_name.begins_with("Original timing annotation")):continue
+   var which=0 if part.global_position.x<.7 else 1
+   var caption=part_name.begins_with("Actual record caption")
+   var legend=Label3D.new();legend.name=("PairLegend" if caption else "PairTime")+str(which)
+   legend.text=("ALDER / AB-04" if which==0 else "RIDGE / BR-02") if caption else ("TRACE A / READ ONLY" if which==0 else "TRACE B / READ ONLY")
+   legend.font_size=29 if caption else 23;legend.pixel_size=.0046;legend.outline_size=0;legend.modulate=Color("#403021")
+   legend.rotation.x=-PI*.5;legend.shaded=false;rig.add_child(legend)
+   legend.global_position=part.global_position+Vector3(0,.022,0);part.hide()
  for s in [[Vector3(-52,-32,0),1.04,Color("#ffe5ba")],[Vector3(-32,132,0),.49,Color("#b5d2c6")],[Vector3(-20,45,0),.26,Color("#ccb58e")]]:
   var l=DirectionalLight3D.new();vp.add_child(l);l.rotation_degrees=s[0];l.light_energy=s[1];l.light_color=s[2]
  image=TextureRect.new();image.texture=vp.get_texture();image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;image.stretch_mode=TextureRect.STRETCH_SCALE;image.mouse_filter=Control.MOUSE_FILTER_IGNORE;image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(image)
@@ -195,7 +216,7 @@ func _file():
  var payload:Array=[]
  if kind=="ordinary":payload=["inspect" if reading_only else ORDINARY[category]]
  elif kind=="return":
-  for i in seen:payload.append(SOURCE_IDS[i])
+  for i in seen:payload.append(pair_ids[i])
  elif kind=="correlation":payload=assigned.duplicate()
  else:
   for i in assigned:payload.append(CRISIS[i])
@@ -247,7 +268,7 @@ func _release(p:Vector2,key:bool):
   nodes[n].global_position=drop_world(dst)
   if not seen.has(dst):
    seen.append(dst);_witness(dst,true);record_read.emit(dst)
-  _hint(SOURCE_LINES[dst]+(" Both originals read; file." if can_file() else " Move the head to the other record."))
+  _hint(str(pair_lines[dst])+(" Both originals read; file." if can_file() else " Move the head to the other record."))
  active="";keyboard=false;dragged=false;_next_focus();_redraw()
 func _next_focus():
  if can_file():focus_idx=controls.find("AR_Record");return
@@ -261,6 +282,25 @@ func _key_move(delta:int):
  dragged=true
  target=posmod(target+delta,3) if kind in ["crisis","correlation"] else (0 if delta<0 else 1) if kind=="return" else 0
  nodes[active].global_position=drop_world(target)+(Vector3.ZERO if kind=="return" else Vector3(0,.15,0));_redraw()
+# A tap on a physical stop is an equivalent manipulation of the rail.
+# This helps touch and slower browser renderers without filing on press.
+func _press_pointer(at:Vector2):
+ direct_stop=-1
+ var part=_nearest(at)
+ if kind=="return" and part!="AR_Head" and part!="AR_Record":
+  var dst=_destination(at)
+  if dst>=0 and at.distance_to(drop_point(dst))<33.0:
+   direct_stop=dst;direct_stop_origin=at;target=dst;focus_idx=controls.find("AR_Head");_redraw();return
+ _begin(part,at,false)
+func _release_pointer(at:Vector2):
+ if direct_stop>=0:
+  var stop=direct_stop;direct_stop=-1
+  if at.distance_to(direct_stop_origin)<24.0 and _destination(at)==stop:
+   _begin("AR_Head",part_point("AR_Head"),true)
+   target=stop;dragged=true;_release(drop_point(stop),true)
+  else:_redraw()
+  return
+ if not active.is_empty() and not keyboard:_move(at);_release(at,false)
 func _gui_input(e:InputEvent):
  if not ready_model or locked:return
  if e is InputEventMouseMotion:
@@ -273,16 +313,17 @@ func _gui_input(e:InputEvent):
     _redraw()
   accept_event();return
  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
-  if e.pressed:grab_focus();_begin(_nearest(e.position),e.position,false)
-  elif not active.is_empty() and not keyboard:_move(e.position);_release(e.position,false)
+  if e.pressed:grab_focus();_press_pointer(e.position)
+  else:_release_pointer(e.position)
   accept_event();return
  if e is InputEventScreenTouch:
-  if e.pressed:_begin(_nearest(e.position),e.position,false)
-  elif not active.is_empty() and not keyboard:_move(e.position);_release(e.position,false)
+  if e.pressed:_press_pointer(e.position)
+  else:_release_pointer(e.position)
   accept_event();return
  if e is InputEventScreenDrag and not active.is_empty() and not keyboard:_move(e.position);accept_event();return
  if e.is_action_pressed("ui_cancel"):
-  if not active.is_empty():_cancel()
+  if direct_stop>=0:direct_stop=-1;_redraw()
+  elif not active.is_empty():_cancel()
   else:exit_requested.emit()
   accept_event();return
  if e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right") or e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down"):
@@ -300,3 +341,4 @@ func _gui_input(e:InputEvent):
    if not active in ["AR_Record","AR_Reset"] and not active.begins_with("AR_Photo") and not dragged:_cancel()
    else:_release(drop_point(target) if not active.begins_with("AR_Photo") else part_point(active),true)
   accept_event()
+

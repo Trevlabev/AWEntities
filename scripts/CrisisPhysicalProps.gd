@@ -3,6 +3,10 @@ extends RefCounted
 # ledger alone commits the state. Prop placement remains presentation-only:
 # no service, clue, collision, doorway, or reward is disabled by a graphic.
 const ROOT="res://assets/materialis-iii/crisis/"
+const BANK_BASE="res://assets/world/dressing/finish-terminal-bank.png"
+const BANK_SHADER=preload("res://scripts/CrisisBankMaterial.gdshader")
+const BANK_VARIANTS=["astral","damp","broken"]
+static var bank_cache:Dictionary={}
 const BINDINGS={
  "operations":[
   {"node":"Obstacle_0","family":"terminals","size":Vector2(80,48),"states":[["INT-10","astral"]]},
@@ -18,6 +22,21 @@ const BINDINGS={
 static func tex(family:String,state:String,motion:bool=false)->Texture2D:
  if family=="terminals" and state=="memetic":
   return null if motion else load("res://assets/world/dressing/vox-receiver-rack.png") as Texture2D
+ if family=="terminals" and (state=="base" or state in BANK_VARIANTS):
+  # The same established original bank is preserved as the starting art;
+  # the three authored weathered/high-fidelity derivatives are matched in
+  # size and camera. Older generic motion sheets are preserved but not used
+  # for this physical witness.
+  if motion:return null
+  if bank_cache.has(state):return bank_cache[state]
+  var bank_path=BANK_BASE if state=="base" else "res://assets/world/dressing/operations-bank-"+state+".png"
+  var t:Texture2D=null
+  if ResourceLoader.exists(bank_path):t=load(bank_path) as Texture2D
+  elif FileAccess.file_exists(bank_path):
+   var im=Image.new()
+   if im.load_png_from_buffer(FileAccess.get_file_as_bytes(bank_path))==OK:t=ImageTexture.create_from_image(im)
+  if t!=null:bank_cache[state]=t
+  return t
  var path=ROOT+family+"-"+state+("-motion" if motion else "")+".webp"
  if not ResourceLoader.exists(path):return null
  return load(path)
@@ -52,6 +71,9 @@ static func settle(n:Sprite2D,b:Dictionary,target:String):
  var old_echo=n.get_node_or_null("CrisisMemeticProjection")
  if old_echo!=null:n.remove_child(old_echo);old_echo.queue_free()
  n.self_modulate.a=1.0
+ if n.get_meta("crisis_bank_animating",false):
+  n.material=n.get_meta("crisis_bank_original_material") if n.has_meta("crisis_bank_original_material") else null
+  n.set_meta("crisis_bank_animating",false)
  n.hframes=1;n.vframes=1;n.frame=0
  if target=="base" and n.has_meta("crisis_base_texture"):
   n.texture=n.get_meta("crisis_base_texture");n.scale=n.get_meta("crisis_base_scale");n.offset=n.get_meta("crisis_base_offset")
@@ -77,6 +99,10 @@ static func unfold(world:Node,state,event_id:String,tween:Tween):
   var target=state_for(state,b);var prior=str(n.get_meta("crisis_prop_state","base"))
   if target==prior:continue
   var t=tex(b.family,target,true);var delay=.22*idx
+  # INT-10 is one continuous physical witness with three motivated camera
+  # beats, not an indiscriminate simultaneous effect. The original shelf
+  # traces the first disturbance in the same room.
+  if event_id=="INT-10":delay=[.42,2.67,4.92,.72][mini(idx,3)]
   if target=="memetic" and prior=="base":
    # The retained signal acquires the receiver's physical form at the
    # original bank's foot anchor. Child motion is transient and is
@@ -91,6 +117,19 @@ static func unfold(world:Node,state,event_id:String,tween:Tween):
    tween.parallel().tween_property(echo,"scale",fit,1.3).set_delay(.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
    tween.parallel().tween_property(echo,"position",Vector2.ZERO,1.3).set_delay(.2)
    tween.parallel().tween_callback(func():settle(n,b,target)).set_delay(1.55)
+  elif event_id=="INT-10" and b.family=="terminals" and target in BANK_VARIANTS:
+   var changed=tex(b.family,target)
+   if changed==null:continue
+   if n.texture==null or n.texture.get_size()!=changed.get_size():
+    settle(n,b,target);continue
+   var mat=ShaderMaterial.new();mat.shader=BANK_SHADER;mat.set_shader_parameter("transformed",changed);mat.set_shader_parameter("mode",BANK_VARIANTS.find(target));mat.set_shader_parameter("progress",0.0)
+   n.set_meta("crisis_bank_original_material",n.material)
+   n.set_meta("crisis_bank_animating",true)
+   n.material=mat
+   tween.parallel().tween_method(func(tick:float):
+    if is_instance_valid(n) and n.material==mat:mat.set_shader_parameter("progress",tick)
+   ,0.0,1.0,2.0).set_delay(delay)
+   tween.parallel().tween_callback(func():settle(n,b,target)).set_delay(delay+2.03)
   elif t and prior=="base":
    n.texture=t;n.hframes=6;n.vframes=4;n.frame=0
    tween.parallel().tween_method(func(tick:float):
@@ -118,3 +157,4 @@ static func inspect_near(state)->Dictionary:
   var distance=absi(diff.x)+absi(diff.y)
   if distance<=1 and distance<shortest:best=d;shortest=distance
  return best
+

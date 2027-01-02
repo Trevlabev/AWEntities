@@ -4,6 +4,7 @@ const TrainerCircuit=preload("res://scripts/TrainerCircuit.gd")
 const Personhood=preload("res://scripts/Personhood.gd")
 const DirectorateStaff=preload("res://scripts/DirectorateStaff.gd")
 const AlderLife=preload("res://scripts/AlderLife.gd")
+const MeridianEvidence=preload("res://scripts/MeridianEvidence.gd")
 const SpecimenArchive=preload("res://scripts/SpecimenArchive.gd")
 var dossier_definition:Dictionary={}
 const EpisodeConclusion=preload("res://scripts/EpisodeConclusion.gd")
@@ -173,6 +174,8 @@ func _init():
 		data.environmentStories[key]=VESTIGIA_RECORDS[key].duplicate(true)
 	for key in AlderLife.RECORDS:
 		data.environmentStories[key]=AlderLife.RECORDS[key].duplicate(true)
+	for key in MeridianEvidence.RECORDS:
+		data.environmentStories[key]=MeridianEvidence.RECORDS[key].duplicate(true)
 	data.environmentStories[CRISIS_COMPARISON_ID]=CRISIS_COMPARISON_RECORD.duplicate(true)
 	data.environmentStories[RELAY_WARNING_ID]=RELAY_WARNING_RECORD.duplicate(true)
 	data.environmentStories[OrdinaryHours.MAREN_RETURNED]={"id":OrdinaryHours.MAREN_RETURNED,"title":"Maren’s new assignment","map":"reception","asset":"archive-folio-directorate","text":"Maren has returned to Personnel at the north workstation. Her original transfer is preserved separately from her active desk assignment."}
@@ -328,6 +331,7 @@ func vestigia_gate(record:Dictionary,c:Dictionary)->bool:
 	return false
 # The public document projection uses the existing discovery receipt and the original gate.
 func institutional_record(id:String)->Dictionary:
+	if MeridianEvidence.RECORDS.has(id):return MeridianEvidence.record(g,id)
 	if AlderLife.RECORDS.has(id):return AlderLife.record(g,id)
 	if id==RELAY_WARNING_ID:
 		return RELAY_WARNING_RECORD.duplicate(true) if g.observations.has(id) and relay_warning_history_valid(g) else {}
@@ -1206,6 +1210,29 @@ func choose(id: String) -> bool:
 	cancel_starter_experiment();g.party.append(u);learn(id,1,true);g.flags.starter=true;g.starterPartner=id
 	var assigned=TrainerCircuit.assignment(g,data);g.rivalPartner=assigned.rhea;g.valePartner=assigned.vale
 	note(data.entities[id].name+" is now your partner.");return true
+# Field order is a native durable operation. Move, rather than exchange
+# identities; all learned techniques, injuries, bond and study histories stay
+# on the same individual. No second roster or speculative CONDUIT update.
+func commit_party_order(from_index:int,to_index:int,path=SAVE_PATH)->Dictionary:
+	if coherence_busy() or from_index<0 or to_index<0 or from_index>=g.party.size() or to_index>=g.party.size():return {"ok":false,"message":"The field party cannot be reordered now."}
+	if from_index==to_index:return {"ok":true,"changed":false,"message":"Field order unchanged."}
+	var ordered=g.party.duplicate()
+	var moved=ordered.pop_at(from_index);ordered.insert(to_index,moved)
+	if ordered[0].specimen_id!=g.party[0].specimen_id and int(ordered[0].hp)<=0:return {"ok":false,"message":"Choose a conscious partner for the field lead."}
+	var before=g.duplicate(true);var previous_message=last_message
+	var selected_id=str(g.party[clampi(int(g.active),0,g.party.size()-1)].specimen_id)
+	g.party=ordered
+	if from_index==0 or to_index==0:g.active=0
+	else:g.active=maxi(0,g.party.find_custom(func(p):return str(p.specimen_id)==selected_id))
+	var caption=data.entities[moved.id].name+" moved to slot "+str(to_index+1)+"."
+	if from_index==0 or to_index==0:caption=data.entities[g.party[0].id].name+" is now your field lead."
+	note(caption)
+	if not save_case(path):
+		g=before;last_message=previous_message
+		return {"ok":false,"message":"The field order was not saved. Your previous party is intact."}
+	return {"ok":true,"changed":true,"index":to_index,"message":caption}
+func commit_field_lead(index:int,path=SAVE_PATH)->Dictionary:
+	return commit_party_order(index,0,path)
 func set_field_lead(index:int)->bool:
 	if direct_exposure_active() or g.battle!=null or index<0 or index>=g.party.size() or g.party[index].hp<=0:return false
 	if index==0:return true
@@ -4585,7 +4612,7 @@ func _save_native(path)->bool:
 	if not CastIntroductions.valid(g.get("castIntroductions")):return false
 	if not Rules.field_traits_valid(g.get("battle")):return false
 	if g.battle!=null and not Phenomena.regional_valid(g.battle,str(g.map)):return false
-	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not AlderLife.valid(g) or not Interference.valid(g) or not DeadAirChapter.valid(g) or not crisis_comparison_history_valid(g) or not relay_warning_history_valid(g):return false
+	if not OrdinaryHours.valid(g) or not AlderBasin.valid(g) or not AlderLife.valid(g) or not MeridianEvidence.valid(g) or not Interference.valid(g) or not DeadAirChapter.valid(g) or not crisis_comparison_history_valid(g) or not relay_warning_history_valid(g):return false
 	if not Personhood.valid_history(g.get("personhood"),personhood_definition,data):return false
 	if not coherence_valid(g):return false
 	if not valid_dead_air_record(g) or not valid_ecology_record(g) or not Specimens.valid(g) or not DirectExposure.valid(g,data) or not Interstice.valid(g,data,traversal_definitions) or not ReturnSpine.valid(g) or not AstralTopology.valid(g) or not DarkTopology.valid(g):return false
@@ -4993,7 +5020,7 @@ func load_case(path=SAVE_PATH)->bool:
 	if not c.has("interference"):c.interference=Interference.fresh()
 	if not c.has("deadAirChapter"):c.deadAirChapter=DeadAirChapter.fresh()
 	if c.deadAirChapter is Dictionary and not c.deadAirChapter.has("relay"):c.deadAirChapter.relay=Relay06.fresh()
-	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c) or not AlderLife.valid(c) or not Interference.valid(c) or not DeadAirChapter.valid(c):return false
+	if not OrdinaryHours.valid(c) or not AlderBasin.valid(c) or not AlderLife.valid(c) or not MeridianEvidence.valid(c) or not Interference.valid(c) or not DeadAirChapter.valid(c):return false
 	for trial in TrainerCircuit.TRIALS:
 		var key="trainer_"+str(trial.id)
 		if c.flags.has(key) and (not c.flags[key] is bool or (c.flags[key] and not TrainerCircuit.gate(c,trial.id))):return false
@@ -5377,7 +5404,7 @@ func ordinary_hours_action(id:String,action_id:String,path=SAVE_PATH)->Dictionar
 		"close":
 			if g.credits>99999985:return {"ok":false,"message":"The case cannot be filed right now."}
 			c.phase="closed";c.reassigned=true;c.rewarded=true;g.credits+=15
-			pages=[ordinary_page("MAREN ELLIS","maren","I spent half the morning trying to remember if I'd imagined my own desk. I was starting to think I shouldn't be here at all.",{"music_cue":"ordinary_returned"}),ordinary_page("PERSONNEL CLERK","","Maren, I've found you a desk. The original transfer isn't going in the shredder. If that office comes back, you can decide whether to go there."),ordinary_page("VALE","vale","I was so excited when the wall changed. I hadn't stopped to think that it was somebody's office. Both copies stay. We still don't know where the original is."),ordinary_page("MERCER","officer","The corridor is safe. Go home, on paid time. No obligation to give another interview."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","The independent camera got those shapes as well. You made a room come back without the Return Switch. My board wants to see if the effect can restore a missing ward.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"vestigia_meridian","illustration":"meridian-rao"}),ordinary_page("MERCER","officer","No. You saw what happened when the designation changed."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I watched it put two pieces of architecture into agreement. We have families who have waited years for somebody to come through a door again. The Directorate has had the Switch and the means to study it. We have a field team. If you will not share your method, we will use our own panel.",{"expression":"skeptical","vitalityBeat":"disagreement"}),ordinary_page("VALE","vale","No, that's not what we saw. The structures moved. We don't know what happened to the space they displaced. Don't make that decision for the people inside it.",{"expression":"focused","vitalityBeat":"command"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then send me the alternatives. The county's requested a boundary reading in Alder Basin. My team is going there. I will not wait for another missing-person file.",{"expression":"focused"}),ordinary_page("FIELD RECORD","","Ordinary Hours filed. +15 CR. The employee remains safe. Rhea has a field request at Alder Basin; speak with her when ready.")]
+			pages=[ordinary_page("MAREN ELLIS","maren","I spent half the morning trying to remember if I'd imagined my own desk. I was starting to think I shouldn't be here at all.",{"music_cue":"ordinary_returned"}),ordinary_page("PERSONNEL CLERK","","Maren, I've found you a desk. The original transfer isn't going in the shredder. If that office comes back, you can decide whether to go there."),ordinary_page("VALE","vale","I was so excited when the wall changed. I hadn't stopped to think that it was somebody's office. Both copies stay. We still don't know where the original is."),ordinary_page("MERCER","officer","The corridor is safe. Go home, on paid time. No obligation to give another interview."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","The independent camera got those shapes as well. You made a room come back without the Return Switch. My board wants to see if the effect can restore a missing ward.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"vestigia_meridian","illustration":"meridian-rao"}),ordinary_page("MERCER","officer","No. You saw what happened when the designation changed."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I watched it put two pieces of architecture into agreement. We have families who have waited years for somebody to come through a door again. The Directorate has had the Switch and the means to study it. We have a field team. If you will not share your method, we will use our own panel.",{"expression":"skeptical","vitalityBeat":"disagreement"}),ordinary_page("VALE","vale","No, that's not what we saw. The structures moved. We don't know what happened to the space they displaced. Don't make that decision for the people inside it.",{"expression":"focused","vitalityBeat":"command"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then send me the alternatives. The county is considering our provisional boundary reading in Alder Basin. They have the authority to change public routes. My team is going there; I won't wait for another missing-person file.",{"expression":"focused"}),ordinary_page("FIELD RECORD","","Ordinary Hours filed. +15 CR. The employee remains safe. Rhea has a field request at Alder Basin; speak with her when ready.")]
 		"rao":
 			return {"ok":true,"kind":"dialogue","pages":[ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","You opened a missing office with an employee's badge. This time it wasn't even an altered switch. Send me the reader logs and the test protocol.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"ordinary_independent","illustration":"meridian-rao"}),ordinary_page("VALE","vale","It was a controlled test. The employee consented to that one, not to anyone else testing her badge. And we still don't know where the office is."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I'm not asking for her badge. Respect her refusal. But don't use it as an excuse to bury the method.",{"vitalityBeat":"disagreement","expression":"skeptical"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I need the anonymized originals, not your approved summary. We'll build our own panel, Vale. With your results or without them.",{"vitalityBeat":"conviction","expression":"focused"})],"message":"Meridian requests the original technical records and test protocol. No records have been transferred."}
 	if not save_case(path):g=before;last_message=msg_before;return {"ok":false,"message":"The change was not saved. The original state remains intact."}
@@ -5397,11 +5424,71 @@ func meridian_case_offer(id:String)->Dictionary:
 	if alder:body="Meridian's locked recorder sits on the public verge. The equipment tag says PASSIVE BOUNDARY SURVEY. Its status lamp is "+("dark. Monitoring is paused." if paused else "lit. It is taking measurements.")
 	var options=[["FILE THE EXTERIOR LABEL","meridian_read"]] if not filed else [["READ FILED LABEL","meridian_review"]]
 	if alder and filed and not paused and g.alderBasin.phase in ["investigating","surveying"]:options.append(["REQUEST SURVEY PAUSE","meridian_pause"])
-	return {"kind":"alderCase" if alder else "chapter2Case","id":id,"speaker":"MERIDIAN / FIELD KIT","role":"","message":body,"options":options,"meridian_status":"PAUSED" if paused else "PASSIVE MONITORING"}
+	var status="PAUSED" if paused else "PASSIVE MONITORING"
+	if not alder and not meridian_pair_offer().is_empty():
+		status=MeridianEvidence.status(g)
+		if not g.observations.has(MeridianEvidence.COMP):
+			body+=" The Alder recorder’s independently retained trace is available for comparison. The read-only head can examine it without linking the clocks."
+			options.append(["COMPARE THE CLOCK TRACES","meridian_pair"])
+		else:
+			body+=" The two separate traces retain the same 11:17 future-dated index. It is a recurrence, not a verified schedule."
+			if MeridianEvidence.choice(g).is_empty():
+				body+=" Rao wants a redacted calibration copy. Decide its custody without disclosing a witness or connecting the two clocks."
+				options.append_array([["SHARE TECHNICAL COPY","meridian_share"],["KEEP COPY INDEPENDENT","meridian_hold"]])
+			else:body+=" "+("A technical copy was received; no synchronization authorized." if MeridianEvidence.choice(g)=="shared" else "The Directorate copy remains independent; no transmission authorized.")
+			options.append(["READ CLOCK COMPARISON","meridian_pair_review"])
+	return {"kind":"alderCase" if alder else "chapter2Case","id":id,"speaker":"MERIDIAN / FIELD KIT","role":"","message":body,"options":options,"meridian_status":status}
+
+# Optional cross-site comparison. The physical read head submits both source
+# identifiers. The native case rejects partial readings and repeat filing.
+func meridian_pair_offer()->Dictionary:
+	if g.map!="broadcast_ridge" or coherence_busy() or not MeridianEvidence.admitted(g) or not point_available(MeridianEvidence.RIDGE_POINT) or not nearby(MeridianEvidence.RIDGE_POINT):return {}
+	return {"recorded":g.observations.has(MeridianEvidence.COMP),"segments":["alder","ridge"],"lines":MeridianEvidence.readings(g),"custody":MeridianEvidence.choice(g)}
+
+func file_meridian_pair(samples:Array,path=SAVE_PATH)->Dictionary:
+	var offer=meridian_pair_offer()
+	if offer.is_empty() or offer.recorded:return {"ok":false,"message":"The independent comparison is not available."}
+	if samples.size()!=2 or not samples.has("alder") or not samples.has("ridge"):return {"ok":false,"message":"Read each original independently. Repeating a single trace is not evidence."}
+	var before=g.duplicate(true)
+	g.observations.append(MeridianEvidence.COMP)
+	if not save_case(path):g=before;return {"ok":false,"message":"The previous record remains intact. No comparison was filed."}
+	var opening="Alder's retained trace is from before the pause. The receiver here has its own power and clock." if g.observations.has(MeridianEvidence.PAUSE) else "The Alder kit and the ridge receiver have separate clocks. Neither is connected to June's return instrument."
+	var late=g.deadAirChapter.relay.phase=="closed"
+	var pages=[
+		ordinary_page("VALE / COMMS","vale",opening,{"vitalityBeat":"command"}),
+		ordinary_page("VALE / COMMS","vale","11:17. Again! The same number as the station ticket, beside the same forward date. Oh, that is not ordinary clock drift. But wait: one trace followed a moving address and the other a voice. They are different events, and something is making their readings agree.",{"vitalityBeat":"realization","leitmotif_cue":"rv_hypothesis","expression":"focused"}),
+		ordinary_page("RHEA","rhea","The county has people living downstream. If we tell them that number is an appointment rather than a possible warning, they'll plan their lives around it. We can't promise what happens at 11:17.",{"vitalityBeat":"concern"}),
+		ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I have a county warning office asking for one reliable clock. We can compare the calibration without guessing what happens tomorrow. Give me the two times and the separate receiver references; I don't want the witness's voice.",{"vitalityBeat":"conviction","music_cue":"vestigia_meridian","illustration":"meridian-rao"}),
+		ordinary_page("VALE / COMMS","vale","Copies only. No shared time source, no synchronization. If both independently move toward agreement again, that tells us far more than a clock we set ourselves.",{"vitalityBeat":"command"}),
+		{"speaker":"FIELD RECORD","role":"","record_id":MeridianEvidence.COMP,"text":MeridianEvidence.RECORDS[MeridianEvidence.COMP].text}]
+	if late:pages[2].text="We already delivered the residents an independent warning. The retained trace tells us why we were right not to make the hour into a promise. Let's make sure the county doesn't start calling this a schedule."
+	return {"ok":true,"kind":"dialogue","pages":pages,"message":"Two independent traces retained."}
+
+func meridian_custody(action:String,path:String)->Dictionary:
+	var offer=meridian_pair_offer()
+	if offer.is_empty() or not offer.recorded or not offer.custody.is_empty() or action not in [MeridianEvidence.ACTION_SHARED,MeridianEvidence.ACTION_HELD]:return {"ok":false,"message":"The comparison custody has already been settled or is not yet available."}
+	var before=g.duplicate(true);var shared=action==MeridianEvidence.ACTION_SHARED
+	var id=MeridianEvidence.SHARED if shared else MeridianEvidence.HELD
+	g.observations.append(id)
+	if not save_case(path):g=before;return {"ok":false,"message":"The previous case remains intact. No copy was transmitted."}
+	var pages=[
+		ordinary_page("RHEA","rhea","Redacted calibration copy only. No names, no original warning, and no order to set either clock." if shared else "We'll keep both original readings separate in the case. Meridian can keep its own log. No connection and no copy from us."),
+		ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Received. I can test that without touching your witness's recording. The county gets a provisional caution, not an appointment." if shared else "Understood. I'll use our original logs. If our receiver still disagrees with the county's, don't ask me to certify the Directorate's clock by default.",{"vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),
+		{"speaker":"FIELD RECORD","role":"","record_id":id,"text":MeridianEvidence.RECORDS[id].text}]
+	return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
 
 func meridian_case_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
 	var alder=id=="alder-meridian-case"
 	if id not in ["alder-meridian-case","chapter2-meridian-case"] or g.battle!=null or direct_exposure_active() or not point_available(id) or not nearby(id):return {"ok":false,"message":"The Meridian kit is not accessible."}
+	if not alder and action in [MeridianEvidence.ACTION_SHARED,MeridianEvidence.ACTION_HELD]:return meridian_custody(action,path)
+	if not alder and action=="meridian_pair_review":
+		var pair=meridian_pair_offer()
+		if pair.is_empty() or not pair.recorded:return {"ok":false,"message":"The comparison has not been filed."}
+		var review_pair=[{"speaker":"FIELD RECORD","role":"","record_id":MeridianEvidence.COMP,"text":MeridianEvidence.RECORDS[MeridianEvidence.COMP].text}]
+		if not pair.custody.is_empty():
+			var custody_id=MeridianEvidence.SHARED if pair.custody=="shared" else MeridianEvidence.HELD
+			review_pair.append({"speaker":"FIELD RECORD","role":"","record_id":custody_id,"text":MeridianEvidence.RECORDS[custody_id].text})
+		return {"ok":true,"kind":"dialogue","pages":review_pair}
 	var record_id="vestigia-meridian-alder-label" if alder else "vestigia-meridian-ridge-label"
 	var before=g.duplicate(true);var pages:Array=[]
 	if action=="meridian_review":
@@ -5471,6 +5558,9 @@ func alder_offer(id:String)->Dictionary:
 		"alder-current-address":
 			body="This address is currently occupied by Elsie. Neither the kettle's gift receipt nor the old step gives its new owner a reason to return it there." if c.phase not in ["resolved","closed"] else "Elsie’s mail is arriving at the occupied house again. The local anomaly has settled; the two original survey maps remain in Theo’s records."
 			if not c.records.has("current_address"):options=[["RECORD THE CURRENT ADDRESS","record"]]
+			if g.observations.has(MeridianEvidence.ALDER_NOTICE):
+				body+=" The provisional county service hold was removed; both copies remain in the case." if g.observations.has(MeridianEvidence.ALDER_WITHDRAWN) else " An official service-hold notice is pinned below the mailbox nameplate. The county has not confirmed her occupied address."
+				options.append(["REVIEW COUNTY NOTICE","county_notice_review"])
 		"alder-theo":
 			speaker="THEO BELL";role="theo"
 			if c.phase=="closed":
@@ -5551,6 +5641,11 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 	if offer.is_empty() or not offer.get("options",[]).any(func(o):return o[1]==action_id):return {"ok":false,"message":"That action is not supported by the current evidence."}
 	if AlderLife.is_new(id):return alder_delivery_action(id,action_id,path)
 	if id=="alder-meridian-case":return meridian_case_action(id,action_id,path)
+	if id=="alder-current-address" and action_id=="county_notice_review":
+		if not g.observations.has(MeridianEvidence.ALDER_NOTICE):return {"ok":false,"message":"The notice has not been recorded."}
+		var review_pages=[{"speaker":"COUNTY SERVICE HOLD","role":"","record_id":MeridianEvidence.ALDER_NOTICE,"text":MeridianEvidence.RECORDS[MeridianEvidence.ALDER_NOTICE].text}]
+		if g.observations.has(MeridianEvidence.ALDER_WITHDRAWN):review_pages.append({"speaker":"COUNTY UPDATE","role":"","record_id":MeridianEvidence.ALDER_WITHDRAWN,"text":MeridianEvidence.RECORDS[MeridianEvidence.ALDER_WITHDRAWN].text})
+		return {"ok":true,"kind":"dialogue","pages":review_pages}
 	if id in AlderBasin.Region.POINTS:return alder_region_action(id,action_id,path)
 	var before=g.duplicate(true);var msg_before=last_message;var c=g.alderBasin;var text="";var pages:Array=[]
 	match action_id:
@@ -5572,6 +5667,8 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 			c.records.append(key);text="Independent record preserved. It does not substitute for the other sources."
 		"compare":
 			c.theo=true;c.phase="surveying"
+			# Concrete county service consequence follows the actual comparison.
+			if not g.observations.has(MeridianEvidence.ALDER_NOTICE):g.observations.append(MeridianEvidence.ALDER_NOTICE)
 			pages=[
 				ordinary_page("THEO BELL","theo","Three different records. Look: the kettle changed hands, Elsie moved, and the old step never moved an inch. Which one of those facts does it care about?"),
 				ordinary_page("ELSIE HUDSON","elsie","My husband built that step. I've moved twice since. Yesterday the postman walked right up to the empty lot with my letters. I don’t want my old home back if it means the one I’ve got vanishes.",{"expression":"concern"}),
@@ -5580,19 +5677,22 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 			]
 			if g.observations.has(AlderLife.COMPARED):
 				pages.append_array([ordinary_page("RHEA","rhea","Nell kept the postmark; Jonah kept his ledger. Their carrier reached the empty lot even though the parcel was still in his hands. We have a witness to a different destination, not just another map."),ordinary_page("ELSIE HUDSON","elsie","That was my delivery. Jonah sent it again. The second driver came to the door because I told him how to get here. I thought I was going mad." ,{"expression":"concern"}),ordinary_page("VALE / COMMS","vale","Then let’s preserve the route the second driver took. If the old reference can reassert itself, the ordinary directions matter. Thank you, Elsie.",{"vitalityBeat":"resolve"})])
+			pages.append(ordinary_page("ELSIE HUDSON","elsie","Did you see the paper on my mailbox? They say my deliveries are on hold until the address is verified. I've lived here for years. What am I meant to do—walk back to a house that doesn't exist?",{"expression":"concern"}))
 			if g.observations.has("vestigia-meridian-alder-pause"):
 				pages.append_array([
-					ordinary_page("THEO BELL","theo","Rao paused her recorder like she promised. Doesn't mean the county won't use the old survey. They have a crew standing by."),
-					ordinary_page("RHEA","rhea","Then we get them an independent reading before someone puts a road through the wrong house.")
-				])
+					ordinary_page("THEO BELL","theo","I called dispatch. They used the old survey result they had before Rao paused her recorder. The pause is still in effect, but their decision isn't."),
+					ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","That reading was provisional. I did not authorize a change of address. I'll send dispatch a correction, but I can't give them a replacement boundary until we have one.",{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),
+					ordinary_page("RHEA","rhea","Your measurement has consequences even when the instrument is off. Get them to stop holding her deliveries while we verify the marker.")
+					])
 			else:
 				pages.append_array([
-					ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","The county engineer is waiting for a boundary determination. My instruments agree with the old parcel. I can give him a usable map today.",{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),
-					ordinary_page("ELSIE HUDSON","elsie","Usable for who? That's where my house used to be."),
-					ordinary_page("RHEA","rhea","Your instrument agreeing with a missing building isn't grounds to send a road crew there."),
-					ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","If the original foundation still exists somewhere, it isn't my job to decide that the old parcel never mattered. But the engineer cannot lay a road through someone's house. Bring me a reference I can defend. Otherwise all he has is Meridian's map.",{"expression":"focused","vitalityBeat":"conviction"}),
+					ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I gave the county a provisional reading. The instrument agrees with the former parcel. I did not tell dispatch to suspend anyone's deliveries.",{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),
+					ordinary_page("ELSIE HUDSON","elsie","Well, it’s my name on the paper. Not yours."),
+					ordinary_page("RHEA","rhea","You gave them a map that says this house isn't here. They made a decision on it. You don't get to call the consequence somebody else's problem."),
+					ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I'm telling them to hold the boundary determination, not to change her address. But I won't erase my original reading. Find a reference the engineer can verify without either of our instruments.",{"expression":"focused","vitalityBeat":"conviction"}),
 					ordinary_page("VALE / COMMS","vale","A machine can agree with itself forever. That doesn't make the missing house the right one. Give us an hour. We'll check a position that predates this.",{"vitalityBeat":"command"})
-				])
+					])
+			pages.append({"speaker":"COUNTY SERVICE HOLD","role":"","record_id":MeridianEvidence.ALDER_NOTICE,"text":MeridianEvidence.RECORDS[MeridianEvidence.ALDER_NOTICE].text})
 			pages.append(ordinary_page("THEO BELL","theo","The original iron stake is on the orchard trail. I'll meet you beyond it. Elsie, if anybody calls about your address before we get back, give them my number."))
 		"marker":c.marker=true;text="The marker remains at the same measured position after the kettle is moved away. Independent reference recorded."
 		"observe":
@@ -5609,8 +5709,14 @@ func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
 		"return":
 			if g.credits>99999980:return {"ok":false,"message":"The case cannot be filed right now."}
 			c.phase="closed";c.returned=true;c.rewarded=true;g.credits+=20
+			if g.observations.has(MeridianEvidence.ALDER_NOTICE) and not g.observations.has(MeridianEvidence.ALDER_WITHDRAWN):g.observations.append(MeridianEvidence.ALDER_WITHDRAWN)
 			var outcome="The manifestation withdrew from the verified boundary." if c.disposition=="relocated" else "The guardian was stabilized during the supervised encounter; Theo will monitor the original habitat."
 			pages=[ordinary_page("ELSIE HUDSON","elsie","My sister said I ought to throw it away. But it was the first thing I bought when I got my own place. It can just be a kettle again, can't it?",{"music_cue":"alder_home"}),ordinary_page("RHEA","rhea","Yeah. I think it can.",{"expression":"relieved","vitalityBeat":"admiration"}),ordinary_page("THEO BELL","theo",outcome),ordinary_page("THEO BELL","theo","The old foundation still has two edges. Your mail came to the right house today, Elsie, but I’m not going to report that the whole world has corrected itself."),ordinary_page("RHEA","rhea","I'm glad it didn't bring back the old house. Elsie, you didn't have to give up the life you've built just because a machine found the other one.",{"expression":"focused"}),ordinary_page("MERCER / FIELD RADIO","officer","Theo, give the county the stable marker. Keep both original maps. The engineer can wait for an independent survey. We are not turning a family's home into a test site.",{"leitmotif_cue":"leitmotif_mercer"}),ordinary_page("LENA ORTIZ / COMMS","lena","Theo passed on your contact. I've got a recording of a repair call dated tomorrow. The repair isn't on any schedule. I need someone to hear it before the county acts on it."),ordinary_page("FIELD RECORD","","ORDINARY THINGS / FILED. Household property remains with the resident. Case reward: 20 CR. An independent future-dated recording awaits at Broadcast Ridge.")]
+			if g.observations.has(MeridianEvidence.ALDER_WITHDRAWN):
+				pages.insert(4,ordinary_page("THEO BELL","theo","Dispatch withdrew the service hold after we sent the independent marker and Elsie's own account. They took the notice down. Both original maps stay on file."))
+				pages.insert(5,ordinary_page("ELSIE HUDSON","elsie","The carrier knocked on the right door. First time I've actually been glad to hear the mail come. Thank you.",{"expression":"relieved"}))
+				pages.insert(6,ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","The revised dispatch reference is accepted. My original reading is still retained. I'm not asking Elsie to move. We'll take the discrepancy to a separate test site.",{"vitalityBeat":"conviction","expression":"focused","music_cue":"vestigia_meridian"}))
+				pages.insert(7,{"speaker":"COUNTY UPDATE","role":"","record_id":MeridianEvidence.ALDER_WITHDRAWN,"text":MeridianEvidence.RECORDS[MeridianEvidence.ALDER_WITHDRAWN].text})
 		"contact":c.contact=true;text="Theo's independent technical contact is retained. No resident identifiers are included."
 	var manifestation=""
 	var witness_id="INT-07" if action_id=="record" and id=="alder-old-address" else "INT-08" if action_id=="marker" else ""
@@ -5714,7 +5820,14 @@ func chapter2_offer(id:String)->Dictionary:
 	if g.battle!=null or direct_exposure_active() or not DeadAirChapter.available(self,id) or not nearby(id):return {}
 	if id=="chapter2-meridian-case":return meridian_case_offer(id)
 	if id.begins_with(DeadAirChapter.Domain.PREFIX):return DeadAirChapter.Domain.offer(g,id)
-	if id.begins_with(Relay06.PREFIX):return Relay06.offer(g,id)
+	if id.begins_with(Relay06.PREFIX):
+		var offer=Relay06.offer(g,id)
+		if id=="chapter2-relay-lena" and not offer.is_empty() and g.deadAirChapter.relay.phase=="accepted":
+			offer.message+=" The red survey cabin beside the houses doubles as our flood refuge. Everyone knows to go to the red door if the road closes. Meridian's county office has a replacement-warning demonstration planned; the gauge stays separate."
+		if not offer.is_empty() and g.observations.has(MeridianEvidence.COUNTY_TRIAL):
+			if id=="chapter2-relay-lena":offer.message=offer.message+" The survey cabin remains unsafe; the lower crossing is our waiting point now." if offer.has("message") else ""
+			if id=="chapter2-relay-rain_gauge":offer.message=offer.message+" Meridian’s shared-clock demonstration is off. The gauge is still the village’s independent reference."
+		return offer
 	var c=g.deadAirChapter;var speaker="FIELD RECORD";var role="";var body="";var options:Array=[]
 	var content=DeadAirChapter.content()
 	match id:
@@ -5812,6 +5925,20 @@ func chapter2_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
 			return {"ok":false,"message":str(row.feedback)}
 		"conditional":
 			c.phase="verified";pages=content.test.duplicate(true)
+			# The original county evidence has been independently compared. A
+			# nonfunctional cable reel undergoes a visible cross-domain change
+			# while the station still has no power. Existing phase and one earned
+			# observation are the only durable facts.
+			if not g.observations.has(MeridianEvidence.RIDGE_MATERIAL):g.observations.append(MeridianEvidence.RIDGE_MATERIAL)
+			pages=[
+				ordinary_page("RHEA","rhea","Lena! Look at that reel. The cable isn't even connected. Something is replacing the wood with the same black stuff we saw at the Directorate.",{"expression":"concern","vitalityBeat":"realization"}),
+				ordinary_page("VALE / COMMS","vale","Oh—part of the spool is still wood. The other part has the mineral seams from the Operations bank. And the independent receiver is still cold. Whatever this is, it doesn't need an electrical connection between the places.",{"expression":"concern","vitalityBeat":"realization","leitmotif_cue":"rv_hypothesis"}),
+				ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","The county needs a working warning. My team can connect a monitored reference to the old receiver, get one consistent warning time, and send a provisional evacuation alert. They cannot wait for us to settle the cosmology.",{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),
+				ordinary_page("RHEA","rhea","And if our reference tells somebody to go into the gorge, we've just turned a prediction into a job assignment. No shared clock. We can give residents a warning without telling them what must happen.",{"vitalityBeat":"resolve"}),
+				ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then show the county an independent reading that can stand up to mine. I have a recorder on the ridge. I won't pull our survey just because this office disagrees.",{"vitalityBeat":"disagreement"}),
+				{"speaker":"FIELD RECORD","role":"","record_id":MeridianEvidence.RIDGE_MATERIAL,"text":MeridianEvidence.RECORDS[MeridianEvidence.RIDGE_MATERIAL].text}]+pages
+			if g.observations.has(MeridianEvidence.COMP):
+				pages.append(ordinary_page("LENA ORTIZ","lena","Two instruments printed the same time and we have two different events. I won't put 11:17 on the public warning as a deadline. If the receiver can answer before a person speaks, we need to test what changes the answer.",{"expression":"concern"}))
 		"marker":
 			c.marker=true;text="Independent receiver reference verified. The door to the old broadcast station is now admitted."
 		"isolate":
@@ -5884,13 +6011,40 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 		"relay_accept":
 			r.phase="accepted";pages=relay_opening()
 		"relay_consent":
-			r.consent=true;r.phase="collecting";pages=[ordinary_page("LENA ORTIZ","lena","They asked me not to photograph their houses. We can record how the warning works without recording who lives there."),ordinary_page("RHEA","rhea","Then the houses stay out of the file. Show us where the water reached.")]
+			r.consent=true;r.phase="collecting"
+			# This separate local incident is only witnessed when the recruit
+			# earns actual consent here. Historic completed cases are valid
+			# without inventing a new witnessed event.
+			if not g.observations.has(MeridianEvidence.COUNTY_TRIAL):g.observations.append(MeridianEvidence.COUNTY_TRIAL)
+			pages=[
+				ordinary_page("LENA ORTIZ","lena","The county put me down as a contact for Meridian's replacement warning. They told us it was a dry run. Both of their receivers would use the same clock. My neighbor was waiting outside the survey cabin when they started.",{"expression":"concern"}),
+				ordinary_page("RHEA","rhea","Lena, that door. It isn't a door anymore. Who's in there?",{"expression":"concern","vitalityBeat":"preparation"}),
+				ordinary_page("LENA ORTIZ","lena","Nobody. The operator was outside. But that's where we wait when a flood cuts the road. We can't use it now. The village's warning service just lost its shelter.",{"expression":"concern"}),
+				ordinary_page("VALE / COMMS","vale","There's a receiver in the wall! Oh, I know that housing. It's the same bronze we saw at the station. There's no cable running to this building, so how could two clocks make a wall share a location? No—Lena, stay clear of it. I don't want you testing the door.",{"expression":"concern","vitalityBeat":"realization","leitmotif_cue":"rv_hypothesis"}),
+				ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I authorized the shared timing demonstration, not a threshold. I'm stopping it. The two receivers are disconnected. Lena, can your people reach the road?",{"expression":"focused","vitalityBeat":"conviction","illustration":"meridian-rao","music_cue":"vestigia_meridian"}),
+				ordinary_page("LENA ORTIZ","lena","Yes. And the independent gauge is still working. But the cabin is gone, Anika."),
+				ordinary_page("RHEA","rhea","You said the same hour would make a better warning. Now a building has become part of a machine. We need to find out what happens if the instruments disagree, not force them to agree.",{"vitalityBeat":"resolve"}),
+				ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I'm suspending this demonstration. I will retain the separate originals. If a relationship can move a building, it may be the same one that keeps someone missing. I won't abandon every independent test because this one went wrong.",{"vitalityBeat":"disagreement"}),
+				ordinary_page("MERCER / COMMS","officer","We have a displaced shelter in an inhabited village. No more linked trials here. Lena, work with our recruit on a warning people can follow without Meridian's clock. Anika, I want your authorization and the two original logs.",{"vitalityBeat":"command","leitmotif_cue":"leitmotif_mercer"}),
+				ordinary_page("LENA ORTIZ","lena","They asked me not to photograph their houses. We can record how the warning works without recording who lives there."),
+				ordinary_page("RHEA","rhea","Then the houses stay out of the file. Show us where the water reached."),
+				{"speaker":"FIELD RECORD","role":"","record_id":MeridianEvidence.COUNTY_TRIAL,"text":MeridianEvidence.RECORDS[MeridianEvidence.COUNTY_TRIAL].text}]
+			if g.observations.has(AlderLife.COMPARED):
+				pages.insert(3,ordinary_page("LENA ORTIZ","lena","Nell's ledger recorded where the carrier actually arrived, not where the survey said he should be. I'm going to do the same for the neighbors who come here. The warning gets checked against the people, not the other way around.",{"expression":"focused"}))
+			if g.observations.has(MeridianEvidence.PAUSE):
+				pages.insert(5 if not g.observations.has(AlderLife.COMPARED) else 6,ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Alder's acquisition remains paused. Those were two separate county test receivers. We did not restart AB-04."))
+
 		"relay_record":
 			r.records.append(id.trim_prefix(Relay06.PREFIX));text="Independent observation recorded."
 		"relay_inevitable":return {"ok":false,"message":"The historical marks show that people changed their behavior after the warning. It is not a command."}
 		"relay_fault":return {"ok":false,"message":"The gauge only records the present. The separate historical warnings still agree."}
 		"relay_conditional":
 			r.phase="verified";pages=[ordinary_page("LENA ORTIZ","lena","The call told my neighbor to move his goats. The water never reached them. A warning isn't a verdict."),ordinary_page("VALE / COMMS","vale","Conditional. That would explain the disagreement in the records. Follow the stone, not the old receiver.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization"})]
+			if g.observations.has(MeridianEvidence.COUNTY_TRIAL):
+				pages.append_array([
+					ordinary_page("LENA ORTIZ","lena","The cabin hasn't changed back. I don't know whether the trial caused it, but I do know we've lost a place to wait out a flood. The gauge and the stone still tell us different things. We're keeping both."),
+					ordinary_page("VALE / COMMS","vale","Exactly! A separate measurement is evidence, even if it disagrees. We can give the people a warning without asking the whole village to agree with the future. Follow the stone, not the receiver.",{"vitalityBeat":"resolve","leitmotif_cue":"rv_hypothesis"})])
+
 		"relay_battle":
 			if not begin_battle(Morrow.ID,"morrowcall","Relay 06 / Resonant Interior",false,17):return {"ok":false,"message":"Recover your partners before entering."}
 		"relay_rest":recover();text="Partners recovered."
@@ -5905,6 +6059,8 @@ func relay06_action(id:String,action:String,path:String)->Dictionary:
 			var witness="The bell worked. No voices, just one measured warning. I'll make sure someone's here to check the gauge." if r.route=="preserve" else "I've told the households to use the lower crossing. It feels strange, hearing the gorge quiet. But quiet isn't the same thing as being left alone."
 			var relation="The same kind of mistaken destination as Maren's credential" if g.ordinaryHours.phase=="closed" else "It’s another address where two independent sources disagree, just like the old parcel at Alder Basin"
 			pages=[ordinary_page("MERCER / COMMS","officer",warning),ordinary_page("LENA / COMMS","lena",witness),ordinary_page("VALE / COMMS","vale","Oh! The address on that recorder is the Interstice. "+relation+", but it's predicting an event there now. And the date is tomorrow. Mercer, there are living specimens in those cells. We have to treat it as a warning, not a route.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization","expression":"concern"}),ordinary_page("RHEA","rhea","Then we go back with the warning and not the prediction. June has already spent too long being told where she was supposed to be. No one follows that address just because a receiver said so.")]
+			if g.observations.has(MeridianEvidence.COUNTY_TRIAL):
+				pages.insert(2,ordinary_page("LENA / COMMS","lena","The gauge is still ours. We're moving the waiting point to the lower crossing while the cabin is unsafe. Meridian's pilot hasn't fixed the door. The village won't reopen it until we can establish what's on the other side.",{"expression":"concern"}))
 		"relay_return":
 			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned safely. Warning and original testimony preserved."
 			var event=Interference.by_id("INT-13")

@@ -1,0 +1,2083 @@
+eadings to Vale."
+		"ordinary-transfer","ordinary-plan","ordinary-access":
+			var record=id.trim_prefix("ordinary-")
+			body={"transfer":"The transfer form is signed, and the signature matches the paper register. No floor plan is attached.","plan":"Both independent Facilities plans show the same physical wall. Measurements agree. No missing floor area.","access":"The reader records an accepted credential at the disputed designation. It does not record a physical door opening."}[record]
+			if not c.records.has(record):options=[["PRESERVE ORIGINAL READING","inspect"]]
+			elif not c.classified.has(record):options=[["AUTHORIZATION","authorization"],["DOCUMENTED GEOMETRY","geometry"],["READER ACCEPTANCE","acceptance"]]
+			else:body+="\n\nCorrectly classified. The original remains unchanged."
+		"ordinary-lab":
+			speaker="VALE";role="vale"
+			if c.phase=="ready":
+				body="A credential, an address, a room. Three different things. Oh, this is perfect for a control. Test the known room first. If it works, change only the address. Nobody crosses."
+				options=[["RUN KNOWN-ROOM CONTROL","control"],["TEST DISPUTED ROOM NOW","invalid_control"]]
+			elif c.phase=="collecting":body="Collect and classify the three independent records first. A valid access log isn't proof of architecture."
+			elif c.phase in ["resolved","closed"]:
+				body="Meridian wants the test protocol. I'd like their readings, but I don't like how quickly this became about access. We can discuss it without a personal file."
+				options=[["CONTACT RAO","rao"]]
+			else:body="The known-room control passed. Check the independent return marker and employee's consent. No one crosses the test boundary."
+		"ordinary-employee":
+			speaker="MAREN ELLIS";role="maren"
+			if c.phase=="manifested":
+				body="It turns whenever I move my badge. You think it's following the card? I can set it down, but I don't want it destroyed."
+				options=[["ASK TO SET BADGE DOWN","separate_badge"]] if not c.badge_removed else []
+			elif c.phase=="closed":
+				return {"kind":"dialogue","pages":[ordinary_page("MAREN ELLIS","maren","Morning. This terminal and I are getting used to each other. If somebody tells you there’s a problem with your personnel record, send them over to me; I want to make sure they tell you what the actual problem is.",{"expression":"relieved","pose":"talk"})],"message":"Maren is back at work in Personnel."}
+			elif c.phase in ["ready","controlled"]:
+				body="I remember the ventilation and my bag under the desk. I don't want to go through a strange doorway. You can test my card if you don't cancel it."
+				options=[["REQUEST VOLUNTARY CONSENT","consent"],["NOT TODAY","refuse"]] if c.phase=="controlled" and not c.consent else []
+			else:body="Thank you for coming back with me. Please don't erase the record because the room is wrong. I still need somewhere to work."
+		"ordinary-marker":
+			body="Independent work lamp and return marker. The battery is separate from the portable reader. Verify it before energizing the disputed designation."
+			if c.phase=="controlled":options=[["VERIFY INDEPENDENT RETURN","marker"]]
+		"ordinary-panel":
+			body="Known-room control: "+("PASSED" if c.control else "NOT VERIFIED")+". Employee consent: "+("GIVEN" if c.consent else "NOT YET")+". Independent return marker: "+("VERIFIED" if c.return_verified else "NOT VERIFIED")+"."
+			if c.phase=="controlled":options=[["TEST DISPUTED DESIGNATION","test"]]
+			elif c.phase=="manifested":options=[["DISCONNECT / RETREAT","retreat"]]
+		"ordinary-manifestation":
+			body="A Threshold manifestation turns toward the employee's badge, not the corridor. We can test the association without entering the office."
+			if c.badge_removed and not c.response_observed:options.append(["OBSERVE AFTER REMOVAL","observe"])
+			if c.response_observed:options.append(["ISOLATE THE PANEL","separate"])
+			options.append(["SUPERVISED ENCOUNTER","battle"]);options.append(["DISCONNECT / RETREAT","retreat"])
+	return {"kind":"ordinaryHours","id":id,"speaker":speaker,"role":role,"message":body,"options":options}
+
+func ordinary_hours_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
+	var offer=ordinary_hours_offer(id)
+	if offer.is_empty() or not offer.get("options",[]).any(func(o):return o[1]==action_id):return {"ok":false,"message":"That response is not available at this site."}
+	var before=g.duplicate(true);var msg_before=last_message;var c=g.ordinaryHours;var text="";var pages:Array=[]
+	match action_id:
+		"start":
+			c.phase="collecting";pages=ordinary_opening()
+		"inspect":
+			c.records.append(id.trim_prefix("ordinary-"));text="Original preserved. Classify what this reading can actually prove."
+		"authorization","geometry","acceptance":
+			var record=id.trim_prefix("ordinary-")
+			if OrdinaryHours.CLASSIFICATION[record]!=action_id:return {"ok":false,"message":"The reading proves "+str(OrdinaryHours.CLASSIFICATION[record])+", not the other relationship. Nothing changed."}
+			c.classified.append(record)
+			if c.classified.size()==3:c.phase="ready";text="The three records are independent. Report to Vale at the control monitor in the Compatibility Lab."
+			else:text="Classification recorded. Preserve the other independent records."
+		"invalid_control":return {"ok":false,"message":"Vale: Not before we test the known room. A valid output is not proof of a valid procedure."}
+		"control":
+			c.control=true;c.phase="controlled";text="Control result matches the physical lab door. Verify the independent marker and ask the employee in Personnel & Training."
+		"consent":c.consent=true;text="The employee consents to a supervised test without entering or surrendering the card."
+		"refuse":return {"ok":false,"message":"Mercer: That's fine. No test until consent is clear."}
+		"marker":c.return_verified=true;text="The independent lamp stays lit with the portable designation panel disconnected."
+		"test":
+			if not c.consent or not c.return_verified:return {"ok":false,"message":"Stop. Verify the independent return marker and obtain the employee's consent first."}
+			c.phase="manifested";pages=[ordinary_page("VALE","vale","The control worked. Same instrument, different address. Look, it accepted it! Wait. Don't move. Let me see what the wall does.",{"vitalityBeat":"speculation"}),{"speaker":"FIELD RECORD","role":"","text":"The disputed office appears. The independently measured corridor has not changed.","crisis_sequence":"office","music_cue":"ordinary_manifest"},ordinary_page("MAREN ELLIS","maren","That's my desk. I can see my bag. Listen: the ventilation. That’s what it sounded like inside."),ordinary_page("VALE","vale","Wait. The old test window has come on, and we haven't touched it. Look at the rail platform. Something's moving behind it.",{"expression":"concern","vitalityBeat":"realization"}),{"speaker":"FIELD RECORD","role":"","text":"The independent optical channel records an immense unidentified form at the boundary. The rail and stone surfaces begin to agree; a second shape remains unresolved.","crisis_sequence":"primordial","music_cue":"vestigia_crisis"},ordinary_page("VALE","vale","The rails moved. Not the image, the rails. Those two things were different before that shape passed between them. And the other shape didn't change. Mercer, please turn off the reader.",{"expression":"concern","vitalityBeat":"realization"}),ordinary_page("MERCER","officer","Nobody crosses the line. The sight of your bag doesn't tell us whether that route is safe. Observe the manifestation beside the panel.")]
+		"separate_badge":c.badge_removed=true;text="Maren places the card on the independent tray. You can see the manifestation turn away from her. The credential remains her property."
+		"observe":c.response_observed=true;text="Two witnesses preserved: Maren remains where she was; the manifestation follows the badge. Vale: Oh! It’s not following Maren at all. It’s following what the reader believes she is allowed to access."
+		"separate":
+			c.phase="resolved";c.resolution="separation";learn(OrdinaryHours.SPECIES,1);text="The response separates when the panel is isolated. The original office remains unknown; the corridor is safe."
+		"battle":
+			if not begin_battle(OrdinaryHours.SPECIES,"wild","Threshold Intersection",false,11):return {"ok":false,"message":"Recover your partners first."}
+			g.battle.ordinary_hours=true
+		"retreat":OrdinaryHours.retreat(c);text="The panel is disconnected. Verify the marker and consent again before restarting."
+		"close":
+			if g.credits>99999985:return {"ok":false,"message":"The case cannot be filed right now."}
+			c.phase="closed";c.reassigned=true;c.rewarded=true;g.credits+=15
+			pages=[ordinary_page("MAREN ELLIS","maren","I spent half the morning trying to remember if I'd imagined my own desk. I was starting to think I shouldn't be here at all.",{"music_cue":"ordinary_returned"}),ordinary_page("PERSONNEL CLERK","","Maren, I've found you a desk. The original transfer isn't going in the shredder. If that office comes back, you can decide whether to go there."),ordinary_page("VALE","vale","I was so excited when the wall changed. I hadn't stopped to think that it was somebody's office. Both copies stay. We still don't know where the original is."),ordinary_page("MERCER","officer","The corridor is safe. Go home, on paid time. No obligation to give another interview."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","The independent camera got those shapes as well. You made a room come back without the Return Switch. My board wants to see if the effect can restore a missing ward.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"vestigia_meridian","illustration":"meridian-rao"}),ordinary_page("MERCER","officer","No. You saw what happened when the designation changed."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I watched it put two pieces of architecture into agreement. We have families who have waited years for somebody to come through a door again. The Directorate has had the Switch and the means to study it. We have a field team. If you will not share your method, we will use our own panel.",{"expression":"skeptical","vitalityBeat":"disagreement"}),ordinary_page("VALE","vale","No, that's not what we saw. The structures moved. We don't know what happened to the space they displaced. Don't make that decision for the people inside it.",{"expression":"focused","vitalityBeat":"command"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then send me the alternatives. The county's requested a boundary reading in Alder Basin. My team is going there. I will not wait for another missing-person file.",{"expression":"focused"}),ordinary_page("FIELD RECORD","","Ordinary Hours filed. +15 CR. The employee remains safe. Rhea has a field request at Alder Basin; speak with her when ready.")]
+		"rao":
+			return {"ok":true,"kind":"dialogue","pages":[ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","You opened a missing office with an employee's badge. This time it wasn't even an altered switch. Send me the reader logs and the test protocol.",{"expression":"focused","vitalityBeat":"conviction","music_cue":"ordinary_independent","illustration":"meridian-rao"}),ordinary_page("VALE","vale","It was a controlled test. The employee consented to that one, not to anyone else testing her badge. And we still don't know where the office is."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I'm not asking for her badge. Respect her refusal. But don't use it as an excuse to bury the method.",{"vitalityBeat":"disagreement","expression":"skeptical"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","I need the anonymized originals, not your approved summary. We'll build our own panel, Vale. With your results or without them.",{"vitalityBeat":"conviction","expression":"focused"})],"message":"Meridian requests the original technical records and test protocol. No records have been transferred."}
+	if not save_case(path):g=before;last_message=msg_before;return {"ok":false,"message":"The change was not saved. The original state remains intact."}
+	if action_id=="battle":return {"ok":true,"kind":"battle"}
+	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+	note(text);return {"ok":true,"kind":"ordinaryHoursResult","id":id,"message":text}
+
+# ORDINARY THINGS / Chapter One.	All actions are committed through this state owner.
+# Meridian's field equipment is optional. The case is never opened or seized.
+# Existing observation receipts own the label and the actual suspension response.
+func meridian_case_offer(id:String)->Dictionary:
+	var alder=id=="alder-meridian-case"
+	var record_id="vestigia-meridian-alder-label" if alder else "vestigia-meridian-ridge-label"
+	var paused=alder and g.observations.has("vestigia-meridian-alder-pause")
+	var filed=g.observations.has(record_id)
+	var body="A sealed Meridian receiver case sits by the public survey trail. Its outside label lists passive reception and an independent clock. It is not connected to the abandoned relay."
+	if alder:body="Meridian's locked recorder sits on the public verge. The equipment tag says PASSIVE BOUNDARY SURVEY. Its status lamp is "+("dark. Monitoring is paused." if paused else "lit. It is taking measurements.")
+	var options=[["FILE THE EXTERIOR LABEL","meridian_read"]] if not filed else [["READ FILED LABEL","meridian_review"]]
+	if alder and filed and not paused and g.alderBasin.phase in ["investigating","surveying"]:options.append(["REQUEST SURVEY PAUSE","meridian_pause"])
+	return {"kind":"alderCase" if alder else "chapter2Case","id":id,"speaker":"MERIDIAN / FIELD KIT","role":"","message":body,"options":options,"meridian_status":"PAUSED" if paused else "PASSIVE MONITORING"}
+
+func meridian_case_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
+	var alder=id=="alder-meridian-case"
+	if id not in ["alder-meridian-case","chapter2-meridian-case"] or g.battle!=null or direct_exposure_active() or not point_available(id) or not nearby(id):return {"ok":false,"message":"The Meridian kit is not accessible."}
+	var record_id="vestigia-meridian-alder-label" if alder else "vestigia-meridian-ridge-label"
+	var before=g.duplicate(true);var pages:Array=[]
+	if action=="meridian_review":
+		if not g.observations.has(record_id):return {"ok":false,"message":"The label has not been recorded."}
+		var review=[{"speaker":"FIELD RECORD","role":"","record_id":record_id,"text":VESTIGIA_RECORDS[record_id].text}]
+		if alder and g.observations.has("vestigia-meridian-alder-pause"):review.append({"speaker":"FIELD RECORD","role":"","record_id":"vestigia-meridian-alder-pause","text":VESTIGIA_RECORDS["vestigia-meridian-alder-pause"].text})
+		return {"ok":true,"kind":"dialogue","pages":review}
+	if action=="meridian_read":
+		if g.observations.has(record_id) or not vestigia_gate(VESTIGIA_RECORDS[record_id],g):return {"ok":false,"message":"The exterior label is unavailable."}
+		g.observations.append(record_id)
+		pages=[{"speaker":"FIELD RECORD","role":"","record_id":record_id,"text":VESTIGIA_RECORDS[record_id].text}]
+		if alder:
+			pages.append_array([ordinary_page("THEO BELL","theo","Meridian was here before you. They asked to test the old threshold. I told them Elsie hadn't agreed. They left this recorder on the verge instead.",{"expression":"concern"}),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Your office rejected our joint trial. I said we would find our own way. The county accepted our survey proposal. You have until we file the measurements to show why the old boundary must remain untouched. I am not leaving this investigation to the Directorate alone.",{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),ordinary_page("RHEA","rhea","They’re going to submit measurements that could put someone’s house back on the wrong parcel. Theo, ask them to pause while we record the independent boundary. I don’t want Elsie waking up to a demolition notice." if g.alderBasin.phase in ["investigating","surveying"] else "We finished our survey. That doesn't give Meridian permission to start testing Elsie's property. Let's keep this label with the case.",{"vitalityBeat":"concern"})])
+		else:
+			var opening="A second Meridian kit. They really did start their own survey." if g.observations.has("vestigia-meridian-alder-label") else "That logo again. Meridian has a kit beside the old station."
+			pages.append(ordinary_page("RHEA","rhea",opening,{"vitalityBeat":"concern"}))
+			var response="The Alder unit is still paused, as agreed. This receiver is separate. The county is asking us to restore its warning service, and tomorrow’s recording gives me very little time. I need the original signal timing, not people's names." if g.observations.has("vestigia-meridian-alder-pause") else "The county needs a functioning warning system. We're offering one. If the Directorate cannot explain this recording before tomorrow, the council will ask us to certify a replacement receiver. I need the raw timing data before that meeting."
+			pages.append_array([ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao",response,{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),ordinary_page("RHEA","rhea","Lena has the original. They can ask her before copying anything. We don't need another researcher deciding for her.")])
+	elif action=="meridian_pause" and alder and g.alderBasin.phase in ["investigating","surveying"]:
+		var pause_id="vestigia-meridian-alder-pause"
+		if g.observations.has(pause_id) or not vestigia_gate(VESTIGIA_RECORDS[pause_id],g):return {"ok":false,"message":"The monitoring request is unavailable."}
+		g.observations.append(pause_id)
+		pages=[ordinary_page("THEO BELL","theo","Anika, we need to know what changes when we move the boundary. I can't guarantee that if another instrument is recording from this close."),ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Very well. Acquisition on AB-04 is suspended until the survey is complete. I expect the original observations, not a summary with the inconvenient readings removed. If you withhold those, we will apply for a separate authorization.",{"vitalityBeat":"disagreement","music_cue":"vestigia_meridian"}),ordinary_page("THEO BELL","theo","The lamp's gone dark. Good. We can finish what Elsie actually asked us to do."),{"speaker":"FIELD RECORD","role":"","record_id":pause_id,"text":VESTIGIA_RECORDS[pause_id].text}]
+	else:return {"ok":false,"message":"Unsupported Meridian request."}
+	if not save_case(path):g=before;return {"ok":false,"message":"The previous case remains intact. The record was not filed."}
+	return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+
+func alder_offer(id:String)->Dictionary:
+	if g.battle!=null or direct_exposure_active() or not AlderBasin.available(self,id) or not nearby(id):return {}
+	if id=="alder-meridian-case":return meridian_case_offer(id)
+	if id in AlderBasin.Region.POINTS:return AlderBasin.Region.offer(g,id)
+	var c=g.alderBasin;var speaker="FIELD RECORD";var role="";var body="";var options:Array=[]
+	match id:
+		"alder-assignment":
+			speaker="MERCER";role="officer"
+			body="Alder Basin. People are finding things they gave away on doorsteps where they used to live. The local naturalist is asking for help, not an extraction team."
+			if c.phase=="idle":options=[["ACCEPT ALDER BASIN ASSIGNMENT","accept"]]
+			else:options=[["DEPART FOR ALDER BASIN","depart"]]
+		"alder-resident":
+			speaker="ELSIE HUDSON";role="elsie"
+			if c.phase=="resolved":
+				body="The kettle actually stayed where I put it this morning. I don't want the old house back. Just let me keep the kettle, please."
+				options=[["HONOR HER REQUEST / FILE CASE","return"]]
+			elif c.phase=="closed":body="I made tea with it. Then I put it away, and there was no noise outside. First decent morning in weeks."
+			else:
+				body="I gave that kettle to my sister when I moved. It keeps appearing on the old front step. Yesterday my mail followed it. A neighbor says she saw our front window in the empty lot. There’s nothing there but the slab. I don’t want anything from my old life to swallow the one I have now."
+				if not c.consent:options=[["ASK PERMISSION TO COMPARE THE ADDRESSES","consent"]]
+		"alder-receipt":
+			body="A handwritten household transfer receipt. Elsie gave the kettle to her sister when she moved from Orchard Lane. That is ownership evidence, not proof of where it appeared."
+			if not c.records.has("receipt"):options=[["PRESERVE THE TRANSFER RECORD","record"]]
+		"alder-old-address":
+			body="The old house has been dismantled. Its weathered front step and stone threshold remain. The same scratches appear on the kettle recovered here." if c.phase not in ["resolved","closed"] else "The front step is empty. One displaced edge of the foundation remains visible in the soil. The old address is not calling the resident’s property back, but the wider discrepancy has not vanished."
+			if not c.records.has("old_address"):options=[["RECORD THE OLD LOCATION","record"]]
+		"alder-current-address":
+			body="This address is currently occupied by Elsie. Neither the kettle's gift receipt nor the old step gives its new owner a reason to return it there." if c.phase not in ["resolved","closed"] else "Elsie’s mail is arriving at the occupied house again. The local anomaly has settled; the two original survey maps remain in Theo’s records."
+			if not c.records.has("current_address"):options=[["RECORD THE CURRENT ADDRESS","record"]]
+		"alder-theo":
+			speaker="THEO BELL";role="theo"
+			if c.phase=="closed":
+				body="I can send you the monitoring results. Not the residents' names. Call me if the kettle starts wandering again."
+				if not c.contact:options=[["KEEP AN INDEPENDENT FIELD CONTACT","contact"]]
+			elif c.phase=="investigating":
+				body="The kettle is following a relationship to a place, not its owner. Let's compare the gift receipt, old threshold and current address before we test anything."
+				if c.consent and c.records.size()==3:options=[["COMPARE THE THREE SOURCES","compare"]]
+			else:body="The trail behind the last house reaches an abandoned orchard. There is an independent stake in the ground there. Don't move the guardian until we've measured its response."
+		"alder-marker":
+			body="A measured brass survey marker. Unlike the displaced kettle, this stake has held its location through three independent readings. It is a candidate reference, not a prison."
+			if c.phase=="surveying" and not c.marker:options=[["VERIFY STABLE RELOCATION MARKER","marker"]]
+		"alder-habitat-log":
+			body="Theo has counted three small regular manifestations returning to a single old boundary. No evidence of aggression before it was disturbed. A local habitat can matter even when nobody lives there."
+		"alder-guardian":
+			body="Something vast crouches under the apple trees. Its overlapping walls do not agree with one another. The warm windows dim whenever the survey marker is moved."
+			if c.marker and not c.response:options=[["OBSERVE WITHOUT TOUCHING","observe"]]
+			if c.rhea:options=[["GUIDE IT TO THE EMPTY FOUNDATION","relocate"],["SEPARATE THE IMPOSSIBLE ROOMS","battle"]]
+		"alder-rhea":
+			speaker="AGENT RHEA";role="rhea"
+			body="The first thing I thought was that if we take it away, the kettle will stop moving. But the marker gave it something else to respond to. What if the guidance is wrong?"
+			if c.phase in ["resolved","closed"]:
+				body="It’s settled by the stake. We didn’t have to take it away to do our job." if c.disposition=="relocated" else "The immediate manifestation has been stabilized. We’ll keep monitoring this boundary even though the encounter is over."
+				if c.phase=="closed":body+=" Mercer should know why the old guidance was insufficient."
+			if c.response and not c.rhea:options=[["COMPARE PROCEDURE WITH THE EVIDENCE","challenge"]]
+		"alder-rest":
+			body="Theo's supervised field recovery kit. No new records are required. Recover your partners before approaching the orchard again."
+			options=[["RECOVER THE PARTY","rest"]]
+	return {"kind":"alderCase","id":id,"speaker":speaker,"role":role,"message":body,"options":options}
+
+func alder_region_action(id:String,action:String,path:String)->Dictionary:
+	var before=g.duplicate(true);var pages:Array=[];var result="Observation preserved."
+	if action=="region_wrong":return {"ok":false,"message":"The newly displaced concrete edge appeared after the discrepancy. Use an independently measured reference, not the effect itself."}
+	if action=="region_talk":
+		pages=[ordinary_page("LENA ORTIZ","lena","They’re closing roads when the two maps disagree. One family couldn’t get a delivery to the house. I've got a maintenance recording that may turn out to be connected, but I'm not giving you a private witness's name before she agrees."),ordinary_page("RHEA","rhea","Keep the original. Call us when you're ready.")]
+		return {"ok":true,"kind":"dialogue","pages":pages,"message":"Independent contact."}
+	if action=="region_rest":recover();result="Recovered at the public shelter."
+	else:
+		var receipt={"alder-square-report":"alder_square_report","alder-square-theo":"alder_square_commit","alder-trail-a":"alder_trail_a","alder-trail-b":"alder_trail_b","alder-trail-test":"alder_trail_commit"}.get(id,"")
+		if receipt.is_empty() or g.observations.has(receipt):return {"ok":false,"message":"This original observation is already preserved."}
+		g.observations.append(receipt)
+		if receipt=="alder_square_commit":
+			pages=[ordinary_page("THEO BELL","theo","It was Elsie Hudson who called. She went to collect her post and found it sitting on the foundations of the house she moved out of. The other order identifies her actual home. Neither office has admitted a fault."),ordinary_page("RHEA","rhea","If the addresses keep overlapping, a family could open its front door and find a different street. That’s not a paperwork problem."),ordinary_page("THEO BELL","theo","Orchard Lane is east. Forget the dispatch directions; follow the actual road. We need her permission before we start doing anything.")]
+		elif receipt=="alder_trail_commit":
+			pages=[ordinary_page("VALE / COMMS","vale","Good! You have two different material edges, but only one measurable reference that predates the anomaly. The new boundary isn't proof of a new property. We can follow the stable one without making the contradiction worse.",{"vitalityBeat":"delight","leitmotif_cue":"rv_hypothesis"}),ordinary_page("RHEA","rhea","Then that's the path we're taking. Keep the original mark in view.")]
+	if not save_case(path):g=before;return {"ok":false,"message":"The previous record remains intact."}
+	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":result}
+	return {"ok":true,"kind":"alderResult","id":id,"message":result}
+
+func alder_action(id:String,action_id:String,path=SAVE_PATH)->Dictionary:
+	var offer=alder_offer(id)
+	if offer.is_empty() or not offer.get("options",[]).any(func(o):return o[1]==action_id):return {"ok":false,"message":"That action is not supported by the current evidence."}
+	if id=="alder-meridian-case":return meridian_case_action(id,action_id,path)
+	if id in AlderBasin.Region.POINTS:return alder_region_action(id,action_id,path)
+	var before=g.duplicate(true);var msg_before=last_message;var c=g.alderBasin;var text="";var pages:Array=[]
+	match action_id:
+		"accept":
+			c.phase="accepted"
+			pages=[ordinary_page("MERCER","officer","Venn asked me to keep the future-dated slip unchanged. I've requested a regional copy. But we aren't going to put an entire county under investigation just to explain our own records.",{"leitmotif_cue":"leitmotif_mercer"}),ordinary_page("RHEA","rhea","So we help the people who actually called us?",{"expression":"focused"}),ordinary_page("MERCER","officer","Exactly. You can put that on the forms if anyone asks. Talk to the field naturalist, Theo Bell. We don't take property without permission.",{"manifestationBeat":"dry_amusement"})]
+		"depart":
+			var first=c.phase=="accepted"
+			if first:c.phase="investigating"
+			var enter_square=first or (c.phase=="investigating" and not g.observations.has("alder_square_commit"))
+			visit("alder_square" if enter_square else "alder_town");g.x=3;g.y=11 if enter_square else 10;g.dir="right"
+			if before.alderBasin.phase=="accepted":
+				pages=alder_opening()
+			else:text="Returned to Alder Basin. The case evidence is unchanged."
+		"consent":
+			c.resident=true;c.consent=true;text="Elsie agrees to the non-destructive comparison. Her request to retain the kettle is noted."
+		"record":
+			var key=id.trim_prefix("alder-").replace("-","_")
+			c.records.append(key);text="Independent record preserved. It does not substitute for the other sources."
+		"compare":
+			c.theo=true;c.phase="surveying"
+			pages=[
+				ordinary_page("THEO BELL","theo","Three different records. Look: the kettle changed hands, Elsie moved, and the old step never moved an inch. Which one of those facts does it care about?"),
+				ordinary_page("ELSIE HUDSON","elsie","My husband built that step. I've moved twice since. Yesterday the postman walked right up to the empty lot with my letters. I don’t want my old home back if it means the one I’ve got vanishes.",{"expression":"concern"}),
+				ordinary_page("VALE / COMMS","vale","Oh! It remembered the address, not the person! Wait, that's testable. We have a step that hasn't moved and an object that has, and if we change one reference at a time—",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"delight"}),
+				ordinary_page("VALE / COMMS","vale","Sorry. Elsie, we are going to keep your house where it belongs. Theo, I need a marker that was put in the ground before this started.",{"vitalityBeat":"concern","expression":"concern"})
+			]
+			if g.observations.has("vestigia-meridian-alder-pause"):
+				pages.append_array([
+					ordinary_page("THEO BELL","theo","Rao paused her recorder like she promised. Doesn't mean the county won't use the old survey. They have a crew standing by."),
+					ordinary_page("RHEA","rhea","Then we get them an independent reading before someone puts a road through the wrong house.")
+				])
+			else:
+				pages.append_array([
+					ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","The county engineer is waiting for a boundary determination. My instruments agree with the old parcel. I can give him a usable map today.",{"illustration":"meridian-rao","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),
+					ordinary_page("ELSIE HUDSON","elsie","Usable for who? That's where my house used to be."),
+					ordinary_page("RHEA","rhea","Your instrument agreeing with a missing building isn't grounds to send a road crew there."),
+					ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","If the original foundation still exists somewhere, it isn't my job to decide that the old parcel never mattered. But the engineer cannot lay a road through someone's house. Bring me a reference I can defend. Otherwise all he has is Meridian's map.",{"expression":"focused","vitalityBeat":"conviction"}),
+					ordinary_page("VALE / COMMS","vale","A machine can agree with itself forever. That doesn't make the missing house the right one. Give us an hour. We'll check a position that predates this.",{"vitalityBeat":"command"})
+				])
+			pages.append(ordinary_page("THEO BELL","theo","The original iron stake is on the orchard trail. I'll meet you beyond it. Elsie, if anybody calls about your address before we get back, give them my number."))
+		"marker":c.marker=true;text="The marker remains at the same measured position after the kettle is moved away. Independent reference recorded."
+		"observe":
+			c.response=true;text="As the independent marker holds, the distorted roots settle. The guardian turns from the old stone to the stable boundary. No hostile response. Speak with Rhea before choosing an intervention."
+			pages=[ordinary_page("FIELD RECORD","","The physical edge of the orchard splits into two incompatible positions. The Occupant unfolds from the old foundation. Its living rooms are drawn toward the independently verified marker, not the displaced object.",{"crisis_sequence":"alder","music_cue":"vestigia_method"}),ordinary_page("THEO BELL","theo","It isn't following the kettle. It's following the boundary. Did you see it turn?"),ordinary_page("VALE / COMMS","vale","Oh! Look at that upstairs window. We can see the same room from two separate walls! It’s not copying the house, it’s trying to find somewhere those rooms can fit.",{"vitalityBeat":"delight","expression":"excited","leitmotif_cue":"rv_hypothesis"}),ordinary_page("RHEA","rhea","Vale, if Elsie’s house is one of the places it needs, that room is going to end up with Elsie still in it.",{"expression":"concern"}),ordinary_page("VALE / COMMS","vale","Right. We keep her house out of this. Theo, tell me which foundation was empty before the survey.",{"expression":"focused","vitalityBeat":"command"})]
+		"challenge":
+			c.rhea=true
+			pages=[ordinary_page("RHEA","rhea","The guidance says remove the source from the area. What if the source is the relationship to the area?",{"music_cue":"alder_conscience","vitalityBeat":"resolve"}),ordinary_page("THEO BELL","theo","Moving the creature might break the effect, or displace the habitat. We can start with the reference it already recognizes."),ordinary_page("RHEA","rhea","I had that instruction memorized. Remove the source, secure the boundary. It's wrong here. If a person stays put while their world moves, we ought to be able to help them without taking their world away."),ordinary_page("THEO BELL","theo","Either guide the Occupant to the verified boundary without forcing it into a home, or separate those overlapping rooms under supervision. Neither erases the evidence.")]
+		"relocate":c.phase="resolved";c.disposition="relocated";text="The Occupant folds its borrowed rooms away. The old foundation remains independent of Elsie’s home."
+		"battle":
+			if not begin_battle(Occupant.ID,Occupant.KIND,"Alder Basin / Orchard Boundary",false,14):return {"ok":false,"message":"Recover your partners before approaching the guardian."}
+			g.battle.alder_guardian=true
+		"rest":recover();text="Your party has recovered. The investigation and independent evidence remain intact."
+		"return":
+			if g.credits>99999980:return {"ok":false,"message":"The case cannot be filed right now."}
+			c.phase="closed";c.returned=true;c.rewarded=true;g.credits+=20
+			var outcome="The manifestation withdrew from the verified boundary." if c.disposition=="relocated" else "The guardian was stabilized during the supervised encounter; Theo will monitor the original habitat."
+			pages=[ordinary_page("ELSIE HUDSON","elsie","My sister said I ought to throw it away. But it was the first thing I bought when I got my own place. It can just be a kettle again, can't it?",{"music_cue":"alder_home"}),ordinary_page("RHEA","rhea","Yeah. I think it can.",{"expression":"relieved","vitalityBeat":"admiration"}),ordinary_page("THEO BELL","theo",outcome),ordinary_page("THEO BELL","theo","The old foundation still has two edges. Your mail came to the right house today, Elsie, but I’m not going to report that the whole world has corrected itself."),ordinary_page("RHEA","rhea","I'm glad it didn't bring back the old house. Elsie, you didn't have to give up the life you've built just because a machine found the other one.",{"expression":"focused"}),ordinary_page("MERCER / FIELD RADIO","officer","Theo, give the county the stable marker. Keep both original maps. The engineer can wait for an independent survey. We are not turning a family's home into a test site.",{"leitmotif_cue":"leitmotif_mercer"}),ordinary_page("LENA ORTIZ / COMMS","lena","Theo passed on your contact. I've got a recording of a repair call dated tomorrow. The repair isn't on any schedule. I need someone to hear it before the county acts on it."),ordinary_page("FIELD RECORD","","ORDINARY THINGS / FILED. Household property remains with the resident. Case reward: 20 CR. An independent future-dated recording awaits at Broadcast Ridge.")]
+		"contact":c.contact=true;text="Theo's independent technical contact is retained. No resident identifiers are included."
+	var manifestation=""
+	var witness_id="INT-07" if action_id=="record" and id=="alder-old-address" else "INT-08" if action_id=="marker" else ""
+	if not witness_id.is_empty() and not g.interference.committed.has(witness_id) and g.interference.pending.is_empty():
+		var event=Interference.by_id(witness_id)
+		if event.map==g.map and Interference.gate(g,event):
+			var committed=Interference.commit(g.interference,event)
+			if not committed.is_empty():g.interference=committed;manifestation=witness_id
+	if not save_case(path):g=before;last_message=msg_before;return {"ok":false,"message":"The change was not saved. The previous case remains intact."}
+	if action_id=="battle":return {"ok":true,"kind":"battle"}
+	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+	note(text);return {"ok":true,"kind":"alderResult","id":id,"message":text,"manifestation":manifestation}
+
+# INTERFERENCE: Native case owns all durable mutations. Presentation is
+# replayable from a pending event, and no progression record is inferred.
+# Optional evidence, derived from the existing committed incident. The
+# player's placement is checked independently of the presentation.
+func crisis_comparison_history_valid(c:Dictionary)->bool:
+	if not c.get("observations",[]).has(CRISIS_COMPARISON_ID):return true
+	var ledger=c.get("interference",{})
+	return ledger.get("committed",{}).has("INT-10") and not ledger.get("pending",[]).has("INT-10") and c.get("visited",[]).has("operations")
+func crisis_comparison_offer()->Dictionary:
+	if g.map!="operations" or g.battle!=null or direct_exposure_active():return {}
+	if not g.interference.committed.has("INT-10") or not g.interference.pending.is_empty():return {}
+	return {"recorded":g.observations.has(CRISIS_COMPARISON_ID),"stations":[{"name":"WEST / 03","variant":"astral","node":"Obstacle_0"},{"name":"CENTRE / 09","variant":"damp","node":"Obstacle_2"},{"name":"EAST / 03","variant":"broken","node":"Obstacle_1"}]}
+func file_crisis_comparison(readings:Array,path=SAVE_PATH)->Dictionary:
+	var offer=crisis_comparison_offer()
+	if offer.is_empty() or offer.recorded:return {"ok":false,"message":"This comparison is not available."}
+	if readings!=["fold","water","fracture"]:return {"ok":false,"message":"The original photographs disagree with that placement. Check the physical evidence; no finding was filed."}
+	var prior=g.duplicate(true)
+	g.observations.append(CRISIS_COMPARISON_ID)
+	if not save_case(path):g=prior;return {"ok":false,"message":"The previous record remains intact. Retry when ready."}
+	return {"ok":true,"message":"Three distinct conditions on a shared circuit. Original observations retained.","pages":[ordinary_page("VALE","vale","Three banks, same circuit, three completely different outcomes! That rules out an ordinary electrical fault. Oh, I want to compare every single original reading. But first: no one has to go near the banks again.",{"vitalityBeat":"delight","expression":"focused","leitmotif_cue":"rv_hypothesis"}),ordinary_page("MERCER","officer","Good. Keep the photographs separate. Whatever comes next, we need a building that people can safely work in.",{"expression":"focused"})]}
+
+# The returned receiver is a read-only comparison of witnessed evidence,
+# not a way to replay the warning or begin the next chapter.
+func relay_warning_history_valid(c:Dictionary)->bool:
+	var observations=c.get("observations",[])
+	if not observations.has(RELAY_WARNING_ID):return true
+	var ledger=c.get("interference",{})
+	var relay=c.get("deadAirChapter",{}).get("relay",{})
+	return observations.count(RELAY_WARNING_ID)==1 and relay.get("phase","")=="closed" and relay.get("delivered",false) and ledger.get("committed",{}).has("INT-13") and not ledger.get("pending",[]).has("INT-13") and c.get("visited",[]).has("operations")
+func relay_warning_comparison_offer()->Dictionary:
+	if g.map!="operations" or g.battle!=null or direct_exposure_active():return {}
+	if not g.deadAirChapter.relay.delivered or not g.interference.committed.has("INT-13") or not g.interference.pending.is_empty():return {}
+	var delta=position()-Vector2i(12,8)
+	if absi(delta.x)+absi(delta.y)>2:return {}
+	return {"recorded":g.observations.has(RELAY_WARNING_ID),"segments":["source","local"],"route":g.deadAirChapter.relay.route}
+func file_relay_warning_comparison(samples:Array,path=SAVE_PATH)->Dictionary:
+	var offer=relay_warning_comparison_offer()
+	if offer.is_empty() or offer.recorded:return {"ok":false,"message":"The original comparison is not available."}
+	if samples.size()!=2 or not samples.has("source") or not samples.has("local"):return {"ok":false,"message":"Read both independent records before filing. Neither reading alone establishes an event."}
+	var prior=g.duplicate(true)
+	g.observations.append(RELAY_WARNING_ID)
+	if not save_case(path):g=prior;return {"ok":false,"message":"The previous record remains intact. Retry when ready."}
+	var pages=[
+		ordinary_page("VALE","vale","Oh! Look at the second timestamp. The relay is disconnected, but the local receiver still recorded the same destination. Two independent clocks. That is an entirely testable hypothesis!",{"expression":"excited","vitalityBeat":"delight","leitmotif_cue":"rv_hypothesis"}),
+		ordinary_page("VALE","vale","Except that destination is the Interstice. There are living specimens in those cells. We can compare a warning, but we cannot test it by making the event happen.",{"expression":"concern","vitalityBeat":"realization"}),
+		ordinary_page("JUNE","june","When I saw my name on that return record, I kept wondering whether I was supposed to leave again. Please don't put another living thing on a schedule it never agreed to.",{"expression":"concern","leitmotif_cue":"leitmotif_june"}),
+		ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","My independent clock is still running. If your local receiver and the original agree on tomorrow’s date, I want independent observers in the containment sector before it arrives.",{"illustration":"meridian-rao","expression":"focused","vitalityBeat":"conviction","music_cue":"vestigia_meridian"}),
+		ordinary_page("MERCER","officer","Technical readings, yes. Access to the cells, no. We don't know what changes at those thresholds when a new person crosses them.",{"expression":"focused","vitalityBeat":"protection","leitmotif_cue":"leitmotif_mercer"}),
+		ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","Then who verifies your count? Your own return entry was future-dated. If a machine reports a clean occupancy count tomorrow, how will you know it is observing the cells and not predicting them?",{"illustration":"meridian-rao","expression":"skeptical","vitalityBeat":"disagreement"}),
+		ordinary_page("VALE","vale","We'll do a count with the custodians and an independent external reading. If the records disagree, we'll keep both and look at the actual cells. Nobody energizes a receiver to settle it.",{"expression":"focused","vitalityBeat":"command"})]
+	var prior_survey="You let Theo stop the Alder survey, Anika. I want the same arrangement here: a change gets reported before either team intervenes." if g.observations.has("vestigia-meridian-alder-pause") else "Your kit at the ridge was independent. Keep it that way. If you see a change, call us before you connect anything."
+	pages.append(ordinary_page("RHEA","rhea",prior_survey,{"expression":"focused"}))
+	var custody="The protected recording remains with its custodian. We'll exchange only technical timestamps." if g.deadAirChapter.custody!="anonymized" else "Lena's anonymized copy is the limit of what we agreed. We'll exchange only technical timestamps."
+	pages.append(ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao",custody+" If any of your cells change, I expect to hear about it from you, not in next week's minutes. I will submit an oversight request with the original timestamps. I will not wait for the Directorate to declare this closed.",{"illustration":"meridian-rao","expression":"focused","vitalityBeat":"conviction"}))
+	pages.append(ordinary_page("MERCER","officer","We'll notify each other. No new access today. Vale, check the cells with their custodians. Recruit, stay with Rhea. No one follows a recorded destination tonight.",{"expression":"focused","vitalityBeat":"protection"}))
+	return {"ok":true,"message":"Both original warnings remain independent. No signal was replayed.","pages":pages}
+
+func interference_step(path=SAVE_PATH)->Dictionary:
+	if g.battle!=null or direct_exposure_active() or elevator_in_transit() or lab_intro_pending():return {}
+	var e=Interference.choose(self)
+	return commit_local_interference(e,path)
+# The explicit post-credits choice selects the canonical incident, not a
+# proximity-based optional encounter. It remains inside the same save transaction.
+func interference_postcredits(path=SAVE_PATH)->Dictionary:
+	if not next_chapter_available("ordinary") or g.battle!=null or direct_exposure_active():return {}
+	var e=Interference.by_id("INT-10")
+	if not Interference.gate(g,e) or g.map!=e.map:return {}
+	var cell=Interference.center(e)
+	if not valid_cell(cell,map_data()) or not door_at(cell).is_empty():return {}
+	return commit_local_interference(e,path)
+func commit_local_interference(e:Dictionary,path:String)->Dictionary:
+	if e.is_empty():return {}
+	var next=Interference.commit(g.interference,e)
+	if next.is_empty():return {}
+	var prior=g.interference;g.interference=next
+	if not save_case(path):g.interference=prior;return {}
+	return e
+func interference_acknowledge(id:String,path=SAVE_PATH)->bool:
+	var next=Interference.acknowledge(g.interference,id)
+	if next.is_empty():return false
+	var prior=g.interference;g.interference=next
+	if not save_case(path):g.interference=prior;return false
+	return true
+
+# CHAPTER II: Dead Air. Explicit native transitions; the existing optional
+# investigation and Merrin's Last Call do not gate this separate follow-up.
+func chapter2_offer(id:String)->Dictionary:
+	if g.battle!=null or direct_exposure_active() or not DeadAirChapter.available(self,id) or not nearby(id):return {}
+	if id=="chapter2-meridian-case":return meridian_case_offer(id)
+	if id.begins_with(DeadAirChapter.Domain.PREFIX):return DeadAirChapter.Domain.offer(g,id)
+	if id.begins_with(Relay06.PREFIX):return Relay06.offer(g,id)
+	var c=g.deadAirChapter;var speaker="FIELD RECORD";var role="";var body="";var options:Array=[]
+	var content=DeadAirChapter.content()
+	match id:
+		"chapter2-assignment":
+			speaker="MERCER";role="officer";body="Lena has recorded a warning for tomorrow. The source is an abandoned municipal relay beyond Listening Gorge."
+			options=[["ACCEPT NEW ASSIGNMENT","accept"]] if c.phase=="idle" else [["DEPART FOR BROADCAST RIDGE","depart"]]
+			if c.phase=="closed":
+				body="Lena called again. The switchback community is worried we have silenced their only warning before the gorge floods." if c.relay.phase=="idle" else "The original testimony remains preserved. You can return to the ridge."
+				if c.relay.phase=="idle":options.insert(0,["INVESTIGATE THE VILLAGE WARNING","relay_accept"])
+		"chapter2-lena":
+			speaker="LENA ORTIZ";role="lena"
+			body="You came. I've kept the original copy alone. The voice says tomorrow's date. There is no work scheduled."
+			if not c.consent:options=[["ASK ABOUT THE RECORDING","consent"]]
+			else:body="I’ll meet you by the junction when you’ve checked all three. The paper schedule is in the kit, and the portable recording is separate from the receiver. Please don’t plug either of them in."
+		"chapter2-programme","chapter2-maintenance","chapter2-copy":
+			if not c.consent:return {"kind":"chapter2Case","id":id,"speaker":speaker,"role":role,"message":"Ask Lena for the context before touching the receiver or original recordings.","options":[]}
+			var key=id.trim_prefix("chapter2-")
+			var row=content.evidence[0 if key=="programme" else 1 if key=="maintenance" else 2]
+			body=str(row.claim)
+			if c.records.has(key):body+="
+
+Original evidence preserved."
+			else:options=[["RECORD OBSERVATION","record"]]
+		"chapter2-compare":
+			speaker="LENA ORTIZ";role="lena";body="What have we actually learned from the three records?"
+			if c.phase=="collecting" and c.consent and c.records.size()==3:
+				for o in content.comparison.options:options.append([o.label,o.id])
+			elif not c.consent or c.records.size()!=3:body="We still need the paper schedule, receiver and the independent copy."
+			elif c.phase=="verified":body="The warning may be conditional. The county has agreed to keep the old relay shut; check the independent battery near the mast before going inside."
+			elif c.phase=="manifested":body="I heard it stop halfway through the sentence. That wasn’t on either recording. I’ll keep the original safe while you work with the reference tone."
+			elif c.phase=="resolved":body="There’s no callout on the schedule now. I’m going to the custody desk to check what can be kept without exposing the worker."
+			elif c.phase=="closed":
+				body="I haven’t changed the original. "+("The anonymized copy is separate from it." if c.custody=="anonymized" else "The protected witness copy is safe.")+" The village still needs a warning system. Tell Mercer that silence isn’t the same as safety."
+				if c.relay.phase=="closed":body="The village has its own independent warnings again. I’ll compare their records with the county’s, but nobody will have to take our word for it."
+		"chapter2-marker":
+			body="Independent battery and receiver. The station's main switch supplies neither. Confirm this reference before energizing any instrument." if not c.marker else "The reference remains on its own battery. The old station is not supplying it; the station path is open."
+			if not c.marker and c.phase=="verified":options=[["VERIFY INDEPENDENT POWER","marker"]]
+		"chapter2-isolate":
+			body="The old relay cutout is disconnected. No one needs to recreate its predicted failure."
+			if c.phase=="verified" and c.marker and not c.isolated:options=[["ISOLATE RELAY POWER","isolate"]]
+		"chapter2-check":
+			body="The isolated monitor can receive a new observation without energizing the old relay." if not c.independent else "The independent trace is filed. The relay remains isolated; the original recordings are unchanged."
+			if c.phase=="verified" and c.isolated and not c.independent:options=[["COMPARE LIVE RECEIVER","check"]]
+		"chapter2-receiver":
+			body="Both recordings remain preserved. The receiver is physically independent of the old relay."
+		"chapter2-tone":
+			body="The reference tone is stable. The repeated voice arrives at changing intervals, but Refrain's ribbon follows the tone."
+			if c.phase=="manifested" and not c.tone:options=[["VERIFY RESPONSE WITHOUT TOUCHING","tone"]]
+		"chapter2-refrain":
+			body="Refrain waits at the dead relay, repeating the last syllable before the first echo ends. It isn’t attacking the worker or the recruit."
+			if c.phase=="manifested" and c.tone:options=[["OFFER STABLE REFERENCE","reconcile"],["SUPERVISED PARTNER ENCOUNTER","battle"]]
+		"chapter2-custody":
+			speaker="LENA ORTIZ";role="lena";body="I want people to have a copy the Directorate can't rewrite. But the person on that recording deserves a say in what happens to their voice. We can preserve the signal without identifying them."
+			if c.phase=="resolved":
+				for o in content.custody:options.append([o.label,o.id])
+			elif c.phase=="closed":body="The original is protected. The independent copy remains intact."
+		"chapter2-rest":
+			body="A supervised field recovery kit. Restore your partners before the next encounter."
+			options=[["RECOVER PARTY","rest"]]
+		"chapter2-return":
+			body="Return to Operations without abandoning the chapter or its observations."
+			options=[["RETURN TO DIRECTORATE","return"]]
+	return {"kind":"chapter2Case","id":id,"speaker":speaker,"role":role,"message":body,"options":options}
+
+func chapter2_action(id:String,action:String,path=SAVE_PATH)->Dictionary:
+	var offer=chapter2_offer(id)
+	if offer.is_empty() or not offer.get("options",[]).any(func(o):return o[1]==action):return {"ok":false,"message":"That action is not supported by the observed evidence."}
+	if id=="chapter2-meridian-case":return meridian_case_action(id,action,path)
+	if id.begins_with(DeadAirChapter.Domain.PREFIX):return memetic_domain_action(id,action,path)
+	var before=g.duplicate(true);var previous_message=last_message;var c=g.deadAirChapter;var text="";var pages:Array=[]
+	var content=DeadAirChapter.content()
+	if action.begins_with("relay_"):
+		var relay=relay06_action(id,action,path)
+		return relay
+	match action:
+		"accept":
+			c.phase="accepted";pages=content.opening.duplicate(true)
+		"depart":
+			if c.phase=="accepted":c.phase="collecting"
+			visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
+			if before.deadAirChapter.phase=="accepted":pages=dead_air_arrival()
+			else:text="Returned to Broadcast Ridge. Original evidence preserved."
+		"consent":
+			c.consent=true
+			pages=(content.lena_intro_sealed if g.observations.has("deadair-sealed") else content.lena_intro_grounded if g.observations.has("deadair-grounded") else content.lena_intro_new).duplicate(true)
+		"record":
+			c.records.append(id.trim_prefix("chapter2-"));text="Independent original recorded."
+		"prediction","fault":
+			var row=content.comparison.options.filter(func(o):return o.id==action)[0]
+			return {"ok":false,"message":str(row.feedback)}
+		"conditional":
+			c.phase="verified";pages=content.test.duplicate(true)
+		"marker":
+			c.marker=true;text="Independent receiver reference verified. The door to the old broadcast station is now admitted."
+		"isolate":
+			c.isolated=true;text="Relay power is isolated. The independent receiver remains active on a separate battery."
+		"check":
+			c.independent=true;c.phase="manifested";pages=content.manifestation.duplicate(true)
+			pages[0].music_cue="rv_frequency"
+		"tone":
+			c.tone=true;text="Refrain turns toward the stable reference. No hostile response."
+		"reconcile":
+			c.phase="resolved";c.disposition="reconciled";learn(DeadAirChapter.SPECIES,1)
+			text="The intervals synchronize. The old relay stays isolated. The original recording remains legible."
+			pages=[ordinary_page("LENA ORTIZ","lena","It finally left a gap between those words. Like it was waiting for someone to finish speaking.",{"music_cue":"rv_reconciliation"}),ordinary_page("RHEA","rhea","The receiver's quiet. The record is intact. Let's leave the station alone.") ]
+		"battle":
+			if not begin_battle(DeadAirChapter.SPECIES,"wild","Broadcast Station / Retained Conversation",false,14):return {"ok":false,"message":"Recover your partners before stabilizing the manifestation."}
+			g.battle.dead_air_chapter=true
+		"sealed","anonymized":
+			if g.credits>99999975:return {"ok":false,"message":"The report cannot be filed right now."}
+			c.phase="closed";c.custody=action;c.contact=true;c.rewarded=true;g.credits+=25
+			pages=content.payoff.duplicate(true)
+			var decision=content.custody.filter(func(o):return o.id==action)[0]
+			pages.insert(0,ordinary_page("LENA ORTIZ","lena",str(decision.response),{"expression":"relieved"}))
+			# The dispute is a mandatory chapter consequence; reading the physical
+			# field kit remains entirely optional and does not grant or invent access.
+			if action in ["sealed","anonymized"]:
+				if action=="sealed":
+					pages.append(ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","The date is the same as the return record. If it is possible to change what happens tomorrow, our missing-person work changes completely. Seal the voice if she asks, but give me an independent timing measurement. I will contest a blanket refusal.",{"vitalityBeat":"disagreement","music_cue":"vestigia_meridian"}))
+					pages.append(ordinary_page("LENA ORTIZ","lena","It was my decision, not theirs. The voice belongs to somebody. You can compare the receiver you brought without taking mine."))
+				else:
+					pages.append(ordinary_page("ANIKA RAO / MERIDIAN COMMS","rao","An anonymized signal is a start. If tomorrow's repair could be changed, a missing person's return might be changed as well. I want to run a separate comparison. Give me the timing when Lena agrees.",{"vitalityBeat":"conviction","music_cue":"vestigia_meridian"}))
+					pages.append(ordinary_page("LENA ORTIZ","lena","The waveform, when I've checked it. And not a copy published as what must happen tomorrow. Somebody might try to make the repair call come true."))
+			pages.append(ordinary_page("FIELD RECORD","","DEAD AIR / FILED. Witness identity protected; original evidence retained. +25 CR."))
+		"return":
+			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned to the Directorate. The broadcast record remains unchanged."
+		"rest":recover();text="Partners recovered. Existing evidence is unchanged."
+	if not save_case(path):g=before;last_message=previous_message;return {"ok":false,"message":"The change was not saved. Your previous case is intact."}
+	if action=="battle":return {"ok":true,"kind":"battle"}
+	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+	note(text);return {"ok":true,"kind":"chapter2Result","id":id,"message":text}
+
+
+func memetic_domain_action(id:String,action:String,path:String)->Dictionary:
+	var row=DeadAirChapter.Domain.spec_for_point(id)
+	if row.is_empty() or not DeadAirChapter.Domain.available(g,id) or not nearby(id):return {"ok":false,"message":"The local relation is not within reach."}
+	var index=row.points.find(id);var before=g.duplicate(true)
+	if action=="memetic_wrong":return {"ok":false,"message":row.feedback}
+	if action=="memetic_repeat_prediction":return {"ok":false,"message":"The receiver repeats the forecast. That is not independent evidence. Try saying what you actually see."}
+	if action=="memetic_read" and index<2 and not g.observations.has(row.receipts[index]):
+		g.observations.append(row.receipts[index])
+		if not save_case(path):g=before;return {"ok":false,"message":"The previous observation was preserved."}
+		return {"ok":true,"kind":"chapter2Result","id":id,"message":"Independent observation recorded. "+row.readings[index]}
+	var trial=DeadAirChapter.Domain.trial_receipt(row,index,action)
+	if not trial.is_empty():
+		if not DeadAirChapter.Domain.ready(g,row) or g.observations.has(trial) or DeadAirChapter.Domain.completed(g,row):return {"ok":false,"message":"The independent trial is not available."}
+		if row.id=="studio" and index==1 and not g.observations.has("memetic_trial_studio_spoken"):return {"ok":false,"message":"Speak a different phrase at the microphone first."}
+		g.observations.append(trial)
+		if not save_case(path):g=before;return {"ok":false,"message":"The previous trial was preserved."}
+		return {"ok":true,"kind":"chapter2Result","id":id,"message":DeadAirChapter.Domain.trial_message(row,index,action)}
+	if action!="memetic_commit" or index!=2 or not DeadAirChapter.Domain.ready(g,row) or not DeadAirChapter.Domain.trial_complete(g,row) or g.observations.has(row.receipts[2]):
+		return {"ok":false,"message":"Both original observations must be recorded."}
+	g.observations.append(row.receipts[2])
+	if not save_case(path):g=before;return {"ok":false,"message":"The relation was not committed; previous state preserved."}
+	var pages=[ordinary_page("FIELD WITNESS","",row.settled),ordinary_page(row.speaker,row.role,row.dialogue,{"expression":"excited" if row.role=="vale" else "concern","vitalityBeat":"curiosity" if row.role=="vale" else "concern"})]
+	return {"ok":true,"kind":"dialogue","pages":pages,"message":row.settled}
+
+func relay06_action(id:String,action:String,path:String)->Dictionary:
+	var before=g.duplicate(true);var old_message=last_message;var r=g.deadAirChapter.relay
+	var text="";var pages=[];var manifestation=""
+	match action:
+		"relay_accept":
+			r.phase="accepted";pages=relay_opening()
+		"relay_consent":
+			r.consent=true;r.phase="collecting";pages=[ordinary_page("LENA ORTIZ","lena","They asked me not to photograph their houses. We can record how the warning works without recording who lives there."),ordinary_page("RHEA","rhea","Then the houses stay out of the file. Show us where the water reached.")]
+		"relay_record":
+			r.records.append(id.trim_prefix(Relay06.PREFIX));text="Independent observation recorded."
+		"relay_inevitable":return {"ok":false,"message":"The historical marks show that people changed their behavior after the warning. It is not a command."}
+		"relay_fault":return {"ok":false,"message":"The gauge only records the present. The separate historical warnings still agree."}
+		"relay_conditional":
+			r.phase="verified";pages=[ordinary_page("LENA ORTIZ","lena","The call told my neighbor to move his goats. The water never reached them. A warning isn't a verdict."),ordinary_page("VALE / COMMS","vale","Conditional. That would explain the disagreement in the records. Follow the stone, not the old receiver.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization"})]
+		"relay_battle":
+			if not begin_battle(Morrow.ID,"morrowcall","Relay 06 / Resonant Interior",false,17):return {"ok":false,"message":"Recover your partners before entering."}
+		"relay_rest":recover();text="Partners recovered."
+		"relay_preserve":
+			r.route="preserve";text="The receiver meter settles. A monitored upper warning is ready; the lower crossing remains available. No household voice was recorded."
+		"relay_quiet":
+			r.route="quiet";text="The cabinet falls quiet and stone folds across the upper passage. A separate lower-crossing advisory stands ready."
+		"relay_finish":
+			if r.delivered:return {"ok":false,"message":"Already filed."}
+			r.delivered=true;r.phase="closed"
+			var warning="Lena has the monitored upper warning. The lower crossing is still open. Nobody's testimony leaves this file." if r.route=="preserve" else "Lena has the lower-crossing advisory. No one is being sent through the disconnected relay. Nobody's testimony leaves this file."
+			var witness="The bell worked. No voices, just one measured warning. I'll make sure someone's here to check the gauge." if r.route=="preserve" else "I've told the households to use the lower crossing. It feels strange, hearing the gorge quiet. But quiet isn't the same thing as being left alone."
+			var relation="The same kind of mistaken destination as Maren's credential" if g.ordinaryHours.phase=="closed" else "It’s another address where two independent sources disagree, just like the old parcel at Alder Basin"
+			pages=[ordinary_page("MERCER / COMMS","officer",warning),ordinary_page("LENA / COMMS","lena",witness),ordinary_page("VALE / COMMS","vale","Oh! The address on that recorder is the Interstice. "+relation+", but it's predicting an event there now. And the date is tomorrow. Mercer, there are living specimens in those cells. We have to treat it as a warning, not a route.",{"leitmotif_cue":"rv_hypothesis","vitalityBeat":"realization","expression":"concern"}),ordinary_page("RHEA","rhea","Then we go back with the warning and not the prediction. June has already spent too long being told where she was supposed to be. No one follows that address just because a receiver said so.")]
+		"relay_return":
+			visit("operations");g.x=11;g.y=7;g.dir="up";text="Returned safely. Warning and original testimony preserved."
+			var event=Interference.by_id("INT-13")
+			if not event.is_empty() and Interference.gate(g,event) and g.interference.pending.is_empty() and not g.interference.committed.has(event.id):
+				var committed=Interference.commit(g.interference,event)
+				if not committed.is_empty():g.interference=committed;manifestation=event.id
+		_:return {"ok":false,"message":"Unsupported response."}
+	if not save_case(path):g=before;last_message=old_message;return {"ok":false,"message":"The previous record is intact."}
+	if action=="relay_battle":return {"ok":true,"kind":"battle"}
+	if not pages.is_empty():return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+	note(text);return {"ok":true,"kind":"chapter2Result","id":id,"message":text,"manifestation":manifestation}
+
+
+func next_chapter_available(which:String)->bool:
+	if g.battle!=null or direct_exposure_active() or not EpisodeConclusion.ready(self):return false
+	match which:
+		"ordinary":return g.map=="operations" and g.ordinaryHours.phase=="idle"
+		"alder":return g.map in ["reception","operations"] and g.ordinaryHours.phase=="closed" and g.alderBasin.phase=="idle"
+		"dead_air":return g.map in ["alder_town","operations"] and g.alderBasin.phase=="closed" and g.deadAirChapter.phase=="idle"
+		"relay":return g.map in ["broadcast_station","operations"] and g.deadAirChapter.phase=="closed" and g.deadAirChapter.relay.phase=="idle"
+	return false
+func ordinary_opening()->Array:
+	var pages=[
+		ordinary_page("JUNE","june","I thought the moment I got back through that door I could stop being a case. I still keep checking the clock. I want breakfast, not another expedition.",{"music_cue":"leitmotif_june","expression":"concern","manifestationBeat":"exhausted"}),
+		ordinary_page("RHEA","rhea","Then breakfast. No more statements today. I'll see you when you're ready.",{"expression":"relieved"}),
+		ordinary_page("MERCER","officer","Personnel called. An employee signed in and found a wall where her office should be. Her badge was accepted. She's waiting at Reception. No one is to try that door again.",{"manifestationBeat":"command"}),
+		ordinary_page("VALE","vale","Oh! The reader accepted the badge even though the room isn't there? We can test an actual relationship instead of just measuring the damage! A door, a credential, an address—",{"music_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"delight"}),
+		ordinary_page("VALE","vale","Sorry, June. First find the employee. We need to know she has a way home before we touch anything. Bring me the signed transfer, floor plan and access log.",{"expression":"concern","vitalityBeat":"concern"}),
+		ordinary_page("JUNE","june","Thank you. And tell her she hasn't done anything wrong.",{"expression":"relieved"})
+	]
+	if g.observations.has(CRISIS_COMPARISON_ID):
+		pages.insert(3,ordinary_page("VALE","vale","Remember the three banks? Same circuit, different outcomes. We need the same kind of comparison here, before we change a single reading.",{"vitalityBeat":"speculation","expression":"focused"}))
+	return pages
+# Both accepted-assignment travel and direct chapter continuation use the same
+# first-arrival performances. Returning later does not replay an introduction.
+func alder_opening()->Array:
+	return [
+		ordinary_page("RHEA","rhea","June asked me to tell you she's having breakfast. In a normal room. I think that's the nicest report I've ever received.",{"expression":"relieved","leitmotif_cue":"leitmotif_june"}),
+		ordinary_page("RHEA","rhea","Look across the square. That was someone's house. There isn't a house there now, but people are being sent to the old address.",{"expression":"concern"}),
+		ordinary_page("THEO BELL","theo","I'm Theo. The council has two delivery maps with the same address in different places. A crew's waiting to be told which one to trust. Elsie Hudson has been living here quite happily until this started."),
+		ordinary_page("VALE / COMMS","vale","One address, two measurable positions! Not a second badge reader. That's important. Please ask Theo for the originals before anyone moves a marker.",{"leitmotif_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"speculation"}),
+		ordinary_page("RHEA","rhea","Let's start at the post office. This is her home, not a missing building we get to put back.")
+	]
+func dead_air_arrival()->Array:
+	return [
+		ordinary_page("RHEA","rhea","Elsie got her mail today. That was one thing we could put right. Here we've got a repair that hasn't happened yet. I don't want to give anyone a reason to go up that ridge.",{"expression":"concern","manifestationBeat":"worried"}),
+		ordinary_page("VALE / COMMS","vale","The date on your return slip and the date on Lena's receiver both point forward. If one is a warning and the other a prediction, that's an enormous distinction. We'll find out which, not assume.",{"leitmotif_cue":"rv_hypothesis","expression":"focused","vitalityBeat":"speculation"}),
+		ordinary_page("LENA ORTIZ","lena","You made it. Before you turn anything on, listen to the original with me.")
+	]
+func relay_opening()->Array:
+	return [
+		ordinary_page("LENA ORTIZ","lena","When the receiver went quiet, somebody called me from down the hill. They used that warning to get away from the water. We can't just tell them the old service is gone."),
+		ordinary_page("RHEA","rhea","We stopped one thing without asking what people depended on it for. That's on us. Let's go and hear them out.",{"expression":"concern","vitalityBeat":"resolve"}),
+		ordinary_page("MERCER / COMMS","officer","Do not take away a warning unless you can offer something better. If the new one needs a person to be hurt to prove it works, it isn't better.",{"leitmotif_cue":"leitmotif_mercer","pose":"safety"})
+	]
+func start_next_chapter(which:String,path=SAVE_PATH)->Dictionary:
+	if not next_chapter_available(which):return {"ok":false,"message":"This chapter is already underway or not yet available."}
+	var before=g.duplicate(true);var pages=[]
+	match which:
+		"ordinary":g.ordinaryHours.phase="collecting";pages=ordinary_opening()
+		"alder":
+			g.alderBasin.phase="investigating";visit("alder_square");g.x=3;g.y=11;g.dir="right"
+			pages=alder_opening()
+		"dead_air":
+			g.deadAirChapter.phase="collecting";visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
+			pages=DeadAirChapter.content().opening.duplicate(true);pages.append_array(dead_air_arrival())
+		"relay":
+			g.deadAirChapter.relay.phase="accepted";visit("broadcast_ridge");g.x=3;g.y=17;g.dir="right"
+			pages=relay_opening()
+	if not save_case(path):g=before;return {"ok":false,"message":"Record not saved; previous progress preserved."}
+	return {"ok":true,"kind":"dialogue","pages":pages,"message":str(pages[-1].text)}
+{
+  "AWE-010": {
+    "visual": "ink",
+    "behavior": "Scribbit noses along a streak of old road paint. Wherever it lifts its head, the paint briefly becomes a drawn outline instead of a physical mark.",
+    "reading": "The pigment is not being consumed. The creature moves the relationship between a marking and its surface.",
+    "prep": "observe",
+    "hint": "The first encounter has a traced outline. Reconcile or weaken it; Material anchor stabilizes it."
+  },
+  "AWE-013": {
+    "visual": "roots",
+    "behavior": "Sporelet bends toward a patch of wet roots. A line of tiny caps lights in sequence even though the creature never touches the far end.",
+    "reading": "The pulse follows the connected roots rather than the nearest object. Mark the network before approaching.",
+    "prep": "scan",
+    "hint": "Mapped roots cannot reconstruct. A Material anchor establishes a stable relationship."
+  },
+  "AWE-037": {
+    "visual": "signal",
+    "behavior": "Staticub's crest twitches when the receiver down the road clicks. Its shadow skips a fraction of a second behind its body.",
+    "reading": "Interference follows the buried receiver’s carrier. The actual signal is still active; a reading alone cannot suppress it.",
+    "prep": "observe",
+    "hint": "Carrier timing recorded. Disrupt, then use an Isolation anchor before the signal returns."
+  },
+  "AWE-028": {
+    "visual": "shade",
+    "behavior": "The little canine backs away from your light, then watches your partner. Its shadow leans forward while its body remains planted.",
+    "reading": "Moving closer does not calm Wispup. Staying quiet and allowing a clear retreat gives it time to settle.",
+    "prep": "guard",
+    "hint": "Approach calmly. Guard if it loses trust. A Standard anchor works while calm."
+  },
+  "AWE-061": {
+    "visual": "ring",
+    "behavior": "The telephone rings in two short bursts, pauses, then rings in the same pattern after your footsteps stop.",
+    "reading": "Ringring repeats the expectation of an answer; the pattern itself is not a caller.",
+    "prep": "none",
+    "hint": "Observe, then repeat the procedure to answer the cadence. Material anchor."
+  },
+  "AWE-022": {
+    "visual": "aperture",
+    "behavior": "Knocket traces the outline of a missing doorway. The frame becomes solid when you stay still and frays again when you move.",
+    "reading": "A continuous observation stabilizes the aperture. Record the frame before stepping nearer.",
+    "prep": "observe",
+    "hint": "Observation stabilizes the doorway. Dimensional anchor; observe again if it shifts."
+  },
+  "AWE-125": {
+    "visual": "void",
+    "behavior": "The absence follows the edge of an empty chair. Dust cannot settle inside its silhouette; the space seems to make room for your partner.",
+    "reading": "It retreats from force, not from presence. Leave an unoccupied place beside it rather than trying to fill it.",
+    "prep": "guard",
+    "hint": "Guard and Reconcile without attacking, then use a Dimensional anchor."
+  },
+  "AWE-038": {
+    "visual": "signal",
+    "behavior": "Interferret runs its whiskers through gaps between radio bursts. Its tail emerges a moment late, as though it is receiving itself.",
+    "reading": "The distortion is layered over a second carrier. Observe the timing, then use suppression to interrupt the current signal.",
+    "prep": "none",
+    "hint": "Actual suppression remains mandatory before containment."
+  },
+  "AWE-014": {
+    "visual": "roots",
+    "behavior": "Mycelisk folds around a mossy stone, and a chain of miniature spore lights responds to its breathing.",
+    "reading": "The network carries each response through the ground. A field scan can map the linked environment before confrontation.",
+    "prep": "scan",
+    "hint": "The first encounter begins with environmental scan evidence."
+  },
+  "AWE-062": {
+    "visual": "ring",
+    "behavior": "Dialgeist turns its dial without a hand. The same digit clicks three times, yet the mechanism never reaches its stop.",
+    "reading": "It retains an unfinished attempt to call rather than a specific voice. Recursion must be demonstrated under controlled conditions.",
+    "prep": "none",
+    "hint": "The repeated procedure must still occur during an encounter."
+  },
+  "AWE-023": {
+    "visual": "aperture",
+    "behavior": "Latchling tests two door edges that do not share a wall. Its hinge stiffens when the two outlines agree.",
+    "reading": "Observation establishes which aperture belongs to the present arrangement.",
+    "prep": "observe",
+    "hint": "The first encounter begins with a documented observation."
+  },
+  "AWE-063": {
+    "visual": "signal",
+    "behavior": "Channelit's aerial oscillates between the unplugged receiver and a reflection in the glass.",
+    "reading": "The broadcast is an active carrier, not a recording on ordinary hardware. It can only be halted by actual suppression.",
+    "prep": "none",
+    "hint": "Study the signal now; disrupt it during containment."
+  },
+  "AWE-039": {
+    "visual": "signal",
+    "behavior": "Broadcastor's outline breaks into horizontal bands whenever the relay's control light turns red.",
+    "reading": "The relay and Broadcastor are responding to the same signal. A live suppression procedure is still needed to sever its influence.",
+    "prep": "none",
+    "hint": "No field reading bypasses its active transmitter."
+  },
+  "AWE-015": {
+    "visual": "roots",
+    "behavior": "Mycelord's larger body sways while distant roots draw a repeating, smaller version of the same motion.",
+    "reading": "The branches are synchronized across unequal distances. Map the environment, not just the visible creature.",
+    "prep": "scan",
+    "hint": "The first encounter begins with the connected terrain already scanned."
+  },
+  "AWE-029": {
+    "visual": "shade",
+    "behavior": "Gloamhound circles a dark reflection without touching the water. When your partner stays back, it relaxes its posture.",
+    "reading": "A protected distance is sufficient to distinguish alarm from aggression.",
+    "prep": "guard",
+    "hint": "Calm approach establishes one defensive window."
+  },
+  "AWE-030": {
+    "visual": "shade",
+    "behavior": "Noctivane watches a long shadow that bends against the direction of the light.",
+    "reading": "The shadow preserves its fear after the immediate stimulus has passed. Leave an unobstructed path and wait.",
+    "prep": "guard",
+    "hint": "The first encounter begins with a defensive preparation."
+  },
+  "AWE-024": {
+    "visual": "aperture",
+    "behavior": "Portallax rotates an inner edge without moving its outer frame. On the far edge the two directions briefly line up.",
+    "reading": "The passage is a relationship between boundaries, not a hole in an ordinary wall. Observe it without changing position.",
+    "prep": "observe",
+    "hint": "A documented boundary observation carries into the first encounter."
+  },
+  "AWE-011": {
+    "visual": "ink",
+    "behavior": "Inkling draws a thin contour around a shelf shadow, then it folds the contour in on itself.",
+    "reading": "The drawing retains its own boundary rather than the shape it originally described.",
+    "prep": "none",
+    "hint": "Attenuation is still necessary for containment; observation increases research."
+  },
+  "AWE-012": {
+    "visual": "ink",
+    "behavior": "Palimorph's edges erase themselves and reappear in a different order. Old lines remain under the new surface.",
+    "reading": "Its earlier shapes are retained, not destroyed. The phenomenon is a changing layered boundary.",
+    "prep": "none",
+    "hint": "Record the change; battle attenuation still governs containment."
+  },
+  "AWE-109": {
+    "visual": "orbit",
+    "behavior": "Glimph appears slightly to the left whenever your partner turns away from the plinth. The light remains in the previous position.",
+    "reading": "Indirect observation changes where the phenomenon is expressed, but not whether it exists.",
+    "prep": "none",
+    "hint": "The field reading establishes its identity, not an automatic binding."
+  },
+  "AWE-110": {
+    "visual": "orbit",
+    "behavior": "Phantaxis leaves several short afterimages around an otherwise motionless centre.",
+    "reading": "The apparent motion belongs to the observation angle, not the entity's physical location.",
+    "prep": "none",
+    "hint": "Research the discrepancy before engaging. Attenuation remains a separate procedure."
+  },
+  "AWE-016": {
+    "visual": "future",
+    "behavior": "Flickit tests a vanished trail of light. The wingtip highlights arrive a moment before its wings move.",
+    "reading": "The tiny future image repeats before the moth moves. Map the advance trace, then match its pulse.",
+    "prep": "scan",
+    "hint": "Scan Field reveals the future trace. Reconcile repeats the correct pulse; use a Standard anchor."
+  },
+  "AWE-085": {
+    "visual": "lantern",
+    "behavior": "Lanternit holds its glowing tail against an uninterrupted wall. A thin seam appears where there was no doorway.",
+    "reading": "It reveals a possible passage without forcing it. Hold your ground and let the opening settle.",
+    "prep": "observe",
+    "hint": "Observe the aperture and Guard while it stabilizes; use a Standard anchor."
+  },
+  "AWE-093": {
+    "visual": "shadowbite",
+    "behavior": "Vantling follows the edge of your shadow, swallowing a dark sliver. The missing silhouette returns a few steps later.",
+    "reading": "It consumes the absence of reflected light, not the material object. Map the boundary and offer stillness.",
+    "prep": "scan",
+    "hint": "Scan Field maps the shadow boundary. Guard without attacking; use a Standard anchor."
+  },
+  "AWE-101": {
+    "visual": "aperture",
+    "behavior": "A small door-shaped organism pivots toward the destination you think about, not your movement.",
+    "reading": "Its aperture is a response to your intention; an image is not a route. Establish the intended address and anchor its origin.",
+    "prep": "none",
+    "hint": "Approach in person for a direct ritual. Do not use a partner battle."
+  },
+  "AWE-102": {
+    "visual": "aperture",
+    "behavior": "The mature entity keeps two destinations suspended within a single aperture.",
+    "reading": "Separate the origin from both possible destinations.",
+    "prep": "observe",
+    "hint": "Document the two independent viewpoints."
+  },
+  "AWE-083": {
+    "visual": "inverse_flame",
+    "behavior": "The wax-coated creature emits a flame that casts no light. Nearby reflections draw toward it while the surrounding surface dims.",
+    "reading": "It gathers reflected light without burning the material. A mapped boundary responds to a steady pulse and then suppression.",
+    "prep": "scan",
+    "hint": "Scan Field, Reconcile, then Disrupt its draw. Use an Isolation anchor."
+  },
+  "AWE-084": {
+    "visual": "inverse_flame",
+    "behavior": "The tall hollow creature moves along the edge of the remaining lamplight. Its black flame absorbs the reflections of each step.",
+    "reading": "The mature form sustains its negative flame using reflected light. Remain guarded, align the rhythm, and interrupt the draw.",
+    "prep": "scan",
+    "hint": "Guard, Reconcile, then Disrupt after Scan Field. Use an Isolation anchor."
+  },
+  "AWE-031": {
+    "visual": "orbit",
+    "behavior": "Small stones rise from the wet floor, circle the creature, then drop without a sound.",
+    "reading": "The stones fall toward Pebblift instead of the floor. Its field is stable if a partner remains braced.",
+    "prep": "scan",
+    "hint": "Scan Field, then Guard. Use a Standard anchor."
+  },
+  "AWE-043": {
+    "visual": "future",
+    "behavior": "A trail of pale pawprints appears seconds before a small creature steps over them.",
+    "reading": "The impressions are predictive rather than tracks. Watch its approach, then defend rather than attack.",
+    "prep": "observe",
+    "hint": "Observe, then Guard. Use a Standard anchor."
+  },
+  "AWE-049": {
+    "visual": "ring",
+    "behavior": "A translucent echo follows the creature, briefly moving before the living body.",
+    "reading": "Repeating a stable signal gives both images the same timing. A new signal breaks the cycle.",
+    "prep": "observe",
+    "hint": "Observe, then repeat Reconcile twice. Use a Standard anchor."
+  },
+  "AWE-055": {
+    "visual": "aperture",
+    "behavior": "Misfit’s plates alternate between hard mineral and flexible tissue without changing their outline.",
+    "reading": "When both properties are identified, a stable resonance followed by suppression prevents the next revision.",
+    "prep": "scan",
+    "hint": "Scan Field, Reconcile, then Disrupt. Use a Standard anchor."
+  },
+  "AWE-019": {
+    "visual": "silence",
+    "behavior": "Leaves stir but their rustle stops at a narrow boundary. Hushkit points its ears toward the missing sound.",
+    "reading": "The quiet begins at the edge of a removable carrier, not at the creature. A brief interruption lets its ears relax.",
+    "prep": "scan",
+    "hint": "Scan Field to find the silent boundary, then Disrupt the incoming carrier. Standard anchor."
+  },
+  "AWE-034": {
+    "visual": "dream_bloom",
+    "behavior": "A drift of luminous pollen traces a different rhythm from the surrounding wind. The closed bud turns toward you without opening.",
+    "reading": "The pollen follows the dream’s rhythm; it changes when you try to impose a pattern. Let the creature retain its own tempo.",
+    "prep": "observe",
+    "hint": "Observe the closed bud, Reconcile the dream rhythm, then Guard instead of forcing it to open. Standard anchor."
+  },
+  "AWE-081": {
+    "visual": "signal",
+    "behavior": "Echolet repeats a fading conversational rhythm and then stops, as if waiting for a reply.",
+    "reading": "The same note persists from a disconnected source; the creature responds to an independent reference.",
+    "prep": "observe",
+    "hint": "Use a stable partner response and avoid reinforcing the repeated signal.",
+    "regional_behavior": "echo",
+    "regional_tactics_hint": "False Signal copies your last technique. Choose a different move to avoid suppression.",
+    "regional_readings": {
+      "broadcast_ridge": "A short phrase returns from the ridge although the receiver is quiet. It waits for a different reply rather than continuing the original conversation.",
+      "relay_approach": "Its call follows the approach marker, even after the creature steps away. A second independent note makes it stop and listen.",
+      "relay_woods": "One trunk repeats the end of the call a beat later, although no speaker is there. Echolet waits for a different response.",
+      "relay_archive": "The archived phrase repeats even when the source folio is closed. A new response breaks the repetition.",
+      "relay_assembly": "The distant applause stops, but Echolet retains a single final syllable. It is responding to a conversation, not the collective audience."
+    }
+  },
+  "AWE-082": {
+    "visual": "signal",
+    "behavior": "Two different phases of its voice overlap. Refrain waits for a stable reply.",
+    "reading": "The second echo arrives before the first is complete; a steady reference changes its response.",
+    "prep": "observe",
+    "hint": "Disrupt repeated signal and attend to delayed attacks."
+  },
+  "AWE-099": {
+    "visual": "signal",
+    "behavior": "Antennit follows a soft voice, its membranes folding whenever the transmitter grows louder.",
+    "reading": "Two distinct signals pass through the same body; only the quieter one emerges intact.",
+    "prep": "observe",
+    "hint": "Watch the response to a new signal. Its marks make subsequent pulses more dangerous.",
+    "regional_behavior": "receiver",
+    "regional_tactics_hint": "Mimetic Pulse marks you; Borrowed Syllable exploits the mark.",
+    "regional_readings": {
+      "broadcast_ridge": "Antennit turns toward the independent receiver; two unequal signals arrive through the same membrane, and only the quieter one emerges.",
+      "relay_archive": "The archive holds two different recordings at once. Antennit folds away the louder copy without erasing the other."
+    }
+  },
+  "AWE-100": {
+    "visual": "signal",
+    "behavior": "Relaygon pauses beside a disused receiver and alternates between separate vibrations. Its membranes open like a fan.",
+    "reading": "Independent return signals separate rather than blend, as if the creature can reject an unwanted copy.",
+    "prep": "observe",
+    "hint": "Wait for the membranes to relax. Its shelter can prolong the fight.",
+    "regional_behavior": "receiver",
+    "regional_tactics_hint": "Dissonant Resolution clears boosts. Do not rely on stacked stat increases.",
+    "regional_readings": {
+      "broadcast_ridge": "The receiver returns two separate vibrations. Relaygon keeps both independent signals apart without combining them.",
+      "relay_assembly": "The collective response divides into distinct voices as Relaygon opens its membranes. The creature rejects the copied chorus, not the original recording."
+    }
+  },
+  "AWE-067": {
+    "visual": "signal",
+    "behavior": "Umbrellit hesitates beneath a porch. Rain collects above its shell, never striking the dry path.",
+    "reading": "The pocket of weather follows the canopy rather than the sky.",
+    "prep": "observe",
+    "hint": "Read the sheltered pocket; approach without crossing the wet edge.",
+    "regional_behavior": "shelter",
+    "regional_tactics_hint": "Rain Pocket raises shelter. Suppression prevents that ward.",
+    "regional_readings": {
+      "alder_trail": "Along the trail, the rain bends beneath the canopy even when the nearby grass stays dry. The shelter travels with the creature.",
+      "alder_habitat": "Beneath the orchard boughs, rain falls on only one side of its shell. The weather belongs to the shelter, not this orchard."
+    }
+  },
+  "AWE-068": {
+    "visual": "signal",
+    "behavior": "Rainward steps along the orchard border. Its suspended rain falls inward against the wind.",
+    "reading": "The canopy retains weather from another place, not simply another time.",
+    "prep": "observe",
+    "hint": "Observe the two different directions of rain; then establish a stable relation.",
+    "regional_behavior": "shelter",
+    "regional_tactics_hint": "Locking weather anchors your partner. Interrupt the shelter.",
+    "regional_readings": {
+      "alder_trail": "The trail marker remains dry outside Rainward’s canopy even while water accumulates within it. The line is a movable threshold.",
+      "alder_habitat": "The old orchard is wet in every direction but one. Beneath Rainward’s canopy, the rain returns to the surface that released it."
+    }
+  },
+  "AWE-069": {
+    "visual": "shade",
+    "behavior": "Keyling touches its tail to a fence. The latch turns without a physical key, then the creature withdraws.",
+    "reading": "The lock is responding to permission, not the shape of an object.",
+    "prep": "observe",
+    "hint": "Give it room. Observe the latch before approaching.",
+    "regional_behavior": "latch",
+    "regional_tactics_hint": "Permission Cut breaks Guard. Vary your next move.",
+    "regional_readings": {
+      "alder_trail": "The old survey marker is not a lock, yet Keyling turns toward the side where access would be refused. It is testing a permission, not a key.",
+      "alder_habitat": "At the orchard edge, Keyling traces an opening in a fence without entering the opening itself. The latch responds to consent."
+    }
+  },
+  "AWE-070": {
+    "visual": "shade",
+    "behavior": "Locksmith listens beside an old property line; a gate opens toward a place that is not visible.",
+    "reading": "The gate responds only to a relation with the address, not ownership.",
+    "prep": "observe",
+    "hint": "Observe the interlocking patterns; use a Dimensional or Material anchor.",
+    "regional_behavior": "latch",
+    "regional_tactics_hint": "Lock the Relation anchors; Permission Cut breaks Guard.",
+    "regional_readings": {
+      "alder_trail": "A gate-shaped gap appears alongside the marked trail, but the original marker does not move. Locksmith is revising permission, not distance.",
+      "alder_habitat": "The orchard boundary opens toward an unseen room and closes again. Locksmith does not cross; the opening itself is the creature’s test."
+    }
+  },
+  "AWE-089": {
+    "visual": "signal",
+    "behavior": "Pagelet unfolds a blank membrane. Three remembered figures move across it, then one vanishes as it turns toward you.",
+    "reading": "The memory changes with the orientation of the membrane; the original recording remains intact.",
+    "prep": "observe",
+    "hint": "Look at the sheet from an independent position before approaching.",
+    "regional_behavior": "sideways",
+    "regional_tactics_hint": "Caption Trace marks you. Its next stroke exploits that mark.",
+    "regional_readings": {
+      "broadcast_ridge": "The paper likeness on the ridge changes when the membrane turns; the relay programme record beside it remains unaltered.",
+      "relay_approach": "Pagelet opens like a page against the wrong approach marker. Its illustration changes, but the marker’s original inscription stays intact.",
+      "relay_woods": "Three figures move over the white membrane, then the forest takes one from the image without moving any tree. There is an independent original.",
+      "relay_archive": "The illustrated surface loses a figure as it passes the archive rack; the retained recording does not lose the same figure."
+    }
+  },
+  "AWE-090": {
+    "visual": "silence",
+    "behavior": "Redactor hangs open like a recording booth. It removes syllables from its own call, leaving an audible gap.",
+    "reading": "Missing syllables remain on a disconnected recording. A separate copy resists the editorial effect.",
+    "prep": "observe",
+    "hint": "Preserve the omitted sound instead of repeating the edited version.",
+    "regional_behavior": "retreat",
+    "regional_tactics_hint": "After Caption Trace, Delete the Caption exploits the mark.",
+    "regional_readings": {
+      "relay_woods": "The repeated voice drops a syllable while crossing the woods. The original call retains it; the edit is local to Redactor.",
+      "relay_archive": "The archived reel contains the missing syllable that Redactor removes from audible space. The two copies are not interchangeable.",
+      "relay_assembly": "A collective voice loses its last response while Redactor turns. An independent copy still contains it, and the silence does not erase the witness."
+    }
+  },
+  "AWE-130": {
+    "visual": "orbit",
+    "behavior": "The cupped organs open in succession. Applause rings out from empty benches, then the creature waits in silence.",
+    "reading": "The response precedes its audience. Silence interrupts the feedback cycle, but does not silence the original witnesses.",
+    "prep": "observe",
+    "hint": "Let the response pass without supplying another one.",
+    "regional_behavior": "audience",
+    "regional_tactics_hint": "Standing Ovation lands late. Prepare for the announced impact.",
+    "regional_readings": {
+      "relay_assembly": "The benches are empty, yet the applause precedes the visible performance. The final clap waits for another response that never arrives."
+    }
+  },
+  "AWE-091": {
+    "visual": "orbit",
+    "behavior": "A small burl walks around the survey stake without turning its head. A notch on its outer grain reappears on the concave inner face. Neither surface crosses the edge.",
+    "reading": "The same wood grain is continuous on interior and exterior. The knot changes its own orientation, not the stake or your position.",
+    "prep": "observe",
+    "hint": "Stand still to compare the interior mark with the exterior. Its orbit settles after an independent observation.",
+    "regional_behavior": "orbit",
+    "regional_tactics_hint": "Inside Out reverses reductions. Favor direct pressure.",
+    "regional_readings": {
+      "alder_trail": "Knurl circles the survey post without crossing the measured line. A notch remains visible on its concave side when the outer face turns away.",
+      "alder_habitat": "The orchard bark pattern passes continuously through the curled interior. This is a single surface, not a shell over a second body."
+    }
+  },
+  "AWE-092": {
+    "visual": "orbit",
+    "behavior": "Möbiform loops slowly around a weathered post. Through its open center you can see the post, and a moment later the side that should be hidden by itself. Its feet never cross the old boundary.",
+    "reading": "The opening has one continuous surface; both observations describe the same body. A stable witness does not have to choose between them.",
+    "prep": "observe",
+    "hint": "Watch its orbit before approaching. An ordinary battle and containment remain possible; no mandatory evidence gate.",
+    "regional_behavior": "orbit",
+    "regional_tactics_hint": "No Outside reverses boosts. Do not fortify blindly.",
+    "regional_readings": {
+      "alder_habitat": "Through Möbiform’s opening, the back of the orchard stake becomes visible without the creature or stake turning. Stable observations can disagree without excluding one another."
+    }
+  }
+}
+      ECFG      application/config/name          AWEntities: IRREGULAR      application/config/version         0.195.0-alpha      application/run/main_scene          res://scenes/Main.tscn     application/config/features(   "         4.8    GL Compatibility       application/config/icon          res://assets/title.png  "   display/window/size/viewport_width      �  #   display/window/size/viewport_height      @  )   display/window/size/window_width_override         *   display/window/size/window_height_override            display/window/stretch/mode         canvas_items9   rendering/textures/canvas_textures/default_texture_filter          #   rendering/renderer/rendering_method         gl_compatibility*   rendering/renderer/rendering_method.mobile         gl_compatibility2   rendering/environment/defaults/default_clear_color      �Ga=
+ף=���=  �?extends RefCounted
+# Authored field encounters. This module only describes the consequence of
+# canonical, already committed observations and battle state. State owns writes.
+const SITES={
+ "clearing:habitat-AWE-034":"AWE-034",
+ "dark_street:habitat-AWE-034":"AWE-034",
+ "service:habitat-AWE-019":"AWE-019",
+ "listening_gorge:habitat-AWE-019":"AWE-019",
+ "reservoir:habitat-AWE-031":"AWE-031",
+ "listening_gorge:habitat-AWE-043":"AWE-043",
+ "astral_archive:habitat-AWE-049":"AWE-049",
+ "dark_signal_house:habitat-AWE-055":"AWE-055",
+ "road:wild10":"AWE-010",
+ "road:habitat-AWE-010":"AWE-010",
+ "road:habitat-AWE-013":"AWE-013",
+ "road:habitat-AWE-028":"AWE-028",
+ "clearing:habitat-AWE-013":"AWE-013",
+ "clearing:habitat-AWE-037":"AWE-037",
+ "dark_street:habitat-AWE-028":"AWE-028",
+ "clearing:habitat-AWE-014":"AWE-014",
+ "astral:habitat-AWE-109":"AWE-109",
+ "astral:habitat-AWE-016":"AWE-016",
+ "dark_street:habitat-AWE-085":"AWE-085",
+ "dark_street:habitat-AWE-093":"AWE-093",
+ "dark_street:habitat-AWE-083":"AWE-083",
+ "dark_underpass:habitat-AWE-083":"AWE-083",
+ "dark_underpass:habitat-AWE-084":"AWE-084",
+ "dark_underpass:habitat-AWE-085":"AWE-085",
+ "dark_underpass:habitat-AWE-093":"AWE-093",
+ "road:wild13":"AWE-013",
+ "road:wild37":"AWE-037",
+ "road:wild28":"AWE-028",
+ "motel:wild61":"AWE-061",
+ "hall:wild22":"AWE-022",
+ "thirteen:wild125":"AWE-125",
+ "office:habitat-AWE-125":"AWE-125",
+ "service:habitat-AWE-022":"AWE-022"
+}
+static func revised(b:Dictionary)->bool:
+ return int(b.get("field_rules",1))==2 and b.has("field_site")
+static func id(b:Dictionary)->String:
+ var site=str(b.get("field_site",""))
+ if site not in ["road:wild10","road:wild13","road:wild37","road:wild28"] and not revised(b):return ""
+ return str(SITES.get(site,"")) if b.get("kind","")=="wild" and not b.get("trainer",false) and SITES.get(site,"") == b.enemy.id else ""
+static func valid(b:Dictionary,map_id:String)->bool:
+ if not b.has("field_site"):return not b.has("field_rules") # legacy encounter
+ if b.has("field_rules") and (not (b.field_rules is int or b.field_rules is float) or b.field_rules!=2):return false
+ return b.field_site is String and not id(b).is_empty() and b.field_site.begins_with(map_id+":")
+# All containment presentation and actual readiness share these same conditions.
+# A suggestion is not a forced sequence; players can establish facts in any legal order.
+const REQUIREMENTS={
+ "AWE-019":[["scan","Scan Field to trace the quiet boundary."],["suppress","Disrupt the carrier."]],
+ "AWE-034":[["observe","Observe the dream rhythm."],["sync","Reconcile with its rhythm."],["guard","Guard without attacking."]],
+ "AWE-031":[["scan","Scan Field to measure the gravity shift."],["guard","Guard against the gravity shift."]],
+ "AWE-043":[["observe","Observe the advance footprints."],["guard","Guard through the predicted approach."]],
+ "AWE-049":[["observe","Observe the echo."],["repeat","Reconcile twice to repeat the instant."]],
+ "AWE-055":[["scan","Scan Field to establish its properties."],["sync","Reconcile the changing plates."],["suppress","Disrupt the changing plates."]],
+ "AWE-083":[["scan","Scan Field to map the inverse flame."],["sync","Reconcile the inverse flame."],["suppress","Disrupt the inverse flame."]],
+ "AWE-084":[["scan","Scan Field to map its mantle."],["guard","Guard through the hollow flame."],["sync","Reconcile its mantle."],["suppress","Disrupt its mantle."]],
+ "AWE-016":[["scan","Scan Field to trace the advance image."],["sync","Reconcile the future signal."]],
+ "AWE-085":[["observe","Observe the tail aperture."],["guard","Guard without forcing a passage."]],
+ "AWE-093":[["scan","Scan Field to trace the bitten shadow."],["guard","Guard without attacking."]],
+ "AWE-109":[["observe","Observe the displaced image."],["scan","Scan Field to compare both positions."]],
+ "AWE-014":[["scan","Scan Field to map the colony."],["suppress","Disrupt the network before it regrows."]],
+ "AWE-010":[["observe","Observe its outline."],["outline","Reconcile or reduce its HP to half."]],
+ "AWE-013":[["scan","Scan Field to map the roots."]],
+ "AWE-037":[["observe","Observe the carrier."],["suppress","Disrupt the carrier before binding."]],
+ "AWE-028":[["guard","Guard and leave space; attacking breaks trust."]],
+ "AWE-061":[["observe","Observe the call."],["repeat","Repeat a procedure to answer its cadence."]],
+ "AWE-022":[["observe","Observe the doorway."]],
+ "AWE-125":[["guard","Guard without attacking."],["sync","Reconcile without forcing contact."]],
+}
+const READY_GUIDANCE={
+ "AWE-019":"Quiet boundary established. Standard anchor.",
+ "AWE-034":"Dream rhythm settled. Standard anchor.",
+ "AWE-031":"Gravity stable. Standard anchor.",
+ "AWE-043":"Predicted approach accepted. Standard anchor.",
+ "AWE-049":"Repeated instant aligned. Standard anchor.",
+ "AWE-055":"Properties stabilized. Standard anchor.",
+ "AWE-083":"Inverse flame isolated. Isolation anchor.",
+ "AWE-084":"Hollow flame stable. Isolation anchor.",
+ "AWE-016":"Future trace aligned. Standard anchor.",
+ "AWE-085":"Safe opening. Standard anchor.",
+ "AWE-093":"Stable shadow edge. Standard anchor.",
+ "AWE-109":"Positions reconciled. Dimensional anchor.",
+ "AWE-014":"Network isolated. Material anchor.",
+ "AWE-010":"Outline stable. Material anchor can bind safely.",
+ "AWE-013":"Roots mapped. Material anchor can bind safely.",
+ "AWE-037":"Carrier damped NOW. Use an Isolation anchor.",
+ "AWE-028":"It trusts your stillness. Standard anchor can bind safely.",
+ "AWE-061":"Call answered. Material anchor can bind safely.",
+ "AWE-022":"Boundary confirmed. Dimensional anchor can bind safely.",
+ "AWE-125":"It accepts your presence. Dimensional anchor can bind safely.",
+}
+static func requirements(b:Dictionary)->Array:
+ var rules=REQUIREMENTS.get(id(b),[])
+ if rules.is_empty():return []
+ var facts={"scan":b.scanned,"observe":b.observed,"sync":b.synced,"guard":b.guard,"repeat":b.repeat,"suppress":int(b.status.suppression)>0,"outline":b.synced or b.enemy.hp*2<=b.enemy.maxHp}
+ var result=[]
+ for rule in rules:result.append({"id":rule[0],"complete":bool(facts[rule[0]]),"instruction":rule[1]})
+ return result
+static func progress(b:Dictionary)->Dictionary:
+ var steps=requirements(b)
+ var count=0;var next=""
+ for step in steps:
+  if step.complete:count+=1
+  elif next.is_empty():next=step.instruction
+ return {"complete":count,"total":steps.size(),"next":next}
+static func ready(b:Dictionary)->bool:
+ var p=progress(b)
+ return p.total>0 and p.complete==p.total
+static func hint(b:Dictionary)->String:
+ var p=progress(b)
+ if p.total==0:return ""
+ if p.complete==p.total:return str(READY_GUIDANCE[id(b)])
+ return "%d/%d prepared · %s"%[p.complete,p.total,p.next]
+static func protocol_label(b:Dictionary,fallback:String)->String:
+ return {"AWE-019":"Acoustic Boundary","AWE-034":"Voluntary Reverie","AWE-031":"Gravitational Field","AWE-043":"Advance Trace","AWE-049":"Recursion","AWE-055":"Property Revision","AWE-083":"Inverse Flame","AWE-084":"Hollow Mantle","AWE-016":"Future Trace","AWE-085":"Passage","AWE-093":"Shadow Boundary","AWE-109":"Indirect Observation","AWE-014":"Isolation","AWE-010":"Outline","AWE-013":"Network","AWE-037":"Suppression","AWE-028":"Appeasement","AWE-061":"Recursion","AWE-022":"Boundary","AWE-125":"Trust"}.get(id(b),fallback)
+static func guaranteed_anchor(b:Dictionary)->String:
+ if not ready(b):return ""
+ return {"AWE-019":"Standard","AWE-034":"Standard","AWE-031":"Standard","AWE-043":"Standard","AWE-049":"Standard","AWE-055":"Standard","AWE-083":"Isolation","AWE-084":"Isolation","AWE-016":"Standard","AWE-085":"Standard","AWE-093":"Standard","AWE-109":"Dimensional","AWE-014":"Material","AWE-010":"Material","AWE-013":"Material","AWE-037":"Isolation","AWE-028":"Standard","AWE-061":"Material","AWE-022":"Dimensional","AWE-125":"Dimensional"}.get(id(b),"")
+static func damage_scale(b:Dictionary,name:String,m:Dictionary)->float:
+ match id(b):
+  "AWE-019":
+   if not b.scanned:return .57
+   if b.last==name and int(b.status.suppression)==0:return .72
+  "AWE-034":
+   if not b.observed:return .55
+   if not b.synced:return .78
+  "AWE-031":
+   if not b.scanned:return .55
+  "AWE-043":
+   if not b.observed:return .65
+  "AWE-049":
+   if not b.repeat:return .52
+  "AWE-055":
+   if b.last==name and int(b.status.suppression)==0:return .48
+   if not b.scanned:return .68
+  "AWE-083","AWE-084":
+   if not b.scanned:return .60
+   if not b.synced and m.get("effect","")!="suppress":return .84
+  "AWE-016":
+   if not b.scanned:return .48
+  "AWE-085":
+   if not b.observed:return .6
+  "AWE-093":
+   if not b.scanned:return .55
+  "AWE-109":
+   if not b.observed or not b.scanned:return .55
+  "AWE-014":
+   if not b.scanned:return .5
+  "AWE-010":
+   if not b.observed:return .35 if b.difficulty!="Narrative" else .6
+  "AWE-013":
+   if not b.scanned:return .5 if b.difficulty!="Narrative" else .75
+  "AWE-037":
+   if b.last==name and int(b.status.suppression)==0 and m.get("effect")!="suppress":return .35 if b.difficulty!="Narrative" else .6
+  "AWE-061":
+   if not b.repeat:return .48 if b.difficulty!="Narrative" else .75
+  "AWE-022":
+   if not b.observed:return .42 if b.difficulty!="Narrative" else .65
+  "AWE-125":
+   if not b.guard:return .72 if b.difficulty!="Narrative" else .9
+ return 1.0
+# Forecast from the previous committed action, never from the current command.
+static func aggressive(b:Dictionary)->bool:
+ return not str(b.last) in ["","Observe","Reconcile","Scan Field","Guard","Soothe"]
+static func plan(b:Dictionary)->Dictionary:
+ if not revised(b):return legacy_plan(b)
+ var phenotype=id(b);var turn=int(b.turn)
+ if phenotype.is_empty():return {}
+ var advanced=b.difficulty in ["Operational","Critical"]
+ var critical=b.difficulty=="Critical"
+ var suppressed=int(b.status.suppression)>0
+ var repeated=critical and b.recent_repeat and aggressive(b) and not suppressed
+ if b.charging:
+  return {"kind":"surge","move":"Dead Air","caption":"CARRIER SURGE / Disrupt"} if phenotype=="AWE-037" else {}
+ match phenotype:
+  "AWE-019":
+   if ready(b):return {"kind":"settle","move":"","caption":"QUIET PERIMETER / Standard anchor"}
+   if not b.scanned:return {"kind":"ward","move":"","caption":"SOUND VANISHES / Scan Field","counter":"Scan Field"}
+   return {"kind":"attack","move":"Hush Field","caption":"CARRIER DRAWS IN / Disrupt"}
+  "AWE-034":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"VOLUNTARY REVERIE / Standard anchor"}
+   if not b.observed:return {"kind":"ward","move":"","caption":"CLOSED BUD / Observe","counter":"Observe"}
+   if not b.synced:return {"kind":"test","move":"Drowsing Pollen","caption":"POLLEN DREAM / Reconcile"}
+   return {"kind":"test","move":"Strike","caption":"PETAL WITHDRAWS / Guard"}
+  "AWE-031":
+   if ready(b):return {"kind":"settle","move":"","caption":"GRAVITY STABLE / Standard anchor"}
+   if not b.scanned:return {"kind":"ward","move":"","caption":"REVERSED GRAVITY / Scan Field","counter":"Scan Field"}
+   return {"kind":"test","move":"Mass Shift","caption":"FALLING STONES / Guard"}
+  "AWE-043":
+   if ready(b):return {"kind":"settle","move":"","caption":"SAFE APPROACH / Standard anchor"}
+   if not b.observed:return {"kind":"ward","move":"","caption":"ADVANCE FOOTPRINTS / Observe","counter":"Observe"}
+   return {"kind":"pounce","move":"Cryptid Rush","caption":"PREMONITORY CHARGE / Guard"}
+  "AWE-049":
+   if ready(b):return {"kind":"settle","move":"","caption":"REPEATED INSTANT ALIGNED / Standard anchor"}
+   if b.enemy.hp<b.enemy.maxHp and not b.repeat:return {"kind":"recover","move":"","caption":"PRIOR INSTANT RESTORES / repeat a technique"}
+   if not b.observed:return {"kind":"ward","move":"","caption":"DISPLACED ECHO / Observe","counter":"Observe"}
+   return {"kind":"test","move":"Late Arrival","caption":"SAME INSTANT / repeat Reconcile"}
+  "AWE-055":
+   if ready(b):return {"kind":"settle","move":"","caption":"CONTRADICTION STABLE / Standard anchor"}
+   if not b.scanned:return {"kind":"ward","move":"","caption":"PROPERTY REVISION / Scan Field","counter":"Scan Field"}
+   if not b.synced:return {"kind":"test","move":"Strike","caption":"CONFLICTING STRUCTURE / Reconcile"}
+   return {"kind":"attack","move":"Contradict","caption":"REVISES ITS SURFACE / Disrupt"}
+  "AWE-083":
+   if ready(b):return {"kind":"settle","move":"","caption":"INVERSE FLAME ISOLATED / Isolation anchor"}
+   if not b.scanned and turn%2==0:return {"kind":"ward","move":"","caption":"LIGHT DRAW / Scan Field","counter":"Scan Field"}
+   if b.scanned and not b.synced:return {"kind":"test","move":"Night Run","caption":"MAPPED FLAME / Reconcile"}
+   if turn%3==0:return {"kind":"ward","move":"","caption":"DRAW RENEWS / Disrupt","counter":"Disrupt"}
+   return {"kind":"attack","move":"Inverse Flame","caption":"DRAWING REFLECTIONS / Disrupt"}
+  "AWE-084":
+   if ready(b):return {"kind":"settle","move":"","caption":"HOLLOW FLAME STABLE / Isolation anchor"}
+   if not b.scanned:return {"kind":"ward","move":"","caption":"HOLLOW BOUNDARY / Scan Field","counter":"Scan Field"} if turn%2==0 else {"kind":"attack","move":"Inverse Flame","caption":"HOLLOW BOUNDARY / Scan Field"}
+   if not b.guard:return {"kind":"test","move":"Night Run","caption":"WITHDRAW LIGHT / Guard"}
+   if not b.synced:return {"kind":"ward","move":"","caption":"REFLECTED PULSE / Reconcile","counter":"Reconcile"}
+   return {"kind":"attack","move":"Hollow Mantle" if turn%2==0 else "Inverse Flame","caption":"HOLLOW DRAW / Disrupt"}
+  "AWE-016":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"FUTURE TRACE ALIGNED / Standard anchor"}
+   if b.scanned and not b.synced:return {"kind":"test","move":"Strike","caption":"ADVANCE TRACE / Reconcile"}
+   if turn%3==0:return {"kind":"ward","move":"","caption":"FUTURE IMAGE / Scan Field","counter":"Scan Field"}
+   return {"kind":"attack","move":"Prism Ray","caption":"FUTURE IMAGE / Scan Field"}
+  "AWE-085":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"SAFE OPENING / Standard anchor"}
+   if b.observed:return {"kind":"test","move":"Strike","caption":"PASSAGE OPENING / Guard"}
+   return {"kind":"ward","move":"","caption":"VEILED APERTURE / Observe","counter":"Observe"} if turn%2==0 else {"kind":"attack","move":"Prism Ray","caption":"VEILED APERTURE / Observe"}
+  "AWE-093":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"SHADOW BOUNDARY STABLE / Standard anchor"}
+   if b.scanned:return {"kind":"pounce","move":"Night Run","caption":"SHADOW FEEDING / Guard"}
+   if b.enemy.hp<b.enemy.maxHp and turn%2==0:return {"kind":"recover","move":"","caption":"SHADOW RECONSTRUCTS / Scan Field"}
+   return {"kind":"attack","move":"Night Run","caption":"LOST SHADOW / Scan Field"}
+  "AWE-109":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"POSITIONS RECONCILED / Dimensional anchor"}
+   if not b.observed:return {"kind":"ward","move":"","caption":"DISPLACED IMAGE / Observe","counter":"Observe"}
+   return {"kind":"test","move":"Fold","caption":"COMPARE THE TWO POSITIONS / Scan Field"}
+  "AWE-014":
+   if int(b.status.suppression)>0 and b.scanned:return {"kind":"settle","move":"","caption":"NETWORK ISOLATED / Material anchor"}
+   if not b.scanned and b.enemy.hp<b.enemy.maxHp:return {"kind":"recover","move":"","caption":"NETWORK REGENERATES / Scan Field"}
+   return {"kind":"attack","move":"Spore Veil","caption":"NETWORK MAPPED / Disrupt" if b.scanned else "CONNECTED NETWORK / Scan Field"}
+  "AWE-010":
+   if repeated and b.observed:return {"kind":"reframe","move":"","caption":"OUTLINE SHIFTS / Observe"}
+   if advanced and not b.observed and turn%3==0:return {"kind":"ward","move":"","caption":"INK WARD / Observe","counter":"Observe"}
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"OUTLINE STABLE / Material anchor"}
+   return {"kind":"attack","move":"Chromatic Sweep" if not b.observed else "Strike","caption":"SHIFTING OUTLINE / Observe" if not b.observed else "OUTLINE EXPOSED / Reconcile"}
+  "AWE-013":
+   if repeated and b.scanned:return {"kind":"reconnect","move":"","caption":"ROOTS RECONNECT / Scan Field"}
+   if b.scanned and not aggressive(b):return {"kind":"settle","move":"","caption":"ROOTS MAPPED / Material anchor"}
+   if not b.scanned and b.enemy.hp<b.enemy.maxHp:return {"kind":"recover","move":"","caption":"ROOTS REGENERATE / Scan Field"}
+   return {"kind":"attack","move":"Hyphal Touch","caption":"ROOTS DEFEND / Scan Field" if b.scanned else "CONNECTED ROOTS / Scan Field"}
+  "AWE-037":
+   if suppressed:return {"kind":"settle","move":"","caption":"CARRIER DAMPED / Isolation anchor"}
+   if turn%(2 if advanced else 3)==0 or repeated:return {"kind":"charge","move":"","caption":"TUNING CARRIER / Disrupt"}
+   return {"kind":"attack","move":"Dead Air","caption":"ECHO INTERFERENCE / Vary or Disrupt"}
+  "AWE-028":
+   if b.guard:return {"kind":"settle","move":"","caption":"WISPUP CALMS / Standard anchor"}
+   if repeated:return {"kind":"surge","move":"Umbra Bite","caption":"PANIC SURGE / Guard"}
+   return {"kind":"pounce","move":"Umbra Bite","caption":"FEAR RESPONSE / Guard"}
+  "AWE-061":
+   if ready(b) and not aggressive(b):return {"kind":"settle","move":"","caption":"CALL ANSWERED / Material anchor"}
+   if not b.observed or turn%2==0:return {"kind":"attack","move":"Ring Back","caption":"CALL REPEATS / Observe twice"}
+   return {"kind":"test","move":"Strike","caption":"AWAITING ECHO / Repeat procedure"}
+  "AWE-022":
+   if repeated and b.observed:return {"kind":"reframe","move":"","caption":"APERTURE SHIFTS / Observe"}
+   if not b.observed and (advanced or turn%2==0):return {"kind":"ward","move":"","caption":"BOUNDARY WARD / Observe","counter":"Observe"}
+   if b.observed and not aggressive(b):return {"kind":"settle","move":"","caption":"BOUNDARY HELD / Dimensional anchor"}
+   return {"kind":"attack","move":"Hinge Snap","caption":"FRAME STRIKE / Re-observe"}
+  "AWE-125":
+   if b.guard:return {"kind":"settle","move":"","caption":"PRESENCE ACCEPTED / Reconcile" if not b.synced else "QUIET OPENING / Dimensional anchor"}
+   if repeated:return {"kind":"surge","move":"Void Touch","caption":"ABSENCE SURGES / Guard"}
+   return {"kind":"attack","move":"Void Touch","caption":"GRASPING ABSENCE / Guard"}
+ return {}
+static func legacy_plan(b:Dictionary)->Dictionary:
+ var phenotype=id(b);var turn=int(b.turn)
+ if phenotype.is_empty():return {}
+ if b.charging:return {"kind":"surge","move":"Dead Air","caption":"CARRIER SURGE / Disrupt"} if phenotype=="AWE-037" else {}
+ match phenotype:
+  "AWE-010":
+   if ready(b):return {"kind":"settle","move":"","caption":"OUTLINE STABLE / Material anchor"}
+   if not b.observed:return {"kind":"attack","move":"Chromatic Sweep","caption":"SHIFTING OUTLINE / Observe"}
+   return {"kind":"attack","move":"Strike","caption":"OUTLINE EXPOSED / Reconcile or weaken"}
+  "AWE-013":
+   if b.scanned:return {"kind":"settle","move":"","caption":"ROOTS MAPPED / Material anchor"}
+   if b.enemy.hp<b.enemy.maxHp:return {"kind":"recover","move":"","caption":"ROOTS REGENERATE / Scan Field"}
+   return {"kind":"attack","move":"Hyphal Touch","caption":"CONNECTED ROOTS / Scan Field"}
+  "AWE-037":
+   if int(b.status.suppression)>0:return {"kind":"settle","move":"","caption":"CARRIER DAMPED / Isolation anchor"}
+   if turn%3==0:return {"kind":"charge","move":"","caption":"TUNING CARRIER / Observe, then Disrupt"}
+   return {"kind":"attack","move":"Dead Air","caption":"ECHO INTERFERENCE / Vary or Disrupt"}
+  "AWE-028":
+   if b.guard:return {"kind":"settle","move":"","caption":"WISPUP CALMS / Standard anchor"}
+   return {"kind":"pounce","move":"Umbra Bite","caption":"FEAR RESPONSE / Guard"}
+ return {}
+
+# Region-specific tactical plans for the realized Alder / Memetic ecology.
+# Ordinary containment and field research REMAIN INDEPENDENT. These are not
+# evidence-gated authored field_site procedures and never mutate a battle.
+const REGIONAL_SITES={
+ "alder_trail":["AWE-067","AWE-068","AWE-069","AWE-070","AWE-091"],
+ "alder_habitat":["AWE-067","AWE-068","AWE-069","AWE-070","AWE-091","AWE-092"],
+ "broadcast_ridge":["AWE-081","AWE-089","AWE-099","AWE-100"],
+ "relay_approach":["AWE-081","AWE-089"],
+ "relay_woods":["AWE-081","AWE-089","AWE-090"],
+ "relay_archive":["AWE-081","AWE-089","AWE-090","AWE-099"],
+ "relay_assembly":["AWE-081","AWE-090","AWE-100","AWE-130"]
+}
+static func regional_species(map_id:String,id:String)->bool:
+ return id in REGIONAL_SITES.get(map_id,[])
+static func regional_valid(b:Dictionary,map_id:String)->bool:
+ if not b.has("regional_tactics_revision"):return true
+ var revision=b.regional_tactics_revision
+ return (revision is int or revision is float) and revision==1 and b.get("kind","")=="wild" and not b.get("trainer",false) and not b.has("field_site") and b.get("adversary",false) and b.has("conditions") and regional_species(map_id,str(b.enemy.id))
+static func regional_move_legal(data:Dictionary,b:Dictionary,name:String)->bool:
+ return b.enemy.moves.has(name) and data.moves.has(name) and int(b.enemy.pp.get(name,data.moves[name].get("pp",0)))>0
+static func regional_action(data:Dictionary,b:Dictionary,name:String,caption:String)->Dictionary:
+ if not regional_move_legal(data,b,name):return {}
+ return {"kind":"support" if int(data.moves[name].get("power",0))==0 else "attack","move":name,"caption":caption}
+static func regional_choices(data:Dictionary,b:Dictionary,choices:Array)->Dictionary:
+ for c in choices:
+  var result=regional_action(data,b,str(c[0]),str(c[1]))
+  if not result.is_empty():return result
+ return {}
+static func regional_plan(data:Dictionary,b:Dictionary,target:Dictionary,healthy:int)->Dictionary:
+ if int(b.get("regional_tactics_revision",0))!=1 or not b.get("adversary",false) or b.get("trainer",false):return {}
+ # Do not let an opponent choose an endless support loop after exhausting
+ # its damaging techniques. The established adversary engine handles Strain.
+ if not b.enemy.moves.any(func(n):return regional_move_legal(data,b,n) and int(data.moves[n].get("power",0))>0):return {}
+ var turn=int(b.turn);var status=b.status
+ if turn==0 and b.observed:return {"kind":"settle","move":"","caption":"FIELD WITNESS / one safe opening","regional_observed":true}
+ var major=b.get("conditions",{}).get("major",{})
+ var own_key="enemy:"+str(b.enemy.get("combat_id",""))
+ var target_key="player:"+str(target.get("specimen_id",""))
+ var own_condition=major.get(own_key,{})
+ var target_condition=major.get(target_key,{})
+ var own_stages=b.get("stages",{}).get(own_key,{})
+ var target_stages=b.get("stages",{}).get(target_key,{})
+ var negative=own_stages.values().any(func(v):return int(v)<0)
+ var boosted=target_stages.values().any(func(v):return int(v)>0)
+ var marked=int(status.get("player_mark",0))>0
+ var guarded=int(status.get("guard",0))>0 or str(b.last)=="Guard"
+ var suppressed=int(status.get("suppression",0))>0
+ var shelter=int(status.get("enemy_guard",0))==0 and not suppressed
+ var hp=float(b.enemy.hp)/maxf(1.0,float(b.enemy.maxHp))
+ var choices=[]
+ match str(b.enemy.id):
+  "AWE-067":
+   if shelter and turn%4==0 and hp>.30:choices.append(["Rain Pocket","RAIN POCKET / Shelter · break or suppress ward"])
+   if target_condition.is_empty() and turn%3==1:choices.append(["Fracture Seal","WATER PRESSURE / Fracture Seal"])
+   choices.append(["Ring Back","RAIN BENEATH THE CANOPY / Ring Back"])
+  "AWE-068":
+   if shelter and turn%4==0 and hp>.25:choices.append(["Rain Pocket","CANOPY CLOSES / Rain Pocket"])
+   if target_condition.is_empty() and healthy>1:choices.append(["Rain Boundary","RAIN AT THE THRESHOLD / Anchor · switching at risk"])
+   choices.append(["Rain Boundary","RAIN BOUNDARY / Threshold attack"] if turn%2==1 else ["Property Discharge","CANOPY PRESSURE / Property Discharge"])
+   choices.append(["Ring Back","RETAINED WEATHER / Ring Back"])
+  "AWE-069":
+   if guarded:choices.append(["Permission Cut","LATCH TURNS / Permission Cut · pierces Guard"])
+   if healthy>1 and target_condition.is_empty() and turn%3==1 and not suppressed:choices.append(["Anchoring Field","LATCH CLOSES / Anchoring Field · switching at risk"])
+   choices.append(["Hinge Snap","LATCH RECOILS / Hinge Snap"] if turn%2==0 else ["Permission Cut","PERMISSION CUT / guard-breaking strike"])
+  "AWE-070":
+   if guarded:choices.append(["Permission Cut","LOCK PICKS YOUR GUARD / Permission Cut"])
+   if target_condition.is_empty() and healthy>1:choices.append(["Lock the Relation","THE LOCK CLOSES / Anchor · switching at risk"])
+   choices.append(["Permission Cut","PERMISSION CUT / guard-breaking strike"] if turn%2==0 else ["Lock the Relation","PROPERTY LINE / Lock the Relation"])
+   choices.append(["Hinge Snap","RELEASING THE LATCH / Hinge Snap"])
+  "AWE-091","AWE-092":
+   if (negative or not own_condition.is_empty()) and not suppressed:choices.append(["Inside Out","INSIDE OUT / Clears condition; reverses negative stages"])
+   if b.enemy.id=="AWE-092" and boosted:choices.append(["No Outside","NO OUTSIDE / Reverses boosted stat stages"])
+   if guarded:choices.append(["Fault in Logic","BROKEN SEAM / Fault in Logic · guard-break"])
+   choices.append(["Contradict","TURNING GRAIN / Contradict"])
+   if b.enemy.id=="AWE-092":choices.append(["No Outside","CONTINUOUS SURFACE / No Outside"])
+  "AWE-081":
+   # The player can vary the technique; forecast names an already committed
+   # phrase, never the player's hidden current input.
+   if turn%3==1 and not suppressed and int(status.get("player_suppression",0))==0 and int(data.moves.get(str(b.last),{}).get("power",0))>0:
+    var echo=regional_action(data,b,"False Signal","FALSE SIGNAL / Vary your last technique")
+    if not echo.is_empty():echo.echo_word=str(b.last);return echo
+   choices.append(["Pulse","CALL AND RESPONSE / Pulse"] if turn%2==0 else ["Strike","BROKEN PHRASE / Strike"])
+  "AWE-089":
+   if not marked:choices.append(["Caption Trace","WRITING A CAPTION / Mark"])
+   if marked:choices.append(["Living Stroke","THE FIGURE REAPPEARS / Living Stroke"])
+   choices.append(["Ink Lash","PAGE UNFOLDS / Ink Lash"])
+  "AWE-090":
+   if marked:choices.append(["Delete the Caption","DELETE THE CAPTION / Marked target amplified"])
+   if not own_condition.is_empty() and not suppressed and turn%2==0:choices.append(["Recomposition","RECOMPOSES / Clears its condition"])
+   if not marked:choices.append(["Caption Trace","EDITS THE ORIGINAL / Caption Trace · mark"])
+   choices.append(["Ink Lash","EDITING THE FRAME / Ink Lash"])
+  "AWE-099","AWE-100":
+   if b.enemy.id=="AWE-100" and boosted:choices.append(["Dissonant Resolution","DISSONANT RESOLUTION / Clears positive stat stages"])
+   if b.enemy.id=="AWE-100" and shelter and hp<.65 and turn%4==0:choices.append(["Harmonic Shelter","HARMONIC SHELTER / Ward"])
+   if marked:choices.append(["Borrowed Syllable","BORROWED SYLLABLE / Amplified against mark"])
+   if not marked:choices.append(["Mimetic Pulse","FILTERING A VOICE / Mimetic Pulse · mark"])
+   choices.append(["Pulse","SIGNAL PASSES / Pulse"])
+  "AWE-130":
+   var pending=b.get("deferred",{}).has(target_key)
+   if not pending and turn%3==0:choices.append(["Standing Ovation","STANDING OVATION / Delayed impact · brace"])
+   if marked:choices.append(["Living Stroke","AUDIENCE REPEATS / Living Stroke"])
+   choices.append(["Pulse","THE AUDIENCE ANSWERS / Pulse"] if turn%2==0 else ["Disrupt","AUDIENCE DISSENTS / Disrupt"])
+ return regional_choices(data,b,choices)
+ extends Node2D
+# A visual projection of the canonically anchored nearby entity. These traces
+# never move an entity, change collision, reveal an unseen encounter or initiate combat.
+var state
+var current:Array=[]
+var time=0.0
+var reduced=false
+var authored_loops={}
+const CUES={"shelter":"reverse_puddle","receiver":"twin_voices","echo":"twin_voices","audience":"twin_voices"}
+func frame_cue(key:String,at:Vector2,t:float,alpha:float,extent:float):
+ if not authored_loops.has(key):
+  var tex=load("res://assets/coherence-wave1/loops/"+key+".webp") as Texture2D
+  if tex==null or tex.get_size()!=Vector2(768,384):return
+  authored_loops[key]=tex
+ var frame=7 if reduced else posmod(floori(t*10.0),24)
+ var r=Rect2(Vector2((frame%6)*128,floori(frame/6.0)*96),Vector2(128,96))
+ var sz=Vector2(extent,extent*.75)
+ draw_texture_rect_region(authored_loops[key],Rect2(at-sz*.5,sz),r,Color(1,1,1,alpha),false,true)
+
+func configure(s,reduce:bool):
+ state=s;reduced=reduce;name="FieldPhenomena";z_index=2;refresh_points()
+func refresh_points(projected:Variant=null):
+ current=(state.field_points() if projected==null else projected).filter(func(p):return p.kind=="wild" and state.field_phenomena.has(p.entity))
+ set_process(not current.is_empty())
+ queue_redraw()
+func _process(dt):
+ if not reduced:time+=dt
+ queue_redraw()
+func _draw():
+ if state==null or state.g.battle!=null:return
+ var player=Vector2(state.position())*24+Vector2(12,12)
+ var objects=get_parent().get_node_or_null("Objects")
+ for p in current:
+  # The committed battle consumes a habitat spawn before its animation
+  # finishes. Never dereference a cached field actor's vanished receipt.
+  var habitat_observed=false
+  if p.get("habitat",false):
+   var live=state.habitat_point()
+   if live.is_empty() or live.id!=p.id or live.entity!=p.entity:continue
+   var receipt=state.g.ecology.regions.get(state.g.map,{}).get("spawn")
+   if not receipt is Dictionary:continue
+   habitat_observed=bool(receipt.get("read",false))
+  var profile=state.field_phenomena[p.entity]
+  if state.g.directExposure.resolved.has(str(state.g.map)+":"+str(p.id)):continue
+  var at=Vector2(float(p.x)*24+12,float(p.y)*24+18)
+  # Keep environmental traces attached to the actual interpolated actor.
+  var actor=objects.get_node_or_null("HabitatManifestation" if p.get("habitat",false) else "Point_"+str(p.id)) if objects else null
+  if actor is Sprite2D and actor.visible:at=actor.position-Vector2(0,6)
+  var distance=at.distance_to(player)
+  if distance>112 or not state.point_available(str(p.id)):continue
+  var f=clampf(1.0-distance/130.0,.17,1.0);var t=time+float(p.x+p.y)*.27
+  var wave=0.5 if reduced else (sin(t*2.1)+1.0)*.5
+  var col:Color
+  var local=str(profile.get("regional_behavior","")) if profile.get("regional_readings",{}).has(state.g.map) else ""
+  if CUES.has(local):
+   # The original Sol motion atlas replaces redundant schematic marks.
+   # Reverse rain belongs at the creature's feet; a voice pair is emitted
+   # from its body, not an unrelated meter on the ground.
+   frame_cue(CUES[local],at+Vector2(0,4 if local=="shelter" else -18),t,.80*f,46.0 if local=="shelter" else 38.0)
+  match "" if CUES.has(local) else str(profile.visual):
+   "silence":
+    # Sound waves attenuate into the ear/field boundary, not an arbitrary icon.
+    col=Color("#cfad86");col.a=.48*f
+    for i in range(4):
+     var q=.55 if reduced else fmod(t*.42+float(i)*.25,1.0)
+     var radius=lerpf(24.0,7.0,q)
+     var center=at+Vector2(0,-15)
+     draw_arc(center,radius,-2.7,-.35,26,Color(col.r,col.g,col.b,col.a*(1.0-q)),1.2,true)
+   "dream_bloom":
+    col=Color("#d7b4e1");col.a=.59*f
+    for i in range(5):
+     var a=float(i)*TAU/5.0
+     var orbit=Vector2(cos(a)*15.0,sin(a)*9.0)
+     if not reduced:orbit=orbit.rotated(t*.18)
+     var tip=at+orbit+Vector2(0,-17)
+     draw_circle(tip,1.6+wave*.5,col,true,-1,true)
+     draw_circle(tip,3.8,Color(col.r,col.g,col.b,.09*f),true,-1,true)
+   "inverse_flame":
+    var center=at+Vector2(0,-16)
+    var darkness=Color("#141119");darkness.a=.58*f
+    var rim=Color("#b8a6c3");rim.a=.64*f
+    draw_circle(center,8.0+wave*3.0,darkness,true,-1,true)
+    for i in range(5):
+     var a=float(i)*TAU/5.0
+     var q=.55 if reduced else fmod(t*.45+float(i)*.24,1.0)
+     var radius=lerpf(24.0,6.0,q)
+     var start=center+Vector2.from_angle(a)*radius
+     var end=center+Vector2.from_angle(a)*maxf(4.0,radius-6.0)
+     draw_line(start,end,rim,1.4,true)
+     draw_circle(end,1.4,rim,true,-1,true)
+   "roots":
+    col=Color("#b1daa5");col.a=.58*f
+    for i in range(5):
+     var angle=float(i)*TAU/5.0
+     var tip=at+Vector2(cos(angle)*16,sin(angle)*7)
+     var mid=at.lerp(tip,.56)+Vector2(sin(angle)*3,-2)
+     draw_polyline(PackedVector2Array([at,mid,tip]),col,1.05,true)
+     draw_circle(tip,1.4+wave,col,true,-1,true)
+   "signal":
+    col=Color("#e0b07c");col.a=.51*f
+    for i in range(4):
+     var y=-23+i*5+sin(t*3+i)*1.5
+     var offset=sin(t*4+i)*3
+     draw_line(at+Vector2(-13+offset,y),at+Vector2(5+offset,y),col,1.0,true)
+   "shade","void":
+    col=Color("#3e3146");col.a=.67*f
+    draw_set_transform(at+Vector2(5+wave*6,4),0,Vector2(1,.39))
+    draw_circle(Vector2.ZERO,17,col,true,-1,true)
+    draw_set_transform(Vector2.ZERO)
+    var edge=Color("#a48eb0");edge.a=.37*f
+    draw_arc(at+Vector2(5+wave*6,3),13,0.0,PI,22,edge,1.0,true)
+   "aperture":
+    col=Color("#b7d5c8");col.a=.54*f
+    var skew=wave*3
+    var shape=PackedVector2Array([at+Vector2(-12,4),at+Vector2(-12+skew,-25),at+Vector2(10+skew,-25),at+Vector2(10,4)])
+    draw_polyline(shape,col,1.25,true)
+    draw_line(at+Vector2(-5,7),at+Vector2(12,7),col,1.0,true)
+   "ring":
+    col=Color("#d2ae88");col.a=.5*f
+    var radius=8+wave*7
+    draw_arc(at+Vector2(0,-17),radius,-2.7,-.4,26,col,1.1,true)
+    draw_arc(at+Vector2(0,-17),radius+5,.4,2.7,26,col,1.0,true)
+   "ink":
+    col=Color("#b3b0d1");col.a=.46*f
+    var points=PackedVector2Array()
+    for i in range(19):
+     var u=float(i)/18.0;points.append(at+Vector2(-16+u*32,sin(u*TAU+t*.9)*3+5))
+    draw_polyline(points,col,1.1,true)
+   "orbit":
+    col=Color("#d6d5ba");col.a=.58*f
+    for i in range(3):
+     var a=(0.0 if reduced else t*.8)+float(i)*TAU/3.0
+     var pos=at+Vector2(cos(a)*19,sin(a)*11-11)
+     draw_circle(pos,1.9,col,true,-1,true)
+    draw_arc(at+Vector2(0,-10),16,0,TAU,36,Color(col.r,col.g,col.b,.19*f),.8,true)
+   "future":
+    col=Color("#efe6ad");col.a=.52*f
+    for i in range(3):
+     var gap=8+i*5;var shift=0.0 if reduced else sin(t*2.7+i)*2
+     draw_arc(at+Vector2(gap,-14+shift),6+i*2,-1.5,1.4,18,Color(col,.26+float(2-i)*.11),1,true)
+   "lantern":
+    col=Color("#f0cf88");col.a=.58*f
+    var w=6+wave*2
+    draw_polyline(PackedVector2Array([at+Vector2(-w,4),at+Vector2(-w,-21),at+Vector2(0,-28),at+Vector2(w,-21),at+Vector2(w,4)]),col,1.0,true)
+   "shadowbite":
+    col=Color("#b4a1ce");col.a=.54*f
+    draw_arc(at+Vector2(5,3),14,0.15+wave*.7,PI*1.4,24,col,1.2,true)
+  var key=str(state.g.map)+":"+str(p.id)
+  if state.g.fieldReadings.has(key) or habitat_observed:
+   var mark=Color("#a7d6b9");mark.a=.85*f
+   draw_circle(at+Vector2(12,-23),2.1,mark,true,-1,true)
+               extends RefCounted
+# Persistent individual sightings. State.gd owns every transition.
+const Ecology=preload("res://scripts/HabitatEcology.gd")
+const STATIONARY=["motel:wild61","astral_archive:wild101","thirteen:wild125","listening_vault:lastcall-carrier"]
+static func fresh()->Dictionary:return {"positions":{},"resolved":{}}
+static func site(map_id:String,p:Dictionary)->String:return map_id+":"+str(p.id)
+static func mobile(map_id:String,p:Dictionary)->bool:return p.get("kind","")=="wild" and not STATIONARY.has(site(map_id,p))
+static func lookup(maps:Dictionary,key:String)->Dictionary:
+ var parts=key.split(":")
+ if parts.size()!=2 or not maps.has(parts[0]):return {}
+ for p in maps[parts[0]].points:
+  if p.id==parts[1] and p.kind=="wild":return p
+ return {}
+static func position_for(record:Dictionary,map_id:String,p:Dictionary)->Vector2i:
+ var v=record.positions.get(site(map_id,p),[p.x,p.y])
+ return Vector2i(int(v[0]),int(v[1]))
+static func projected(record:Dictionary,map_id:String,p:Dictionary)->Dictionary:
+ if not mobile(map_id,p):return p
+ var r=p.duplicate();var v=position_for(record,map_id,p);r.x=v.x;r.y=v.y;r.roaming=true
+ return r
+static func whole(v:Variant)->bool:return (v is int or v is float) and int(v)==v
+static func valid_cell(m:Dictionary,v:Vector2i)->bool:
+ return v.x>=0 and v.y>=0 and v.x<int(m.width) and v.y<int(m.height) and m.walk[v.y*int(m.width)+v.x] and not m.doors.any(func(d):return int(d.x)==v.x and int(d.y)==v.y)
+static func valid(record:Variant,maps:Dictionary,visited:Array)->bool:
+ if not record is Dictionary or record.size()!=2 or not record.get("positions") is Dictionary or not record.get("resolved") is Dictionary:return false
+ var occupied={}
+ for key in record.positions:
+  if not key is String or record.resolved.has(key):return false
+  var p=lookup(maps,key);var parts=key.split(":")
+  if p.is_empty() or not visited.has(parts[0]) or not mobile(parts[0],p):return false
+  var v=record.positions[key]
+  if not v is Array or v.size()!=2 or not whole(v[0]) or not whole(v[1]):return false
+  var dest=Vector2i(int(v[0]),int(v[1]));var origin=Vector2i(int(p.x),int(p.y));var m=maps[parts[0]]
+  if not valid_cell(m,dest) or abs(dest.x-origin.x)+abs(dest.y-origin.y)>2:return false
+  if m.points.any(func(q):return q.id!=p.id and Vector2i(q.x,q.y)==dest):return false
+  var unique=parts[0]+":"+str(dest)
+  if occupied.has(unique):return false
+  occupied[unique]=true
+ for key in record.resolved:
+  if not key is String:return false
+  var p=lookup(maps,key)
+  if p.is_empty() or not visited.has(key.split(":")[0]) or record.resolved[key] not in ["defeated","contained"]:return false
+ return true
+# One grid step of motion, every three committed player steps. Legal cells
+# come from the native reference, never from decoration or a second map.
+static func patrol(record:Dictionary,map_id:String,m:Dictionary,step:int,player:Vector2i,habitat:Dictionary,extra_blocked:Array=[],profiles:Dictionary={})->Dictionary:
+ var out=record.duplicate(true)
+ if step%3!=0:return out
+ var blocked={}
+ for p in m.points:blocked[Vector2i(p.x,p.y)]=true
+ for p in m.points:
+  if mobile(map_id,p):blocked[position_for(out,map_id,p)]=true
+ if not habitat.is_empty():blocked[Vector2i(habitat.x,habitat.y)]=true
+ for cell in extra_blocked:
+  if cell is Vector2i:blocked[cell]=true
+ for p in m.points:
+  if not mobile(map_id,p) or p.get("alder_legacy",false):continue
+  var key=site(map_id,p)
+  if out.resolved.has(key):continue
+  var origin=Vector2i(p.x,p.y);var at=position_for(out,map_id,p)
+  if abs(player.x-at.x)+abs(player.y-at.y)>8 or abs(player.x-at.x)+abs(player.y-at.y)<=1:continue
+  var visual=str(profiles.get(p.entity,{}).get("visual",""))
+  var behavior=Ecology.regional_behavior(profiles,str(p.entity),map_id)
+  if not behavior.is_empty():
+   var legal=[]
+   for direction in [Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP]:
+    var cell=at+direction
+    if cell==player or abs(cell.x-origin.x)+abs(cell.y-origin.y)>2 or not valid_cell(m,cell) or (blocked.has(cell) and cell!=origin):continue
+    legal.append(cell)
+   var new_pos=Ecology.regional_destination(behavior,m,at,legal,player,int(step/3)+int(p.x)*17+int(p.y)*13)
+   if new_pos!=at:
+    if at!=origin:blocked.erase(at)
+    blocked[new_pos]=true;out.positions[key]=[new_pos.x,new_pos.y]
+   continue
+  # Mycelial species pause between locomotion pulses; shy species prefer retreat.
+  if visual=="roots" and posmod(int(step/3)+int(p.x)+int(p.y),2)==0:continue
+  var order=[Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP]
+  var start=posmod(int(p.x)+int(p.y)+step/3,4)
+  if visual in ["shade","silence"]:
+   order.sort_custom(func(a,b):return (at+a).distance_squared_to(player)>(at+b).distance_squared_to(player))
+   start=0
+  for i in range(4):
+   var dest:Vector2i=at+order[(start+i)%4]
+   if dest==player or abs(dest.x-origin.x)+abs(dest.y-origin.y)>2 or not valid_cell(m,dest):continue
+   if blocked.has(dest) and dest!=origin:continue
+   # The authored anchor remains reserved for its own individual.
+   if at!=origin:blocked.erase(at)
+   blocked[dest]=true
+   out.positions[key]=[dest.x,dest.y];break
+ return out
+   extends RefCounted
+# Deterministic regional encounter policy; State retains all mutations and presentation.
+# Every result is computed from prior persisted state and legal native cell candidates.
+# This never alters the authored reference registries or begins a battle.
+const MOD=2147483647
+static func fresh(seed:int)->Dictionary:
+ return {"enabled":true,"seed":clampi(seed,1,MOD-1),"serial":0,"regions":{}}
+static func roll(seed:int)->int:
+ return posmod(seed*48271,MOD)
+static func region()->Dictionary:return {"steps":0,"cooldown":0,"spawn":null,"observed":[]}
+static func step(prior:Dictionary,map_id:String,h:Dictionary,candidates:Array,player:Vector2i,m:Dictionary={},profiles:Dictionary={})->Dictionary:
+ var out=prior.duplicate(true)
+ if not out.enabled:return out
+ if not out.regions.has(map_id):out.regions[map_id]=region()
+ var r=out.regions[map_id]
+ # The same visible species persists between sessions or region transitions.
+ # It is never created on the recruit, an authored encounter, doorway or an invalid cell.
+ if r.spawn!=null:return out
+ if r.cooldown>0:r.cooldown-=1;return out
+ r.steps=mini(120,int(r.steps)+1)
+ candidates=candidates.filter(func(q):return q is Vector2i and abs(q.x-player.x)+abs(q.y-player.y)>=2)
+ if r.steps<int(h.min_steps) or candidates.is_empty():return out
+ var allowed=h.entries.filter(func(e):return e.get("status","")=="eligible")
+ if allowed.is_empty():return out
+ out.seed=roll(int(out.seed))
+ var chance=mini(int(h.max_percent),int(h.base_percent)+(r.steps-int(h.min_steps))*int(h.increment_percent))
+ if int(out.seed)%100>=chance:return out
+ var total=0
+ for e in allowed:total+=int(e.weight)
+ out.seed=roll(int(out.seed));var choice=int(out.seed)%total;var entry=allowed[0]
+ for e in allowed:
+  if choice<int(e.weight):entry=e;break
+  choice-=int(e.weight)
+ out.seed=roll(int(out.seed))
+ var behavior=regional_behavior(profiles,str(entry.species),map_id)
+ var preferred=regional_spawn_candidates(m,candidates,behavior) if not behavior.is_empty() else candidates
+ var pos=preferred[int(out.seed)%preferred.size()]
+ out.serial+=1;r.spawn={"species":str(entry.species),"x":int(pos.x),"y":int(pos.y),"serial":out.serial,"read":false}
+ r.steps=0;return out
+# One deterministic adjacent grid step. Player contact is committed by State.
+static func roam(prior:Dictionary,map_id:String,m:Dictionary,blocked:Array,player:Vector2i,visual:String="",behavior:String="")->Dictionary:
+ var out=prior.duplicate(true)
+ if not out.enabled or not out.regions.has(map_id):return out
+ var spawn=out.regions[map_id].spawn
+ if spawn==null:return out
+ var at=Vector2i(int(spawn.x),int(spawn.y));var choices=[]
+ for direction in [Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP]:
+  var q=at+direction
+  if q.x>=0 and q.y>=0 and q.x<int(m.width) and q.y<int(m.height) and m.walk[q.y*int(m.width)+q.x] and not blocked.has(q):choices.append(q)
+ if choices.is_empty():return out
+ # Observed residents remain available for an adjacent choice. A reading does
+ # not create consent, remove the wild encounter, or end the encounter.
+ var distance=absi(at.x-player.x)+absi(at.y-player.y)
+ if not visual.is_empty() and bool(spawn.read) and distance<=1:return out
+ out.seed=roll(int(out.seed))
+ var pulse=int(out.seed)
+ if not behavior.is_empty():
+  var regional=regional_destination(behavior,m,at,choices,player,pulse)
+  spawn.x=regional.x;spawn.y=regional.y;return out
+ # Regional residents use the same authored behavior vocabulary as placed
+ # individuals. All movement still uses native legal cells and existing RNG.
+ # Rooted colonies move in pulses; dream blooms and signal-bearing specimens
+ # pause after their approach. Shy specimens make room rather than pursue.
+ if visual in ["roots","dream_bloom"] and pulse%3!=0:return out
+ var dest:Vector2i=choices[pulse%choices.size()]
+ if visual in ["shade","silence","inverse_flame"] and distance<=3:
+  var retreat=choices.filter(func(q):return absi(q.x-player.x)+absi(q.y-player.y)>distance)
+  if retreat.is_empty():return out
+  var farthest=distance
+  for q in retreat:farthest=maxi(farthest,absi(q.x-player.x)+absi(q.y-player.y))
+  retreat=retreat.filter(func(q):return absi(q.x-player.x)+absi(q.y-player.y)==farthest)
+  dest=retreat[pulse%retreat.size()]
+ elif visual=="signal" and distance<=3:
+  if pulse%3==1:return out
+  if pulse%3==0:
+   var near=choices.filter(func(q):return absi(q.x-player.x)+absi(q.y-player.y)<distance)
+   if not near.is_empty():dest=near[pulse%near.size()]
+ elif visual in ["orbit","aperture"] and distance<=4:
+  # At close range alternate an oblique orbit with a still observation.
+  # The shared grid makes a diagonal step two tiles: never perform one.
+  if pulse%3==0:return out
+  var lateral=choices.filter(func(q):return (q.x-at.x)*(player.x-at.x)+(q.y-at.y)*(player.y-at.y)==0)
+  if not lateral.is_empty():dest=lateral[pulse%lateral.size()]
+ elif visual not in ["roots","dream_bloom","shade","silence","inverse_flame"] and distance<=3 and pulse%3==0:
+  # Preserve the established unspecialized encounter policy.
+  choices.sort_custom(func(a,b):return a.distance_squared_to(player)<b.distance_squared_to(player));dest=choices[0]
+ spawn.x=dest.x;spawn.y=dest.y;return out
+static func consume(prior:Dictionary,map_id:String,h:Dictionary)->Dictionary:
+ var out=prior.duplicate(true)
+ if not out.regions.has(map_id) or out.regions[map_id].spawn==null:return out
+ var r=out.regions[map_id];r.spawn=null;r.steps=0;r.cooldown=int(h.cooldown_steps)
+ return out
+
+static func whole(n:Variant)->bool:return (n is int or n is float) and int(n)==n
+static func eligible(h:Dictionary,id:String)->bool:return h.get("entries",[]).any(func(x):return x.get("species")==id and x.get("status")=="eligible")
+static func recordable(h:Dictionary,id:String)->bool:return h.get("entries",[]).any(func(x):return x.get("species")==id and x.get("status") in ["eligible","legacy"])
+static func read(prior:Dictionary,map_id:String)->Dictionary:
+ var out=prior.duplicate(true)
+ if not out.enabled or not out.regions.has(map_id):return {"state":out,"first":false,"ok":false}
+ var r=out.regions[map_id];var spawn=r.spawn
+ if spawn==null or spawn.read:return {"state":out,"first":false,"ok":false}
+ var first=not r.observed.has(spawn.species)
+ if first:r.observed.append(spawn.species)
+ spawn.read=true;return {"state":out,"first":first,"ok":true}
+static func valid(v:Variant,habitats:Dictionary,maps:Dictionary)->bool:
+ if not v is Dictionary or v.size()!=4 or not v.get("enabled") is bool or not whole(v.get("seed")) or v.seed<1 or v.seed>=MOD or not whole(v.get("serial")) or v.serial<0 or not v.get("regions") is Dictionary:return false
+ var serials=[]
+ for key in v.regions:
+  if not habitats.has(key) or not maps.has(key):return false
+  var h=habitats[key];var r=v.regions[key];var m=maps[key]
+  if not r is Dictionary or r.size()!=4 or not whole(r.get("steps")) or r.steps<0 or r.steps>120 or not whole(r.get("cooldown")) or r.cooldown<0 or r.cooldown>h.cooldown_steps or not r.get("observed") is Array or not r.has("spawn"):return false
+  var seen=[]
+  for id in r.observed:
+   if not id is String or not recordable(h,id) or seen.has(id):return false
+   seen.append(id)
+  var p=r.spawn
+  if p==null:continue
+  if not p is Dictionary or p.size()!=5 or not p.get("species") is String or not recordable(h,p.species) or not whole(p.get("x")) or not whole(p.get("y")) or not whole(p.get("serial")) or p.serial<1 or p.serial>v.serial or serials.has(p.serial) or not p.get("read") is bool or r.cooldown!=0 or r.steps!=0:return false
+  if p.read and not seen.has(p.species):return false
+  serials.append(p.serial)
+  if p.x<0 or p.y<0 or p.x>=m.width or p.y>=m.height:return false
+  if not m.walk[int(p.y)*int(m.width)+int(p.x)] or m.points.any(func(q):return q.x==p.x and q.y==p.y) or m.doors.any(func(q):return q.x==p.x and q.y==p.y):return false
+ return true
+# JSON numeric fields decode as floats; restore canonical integer identity after validation.
+static func normalized(v:Variant,habitats:Dictionary,maps:Dictionary)->Dictionary:
+ if not valid(v,habitats,maps):return {}
+ var out=v.duplicate(true);out.seed=int(out.seed);out.serial=int(out.serial)
+ for key in out.regions:
+  var r=out.regions[key];r.steps=int(r.steps);r.cooldown=int(r.cooldown)
+  if r.spawn!=null:r.spawn.x=int(r.spawn.x);r.spawn.y=int(r.spawn.y);r.spawn.serial=int(r.spawn.serial)
+ return out
+
+# Authored chapter ecology: appearance, behavior and place are distinct inputs.
+# Pure, legal-candidate selection; never creates a second population or
+# crosses an invalid cell, reserved object, doorway, or recruit boundary.
+static func regional_behavior(profiles:Dictionary,id:String,map_id:String)->String:
+ var p=profiles.get(id,{})
+ return str(p.get("regional_behavior","")) if p.get("regional_readings",{}).has(map_id) else ""
+static func open_neighbours(m:Dictionary,p:Vector2i)->int:
+ var open=0
+ for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+  var q=p+d
+  if q.x>=0 and q.y>=0 and q.x<int(m.width) and q.y<int(m.height) and m.walk[q.y*int(m.width)+q.x]:open+=1
+ return open
+static func source_distance(m:Dictionary,p:Vector2i)->int:
+ var nearest=32
+ for q in m.points:
+  var id=str(q.id)
+  if id.ends_with("-test") or "receiver" in id or "copy" in id or "programme" in id or "maintenance" in id:
+   nearest=mini(nearest,absi(int(q.x)-p.x)+absi(int(q.y)-p.y))
+ return nearest
+static func microhabitat_score(m:Dictionary,p:Vector2i,behavior:String)->int:
+ var open=open_neighbours(m,p)
+ match behavior:
+  "shelter","latch":return 5-open
+  "receiver","echo":return maxi(0,10-absi(source_distance(m,p)-3))
+  "audience","orbit","sideways":return open
+  "retreat":return 5-open
+ return 0
+static func regional_spawn_candidates(m:Dictionary,candidates:Array,behavior:String)->Array:
+ if m.is_empty() or candidates.is_empty():return candidates
+ var best=-1
+ for p in candidates:best=maxi(best,microhabitat_score(m,p,behavior))
+ # Choose among best available reachable cells. A missing preferred
+ # feature never blocks spawning; the score ranks the native candidates.
+ var preferred=candidates.filter(func(p):return microhabitat_score(m,p,behavior)==best)
+ return candidates if preferred.is_empty() else preferred
+static func regional_destination(behavior:String,m:Dictionary,at:Vector2i,choices:Array,player:Vector2i,pulse:int)->Vector2i:
+ choices=choices.filter(func(q):return q!=player)
+ if choices.is_empty():return at
+ var distance=absi(at.x-player.x)+absi(at.y-player.y)
+ var cadence=3 if behavior in ["shelter","receiver","audience"] else 4
+ if posmod(pulse,cadence)==0:return at
+ # Shy locks and redactors move away when approached; they never leave a
+ # legal native path or push the player. Echoes close distance but stop short.
+ if behavior in ["latch","retreat"] and distance<=3:
+  var far=choices.filter(func(q):return absi(q.x-player.x)+absi(q.y-player.y)>distance)
+  if far.is_empty():return at
+  choices=far
+ elif behavior=="echo" and distance<=6:
+  if distance<=2:return at
+  if posmod(pulse,3)==1:
+   var near=choices.filter(func(q):return absi(q.x-player.x)+absi(q.y-player.y)<distance)
+   if not near.is_empty():return near[posmod(pulse,near.size())]
+ elif behavior in ["orbit","sideways","audience"] and distance<=5:
+  if distance<=1:return at
+  # The same grid supports only cardinal moves. Favor the least radial
+  # movement; don't promise a diagonal orbit that cannot be performed.
+  var closest=9999
+  for p in choices:closest=mini(closest,absi(((p.x-at.x)*(player.x-at.x)+(p.y-at.y)*(player.y-at.y))))
+  var lateral=choices.filter(func(q):return absi(((q.x-at.x)*(player.x-at.x)+(q.y-at.y)*(player.y-at.y)))==closest)
+  if not lateral.is_empty():return lateral[posmod(pulse,lateral.size())]
+ var preferred=regional_spawn_candidates(m,choices,behavior)
+ return preferred[posmod(pulse,preferred.size())]
+         extends Control
+const PhysicalUI=preload("res://scripts/RitualPhysicalUI.gd")
+## Two actual authored basalt planes. These rotations are local drafts.
+## The ordinary State.align_liminal_fold authority still decides the crossing.
+signal verified(orientation:int,draft:Array)
+signal exit_requested
+signal draft_changed
+const MODEL="res://assets/ritual-live/astral-fold-live.glb"
+var draft:Array=[2,0]
+var low_motion=false
+var vp:SubViewport
+var rig:Node3D
+var cam:Camera3D
+var parts:Array[Node3D]=[]
+var base:Array[Transform3D]=[]
+var face:TextureRect
+var witness:Control
+var caption:Label
+var selected=0
+var active=-1
+var hovered=-1
+var held_start=0
+var grab_start=Vector2.ZERO
+var grab_angle=0.0
+var angular_grab=false
+var keyboard=false
+var committed=false
+var ready_model=false
+func configure(d:Array=[],low:bool=false):
+ if d.size()==2:draft=[posmod(int(d[0]),4),posmod(int(d[1]),4)]
+ low_motion=low
+func _ready():
+ mouse_filter=MOUSE_FILTER_STOP;focus_mode=Control.FOCUS_ALL
+ accessibility_name="Astral fold live alignment"
+ accessibility_description="Rotate each actual stone slab until its gold directional inlay faces the other slab. Press the central verification lens. Arrows select a slab, Enter picks it up, arrows rotate, Enter releases."
+ vp=SubViewport.new();vp.name="FoldViewport";vp.size=Vector2i(840,380);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ var world=WorldEnvironment.new();var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#10151b");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#a1b4c2");env.ambient_light_energy=.52;world.environment=env;vp.add_child(world)
+ rig=preload("res://scripts/LiveObjectMaterials.gd").load_model(MODEL)
+ if rig==null:_fault("The folded instrument is unavailable.");return
+ vp.add_child(rig);preload("res://scripts/LiveObjectMaterials.gd").apply(rig);PhysicalUI.place_stage(rig,vp)
+ for n in ["FOLD_Left","FOLD_Right","FOLD_Confirm"]:
+  var p=rig.find_child(n,true,false) as Node3D
+  if p==null:_fault("A stone plane is missing.");return
+  parts.append(p);base.append(p.transform)
+ cam=Camera3D.new();vp.add_child(cam);cam.projection=Camera3D.PROJECTION_ORTHOGONAL;cam.size=3.18;cam.position=Vector3(.35,7.9,4.4);cam.look_at(Vector3(0,.28,.22),Vector3.UP);cam.current=true
+ for d in [[Vector3(-58,-34,0),.9,Color("#ffe7bc")],[Vector3(-32,140,0),.43,Color("#a4d0e1")],[Vector3(-18,45,0),.32,Color("#eccb99")]]:
+  var light=DirectionalLight3D.new();vp.add_child(light);light.rotation_degrees=d[0];light.light_energy=d[1];light.light_color=d[2]
+ face=TextureRect.new();face.texture=vp.get_texture();face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;face.stretch_mode=TextureRect.STRETCH_SCALE;face.mouse_filter=Control.MOUSE_FILTER_IGNORE;face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(face)
+ PhysicalUI.install_surface(face,self,vp)
+ witness=Control.new();witness.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;witness.mouse_filter=Control.MOUSE_FILTER_IGNORE;witness.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(witness);witness.draw.connect(_draw_witness)
+ caption=Label.new();caption.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;caption.position=Vector2(8,5);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.add_theme_font_size_override("font_size",10);caption.add_theme_color_override("font_color",Color("#ead6ae"));add_child(caption)
+ ready_model=true
+ _pose(0,draft[0]*PI/2);_pose(1,draft[1]*PI/2);_caption();call_deferred("grab_focus")
+func _fault(t:String):
+ caption=Label.new();caption.text=t;caption.position=Vector2(10,40);add_child(caption)
+func _pose(p:int,angle:float):
+ parts[p].transform=base[p];parts[p].rotate_y(angle)
+ vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+func screen_from_world(p:Vector3)->Vector2:return cam.unproject_position(p)/Vector2(vp.size)*size
+func point_for(p:int)->Vector2:
+ return screen_from_world(parts[p].global_position+Vector3(0,.39 if p<2 else .36,0))
+func mark_point(p:int,quarter:int)->Vector2:
+ var a=quarter*PI/2
+ return screen_from_world(parts[p].global_position+Vector3(cos(a)*.65,.39,-sin(a)*.65))
+func _nearest(p:Vector2)->int:
+ var closest=-1;var best=INF
+ for i in range(3):
+  var dist=PhysicalUI.hit_score(parts[i],cam,vp,size,p,point_for(i))
+  if dist<best:
+   best=dist;closest=i
+ return closest
+func _draw_witness():
+ if not ready_model:return
+ var p=active if active>=0 else hovered if hovered>=0 else selected if has_focus() else -1
+ if p>=0:
+  var b=PhysicalUI.hit_bounds(parts[p],cam,vp,size)
+  witness.draw_rect(b,Color("#d6bd7945"),false,1.2)
+  if p<2:
+   # Indicate the witnessed inward edge without choosing or filing the answer.
+   PhysicalUI.arrow(witness,point_for(p),mark_point(p,0 if p==0 else 2),Color("#d5c18d"))
+   PhysicalUI.tag(witness,point_for(p)+Vector2(0,-62),"TURN GOLD EDGE INWARD",Color("#d5c18d"))
+  else:PhysicalUI.tag(witness,point_for(2)+Vector2(0,23),"PRESS TO VERIFY",Color("#d5c18d"))
+func _caption():
+ if not is_instance_valid(caption):return
+ var p=active if active>=0 else hovered if hovered>=0 else selected
+ caption.text=["LEFT PLANE / drag the marked edge around its center","RIGHT PLANE / drag the marked edge around its center","INDEPENDENT LENS / press to test both marks"][p]
+ if is_instance_valid(witness):witness.queue_redraw()
+func _angle(p:int,pointer:Vector2)->float:
+ var v=pointer/size*Vector2(vp.size);var origin=cam.project_ray_origin(v);var ray=cam.project_ray_normal(v)
+ var c=parts[p].global_position;var hit=Plane(Vector3.UP,c.y+.39).intersects_ray(origin,ray)
+ if hit==null:return draft[p]*PI/2
+ var d:Vector3=hit-c
+ if Vector2(d.x,d.z).length()<.12:return draft[p]*PI/2
+ return atan2(-d.z,d.x)
+func _begin(p:int,k:bool,grab:Vector2=Vector2.ZERO):
+ if p<0 or committed:return
+ active=p;selected=p;keyboard=k
+ if p<2:
+  held_start=draft[p];grab_start=grab
+  angular_grab=not k and grab.distance_to(point_for(p))>9.0
+  if angular_grab:grab_angle=_angle(p,grab)
+ _caption()
+func _move(pointer:Vector2):
+ if active<0 or active>=2:return
+ if pointer.distance_to(grab_start)<3.0:return
+ var a=_angle(active,pointer)
+ if angular_grab:a=held_start*PI/2+wrapf(a-grab_angle,-PI,PI)
+ draft[active]=posmod(roundi(a/(PI/2)),4);_pose(active,a)
+func _cancel():
+ if active in [0,1]:
+  draft[active]=held_start;_pose(active,held_start*PI/2)
+ active=-1;keyboard=false;_caption()
+func orientation()->int:
+ if draft==[0,2]:return 1
+ if draft==[2,0]:return 0
+ return 2
+func _finish(p:Vector2,k:bool):
+ if active<0:return
+ var i=active
+ if i<2:
+  _pose(i,draft[i]*PI/2);active=-1;keyboard=false;draft_changed.emit();_caption();return
+ if not k and PhysicalUI.hit_score(parts[i],cam,vp,size,p,point_for(i))==INF:_cancel();return
+ parts[2].translate(Vector3(0,-.035,0));vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+ committed=true;active=-1;keyboard=false
+ if low_motion:verified.emit(orientation(),draft.duplicate())
+ else:
+  var tw=create_tween();tw.tween_interval(.12);tw.tween_callback(func():verified.emit(orientation(),draft.duplicate()))
+func _gui_input(e:InputEvent):
+ if not ready_model or committed:return
+ if e is InputEventMouseMotion:
+  hovered=_nearest(e.position)
+  if active>=0 and not keyboard:_move(e.position)
+  _caption();accept_event();return
+ if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+  if e.pressed:grab_focus();_begin(_nearest(e.position),false,e.position)
+  elif active>=0:_move(e.position);_finish(e.position,false)
+  accept_event();return
+ if e is InputEventScreenTouch:
+  if e.pressed:_begin(_nearest(e.position),false,e.position)
+  else:_move(e.position);_finish(e.position,false)
+  accept_event();return
+ if e is InputEventScreenDrag and active>=0:_move(e.position);accept_event();return
+ if e.is_action_pressed("ui_cancel") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_B):
+  if active>=0:_cancel()
+  else:exit_requested.emit()
+  accept_event();return
+ if e.is_action_pressed("ui_accept") or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_A):
+  if active<0:_begin(selected,true)
+  else:_finish(point_for(active),true)
+  accept_event();return
+ if e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right") or e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down"):
+  var d=1 if e.is_action_pressed("ui_right") or e.is_action_pressed("ui_up") else -1
+  if active<0:selected=posmod(selected+d,3)
+  elif keyboard and active<2:draft[active]=posmod(draft[active]+d,4);_pose(active,draft[active]*PI/2)
+  _caption();accept_event()
+         extends Control
+const PhysicalUI=preload("res://scripts/RitualPhysicalUI.gd")
+## Real separate railway feeds. Every accepted action still goes through
+## State.dark_puzzle_action; local lever motion alone never mutates the case.
+signal operated(choice:String)
+signal exit_requested
+var kind=""
+var phase=0
+var low_motion=false
+var vp:SubViewport
+var rig:Node3D
+var camera:Camera3D
+var parts:Array[Node3D]=[]
+var base:Array[Transform3D]=[]
+var face:TextureRect
+var witness:Control
+var caption:Label
+var allowed:Array=[]
+var selected=0
+var hovered=-1
+var active=-1
+var start=Vector2.ZERO
+var value=0.0
+var keyboard=false
+var ready_model=false
+var committed=false
+var amber_powered=true
+var exit_powered=true
+func configure(k:String,step:int,low:bool=false):
+ kind=k;phase=step;low_motion=low;allowed=[0,1] if phase==0 else [0,2]
+ selected=allowed[0] if phase==0 else 2
+func _ready():
+ mouse_filter=MOUSE_FILTER_STOP;focus_mode=Control.FOCUS_ALL
+ accessibility_name="Separate railway circuit closeup"
+ accessibility_description="Drag a physical lever down to isolate that feed. In the verification stage inspect the independent white exit battery test. Arrows pick a physical part, Enter manipulates it, Escape cancels or exits."
+ vp=SubViewport.new();vp.size=Vector2i(840,380);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#101719");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#a4b8c5");env.ambient_light_energy=.45
+ var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
+ var model="res://assets/ritual-live/dark-platform-circuit-live.glb" if kind=="intervention" else "res://assets/ritual-live/dark-signal-circuit-live.glb"
+ rig=preload("res://scripts/LiveObjectMaterials.gd").load_model(model)
+ if rig==null:_fault("The independent circuit model could not be opened.");return
+ vp.add_child(rig);preload("res://scripts/LiveObjectMaterials.gd").apply(rig);PhysicalUI.place_stage(rig,vp)
+ for n in ["CIRCUIT_AmberLever","CIRCUIT_ExitLever","CIRCUIT_TestExit"]:
+  var node=rig.find_child(n,true,false) as Node3D
+  if node==null:_fault("A circuit component is unavailable.");return
+  parts.append(node);base.append(node.transform)
+ camera=Camera3D.new();vp.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=2.86 if kind=="intervention" else 2.45;camera.position=Vector3(1.0,3.3,7.1);camera.look_at(Vector3(-.1,1.22 if kind=="intervention" else .86,0),Vector3.UP);camera.current=true
+ for d in [[Vector3(-40,-31,0),.92,Color("#ffe2b8")],[Vector3(-23,134,0),.38,Color("#a6cedf")],[Vector3(-18,50,0),.28,Color("#ffbd84")]]:
+  var l=DirectionalLight3D.new();vp.add_child(l);l.rotation_degrees=d[0];l.light_energy=d[1];l.light_color=d[2]
+ face=TextureRect.new();face.texture=vp.get_texture();face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;face.stretch_mode=TextureRect.STRETCH_SCALE;face.mouse_filter=Control.MOUSE_FILTER_IGNORE;face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(face)
+ PhysicalUI.install_surface(face,self,vp)
+ witness=Control.new();witness.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;witness.mouse_filter=Control.MOUSE_FILTER_IGNORE;witness.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(witness);witness.draw.connect(_draw_witness)
+ caption=Label.new();caption.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;caption.position=Vector2(8,5);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.add_theme_font_size_override("font_size",10);caption.add_theme_color_override("font_color",Color("#ead6ae"));add_child(caption)
+ ready_model=true
+ if phase>0:
+  amber_powered=false
+  _pose(0,1)
+  var amber=rig.find_child("CIRCUIT_AmberLens",true,false) as MeshInstance3D
+  if amber:
+   v
