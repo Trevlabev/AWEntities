@@ -10,7 +10,7 @@ const SURFACES={
  "research-packet-lab-fam-003":["Obstacle_2",Vector2(8,-15)],
  "vestigia-packet-primer":["Obstacle_1",Vector2(-13,-16)],
  "vestigia-packet-correspondence":["Obstacle_2",Vector2(-12,-15)],
- "vestigia-packet-return-instruments":["CrossDomainMonitoringConsole",Vector2(8,-15)],
+ "vestigia-packet-return-instruments":["CrossDomainMonitoringConsole",Vector2(-12,-29)],
  "vestigia-packet-qualification":["CrisisEvidenceShelf",Vector2(7,-24)],
  "vestigia-packet-regional-circular":["Point_story-quality-retired-records",Vector2(0,-15)],
  "vestigia-packet-return-record":["Point_story-caseboard",Vector2(-13,-21)],

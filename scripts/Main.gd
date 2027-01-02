@@ -8054,6 +8054,9 @@ func show_crisis_prop_inspection(changed:Dictionary):
 	layer.add_child(button("RETURN TO FIELD",Vector2(18,251),Vector2(444,23),close_panel))
 
 func interact_world(point:String):
+	if point=="story-quality-false-distance" and state.g.observations.has(point):
+		var altered=CrisisInspection.inspect_near(state)
+		if altered.get("id","")=="road-survey-sign":show_crisis_prop_inspection(altered);return
 	if point==State.MERIDIAN_OVERSIGHT_POINT:
 		show_meridian_oversight();return
 	if point=="interstice-return" and state.meridian_anchor_offer():
@@ -9260,6 +9263,24 @@ func stage_crisis_camera(tween:Tween):
 			shot_title.text=headings[idx]
 			shot_title.add_theme_font_size_override("font_size",11 if idx==1 or idx==3 else 13)
 	,0.0,7.72,7.72)
+func stage_lab_crisis_camera(tween:Tween,event_id:String="INT-01"):
+	if not is_instance_valid(world) or not is_instance_valid(camera):return
+	var monitor=world.get_node_or_null("Objects/"+("Point_vestigia-witness-home" if event_id=="INT-02" else "Point_story-quality-false-distance" if event_id=="INT-05" else "CrossDomainMonitoringConsole")) as Sprite2D
+	if monitor==null:return
+	crisis_camera_zoom=camera.zoom;crisis_camera_hud=hud.visible if is_instance_valid(hud) else false;crisis_camera_hidden.clear()
+	if is_instance_valid(hud):hud.hide()
+	for n in world.get_node("Objects").get_children():
+		if (n is Label or n is CanvasItem and str(n.name).begins_with("Marker_")) and n.visible:n.hide();crisis_camera_hidden.append(n)
+	var normal=camera.zoom;var start=camera.position;var goal=monitor.position-Vector2(0,17)
+	var close_zoom=normal*2.45
+	var shot=layer.get_node_or_null("InterferenceShotTitle") as Label
+	tween.parallel().tween_method(func(t:float):
+		if interference_active_id!=event_id or not is_instance_valid(camera):return
+		var blend=smoothstep(0.0,.46,t)
+		camera.zoom=normal.lerp(close_zoom,blend)
+		camera.position=field_camera_target(start.lerp(goal,blend))
+		if is_instance_valid(shot):shot.text="WAITING BENCH / UNOCCUPIED" if event_id=="INT-02" else "SURVEY MARKER / FIXED POSTS" if event_id=="INT-05" else "MONITOR / TWO PHYSICAL STATES"
+	,0.0,3.1,3.1)
 func restore_crisis_camera():
 	if crisis_camera_zoom==Vector2.ZERO:return
 	if is_instance_valid(camera):
@@ -9302,6 +9323,8 @@ func begin_interference(e:Dictionary,animate:bool):
 	preload("res://scripts/AlderBoundaryField.gd").unfold(world,str(e.id),interference_tween)
 	if e.id=="INT-10" and is_instance_valid(camera):
 		stage_crisis_camera(interference_tween)
+	elif e.id in ["INT-01","INT-02","INT-05"] and is_instance_valid(camera):
+		stage_lab_crisis_camera(interference_tween,str(e.id))
 	elif e.id=="INT-13" and is_instance_valid(camera):
 		interference_tween.parallel().tween_property(camera,"position",field_camera_target(InterferenceField.anchor(e)+Vector2(0,4)),.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if e.id=="INT-04":MaterialisDamage.unfold(world,state,interference_tween)

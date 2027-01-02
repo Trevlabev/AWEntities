@@ -54,7 +54,7 @@ static func sprite(parent:Node,id:String,kind:String,event:Dictionary)->Sprite2D
  # Operations' actual three substituted banks carry their own localized
  # surface changes. Do not overlay the unrelated giant symbolic relief in
  # the middle of the room; preserve original asset files for production.
- if id=="INT-10":return null
+ if id=="INT-10" or (id in ["INT-01","INT-02","INT-05"] and kind=="relief"):return null
  var name="Interference_"+kind+"_"+id
  var n=parent.get_node_or_null(name) as Sprite2D
  if n:return n

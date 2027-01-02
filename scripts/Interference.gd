@@ -99,6 +99,18 @@ static func pages(state,event:Dictionary)->Array:
   var beats={"vale":{"delighted":"delight","animated":"speculation","startled":"realization","focused":"command","analytical":"speculation","concern":"concern"},"rao":{"analytical":"skepticism","focused":"conviction","resolved":"conviction"},"rhea":{"startled":"concern","alert":"preparation","focused":"resolve","concern":"concern","resolved":"resolve"},"officer":{"alert":"vigilance","focused":"protection","resolved":"reassurance","concern":"protection"}}
   var beat=str(line.get("vitalityBeat",beats.get(role,{}).get(str(line.portrait),"")))
   var text=str(line.text)
+  if event.id=="INT-01" and who=="Vale":
+   if text.begins_with("Oh! Oh,"):text="Oh! Oh, the corner moved without the tile moving! And look at the monitoring bank. The right display isn't a display any more. It's solid stone!"
+   elif text.begins_with("If the angle"):text="The left meter still reads the baseline. The right one has acquired the shape of that angle. Two different physical outcomes on the same console! I can measure the discrepancy without energizing another instrument. Wait, no, the shadows disagree too!"
+  if event.id=="INT-02" and who=="Vale":
+   if text.begins_with("Oh, the shadow"):text="Oh, look at the waiting bench! Only the middle cushion is wet. There is an indentation in it, but no one is sitting there and nobody brought water into this room."
+   elif text.begins_with("If the station"):text="If the station preserves the relationship of waiting rather than the chair, the shape of someone sitting could persist even if nobody is actually there. But we can't name a witness we haven't seen."
+   elif text.begins_with("Wait. June"):text="Wait. June just came back. We cannot treat someone's absence as a clever diagram."
+  if event.id=="INT-02" and who=="Mercer" and text.begins_with("No one is missing"):text="No one is missing just because a cushion is wet. Account for the people actually on shift."
+  if event.id=="INT-05" and who=="Rhea" and text.begins_with("That line"):
+   text="That survey marker was straight. The plate has gained a corner and the posts haven't moved. The road is still running in the same direction."
+  if event.id=="INT-05" and who=="Vale" and text.begins_with("Good."):
+   text="Good. A different physical shape doesn't establish a different distance. Keep the original endpoints and compare the two faces of that marker before anyone calls it a shortcut."
   if event.id=="INT-10":
    if who=="Rhea" and text.begins_with("You’re here"):
     text="June, I held your hand when we crossed. You're standing here. No record gets to tell us otherwise. Mercer, can we clear the building?"

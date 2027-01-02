@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.197 Alpha / THE SHAPE THAT STAYS
+
+- Three existing post-return cosmological disturbances now visibly affect the actual physical objects around which the cases are written: the lab monitor develops a solid Astral fold in one display while its other reading remains intact; the Directorate waiting bench becomes wet in one unoccupied seat; the Stillwater road survey marker folds along a solid diagonal while both posts stay anchored.
+- Authored transparent state variants retain the original viewpoint and footprints. The waiting bench gains more congruent painterly textured art. Each scene uses a localized material animation and an actual in-engine close-up, retaining previously authored cinematics, original music and the existing native observation ledger.
+- The three physical traces remain locally inspectable with original and altered art. Existing road story evidence and traversal are preserved. Vale, Rhea and Mercer describe what the player actually sees instead of attributing an unknown absence or changing a path.
+- Redundant raised relief overlays for those three events have been removed; their meaningful floor traces remain intact. Laboratory folios are positioned off the monitor controls, and ordinary map labels are kept out of the close shots.
+- Original narrative choices, return authority, party and containment state, collision geometry, music, cinematics, save compatibility and CONDUIT are preserved. This alpha is qualified in native state/visual paths and browser output; physical target hardware and human acceptance remain open.
+
 # AWEntities: IRREGULAR — 0.196 Alpha / A DATE WE PROMISED
 
 - The current post-Relay investigation has explicit guidance between the returned warning, the actual visitor tray, the original return anchor and the optional in-person meeting. Earlier cases retain their own dialogue and objectives.
