@@ -1552,6 +1552,8 @@ func refresh_field_objects():
 					var art=texture(row[1]);n.texture=art;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;n.scale=Vector2.ONE*minf(36.0/art.get_height(),36.0/art.get_width());n.offset=Vector2(0,-art.get_height()*.5)
 	if state.g.map=="clearing":refresh_dead_air_field(objects)
 	if state.g.map==State.Interstice.MAP:
+		project_meridian_anchor(objects)
+		project_meridian_visitor_tray(objects)
 		refresh_interstice_occupants(objects)
 		if not reduced_scene_motion:animate_interstice_props(world)
 	refresh_key_environment(objects)
@@ -2614,6 +2616,8 @@ func do_step(d:Vector2i):
 	if state.g.battle!=null:
 		queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
 		flush_movement();show_committed_battle();return
+	if state.meridian_anchor_offer():
+		await present_meridian_anchor();return
 	if wanted_point.is_empty():
 		var incident=state.interference_step()
 		if not incident.is_empty():
@@ -2979,6 +2983,11 @@ func nearby_field_exit()->Dictionary:
 			if fallback.is_empty():fallback=d
 	return fallback
 func field_context_action()->Dictionary:
+	# A distinct east-side document tray without hijacking ordinary exchange.
+	var visitor=state.meridian_visitor_offer()
+	if not visitor.is_empty() and not visitor.recorded:
+		return {"point":{"id":"meridian-visitor-tray","label":"INSPECT UNISSUED VISITOR RECEIPT","kind":"story"},"exit":{}}
+
 	# Advertise the newly manifested receiver at its real footprint even when
 	# the Operations case board is adjacent. Once filed, ordinary context wins.
 	var warning=Interference.inspect_event(state)
@@ -3012,6 +3021,9 @@ func use_advertised_action():
 	if advertised.get("map","")!=str(state.g.map):return
 	var id=str(advertised.get("id",""));var exit:Vector2i=advertised.get("exit",Vector2i(-1,-1))
 	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+	if id=="meridian-visitor-tray":
+		if not state.meridian_visitor_offer().is_empty():interact_world(id)
+		return
 	if id=="materialis-desk":
 		if MaterialisDamage.near_desk(state):interact_world(id)
 		return
@@ -5145,7 +5157,117 @@ func request_projection():
 	if projection_skip:projection_tween.set_speed_scale(100.0)
 	await projection_tween.finished
 	curtain.queue_free();field_transitioning=false;busy=false;modal=false;movement_dirty=false;movement_unwritten=0;refresh_hud()
-	if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),"PHYSICAL RELATION RESTORED" if returning else "BODY ANCHORED · V RETURNS")
+	if is_instance_valid(wayfinding):wayfinding.notify_at(foot(state.position()),"PHYSICAL RELATION RESTORED" if returning else "UNISSUED RECEIPT · EXCHANGE DESK" if state.meridian_visitor_visible() and not state.g.observations.has(State.MERIDIAN_VISITOR_ID) else "BODY ANCHORED · V RETURNS")
+# The original illustrated document physically rests on the exchange
+# terminal. Only the anomalous unfiled receipt is highlighted; no extra
+# collision, fake portal or persistent shader is introduced.
+func project_meridian_visitor_tray(objects:Node2D):
+	var desk=objects.get_node_or_null("Point_interstice-exchange") as Sprite2D
+	if desk==null:return
+	var paper=objects.get_node_or_null("MeridianVisitorReceipt") as Sprite2D
+	if not state.meridian_visitor_visible():
+		if paper!=null:paper.hide()
+		return
+	if paper==null:
+		var art:Texture2D=null
+		const RECEIPTS="res://assets/world/dressing/interstice-visitor-receipts.png"
+		if ResourceLoader.exists(RECEIPTS):art=load(RECEIPTS) as Texture2D
+		elif FileAccess.file_exists(RECEIPTS):
+			var im=Image.new()
+			if im.load_png_from_buffer(FileAccess.get_file_as_bytes(RECEIPTS))==OK:art=ImageTexture.create_from_image(im)
+		if art==null:return
+		paper=Sprite2D.new();paper.name="MeridianVisitorReceipt";paper.texture=art;paper.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+		paper.scale=Vector2.ONE*minf(22.0/art.get_width(),13.0/art.get_height());paper.offset=Vector2(0,-art.get_height()*.5)
+		paper.position=desk.position+Vector2(-5,-22);paper.z_index=3;objects.add_child(paper)
+		if not reduced_scene_motion and not state.g.observations.has(State.MERIDIAN_VISITOR_ID):
+			var settled=paper.position;paper.position=settled+Vector2(0,5);paper.self_modulate.a=0.0
+			var motion=paper.create_tween().set_parallel(true);motion.tween_property(paper,"position",settled,.65).set_delay(.15);motion.tween_property(paper,"self_modulate:a",1.0,.55).set_delay(.15)
+	paper.visible=true
+	paper.modulate=Color("#cfc4aa") if state.g.observations.has(State.MERIDIAN_VISITOR_ID) else Color.WHITE
+	paper.set_meta("visitor_receipt_filed",state.g.observations.has(State.MERIDIAN_VISITOR_ID))
+
+func show_meridian_visitor_receipt():
+	var offer=state.meridian_visitor_offer()
+	if offer.is_empty():return
+	if offer.recorded:show_institutional_record(State.MERIDIAN_VISITOR_ID,close_panel,"RETURN TO INTERSTICE");return
+	modal=true;queue.clear();wanted_point={};new_layer();layer.name="MeridianVisitorReceipt"
+	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,30)
+	layer.add_child(label("INTERSTICE / UNISSUED VISITOR RECEIPT",Vector2(14,12),Vector2(452,20),13,GOLD))
+	var tool=preload("res://scripts/LiveArchiveInstrument.gd").new();tool.name="LiveArchiveInstrument"
+	tool.configure_pair(["denial","receipt"],["ORIGINAL ACCESS LOG: Meridian technical readings only; entry and specimen transfer refused.","UNISSUED RECEIPT: Meridian visitor admitted / inspection complete / tomorrow 11:17. No verified arrival."],reduced_scene_motion,["ACCESS / REFUSED","VISITOR / 11:17"])
+	tool.position=Vector2(10,38);tool.size=Vector2(460,178);layer.add_child(tool)
+	var hint=label("Read both embossed originals with the physical head. Do not authorize the receipt.",Vector2(14,220),Vector2(452,33),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	tool.cue_changed.connect(func(t):if is_instance_valid(hint):hint.text=t)
+	tool.record_read.connect(func(_index):play_action_effect("acoustica-vox-broadcast",true))
+	tool.submitted.connect(func(samples):
+		var result=state.file_meridian_visitor_receipt(samples)
+		if not result.get("ok",false):tool.retry(str(result.message));return
+		project_meridian_visitor_tray(world.get_node("Objects"));play_coherence_sound("alignment","field-scan");show_pages(result.pages,close_panel))
+	tool.exit_requested.connect(close_panel)
+	layer.add_child(button("STEP BACK",Vector2(366,254),Vector2(100,22),close_panel))
+	call_deferred("focus_memetic_workbench",tool)
+
+const DIVIDED_ANCHOR_ART="res://assets/world/dressing/ics-anchor-divided.png"
+var meridian_anchor_tex:Texture2D
+func get_divided_anchor_texture()->Texture2D:
+	if meridian_anchor_tex!=null:return meridian_anchor_tex
+	if ResourceLoader.exists(DIVIDED_ANCHOR_ART):meridian_anchor_tex=load(DIVIDED_ANCHOR_ART) as Texture2D
+	elif FileAccess.file_exists(DIVIDED_ANCHOR_ART):
+		var im=Image.new()
+		if im.load_png_from_buffer(FileAccess.get_file_as_bytes(DIVIDED_ANCHOR_ART))==OK:meridian_anchor_tex=ImageTexture.create_from_image(im)
+	return meridian_anchor_tex
+func project_meridian_anchor(objects:Node2D):
+	if not state.g.observations.has(State.MERIDIAN_ANCHOR_ID):return
+	var n=objects.get_node_or_null("Point_interstice-return") as Sprite2D
+	if n==null or n.get_meta("meridian_anchor_pending",false):return
+	var art=get_divided_anchor_texture()
+	if art==null:return
+	if n.get_meta("meridian_anchor_state","")!="divided":
+		for child in n.get_children():
+			if child is KinesisOverlay:n.remove_child(child);child.queue_free()
+		n.self_modulate.a=1.0;n.texture=art;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;n.hframes=1;n.vframes=1;n.frame=0
+		n.set_meta("meridian_anchor_state","divided");n.set_meta("KinesisProp",true)
+
+func present_meridian_anchor():
+	var objects=world.get_node("Objects")
+	var n=objects.get_node_or_null("Point_interstice-return") as Sprite2D
+	var art=get_divided_anchor_texture()
+	if n==null or art==null:return
+	var result=state.file_meridian_anchor_witness()
+	if not result.get("ok",false):
+		show_panel("RETURN ANCHOR",result.get("message","The original remains unchanged."),[["RETURN",close_panel]]);return
+	queue.clear();wanted_point={};buffered_step=Vector2i.ZERO
+	var prior_texture=n.texture;var original_material=n.material
+	for child in n.get_children():
+		if child is KinesisOverlay:n.remove_child(child);child.queue_free()
+	n.self_modulate.a=1.0
+	n.set_meta("KinesisProp",true);n.set_meta("meridian_anchor_pending",true)
+	if not reduced_scene_motion and DisplayServer.get_name()!="headless" and is_instance_valid(camera) and prior_texture!=null and prior_texture.get_size()==art.get_size() and n.hframes==1 and n.vframes==1:
+		busy=true;modal=true
+		var hud_was=hud.visible
+		hud.hide();var normal_zoom=camera.zoom
+		var focus=create_tween().set_parallel(true)
+		focus.tween_property(camera,"zoom",normal_zoom*2.0,.48).set_trans(Tween.TRANS_SINE)
+		focus.tween_property(camera,"position",n.position-Vector2(0,18),.48).set_trans(Tween.TRANS_SINE)
+		await focus.finished
+		var material=ShaderMaterial.new();material.shader=preload("res://scripts/CrisisBankMaterial.gdshader");material.set_shader_parameter("transformed",art);material.set_shader_parameter("mode",2);material.set_shader_parameter("progress",0.0);n.material=material
+		play_action_effect("acoustica-crisis-incursion",true)
+		var fold=create_tween()
+		fold.tween_method(func(progress:float):
+			if is_instance_valid(n) and n.material==material:material.set_shader_parameter("progress",progress)
+		,0.0,1.0,2.0)
+		await fold.finished
+		n.material=original_material;n.set_meta("meridian_anchor_pending",false);project_meridian_anchor(objects)
+		await get_tree().create_timer(.42).timeout
+		var back=create_tween().set_parallel(true)
+		back.tween_property(camera,"zoom",normal_zoom,.42).set_trans(Tween.TRANS_SINE)
+		back.tween_property(camera,"position",player.position,.42).set_trans(Tween.TRANS_SINE)
+		await back.finished
+		camera.zoom=normal_zoom;camera.position=field_camera_target(player.position);hud.visible=hud_was;busy=false;modal=false
+	else:
+		n.set_meta("meridian_anchor_pending",false);project_meridian_anchor(objects)
+	show_pages(result.pages,close_panel)
+
 func animate_interstice_props(objects:Node):
 	for sprite in objects.find_children("*","Sprite2D",true,false):
 		if sprite.texture==null or sprite.region_enabled or sprite.material!=null or sprite.has_meta("KinesisProp"):continue
@@ -7803,6 +7925,11 @@ func show_crisis_prop_inspection(changed:Dictionary):
 	layer.add_child(button("RETURN TO FIELD",Vector2(18,251),Vector2(444,23),close_panel))
 
 func interact_world(point:String):
+	if point=="interstice-return" and state.meridian_anchor_offer():
+		await present_meridian_anchor();return
+	if point=="meridian-visitor-tray":
+		if not state.meridian_visitor_offer().is_empty():show_meridian_visitor_receipt()
+		return
 	if point.begins_with("crisis-prop:"):
 		var changed=CrisisInspection.inspect_near(state)
 		if not changed.is_empty() and point=="crisis-prop:"+changed.id:show_crisis_prop_inspection(changed)

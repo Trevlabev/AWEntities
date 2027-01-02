@@ -20,6 +20,7 @@ var kind=""
 var pair_ids:Array=SOURCE_IDS.duplicate()
 var pair_lines:Array=SOURCE_LINES.duplicate()
 var custom_pair=false
+var pair_captions=["ALDER / AB-04","RIDGE / BR-02"]
 var direct_stop=-1
 var direct_stop_origin=Vector2.ZERO
 var reading_only=false
@@ -50,9 +51,10 @@ var recovered:Array[bool]=[]
 var correlation_filed=false
 func configure(mode:String,source:Array,reading:bool=false,reduce:bool=false):
  kind=mode;photos=source;reading_only=reading;low_motion=reduce
-func configure_pair(ids:Array,lines:Array,reduce:bool=false):
+func configure_pair(ids:Array,lines:Array,reduce:bool=false,captions:Array=[]):
  kind="return";low_motion=reduce;reading_only=false
  if ids.size()==2 and lines.size()==2:pair_ids=ids.duplicate();pair_lines=lines.duplicate();custom_pair=true
+ if captions.size()==2:pair_captions=captions.duplicate()
 func configure_correlation(found:Array,placed:Array,closed:bool,reduce:bool=false):
  kind="correlation";recovered.assign(found);assigned.assign(placed);correlation_filed=closed;low_motion=reduce
 func _ready():
@@ -113,7 +115,7 @@ func _ready():
    var which=0 if part.global_position.x<.7 else 1
    var caption=part_name.begins_with("Actual record caption")
    var legend=Label3D.new();legend.name=("PairLegend" if caption else "PairTime")+str(which)
-   legend.text=("ALDER / AB-04" if which==0 else "RIDGE / BR-02") if caption else ("TRACE A / READ ONLY" if which==0 else "TRACE B / READ ONLY")
+   legend.text=str(pair_captions[which]) if caption else ("TRACE A / READ ONLY" if which==0 else "TRACE B / READ ONLY")
    legend.font_size=29 if caption else 23;legend.pixel_size=.0046;legend.outline_size=0;legend.modulate=Color("#403021")
    legend.rotation.x=-PI*.5;legend.shaded=false;rig.add_child(legend)
    legend.global_position=part.global_position+Vector3(0,.022,0);part.hide()

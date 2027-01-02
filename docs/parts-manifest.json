@@ -3,13 +3,13 @@
   "version": "0.195.0-alpha",
   "mode": "progressive",
   "title": {
-    "size": 128355816,
-    "sha256": "53cf50d5357c5fb2ba98d27be1bad27bdd0900876896cda516f3a6b561ad08a0",
+    "size": 130021820,
+    "sha256": "5fd2952a566a25f8427dd497a08962a06b5dd7f76d9e803ae54de1f3d3544994",
     "parts": [
       {
-        "name": "title-core.815945218ce1.part0",
+        "name": "title-core.6ce3b3d965a7.part0",
         "size": 300000,
-        "sha256": "815945218ce18bac5355f3a2bb9b341c96db8f9f11cd8e1a71252c3769ba2756"
+        "sha256": "6ce3b3d965a7306836741d4f705e643159e7d693b046686a72935a803112a9ec"
       },
       {
         "name": "title-core.92f03229078c.part1",
@@ -2200,6 +2200,36 @@
         "name": "title-core.69c68b55e90d.part0",
         "size": 79856,
         "sha256": "69c68b55e90dba1633a7944eeba814cb8c6e351d192ef1301f71f6e6b1c6983a"
+      },
+      {
+        "name": "title-core.c38299197e84.part0",
+        "size": 300000,
+        "sha256": "c38299197e846e16dc699f1910cd3de46bedddf95e7bb75a1bf64963a8899641"
+      },
+      {
+        "name": "title-core.0a1ce2c6bac6.part0",
+        "size": 300000,
+        "sha256": "0a1ce2c6bac647a6a3c22773d333342933b81b32683ce62291fac482d2aadfdc"
+      },
+      {
+        "name": "title-core.79b0626f0c0e.part0",
+        "size": 300000,
+        "sha256": "79b0626f0c0ebd32ab49542e45bb5af06c26778039731d6a4e627517174ce1bc"
+      },
+      {
+        "name": "title-core.f34463a25fe9.part0",
+        "size": 300000,
+        "sha256": "f34463a25fe91963ad6acb4e6648613aa7aedc63fb2df2b033072593bbc5ddec"
+      },
+      {
+        "name": "title-core.9eeb60fceb12.part0",
+        "size": 300000,
+        "sha256": "9eeb60fceb1292a806b23900a4dab4248e0884b763883d6ed42189ec07e0ddeb"
+      },
+      {
+        "name": "title-core.828b08400acc.part0",
+        "size": 166004,
+        "sha256": "828b08400acc5517c15960291c0be080c31368cf95cebd5306004807a3110e4c"
       }
     ]
   },
@@ -61919,7 +61949,7 @@
     "mime": "application/wasm"
   },
   "native": {
-    "bytes": 1054309668,
-    "sha256": "5910354bacb9c31ac9f9d91127e939505789ea9fd81e4155d9db231ecfc1408a"
+    "bytes": 1056576712,
+    "sha256": "c48a0d10c70d2ea98b8e65b537b11c21db6e29b062a8dcf97f43e776d7eefa5a"
   }
 }
