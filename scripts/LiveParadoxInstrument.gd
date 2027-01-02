@@ -40,7 +40,7 @@ func _ready():
  accessibility_name="Physical optional field study / "+str(definition.title)
  accessibility_description="Use the original physical apparatus. Arrow keys select a part. Enter lifts or presses it. For removable pieces, choose the read socket with arrows and Enter to seat. Press the record contact to file."
  if not MODES.has(kind):_fault("Original study apparatus not available.");return
- vp=SubViewport.new();vp.name="PhysicalOptionalViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(320,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="PhysicalOptionalViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(320,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#1b2221");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b9c4ad");env.ambient_light_energy=.57
  var w=WorldEnvironment.new();w.environment=env;vp.add_child(w)
  rig=MATERIALS.load_model("res://assets/ritual-live/paradox-"+kind+"-live.glb")
@@ -97,13 +97,17 @@ func _redraw():
  if is_instance_valid(marker):marker.queue_redraw()
 func _hint(t:String):
  status=t;cue_changed.emit(t);_redraw()
+var lamp_materials:Dictionary={}
 func _lamp(i:int,on:bool):
  var k="PX_Stage"+str(i)
  if not nodes.has(k):return
  var mesh=nodes[k] as MeshInstance3D
- var m=StandardMaterial3D.new();m.albedo_color=Color("#9de4bc") if on else Color("#243d39");m.roughness=.46
- if on:m.emission_enabled=true;m.emission=Color("#76c7a1");m.emission_energy_multiplier=.45
- mesh.set_surface_override_material(0,m)
+ var m=lamp_materials.get(i) as StandardMaterial3D
+ if m==null:
+  m=StandardMaterial3D.new();m.roughness=.46;m.emission_enabled=true;m.emission=Color("#76c7a1")
+  lamp_materials[i]=m;mesh.set_surface_override_material(0,m)
+ m.albedo_color=Color("#9de4bc") if on else Color("#243d39")
+ m.emission_energy_multiplier=.45 if on else 0.
 func _update_lamps():
  var mode=str(definition.mode)
  var count=int(definition.get("width",definition.solution.size())) if kind!="mail" else 1

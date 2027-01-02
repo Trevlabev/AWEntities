@@ -39,7 +39,7 @@ func configure(id:String,stage:int,values:Array,d:Dictionary,low_motion:bool=fal
 func _ready():
  mouse_filter=MOUSE_FILTER_STOP;focus_mode=FOCUS_ALL;accessibility_name="Live physical "+kind+" investigation"
  accessibility_description="Controls are parts of the actual object. Arrows navigate; Enter begins or confirms a manipulation. Escape cancels or leaves."
- vp=SubViewport.new();vp.name="Artifact3DViewport";vp.size=Vector2i(880,400);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="Artifact3DViewport";vp.size=Vector2i(880,400);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var world=WorldEnvironment.new();var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#121a1e")
  env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#afbec5");env.ambient_light_energy=.42;world.environment=env;vp.add_child(world)
  var path=PATH+{"phone":"unlisted-extension-live.glb","clock":"chronal-index-live.glb","key":"key-xiii-live.glb"}[kind]
@@ -53,7 +53,7 @@ func _ready():
  for i in range(3):
   var light=DirectionalLight3D.new();vp.add_child(light)
   light.rotation_degrees=[Vector3(-55,-35,0),Vector3(-32,135,0),Vector3(-20,46,0)][i]
-  light.light_energy=[.82,.36,.26][i];light.light_color=[Color("#fff0cf"),Color("#9dc3cd"),Color("#eac59a")][i];light.shadow_enabled=i==0
+  light.light_energy=[.82,.36,.26][i];light.light_color=[Color("#fff0cf"),Color("#9dc3cd"),Color("#eac59a")][i];light.shadow_enabled=(i==0 and preload("res://scripts/RitualPhysicalUI.gd").shadows())
  match kind:
   "phone":
    anchor_names=["RIT_Gap1","RIT_Gap2","RIT_Gap3","RIT_Test"]

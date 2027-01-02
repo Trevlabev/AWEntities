@@ -253,6 +253,8 @@ var media_retry:Button
 var media_new_button:Button
 var media_resume_button:Button
 var media_has_record=false
+var puzzle_pipeline_preparing=false
+var puzzle_pipeline_warm_ms=0
 var enemy_view:TextureRect
 var ally_view:TextureRect
 const INK=BureauTheme.INK
@@ -293,14 +295,29 @@ func _ready():
 			media_required=true;media_ready=false;media_phase="downloading"
 	art_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://data/world-art-direction.json"))
 	show_title()
+	call_deferred("prepare_interactive_instruments")
+# Initial title preparation only. The actual player never enters a puzzle
+# or commits a receipt here. Loading progress and saved cases stay independent.
+func prepare_interactive_instruments():
+	if running or DisplayServer.get_name()=="headless":return
+	puzzle_pipeline_preparing=true
+	var indicator=label("PREPARING INTERACTIVE INSTRUMENTS",Vector2(304,106),Vector2(165,25),9,GOLD)
+	indicator.name="InstrumentPreparationStatus"
+	if is_instance_valid(title_layer):title_layer.add_child(indicator)
+	media_controls_update()
+	await get_tree().process_frame
+	puzzle_pipeline_warm_ms=await preload("res://scripts/RitualPhysicalUI.gd").warm_common_pipeline(self)
+	if is_instance_valid(indicator):indicator.queue_free()
+	puzzle_pipeline_preparing=false
+	media_controls_update()
 func refresh_available_music():
 	available_music.clear()
 	for row in manifest:
 		var key=str(row.get("key",""))
 		if not key.is_empty() and ResourceLoader.exists("res://assets/music/"+key+".ogg"):available_music.append(key)
 func media_controls_update():
-	if is_instance_valid(media_new_button):media_new_button.disabled=not media_ready
-	if is_instance_valid(media_resume_button):media_resume_button.disabled=not media_ready or not media_has_record
+	if is_instance_valid(media_new_button):media_new_button.disabled=not media_ready or puzzle_pipeline_preparing
+	if is_instance_valid(media_resume_button):media_resume_button.disabled=not media_ready or puzzle_pipeline_preparing or not media_has_record
 	if is_instance_valid(layer):
 		for b in layer.find_children("*","Button",true,false):
 			if b.text=="IMPORT RECORD":b.disabled=not media_ready
@@ -4184,7 +4201,10 @@ func new_layer()->Control:
 	if is_instance_valid(coherence_button):coherence_button.hide()
 	if dialogue_reveal and dialogue_reveal.is_valid():dialogue_reveal.kill()
 	dialogue_text=null
-	clear(layer);layer=Control.new();layer.name="Dialogue";layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(layer);held=Vector2i.ZERO;stick=Vector2i.ZERO;buffered_step=Vector2i.ZERO;call_deferred("focus_current_layer");return layer
+	if is_instance_valid(layer):
+		if layer.get_parent()!=null:layer.get_parent().remove_child(layer)
+		layer.queue_free()
+	layer=Control.new();layer.name="Dialogue";layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.add_child(layer);held=Vector2i.ZERO;stick=Vector2i.ZERO;buffered_step=Vector2i.ZERO;call_deferred("focus_current_layer");return layer
 func focus_current_layer():
 	if is_instance_valid(layer):focus_layer(layer)
 func focus_layer(panel:Control):
@@ -4949,6 +4969,7 @@ func load_presentation_preferences():
 func save_presentation_preferences():
 	var cfg=ConfigFile.new();cfg.set_value("presentation","text_speed",text_speed);cfg.set_value("presentation","reduce_scene_motion",reduced_scene_motion);cfg.set_value("presentation","guide_active",guide_active);cfg.set_value("presentation","controller_mode",controller_mode);cfg.set_value("presentation","deck_fullscreen",deck_fullscreen);cfg.set_value("presentation","render_profile",render_profile);return cfg.save(PRESENTATION_SETTINGS)==OK
 func apply_render_profile():
+	preload("res://scripts/RitualPhysicalUI.gd").set_profile(render_profile)
 	var performance=render_profile=="Performance"
 	var balanced=performance or render_profile=="Balanced" or (render_profile=="Automatic" and controller_profile=="Steam Deck")
 	var previous=render_scale

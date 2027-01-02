@@ -36,7 +36,7 @@ func _ready():
  mouse_filter=MOUSE_FILTER_STOP;focus_mode=Control.FOCUS_ALL
  accessibility_name="Phantaxis physical optical witness"
  accessibility_description=CUE+" Use arrows to select lens or record contact. Enter grips. Move with arrows, Enter releases or presses. Escape cancels or steps back."
- vp=SubViewport.new();vp.name="PhantaxisLiveViewport";vp.size=Vector2i(840,380);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="PhantaxisLiveViewport";vp.size=Vector2i(840,380);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#10171b");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#a8c4cd");env.ambient_light_energy=.55
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  var mats=preload("res://scripts/LiveObjectMaterials.gd")

@@ -33,7 +33,7 @@ func _ready():
  mouse_filter=MOUSE_FILTER_STOP;focus_mode=Control.FOCUS_ALL
  accessibility_name="Astral fold live alignment"
  accessibility_description="Rotate each actual stone slab until its gold directional inlay faces the other slab. Press the central verification lens. Arrows select a slab, Enter picks it up, arrows rotate, Enter releases."
- vp=SubViewport.new();vp.name="FoldViewport";vp.size=Vector2i(840,380);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="FoldViewport";vp.size=Vector2i(840,380);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var world=WorldEnvironment.new();var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#10151b");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#a1b4c2");env.ambient_light_energy=.52;world.environment=env;vp.add_child(world)
  rig=preload("res://scripts/LiveObjectMaterials.gd").load_model(MODEL)
  if rig==null:_fault("The folded instrument is unavailable.");return

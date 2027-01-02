@@ -33,7 +33,7 @@ func _ready():
  mouse_filter=MOUSE_FILTER_STOP;focus_mode=Control.FOCUS_ALL
  accessibility_name="Separate railway circuit closeup"
  accessibility_description="Drag a physical lever down to isolate that feed. In the verification stage inspect the independent white exit battery test. Arrows pick a physical part, Enter manipulates it, Escape cancels or exits."
- vp=SubViewport.new();vp.size=Vector2i(840,380);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.size=Vector2i(840,380);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#101719");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#a4b8c5");env.ambient_light_energy=.45
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  var model="res://assets/ritual-live/dark-platform-circuit-live.glb" if kind=="intervention" else "res://assets/ritual-live/dark-signal-circuit-live.glb"

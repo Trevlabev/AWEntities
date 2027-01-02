@@ -61,7 +61,7 @@ func _ready():
  focus_mode=FOCUS_ALL;mouse_filter=MOUSE_FILTER_STOP
  accessibility_name="Physical archival instrument / "+kind
  accessibility_description="Use the real parts. Arrows select, Enter lifts, arrows choose a destination, Enter places. Select RECORD and press Enter again to file. Escape cancels."
- vp=SubViewport.new();vp.name="ArchiveInstrumentViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(320,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="ArchiveInstrumentViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(320,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#1a2220");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b9c4ad");env.ambient_light_energy=.58
  var w=WorldEnvironment.new();w.environment=env;vp.add_child(w)
  rig=MATERIALS.load_model("res://assets/ritual-live/paradox-correlation-live.glb" if kind=="correlation" else "res://assets/ritual-live/archive-"+kind+"-live.glb")
@@ -141,11 +141,15 @@ func _photo(n:MeshInstance3D,original:Texture2D,crop:bool):
   paper.blend_rect(im,Rect2i(Vector2i.ZERO,im.get_size()),(paper.get_size()-im.get_size())/2);im=paper
  var mat=StandardMaterial3D.new();mat.albedo_texture=ImageTexture.create_from_image(im);mat.albedo_color=Color.WHITE;mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;mat.roughness=.9
  n.set_surface_override_material(0,mat)
+var witness_materials:Dictionary={}
 func _witness(i:int,read:bool):
  var v=nodes["AR_Witness"+str(i)] as MeshInstance3D
- var mat=StandardMaterial3D.new();mat.albedo_color=Color("#97d6b5") if read else Color("#294d42");mat.roughness=.47
- if read:mat.emission_enabled=true;mat.emission=Color("#80b49a");mat.emission_energy_multiplier=.3
- v.set_surface_override_material(0,mat)
+ var mat=witness_materials.get(i) as StandardMaterial3D
+ if mat==null:
+  mat=StandardMaterial3D.new();mat.roughness=.47;mat.emission_enabled=true;mat.emission=Color("#80b49a")
+  witness_materials[i]=mat;v.set_surface_override_material(0,mat)
+ mat.albedo_color=Color("#97d6b5") if read else Color("#294d42")
+ mat.emission_energy_multiplier=.3 if read else 0.
 func _fault(t:String):
  var l=Label.new();l.text=t;l.position=Vector2(9,25);l.size=Vector2(size.x-18,45);l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;add_child(l)
 func _screen(p:Vector3)->Vector2:return camera.unproject_position(p)/Vector2(vp.size)*size

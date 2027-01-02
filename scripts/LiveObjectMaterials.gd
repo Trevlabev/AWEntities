@@ -3,19 +3,27 @@ extends RefCounted
 ## matte finishes and subtle physical surface detail on imported 3D meshes.
 ## No extra runtime packages, no new gameplay state.
 const ROOT="res://assets/ritual-live/surface-"
+# Offline-baked scenes preserve meshes, component hierarchy and materials.
+# Load a private scene resource for each modal; this avoids sharing mutable
+# material RIDs or keeping inactive geometry resident. Surface maps alone
+# are cached because they are immutable and only six small textures.
+static var surface_textures:Dictionary={}
 static func load_model(path:String)->Node3D:
- # The compact release packs keep these raw GLBs. A normal Godot editor
- # export may instead import them as PackedScenes; support both paths.
+ var packed:PackedScene=null
+ var baked=path.trim_suffix(".glb")+".scn"
+ if ResourceLoader.exists(baked,"PackedScene"):
+  packed=ResourceLoader.load(baked,"PackedScene",ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
+ if packed!=null:return packed.instantiate() as Node3D
+ if ResourceLoader.exists(path,"PackedScene"):
+  packed=ResourceLoader.load(path,"PackedScene",ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
+  if packed!=null:return packed.instantiate() as Node3D
  if FileAccess.file_exists(path):
   var doc=GLTFDocument.new();var gltf=GLTFState.new()
   if doc.append_from_buffer(FileAccess.get_file_as_bytes(path),"",gltf)==OK:
    return doc.generate_scene(gltf) as Node3D
- if ResourceLoader.exists(path):
-  var scene=load(path)
-  if scene is PackedScene:return scene.instantiate() as Node3D
  return null
 static func apply(rig:Node3D):
- var textures:Dictionary={}
+ var textures=surface_textures
  var finished:Dictionary={}
  for node in rig.find_children("*","MeshInstance3D",true,false):
   var mesh=node as MeshInstance3D

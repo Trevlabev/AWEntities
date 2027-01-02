@@ -56,7 +56,7 @@ func _ready():
  accessibility_name="Physical "+family.capitalize()+" compatibility apparatus"
  accessibility_description="Select actual instrument components with arrows; Enter presses them. For reflector and carriage, Enter grabs, arrows move, Enter releases. Escape returns without recording."
  if family.is_empty():_fault("No compatibility apparatus assigned.");return
- vp=SubViewport.new();vp.name="PhysicalStarterViewport";vp.size=Vector2i(maxi(420,roundi(size.x*2.2)),maxi(280,roundi(size.y*2.2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="PhysicalStarterViewport";vp.size=Vector2i(maxi(420,roundi(size.x*2.2)),maxi(280,roundi(size.y*2.2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#141b19");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b6b9aa");env.ambient_light_energy=.58
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  rig=preload("res://scripts/LiveObjectMaterials.gd").load_model("res://assets/ritual-live/starter-"+family+"-live.glb")
@@ -149,16 +149,20 @@ func _cache_light(key:String):
   if not (name.contains("glass") or name.contains("lens") or name.contains("diaphragm")):continue
   for i in range(n.mesh.get_surface_count()):
    var original=n.get_active_material(i)
-   if original is StandardMaterial3D:rows.append([n,i,original])
+   if original is StandardMaterial3D:
+    var live=original.duplicate() as StandardMaterial3D
+    live.emission_enabled=true
+    live.emission_energy_multiplier=original.emission_energy_multiplier if original.emission_enabled else 0.
+    n.set_surface_override_material(i,live);rows.append([n,i,original,live])
  lights[key]=rows
 func _glow(key:String,on:bool):
  if not lights.has(key) or lens_materials.get(key,null)==on:return
  lens_materials[key]=on
  for r in lights[key]:
-  var mat=r[2].duplicate() as StandardMaterial3D
-  if on:
-   mat.albedo_color=mat.albedo_color.lerp(Color("#d3b357"),.48);mat.emission_enabled=true;mat.emission=Color("#b17a31");mat.emission_energy_multiplier=.7
-  r[0].set_surface_override_material(r[1],mat)
+  var original=r[2] as StandardMaterial3D;var mat=r[3] as StandardMaterial3D
+  mat.albedo_color=original.albedo_color.lerp(Color("#d3b357"),.48) if on else original.albedo_color
+  mat.emission=Color("#b17a31") if on else original.emission
+  mat.emission_energy_multiplier=.7 if on else original.emission_energy_multiplier if original.emission_enabled else 0.
  _redraw()
 func _press_pose(key:String,on:bool):
  if not nodes.has(key):return

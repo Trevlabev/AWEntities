@@ -57,7 +57,7 @@ func _ready():
  mouse_filter=MOUSE_FILTER_STOP;focus_mode=FOCUS_ALL
  accessibility_name="Live "+kind+" examination"
  accessibility_description="Manipulate the actual components. Arrows select; Enter begins operation, arrows move or rotate; Enter confirms. Escape cancels a draft or exits."
- vp=SubViewport.new();vp.name="EntityObjectViewport";vp.size=Vector2i(880,420);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="EntityObjectViewport";vp.size=Vector2i(880,420);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#131c22");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#9cafbf");env.ambient_light_energy=.42
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  var file="living-"+kind+"-live.glb"
@@ -70,7 +70,7 @@ func _ready():
  cam.position=Vector3(.7,7.5,4.25) if kind=="call" else Vector3(1.2,5.3,6.65)
  cam.look_at(Vector3(0,.38 if kind=="call" else .61,0),Vector3.UP);cam.current=true
  for i in range(3):
-  var l=DirectionalLight3D.new();l.rotation_degrees=[Vector3(-52,-34,0),Vector3(-32,135,0),Vector3(-18,44,0)][i];l.light_color=[Color("#ffe3b1"),Color("#a4c6dd"),Color("#e1c8a5")][i];l.light_energy=[.84,.39,.28][i];l.shadow_enabled=i==0;vp.add_child(l)
+  var l=DirectionalLight3D.new();l.rotation_degrees=[Vector3(-52,-34,0),Vector3(-32,135,0),Vector3(-18,44,0)][i];l.light_color=[Color("#ffe3b1"),Color("#a4c6dd"),Color("#e1c8a5")][i];l.light_energy=[.84,.39,.28][i];l.shadow_enabled=(i==0 and preload("res://scripts/RitualPhysicalUI.gd").shadows());vp.add_child(l)
  for i in range(NAMES.size()):
   var part=rig.find_child(NAMES[i],true,false) as Node3D
   if part==null:_fault("A model component is missing.");return

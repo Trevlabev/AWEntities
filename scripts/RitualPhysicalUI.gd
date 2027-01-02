@@ -1,17 +1,41 @@
 extends RefCounted
 ## Shared rendering and actual projected picking for close-up interactive models.
+static var profile="Automatic"
+static func set_profile(value:String):
+ profile=value if value in ["Automatic","Full","Balanced","Performance"] else "Automatic"
+static func software_renderer()->bool:
+ var name=RenderingServer.get_video_adapter_name().to_lower()
+ return "llvmpipe" in name or "swiftshader" in name or "software" in name
+static func budget()->String:
+ # WebGL's memory budget is separate from the desktop display resolution.
+ # Never allocate the legacy 3.4x target plus MSAA on it.
+ if OS.has_feature("web"):return "Performance" if profile=="Performance" else "Balanced"
+ if profile=="Automatic":return "Balanced" if software_renderer() else "Full"
+ return profile
 static func render_size(logical: Vector2) -> Vector2i:
  var s=Vector2(maxf(1,logical.x),maxf(1,logical.y))
- var scale=minf(3.4,minf(1600.0/s.x,960.0/s.y))
- return Vector2i(roundi(s.x*scale),roundi(s.y*scale))
+ var mode=budget()
+ var scale=1.65 if mode=="Performance" else 2.6 if mode=="Balanced" else 2.8
+ var cap=Vector2(960,576) if mode=="Performance" else Vector2(1280,768)
+ scale=minf(scale,minf(cap.x/s.x,cap.y/s.y))
+ return Vector2i(maxi(16,roundi(s.x*scale)),maxi(16,roundi(s.y*scale)))
+static func shadows()->bool:
+ return budget()=="Full" and not OS.has_feature("web")
+static func configure_viewport(viewport:SubViewport,logical:Vector2):
+ # Apply the final resolution before adding the SubViewport to the tree.
+ # This avoids two GPU-target allocations during construction.
+ viewport.size=render_size(logical)
+ viewport.msaa_3d=Viewport.MSAA_2X if shadows() else Viewport.MSAA_DISABLED
+ viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
 static func install_surface(view: TextureRect, owner: Control, viewport: SubViewport):
  view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
- viewport.size=render_size(owner.size)
+ var target=render_size(owner.size)
+ if viewport.size!=target:viewport.size=target
  viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
  owner.resized.connect(func():
   if is_instance_valid(viewport):
-   viewport.size=render_size(owner.size)
-   viewport.render_target_update_mode=SubViewport.UPDATE_ONCE)
+   var next=render_size(owner.size)
+   if viewport.size!=next:viewport.size=next;viewport.render_target_update_mode=SubViewport.UPDATE_ONCE)
 static func screen(cam: Camera3D, vp:SubViewport, extent:Vector2, p:Vector3)->Vector2:
  return cam.unproject_position(p)/Vector2(vp.size)*extent
 static func hit_bounds(node:Node3D,cam:Camera3D,vp:SubViewport,extent:Vector2)->Rect2:
@@ -67,3 +91,34 @@ static func place_stage(rig:Node3D,viewport:SubViewport):
  material.albedo_color=Color("#11191e");material.roughness=.96;material.metallic=0.;material.metallic_specular=.12
  platform.material_override=material;platform.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  viewport.add_child(platform);platform.position.y=floor-.04
+
+
+# Compile the real common material pipeline during initial title preparation,
+# not on the player's first instrument interaction. A 64px offscreen target
+# owns no gameplay state, is freed immediately and never appears in the UI.
+static var warmed_mode=""
+static func warm_common_pipeline(host:Node)->int:
+ var mode=budget()
+ if warmed_mode==mode or DisplayServer.get_name()=="headless":return 0
+ var t=Time.get_ticks_msec()
+ var vp=SubViewport.new();vp.name="InstrumentPipelineWarmup";vp.size=Vector2i(64,64);vp.own_world_3d=true
+ vp.msaa_3d=Viewport.MSAA_2X if shadows() else Viewport.MSAA_DISABLED
+ vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+ host.add_child(vp)
+ var rig=preload("res://scripts/LiveObjectMaterials.gd").load_model("res://assets/ritual-live/return-switch-live.glb")
+ if rig==null:vp.queue_free();return 0
+ vp.add_child(rig);preload("res://scripts/LiveObjectMaterials.gd").apply(rig);place_stage(rig,vp)
+ var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#10181c")
+ env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#9cb6c4");env.ambient_light_energy=.42
+ var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
+ var cam=Camera3D.new();vp.add_child(cam);cam.projection=Camera3D.PROJECTION_ORTHOGONAL;cam.size=3.36;cam.position=Vector3(.85,7.7,3.15);cam.look_at(Vector3(0,.23,0),Vector3.UP);cam.current=true
+ for i in range(3):
+  var light=DirectionalLight3D.new();light.rotation_degrees=[Vector3(-53,-38,0),Vector3(-30,135,0),Vector3(-20,46,0)][i]
+  light.light_energy=[.85,.36,.27][i];light.light_color=[Color("#fff0cc"),Color("#a4cad1"),Color("#eac59a")][i]
+  light.shadow_enabled=i==0 and shadows();vp.add_child(light)
+ await RenderingServer.frame_post_draw
+ if is_instance_valid(vp):
+  vp.render_target_update_mode=SubViewport.UPDATE_DISABLED
+  host.remove_child(vp);vp.queue_free()
+ warmed_mode=mode
+ return Time.get_ticks_msec()-t

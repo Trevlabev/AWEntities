@@ -40,7 +40,7 @@ func _ready():
  mouse_filter=MOUSE_FILTER_STOP;focus_mode=Control.FOCUS_ALL
  accessibility_name="Channel Zero / "+MODES[stage]+" physical examination"
  accessibility_description=INSTRUCTIONS[stage]+" Select parts with arrows. Enter begins manipulation, arrows move, Enter releases. Escape cancels or steps back."
- vp=SubViewport.new();vp.name="CarrierViewport";vp.size=Vector2i(840,350);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="CarrierViewport";vp.size=Vector2i(840,350);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#1b1817");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b9b4a5");env.ambient_light_energy=.55
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  rig=preload("res://scripts/LiveObjectMaterials.gd").load_model("res://assets/ritual-live/"+MODES[stage]+"-carrier-live.glb")

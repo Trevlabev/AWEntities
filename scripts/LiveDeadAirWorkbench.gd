@@ -41,7 +41,7 @@ func _ready():
  mouse_filter=MOUSE_FILTER_STOP;focus_mode=FOCUS_ALL
  accessibility_name="DEAD AIR / "+kind+" physical apparatus"
  accessibility_description="Select a physical component with arrows, press Enter to pick it up, choose a physical destination with arrows, then Enter to place. Escape cancels a grip or leaves."
- vp=SubViewport.new();vp.name="DeadAirApparatusViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(300,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="DeadAirApparatusViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(300,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#18201f");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b8c8be");env.ambient_light_energy=.56
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  rig=MATERIALS.load_model("res://assets/ritual-live/dead-air-"+kind+"-live.glb")

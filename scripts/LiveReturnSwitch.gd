@@ -40,7 +40,7 @@ func _ready():
  accessibility_name="Return Switch live examination"
  accessibility_description="Drag the physical ticket, retaining jaw or toggle, or rotate the two dials. Arrows select components; Enter manipulates one. Escape cancels a draft."
  vp=SubViewport.new();vp.name="Ritual3DViewport";vp.size=Vector2i(840,380);vp.own_world_3d=true
- vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.transparent_bg=false;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.transparent_bg=false;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var world=WorldEnvironment.new()
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#10181c")
  env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#9cb6c4");env.ambient_light_energy=.42
@@ -57,7 +57,7 @@ func _ready():
  if slot==null:_fault("The ticket reader is unavailable.");return
  cam=Camera3D.new();cam.name="RitualCamera";vp.add_child(cam)
  cam.projection=Camera3D.PROJECTION_ORTHOGONAL;cam.size=3.36;cam.position=Vector3(.85,7.7,3.15);cam.look_at(Vector3(0,.23,0),Vector3.UP);cam.current=true
- var key=DirectionalLight3D.new();key.name="ExaminationKey";vp.add_child(key);key.rotation_degrees=Vector3(-53,-38,0);key.light_energy=.85;key.light_color=Color("#fff0cc");key.shadow_enabled=true
+ var key=DirectionalLight3D.new();key.name="ExaminationKey";vp.add_child(key);key.rotation_degrees=Vector3(-53,-38,0);key.light_energy=.85;key.light_color=Color("#fff0cc");key.shadow_enabled=preload("res://scripts/RitualPhysicalUI.gd").shadows()
  var fill=DirectionalLight3D.new();vp.add_child(fill);fill.rotation_degrees=Vector3(-30,135,0);fill.light_energy=.36;fill.light_color=Color("#a4cad1")
  var rim=DirectionalLight3D.new();vp.add_child(rim);rim.rotation_degrees=Vector3(-20,46,0);rim.light_energy=.27;rim.light_color=Color("#eac59a")
  face=TextureRect.new();face.name="LiveModelRender";face.texture=vp.get_texture();face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE

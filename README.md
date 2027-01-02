@@ -1,3 +1,10 @@
+# AWEntities: IRREGULAR — 0.198 Alpha / CALIBRATED RESPONSE
+
+- Rebuilt the physical 3D instrument loading path using 56 offline-baked native scenes that retain the exact component nodes, transforms, mesh arrays and material inputs. Raw GLB production masters remain in source; compact runtime exports no longer duplicate them or parse glTF during a gesture.
+- Browser/Balanced and Performance use bounded aspect-preserving physical workbench targets; Full desktop presentation retains higher quality and shadows. Shared preparation warms the common shader pipeline before the player's first puzzle. Inactive instrument viewports are removed before another is opened; immutable material textures are reused, and frequently updated lamp materials no longer allocate on every gesture.
+- The puzzle mechanics, component placement and picking, choice validation, native save authority, narrative, art, music, cinematics and prior qualified improvements remain unchanged.
+- This is a performance qualification release. Measurements are from the actual browser and native software renderers; no physical target-device crash reproduction or independent hardware acceptance claimed.
+
 # AWEntities: IRREGULAR — 0.197 Alpha / THE SHAPE THAT STAYS
 
 - Three existing post-return cosmological disturbances now visibly affect the actual physical objects around which the cases are written: the lab monitor develops a solid Astral fold in one display while its other reading remains intact; the Directorate waiting bench becomes wet in one unoccupied seat; the Stillwater road survey marker folds along a solid diagonal while both posts stay anchored.

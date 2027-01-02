@@ -44,7 +44,7 @@ func _ready():
  mouse_filter=MOUSE_FILTER_STOP;focus_mode=Control.FOCUS_ALL
  accessibility_name="Physical "+mode+" observation"
  accessibility_description="Arrow keys select the modeled components, Enter begins movement or presses the contact, arrows manipulate, Enter releases. Escape cancels or steps back."
- vp=SubViewport.new();vp.name="ObservationViewport";vp.size=Vector2i(maxi(400,roundi(size.x*2.2)),maxi(300,roundi(size.y*2.2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="ObservationViewport";vp.size=Vector2i(maxi(400,roundi(size.x*2.2)),maxi(300,roundi(size.y*2.2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#151a1a" if mode in ["panel","badge","observe"] else "#1b1817");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b9b7aa");env.ambient_light_energy=.55
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  var model_name="receiver" if mode in ["receiver","silence"] else "directorate"
@@ -75,7 +75,11 @@ func _ready():
    if not name.contains("illuminated_face") and not name.contains("illuminated face") and not name.contains("phosphor_contact") and not name.contains("phosphor contact"):continue
    for i in range(n.mesh.get_surface_count()):
     var src=n.get_active_material(i)
-    if src is StandardMaterial3D:power_surfaces.append([n,i,src])
+    if src is StandardMaterial3D:
+     var live=src.duplicate() as StandardMaterial3D
+     live.emission_enabled=true
+     live.emission_energy_multiplier=src.emission_energy_multiplier if src.emission_enabled else 0.
+     n.set_surface_override_material(i,live);power_surfaces.append([n,i,src,live])
   _reader_power(powered)
  camera=Camera3D.new();vp.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=3.95 if model_name=="directorate" else 3.70
  camera.position=Vector3(.40,7.4,6.6);camera.look_at(Vector3(0,.98 if model_name=="directorate" else .62,0),Vector3.UP);camera.current=true
@@ -89,11 +93,9 @@ func _ready():
  _caption();call_deferred("grab_focus")
 func _reader_power(on:bool):
  for row in power_surfaces:
-  var node=row[0];var idx=row[1];var src=row[2] as StandardMaterial3D
-  var mat=src.duplicate() as StandardMaterial3D
-  if not on:
-   mat.albedo_color=mat.albedo_color*Color(.17,.18,.17,1);mat.emission_enabled=false
-  node.set_surface_override_material(idx,mat)
+  var src=row[2] as StandardMaterial3D;var mat=row[3] as StandardMaterial3D
+  mat.albedo_color=src.albedo_color if on else src.albedo_color*Color(.17,.18,.17,1)
+  mat.emission_energy_multiplier=src.emission_energy_multiplier if on and src.emission_enabled else 0.
  _redraw()
 func _fault(t:String):
  var l=Label.new();l.text=t;l.position=Vector2(10,45);add_child(l)

@@ -32,8 +32,11 @@ func render(t:Control,label:String):
  var im=root.get_texture().get_image()
  if im!=null and not im.is_empty():im.save_png(OS.get_environment("AWE_QA_OUT")+"/"+label+".png")
 func quality(t:Control,cam:Camera3D):
- var target=Vector2(t.vp.size);var aspect=t.size.x/t.size.y;ck(absf(target.x/target.y-aspect)<.01 and target.x>=1400 and target.y>=600,"sharper local true-aspect surface "+str(t.name))
+ var target=Vector2(t.vp.size);var aspect=t.size.x/t.size.y;ck(absf(target.x/target.y-aspect)<.01 and target.x>=1100 and target.y>=470 and t.vp.msaa_3d==Viewport.MSAA_DISABLED,"bounded, sharp true-aspect Balanced surface "+str(t.name))
 func run():
+ var overlay=OS.get_environment("AWE_PUZZLE_OVERLAY")
+ if not overlay.is_empty() and not ProjectSettings.load_resource_pack(overlay,true):printerr("Overlay failed");quit(1);return
+ load("res://scripts/RitualPhysicalUI.gd").set_profile("Balanced")
  root.size=Vector2i(960,576)
  stage=Control.new();stage.size=Vector2(480,288);stage.scale=Vector2(2,2);root.add_child(stage)
  var fold=add_tool("LiveAstralFold",[[2,0],true],Vector2(460,207));await process_frame

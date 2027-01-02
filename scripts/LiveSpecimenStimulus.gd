@@ -74,7 +74,7 @@ func _ready():
  accessibility_name="Physical specimen observation / "+family
  accessibility_description="Use the actual apparatus. Arrow keys select parts; Enter grips or presses. While holding, arrows move the part; Enter releases. Escape cancels or returns."
  if config.is_empty() or steps.is_empty():_fault("No physical stimulus has been assigned.");return
- vp=SubViewport.new();vp.name="LiveSpecimenViewport";vp.size=Vector2i(maxi(420,roundi(size.x*2.2)),maxi(280,roundi(size.y*2.2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="LiveSpecimenViewport";vp.size=Vector2i(maxi(420,roundi(size.x*2.2)),maxi(280,roundi(size.y*2.2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#141e1d");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b1c5bb");env.ambient_light_energy=.59
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  var prefix="starter-" if LEGACY_MODELS.has(family) else "specimen-"

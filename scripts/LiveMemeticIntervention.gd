@@ -44,7 +44,7 @@ func _ready():
  focus_mode=FOCUS_ALL;mouse_filter=MOUSE_FILTER_STOP
  accessibility_name="DEAD AIR / "+mode+" direct physical experiment"
  accessibility_description="Use arrow keys to select a physical object; Enter grips or presses. Move with arrows, Enter places. Escape cancels or leaves."
- vp=SubViewport.new();vp.name="MemeticPhysicalViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(300,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="MemeticPhysicalViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(300,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#17201f");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b5c6ba");env.ambient_light_energy=.55
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  rig=MATERIALS.load_model("res://assets/ritual-live/dead-air-"+mode+"-live.glb")

@@ -50,7 +50,7 @@ func _ready():
   # future layout changes, never make a false relationship available.
   if int(survey.get("width",0))!=33 or int(survey.get("height",0))!=24 or actual!=[Vector2i(8,10),Vector2i(14,14)]:
    _fault("The survey copy no longer matches its measured coordinates.");return
- vp=SubViewport.new();vp.name="PhysicalFieldViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(320,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="PhysicalFieldViewport";vp.size=Vector2i(maxi(640,roundi(size.x*2)),maxi(320,roundi(size.y*2)));vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#1b221e");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#b9c4ad");env.ambient_light_energy=.56
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  rig=MATERIALS.load_model("res://assets/ritual-live/field-"+kind+"-live.glb")

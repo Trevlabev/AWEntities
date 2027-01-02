@@ -40,7 +40,7 @@ func _ready():
  focus_mode=FOCUS_ALL;mouse_filter=MOUSE_FILTER_STOP
  accessibility_name="Reception / stopped clock"
  accessibility_description="Hold the clock face and count the ticks, or drag June's timecard into the felt tray to compare it later. Arrow keys select the object, Enter grips it; for the card, use arrows to move then Enter to release. Escape cancels."
- vp=SubViewport.new();vp.name="ReceptionClockViewport";vp.size=Vector2i(1000,420);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="ReceptionClockViewport";vp.size=Vector2i(1000,420);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#1c201a");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#bbb7a0");env.ambient_light_energy=.53
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  rig=MATERIALS.load_model("res://assets/ritual-live/reception-clock-live.glb")

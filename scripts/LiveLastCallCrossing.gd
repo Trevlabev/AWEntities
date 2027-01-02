@@ -14,6 +14,9 @@ var part:Node3D
 var seat:Node3D
 var cable_anchor:Node3D
 var signal_lamp:MeshInstance3D
+var lamp_material:StandardMaterial3D
+var lamp_original:Material
+var lamp_on=false
 var marker:Control
 var segments:Array[MeshInstance3D]=[]
 var ready_model=false
@@ -30,7 +33,7 @@ func _ready():
  focus_mode=FOCUS_ALL;mouse_filter=MOUSE_FILTER_STOP
  accessibility_name="The Last Call / physical "+mode+" crossing"
  accessibility_description="Grip the "+("grounding clip and move to the copper seat" if mode=="ground" else "receiver tuner and rotate it toward the witness mark")+". For keyboard, Enter grips, arrows move, Enter releases. Escape cancels."
- vp=SubViewport.new();vp.name="LastCallCrossingViewport";vp.size=Vector2i(1000,420);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="LastCallCrossingViewport";vp.size=Vector2i(1000,420);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#16201d");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#bac6b2");env.ambient_light_energy=.59
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  rig=MATERIALS.load_model("res://assets/ritual-live/last-call-crossing-live.glb")
@@ -49,7 +52,12 @@ func _ready():
   var lamp=rig.find_child("LC_Signal",true,false) as Node3D
   if lamp!=null:
    var meshes=lamp.find_children("*","MeshInstance3D",true,false)
-   if not meshes.is_empty():signal_lamp=meshes[0]
+   if not meshes.is_empty():
+    signal_lamp=meshes[0]
+    lamp_original=signal_lamp.get_active_material(0)
+    lamp_material=StandardMaterial3D.new();lamp_material.albedo_color=Color("#273b33");lamp_material.emission_enabled=true
+    lamp_material.emission=Color("#93dbb4");lamp_material.emission_energy_multiplier=0.
+    signal_lamp.set_surface_override_material(0,lamp_material)
  else:
   for i in range(8):
    var mesh=CylinderMesh.new();mesh.top_radius=.038;mesh.bottom_radius=.038;mesh.radial_segments=16
@@ -100,9 +108,12 @@ func set_progress(v:float):
   part.global_position=original.origin.lerp(destination(),progress);cable()
  else:
   part.global_basis=Basis(Vector3.UP,-progress*PI*.5)*original.basis
-  if is_instance_valid(signal_lamp):
-   var mat=StandardMaterial3D.new();mat.albedo_color=Color("#93dbb4") if progress>=.77 else Color("#273b33");mat.emission_enabled=progress>=.77;mat.emission=mat.albedo_color;mat.emission_energy_multiplier=.5
-   signal_lamp.set_surface_override_material(0,mat)
+  if is_instance_valid(signal_lamp) and lamp_material!=null:
+   var lit=progress>=.77
+   if lit!=lamp_on:
+    lamp_on=lit
+    lamp_material.albedo_color=Color("#93dbb4") if lit else Color("#273b33")
+    lamp_material.emission_energy_multiplier=.5 if lit else 0.
  redraw()
 func begin(p:Vector2,key:bool):
  if locked or active or PhysicalUI.hit_score(part,camera,vp,size,p,part_point())==INF:return

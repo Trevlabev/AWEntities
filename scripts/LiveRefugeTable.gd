@@ -25,7 +25,7 @@ func _ready():
  focus_mode=FOCUS_ALL;mouse_filter=MOUSE_FILTER_STOP
  accessibility_name="Room Twelve / three places and doorway"
  accessibility_description="Inspect the three named place settings without moving them. Select the door with arrows. Enter grips the handle, directional input opens it, Enter releases. Escape cancels or steps back."
- vp=SubViewport.new();vp.name="RefugeViewport";vp.size=Vector2i(1000,400);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;add_child(vp)
+ vp=SubViewport.new();vp.name="RefugeViewport";vp.size=Vector2i(1000,400);vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ONCE;vp.msaa_3d=Viewport.MSAA_2X;preload("res://scripts/RitualPhysicalUI.gd").configure_viewport(vp,size);add_child(vp)
  var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("#181c18");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("#c3bcac");env.ambient_light_energy=.55
  var world=WorldEnvironment.new();world.environment=env;vp.add_child(world)
  rig=MATERIALS.load_model("res://assets/ritual-live/refuge-three-places-live.glb")
