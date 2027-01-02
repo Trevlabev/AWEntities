@@ -79,16 +79,16 @@ static func objective(g:Dictionary)->String:
   "accepted":return "Depart for Broadcast Ridge from Field Operations."
   "collecting":
    if not c.consent:return "Meet Lena Ortiz by the ridge vehicle."
-   if c.records.size()<3:return "Compare the original receiver, paper schedule and Lena's independent copy."
+   if c.records.size()<3:return "Inspect the station receiver, paper schedule and Lena’s separate recording."
    return "Meet Lena at the ridge junction and compare the three original records."
   "verified":
-   if not c.marker:return "Verify the independent receiver power marker near the station path."
-   if not c.isolated:return "Enter the decommissioned relay and isolate the power at the cutout."
-   return "Observe the isolated monitor; do not recreate the recorded failure."
+   if not c.marker:return "Inspect the battery-powered receiver beside the station path."
+   if not c.isolated:return "Enter the old station and disconnect its main power at the cutout."
+   return "Check whether the battery monitor still hears the warning. Leave the main power off."
   "manifested":
-   if not c.tone:return "Verify the stable calibration tone, then approach Refrain."
-   return "Choose a stable independent reference or a supervised encounter."
-  "resolved":return "Visit the record custody terminal and decide how to preserve the original."
+   if not c.tone:return "Play the calibration tone and watch Refrain respond."
+   return "At Refrain, use the steady tone to settle it or battle it."
+  "resolved":return "At the records desk, choose whether to seal or anonymize Lena’s recording."
   "closed":return "Dead Air filed. Revisit Broadcast Ridge or return to the Directorate."
  return ""
 static func target_ids(g:Dictionary)->Array:

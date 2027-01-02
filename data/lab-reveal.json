@@ -5,7 +5,7 @@
     "pose": "talk",
     "sceneAction": "lab_overview",
     "vitalityBeat": "delight",
-    "text": "Okay. My favorite part of the tour. These three notice things we can't, in entirely different ways. Think of it as a meeting, not an equipment checkout. Nobody here is being ordered to go with you."
+    "text": "Oh, excellent, you're here! This is my favorite part of the tour. Three different ways of noticing the world and none quite like ours. Introduce yourself. They get a say too."
   },
   {
     "speaker": "INSTRUCTOR VALE",
@@ -13,7 +13,7 @@
     "pose": "talk",
     "sceneAction": "lab_memetic",
     "vitalityBeat": "speculation",
-    "text": "Whisplet responds to voices. I can't tell whether its echoes are memories or separate thoughts. That's fascinating, isn't it? Try echoing it, or simply listen and see what it does."
+    "text": "Whisplet! Listen to the gaps between its sounds. Remembering, or answering? It's fascinating; I have pages of notes and still can't settle it. Try echoing it, or just listen."
   },
   {
     "speaker": "INSTRUCTOR VALE",
@@ -21,7 +21,7 @@
     "pose": "talk",
     "sceneAction": "lab_patterned",
     "vitalityBeat": "delight",
-    "text": "Look at Motif's shell. Every time I think I've worked out the pattern, it does something I haven't seen. Trace it and watch the change. Honestly, I could spend all afternoon with it."
+    "text": "Motif. Look at the shell—there, the little repeat! It doesn't always end in the same place. Trace it and watch what changes. Honestly, I could lose an entire afternoon here."
   },
   {
     "speaker": "INSTRUCTOR VALE",
@@ -29,7 +29,7 @@
     "pose": "concern",
     "sceneAction": "lab_astral",
     "vitalityBeat": "concern",
-    "text": "Facet. The reflection and the entity disagree about where it's standing. Try lining them up. If you start to feel disoriented, stop and tell me immediately."
+    "text": "And Facet. Look at its reflection, then where it's actually standing. Those positions disagree. Try aligning them. If your sense of balance starts going, stop. Tell me straight away."
   },
   {
     "speaker": "AGENT RHEA",
@@ -43,6 +43,6 @@
     "role": "vale",
     "pose": "talk",
     "sceneAction": "lab_overview",
-    "text": "Once you've chosen, meet me at the middle station. Observe, Reconcile and Guard. It's not a contest. I want you to know how to listen to what your partner is telling you. Rhea volunteered for a match. I'll be right there."
+    "text": "Meet me at the middle station once you've chosen. Observe, Reconcile, Guard. I want you both to learn how the other responds before Rhea's match. I'll be right beside you."
   }
 ]

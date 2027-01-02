@@ -13,61 +13,61 @@
     {
       "speaker": "MERCER",
       "role": "officer",
-      "text": "Lena's called from Broadcast Ridge. A repair call has a date that hasn't happened. The county has the current schedule; nobody's assigned to the transmitter tomorrow. Do not send somebody up there just to check a prediction.",
+      "text": "Lena called from Broadcast Ridge. A receiver played a repair call dated tomorrow. The county has nobody scheduled to go up there. Don't send a worker just to find out whether the recording is right.",
       "leitmotif_cue": "leitmotif_mercer",
       "pose": "safety"
     },
     {
       "speaker": "RHEA",
       "role": "rhea",
-      "text": "I used to stare at June's return record thinking that if I got the date right I could bring her home. I know how easy it is to start obeying a piece of paper.",
+      "text": "I remember standing over June's return record like it was a timetable. I nearly started planning around it. Let's not do that to anyone else.",
       "expression": "concern"
     },
     {
       "speaker": "MERCER",
       "role": "officer",
-      "text": "So don't. Find the person who heard it. Give the county a warning they can act on without putting anybody in danger."
+      "text": "Meet Lena. Hear what she heard, and find a way to warn the county that doesn't require anybody going up the ridge."
     }
   ],
   "lena_intro_new": [
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "I used to check overnight survey logs in this valley. Now I keep copies for the people who keep getting told they misremembered things."
+      "text": "I used to check survey logs all night. I know what this valley sounds like when nothing's wrong. These days I'm the one people call when someone tells them they never heard a thing."
     },
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "Listen to this. The voice belongs to a maintenance worker who hasn't been here for two years. The date on the broadcast is tomorrow. Nobody is scheduled to be on the ridge."
+      "text": "Listen here. That's a maintenance worker who hasn't been up here for two years. The call is dated tomorrow. I checked the roster myself; nobody's going to that transmitter."
     },
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "He was the one who stayed behind to repair the transmitter after the big storm. The county swore there'd been no callout. He asked me to keep the log. I did. I'm not throwing this one away either."
+      "text": "He stayed behind to fix it after the storm. The county said there was no callout. He asked me to keep his log. I still have it. This recording stays with me, too."
     }
   ],
   "lena_intro_grounded": [
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "I remember what you did with the radio in the clearing. Thank you for not bringing it back. This is different. Somebody is speaking about a repair that hasn't happened yet."
+      "text": "You remember the old radio in the clearing? Thank you for leaving it there. This isn't that call. Someone's describing a repair that hasn't happened yet."
     },
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "You listened when the Directorate wanted an answer. That's why I called you rather than somebody who would take the whole receiver off my hands."
+      "text": "You didn't make me prove what happened to my brother. That's why I asked for you. I need someone who'll listen before they carry the receiver off."
     }
   ],
   "lena_intro_sealed": [
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "I still have that one copy from the clearing. I’ve left it untouched. This new recording isn’t him. It’s someone from the relay station, speaking about tomorrow."
+      "text": "The copy from the clearing is still untouched. Listen to this one. Different voice, different station. It's speaking about tomorrow."
     },
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "I kept the copy you helped me preserve. The new signal isn't the same recording. I need you to hear the difference before they decide both files say the same thing."
+      "text": "I want them kept separate. I spent long enough persuading people the first recording mattered. Don't let anyone write over it with this one."
     }
   ],
   "evidence": [
@@ -117,12 +117,12 @@
     {
       "speaker": "VALE / COMMS",
       "role": "vale",
-      "text": "A recording without a sender! If we can isolate the relay while preserving a completely independent receiver, we eliminate the most obvious explanation. One of them. There are at least five more—sorry, Lena. Keep everyone away from the live equipment. Then we can be curious safely."
+      "text": "A recording with no apparent sender! If we isolate the relay and keep a separate receiver, we can actually distinguish a carried signal from a local one. Oh, good. First, Lena, get everyone away from the live equipment."
     },
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "Good. The county used to tell me not to put too much in writing. I'd rather have an original copy than somebody's official version of what we heard."
+      "text": "Right. I'll keep the original copy. I don't want the county sending me back a transcript of what they think I heard."
     },
     {
       "speaker": "RHEA",
@@ -139,19 +139,19 @@
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "That’s the bit I couldn't explain. The second sentence starts before the first one finishes."
+      "text": "There. Hear it? The second sentence is already starting under the first one."
     },
     {
       "speaker": "VALE / COMMS",
       "role": "vale",
-      "text": "Oh! The second sentence starts before the first one ends. It is not just a delay; it has two orders at once. A stable tone might give it something unambiguous to follow. Please don't make it repeat itself just for the recording.",
+      "text": "Yes! Two beginnings but not two normal delays. That's extraordinary. See whether it will follow a tone that doesn't repeat the speech. Don't record another loop for my benefit.",
       "expression": "focused",
       "vitalityBeat": "speculation"
     },
     {
       "speaker": "RHEA",
       "role": "rhea",
-      "text": "Maybe it's trying to finish a conversation, not send us a warning. There’s a steady calibration tone over here. See whether it reacts to that before we start a fight."
+      "text": "There's a steady calibration tone over here. Let it hear that first. Maybe it's trying to finish something rather than give us an instruction."
     }
   ],
   "resolution": [
@@ -182,12 +182,12 @@
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "Eighteen-oh-seven is going to pass here tomorrow. Maybe nothing will happen. I hope nothing does. We didn't have to let the voice decide what we did."
+      "text": "Tomorrow, eighteen-oh-seven. I'm going to be here when the minute passes. I hope the only thing I hear is the wind."
     },
     {
       "speaker": "LENA ORTIZ",
       "role": "lena",
-      "text": "What scares me is how easily they could make me believe it had to happen. You didn't do that. Thank you."
+      "text": "It's frightening how easy it would have been to call the county and send somebody up to meet that voice. Thank you for listening first."
     },
     {
       "speaker": "RHEA",
@@ -197,12 +197,12 @@
     {
       "speaker": "VALE / COMMS",
       "role": "vale",
-      "text": "If it had been a fixed future, closing the relay would have made no difference. You just changed one variable without harming anybody. That is a much better result than I thought we'd get. Lena, would you like a copy of the readings?"
+      "text": "Closing a relay shouldn't affect an inevitable future. Yet we changed a condition without sending a person into it. Oh, that's the experiment I wanted! Lena, would you like your own copy of the measurements?"
     },
     {
       "speaker": "MERCER / COMMS",
       "role": "officer",
-      "text": "Good. Keep the site closed and ask the county to check the actual schedule. Vale wants to compare the date with your return record. I told her she'd have to ask you first."
+      "text": "Keep the site closed. Ask dispatch to check the actual roster. Vale wants to compare the date with your return slip; she needs your permission before she uses it."
     }
   ],
   "prohibited": [

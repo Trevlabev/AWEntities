@@ -1,3 +1,11 @@
+# AWEntities: IRREGULAR — 0.199 Alpha / LUCIDITY
+
+- First verified integration of Sol's source-indexed narrative revision, with character-specific voices and existing branching preserved. Reconciled the later native Switchback civilian consequence and retained the existing rescues, encounters, records, cinematics, music and optional outcomes. Primordial reveal insertion now uses stable scene row identity rather than dialogue wording; independent cues and route-specific replies remain.
+- All eight physical Memetic experiments show readable source evidence and responsive instrument controls. Wrong attempts return to the actual apparatus without changing receipts, not an answer menu. Woods source/draft replay and visible syllables, studio's actual unpowered lamp/transcript, separate evidence sleeves, independent timing bars, comparison plates, chorus/witness levels, battery and apertures communicate what can be observed. These preserve the physical workbench controls and native exact solution contracts.
+- Quest guidance now directs the player to the missing reading or actual available intervention and distinguishes Ordinary Hours from the active DEAD AIR assignment. Existing performance-baked instrument assets and viewport limits remain.
+- Switchback villagers can receive dry blankets at a real neighbor's porch after the Meridian trial. Lena walks over and returns to her assigned position; the original cabin remains transformed, the temporary porch opens, and later dialogue and records recognize limited consent. The optional task does not block main progression.
+- This is the first LUCIDITY integration batch, not completion of the entire quest-reconstruction mandate. Further authored environmental payoffs, optional cases, broader physical puzzles, and human first-time-player qualification remain to be completed.
+
 # AWEntities: IRREGULAR — 0.198 Alpha / CALIBRATED RESPONSE
 
 - Rebuilt the physical 3D instrument loading path using 56 offline-baked native scenes that retain the exact component nodes, transforms, mesh arrays and material inputs. Raw GLB production masters remain in source; compact runtime exports no longer duplicate them or parse glTF during a gesture.

@@ -60,6 +60,7 @@ func _ready():
   nodes[name]=n;origins[name]=n.transform
  if phase in ["verify","attest"] and kind=="archive":nodes.MA_Reel.global_position=nodes.MA_Sleeve.global_position+Vector3(0,.16,0)
  if phase in ["attest","sync"] and kind=="chamber":nodes.MA_Plug.global_position=nodes.MA_Socket1.global_position+Vector3(0,.17,0)
+ if kind=="studio":_add_dark_witness_lamp()
  if kind=="woods":
   for i in range(3):slot_positions.append(nodes["MA_Echo"+str(i)].global_position)
  camera=Camera3D.new();vp.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=2.82 if kind!="studio" else 3.10
@@ -76,6 +77,22 @@ func _ready():
   _cable()
  focus_entered.connect(_redraw_marker);focus_exited.connect(_redraw_marker)
  ready_model=true;_redraw();call_deferred("grab_focus")
+# Reuse the authored work lamp geometry from the existing relation rig.
+# No light source or emission: the independent physical lamp stays dark.
+func _add_dark_witness_lamp():
+ var library=MATERIALS.load_model("res://assets/ritual-live/lamp-relation-live.glb")
+ if library==null:return
+ var lamp=library.find_child("REL_Left",true,false) as Node3D
+ if lamp==null:library.free();return
+ lamp.owner=null
+ for child in lamp.find_children("*","",true,false):child.owner=null
+ lamp.get_parent().remove_child(lamp);rig.add_child(lamp);lamp.name="MA_DarkWitnessLamp"
+ lamp.position=Vector3(.36,.28,-.82);lamp.scale=Vector3.ONE*.64;lamp.rotation_degrees=Vector3.ZERO
+ MATERIALS.apply(lamp)
+ var lens=lamp.find_child("Ivory work lamp lens",true,false) as MeshInstance3D
+ if lens!=null:
+  var off=StandardMaterial3D.new();off.albedo_color=Color("#595e58");off.roughness=.63;off.emission_enabled=false;lens.material_override=off
+ nodes["MA_DarkWitnessLamp"]=lamp;library.free()
 func _fault(t:String):
  var l=Label.new();l.text=t;l.position=Vector2(9,25);l.size=Vector2(size.x-18,45);l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;add_child(l)
 func _screen(p:Vector3)->Vector2:return camera.unproject_position(p)/Vector2(vp.size)*size
@@ -116,8 +133,47 @@ func _slot_of(name:String)->int:
   var d=n.global_position.distance_to(slot_positions[i])
   if d<dist:dist=d;best=i
  return best
+# Caption the source/receipts alongside the physical apparatus. The source
+# and draft remain independent even when audio is muted.
+func _readout(anchor:Vector2,text:String,above:bool=true):
+ var font=ThemeDB.fallback_font;var fs=9;var width=font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x+10.
+ var pos=Vector2(clampf(anchor.x-width*.5,3,maxf(3,size.x-width-3)),clampf(anchor.y+(-26. if above else 15.),3,size.y-17.))
+ var box=Rect2(pos,Vector2(width,15));marker.draw_rect(box,Color("#111b1ceb"));marker.draw_rect(box,Color("#8b9271"),false,.7)
+ marker.draw_line(anchor,Vector2(clampf(anchor.x,pos.x,pos.x+width),pos.y+(15. if above else 0.)),Color("#b1a77c95"),.7,true)
+ marker.draw_string(font,pos+Vector2(5,11),text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,Color("#e1d8b9"))
+func _strip(text:String,pos:Vector2,tint:Color=Color("#e1d8b9")):
+ marker.draw_string(ThemeDB.fallback_font,pos,text,HORIZONTAL_ALIGNMENT_LEFT,-1,9,tint)
+func _readings():
+ match kind:
+  "woods":
+   _strip("LENA'S ORIGINAL: 1 · 2 · 3",Vector2(9,11))
+   _strip("GROVE DRAFT: %s · %s · %s"%[order[0]+1,order[1]+1,order[2]+1],Vector2(9,size.y-8),Color("#ddd3b4"))
+   for i in range(3):_readout(part_point("MA_Echo"+str(i)),"SYLLABLE %d"%[1,3,2][i],false)
+  "studio":
+   _strip("PRINTED BEFORE SPEECH: THE LAMP IS ON  |  LAMP: DARK",Vector2(9,11))
+   _readout(part_point("MA_Microphone"),"MIC / UNPOWERED",true)
+   if nodes.has("MA_DarkWitnessLamp"):_readout(part_point("MA_DarkWitnessLamp"),"DARK LAMP",false)
+   if phase=="verify":_strip("NEW STATEMENT: THE LAMP STAYS DARK · ORIGINAL RETAINED",Vector2(9,size.y-8))
+   else:
+    _readout(part_point("MA_Phrase0"),"THE LAMP IS ON",false)
+    _readout(part_point("MA_Phrase1"),"THE LAMP STAYS DARK",false)
+  "archive":
+   if phase=="attest":_strip("A: WAITED ON BRIDGE  |  B: WAITED ON RIDGE  |  BOTH RETAINED",Vector2(9,11))
+   else:_strip("TAPE A: CROSSING FAILED / BRIDGE" if stage_index==0 else "TAPE B: CROSSING HELD / RIDGE",Vector2(9,11))
+   _readout(part_point("MA_Sleeve"),"INDEPENDENT EVIDENCE SLEEVE",false)
+   _strip("SAME VOICE AND TIMESTAMP. TWO DIFFERENT ACTIONS.",Vector2(9,size.y-8))
+  "chamber":
+   _readout(part_point("MA_Socket0"),"SHARED CLOCK",true)
+   _readout(part_point("MA_Socket1"),"INDEPENDENT BATTERY",true)
+   var y=size.y-13.;var synchronous=phase=="sync" and callback_busy
+   _strip("LEFT",Vector2(9,y));_strip("RIGHT",Vector2(9,y+10))
+   for i in [0,3,6]:marker.draw_rect(Rect2(42+i*11,y-7,5,7),Color("#cfb676"))
+   for i in ([0,3,6] if synchronous else [1,3,5]):marker.draw_rect(Rect2(42+i*11,y+3,5,7),Color("#90c8a7"))
+   _strip("LINKED / MATCHED" if synchronous else "SEPARATE TIMING",Vector2(137,y+5))
 func _draw_marker():
- if not ready_model or callback_busy or not has_focus():return
+ if not ready_model:return
+ _readings()
+ if callback_busy or not has_focus():return
  var name=part if active else controls[focus_index]
  var at=part_point(name);marker.draw_arc(at,16 if name=="MA_Plug" or name in ["MA_Compare","MA_Record"] else 21,-PI*.95,PI*.95,32,Color("#d7ba83"),1.0,true)
  if active and not name in ["MA_Compare","MA_Record"]:
@@ -196,7 +252,7 @@ func _release(p:Vector2,via_keyboard:bool):
   if other.is_empty():_reset_grip();return
   nodes[name].global_position=slot_positions[to];nodes[other].global_position=slot_positions[from_index]
   var tmp=order[to];order[to]=order[from_index];order[from_index]=tmp
-  active=false;keyboard=false;part="";focus_index=controls.find(name);draft_changed.emit(order.duplicate());_hint("The physical arrangement changed. Compare the source and echo.");_redraw();return
+  active=false;keyboard=false;part="";focus_index=controls.find(name);draft_changed.emit(order.duplicate());_hint("Listen to the new draft, or compare its syllables to Lena’s original. Press COMPARE when they match.");_redraw();return
  if not via_keyboard and p.distance_to(drop_point())>60.:_reset_grip();return
  nodes[name].global_position=drop_world()
  if kind=="chamber":_cable()

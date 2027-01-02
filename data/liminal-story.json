@@ -6,14 +6,14 @@
       {
         "speaker": "MARA",
         "role": "mara",
-        "text": "Three guests. Inez, Cal, Noor. I checked their rooms last night. Their bags were there. They weren’t.",
+        "text": "Inez in Four, Cal in Eight, Noor in Twelve. I knocked on every door last night. Bags, shoes, everything. Not a single person.",
         "pose": "talk",
         "sceneAction": "mara_desk"
       },
       {
         "speaker": "MARA",
         "role": "mara",
-        "text": "They begged for somewhere the radio couldn’t reach. That was when the spare key appeared. I have twelve doors, but it says thirteen.",
+        "text": "They asked for a room where that radio couldn't reach them. I went to get the keys and found this one. Thirteen. I've worked here for years. There isn't a thirteen.",
         "pose": "concern",
         "sceneAction": "mara_key"
       },
@@ -27,7 +27,7 @@
       {
         "speaker": "MARA",
         "role": "mara",
-        "text": "No. Their names are still in the register. If you find them, tell them they don't have to come down and explain themselves. I just need to know they're safe.",
+        "text": "No. If you find them, would you tell them I'm here? They don't owe me an explanation. I'd just like to know if they need anything.",
         "pose": "talk",
         "sceneAction": "mara_desk"
       }
@@ -63,7 +63,7 @@
       {
         "speaker": "RHEA",
         "role": "rhea",
-        "text": "Same pause, same breath, every time. A recording, maybe. Don’t assume it’s them.",
+        "text": "Listen. Cal takes the exact same breath every time. That might be a recording. Let's not answer it yet.",
         "pose": "talk",
         "sceneAction": "rhea_hall"
       },
@@ -77,7 +77,7 @@
       {
         "speaker": "RHEA",
         "role": "rhea",
-        "text": "We found the missing doorway. Before we go in, the three rooms might tell us what the radio is doing.",
+        "text": "There's our extra door. Hold on. Let's check Four, Eight and Twelve before we open it. If somebody's inside, I want to know what they're hearing.",
         "pose": "talk",
         "sceneAction": "rhea_hall"
       }
@@ -132,13 +132,13 @@
         "role": "rhea",
         "sceneAction": "rhea_carrier",
         "pose": "concern",
-        "text": "Cal is standing right there. His voice is coming from that transmitter."
+        "text": "Cal's right there. And that's him on the radio. You can hear what this is doing to them."
       },
       {
         "speaker": "BENEDICTION CELL",
         "role": "benediction",
         "pose": "talk",
-        "text": "I built it so the guests could call for help. It worked for about an hour. Then something started using their voices."
+        "text": "I gave them a way to call outside. For an hour it worked. Then the receiver started answering in their voices."
       },
       {
         "speaker": "NOOR",
@@ -151,7 +151,7 @@
         "speaker": "BENEDICTION CELL",
         "role": "benediction",
         "pose": "talk",
-        "text": "I tried to disconnect it. It isn’t connected to anything. Please don’t take their shelter away."
+        "text": "There is no connection left to cut. I cannot make it quiet. Please leave the room standing."
       },
       {
         "speaker": "FIELD RECORD",
@@ -165,14 +165,14 @@
         "role": "rhea",
         "sceneAction": "rhea_carrier",
         "pose": "concern",
-        "text": "Everyone back. Partner with me. We’re stopping the carrier, not the room."
+        "text": "Everyone behind us. Partner, ready? We're taking the voice out of the room, not taking the room away."
       }
     ],
     "m.resolve": [
       {
         "speaker": "RHEA",
         "role": "rhea",
-        "text": "The carrier is quiet. The room didn’t collapse.",
+        "text": "Listen. Just the room. The carrier's stopped and we're still standing.",
         "pose": "talk",
         "sceneAction": "rhea_anchor"
       },
@@ -186,21 +186,21 @@
       {
         "speaker": "RHEA",
         "role": "rhea",
-        "text": "Yes. We need to decide how to keep it safe. What would you like?",
+        "text": "Yes. We can keep the exit open. But we need to agree on what happens to the room now. Tell me what you each want.",
         "pose": "talk",
         "sceneAction": "rhea_anchor"
       },
       {
         "speaker": "INEZ",
         "role": "inez",
-        "text": "I want the choice to go.",
+        "text": "I want the choice to go outside without having to ask the room first.",
         "pose": "talk",
         "sceneAction": "inez_interview"
       },
       {
         "speaker": "CAL",
         "role": "cal",
-        "text": "And the choice to stay until we’re ready.",
+        "text": "And the choice to stay a little longer. I want to leave because I'm ready, not because someone says the case is over.",
         "pose": "talk",
         "sceneAction": "cal_interview"
       }
@@ -217,7 +217,7 @@
       {
         "speaker": "RHEA",
         "role": "rhea",
-        "text": "All three. They’re safe. They’ll decide when they’re ready to come downstairs.",
+        "text": "All three. They can speak for themselves, and they'll come downstairs when they're ready.",
         "pose": "talk",
         "sceneAction": "rhea_motel",
         "expression": "relieved"
@@ -225,7 +225,7 @@
       {
         "speaker": "MARA",
         "role": "mara",
-        "text": "I’ll put the kettle on, then. I don’t need to know everything.",
+        "text": "Right. Kettle on. Clean mugs. I know how to do that much.",
         "pose": "talk",
         "sceneAction": "mara_desk",
         "expression": "relieved"
@@ -250,7 +250,7 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "The motel transmitter is silent. But the disconnected test array is receiving the same underlying pulse.",
+        "text": "Wait, the motel transmitter is silent. The test array is still picking up that pulse! It's disconnected too. We have two receivers and no obvious sender.",
         "pose": "talk"
       },
       {
@@ -263,7 +263,7 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "It was receiving something. The voices were being repeated over it. We don’t know what sent the original signal.",
+        "text": "It looks as though the motel was receiving the pulse and repeating voices over it. Not sending it to us. I don't know what's upstream of either instrument.",
         "pose": "talk"
       },
       {
@@ -282,13 +282,13 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "The return tether is stable now. Come to the expedition chamber. We can follow the original test route.",
+        "text": "The tether holds now. Come to the expedition chamber. We can trace the original test route without using that transmission as a guide.",
         "pose": "talk"
       },
       {
         "speaker": "RHEA",
         "role": "rhea",
-        "text": "The guests are safe. Let’s bring June home.",
+        "text": "Mara has her guests. Now let's find the person I've been waiting for.",
         "pose": "talk",
         "sceneAction": "rhea_closing"
       }
@@ -417,7 +417,7 @@
       {
         "speaker": "VALE",
         "role": "vale",
-        "text": "If the route breaks, return. We can reestablish it. Don’t go farther just because you hear a familiar voice.",
+        "text": "If the tether fails, turn back. We can try again. I don't care whose voice asks you to keep going; you come back to this room.",
         "pose": "talk"
       },
       {
@@ -431,7 +431,7 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "See those gold marks? Try turning the faces toward each other. I want to see whether the edges line up across the gap.",
+        "text": "See the gold marks? Turn the faces toward each other. The edge should meet the one across the gap. Oh, I hope my measurements are right.",
         "pose": "talk"
       },
       {
@@ -457,7 +457,7 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "Exactly the same sequence. That's a trace of her test. We can't assume she's actually there.",
+        "text": "Same words, same places to breathe. She hasn't heard us; that is a retained trace. But where the trace points could be useful.",
         "pose": "talk"
       },
       {
@@ -477,7 +477,7 @@
       {
         "speaker": "VALE / COMMS",
         "role": "vale",
-        "text": "Observe the reflection. You can stabilize it without pinning it to one position.",
+        "text": "Watch the reflection. Its apparent position changes when you look directly at it. Stabilize the relation rather than forcing it to stay in one place.",
         "pose": "talk"
       }
     ],
@@ -511,7 +511,7 @@
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "I asked it what time I got here. I asked it if Rhea was looking for me. Always the same answer.",
+        "text": "I asked it how long I'd been here. I asked whether anybody was looking. It just kept saying that. Eventually I stopped asking.",
         "pose": "talk"
       },
       {
@@ -531,7 +531,7 @@
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "All right. Could you walk beside me? The last time I went alone, I ended up back at the phone.",
+        "text": "Could you walk next to me? Last time I went there alone I came out beside this phone again.",
         "pose": "talk"
       }
     ],
@@ -574,7 +574,7 @@
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "I kept looking up every time the board clicked. I really thought if I waited long enough, someone would come.",
+        "text": "I used to count every click. I couldn't see anybody on the platform, but I thought the next change might mean someone had found me.",
         "pose": "talk"
       },
       {
@@ -588,19 +588,19 @@
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "I was scared Vale would think I couldn’t do the job. The door disappeared and I thought if I followed every instruction, I could fix it before anyone noticed.",
+        "text": "I thought Vale would think I'd ruined the test. If I just followed the instructions, found the exit, got back to my chair... no one would have to know how frightened I was.",
         "pose": "talk"
       },
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "Then the station started saying my name. When I tried to leave, it called me back. I thought I was doing something wrong.",
+        "text": "Then it started using my name. Every time I found a way out, it called me back. I kept thinking I must have missed a step.",
         "pose": "talk"
       },
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "I don’t want it to tell me where to go anymore. I want to go home.",
+        "text": "I'm done taking instructions from that speaker. I want to go home.",
         "pose": "talk"
       }
     ],
@@ -743,7 +743,7 @@
       {
         "speaker": "JUNE",
         "role": "june",
-        "text": "Please turn it off. I want to go home.",
+        "text": "Turn it off, please. If it calls me again, I don't want to hear it.",
         "pose": "talk"
       },
       {

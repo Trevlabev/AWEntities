@@ -4,29 +4,29 @@
     {
       "speaker": "ADRIAN MERCER",
       "role": "officer",
-      "text": "You have two cases you can investigate. Three guests at Twelve Pines vanished last night. June is still missing after her Astral test."
+      "text": "Two calls, both urgent. Three guests disappeared from Twelve Pines last night. June hasn't returned from her Astral test. We need people looking into both."
     },
     {
       "speaker": "ADRIAN MERCER",
       "role": "officer",
-      "text": "Clerk's name is Mara. Thirteen keys, twelve rooms. She's hearing the missing guests on the corridor radio. She's had a hell of a night."
+      "text": "Mara runs Twelve Pines. She has thirteen keys for twelve rooms and a radio speaking in her guests' voices. She's been answering calls all night."
     },
     {
       "speaker": "ADRIAN MERCER",
       "role": "officer",
-      "text": "Talk to Mara first. Check the register and radio. Find the people before you start trying to contain anything."
+      "text": "Talk to Mara first, then check her register and the radio. If you find someone, talk to them before you decide what to contain."
     },
     {
       "speaker": "AGENT RHEA",
       "role": "rhea",
       "pose": "talk",
       "sceneAction": "rhea_dispatch",
-      "text": "I'll check the road. Meet me outside if you choose Twelve Pines. Mara's been on her own all night."
+      "text": "I'll check the road. If you're heading to the motel, meet me outside. I'd rather Mara didn't have to wait on her own any longer."
     },
     {
       "speaker": "ADRIAN MERCER",
       "role": "officer",
-      "text": "Twelve Pines is east. To find June, go north to Bureau Expeditions and speak with the technician. You can investigate either case first."
+      "text": "Twelve Pines is east. June's expedition chamber is north, through Bureau Expeditions; ask the technician. Your call which one we tackle first."
     }
   ]
 }

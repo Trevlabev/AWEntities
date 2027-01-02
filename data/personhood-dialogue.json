@@ -34,21 +34,21 @@
         {
           "speaker": "MAREN ELLIS",
           "role": "maren",
-          "text": "I came back a few days later. Nadia put the new terminal over here because it’s in sight of the main door. I can see people coming and going without checking my reader every five minutes.",
+          "text": "Nadia moved the terminal where I can see the main door. I came back a few days later. I'm getting used to watching people come in instead of checking the reader every few minutes.",
           "expression": "relieved",
           "pose": "talk"
         },
         {
           "speaker": "MAREN ELLIS",
           "role": "maren",
-          "text": "I left the old office with a bag I bought my first week here. It’s silly, but I miss that bag. I don’t want someone opening the wrong wall to get it back for me.",
+          "text": "My bag's still in the old office. Bought it the week I started here. I miss it. I don't need someone going through a wall to fetch it.",
           "expression": "concern",
           "pose": "talk"
         },
         {
           "speaker": "MAREN ELLIS",
           "role": "maren",
-          "text": "I asked them to retain the original transfer, not to make it my assignment again. Now when we correct a file, I make sure the person it belongs to knows why.",
+          "text": "The transfer stays on file. Not as a work instruction. When somebody's record changes now, I make sure they hear about it from a person.",
           "expression": "neutral",
           "pose": "talk"
         }
@@ -148,7 +148,7 @@
         {
           "speaker": "THEO BELL",
           "role": "theo",
-          "text": "When a second reading looks more useful than the first, someone will always want to call it the correct one. I’d like the people making that decision to have to visit this place.",
+          "text": "A map fits quite nicely on a desk in the county office. I'd like them to come out here and look at what their nice straight line runs through.",
           "expression": "focused",
           "pose": "talk"
         }
@@ -207,7 +207,7 @@
         {
           "speaker": "LENA ORTIZ",
           "role": "lena",
-          "text": "The old receiver made it feel as if the hill was speaking for everybody. Now the people down there are the ones calling in. They can tell us when the warning is wrong.",
+          "text": "The old receiver spoke for the whole hill. Now someone rings from the lower road and says the gauge is wrong, or asks us to check a neighbor. I can work with that.",
           "expression": "neutral",
           "pose": "talk"
         },
@@ -241,7 +241,7 @@
         {
           "speaker": "AGENT RHEA",
           "role": "rhea",
-          "text": "I think I used to look for a way to win the case. Now I want to know who’s going to have to live with it when we leave.",
+          "text": "I used to think a good mission ended with Mercer telling me I'd won. Now I keep thinking about coming back a week later. Will the people still be better off?",
           "pose": "talk",
           "expression": "concern"
         },
@@ -276,14 +276,14 @@
         {
           "speaker": "JUNE",
           "role": "june",
-          "text": "Everyone keeps asking whether the future is right. I’d rather know whether we get to disagree with it. You did that at the relay, didn’t you?",
+          "text": "I don't really care whether somebody can predict my next move. I care whether I can change it. That's what you did at the relay, isn't it?",
           "pose": "talk",
           "expression": "sad"
         },
         {
           "speaker": "JUNE",
           "role": "june",
-          "text": "If the receiver says I’m somewhere tomorrow, ask me where I want to be. I can answer that today.",
+          "text": "If the receiver says I'm elsewhere tomorrow, come ask me. I'm here today, and I'd quite like some notice before anybody arranges my future.",
           "pose": "talk",
           "expression": "relieved"
         }
@@ -303,7 +303,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "Oh, you recorded both receivers! That’s wonderful! Same address, independent clocks, and the warning still points at our Interstice. We can vary the delay without trusting the shared carrier—",
+          "text": "Both receivers! Oh, excellent. Two clocks and the same Interstice address. We can compare their original intervals without connecting a thing—wait, if the discrepancy is in the delay itself...",
           "pose": "talk",
           "expression": "excited",
           "leitmotif_cue": "rv_hypothesis",
@@ -312,7 +312,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "Right. Before I start rearranging the lab, Mercer needs to know which doors are still safe. I’ll ask him to keep the exit clear for the people already in there.",
+          "text": "Right, the people and specimens already in there. I'll talk to the custodians before I touch the bench. Mercer needs to know which routes still work.",
           "pose": "talk",
           "expression": "concern",
           "vitalityBeat": "concern"
@@ -320,7 +320,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "And if the prediction fails because we changed something, please don’t call that a failed experiment. That would be the best result I’ve had all week.",
+          "text": "If the prediction fails because somebody changed their mind, that's not bad data. That's the result I'm hoping for.",
           "pose": "talk",
           "expression": "excited",
           "vitalityBeat": "delight"
@@ -349,7 +349,7 @@
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "Rao will call that an unusable signal. I call it a route people can actually take. She’s welcome to argue with me, not with the people who live there.",
+          "text": "Rao wants a stronger signal. I want people to get to dry ground without relying on the relay. She can take that argument up with me.",
           "pose": "talk",
           "expression": "concern"
         },
@@ -384,7 +384,7 @@
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "Meridian will ask for the complete recordings. They can have the operating intervals if the residents agree. They don’t need anyone’s testimony to tell someone when the water is rising.",
+          "text": "If Meridian asks for the recordings, offer the operating intervals only with the residents' consent. They need the warning to work, not a collection of people's voices.",
           "pose": "talk",
           "expression": "concern"
         },
@@ -465,7 +465,7 @@
         {
           "speaker": "JUNE",
           "role": "june",
-          "text": "Maren asked if she was still on the payroll. Of all the things she could have asked after losing an entire room, that was the one.",
+          "text": "Maren didn't ask where the office went. She asked if she was going to lose her pay. I understood that question immediately.",
           "pose": "talk",
           "expression": "concern",
           "leitmotif_cue": "leitmotif_june"
@@ -473,14 +473,14 @@
         {
           "speaker": "JUNE",
           "role": "june",
-          "text": "I told her about my locker. Everyone kept my things, but the file said I had been absent. I know what it feels like when a perfectly tidy record says you don’t belong.",
+          "text": "I told her what it was like to come back and see my things still there. All the familiar stuff, and a record that hadn't caught up with me.",
           "pose": "talk",
           "expression": "sad"
         },
         {
           "speaker": "JUNE",
           "role": "june",
-          "text": "She’s having lunch at her new desk today. If anyone asks me for a statement, they can wait until we’re both finished.",
+          "text": "We're eating lunch at her new desk. Anybody who needs my statement can wait until we're finished.",
           "pose": "talk",
           "expression": "relieved"
         }
@@ -522,7 +522,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "How's Whisplet settling in? If it starts repeating something you didn't say, write it down. I'd love to know where it heard it.",
+          "text": "Oh, Whisplet! Has it picked up anything that you don't remember saying? Note the place as well as the sound. I'd love to trace where it heard it.",
           "pose": "talk",
           "expression": "neutral",
           "leitmotif_cue": "leitmotif_vale"
@@ -543,7 +543,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "Have you noticed which parts of Motif repeat? I keep finding new ones. Let me know if you spot something I missed.",
+          "text": "Motif! Look at the intersection on its shell. Does it do that with you as well? If you notice a repeat I haven't seen, please tell me.",
           "pose": "talk",
           "expression": "neutral",
           "leitmotif_cue": "leitmotif_vale"
@@ -565,7 +565,7 @@
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "vitalityBeat": "speculation",
-          "text": "Facet's a particularly interesting one. Don't worry if you can't describe what you're seeing. Draw it instead. Sometimes that's more useful.",
+          "text": "Facet has the most wonderfully awkward relationship with its own reflection. If you can't describe it, draw what you saw. A diagram is often better than the word 'weird.'",
           "pose": "talk",
           "expression": "neutral",
           "leitmotif_cue": "leitmotif_vale"
@@ -587,7 +587,7 @@
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "vitalityBeat": "delight",
-          "text": "Wait. Is that your original partner? Oh, that's remarkable. May I take a closer look? Only if you're both comfortable with it.",
+          "text": "Wait, that's the same partner? Oh, look at you! May I compare your new form with the original notes? Only if you're both happy with that.",
           "pose": "talk",
           "expression": "neutral",
           "leitmotif_cue": "rv_hypothesis"
@@ -608,7 +608,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "You crossed the gap and came back here. I have about fourteen questions. Let's start with the switch.",
+          "text": "You left from one room and returned through another. I have a notebook full of questions. Let's start with the Switch before I make the notebook any worse.",
           "pose": "talk",
           "expression": "neutral",
           "music_cue": "vestigia_vale"
@@ -629,7 +629,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "The lamp didn't respond, but the doorway did. Let's work from what actually changed.",
+          "text": "The lamp didn't light. The destination did change. I keep wanting to test every other doorway in the building. Let's not. Just this one, safely.",
           "pose": "talk",
           "expression": "neutral",
           "leitmotif_cue": "leitmotif_vale"
@@ -650,7 +650,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "I had an entire examination prepared. Cognitive assessment, temporal displacement, all of it. It can wait. June, would you like something to eat?",
+          "text": "I had three pages of examination questions ready. Three! I can put them away. June, is there anything you'd actually like to eat?",
           "pose": "talk",
           "expression": "neutral"
         }
@@ -944,14 +944,14 @@
         {
           "speaker": "AGENT RHEA",
           "role": "rhea",
-          "text": "No. I kept thinking the best result would be whatever ended the encounter fastest.",
+          "text": "I thought the fastest solution would mean I'd done the best job. Then I pictured Mara opening the motel the next day.",
           "pose": "talk",
           "expression": "neutral"
         },
         {
           "speaker": "AGENT RHEA",
           "role": "rhea",
-          "text": "But Mara still has to live there tomorrow. That's not something the evaluation measures.",
+          "text": "She still has to live and work there when we're gone. My evaluation didn't ask me about that.",
           "pose": "talk",
           "expression": "neutral"
         }
@@ -1571,14 +1571,14 @@
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "Because Meridian wants to put thresholds to work, and she's under pressure to deliver. That's not a reason to let their people set foot in here.",
+          "text": "Meridian wants a threshold that can be operated reliably. Their backers want results. I get why that matters. Doesn't make my people their test group.",
           "pose": "talk",
           "expression": "concern"
         },
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "She can be right about our secrecy and still be wrong about what that buys her. I won't trade a rescue for a promise of laboratory access.",
+          "text": "Rao is right that our secrecy can be a problem. She's wrong if she thinks that buys her the Switch. We'll talk about the research after the rescue.",
           "pose": "talk",
           "expression": "neutral"
         },
@@ -1592,7 +1592,7 @@
         {
           "speaker": "ADRIAN MERCER",
           "role": "officer",
-          "text": "She can check the technical reading. She can't take a person or that switch out of this building without permission. We're keeping those decisions separate.",
+          "text": "She can inspect technical readings, not a person's private file. She doesn't leave with the Switch. Keep those agreements separate.",
           "pose": "talk",
           "expression": "neutral"
         }
@@ -1620,7 +1620,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "The mismatch is her strongest argument! Separate equipment, the same failure. I would love to be comparing it under different circumstances.",
+          "text": "Her instruments are independent. That's why I find Rao's result so compelling. If we agree on the observation but not the interpretation, we have the makings of a very good experiment.",
           "pose": "talk",
           "expression": "concern"
         },
@@ -1629,12 +1629,12 @@
           "role": "vale",
           "expression": "focused",
           "pose": "talk",
-          "text": "Meridian sees a result and starts designing a device. I see a result and have about fourteen new questions. Both approaches matter. Only one has to answer to their investors."
+          "text": "Meridian wants to turn the result into a device. I want to know why it works first. I understand wanting something useful immediately. I just wish their investors had to sit in the test chair."
         },
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "The motel signal survived its transmitter. Now two independent arrays report different destinations. We can show that the contradictions affect where people go, not why.",
+          "text": "Two dead receivers, the same pulse. Two independent arrays, different destinations. Oh, if the relation holds across both, our model is much too small. But we still cannot identify a cause.",
           "pose": "talk",
           "expression": "neutral"
         },
@@ -1648,7 +1648,7 @@
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
-          "text": "An independent test where nobody has to go through a doorway. I want her data. She wants the switch. That doesn't mean we have to agree to give it to her.",
+          "text": "A comparison where nobody crosses. I'd love that. She wants the Switch; I want her raw data. Neither of us is entitled to the other's experimental subjects.",
           "pose": "talk",
           "expression": "neutral"
         }
@@ -1921,7 +1921,7 @@
         {
           "speaker": "JUNE",
           "role": "june",
-          "text": "At Lost Property I recognized the bag. That helped. A little ordinary thing that hadn't learned to tell me what to do.",
+          "text": "Lost Property had my bag—or something very close to it. That little strip of tape reminded me of who I'd been before I got there.",
           "pose": "talk",
           "expression": "neutral"
         },
@@ -1935,7 +1935,7 @@
         {
           "speaker": "JUNE",
           "role": "june",
-          "text": "Finish a cup of coffee while it's still hot. Rhea's already threatened to make it for me.",
+          "text": "A coffee I can finish while it's still hot. Rhea volunteered. I'm hoping she means from the cafeteria.",
           "pose": "talk",
           "expression": "neutral"
         }
@@ -2040,7 +2040,7 @@
         {
           "speaker": "JUNE",
           "role": "june",
-          "text": "Can we just sit a minute? I keep thinking I should be listening for my name.",
+          "text": "Can we sit for a minute? Every noise over the intercom still makes me think I'm about to be called.",
           "pose": "talk",
           "expression": "concern",
           "sceneAction": "episode_june"
@@ -2048,7 +2048,7 @@
         {
           "speaker": "RHEA",
           "role": "rhea",
-          "text": "No timetable. No test. We can wait until you want to move.",
+          "text": "We can stay here. I'll tell you if the intercom says anything that actually needs you.",
           "pose": "talk",
           "expression": "relieved",
           "sceneAction": "rhea_closing"
@@ -2056,7 +2056,7 @@
         {
           "speaker": "JUNE",
           "role": "june",
-          "text": "Thanks. It is strange how good a completely ordinary room can feel.",
+          "text": "Thanks. It's nice hearing somebody turn a page without wondering whether a whole room is going to change.",
           "pose": "talk",
           "expression": "relieved",
           "sceneAction": "episode_june"

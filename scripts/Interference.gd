@@ -91,7 +91,9 @@ static func pages(state,event:Dictionary)->Array:
  if not state.g.interference.committed.has(event.id):return []
  var rows=event.first if event.id in ["INT-10","INT-13"] or state.g.interference.committed[event.id].first else event.later
  var output=[]
- for line in rows:
+ var first_rows=event.id in ["INT-10","INT-13"] or state.g.interference.committed[event.id].first
+ for row_index in range(rows.size()):
+  var line=rows[row_index]
   var who=str(line.speaker);var role=who.to_lower()
   if role=="mercer":role="officer"
   if who=="Dr. Soren":role="soren"
@@ -106,33 +108,24 @@ static func pages(state,event:Dictionary)->Array:
   var beat=str(line.get("vitalityBeat",beats.get(role,{}).get(str(line.portrait),"")))
   var text=str(line.text)
   if event.id=="INT-01" and who=="Vale":
-   if text.begins_with("Oh! Oh,"):text="Oh! Oh, the corner moved without the tile moving! And look at the monitoring bank. The right display isn't a display any more. It's solid stone!"
-   elif text.begins_with("If the angle"):text="The left meter still reads the baseline. The right one has acquired the shape of that angle. Two different physical outcomes on the same console! I can measure the discrepancy without energizing another instrument. Wait, no, the shadows disagree too!"
+   if first_rows and row_index==0:text="Oh! The monitor’s corner just gained an angle. Look at the neighboring display—unchanged. The right display isn’t a display anymore. It’s solid stone!"
+   elif first_rows and row_index==1:text="The left meter still reads the baseline; the right one has acquired that angle. We could compare the untouched floor to the altered surface. Wait, the shadows disagree too! Separate references. I need two."
   if event.id=="INT-02" and who=="Vale":
-   if text.begins_with("Oh, the shadow"):text="Oh, look at the waiting bench! Only the middle cushion is wet. There is an indentation in it, but no one is sitting there and nobody brought water into this room."
-   elif text.begins_with("If the station"):text="If the station preserves the relationship of waiting rather than the chair, the shape of someone sitting could persist even if nobody is actually there. But we can't name a witness we haven't seen."
-   elif text.begins_with("Wait. June"):text="Wait. June just came back. We cannot treat someone's absence as a clever diagram."
-  if event.id=="INT-02" and who=="Mercer" and text.begins_with("No one is missing"):text="No one is missing just because a cushion is wet. Account for the people actually on shift."
-  if event.id=="INT-05" and who=="Rhea" and text.begins_with("That line"):
+   if first_rows and row_index==0:text="Oh, look at the waiting bench! Only the middle cushion is wet. There is an indentation in it, but no one is sitting there and nobody brought water into this room."
+   elif first_rows and row_index==1:text="If the station preserves the relationship of waiting rather than the chair, the shape of someone sitting could persist even if nobody is actually there. But we can't name a witness we haven't seen."
+   elif first_rows and row_index==2:text="Wait. June just came back. We cannot treat someone's absence as a clever diagram."
+  if event.id=="INT-02" and who=="Mercer" and first_rows and row_index==4:text="No one is missing just because a cushion is wet. Account for the people actually on shift."
+  if event.id=="INT-05" and who=="Rhea" and first_rows and row_index==0:
    text="That survey marker was straight. The plate has gained a corner and the posts haven't moved. The road is still running in the same direction."
-  if event.id=="INT-05" and who=="Vale" and text.begins_with("Good."):
+  if event.id=="INT-05" and who=="Vale" and first_rows and row_index==2:
    text="Good. A different physical shape doesn't establish a different distance. Keep the original endpoints and compare the two faces of that marker before anyone calls it a shortcut."
-  if event.id=="INT-10":
-   if who=="Rhea" and text.begins_with("You’re here"):
-    text="June, I held your hand when we crossed. You're standing here. No record gets to tell us otherwise. Mercer, can we clear the building?"
-   elif who=="Vale" and text.begins_with("So it's not"):
-    text="The county's cameras and our terminals are separate. They don't share a wire, a clock or a room. If something can make distant places physically agree, it might choose a version where a person never came home. We need to find out what it is doing before we try to reproduce this."
-   elif who=="Rao":
-    text="Our county team saw it too. One of the families we work with has been waiting three years for a return record. If there's more than one valid outcome, I want to find the one where their person comes home. Your office cannot be the only one deciding which outcome gets to exist. I'll seek a separate county authorization if you refuse a joint comparison."
-   elif who=="Mercer" and text.begins_with("I want those"):
-    text="I want them home. But a return record is not permission to put somebody on a train. We are evacuating this floor. Preserve both original feeds, including the people in them. We are not making one version of tonight agree with the other."
   if event.id=="INT-11" and state.g.observations.has("meridian-switchback-trial") and who=="Vale":
    text="That's station water on the village path. The gauge hasn't moved, and the cabin's new receiver hasn't changed back. We're watching material spill across the boundary, not a forecast of rain. Lena, use your independent gauge. Keep people away from that door."
   if event.id=="INT-12" and who=="Vale":
    text="The stone opened before the call! The sound is arriving after the physical change, not causing it. It could be the same relationship we saw at the Directorate. Don't answer the forecast. Hold the independent reference and watch whether the stone follows it."
   if event.id=="INT-13":
-   if who=="Mercer" and text.begins_with("Wait."):
-    text="You disconnected Relay 06 and sent the people a separate advisory. This bank was intact when you left. So why is the same receiver standing in our Operations room?" if state.g.deadAirChapter.relay.route=="quiet" else "We kept the upper warning circuit under observation. This bank was intact when you left; nothing was connected to it. The receiver has followed you back into the building."
+   if who=="Mercer" and first_rows and row_index==0:
+    text="You disconnected Relay 06 and sent the village a separate advisory. This bank was intact when you left. Now its warning is coming from our own cabinet." if state.g.deadAirChapter.relay.route=="quiet" else "We kept the upper warning under observation. This bank was intact when you left; nobody connected it to that circuit. Now the receiver is here."
    if who=="Rao" and state.g.observations.has("vestigia-meridian-alder-pause"):
     text="We honored your pause request in Alder Basin. Our independent clock recorded the containment alarm anyway. I'm not shutting that clock down. The original observation belongs to more than one institution."
    if who=="Rao" and state.g.observations.has("meridian-calibration-shared"):
@@ -145,7 +138,7 @@ static func pages(state,event:Dictionary)->Array:
    output.append({"speaker":"RHEA","role":"rhea","expression":"concern","vitalityBeat":"resolve","text":"We left a village without its shelter. We need a warning people can actually use, not a second attempt with a different building. Who signed off on the test?"})
    output.append({"speaker":"MERCER","role":"officer","expression":"focused","vitalityBeat":"command","text":"Anika, send the original timing log and the authorization. No new synchronized trials. The cells are occupied, whatever the map tells us."})
 
-  if event.id=="INT-13" and who=="Vale" and text.begins_with("That is the receiver"):
+  if event.id=="INT-13" and who=="Vale" and first_rows and row_index==1:
    output.append({"speaker":"FIELD RECORD","role":"","text":"The receiver stands unplugged in the Operations hall. Beyond the glass, a plated outline resolves inside the rain.","crisis_sequence":"relay_return","music_cue":"vestigia_crisis"})
    output.append({"speaker":"VALE","role":"vale","expression":"concern","vitalityBeat":"realization","text":"There! That outline again. In the first recording it was on the other side of the window. Now the whole station is standing behind our desks. Mercer, we've got to stop assuming a closed door keeps us safe."})
    output.append({"speaker":"FIELD RECORD","role":"","text":"The reconstructed receiver trace contains three different outlines: a ring of figures, an empty silhouette, and a pair suspended over a threshold. The recording does not establish their identities.","crisis_sequence":"choral_trace","music_cue":"vestigia_crisis"})

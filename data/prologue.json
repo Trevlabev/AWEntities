@@ -4,20 +4,20 @@
     "portrait": "map-officer",
     "section": "DIRECTORATE / RECEPTION",
     "action": "arrival",
-    "text": "You're the new recruit? Adrian Mercer. Field Operations. Come find me at the desk. I'll get your badge sorted."
+    "text": "Adrian Mercer, Field Operations. You must be our new recruit. Come over to the desk; let's get you a badge that actually works."
   },
   {
     "speaker": "AGENT RHEA",
     "portrait": "map-rhea",
     "section": "PERSONNEL & TRAINING",
     "action": "rhea_entry",
-    "text": "Hey, I’m Rhea. June promised to save me a seat today. She never came back from yesterday’s test."
+    "text": "Hey. Rhea. There should be two of us welcoming you. June was in yesterday's test. She hasn't come back."
   },
   {
     "speaker": "AGENT RHEA",
     "portrait": "map-rhea",
     "section": "RECEPTION / MINOR IRREGULARITY",
     "action": "clock",
-    "text": "Two cards have her name on them. After you sign in, please check her clock and mail with me. I'll be here."
+    "text": "Her name's on two attendance cards. Once you're signed in, could you look at her clock and mail with me? I need a second pair of eyes."
   }
 ]

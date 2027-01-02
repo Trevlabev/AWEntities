@@ -73,12 +73,12 @@ static func objective(g:Dictionary)->String:
  match c.phase:
   "idle":return "Field Operations: review the Alder Basin assignment."
   "accepted":return "Depart from Field Operations for Alder Basin."
-  "investigating":return "Interview the resident; compare the receipt and both addresses. Then speak to Theo Bell."
+  "investigating":return "Ask Elsie for permission; inspect the gift receipt, old doorstep and occupied house. Report to Theo."
   "surveying":
-   if not c.marker:return "Follow the trail to the old orchard. Verify a stable relocation marker."
-   if not c.response:return "Observe the guardian's response with the marker in place."
-   if not c.rhea:return "Ask Rhea to compare the field guidance with the guardian's behavior."
-   return "Choose a supervised relocation or stabilize the guardian through a field encounter."
+   if not c.marker:return "Follow the orchard trail; inspect the fixed brass survey stake."
+   if not c.response:return "Watch the Occupant beside the stake. Does it leave the old doorstep?"
+   if not c.rhea:return "Talk to Rhea by the orchard. Decide whether the entity can be moved without harming Elsie."
+   return "At the Occupant, guide it to the empty foundation or battle to stabilize it."
   "resolved":return "Return to the resident in Alder Basin. Confirm her wishes and file the outcome."
   "closed":return "Ordinary Things filed. Revisit Alder Basin or return to the Directorate."
  return ""

@@ -12,19 +12,19 @@
       "label": "Share the lead only",
       "description": "Search for June without circulating her personal records.",
       "response": [
-        "Wait. Both say tomorrow? Two independent records, the same impossible date. And a real place on the call. Okay. For the first time since yesterday, I have something to work with.",
-        "I'll send the station lead and source timestamps. Her personal record stays here. We're still looking for her. Come to the lab to the east; I'll introduce you to someone who can help."
+        "Wait. BOTH say tomorrow? Two independent records, the clock and the mail. And a station on the recording. Oh, at last, something I can compare without touching the apparatus again.",
+        "I'll send the station lead and timestamps only. Her private record stays with us. We're still looking for June. Come to the lab to the east when you're ready to meet your partner."
       ],
-      "dispatch": "Vale sent us the station lead. June's records stay restricted. In the meantime, I've got a job for you at Twelve Pines."
+      "dispatch": "Vale sent the station lead; June's personal records stay restricted. While the search team works on that, I have a call from Twelve Pines."
     },
     "witness": {
       "label": "Share the witness record",
       "description": "Let the authorized search team see her call and records.",
       "response": [
-        "Wait. Both say tomorrow? Two independent records, the same impossible date. And a real place on the call. Okay. For the first time since yesterday, I have something to work with.",
-        "I'll make the original available to the authorized search team, not distribute it beyond them. June stays on the missing list until she's back. Come by the lab to the east."
+        "Wait. BOTH say tomorrow? Two independent records, the clock and the mail. And a station on the recording. Oh, at last, something I can compare without touching the apparatus again.",
+        "I'll let the authorized search team see the originals, nobody else. June remains missing until she walks back through that door. Come by the lab to the east when you're ready."
       ],
-      "dispatch": "Vale sent the records to our search team. They're authorized to see them. Your first field job is Twelve Pines."
+      "dispatch": "Vale made the original records available to the authorized search team. While they're investigating, I have a field call from Twelve Pines."
     }
   },
   "waiting": "I still need the attendance cards, mail and phone record. Check Reception to the west. Don't rush; I'd rather have a good observation than a fast one."

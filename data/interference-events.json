@@ -31,31 +31,31 @@
     "first": [
       {
         "speaker": "Vale",
-        "text": "Oh! Oh, did you SEE that? The corner moved without the tile moving!",
+        "text": "Oh! The monitor's corner just gained an angle. Look at the neighboring display—unchanged!",
         "portrait": "delighted",
         "gesture": "leans forward; hand rises"
       },
       {
         "speaker": "Vale",
-        "text": "If the angle is a relationship rather than a measurement, then the same object could have two perfectly valid orientations, which would make the floor a sort of—wait, no, the shadows disagree too! We need independent baselines. Two!",
+        "text": "If it's the position of the casing rather than the screen, we could compare the untouched floor to the altered surface. Wait, the shadow changed too! Separate references. I need two.",
         "portrait": "animated",
         "gesture": "traces relation in air, rapid speech"
       },
       {
         "speaker": "Vale",
-        "text": "...You're standing next to it. Sorry. That's not a demonstration.",
+        "text": "You're standing beside it. Sorry. Step back a little.",
         "portrait": "startled",
         "gesture": "hand stops; eyes return to recruit"
       },
       {
         "speaker": "Vale",
-        "text": "Back away from the seam. Check your partner. I'll compare a physical measure with the untouched floor; nobody crosses it until we know what changed.",
+        "text": "Check your partner. I'll take a measurement from the unchanged side; nobody touches that cabinet while we're doing it.",
         "portrait": "focused",
         "gesture": "steps back, palms down"
       },
       {
         "speaker": "Rao",
-        "text": "Do not move those fragments into containment yet. I want the second reading from an instrument your people didn't calibrate.",
+        "text": "Keep the originals where they are. Send me the second reading from an instrument your team didn't calibrate.",
         "portrait": "analytical",
         "gesture": "checks second instrument; keeps original reading",
         "vitalityBeat": "conviction"
@@ -336,7 +336,7 @@
     "later": [
       {
         "speaker": "Rhea",
-        "text": "Same extra corner. Ordinary road still takes us where it did. That distinction matters.",
+        "text": "Still that extra corner. The posts haven't moved and the road goes where it did. We can use the road; don't try the altered surface.",
         "portrait": "resolved",
         "gesture": "checks route"
       }
@@ -576,7 +576,7 @@
     "first": [
       {
         "speaker": "Vale",
-        "text": "That's the same angle we saw in the lab. And this is on a completely different instrument. Please don't touch it.",
+        "text": "That angle again! On a different instrument altogether. Don't touch the seam. I need to know if it changed before or after the last reading.",
         "portrait": "startled",
         "gesture": "looks toward the terminal"
       }
@@ -584,19 +584,19 @@
     "later": [
       {
         "speaker": "Vale",
-        "text": "The same angle. On a terminal that isn't connected to the lab test. Can you see the brass seam? The screen still works, but its casing has taken two positions.",
+        "text": "See that brass seam? The terminal still works but its casing occupies two positions. And this terminal shares no test connection with the lab. I want to compare the original photographs.",
         "portrait": "animated",
         "gesture": "notes the independent location"
       },
       {
         "speaker": "Mercer",
-        "text": "I need that desk to keep working, Vale. Keep people away from the cabinet; use the other station. Mark the floor so the next shift knows what changed.",
+        "text": "Not in the middle of sign-in. Mark the floor and use the other station. The next shift needs to know which machine not to touch.",
         "portrait": "focused",
         "gesture": "protects the service area"
       },
       {
         "speaker": "Vale",
-        "text": "Yes. No measurements while someone's trying to sign in. I'll come down when the queue clears.",
+        "text": "Oh. Right, the queue. I'll come back when they're through. Keep the cabinet clear.",
         "portrait": "focused",
         "gesture": "regains composure"
       }
@@ -637,7 +637,7 @@
     "first": [
       {
         "speaker": "Vale",
-        "text": "Oh! The terminals were identical a second ago! This one's folding; that one's full of water. We've got two material configurations developing at the same time, on the same circuit. If the circuit is shared, the independent variable must be—wait. Is anyone still at those desks?",
+        "text": "Oh! Look at the middle bank, then the other two. Mineral, water, fractured casing. The paving changed without a doorway opening. Same circuit! Three different physical changes. The shared variable should be—Mercer, is anyone behind those desks?",
         "portrait": "delighted",
         "gesture": "witness",
         "vitalityBeat": "delight",
@@ -645,35 +645,35 @@
       },
       {
         "speaker": "Mercer",
-        "text": "Step away from the equipment. June, you and Rhea take the clear side of the aisle. Nobody tries to rescue a file. I've still got the independent line.",
+        "text": "Everybody clear of the terminals. June, Rhea, dry side of the aisle. Keep the exits clear. Leave the files. My independent line still works.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "command"
       },
       {
         "speaker": "June",
-        "text": "The rain sounds exactly like the platform. But the terminal over there is doing something completely different. Neither one has a door. They can reach us here.",
+        "text": "That's the rain from the platform. I know that sound. And the stone over there... there wasn't a doorway this time. It came HERE. I’m not going back there.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "resolute"
       },
       {
         "speaker": "Rhea",
-        "text": "You’re here, June. We got you out. Whatever this is, we're not sending you back. Mercer, can we clear the rest of the building?",
+        "text": "I know. Stay with me. We got you home; we're not going back there. Mercer, let's get the rest of this floor clear.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "worried"
       },
       {
         "speaker": "Mercer",
-        "text": "I've got calls coming in from two county survey teams. A front step is where a house no longer stands. A receiver has announced a repair for tomorrow. The reports aren't from our equipment.",
+        "text": "Two calls from independent county survey teams. One has a house step in an empty parcel. Another has a repair call dated tomorrow. Neither is on our equipment.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "command"
       },
       {
         "speaker": "Vale",
-        "text": "So it's not the Switch doing it. Or at least not only the Switch. Three independent locations, three different effects. We need to work out whether they’re responding to one another before another person gets caught between them.",
+        "text": "The Switch can't explain all three sites on its own. Different material, different locations, similar contradictions. If we compare when each changed, we might find a common condition before another route takes somebody.",
         "portrait": "animated",
         "gesture": "witness",
         "vitalityBeat": "speculation",
@@ -681,14 +681,14 @@
       },
       {
         "speaker": "Rao",
-        "text": "Meridian's county teams received both reports before your internal alert. A family who waited three years for a missing person called me tonight. If these places can agree again, you don't have the right to keep the method buried. Give us a safe comparison or we'll perform our own.",
+        "text": "Meridian's county teams received both reports before your alert. One family has waited three years for an answer. If you can isolate what changes an address, we need a joint comparison of the independent original records. Our teams are already in the county. I intend to pursue this with or without your approval.",
         "portrait": "focused",
         "gesture": "witness",
         "vitalityBeat": "disagreement"
       },
       {
         "speaker": "Mercer",
-        "text": "I want those people home too. First, keep today's people safe. Nobody tests a doorway while we're evacuating the building. Recruit, you'll go with Rhea when the aisle is clear. We'll answer the county calls one at a time.",
+        "text": "We'll talk when everyone is clear. Nobody energizes a doorway during an evacuation. Recruit, go with Rhea once the aisle is safe. Start with the people who called us.",
         "portrait": "focused",
         "gesture": "witness",
         "manifestationBeat": "command"
@@ -697,7 +697,7 @@
     "later": [
       {
         "speaker": "Vale",
-        "text": "The terminal banks still disagree, and the wet paving hasn’t dried. Those independent county reports establish that the phenomenon isn't confined to this building. Our working model has to change.",
+        "text": "Three different banks and the centre seat is still damp. Nothing has reset. The county reports are independent of us. We need a model that can explain effects outside the lab.",
         "portrait": "focused",
         "gesture": "witness"
       }
@@ -846,76 +846,76 @@
     "first": [
       {
         "speaker": "Mercer",
-        "text": "Wait. Nobody touched that bank. We logged it intact when you left. The warning has followed you back into the building.",
+        "text": "Stop. That bank was intact when you left. Now the relay warning is coming out of it. Nobody touched that cabinet.",
         "portrait": "alert",
         "gesture": "witness"
       },
       {
         "speaker": "Vale",
-        "text": "That is the receiver from Relay 06. Not a picture of it. Oh, the bronze housing is casting a shadow! The station, the quarry and this room are sharing a physical state.",
+        "text": "That's a SOLID receiver housing! The bronze is casting a shadow across our bank. The station was disconnected. How does a receiver end up physically here without a route from the ridge?",
         "portrait": "delighted",
         "gesture": "witness",
         "vitalityBeat": "realization"
       },
       {
         "speaker": "June",
-        "text": "That alarm used to be a departure announcement. Now it's the tone they play before a containment emergency. It's here in this room. Please don't make another person follow it.",
+        "text": "I know that tone. At the station it meant I had to board. Here it means containment emergency. Please make sure nobody thinks they have to go where it tells them.",
         "portrait": "concern",
         "gesture": "witness"
       },
       {
         "speaker": "Rhea",
-        "text": "We stopped the warning at the gorge from becoming an instruction. Elsie kept her home when we found an independent marker. We know we can change a relation without changing the person. The cells are the next test of that.",
+        "text": "We saw a false address at Elsie's house and changed a warning without sending someone into it. The people—and partners—in the Interstice need the same chance. We check them, not just the alarm.",
         "portrait": "focused",
         "gesture": "witness"
       },
       {
         "speaker": "Rao",
-        "text": "We received the same warning on our independent clock. No, we are not turning our instruments off. The Directorate does not get to be the only witness to this.",
+        "text": "Our clock received it independently. I'm not taking Meridian's observation offline. If your bank goes quiet, the county still needs a witness.",
         "portrait": "focused",
         "gesture": "witness",
         "vitalityBeat": "conviction"
       },
       {
         "speaker": "Dr. Soren",
-        "text": "Anika, put me through. Mercer, you have a solid receiver from a disconnected station in your own building. You've spent years making very good locks. What if a lock doesn't distinguish two places anymore?",
+        "text": "Anika, connect me. Dr. Soren, threshold research. Mercer, a disconnected station's receiver is in your building. Your locks are designed to control who enters a room. What if they can no longer establish WHICH room is behind them?",
         "portrait": "analytical",
         "gesture": "witness"
       },
       {
         "speaker": "Vale",
-        "text": "It would mean our containment perimeter isn't the same thing as the relation between the cells. Oh. That's a horrible distinction. And an entirely testable one.",
+        "text": "Oh. Cell walls intact, destinations not necessarily intact. We could be measuring a perfectly sound enclosure around the wrong space. That's testable. And absolutely horrible.",
         "portrait": "delighted",
         "vitalityBeat": "realization",
         "gesture": "witness"
       },
       {
         "speaker": "Dr. Soren",
-        "text": "Then let us test it. Give my team access to an empty adjacent bay and the warning circuit. If we can make the alarm appear elsewhere, we may be able to move the event away from the people it threatens.",
+        "text": "Give us an empty adjacent bay and the warning circuit. I'd like to see whether we can move the alarm without moving its source. If we can, we may be able to divert the event away from the occupied cells.",
         "portrait": "focused",
         "gesture": "witness"
       },
       {
         "speaker": "June",
-        "text": "Elsewhere where? I was the person somewhere else. You don't get to make that decision with a diagram.",
+        "text": "Away to where? I was somebody at the other end of a route you couldn't see. What if a diagram says the room's empty and it isn't?",
         "portrait": "concern",
         "gesture": "witness"
       },
       {
         "speaker": "Dr. Soren",
-        "text": "No. You're right. There may be someone on the other end. But leaving the circuit as it is would also be a decision. Ask yourself which risk you are actually choosing.",
+        "text": "Then an independent count has to come before a trial. I accept that. But the locked doors are not evidence that nothing can change. Leaving the circuit as it stands has a cost too.",
         "portrait": "concern",
         "gesture": "witness"
       },
       {
         "speaker": "Mercer",
-        "text": "Independent observation is one thing. Creating another experiment in a populated building is another. Do not run it again. Vale, check on the contained specimens. Recruit, keep your partner with you.",
+        "text": "No trial in a populated building. Independent readings only. Vale, speak to the custodians and check the specimens. Recruit, stay with your partner.",
         "portrait": "focused",
         "gesture": "witness"
       },
       {
         "speaker": "Vale",
-        "text": "Right. If a relationship can make two places share an event, then the cells might not be independent just because the walls are intact. We need to find out before tomorrow.",
+        "text": "Yes. We need the actual occupants and their separate locations, not a green light on the panel. Before tomorrow.",
         "portrait": "concern",
         "gesture": "witness"
       }

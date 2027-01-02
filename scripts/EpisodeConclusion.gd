@@ -13,15 +13,15 @@ static func pages(state)->Array:
  var saw_mail=state.g.observations.has("story-quality-misdirected-mail")
  var callback="June's punch card and envelope were dated tomorrow. Now this one has my name." if saw_clock and saw_mail else ("June's punch card was dated tomorrow, too." if saw_clock else "It's a return record. I haven't gone anywhere.")
  var rows=[
-  {"speaker":"RHEA","role":"rhea","expression":"concern","manifestationBeat":"worried","pose":"concern","sceneAction":"rhea_closing","text":"Wait. The slip has your name. The date is tomorrow."},
+  {"speaker":"RHEA","role":"rhea","expression":"concern","manifestationBeat":"worried","pose":"concern","sceneAction":"rhea_closing","text":"Hang on. That's your name. And that says tomorrow. It literally says tomorrow."},
   {"speaker":"RECRUIT","role":"recruit","expression":"concern","text":callback},
   {"speaker":"FIELD RECORD","role":"","text":"Printed today. Date field: Tomorrow. Original preserved.","crisis_sequence":"time","music_cue":"vestigia_tomorrow"},
-  {"speaker":"VALE / COMMS","role":"vale","expression":"focused","vitalityBeat":"realization","pose":"talk","text":"I watched that paper come out. The same door, two places; now the same person, two days. But it's a record, not a prediction. We can't let anyone treat it as an order."},
-  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","vitalityBeat":"conviction","expression":"focused","illustration":"meridian-rao","text":"My stop order was received. The schedule says the trial went ahead anyway. Now you have a return record from tomorrow? I want the time and whoever it names."},
-  {"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","manifestationBeat":"protective_concern","text":"Time and printer, not the name. We keep the original slip. We're not sending someone out to fulfill it."},
-  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","vitalityBeat":"disagreement","expression":"skeptical","illustration":"meridian-rao","text":"Then I want an independent review. If you lock this away as a personnel matter, I'll put the discrepancy before your oversight board myself."},
-  {"speaker":"JUNE","role":"june","expression":"relieved","manifestationBeat":"recognition","pose":"talk","sceneAction":"episode_june","music_cue":"leitmotif_june","text":"I spent so long watching a departure board. Now you're all watching a piece of paper. Can we go somewhere with the sky? I want to talk about anything else."},
-  {"speaker":"RHEA","role":"rhea","expression":"relieved","manifestationBeat":"relieved","pose":"talk","sceneAction":"rhea_closing","text":"Yeah. I know a place. Nobody needs us to explain anything right now. We can come back together."},
+  {"speaker":"VALE / COMMS","role":"vale","expression":"focused","vitalityBeat":"realization","pose":"talk","text":"I watched the printer feed it out. Two destinations for one door; two dates for one return. Oh. It's a record, not a prediction we can verify. Nobody treats it as an order."},
+  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","vitalityBeat":"conviction","expression":"focused","illustration":"meridian-rao","text":"Our schedule says the trial went ahead after my stop order. You have a return slip from tomorrow? I need the timestamp and whoever it names."},
+  {"speaker":"ADRIAN MERCER","role":"officer","expression":"focused","manifestationBeat":"protective_concern","text":"Time and printer, not the name. The original slip stays here. We're not sending someone out just because a slip says they came back."},
+  {"speaker":"ANIKA RAO / MERIDIAN COMMS","role":"rao","vitalityBeat":"disagreement","expression":"skeptical","illustration":"meridian-rao","text":"Then I want an independent review of both originals. File it as a personnel dispute and I'll bring the discrepancy to your oversight board myself."},
+  {"speaker":"JUNE","role":"june","expression":"relieved","manifestationBeat":"recognition","pose":"talk","sceneAction":"episode_june","music_cue":"leitmotif_june","text":"I spent so long watching a departure board. I can't watch another one. Can we go somewhere with the sky? I want to talk about anything else."},
+  {"speaker":"RHEA","role":"rhea","expression":"relieved","manifestationBeat":"relieved","pose":"talk","sceneAction":"rhea_closing","text":"Absolutely. Let's find a bench outside. The paperwork can wait. We'll come back together."},
   {"speaker":"FIELD RECORD","role":"","text":"EPISODE ZERO / THE RIGHT OF RETURN. June is home. The emergency is over; the wider phenomenon is not."}]
 
  for p in rows:

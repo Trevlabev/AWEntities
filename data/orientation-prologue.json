@@ -6,7 +6,7 @@
       "role": "vale",
       "pose": "talk",
       "sceneAction": "vale_briefing",
-      "text": "I'm Vale. June was training with Rhea yesterday. Here's the last thing we recorded before she went into the apparatus.",
+      "text": "I'm Vale. Compatibility Research. June was training with Rhea yesterday. Ordinarily I'd show you the apparatus first, but look at the last training recording before the test.",
       "pre_breach": true
     },
     {
@@ -32,7 +32,7 @@
       "role": "vale",
       "pose": "concern",
       "sceneAction": "vale_concern",
-      "text": "And then we started the test. The monitor said she was still there. The chair was empty. I have replayed it twenty times. I still can't make it fit.",
+      "text": "Watch the chair. The chair was empty. Now look at the monitor: still occupied. I checked the recording twenty times because I thought I'd missed a frame. There isn't a missing frame.",
       "pre_breach": true
     },
     {
@@ -46,7 +46,7 @@
       "role": "rhea",
       "pose": "step",
       "sceneAction": "rhea_enter",
-      "text": "June! Wait, I can see the platform through that light. I’m coming to get you."
+      "text": "June? That's the platform, through the light! June, stay there. I'm coming."
     },
     {
       "speaker": "INSTRUCTOR VALE",
@@ -54,7 +54,7 @@
       "pose": "talk",
       "sceneAction": "vale_concern",
       "vitalityBeat": "command",
-      "text": "Rhea! Look at me. Back away from the light. Recruit, check the phone. We're not losing anyone else today."
+      "text": "Rhea, eyes on me. Step back. Recruit, check the phone. We do not know what that door is."
     }
   ],
   "choices": {
@@ -71,21 +71,21 @@
           "pose": "concern",
           "sceneAction": "vale_relief",
           "vitalityBeat": "realization",
-          "text": "Three people, and the light goes out when you count them. Oh! It was responding to the count, not the door. That's interesting. I'm sorry, Rhea. It doesn't mean she's gone."
+          "text": "Three people. And the light contracts as soon as you count them! Oh, that's a response to the occupants, not the door itself. Rhea—I'm sorry. We haven't learned where June is, only how that opening closed."
         },
         {
           "speaker": "AGENT RHEA",
           "role": "rhea",
           "pose": "talk",
           "sceneAction": "rhea_concern",
-          "text": "I lost her again. No. We still heard a station. We can find it."
+          "text": "I could practically see her. I hate that I couldn't go after her. But we heard a station. We can start there."
         },
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "We have a response to the count. That's not an address. Bring the clock, her mail and the telephone record to me. We'll preserve the original call."
+          "text": "I need three originals: the clock, her mail and the telephone record. A place on the call might give us an address. Leave the recording intact."
         }
       ],
       "rival": "You stayed calm when the false doorway appeared. Let's see how we do in a training match.",
@@ -105,21 +105,21 @@
           "pose": "concern",
           "sceneAction": "vale_relief",
           "vitalityBeat": "realization",
-          "text": "June's tag! Good catch. The light closed when you found it, not when we touched the phone. I don't know why yet. That gives us something real to work from."
+          "text": "Her attendance tag! The light closes when you find it, not when we move the phone. That's a rather extraordinary distinction. We have a variable we can actually isolate."
         },
         {
           "speaker": "AGENT RHEA",
           "role": "rhea",
           "pose": "talk",
           "sceneAction": "rhea_concern",
-          "text": "The voice and that tag are all we have. Please don’t tell me she’s just an entry on a log."
+          "text": "I know that number. She used to leave the tag on my desk. Please tell me we're going to look for her, not just study the tag."
         },
         {
           "speaker": "INSTRUCTOR VALE",
           "role": "vale",
           "pose": "talk",
           "sceneAction": "vale_relief",
-          "text": "We have a response to her tag. That's not an address. Bring the clock, her mail and the telephone record to me. We'll preserve the original call."
+          "text": "We are. Bring me the clock, her mail and the telephone record. We know the opening responds to her tag; now we need a place we can actually reach."
         }
       ],
       "rival": "You heard that voice too. Good. I'm glad somebody else did. Ready for a training match?",

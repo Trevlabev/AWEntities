@@ -128,8 +128,48 @@ func _nearest(p:Vector2)->String:
 func _nearest_dest(p:Vector2)->int:
  var a=p.distance_to(drop_point(0));var b=p.distance_to(drop_point(1))
  return 0 if a<b and a<54.0 else 1 if b<54.0 else -1
+# Legible instrument readings live over the authored physical parts, not in
+# a separate answer menu. The labels never intercept pointer input.
+func _readout(anchor:Vector2,text:String,above:bool=true,tint:Color=Color("#e1d8b9")):
+ var font=ThemeDB.fallback_font;var font_size=9
+ var w=font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x+10.0
+ var at=Vector2(clampf(anchor.x-w*.5,3,maxf(3,size.x-w-3)),clampf(anchor.y+(-26.0 if above else 15.0),3,size.y-17.0))
+ var box=Rect2(at,Vector2(w,15))
+ marker.draw_rect(box,Color("#111b1ceb"));marker.draw_rect(box,Color("#8b9271"),false,.7)
+ marker.draw_line(anchor,Vector2(clampf(anchor.x,at.x,at.x+w),at.y+(15.0 if above else 0.0)),Color("#b1a77c95"),.7,true)
+ marker.draw_string(font,at+Vector2(5,11),text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,tint)
+func _strip(text:String,at:Vector2,tint:Color=Color("#e1d8b9")):
+ var font=ThemeDB.fallback_font
+ marker.draw_string(font,at,text,HORIZONTAL_ALIGNMENT_LEFT,-1,9,tint)
+func _readings():
+ match mode:
+  "approach":
+   _readout(part_point("MA_Plate0"),"ORIGINAL: 2 MI",true)
+   _readout(part_point("MA_Plate1"),"COPY: 0 MI",true)
+   _strip("THEO'S ROAD SURVEY: TWO MILES TO LISTENING WOODS",Vector2(9,size.y-8))
+   if aligned:
+    _readout(part_point("MA_Dest0"),"ROAD CONTINUES",false)
+    _readout(part_point("MA_Dest1"),"ROADSIDE",false)
+  "assembly":
+   _strip("SEPARATE WITNESS: ‘I WAS NOT THERE’",Vector2(9,11))
+   _readout(part_point("MA_Chorus"),"CHORUS %d%%"%roundi(gain*100),true)
+   _readout(part_point("MA_Witness"),"WITNESS / FIXED",true)
+   var y=size.y-12.0
+   marker.draw_rect(Rect2(9,y-5,78,5),Color("#54625e"));marker.draw_rect(Rect2(9,y-5,78*gain,5),Color("#ccab68"))
+   marker.draw_rect(Rect2(102,y-5,20,5),Color("#82bfa0"))
+   _strip("MASKED" if gain>.25 else "SEPARATE READING",Vector2(131,y),Color("#efc180") if gain>.25 else Color("#a4d9b1"))
+  "threshold":
+   _readout(part_point("MA_Dest0"),"MUNICIPAL / OPEN",true)
+   _readout(part_point("MA_Dest1"),"BATTERY / LIVE",true)
+   _strip("MAIN CUTOUT OPEN · INDEPENDENT BATTERY TICKING",Vector2(9,size.y-8))
+  "interior":
+   _readout(part_point("MA_Dest0"),"PREDICTED APERTURE",true)
+   _readout(part_point("MA_Dest1"),"ALTERNATIVE",true)
+   _strip("COMPARE THE MEMBRANES WHEN THE PIN IS PLACED",Vector2(9,size.y-8))
 func _draw_marker():
- if not ready_model or locked or not has_focus():return
+ if not ready_model:return
+ _readings()
+ if locked or not has_focus():return
  var key=active if not active.is_empty() else controls[focus]
  var at=part_point(key);marker.draw_arc(at,16 if key in ["MA_Record","MA_Play"] else 20,-PI*.96,PI*.96,32,Color("#e0bf83"),1.0,true)
  if not active.is_empty() and not key in ["MA_Record","MA_Play"]:
@@ -198,7 +238,14 @@ func _commit():
  var action="memetic_commit" if valid else "memetic_wrong"
  if low_motion:operated.emit(action)
  else:
-  var tw=create_tween();tw.tween_interval(.38);tw.tween_callback(func():operated.emit(action))
+  # Local preview motion precedes the native action; cancel/wrong never
+  # commits a receipt. Persistent world transformation remains in State.
+  var tw=create_tween()
+  if valid and mode=="approach":tw.tween_property(nodes.MA_Overlay,"position:y",nodes.MA_Overlay.position.y+.18,.30)
+  elif valid and mode=="interior":tw.tween_property(nodes.MA_Membrane1,"scale:x",nodes.MA_Membrane1.scale.x*1.12,.30)
+  else:tw.tween_interval(.30)
+  tw.parallel().tween_method(func(_v):_redraw(),0.,1.,.30)
+  tw.tween_callback(func():operated.emit(action))
 func _release(p:Vector2,by_key:bool):
  if active.is_empty():return
  var n=active
@@ -213,13 +260,18 @@ func _release(p:Vector2,by_key:bool):
   reference_ready=true;active="";keyboard=false;focus=controls.find("MA_Record");ready_changed.emit(true);_hint("Separate witness is audible. Operate the physical record contact." if gain<=.25 else "The chorus masks the separate witness. Adjust the gain or test the record.");_redraw();return
  if n=="MA_Overlay":
   if not by_key and p.distance_to(drop_point(0))>67:_cancel();return
-  nodes[n].global_position=drop_world(0);aligned=true;active="";keyboard=false;focus=controls.find("MA_Pin");_hint("The corrosion marks align. Place the route pin on the valid reference.");_redraw();return
+  nodes[n].global_position=drop_world(0);aligned=true;active="";keyboard=false;focus=controls.find("MA_Pin");_hint("The scratches match. Compare both distances with Theo’s road survey, then place the pin.");_redraw();return
  var idx=destination if by_key else _nearest_dest(p)
  if idx<0:_cancel();return
  nodes[n].global_position=drop_world(idx);selected=idx;active="";keyboard=false;focus=controls.find("MA_Record");ready_changed.emit(can_confirm())
  if mode=="threshold":_cable()
  _membrane_response(idx)
- _hint("The physical relationship is ready to record. Press the witness contact.");_redraw()
+ var result="Press RECORD to keep this reading."
+ match mode:
+  "approach":result="The survey road continues at two miles." if idx==0 else "The zero-mile copy ends the road at this sign. Compare Theo's survey."
+  "threshold":result="The battery gives an independent reading. Press RECORD." if idx==1 else "No reading: the municipal cutout is open. Check the independent battery."
+  "interior":result="The alternative membrane widens and reveals a platform. Press RECORD." if idx==1 else "The predicted opening contracts. Pull the pin clear and try the other aperture."
+ _hint(result);_redraw()
 func _keyboard_move(delta:int):
  if active in ["MA_Record","MA_Play"]:return
  dragged=true

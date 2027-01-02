@@ -98,7 +98,7 @@ static func objective(g:Dictionary)->String:
  var c=g.ordinaryHours
  match c.phase:
   "idle":return "Ordinary Hours: find the new assignment folder in Field Operations."
-  "collecting":return "Compare the signed transfer (Reception), plan (Operations) and access log (Personnel & Training)."
+  "collecting":return "Read the transfer in Reception, floor plan in Operations and badge log in Training. Identify what each proves."
   "ready":return "Ask Vale at the lab monitor to establish a controlled comparison."
   "controlled":
    if not c.consent and not c.return_verified:return "Obtain Maren's consent and verify the independent return lamp."
@@ -107,9 +107,9 @@ static func objective(g:Dictionary)->String:
    return "Use the designation reader's green power control."
   "manifested":
    if not c.badge_removed:return "Ask Maren to set her badge down."
-   if not c.response_observed:return "Observe the borrowed threshold after badge removal."
-   return "Isolate the reader or stabilize the manifestation in battle."
-  "resolved":return "Return to the Personnel desk in Reception to arrange a temporary assignment and preserve the evidence."
+   if not c.response_observed:return "Inspect the doorway beside Maren. See whether it follows her or the badge on the tray."
+   return "At the doorway, choose to unplug the reader or battle the entity."
+  "resolved":return "Return to Personnel in Reception. Help Maren get a real desk."
   "closed":return "Ordinary Hours filed. Explore the Directorate or rest."
  return ""
 static func retreat(c:Dictionary):
@@ -125,7 +125,7 @@ static func target_ids(g:Dictionary)->Array:
    if not c.consent:ids.append("ordinary-employee")
    if not c.return_verified:ids.append("ordinary-marker")
    return ["ordinary-panel"] if ids.is_empty() else ids
-  "manifested":return ["ordinary-manifestation","ordinary-employee"] if not c.badge_removed else ["ordinary-manifestation"]
+  "manifested":return ["ordinary-employee"] if not c.badge_removed else ["ordinary-manifestation"]
   "resolved":return ["ordinary-personnel"]
  return []
 static func guide(state)->Array:

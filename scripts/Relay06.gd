@@ -63,8 +63,8 @@ static func objective(g:Dictionary)->String:
   "collecting":
    if r.records.size()<3:return "Inspect the flood record, independent gauge and retained warning in Switchback Village."
    return "Compare the three independent warning records with Lena."
-  "verified":return "Enter Relay 06. Find the actual voice sustaining the warning."
-  "resolved":return "Choose how to preserve the village's safety." if r.route.is_empty() else "Use the return microphone to deliver the warning and file the report."
+  "verified":return "Follow the marked road into Relay 06. Find the source of the copied warning."
+  "resolved":return "Choose an upper monitored warning or a quiet lower-crossing route." if r.route.is_empty() else "Use the return microphone to send your chosen warning to Lena."
   "closed":
    if str(g.get("map",""))=="operations" and g.interference.committed.has("INT-13"):return "Containment warning filed. The next investigation is pending."
    if str(g.get("map","")) in ["operations","reception","orientation","lab"]:return "Relay 06 resolved; warning delivered. Return to Operations to review the alarm."

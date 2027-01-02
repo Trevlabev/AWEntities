@@ -1644,7 +1644,9 @@ func refresh_field_objects():
 	project_chapter2(objects,points)
 	if state.g.map in ["broadcast_ridge","operations"]:MeridianEvidenceField.restore(world,state)
 	if state.g.map=="broadcast_ridge":RidgeMaterialWitness.restore(world,state)
-	if state.g.map=="switchback_village":MeridianEscalationField.restore(world,state)
+	if state.g.map=="switchback_village":
+		MeridianEscalationField.restore(world,state)
+		project_switchback_refuge(objects,points)
 	if state.g.map=="alder_town":MeridianEscalationField.restore_notice(world,state)
 	var domain=objects.get_node_or_null("MemeticDomainField")
 	if domain:domain.refresh()
@@ -2095,6 +2097,7 @@ func current_field_objective()->String:
 		if not m.observations.has(State.MERIDIAN_OVERSIGHT_ID):return "Your actual anchor is intact. Return to Operations."
 	if episode_conclusion_presenting and m.ordinaryHours.phase=="idle":return "Episode Zero / The Right of Return"
 	if m.map in State.AlderBasin.MAPS or State.AlderBasin.active(m) or (State.AlderBasin.gate(m) and m.ordinaryHours.phase=="closed" and m.alderBasin.phase=="idle"):return State.AlderBasin.objective(m)
+	if State.OrdinaryHours.earlier_optional(m) and (State.DeadAirChapter.active(m) or (State.DeadAirChapter.gate(m) and m.deadAirChapter.phase=="idle" and m.map=="operations")):return State.DeadAirChapter.objective(m)
 	if State.OrdinaryHours.gate(m) and m.map in ["reception","orientation","lab","operations"]:
 		if m.ordinaryHours.phase=="closed" or (State.OrdinaryHours.earlier_optional(m) and m.ordinaryHours.phase=="idle"):return state.room_objective()
 		return State.OrdinaryHours.objective(m)
@@ -2110,6 +2113,7 @@ func current_field_objective()->String:
 	var trace=state.receiver_trace_details()
 	if not trace.is_empty() and state.position().distance_to(Vector2i(27,7))<=7 and not state.g.rheaCase.found:objective=str(trace.hint)
 	if attachment_carry and m.map=="guest04":objective="Carry the postcard to the suitcase (or return it to the desk)."
+	if m.map=="switchback_village" and State.SwitchbackRefuge.carrying(m):objective="Optional: carry the blankets to the northwest porch."
 	return objective
 func refresh_hud(refresh_objects:bool=true):
 	if not is_instance_valid(loc):return
@@ -8074,7 +8078,83 @@ func show_crisis_prop_inspection(changed:Dictionary):
 	var f=label(changed.finding,Vector2(18,216),Vector2(444,25),10,GOLD);f.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(f)
 	layer.add_child(button("RETURN TO FIELD",Vector2(18,251),Vector2(444,23),close_panel))
 
+func project_switchback_refuge(objects:Node2D,points:Array):
+	var refuge=State.SwitchbackRefuge
+	var house=objects.get_node_or_null("Obstacle_0") as Sprite2D
+	var kit=objects.get_node_or_null("Point_"+refuge.KIT_POINT) as Sprite2D
+	var kit_points=points.filter(func(p):return p.id==refuge.KIT_POINT)
+	var porch_points=points.filter(func(p):return p.id==refuge.PORCH_POINT)
+	if house!=null:
+		if not house.has_meta("refuge_original"):house.set_meta("refuge_original",house.texture)
+		if refuge.opened(state.g):
+			if not house.has_meta("refuge_open_texture"):house.set_meta("refuge_open_texture",refuge.art(refuge.PORCH_ART))
+			house.texture=house.get_meta("refuge_open_texture")
+		else:house.texture=house.get_meta("refuge_original")
+		if porch_points.is_empty():
+			if house.has_meta("point") and house.get_meta("point").id==refuge.PORCH_POINT:house.remove_meta("point")
+		else:house.set_meta("point",porch_points[0])
+	if not kit_points.is_empty():
+		var p=kit_points[0]
+		if kit==null:
+			kit=Sprite2D.new();kit.name="Point_"+refuge.KIT_POINT;kit.texture=refuge.art(refuge.KIT_ART)
+			kit.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+			kit.scale=Vector2.ONE*24.0/kit.texture.get_width()
+			kit.offset=Vector2(0,-kit.texture.get_height()*.5);objects.add_child(kit)
+		kit.position=foot(Vector2i(p.x,p.y));kit.set_meta("point",p);kit.show()
+	elif kit!=null:kit.hide()
+	if is_instance_valid(player):
+		var carry=player.get_node_or_null("RefugeBlankets") as Sprite2D
+		if refuge.carrying(state.g):
+			if carry==null:
+				carry=Sprite2D.new();carry.name="RefugeBlankets";carry.texture=refuge.art(refuge.KIT_ART)
+				carry.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;carry.z_index=1;player.add_child(carry)
+			carry.position=Vector2(8,-13)/player.scale
+			carry.scale=Vector2.ONE*12.0/carry.texture.get_width()/player.scale
+			carry.show()
+		elif carry!=null:carry.hide()
+
+# A real resident walks to the borrowed porch to witness delivery. The
+# original quest actor returns to her existing native gauge/warning point;
+# presentation never creates a duplicate NPC or moves the quest contract.
+func stage_switchback_refuge(result:Dictionary):
+	var owner=world
+	var actor=world.get_node_or_null("Objects/Point_chapter2-relay-lena") as Sprite2D
+	var porch=state.field_points().filter(func(p):return p.id==State.SwitchbackRefuge.PORCH_POINT)
+	var route=[];var back=[];var origin=Vector2i.ZERO;var dest=Vector2i.ZERO
+	var authored_position=actor.position if is_instance_valid(actor) else Vector2.ZERO
+	if actor!=null and actor.visible and not porch.is_empty() and not reduced_scene_motion:
+		var pp=porch[0];var start=actor.get_meta("point",{})
+		if not start.is_empty():
+			origin=Vector2i(start.x,start.y)
+			var blocked=state.navigation_point_index()
+			for offset in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.DOWN]:
+				var cell=Vector2i(pp.x,pp.y)+offset
+				if cell==state.position() or blocked.has(cell) or not state.valid_cell(cell,state.map_data()):continue
+				var walk=State.DirectorateContinuity.walk_route(state,origin,cell)
+				var retreat=State.DirectorateContinuity.walk_route(state,cell,origin)
+				if not walk.is_empty() and not retreat.is_empty():dest=cell;route=walk;back=retreat;break
+	if not route.is_empty():
+		# Stop normal player movement while Lena physically traverses the map.
+		# The native delivery was already saved atomically before this staged beat.
+		await play_directorate_handoff([{"point":"chapter2-relay-lena","role":"lena","path":route}],false,true)
+		if world!=owner:return
+	refresh_field_objects();refresh_hud(false)
+	show_pages(result.pages,func():
+		close_panel()
+		if world!=owner or back.is_empty() or not is_instance_valid(actor):return
+		await play_directorate_handoff([{"point":"chapter2-relay-lena","role":"lena","path":back}],false,false)
+		if world==owner and is_instance_valid(actor):actor.position=authored_position
+		refresh_field_objects())
 func interact_world(point:String):
+	if point in [State.SwitchbackRefuge.KIT_POINT,State.SwitchbackRefuge.PORCH_POINT]:
+		var opened_before=State.SwitchbackRefuge.opened(state.g)
+		var result=state.interact(point)
+		if not result.is_empty():
+			if not opened_before and State.SwitchbackRefuge.opened(state.g):
+				await stage_switchback_refuge(result);return
+			refresh_field_objects();refresh_hud(false)
+			show_pages(result.pages,close_panel)
+		return
 	if point=="story-quality-false-distance" and state.g.observations.has(point):
 		var altered=CrisisInspection.inspect_near(state)
 		if altered.get("id","")=="road-survey-sign":show_crisis_prop_inspection(altered);return
@@ -8947,7 +9027,7 @@ func project_alder_basin(objects:Node2D,projected:Variant=null):
 
 # Physical manipulation is a presentation path to the same chapter actions.
 # Leaving before submission never records anything.
-func show_memetic_workbench(offer:Dictionary,mode:String,phase:String="handle"):
+func show_memetic_workbench(offer:Dictionary,mode:String,phase:String="handle",feedback:String=""):
 	var id=str(offer.id);var row=State.DeadAirChapter.Domain.spec_for_point(id)
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="MemeticWorkbenchCase"
 	bureau_surface(layer,Vector2(8,8),Vector2(464,272),BureauTheme.AMBER,30)
@@ -8955,12 +9035,15 @@ func show_memetic_workbench(offer:Dictionary,mode:String,phase:String="handle"):
 	var tool=preload("res://scripts/LiveDeadAirWorkbench.gd").new()
 	tool.name="LiveDeadAirWorkbench";tool.configure(mode,int(row.points.find(id)),reduced_scene_motion,phase)
 	tool.position=Vector2(10,42);tool.size=Vector2(460,185);layer.add_child(tool)
-	if mode=="woods" and is_instance_valid(action_audio):preload("res://scripts/AftervoiceAudition.gd").new().attach(tool,self)
+	if mode=="woods" and is_instance_valid(action_audio):
+		var audition=preload("res://scripts/AftervoiceAudition.gd").new();audition.attach(tool,self)
+		layer.add_child(button("REPLAY SOURCE",Vector2(14,254),Vector2(132,22),func():audition.sound("echo012")))
+		layer.add_child(button("REPLAY DRAFT",Vector2(152,254),Vector2(132,22),func():audition.audition(tool.order)))
 	var sample={"studio":"slip","archive":"reel"+str(tool.stage_index),"chamber":"plug"}.get(mode,"") if phase=="handle" else ""
 	tool.operated.connect(func(action):commit_alder_case(id,action,str(sample)))
-	var instructions={"woods":"Match the lower echo carriers to the source. Press the brass COMPARE contact.","studio":"Drag either actual statement slip to the unpowered microphone. The lamp is dark.","archive":"Lift the original reel into the archival evidence sleeve.","chamber":"Pull the shared-clock plug clear and seat it in the independent battery cradle."}
+	var instructions={"woods":"Rearrange the three echo carriers to match Lena’s original phrase. Press the brass COMPARE contact.","studio":"Look at the dark lamp. Drag the statement that matches what you see to the microphone.","archive":"Keep the recording separate. Lift its original reel into its evidence sleeve.","chamber":"Compare the two rhythms. Move the shared-clock lead to the independent battery."}
 	var phase_hint={"verify":"Compare both statements. Press the physical record contact.","attest":"The independent records are complete. Press the physical record contact.","sync":"Move the plug to the shared clock socket to test synchronization."}
-	var hint=label(phase_hint.get(phase,instructions[mode]),Vector2(14,229),Vector2(452,23),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
+	var hint=label(feedback if not feedback.is_empty() else phase_hint.get(phase,instructions[mode]),Vector2(14,229),Vector2(452,23),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
 	tool.cue_changed.connect(func(t):if is_instance_valid(hint):hint.text=t)
 	tool.exit_requested.connect(close_panel)
 	layer.add_child(button("STEP BACK",Vector2(366,254),Vector2(100,22),close_panel))
@@ -8976,7 +9059,7 @@ func show_memetic_intervention(offer:Dictionary,mode:String,feedback:String=""):
 	var tool=preload("res://scripts/LiveMemeticIntervention.gd").new()
 	tool.name="LiveMemeticIntervention";tool.configure(mode,reduced_scene_motion);tool.position=Vector2(10,42);tool.size=Vector2(460,185);layer.add_child(tool)
 	if mode=="assembly":tool.configure_audio(effects_volume_db,audio_suspended)
-	var instructions={"approach":"Slide the comparison frame onto the old plate. Then place the route pin.","assembly":"Lower the collective fader. Listen to the separate witness; press RECORD.","threshold":"Set the physical probe on the independent measurement. Press the record contact.","interior":"Move the transit pin through an aperture. Watch the membrane and record."}
+	var instructions={"approach":"Slide the frame until the scratches match. Compare the sign distances to Theo’s road survey.","assembly":"Move the chorus fader so the separate witness can be read. Compare both meters; press RECORD.","threshold":"Move the probe between the two terminals. Which still reads with the main cutout open?","interior":"Move the transit pin. Watch which aperture reveals a usable platform."}
 	var hint=label(feedback if not feedback.is_empty() else instructions[mode],Vector2(14,229),Vector2(452,23),9,PAPER);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;layer.add_child(hint)
 	tool.cue_changed.connect(func(t):if is_instance_valid(hint):hint.text=t)
 	tool.operated.connect(func(action):commit_alder_case(id,action))
@@ -9018,16 +9101,16 @@ func show_alder_case(offer:Dictionary,feedback:String=""):
 		if str(row.get("id","")) in ["approach","assembly","threshold","interior"]:
 			show_memetic_intervention(offer,str(row.id),feedback);return
 		if str(row.get("id","")) in ["studio","archive","chamber"]:
-			show_memetic_workbench(offer,str(row.id),"attest");return
+			show_memetic_workbench(offer,str(row.id),"attest",feedback);return
 	if chapter2:
 		var row=State.DeadAirChapter.Domain.spec_for_point(str(offer.id))
 		if str(row.get("id",""))=="studio" and offer.get("options",[]).any(func(o):return str(o[1])=="memetic_verify_transcript"):
-			show_memetic_workbench(offer,"studio","verify");return
+			show_memetic_workbench(offer,"studio","verify",feedback);return
 		if str(row.get("id",""))=="chamber" and offer.get("options",[]).any(func(o):return str(o[1])=="memetic_wrong"):
-			show_memetic_workbench(offer,"chamber","sync");return
+			show_memetic_workbench(offer,"chamber","sync",feedback);return
 	var memetic_mode=preload("res://scripts/MemeticWorkbench.gd").mode_for(offer.get("options",[]),str(offer.id)) if chapter2 else ""
-	if not memetic_mode.is_empty() and feedback.is_empty():
-		show_memetic_workbench(offer,memetic_mode);return
+	if not memetic_mode.is_empty():
+		show_memetic_workbench(offer,memetic_mode,"handle",feedback);return
 	modal=true;queue.clear();wanted_point={};new_layer();layer.name="DeadAirChapterCase" if chapter2 else "AlderCase"
 	bureau_surface(layer,Vector2(10,10),Vector2(460,268),BureauTheme.AMBER,30)
 	layer.add_child(label(("DEAD AIR / " if chapter2 else "ORDINARY THINGS / ")+str(offer.speaker),Vector2(19,17),Vector2(440,18),13,GOLD))
